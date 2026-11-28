@@ -103,7 +103,7 @@ refinement stream (RS029 is the next free number), as the Windows line was.
 
 | Code | Delivery Story | Outcome | Status |
 |------|----------------|---------|--------|
-| CV-016.DS-001 | The Bench and a Dev Run | The prerequisites for building on Mint are written down and the source app starts on the bench with `npm run tauri:dev`, with whatever it shows recorded, including the WebKitGTK version and the first visible breakages | 🟡 Candidate |
+| [CV-016.DS-001](ds-001-the-bench-and-a-dev-run/index.md) | The Bench and a Dev Run | The prerequisites for building on Mint are written down and the source app starts on the bench with `npm run tauri:dev`, with whatever it shows recorded, including the WebKitGTK version and the first visible breakages | 🟡 Candidate |
 | CV-016.DS-002 | A Linux Host Runtime | The pin knows `linux-x64` and a checked Node for it, the host lays out its runtime, the lockfile filter takes glibc only, and the test that wanted the refusal now wants the layout | 🟡 Candidate |
 | CV-016.DS-003 | A Shell That Behaves on Linux | Window close, paths and XDG folders, opening links and revealing files, drag and drop of attachments and the first-run assistant work on the bench, each pinned by a test where the code can say so | 🟡 Candidate |
 | CV-016.DS-004 | A Linux Bundle and Its CI | `tauri.linux.conf.json` narrows the bundle to the chosen artifact, a workflow on `ubuntu-24.04` runs the suites and builds it, and starts the built app headless as the Windows CI starts the installer | 🟡 Candidate |

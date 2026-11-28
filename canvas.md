@@ -7,7 +7,7 @@
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 1 captured |
 | ↳　CR298 · Stop the App's Own Node Processes Before an Update Installs | 🟡 captured · o instalador encontrou o node.exe em uso na atualização da VM |
-| ↳　CR300 · Build a Private Apple Silicon Test Bundle on the arm64 Runner | 🔵 in_progress · implementada · aguarda o retorno do testador em Apple Silicon |
+| ↳　CR300 · Build a Private Apple Silicon Test Bundle on the arm64 Runner | 🔵 in_progress · implementada · o Navigator envia o bundle ao Vinicius |
 
 ## Roadmap
 
@@ -19,7 +19,12 @@
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🟡 Candidate · não selecionada |
 | ↳　DS-001 · The Bench and a Dev Run | 🟡 Candidate |
-| ↳↳　TS e US | nenhuma escrita |
+| ↳↳　DS-001.TS-1 · Bench Facts Recorded | 🟡 Candidate · faltam as saídas dos cinco comandos |
+| ↳↳　DS-001.TS-2 · Build Prerequisites Proven on a Clean Clone | 🟡 Candidate · falta o clone da VM |
+| ↳↳　DS-001.TS-3 · The Source App Starts on the Bench | 🟡 Candidate · depois da TS-2 |
+| ↳↳　DS-001.TS-4 · The Frontend Meets WebKitGTK | 🟡 Candidate · depois da TS-3 |
+| ↳↳　DS-001.US-1 · See the App Open on the Bench | 🟡 Candidate · depois da TS-3 |
+| ↳↳　DS-001.US-2 · Read What Linux Costs | 🟡 Candidate · fecha a DS-001 |
 | ↳　DS-002 · A Linux Host Runtime | 🟡 Candidate |
 | ↳↳　TS e US | nenhuma escrita |
 | ↳　DS-003 · A Shell That Behaves on Linux | 🟡 Candidate |
