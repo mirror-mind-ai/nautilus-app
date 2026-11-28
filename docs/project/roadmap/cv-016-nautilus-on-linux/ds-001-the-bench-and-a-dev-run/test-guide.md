@@ -51,4 +51,11 @@ Recorded in each story's own file as it runs. Bench preparation, decision 1 of t
 | Disk image | UTM bundle, qcow2 header | 30 GiB virtual | 30.00 GiB virtual; 9.7 GB on the Mac |
 | CD drive | UTM configuration; `lsblk`, `sr0` | No image | No image; empty drive |
 
-Open: grow the root partition, then the filesystem, inside the guest. Its order against the clone is the Navigator's decision; see the plan.
+Second reading, after `sudo growpart /dev/sda 2` (about 18:52 local time, from the disk's write time):
+
+- Partition table: partition 2 grew from 19.5 GiB to 29.5 GiB. Its start is unchanged (sector 1050624), so no data moved; its end is sector 62914526, the last usable sector of a 30 GiB disk. The sizes agree: 62914526 - 1050624 + 1 = 61863903 sectors.
+- The kernel's view of the partition: not read yet. `lsblk` after the boot is the check.
+- Backup GPT header: its position is not checked yet. `sudo fdisk -l /dev/sda` after the boot is the check.
+- Clone: none. At 18:52 the UTM VM folder held only the Linux and Windows bundles. The clone that was to be the restore point before the partition change does not exist, so the growpart ran without one.
+
+Open: boot the guest, confirm that `lsblk` shows `sda2` at about 29.5G, and only then grow the filesystem with `resize2fs`. Whether to clone now is the Navigator's decision; see the plan.
