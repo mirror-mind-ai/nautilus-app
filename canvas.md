@@ -18,25 +18,19 @@
 | **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🟡 Candidate · não selecionada |
-| ↳　DS-001 · The Bench and a Dev Run | 🟡 Candidate |
+| ↳　DS-001 · The Bench and a Dev Run | 🟡 Candidate · em planejamento · o plano aguarda o Navigator |
 | ↳↳　DS-001.TS-1 · Bench Facts Recorded | 🟡 Candidate · faltam as saídas dos cinco comandos |
 | ↳↳　DS-001.TS-2 · Build Prerequisites Proven on a Clean Clone | 🟡 Candidate · falta o clone da VM |
 | ↳↳　DS-001.TS-3 · The Source App Starts on the Bench | 🟡 Candidate · depois da TS-2 |
 | ↳↳　DS-001.TS-4 · The Frontend Meets WebKitGTK | 🟡 Candidate · depois da TS-3 |
 | ↳↳　DS-001.US-1 · See the App Open on the Bench | 🟡 Candidate · depois da TS-3 |
 | ↳↳　DS-001.US-2 · Read What Linux Costs | 🟡 Candidate · fecha a DS-001 |
-| ↳　DS-002 · A Linux Host Runtime | 🟡 Candidate |
-| ↳↳　TS e US | nenhuma escrita |
-| ↳　DS-003 · A Shell That Behaves on Linux | 🟡 Candidate |
-| ↳↳　TS e US | nenhuma escrita |
-| ↳　DS-004 · A Linux Bundle and Its CI | 🟡 Candidate |
-| ↳↳　TS e US | nenhuma escrita |
-| ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate |
-| ↳↳　TS e US | nenhuma escrita |
-| ↳　DS-006 · Voice on Linux | 🟡 Candidate |
-| ↳↳　TS e US | nenhuma escrita |
-| ↳　DS-007 · Say What Linux Is | 🟡 Candidate |
-| ↳↳　TS e US | nenhuma escrita |
+| ↳　DS-002 · A Linux Host Runtime | 🟡 Candidate · depois da DS-001 |
+| ↳　DS-003 · A Shell That Behaves on Linux | 🟡 Candidate · depois da DS-001 |
+| ↳　DS-004 · A Linux Bundle and Its CI | 🟡 Candidate · depois da DS-002 |
+| ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate · depois da DS-004 |
+| ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |
+| ↳　DS-007 · Say What Linux Is | 🟡 Candidate · depois da DS-005 |
 | **CV-009 · Trusted macOS Distribution** | 🟡 Planned · aguarda a Apple |
 | ↳　DS-001 · Software Zen Publisher and Credential Custody | 🟡 Planned |
 | ↳　DS-002 · Signed macOS Release Runner | 🟡 Planned |

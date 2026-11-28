@@ -22,6 +22,11 @@ for Linux. It measures, so that the Navigator can choose the rest from what was 
 | [CV-016.DS-001.US-1](cv-016-ds-001-us-1-see-the-app-open-on-the-bench/index.md) | See the App Open on the Bench | User Story | The Navigator sees the app in the Mint window and names what looks wrong | 🟡 Candidate |
 | [CV-016.DS-001.US-2](cv-016-ds-001-us-2-read-what-linux-costs/index.md) | Read What Linux Costs | User Story | One reading sets the findings beside the open decisions, so the Navigator can choose from a measurement | 🟡 Candidate |
 
+## Plan
+
+The [plan](plan.md) is a proposal awaiting the Navigator, with three decisions that come before the first
+run. The [test guide](test-guide.md) holds the commands and the pass and fail conditions.
+
 ## Order
 
 TS-1 and TS-2 come first and do not depend on each other. TS-3 needs TS-2. TS-4 and US-1 need TS-3;
