@@ -40,4 +40,15 @@ as it does on the Mac: a test or a smoke never runs with an inherited environmen
 
 ## Validation Evidence
 
-Recorded in each story's own file as it runs. None recorded yet.
+Recorded in each story's own file as it runs. Bench preparation, decision 1 of the plan, read on 2026-11-28:
+
+| Measure | Where it was read | Target | Result |
+|---------|-------------------|--------|--------|
+| Memory | `free -h`, total | 6 GiB | 5.8 GiB visible; 6144 MiB in UTM |
+| Disk the guest sees | `lsblk`, `sda` | 30 GiB | 30G |
+| Root partition | `lsblk`, `sda2`, mounted on `/` | Grown with the disk | 19.5G; not grown yet |
+| Root filesystem | `df -h /`, `/dev/sda2` | Grown with the partition | 20G shown (rounded up); 9.2G used; 8.9G available; not grown yet |
+| Disk image | UTM bundle, qcow2 header | 30 GiB virtual | 30.00 GiB virtual; 9.7 GB on the Mac |
+| CD drive | UTM configuration; `lsblk`, `sr0` | No image | No image; empty drive |
+
+Open: grow the root partition, then the filesystem, inside the guest. Its order against the clone is the Navigator's decision; see the plan.
