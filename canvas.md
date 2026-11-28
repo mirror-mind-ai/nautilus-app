@@ -31,6 +31,14 @@
 | ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate · depois da DS-004 |
 | ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |
 | ↳　DS-007 · Say What Linux Is | 🟡 Candidate · depois da DS-005 |
+| **CV-017 · Journeys Ready to Work In** | 🟡 Candidate · não selecionada |
+| ↳　DS-001 · The Journey's Ground | 🟡 Candidate · primeira · histórias escritas · sem modelo e sem mudança no Core |
+| ↳　DS-002 · The Briefing and Its Working Agreement | 🟡 Candidate · precisa de uma chamada nova no Core |
+| ↳　DS-003 · The Journey's Language | 🟡 Candidate · pode correr ao lado da DS-002 |
+| ↳　DS-004 · Start and Set Up | 🟡 Candidate · depois da DS-001 e da DS-002 |
+| ↳　DS-005 · What the Canvas Shows on Day One | 🟡 Candidate · a US-1 não depende de nada |
+| ↳　DS-006 · Existing Journeys Under the Same Agreement | 🟡 Candidate · depois da DS-002 e da DS-004 |
+| ↳　DS-007 · A Journey Icon From an SVG | 🟡 Candidate · por último |
 | **CV-009 · Trusted macOS Distribution** | 🟡 Planned · aguarda a Apple |
 | ↳　DS-001 · Software Zen Publisher and Credential Custody | 🟡 Planned |
 | ↳　DS-002 · Signed macOS Release Runner | 🟡 Planned |

@@ -1,0 +1,32 @@
+[< CV-017](../index.md)
+
+# CV-017.DS-004 - Start and Set Up
+
+**Status:** 🟡 Candidate
+
+## Outcome
+
+On a Journey not yet started, Start and set up fills the composer with a short opening message the app
+composed, after a notice has said what will happen. The empty conversation shows the Journey's level
+in a compact card until the Journey is complete. Start without setting up starts the conversation with
+nothing filled in.
+
+## Candidate Stories
+
+| Code | Story | Type | Outcome | Status |
+|------|-------|------|---------|--------|
+| CV-017.DS-004.US-1 | Start and Set Up, or Start Without Setting Up | User Story | The not-started surface offers both actions, and a notice before the click says the agent will create and edit files in the Journey's folder | 🟡 Candidate |
+| CV-017.DS-004.TS-1 | Compose the Opening Message | Technical Story | A pure composer in the style of `journeyCanvasPrompts.ts` injects the facts the app knows (name, description, parent chain, folder, language) into a message of about sixty words that opens a dialogue, asks no questions and carries none of the fixed text | 🟡 Candidate |
+| CV-017.DS-004.US-2 | Nothing Is Sent Until I Send | User Story | A line over the composer says the message was written for the person, can be edited, and is not sent until they send it | 🟡 Candidate |
+| CV-017.DS-004.TS-2 | The Journey's Level | Technical Story | A pure function reads the level: ready to talk with a usable registered folder and a description, complete when the briefing passes the check of DS-002.TS-3; the icon and the canvas are invitations | 🟡 Candidate |
+| CV-017.DS-004.US-3 | The Level Card in the Empty Conversation | User Story | A compact card shows what the Journey has and what it is invited to have, and goes away when the Journey is complete | 🟡 Candidate |
+
+## Order
+
+TS-1 and TS-2 come first. US-1 and US-2 need TS-1. US-3 needs TS-2. The level "complete" needs
+DS-002's check; without DS-003 the message stays in English with the language named.
+
+## Done Condition
+
+Every story above is done, and the Navigator has set up a new Journey in the dev app from the click to
+a complete level, sending the opening message themselves.
