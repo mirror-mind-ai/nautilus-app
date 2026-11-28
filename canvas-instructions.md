@@ -40,6 +40,11 @@ justificativa nem história.
 - Uma linha por Capability Value que não esteja Done, e abaixo dela uma linha `↳` por Delivery Story
   que não esteja Done.
 - CVs e DSs Done não aparecem, nem como contagem.
+- **Árvore de uma CV.** Quando o Navigator pede a árvore de uma Capability Value, cada Delivery Story
+  que não esteja Done tem, abaixo dela, uma linha `↳↳` por Technical Story (TS) ou User Story (US) já
+  escrita para ela, com o código da fonte (`CV-002.DS-002.TS-1`). Se a DS ainda não tem nenhuma, a linha
+  diz `TS e US · nenhuma escrita`. O Canvas não cria TS nem US para preencher a árvore: a história existe
+  como pasta no roadmap antes de aparecer aqui.
 
 ### Pendências
 
