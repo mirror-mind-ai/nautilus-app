@@ -56,6 +56,6 @@ Second reading, after `sudo growpart /dev/sda 2` (about 18:52 local time, from t
 - Partition table: partition 2 grew from 19.5 GiB to 29.5 GiB. Its start is unchanged (sector 1050624), so no data moved; its end is sector 62914526, the last usable sector of a 30 GiB disk. The sizes agree: 62914526 - 1050624 + 1 = 61863903 sectors.
 - The kernel's view of the partition: not read yet. `lsblk` after the boot is the check.
 - Backup GPT header: its position is not checked yet. `sudo fdisk -l /dev/sda` after the boot is the check.
-- Clone: none. At 18:52 the UTM VM folder held only the Linux and Windows bundles. The clone that was to be the restore point before the partition change does not exist, so the growpart ran without one.
+- Restore point: `Linux 2` in the UTM VM folder, made on 2026-11-29 at 08:43, after the growpart (2026-11-28, about 18:52), so it carries the grown partition table. Its disk is its own file (one hard link, a different inode from the original), its image was closed cleanly when copied (QCOW2 dirty bit clear), and it matches the original: 6144 MiB, 2 CPUs, 30 GiB virtual. The original's image is closed too, so the VM was not running at 08:50. It restores the boot and the filesystem resize; it does not undo the growpart, which ran without one.
 
-Open: boot the guest, confirm that `lsblk` shows `sda2` at about 29.5G, and only then grow the filesystem with `resize2fs`. Whether to clone now is the Navigator's decision; see the plan.
+Open: boot the original, `Linux` (not `Linux 2`), confirm that `lsblk` shows `sda2` at about 29.5G, and only then grow the filesystem with `resize2fs`.
