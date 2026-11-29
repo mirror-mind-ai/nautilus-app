@@ -58,4 +58,10 @@ Second reading, after `sudo growpart /dev/sda 2` (about 18:52 local time, from t
 - Backup GPT header: its position is not checked yet. `sudo fdisk -l /dev/sda` after the boot is the check.
 - Restore point: `Linux 2` in the UTM VM folder, made on 2026-11-29 at 08:43, after the growpart (2026-11-28, about 18:52), so it carries the grown partition table. Its disk is its own file (one hard link, a different inode from the original), its image was closed cleanly when copied (QCOW2 dirty bit clear), and it matches the original: 6144 MiB, 2 CPUs, 30 GiB virtual. The original's image is closed too, so the VM was not running at 08:50. It restores the boot and the filesystem resize; it does not undo the growpart, which ran without one.
 
-Open: boot the original, `Linux` (not `Linux 2`), confirm that `lsblk` shows `sda2` at about 29.5G, and only then grow the filesystem with `resize2fs`.
+Third reading, 2026-11-29, with the original `Linux` booted:
+
+- Kernel view: `lsblk` shows `sda2` at 29.5G, so the kernel reads the grown partition.
+- Partition table: `sudo fdisk -l /dev/sda` reads a 30 GiB GPT disk, with `sda2` from sector 1050624 to 62914526 (61863903 sectors). It printed no GPT warning, so the backup header is where it should be and `sgdisk -e` is not needed.
+- Filesystem: not grown yet.
+
+Open: check that the type is ext4 (`df -T /`), grow the filesystem with `sudo resize2fs /dev/sda2`, then read `df -h /`. `df -h` rounds up, so 29.5 GiB shows as 30G.
