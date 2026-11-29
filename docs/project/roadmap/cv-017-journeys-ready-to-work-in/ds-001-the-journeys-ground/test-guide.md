@@ -1,0 +1,76 @@
+[< Story](index.md)
+
+# Test Guide - CV-017.DS-001
+
+This story changes behavior, so it is built test first. What the agent proves is in the automated
+section; what only the Navigator can see is in the Navigator section. Nothing here runs against the
+production Mirror home or among the Navigator's real Journeys.
+
+## Aggregate Validation
+
+The Delivery Story passes when every child story below passes and the Done Condition of
+[the story](index.md) holds in the dev app: a Journey created under a test folder has its folder at the
+planned path with the five files, is registered with the Core with that path, and its first turn runs
+there, while no existing Journey's folder was moved, created or changed.
+
+## Child Work Packages
+
+- CV-017.DS-001.TS-1
+- CV-017.DS-001.TS-2
+- CV-017.DS-001.TS-3
+- CV-017.DS-001.US-1
+- CV-017.DS-001.US-2
+
+## Automated Validation
+
+All commands run from a clean environment, as the machine policy requires. The first one is taken
+before any change, as the baseline.
+
+```bash
+T=$(mktemp -d); env -i PATH=$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=$T TMPDIR=$T npx vitest run
+T=$(mktemp -d); env -i PATH=$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=$T TMPDIR=$T npx tsc --noEmit -p .
+(cd src-tauri && T=$(mktemp -d); env -i PATH=$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=$T TMPDIR=$T cargo test)
+env -i PATH="/usr/local/bin:/usr/bin:/bin" HOME="$(mktemp -d)" npm run -s roadmap:check
+```
+
+The frontend build (`npx vite build`) runs before `cargo test`, and the two suites never run at the same
+time. Pass: every suite green, `roadmap:check` prints `Mirror Desktop roadmap: READY`, and the counts at
+the end are the baseline plus the tests this story added. Fail: any red test, any count that dropped, or
+a baseline that was not green before the first change.
+
+Per story, the tests the agent writes first:
+
+| Story | Test | What it asserts |
+|-------|------|-----------------|
+| TS-1 | Rust, temporary folders | the planned path under a parent with a registered folder, under a parent with none (neutral folder), and for a root Journey, with the shared root and with `~/Mirror Journeys`; what is there now for each of nothing, an empty folder, a folder with files, a file and a link; a link at any level and a path inside the Mirror home are refused; nothing is created |
+| TS-2 | Rust, temporary folders | the five files exist with the constant's text after a run on nothing; only the missing ones are created in a folder that holds some, and the existing ones are byte for byte as they were; a link or a non-folder at the planned path or at a level to create makes nothing; the reply lists created and left alone; the constant has its own test; the census reads 133 |
+| TS-3 | Vitest, `journeyMutation.ts` and a source assertion on `App.tsx` | the folder step comes before `create_journey` and the registration carries the folder's path; a refused registration keeps the folder and the message names it; a second attempt with the same slug finds the folder and succeeds; an existing Journey with no folder creates nothing |
+| US-1 | Vitest, `renderToStaticMarkup` | the form shows the planned folder and follows the parent and the slug; both choices; the note when the folder exists; the note naming the files that will be added; light themes on `--ui-text` and `--ui-muted`; the legacy WebKit gate |
+| US-2 | Vitest, source assertion | no change to the Agentic Field is needed; if one is, it is recorded as a finding |
+
+## Navigator Validation
+
+Before the first dev run the agent reads, without changing it, which Mirror home the dev app is bound to,
+and says so. The run starts only when that home is a throwaway one and the Navigator has named the test
+folder.
+
+Setup, by the Navigator's word: a throwaway home made with `scripts/dev_ts_home.mjs`, a test folder the
+Navigator chose, then `npm run tauri:dev`. The dev data folder is
+`~/Library/Application Support/ai.mirrormind.nautilus.dev`. The bundled `Nautilus for Mirror Dev.app` is
+an old build and is not a valid test.
+
+| Story | The Navigator does | Expected observation | Pass | Fail |
+|-------|--------------------|----------------------|------|------|
+| US-1 | Open New Journey, select a parent, type a name | The form names the folder it will create inside the parent's folder; it changes when the parent or the slug changes | The path shown is the path made in the next step | The form shows one path and another is made, or it shows nothing |
+| US-1, TS-1 | Type a slug whose folder already exists in the test folder | The form says the folder exists and does not create there unless chosen | The Journey is not created in that folder by default | The existing folder is used without being chosen |
+| TS-2, TS-3 | Create the Journey with "Create a folder for me" | The folder exists with `project/`, `process/` and `product/` and five files before or as the Journey appears; its first turn runs in that folder | The files hold the tested text, the name and the description | A file is missing, empty, or the turn runs in another folder |
+| US-1, TS-2 | Create a Journey with "Use an existing folder" holding one of the five files with text of the Navigator's own | The form says which files will be added; after creating, only those exist | The Navigator's file is byte for byte as it was | Any existing file changed, in content or in date |
+| TS-3 | Make the Core refuse the registration (a slug taken by another window after the form opened), then read the dialog | The dialog says the folder was created, where, and why the Journey was not; the folder is still there | Nothing was removed, and a second attempt with a new slug works | The folder is removed, or the dialog does not say where it is |
+| US-2 | Open the new Journey's Agentic Field | `project/`, `process/` and `product/` with their five files, each readable in the viewer; the project readme carries the name and the description | All five open | A folder or a file is missing from the field |
+| Aggregate | Compare the test folder and the Navigator's real Journeys' folders before and after | No real Journey's folder was created, moved or changed | Unchanged | Any change outside the test folder |
+
+## Validation Evidence
+
+Pending implementation and validation. Each story records its own evidence in its file as it is built:
+the baseline counts, the counts at the end, and the Git measurement of TS-2. This section is completed
+with the dev run's observations after the Navigator's run.
