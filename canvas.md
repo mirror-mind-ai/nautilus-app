@@ -8,7 +8,7 @@
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 2 in_progress · 1 captured |
 | ↳　CR298 · Stop the App's Own Node Processes Before an Update Installs | 🟡 captured · o instalador encontrou o node.exe em uso na atualização da VM |
 | ↳　CR300 · Build a Private Apple Silicon Test Bundle on the arm64 Runner | 🔵 in_progress · implementada · o Navigator envia o bundle ao Vinicius |
-| ↳　CR307 · Open a Journey Whose Pi Session Outgrew the Inspection Bound | 🔵 in_progress · construída · aguarda a validação do Navigator no app de dev |
+| ↳　CR307 · Open a Journey Whose Pi Session Outgrew the Inspection Bound | 🔵 in_progress · publicada na alpha.30 · aguarda a validação do Navigator em produção |
 
 ## Roadmap
 
