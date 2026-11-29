@@ -2,7 +2,7 @@
 
 # CR307: Open a Journey Whose Pi Session Outgrew the Inspection Bound
 
-**Status:** in_progress 2026-11-29, built and committed locally, waiting for the Navigator's validation in a dev build
+**Status:** in_progress 2026-11-29, built, in alpha.30; the Navigator validates it in production, after the update
 **Driver:** Navigator
 **Requested:** on 2026-11-29, in this Journey, after the diagnosis below: "Sim, registre a CR. Vamos corrigir
 para ler em duas passadas. Você pode decidir sobre a home descartável."
@@ -160,3 +160,16 @@ Steps:
 
 If step 3 shows "This Journey conversation could not be loaded", this CR reopens. In production, the
 falsifier is the same click on Nautilus App after the release that carries this CR.
+
+## Validation in Production
+
+On 2026-11-29 the Navigator chose to validate in production instead of the throwaway home, because only
+the production Journey has the condition, and asked for alpha.30 to carry it. The disposable home and its
+`/tmp/cr307-tools` were not used. After the update:
+
+1. Open Nautilus App. It opens on the current conversation, with its last chapter.
+2. Open `alissonvale-com` (257.6 MB) and one small Journey. Both open as before.
+3. Send one short turn in Nautilus App. It is sent and settles.
+4. Optional, the known limit: "Load earlier chapters" is refused on Nautilus App.
+
+If step 1 shows "This Journey conversation could not be loaded", this CR reopens.

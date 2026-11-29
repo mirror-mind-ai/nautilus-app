@@ -10,6 +10,7 @@ Release notes are local preparation artifacts. Creating or editing them does not
 
 ## Releases
 
+- [v0.4.0-alpha.30 · A long Journey opens again, and compactions stop waiting for each other](v0.4.0-alpha.30.md) · A Journey whose Pi session passed 256 MiB opens on its current chapter (CR307); a compaction holds only its own conversation, not its Journey or the app (CR308)
 - [v0.4.0-alpha.29 · Paste a screenshot, and an Activity view that reaches the conversation](v0.4.0-alpha.29.md) · A pasted image is attached and kept out of Git (CR304); on Windows a file copied in Explorer can be pasted (CR305); the Activity view lists the conversations a Journey is working in (CR301, CR303); every Journey can have its own image (CR302); the footer no longer shows the size from before a compaction (CR306)
 - [v0.4.0-alpha.28 · An update that says it will come back, and two fixes from Rodrigo](v0.4.0-alpha.28.md) · An update says before the app closes that it will reopen by itself (CR295); a link inside bold or italic text opens (CR297); a Settings checkbox label reads in the light themes (CR296).
 - [v0.4.0-alpha.27 · The Invocation mode in Advanced, and a steadier look on macOS 12](v0.4.0-alpha.27.md) · The Invocation mode leaves Models for Settings › Advanced and is saved as it is chosen (CR292); two container queries and two `:has()` rules that the WebKit of macOS 12 dropped now have an answer there, and a check refuses a new one without it (CR293, CR294); the release a Windows install of alpha.26 can be offered as an update
