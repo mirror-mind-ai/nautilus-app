@@ -64,4 +64,10 @@ Third reading, 2026-11-29, with the original `Linux` booted:
 - Partition table: `sudo fdisk -l /dev/sda` reads a 30 GiB GPT disk, with `sda2` from sector 1050624 to 62914526 (61863903 sectors). It printed no GPT warning, so the backup header is where it should be and `sgdisk -e` is not needed.
 - Filesystem: not grown yet.
 
-Open: check that the type is ext4 (`df -T /`), grow the filesystem with `sudo resize2fs /dev/sda2`, then read `df -h /`. `df -h` rounds up, so 29.5 GiB shows as 30G.
+Fourth reading, 2026-11-29, same guest:
+
+- Filesystem type: ext4 (`df -T /`), on `/dev/sda2`.
+- `sudo resize2fs /dev/sda2` ran online, with no error: `old_desc_blocks = 3, new_desc_blocks = 4`. The filesystem is now 7732987 4 KiB blocks long, which is 29.5 GiB.
+- `df -h /`: Size 29G, Used 9.3G, Avail 19G, Use% 34%. The size reads below the partition's 29.5 GiB because `df` does not count the space ext4 keeps for its own structures (inode tables, journal). The 30G estimated earlier was wrong.
+
+Open: nothing on the disk. The five read-only facts of TS-1 (distribution, session type, glibc, WebKitGTK 4.1 package, FUSE 2 library) are next.
