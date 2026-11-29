@@ -251,7 +251,7 @@ fn shared_root(siblings: &[PathBuf], mirror_home: &Path) -> Option<PathBuf> {
     shared
 }
 
-fn existing_at(path: &Path) -> Result<GroundExisting, String> {
+pub(crate) fn existing_at(path: &Path) -> Result<GroundExisting, String> {
     let metadata = match fs::symlink_metadata(path) {
         Ok(metadata) => metadata,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(GroundExisting::Nothing),

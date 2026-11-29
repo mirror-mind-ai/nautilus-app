@@ -580,8 +580,9 @@ import {
   sanitizeJourneyPreferenceState,
   type JourneyPreferenceState,
 } from "../domain/journeyPreferencePersistence";
-import { createJourneyGround } from "./journeyGroundStorage";
-import { createJourneyWithGround, groundRequestFor, type RememberedGround } from "../domain/journeyGround";
+import { createJourneyGround, previewJourneyGround } from "./journeyGroundStorage";
+import { JourneyGroundField } from "./JourneyGroundField";
+import { createJourneyWithGround, groundRequestFor, type JourneyGroundChoice, type JourneyGroundPreview, type RememberedGround } from "../domain/journeyGround";
 import { appendJourneyPosition, createMutationRequest, identityEditIntent, journeyAdminHeading, isStaleSourceError, JOURNEY_STATUSES, journeyAdministrationError, projectPathIntent, rebaseCreateIntent, replacementJourneyAfterDeletion, suggestJourneySlug, type JourneyMutationRequest, type ProjectPathIntent } from "../domain/journeyMutation";
 import {
   agentThinkingLevels,
@@ -876,6 +877,10 @@ export function App({ model }: AppProps) {
   const [journeyAdminPath, setJourneyAdminPath] = useState("");
   // CV-017.DS-001.TS-3: the ground a refused create already made, so a second attempt does not make it again.
   const [journeyAdminGround, setJourneyAdminGround] = useState<RememberedGround | null>(null);
+  // CV-017.DS-001.US-1: "Create a folder for me" (default) or "Use an existing folder", and what the form reads of each.
+  const [journeyAdminFolderChoice, setJourneyAdminFolderChoice] = useState<JourneyGroundChoice>("make");
+  const [journeyGroundPreview, setJourneyGroundPreview] = useState<JourneyGroundPreview | null>(null);
+  const [journeyGroundPreviewError, setJourneyGroundPreviewError] = useState<string | undefined>();
   const [journeyAdminStatus, setJourneyAdminStatus] = useState("");
   const [journeyAdminState, setJourneyAdminState] = useState<"idle" | "saving" | "failed">("idle");
   const [journeyAdminMessage, setJourneyAdminMessage] = useState<string | undefined>();
@@ -6183,12 +6188,32 @@ export function App({ model }: AppProps) {
     setJourneyItemMenu({ journeyId, x, y });
   }
 
+  // CV-017.DS-001.US-1: the folder the form would create, read as the person types. Read only; a late answer
+  // for an earlier slug is dropped.
+  useEffect(() => {
+    if (journeyAdminDialog?.mode !== "create") return;
+    const slug = journeyAdminSlug.trim();
+    const chosen = journeyAdminFolderChoice === "existing" ? journeyAdminPath.trim() : "";
+    if (!/^[a-z0-9][a-z0-9-]{1,78}[a-z0-9]$/.test(slug) || (journeyAdminFolderChoice === "existing" && !chosen)) {
+      setJourneyGroundPreview(null); setJourneyGroundPreviewError(undefined);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      previewJourneyGround({ slug, parentId: journeyAdminParent || null, ...(chosen ? { folder: chosen } : {}) })
+        .then((preview) => { if (!cancelled) { setJourneyGroundPreview(preview); setJourneyGroundPreviewError(undefined); } })
+        .catch((error) => { if (!cancelled) { setJourneyGroundPreview(null); setJourneyGroundPreviewError(journeyAdministrationError(error)); } });
+    }, 250);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [journeyAdminDialog?.mode, journeyAdminSlug, journeyAdminParent, journeyAdminFolderChoice, journeyAdminPath]);
+
   function openCreateJourney(parentId = "") {
     if (!treeOperation("create", parentId || undefined).allowed) return;
     setJourneyAdminDialog({ mode: "create", parentId: parentId || undefined });
     setJourneyAdminName(""); setJourneyAdminSlug(""); setJourneyAdminDescription("");
     setJourneyAdminParent(parentId); setJourneyAdminPosition(appendJourneyPosition(journeyRegistry, parentId));
     setJourneyAdminPath(""); setJourneyAdminMessage(undefined); setJourneyAdminState("idle"); setJourneyAdminPendingRequest(null); setJourneyAdminGround(null);
+    setJourneyAdminFolderChoice("make"); setJourneyGroundPreview(null); setJourneyGroundPreviewError(undefined);
     setJourneyTreeMenuOpen(false); setJourneyItemMenu(null);
   }
 
@@ -6431,6 +6456,10 @@ export function App({ model }: AppProps) {
         name: journeyAdminName.trim(), slug: journeyAdminSlug.trim(), description: journeyAdminDescription.trim(),
         parentId: journeyAdminParent || null, position: appendJourneyPosition(journeyRegistry, journeyAdminParent),
       };
+      if (journeyAdminFolderChoice === "existing" && !journeyAdminPath.trim()) {
+        setJourneyAdminState("failed"); setJourneyAdminMessage("Choose the folder to use, or let Nautilus create one.");
+        return;
+      }
       setJourneyAdminState("saving"); setJourneyAdminMessage(undefined);
       await createJourneyWithGround({
         makeGround: createJourneyGround,
@@ -6439,7 +6468,7 @@ export function App({ model }: AppProps) {
         fail: (message) => { setJourneyAdminState("failed"); setJourneyAdminMessage(message); },
         note: (message) => setJourneyAdminMessage((current) => (current ? `${current} ${message}` : message)),
       }, {
-        request: groundRequestFor({ ...intent, projectPath: journeyAdminPath }),
+        request: groundRequestFor({ ...intent, projectPath: journeyAdminFolderChoice === "existing" ? journeyAdminPath : "" }),
         payload: intent,
         remembered: journeyAdminGround,
       });
@@ -9080,8 +9109,21 @@ export function App({ model }: AppProps) {
                 ) : null}
               </div>
             ) : null}
-            {journeyAdminDialog.mode === "create" || journeyAdminDialog.mode === "edit" ? (
-              <label>Project path {journeyAdminDialog.mode === "create" ? "(optional)" : "(clear to remove)"}
+            {journeyAdminDialog.mode === "create" ? (
+              <JourneyGroundField
+                choice={journeyAdminFolderChoice}
+                onChoiceChange={setJourneyAdminFolderChoice}
+                path={journeyAdminPath}
+                onPathChange={setJourneyAdminPath}
+                onChoosePath={async () => { const path = await chooseProjectDirectory(); if (path) setJourneyAdminPath(path); }}
+                preview={journeyGroundPreview}
+                previewError={journeyGroundPreviewError}
+                slug={journeyAdminSlug}
+                disabled={journeyAdminState === "saving"}
+              />
+            ) : null}
+            {journeyAdminDialog.mode === "edit" ? (
+              <label>Project path (clear to remove)
                 <span className="journey-path-picker"><input value={journeyAdminPath} onChange={(event) => setJourneyAdminPath(event.target.value)} placeholder="Full path to project folder" /><button type="button" onClick={async () => { const path = await chooseProjectDirectory(); if (path) setJourneyAdminPath(path); }}>Choose…</button></span>
               </label>
             ) : null}

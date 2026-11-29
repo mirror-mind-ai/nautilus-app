@@ -5,7 +5,7 @@
 //! and the date enter the files. Nothing is ever overwritten or removed: a file that is there is
 //! left alone and said so, and a failure leaves what was made in place.
 
-use crate::journey_workspace::{self, GroundExisting, GroundParent};
+use crate::journey_workspace::{self, GroundExisting, GroundParent, GroundPlan, GroundRule};
 use serde_json::Value;
 use std::fs;
 use std::io::Write;
@@ -125,16 +125,17 @@ pub(crate) struct GroundInput<'a> {
     pub date: &'a str,
 }
 
-fn planned_folder(input: &GroundInput<'_>) -> Result<PathBuf, String> {
+/// The folder the tree plans for this Journey, with what is there now. Writes nothing.
+fn planned_plan(input: &GroundInput<'_>) -> Result<GroundPlan, String> {
     let registered_of = |id: &str| {
         crate::find_registered_journey_path(input.roots, id)
             .and_then(|raw| crate::registered_project_path(&raw, input.user_home))
     };
-    let plan = match input.parent_id {
+    match input.parent_id {
         Some(id) => {
             let registered = registered_of(id);
             let parent = GroundParent::Journey { id, registered: registered.as_deref() };
-            journey_workspace::plan_journey_ground(input.slug, parent, input.mirror_home, input.user_home)?
+            journey_workspace::plan_journey_ground(input.slug, parent, input.mirror_home, input.user_home)
         }
         None => {
             let siblings: Vec<PathBuf> = input
@@ -143,9 +144,13 @@ fn planned_folder(input: &GroundInput<'_>) -> Result<PathBuf, String> {
                 .filter_map(|node| node.get("projectPath").and_then(Value::as_str))
                 .filter_map(|raw| crate::registered_project_path(raw, input.user_home))
                 .collect();
-            journey_workspace::plan_journey_ground(input.slug, GroundParent::Root { siblings: &siblings }, input.mirror_home, input.user_home)?
+            journey_workspace::plan_journey_ground(input.slug, GroundParent::Root { siblings: &siblings }, input.mirror_home, input.user_home)
         }
-    };
+    }
+}
+
+fn planned_folder(input: &GroundInput<'_>) -> Result<PathBuf, String> {
+    let plan = planned_plan(input)?;
     match plan.existing {
         GroundExisting::Nothing | GroundExisting::EmptyFolder => Ok(plan.path),
         GroundExisting::FolderWithFiles => Err(format!(
@@ -155,6 +160,74 @@ fn planned_folder(input: &GroundInput<'_>) -> Result<PathBuf, String> {
         GroundExisting::Link => Err(format!("{} is a link, and a Journey's folder is not made through a link.", plan.path.display())),
         GroundExisting::NotAFolder => Err(format!("{} is not a folder.", plan.path.display())),
     }
+}
+
+/// Where the folder in a preview came from.
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub(crate) enum GroundSource {
+    Planned(GroundRule),
+    Chosen,
+}
+
+impl GroundSource {
+    pub(crate) fn label(self) -> &'static str {
+        match self {
+            GroundSource::Planned(GroundRule::InsideParent) => "inside_parent",
+            GroundSource::Planned(GroundRule::SharedRoot) => "shared_root",
+            GroundSource::Planned(GroundRule::DefaultRoot) => "default_root",
+            GroundSource::Chosen => "chosen",
+        }
+    }
+}
+
+pub(crate) fn existing_label(existing: GroundExisting) -> &'static str {
+    match existing {
+        GroundExisting::Nothing => "nothing",
+        GroundExisting::EmptyFolder => "empty_folder",
+        GroundExisting::FolderWithFiles => "folder_with_files",
+        GroundExisting::NotAFolder => "not_a_folder",
+        GroundExisting::Link => "link",
+    }
+}
+
+/// What `make_ground` would do, said before it does anything.
+#[derive(Debug, PartialEq)]
+pub(crate) struct GroundPreview {
+    pub folder: PathBuf,
+    pub source: GroundSource,
+    pub existing: GroundExisting,
+    /// The starting files the folder lacks, as paths inside it.
+    pub would_add: Vec<String>,
+    /// The starting files already there, which stay as they are.
+    pub already_there: Vec<String>,
+}
+
+/// CV-017.DS-001.US-1: the folder the create path would use, and which starting files it would add.
+/// Reads the disk and writes nothing, so the form can show it as the person types.
+pub(crate) fn preview_ground(input: &GroundInput<'_>) -> Result<GroundPreview, String> {
+    let (folder, source, existing) = match input.folder {
+        Some(chosen) => {
+            let folder = journey_workspace::chosen_folder(chosen, input.mirror_home)?;
+            let existing = journey_workspace::existing_at(&folder)?;
+            (folder, GroundSource::Chosen, existing)
+        }
+        None => {
+            let plan = planned_plan(input)?;
+            (plan.path, GroundSource::Planned(plan.rule), plan.existing)
+        }
+    };
+    let mut would_add = Vec::new();
+    let mut already_there = Vec::new();
+    for (relative, _) in starting_files("", "", "") {
+        let exists = matches!(existing, GroundExisting::FolderWithFiles) && fs::symlink_metadata(folder.join(relative)).is_ok();
+        let usable = matches!(existing, GroundExisting::Nothing | GroundExisting::EmptyFolder | GroundExisting::FolderWithFiles);
+        if exists {
+            already_there.push(relative.to_string());
+        } else if usable {
+            would_add.push(relative.to_string());
+        }
+    }
+    Ok(GroundPreview { folder, source, existing, would_add, already_there })
 }
 
 /// The create path's first step: plan the folder (or take the one the person chose) and make the
@@ -416,5 +489,103 @@ mod tests {
         assert!(ask(&mirror_home.join("identity")).unwrap_err().contains("Mirror home"));
         assert!(ask(Path::new("relative/folder")).unwrap_err().contains("absolute"));
         assert!(!mirror_home.join("identity/project").exists());
+    }
+
+    // CV-017.DS-001.US-1: what the form says before anything is made.
+
+    fn input_in<'a>(user_home: &'a Path, mirror_home: &'a Path, roots: &'a [serde_json::Value]) -> GroundInput<'a> {
+        GroundInput {
+            slug: "garden", name: "The Garden", description: "", parent_id: None,
+            folder: None, roots, mirror_home, user_home, date: DATE,
+        }
+    }
+
+    #[test]
+    fn a_preview_names_the_planned_folder_and_the_five_files_it_would_add_and_makes_nothing() {
+        let root = scratch("preview-plan");
+        let user_home = root.join("home");
+        let mirror_home = root.join("mirror-home");
+        fs::create_dir_all(&user_home).unwrap();
+        let before = tree_of(&root);
+        let preview = preview_ground(&input_in(&user_home, &mirror_home, &[])).unwrap();
+        assert_eq!(preview.folder, user_home.join("Mirror Journeys/garden"));
+        assert_eq!(preview.source, GroundSource::Planned(GroundRule::DefaultRoot));
+        assert_eq!(preview.existing, GroundExisting::Nothing);
+        assert_eq!(preview.would_add, FIVE);
+        assert!(preview.already_there.is_empty());
+        assert_eq!(tree_of(&root), before, "a preview never makes a folder");
+    }
+
+    #[test]
+    fn a_preview_says_a_planned_folder_exists_and_is_not_an_error() {
+        let root = scratch("preview-exists");
+        let user_home = root.join("home");
+        let mirror_home = root.join("mirror-home");
+        let taken = user_home.join("Mirror Journeys/garden");
+        fs::create_dir_all(taken.join("project")).unwrap();
+        fs::write(taken.join("project/readme.md"), "mine").unwrap();
+        let preview = preview_ground(&input_in(&user_home, &mirror_home, &[])).unwrap();
+        assert_eq!(preview.existing, GroundExisting::FolderWithFiles);
+        assert_eq!(preview.already_there, vec!["project/readme.md".to_string()]);
+        assert_eq!(preview.would_add.len(), 4);
+    }
+
+    #[test]
+    fn a_preview_of_a_chosen_folder_names_what_will_be_added_and_what_stays() {
+        let root = scratch("preview-chosen");
+        let user_home = root.join("home");
+        let mirror_home = root.join("mirror-home");
+        let chosen = root.join("chosen");
+        fs::create_dir_all(chosen.join("process")).unwrap();
+        fs::write(chosen.join("process/agreements.md"), "mine").unwrap();
+        fs::write(chosen.join("notes.md"), "mine").unwrap();
+        let input = GroundInput { folder: Some(chosen.as_path()), ..input_in(&user_home, &mirror_home, &[]) };
+        let before = tree_of(&root);
+        let preview = preview_ground(&input).unwrap();
+        assert_eq!(preview.folder, chosen);
+        assert_eq!(preview.source, GroundSource::Chosen);
+        assert_eq!(preview.already_there, vec!["process/agreements.md".to_string()]);
+        assert_eq!(preview.would_add, vec!["project/readme.md", "project/history.md", "product/readme.md", "product/decisions.md"]);
+        assert_eq!(tree_of(&root), before);
+    }
+
+    #[test]
+    fn a_preview_of_a_folder_that_cannot_be_used_is_refused_in_the_commands_words() {
+        let root = scratch("preview-refused");
+        let user_home = root.join("home");
+        let mirror_home = root.join("mirror-home");
+        fs::create_dir_all(&user_home).unwrap();
+        let gone = root.join("gone");
+        let input = GroundInput { folder: Some(gone.as_path()), ..input_in(&user_home, &mirror_home, &[]) };
+        assert!(preview_ground(&input).unwrap_err().contains("does not exist"));
+        let bad = GroundInput { slug: "a b", ..input_in(&user_home, &mirror_home, &[]) };
+        assert!(preview_ground(&bad).is_err());
+    }
+
+    // CV-017.DS-001.US-2: a characterization, not a change. The Agentic Field lists a Journey's folder with
+    // `list_journey_documentation_at`; this pins that it shows the ground the command makes.
+    #[test]
+    fn the_agentic_field_lists_the_three_folders_and_the_five_files_of_a_new_ground() {
+        let root = scratch("field");
+        let folder = root.join("garden");
+        create_ground(&folder, &starting_files("The Garden", "Vegetables.", DATE)).unwrap();
+
+        let top = crate::list_journey_documentation_at(&folder, None).unwrap();
+        assert_eq!(top.status, "ready");
+        assert_eq!(top.items.iter().map(|node| node.name.as_str()).collect::<Vec<_>>(), vec!["process", "product", "project"]);
+
+        let mut listed = Vec::new();
+        for level in ["project", "process", "product"] {
+            let inside = crate::list_journey_documentation_at(&folder, Some(level)).unwrap();
+            for node in &inside.items {
+                assert_eq!(node.kind, "file", "{}", node.relative_path);
+                assert_eq!(node.preview_kind, "markdown", "{} opens in the viewer", node.relative_path);
+                listed.push(node.relative_path.clone());
+            }
+        }
+        listed.sort();
+        let mut want: Vec<String> = FIVE.iter().map(|path| path.to_string()).collect();
+        want.sort();
+        assert_eq!(listed, want);
     }
 }

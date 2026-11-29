@@ -2,7 +2,7 @@
 
 # CV-017.DS-001.US-2 - See the Ground Ready
 
-**Status:** 🟡 Planned
+**Status:** 🔵 In progress
 **Type:** User Story
 
 ---
@@ -43,3 +43,21 @@ Then it is the person's own text, unchanged
 ## Validation
 
 The Navigator's look in the dev app, on the Journeys made for US-1.
+
+## Evidence
+
+Built on 2026-11-29. No change to the Agentic Field was needed, so this story added one test that
+characterizes it, and that test passed on its first run: it is evidence that the field already shows
+the ground, not a test that drove a change.
+
+`the_agentic_field_lists_the_three_folders_and_the_five_files_of_a_new_ground` (`journey_ground.rs`)
+creates a ground in a temporary folder and lists it with `list_journey_documentation_at`, the function
+the field uses. The top level holds `process`, `product` and `project`; each of their five files is a
+file whose preview kind is Markdown, so it opens in the viewer. The omitted names (hidden folders,
+`node_modules`, `dist`, `build` and the like) do not touch any of them.
+
+**What this does not show.** That the field, in the running app, shows them right after a create: the
+tree it reads is the Journey's registered folder, and whether the app reloads that view when the Journey
+appears has not been observed. That, and the project readme carrying the name and the description as
+seen in the viewer, are the Navigator's look in the dev app. The case of an existing folder that held a
+project readme is covered by the TS-2 tests, which assert the file is byte for byte as it was.

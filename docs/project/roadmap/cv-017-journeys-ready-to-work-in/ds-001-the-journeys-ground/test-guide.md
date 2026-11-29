@@ -71,6 +71,15 @@ an old build and is not a valid test.
 
 ## Validation Evidence
 
-Pending implementation and validation. Each story records its own evidence in its file as it is built:
-the baseline counts, the counts at the end, and the Git measurement of TS-2. This section is completed
-with the dev run's observations after the Navigator's run.
+Each story records its own evidence in its file. The aggregate counts, taken on 2026-11-29 in a clean
+environment:
+
+| Suite | Baseline before any change | After the five stories | New |
+|-------|----------------------------|------------------------|-----|
+| Vitest | 401 files, 3358 passed, 4 skipped | 403 files, 3385 passed, 4 skipped | 27 |
+| Cargo | 598 passed, 12 ignored | 624 passed, 12 ignored | 26 |
+| Command census | 132 | 134 | 2 (`create_journey_ground`, `preview_journey_ground`) |
+
+`tsc` is clean, `roadmap:check` reads READY, and no compiler warning was added. The Git measurement of
+TS-2 is in its story file. The dev run's observations are completed here after the Navigator's run;
+nothing in the Navigator table above has been observed yet.

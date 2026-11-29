@@ -210,7 +210,9 @@ mod tests {
         // them as dropped files, serialised and off the main thread: 131 → 132.
         // CV-017.DS-001.TS-2 added `create_journey_ground`, serialised and off the main thread, which makes
         // the folder and the five starting files of a Journey about to be created: 132 → 133.
-        assert_eq!(v.len(), 133, "the command census changed; update SOURCES or this count");
+        // CV-017.DS-001.US-1 added `preview_journey_ground`, serialised and off the main thread, a read of the
+        // folder the form would create and of which starting files it would add: 133 → 134.
+        assert_eq!(v.len(), 134, "the command census changed; update SOURCES or this count");
         v
     }
 

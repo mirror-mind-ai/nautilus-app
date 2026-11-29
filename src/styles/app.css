@@ -972,6 +972,11 @@ textarea {
 
 .journey-path-picker { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .journey-path-picker button { padding: 7px 12px; border-radius: 8px; }
+.journey-ground-field { display: grid; gap: 6px; margin: 0; padding: 8px 10px 10px; border: 1px solid rgba(var(--ui-accent-rgb), 0.16); border-radius: 8px; min-width: 0; }
+.journey-ground-field legend { padding: 0 4px; color: #9eb0b4; font-size: 0.72rem; }
+.journey-ground-choice { display: flex; align-items: center; gap: 8px; }
+.journey-ground-notes { display: grid; gap: 4px; color: #9eb0b4; font-size: 0.72rem; }
+.journey-ground-notes p { margin: 0; overflow-wrap: anywhere; }
 .journey-admin-summary {
   padding: 9px 10px;
   border: 1px solid rgba(var(--ui-accent-rgb), 0.16);
@@ -8821,7 +8826,10 @@ dd {
   .journey-appearance-fieldset legend,
   .journey-appearance-fieldset > p,
   .journey-custom-image-control small,
-  .journey-appearance-message
+  .journey-appearance-message,
+  .journey-ground-field legend,
+  .journey-ground-choice,
+  .journey-ground-notes
 ) {
   color: var(--light-muted);
 }
