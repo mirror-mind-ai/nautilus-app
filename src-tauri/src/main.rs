@@ -4476,15 +4476,7 @@ fn inspect_dedicated_pi_transcript(
             &app, &journey_id, &thread_id, generation, &session_id, &session_file,
         )?;
     }
-    let metadata = fs::symlink_metadata(&session_file)
-        .map_err(|_| "Dedicated Pi session JSONL is unavailable.".to_string())?;
-    if metadata.file_type().is_symlink() || !metadata.is_file() || metadata.len() > 256 * 1024 * 1024 {
-        return Err("Dedicated Pi session JSONL exceeds its inspection bound.".to_string());
-    }
-    inspect_pi_transcript_with_scope(
-        &fs::read_to_string(session_file).map_err(|_| "Dedicated Pi session JSONL is unavailable.".to_string())?,
-        scope,
-    )
+    inspect_pi_transcript_at(Path::new(&session_file), scope, PI_TRANSCRIPT_WINDOW_BOUND)
 }
 
 /// CR160: the branch leaf, read from the tail of the session file alone.
@@ -5287,46 +5279,71 @@ fn project_active_pi_branch(content: &str) -> Result<Vec<PiBranchEntry>, String>
         let value: Value = serde_json::from_str(line).map_err(|_| "Dedicated Pi session JSONL is invalid.".to_string())?;
         if value.get("type").and_then(Value::as_str) == Some("session") { continue; }
         let Some(id) = value.get("id").and_then(Value::as_str) else { continue };
-        let message = value.get("message");
         if entries.len() >= 1_000_000 {
             return Err("Dedicated Pi session exceeds its entry bound.".to_string());
         }
         if !entry_ids.insert(id.to_string()) {
             return Err("Dedicated Pi session contains duplicate entry identity.".to_string());
         }
-        entries.push(PiBranchEntry {
-            id: id.to_string(),
-            parent_id: value.get("parentId").and_then(Value::as_str).map(str::to_string),
-            entry_type: value.get("type").and_then(Value::as_str).unwrap_or("unknown").to_string(),
-            role: message.and_then(|item| item.get("role")).and_then(Value::as_str).map(str::to_string),
-            text: message.map(extract_pi_visible_text).unwrap_or_default(),
-            stop_reason: message.and_then(|item| item.get("stopReason")).and_then(Value::as_str).map(str::to_string),
-            error_message: message.and_then(|item| item.get("errorMessage")).and_then(Value::as_str).map(str::to_string),
-            timestamp: value.get("timestamp").and_then(Value::as_str).unwrap_or("").to_string(),
-            native_content: message.and_then(|item| item.get("content")).cloned().unwrap_or(Value::Null),
-            tool_call_id: message.and_then(|item| item.get("toolCallId")).and_then(Value::as_str).map(str::to_string),
-            tool_name: message.and_then(|item| item.get("toolName")).and_then(Value::as_str).map(str::to_string),
-            is_error: message.and_then(|item| item.get("isError")).and_then(Value::as_bool),
-            provider: message.and_then(|item| item.get("provider")).and_then(Value::as_str).map(str::to_string),
-            model: message.and_then(|item| item.get("model")).and_then(Value::as_str).map(str::to_string),
-            first_kept_entry_id: value.get("firstKeptEntryId").and_then(Value::as_str).map(str::to_string),
-            summary: value.get("summary").and_then(Value::as_str).map(str::to_string),
-            mirror_persona: delivered_context_persona(&value),
-            mirror_persona_none: delivered_context_names_no_persona(&value),
-        });
+        entries.push(pi_branch_entry(&value, id));
     }
+    Ok(active_pi_branch_indices(&entries)?.into_iter().map(|index| entries[index].clone()).collect())
+}
+
+fn pi_branch_entry(value: &Value, id: &str) -> PiBranchEntry {
+    let message = value.get("message");
+    PiBranchEntry {
+        text: message.map(extract_pi_visible_text).unwrap_or_default(),
+        native_content: message.and_then(|item| item.get("content")).cloned().unwrap_or(Value::Null),
+        ..light_pi_branch_entry(value, id)
+    }
+}
+
+/// CR307: an entry as the first pass keeps it, without what only the window needs.
+fn light_pi_branch_entry(value: &Value, id: &str) -> PiBranchEntry {
+    let message = value.get("message");
+    let role = message.and_then(|item| item.get("role")).and_then(Value::as_str).map(str::to_string);
+    let text = match role.as_deref() {
+        Some("user" | "assistant") => message.map(extract_pi_visible_text).unwrap_or_default(),
+        _ => String::new(),
+    };
+    PiBranchEntry {
+        id: id.to_string(),
+        parent_id: value.get("parentId").and_then(Value::as_str).map(str::to_string),
+        entry_type: value.get("type").and_then(Value::as_str).unwrap_or("unknown").to_string(),
+        role,
+        text,
+        stop_reason: message.and_then(|item| item.get("stopReason")).and_then(Value::as_str).map(str::to_string),
+        error_message: message.and_then(|item| item.get("errorMessage")).and_then(Value::as_str).map(str::to_string),
+        timestamp: value.get("timestamp").and_then(Value::as_str).unwrap_or("").to_string(),
+        native_content: Value::Null,
+        tool_call_id: message.and_then(|item| item.get("toolCallId")).and_then(Value::as_str).map(str::to_string),
+        tool_name: message.and_then(|item| item.get("toolName")).and_then(Value::as_str).map(str::to_string),
+        is_error: message.and_then(|item| item.get("isError")).and_then(Value::as_bool),
+        provider: message.and_then(|item| item.get("provider")).and_then(Value::as_str).map(str::to_string),
+        model: message.and_then(|item| item.get("model")).and_then(Value::as_str).map(str::to_string),
+        first_kept_entry_id: value.get("firstKeptEntryId").and_then(Value::as_str).map(str::to_string),
+        summary: value.get("summary").and_then(Value::as_str).map(str::to_string),
+        mirror_persona: delivered_context_persona(value),
+        mirror_persona_none: delivered_context_names_no_persona(value),
+    }
+}
+
+/// The active branch, as indices into `entries` in file order: the ancestry of the last entry.
+fn active_pi_branch_indices(entries: &[PiBranchEntry]) -> Result<Vec<usize>, String> {
     if entries.is_empty() { return Ok(Vec::new()); }
     let by_id = entries.iter().enumerate().map(|(index, entry)| (entry.id.as_str(), index))
         .collect::<std::collections::HashMap<_, _>>();
     let mut branch = Vec::new();
-    let mut cursor = entries.last();
+    let mut cursor = Some(entries.len() - 1);
     let mut seen = std::collections::HashSet::new();
-    while let Some(entry) = cursor {
+    while let Some(index) = cursor {
+        let entry = &entries[index];
         if !seen.insert(entry.id.as_str()) { return Err("Dedicated Pi ancestry contains a cycle.".to_string()); }
-        branch.push(entry.clone());
+        branch.push(index);
         cursor = match entry.parent_id.as_deref() {
-            Some(parent) => Some(&entries[*by_id.get(parent)
-                .ok_or_else(|| "Dedicated Pi ancestry references a missing parent.".to_string())?]),
+            Some(parent) => Some(*by_id.get(parent)
+                .ok_or_else(|| "Dedicated Pi ancestry references a missing parent.".to_string())?),
             None => None,
         };
     }
@@ -5369,7 +5386,131 @@ fn inspect_pi_transcript_with_scope(
     content: &str,
     scope: PiTranscriptScope,
 ) -> Result<DedicatedPiTranscriptInspection, String> {
-    let branch = project_active_pi_branch(content)?;
+    inspect_pi_transcript_from_reader(Cursor::new(content.as_bytes()), scope, u64::MAX)
+}
+
+/// CR307: what one inspection may hold in full, from the window's first entry to the end.
+const PI_TRANSCRIPT_WINDOW_BOUND: u64 = 256 * 1024 * 1024;
+
+fn inspect_pi_transcript_at(
+    path: &Path,
+    scope: PiTranscriptScope,
+    window_bound: u64,
+) -> Result<DedicatedPiTranscriptInspection, String> {
+    let metadata = fs::symlink_metadata(path)
+        .map_err(|_| "Dedicated Pi session JSONL is unavailable.".to_string())?;
+    if metadata.file_type().is_symlink() || !metadata.is_file() {
+        return Err("Dedicated Pi session JSONL is unavailable.".to_string());
+    }
+    let file = fs::File::open(path).map_err(|_| "Dedicated Pi session JSONL is unavailable.".to_string())?;
+    inspect_pi_transcript_from_reader(BufReader::new(file), scope, window_bound)
+}
+
+/**
+CR307: the bound used to be on the file, because the whole session was read into one string and
+every entry was built with its native content before the window was cut. A Journey's history only
+grows, so a long-lived conversation could no longer be opened at all (Nautilus App, at 269 MB, to
+show a current segment of 1.2 MB).
+
+So the session is read twice. The first pass keeps every entry light: no native content, and text
+only for the user and the assistant, which the turns and the envelope count read on the whole
+branch. Every structural fact and the cut come from it. The second pass reads from the window's
+first entry to the end the first pass measured, and builds exactly the window's entries in full.
+The bound is on that range, which is what is held in full.
+*/
+fn inspect_pi_transcript_from_reader<R: BufRead + std::io::Seek>(
+    mut reader: R,
+    scope: PiTranscriptScope,
+    window_bound: u64,
+) -> Result<DedicatedPiTranscriptInspection, String> {
+    let mut line = Vec::new();
+    let mut entries = Vec::new();
+    let mut offsets = Vec::new();
+    let mut entry_ids = std::collections::HashSet::new();
+    let mut end = 0_u64;
+    while let Some((read, value)) = read_pi_session_value(&mut reader, &mut line)? {
+        let start = end;
+        end += read as u64;
+        if value.get("type").and_then(Value::as_str) == Some("session") { continue; }
+        let Some(id) = value.get("id").and_then(Value::as_str) else { continue };
+        if entries.len() >= 1_000_000 {
+            return Err("Dedicated Pi session exceeds its entry bound.".to_string());
+        }
+        if !entry_ids.insert(id.to_string()) {
+            return Err("Dedicated Pi session contains duplicate entry identity.".to_string());
+        }
+        entries.push(light_pi_branch_entry(&value, id));
+        offsets.push(start);
+    }
+    let indices = active_pi_branch_indices(&entries)?;
+    let mut entries = entries.into_iter().map(Some).collect::<Vec<_>>();
+    let mut branch = indices.iter()
+        .map(|index| entries[*index].take().expect("an ancestry visits each entry once"))
+        .collect::<Vec<_>>();
+    let cut = pi_transcript_cut(&branch, scope);
+    if cut < branch.len() {
+        let from = offsets[indices[cut]];
+        if end - from > window_bound {
+            return Err("Dedicated Pi session window exceeds its loading bound.".to_string());
+        }
+        let mut window = branch[cut..].iter().enumerate()
+            .map(|(index, entry)| (entry.id.clone(), cut + index))
+            .collect::<std::collections::HashMap<_, _>>();
+        reader.seek(std::io::SeekFrom::Start(from))
+            .map_err(|_| "Dedicated Pi session JSONL is unavailable.".to_string())?;
+        // Only what the first pass measured: an entry appended since belongs to no branch it saw.
+        let mut reader = reader.take(end - from);
+        while let Some((_, value)) = read_pi_session_value(&mut reader, &mut line)? {
+            let Some(id) = value.get("id").and_then(Value::as_str) else { continue };
+            let Some(index) = window.remove(id) else { continue };
+            let entry = pi_branch_entry(&value, id);
+            if entry.parent_id != branch[index].parent_id {
+                return Err("Dedicated Pi session changed while it was read.".to_string());
+            }
+            branch[index] = entry;
+        }
+        if !window.is_empty() {
+            return Err("Dedicated Pi session changed while it was read.".to_string());
+        }
+    }
+    inspect_pi_branch(branch, scope)
+}
+
+/// One line of a session, split as `str::lines` splits it, with how many bytes it took; `None` at
+/// the end.
+fn read_pi_session_value(reader: &mut impl BufRead, line: &mut Vec<u8>) -> Result<Option<(usize, Value)>, String> {
+    line.clear();
+    let read = reader.read_until(b'\n', line)
+        .map_err(|_| "Dedicated Pi session JSONL is unavailable.".to_string())?;
+    if read == 0 { return Ok(None); }
+    let text = match line.strip_suffix(b"\n") {
+        Some(rest) => rest.strip_suffix(b"\r").unwrap_or(rest),
+        None => &line[..],
+    };
+    let text = std::str::from_utf8(text).map_err(|_| "Dedicated Pi session JSONL is unavailable.".to_string())?;
+    let value = serde_json::from_str(text).map_err(|_| "Dedicated Pi session JSONL is invalid.".to_string())?;
+    Ok(Some((read, value)))
+}
+
+/// Where the window starts on the branch: Pi's own retained tail for the current segment.
+fn pi_transcript_cut(branch: &[PiBranchEntry], scope: PiTranscriptScope) -> usize {
+    match scope {
+        PiTranscriptScope::Complete => 0,
+        PiTranscriptScope::CurrentSegment => branch.iter().rev()
+            .find_map(|entry| if entry.entry_type == "compaction" {
+                entry.first_kept_entry_id.clone()
+            } else {
+                None
+            })
+            .and_then(|retained| branch.iter().position(|entry| entry.id == retained))
+            .unwrap_or(0),
+    }
+}
+
+fn inspect_pi_branch(
+    branch: Vec<PiBranchEntry>,
+    scope: PiTranscriptScope,
+) -> Result<DedicatedPiTranscriptInspection, String> {
     let mut pending_user_entry_id = None;
     for entry in &branch {
         match entry.role.as_deref() {
@@ -5384,17 +5525,7 @@ fn inspect_pi_transcript_with_scope(
         .filter(|entry| entry.role.as_deref() == Some("user"))
         .filter(|entry| project_dedicated_user_text_and_envelope(&entry.text).1 == "unknown")
         .count();
-    let cut = match scope {
-        PiTranscriptScope::Complete => 0,
-        PiTranscriptScope::CurrentSegment => branch.iter().rev()
-            .find_map(|entry| if entry.entry_type == "compaction" {
-                entry.first_kept_entry_id.clone()
-            } else {
-                None
-            })
-            .and_then(|retained| branch.iter().position(|entry| entry.id == retained))
-            .unwrap_or(0),
-    };
+    let cut = pi_transcript_cut(&branch, scope);
     let window_branch = &branch[cut..];
     let window = PiTranscriptWindow {
         scope: match scope {
@@ -11208,7 +11339,8 @@ mod tests {
         manual_compaction_args, materialize_empty_pi_session, parse_pi_compaction_response, ProviderConfig,
         parse_pi_session_state,
         inspect_complete_pi_transcript, inspect_pi_transcript_with_scope, parse_pi_transcript_scope,
-        PiTranscriptScope,
+        PiTranscriptScope, inspect_pi_branch, inspect_pi_transcript_at, inspect_pi_transcript_from_reader,
+        PI_TRANSCRIPT_WINDOW_BOUND,
         latest_pi_leaf_entry_id, project_complete_pi_transcript, project_conversation_segment_manifest,
         project_active_pi_branch, project_pi_turn_spanning,
         PiChapterClosure,
@@ -12206,6 +12338,184 @@ mod tests {
         assert!(parse_pi_transcript_scope(Some("")).is_err());
         assert!(parse_pi_transcript_scope(Some("everything")).is_err());
         assert!(parse_pi_transcript_scope(Some("CURRENT_SEGMENT")).is_err());
+    }
+
+    // CR307: chapters that call a tool, whose results are most of a real session's bytes, with an
+    // abandoned retry and, in the last chapter, Mirror's context signing as a persona.
+    fn cr307_session(chapters: usize, result_bytes: usize) -> String {
+        let mut lines = vec![r#"{"type":"session","id":"cr307-session"}"#.to_string()];
+        let mut parent: Option<String> = None;
+        for chapter in 1..=chapters {
+            let at = |second: usize| format!("2026-11-29T{:02}:00:{:02}Z", chapter, second);
+            lines.push(json!({
+                "type":"message", "id":format!("user-{chapter}"), "parentId":parent, "timestamp":at(0),
+                "message":{"role":"user","content":[{"type":"text","text":format!("Question {chapter}")}]}
+            }).to_string());
+            let mut asked = format!("user-{chapter}");
+            if chapter == chapters {
+                lines.push(json!({
+                    "type":"custom_message", "id":format!("context-{chapter}"), "parentId":asked, "timestamp":at(1),
+                    "customType":"mirror-context",
+                    "content":"=== mirror context delivered by the runtime for this turn: full \u{2014} answer as the mirror; sign \u{25c7} tech-nerd ===\nidentity"
+                }).to_string());
+                asked = format!("context-{chapter}");
+            }
+            if chapter == 2 {
+                lines.push(json!({
+                    "type":"message", "id":"abandoned-2", "parentId":asked, "timestamp":at(2),
+                    "message":{"role":"assistant","content":[{"type":"text","text":"A retry left behind"}],"stopReason":"error","errorMessage":"overloaded"}
+                }).to_string());
+            }
+            lines.push(json!({
+                "type":"message", "id":format!("call-{chapter}"), "parentId":asked, "timestamp":at(3),
+                "message":{"role":"assistant","content":[{"type":"toolCall","id":format!("tool-{chapter}"),"name":"read","arguments":{"path":"README.md"}}],
+                    "stopReason":"toolUse","provider":"anthropic","model":"claude-opus-5-5"}
+            }).to_string());
+            lines.push(json!({
+                "type":"message", "id":format!("result-{chapter}"), "parentId":format!("call-{chapter}"), "timestamp":at(4),
+                "message":{"role":"toolResult","toolCallId":format!("tool-{chapter}"),"toolName":"read","isError":false,
+                    "content":[{"type":"text","text":"r".repeat(result_bytes)}]}
+            }).to_string());
+            lines.push(json!({
+                "type":"message", "id":format!("answer-{chapter}"), "parentId":format!("result-{chapter}"), "timestamp":at(5),
+                "message":{"role":"assistant","content":[{"type":"text","text":format!("Answer {chapter}")}],"stopReason":"stop"}
+            }).to_string());
+            parent = Some(format!("answer-{chapter}"));
+            if chapter < chapters {
+                lines.push(json!({
+                    "type":"compaction", "id":format!("compaction-{chapter}"), "parentId":parent,
+                    "firstKeptEntryId":format!("answer-{chapter}"), "timestamp":at(30),
+                    "summary":format!("## Goal\nChapter {chapter} closed.")
+                }).to_string());
+                parent = Some(format!("compaction-{chapter}"));
+            }
+        }
+        lines.join("\n") + "\n"
+    }
+
+    fn cr307_temp_session(name: &str, content: &str) -> PathBuf {
+        let root = std::env::temp_dir().join(format!("cr307-{}-{}", name, std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        let path = root.join("session.jsonl");
+        fs::write(&path, content).unwrap();
+        path
+    }
+
+    #[test]
+    fn cr307_the_two_pass_reading_returns_what_the_one_pass_projection_returns() {
+        let ending_in_compaction = format!(
+            "{}\n{}",
+            chaptered_session(2),
+            r###"{"type":"compaction","id":"compaction-2","parentId":"assistant-2-2","firstKeptEntryId":"assistant-2-2","timestamp":"2026-09-20T23:00:00Z","summary":"## Goal\nChapter 2 closed."}"###,
+        );
+        let sessions = [
+            chaptered_session(1),
+            chaptered_session(4),
+            ending_in_compaction,
+            cr307_session(1, 512),
+            cr307_session(4, 512),
+        ];
+        for session in &sessions {
+            for scope in [PiTranscriptScope::Complete, PiTranscriptScope::CurrentSegment] {
+                let one_pass = inspect_pi_branch(project_active_pi_branch(session).unwrap(), scope).unwrap();
+                assert_eq!(inspect_pi_transcript_with_scope(session, scope).unwrap(), one_pass);
+            }
+        }
+        // The window's tool result arrives with its content, the persona with its request.
+        let scoped = inspect_pi_transcript_with_scope(&cr307_session(4, 512), PiTranscriptScope::CurrentSegment).unwrap();
+        assert_eq!(scoped.window.from_entry_id.as_deref(), Some("answer-3"));
+        let result = scoped.entries.iter().find(|entry| entry.entry_id == "result-4").unwrap();
+        assert_eq!(result.visible_text.len(), 512);
+        assert!(result.native_content.is_array());
+        let request = scoped.entries.iter().find(|entry| entry.entry_id == "user-4").unwrap();
+        assert_eq!(request.mirror_persona.as_deref(), Some("tech-nerd"));
+    }
+
+    #[test]
+    fn cr307_a_session_larger_than_the_bound_opens_at_its_current_segment() {
+        let content = cr307_session(4, 64 * 1024);
+        let path = cr307_temp_session("bound", &content);
+        let bound = 128 * 1024;
+        assert!(fs::metadata(&path).unwrap().len() > bound);
+
+        let scoped = inspect_pi_transcript_at(&path, PiTranscriptScope::CurrentSegment, bound).unwrap();
+        assert_eq!(scoped, inspect_pi_transcript_with_scope(&content, PiTranscriptScope::CurrentSegment).unwrap());
+        assert_eq!(scoped.compaction_count, 3);
+        assert_eq!(scoped.turns.len(), 4);
+
+        // The whole branch is what the complete scope loads, so the bound is still met there.
+        assert_eq!(
+            inspect_pi_transcript_at(&path, PiTranscriptScope::Complete, bound).unwrap_err(),
+            "Dedicated Pi session window exceeds its loading bound.",
+        );
+        assert_eq!(PI_TRANSCRIPT_WINDOW_BOUND, 256 * 1024 * 1024);
+        fs::remove_dir_all(path.parent().unwrap()).unwrap();
+    }
+
+    // Reads one content until the first seek and another one after it, as a file rewritten between
+    // the two passes would.
+    struct RewrittenBetweenPasses {
+        first: std::io::Cursor<Vec<u8>>,
+        second: std::io::Cursor<Vec<u8>>,
+        rewritten: bool,
+    }
+
+    impl std::io::Read for RewrittenBetweenPasses {
+        fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+            if self.rewritten { self.second.read(buffer) } else { self.first.read(buffer) }
+        }
+    }
+
+    impl std::io::Seek for RewrittenBetweenPasses {
+        fn seek(&mut self, position: std::io::SeekFrom) -> std::io::Result<u64> {
+            self.rewritten = true;
+            self.second.seek(position)
+        }
+    }
+
+    #[test]
+    fn cr307_a_window_entry_the_full_pass_cannot_find_is_refused_not_returned_empty() {
+        let content = cr307_session(4, 512);
+        let rewritten = content.replace("result-4", "result-X");
+        assert_eq!(rewritten.len(), content.len());
+        let reader = std::io::BufReader::new(RewrittenBetweenPasses {
+            first: std::io::Cursor::new(content.into_bytes()),
+            second: std::io::Cursor::new(rewritten.into_bytes()),
+            rewritten: false,
+        });
+        assert_eq!(
+            inspect_pi_transcript_from_reader(reader, PiTranscriptScope::CurrentSegment, u64::MAX).unwrap_err(),
+            "Dedicated Pi session changed while it was read.",
+        );
+    }
+
+    // CR307's measurement against a real session, which is private data and never a fixture:
+    // CR307_SESSION_FILE=<copy of a session> [CR307_READING=one_pass|two_pass] cargo test cr307_measure -- --ignored --nocapture
+    #[test]
+    #[ignore = "reads a real Pi session named by CR307_SESSION_FILE"]
+    fn cr307_measure_a_real_session() {
+        let path = PathBuf::from(std::env::var("CR307_SESSION_FILE").unwrap());
+        let reading = std::env::var("CR307_READING").unwrap_or_default();
+        let started = std::time::Instant::now();
+        let one_pass = (reading != "two_pass").then(|| inspect_pi_branch(
+            project_active_pi_branch(&fs::read_to_string(&path).unwrap()).unwrap(),
+            PiTranscriptScope::CurrentSegment,
+        ).unwrap());
+        let one_pass_elapsed = started.elapsed();
+        let started = std::time::Instant::now();
+        let two_pass = (reading != "one_pass").then(|| inspect_pi_transcript_at(
+            &path, PiTranscriptScope::CurrentSegment, PI_TRANSCRIPT_WINDOW_BOUND,
+        ).unwrap());
+        let two_pass_elapsed = started.elapsed();
+        if let (Some(one_pass), Some(two_pass)) = (&one_pass, &two_pass) {
+            assert_eq!(two_pass, one_pass);
+        }
+        let inspection = two_pass.or(one_pass).unwrap();
+        println!(
+            "one pass {:?}, two passes {:?}; {} entries on the branch, {} in the window, {} turns, {} compactions",
+            one_pass_elapsed, two_pass_elapsed, inspection.active_entry_count, inspection.entries.len(),
+            inspection.turns.len(), inspection.compaction_count,
+        );
     }
 
     #[test]
