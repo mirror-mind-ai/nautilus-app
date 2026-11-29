@@ -2,7 +2,7 @@
 
 # CV-017.DS-001.TS-3 - Create, Then Register
 
-**Status:** 🟡 Candidate
+**Status:** 🟡 Planned
 **Type:** Technical Story
 
 ---

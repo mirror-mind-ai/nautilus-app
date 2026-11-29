@@ -2,8 +2,9 @@
 
 # CV-017 - Journeys Ready to Work In
 
-**Status:** 🟡 Candidate. Captured on 2026-11-28 from an accepted exploration, at the Navigator's
-request to turn its design into this roadmap. It is not selected, and no code has changed.
+**Status:** 🔵 In progress. Captured on 2026-11-28 from an accepted exploration, at the Navigator's
+request to turn its design into this roadmap. DS-001 was pulled on 2026-11-29 and is being built;
+the other six Delivery Stories are not selected.
 
 ## Outcome
 
@@ -117,7 +118,7 @@ These are facts read in the code, not decisions.
 
 | Code | Delivery Story | Outcome | Status |
 |------|----------------|---------|--------|
-| [CV-017.DS-001](ds-001-the-journeys-ground/index.md) | The Journey's Ground | When a Journey is created, the app plans its folder from the tree, creates it with the five starting files of the triad and registers it, with no model; the person can choose an existing folder instead, and nothing that exists is overwritten | 🟡 Candidate |
+| [CV-017.DS-001](ds-001-the-journeys-ground/index.md) | The Journey's Ground | When a Journey is created, the app plans its folder from the tree, creates it with the five starting files of the triad and registers it, with no model; the person can choose an existing folder instead, and nothing that exists is overwritten | 🔵 In progress |
 | [CV-017.DS-002](ds-002-the-briefing-and-its-working-agreement/index.md) | The Briefing and Its Working Agreement | A new Journey's briefing carries the app's fixed parts unchanged and the agent's written parts, a deterministic check says whether it is whole, and real turns show whether the agreement holds | 🟡 Candidate |
 | [CV-017.DS-003](ds-003-the-journeys-language/index.md) | The Journey's Language | Every Journey has a language, filled from the system language, and the texts the app writes for it reach that language once, with an English fallback that names it | 🟡 Candidate |
 | [CV-017.DS-004](ds-004-start-and-set-up/index.md) | Start and Set Up | On a Journey not yet started, Start and set up fills the composer with a short message the app composed, after a notice says what will happen, and the empty conversation shows the Journey's level until it is complete | 🟡 Candidate |

@@ -2,7 +2,7 @@
 
 # CV-017.DS-001.US-2 - See the Ground Ready
 
-**Status:** 🟡 Candidate
+**Status:** 🟡 Planned
 **Type:** User Story
 
 ---

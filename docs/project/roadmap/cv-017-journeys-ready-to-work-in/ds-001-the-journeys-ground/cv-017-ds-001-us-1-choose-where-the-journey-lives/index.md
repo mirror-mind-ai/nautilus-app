@@ -2,7 +2,7 @@
 
 # CV-017.DS-001.US-1 - Choose Where the Journey Lives
 
-**Status:** 🟡 Candidate
+**Status:** 🟡 Planned
 **Type:** User Story
 
 ---

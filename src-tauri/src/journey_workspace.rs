@@ -158,6 +158,114 @@ fn neutral_folder(journey_id: &str, user_home: &Path) -> Result<PathBuf, String>
     Ok(folder)
 }
 
+/// CV-017.DS-001.TS-1: where a Journey is created from.
+#[derive(Debug, PartialEq, Clone, Copy)]
+#[allow(dead_code)]
+pub(crate) enum GroundParent<'a> {
+    /// A child: its folder goes inside the parent's, which is the parent's registered folder when
+    /// usable and its neutral folder otherwise, by the rules a turn uses.
+    Journey { id: &'a str, registered: Option<&'a Path> },
+    /// A root Journey: the registered folders of the other root Journeys that have one.
+    Root { siblings: &'a [PathBuf] },
+}
+
+/// Which rule chose the folder, carried as data so the form can say it.
+#[derive(Debug, PartialEq, Clone, Copy)]
+#[allow(dead_code)]
+pub(crate) enum GroundRule {
+    InsideParent,
+    /// The folder every other root Journey's folder sits in, when they agree.
+    SharedRoot,
+    DefaultRoot,
+}
+
+/// What is at the planned path now. A link is named, never followed.
+#[derive(Debug, PartialEq, Clone, Copy)]
+#[allow(dead_code)]
+pub(crate) enum GroundExisting {
+    Nothing,
+    EmptyFolder,
+    FolderWithFiles,
+    NotAFolder,
+    Link,
+}
+
+#[derive(Debug, PartialEq)]
+#[allow(dead_code)]
+pub(crate) struct GroundPlan {
+    pub path: PathBuf,
+    pub rule: GroundRule,
+    pub existing: GroundExisting,
+}
+
+/// CV-017.DS-001.TS-1: the folder a new Journey would be created in, decided without writing
+/// anything. The folder is named by the slug, inside its parent's folder or, for a root Journey,
+/// inside the folder the other root Journeys share, `~/Mirror Journeys` when they do not agree.
+/// A link where the folder's own parent would be is refused, as `neutral_folder` refuses it.
+#[allow(dead_code)]
+pub(crate) fn plan_journey_ground(
+    slug: &str,
+    parent: GroundParent<'_>,
+    mirror_home: &Path,
+    user_home: &Path,
+) -> Result<GroundPlan, String> {
+    plain_folder_name(slug)?;
+    let (base, rule) = match parent {
+        GroundParent::Journey { id, registered } => {
+            (plan_journey_workspace(id, registered, mirror_home, user_home)?.path, GroundRule::InsideParent)
+        }
+        GroundParent::Root { siblings } => match shared_root(siblings, mirror_home) {
+            Some(shared) => (shared, GroundRule::SharedRoot),
+            None => (user_home.join(NEUTRAL_FOLDER), GroundRule::DefaultRoot),
+        },
+    };
+    match fs::symlink_metadata(&base) {
+        Ok(metadata) if metadata.file_type().is_symlink() => {
+            return Err(format!("{} is a link, and a Journey's folder is not made through a link.", base.display()));
+        }
+        Ok(metadata) if !metadata.is_dir() => return Err(format!("{} is not a folder.", base.display())),
+        Ok(_) => {}
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(error) => return Err(format!("Could not read {}: {error}", base.display())),
+    }
+    let path = base.join(slug);
+    let existing = existing_at(&path)?;
+    Ok(GroundPlan { path, rule, existing })
+}
+
+/// The folder every sibling's folder sits in, only when there is at least one, each is an absolute
+/// path, and all of them agree on a folder that exists and is not the Mirror home or inside it.
+fn shared_root(siblings: &[PathBuf], mirror_home: &Path) -> Option<PathBuf> {
+    let mut shared: Option<PathBuf> = None;
+    for sibling in siblings {
+        if !sibling.is_absolute() {
+            return None;
+        }
+        let root = usable_project_path(sibling.parent()?, mirror_home).ok()?;
+        match &shared {
+            Some(known) if *known != root => return None,
+            _ => shared = Some(root),
+        }
+    }
+    shared
+}
+
+fn existing_at(path: &Path) -> Result<GroundExisting, String> {
+    let metadata = match fs::symlink_metadata(path) {
+        Ok(metadata) => metadata,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(GroundExisting::Nothing),
+        Err(error) => return Err(format!("Could not read {}: {error}", path.display())),
+    };
+    if metadata.file_type().is_symlink() {
+        Ok(GroundExisting::Link)
+    } else if metadata.is_dir() {
+        let mut entries = fs::read_dir(path).map_err(|error| format!("Could not read {}: {error}", path.display()))?;
+        Ok(if entries.next().is_some() { GroundExisting::FolderWithFiles } else { GroundExisting::EmptyFolder })
+    } else {
+        Ok(GroundExisting::NotAFolder)
+    }
+}
+
 /// Point the session's header at `workspace`. True when it was moved; false when it was already
 /// there or the file does not exist yet (Pi then creates it in the process's folder). Only the
 /// first line changes, by an atomic rename that keeps the file's permissions.
@@ -433,5 +541,159 @@ mod tests {
         fs::write(&odd, "{\"type\":\"message\"}\n").unwrap();
         assert!(anchor_session_cwd(&odd, &l.project).is_err());
         assert_eq!(fs::read_to_string(&odd).unwrap(), "{\"type\":\"message\"}\n");
+    }
+
+    // CV-017.DS-001.TS-1: where a new Journey's folder will be made, decided without touching the disk.
+
+    fn tree_of(root: &Path) -> Vec<PathBuf> {
+        fn walk(dir: &Path, found: &mut Vec<PathBuf>) {
+            if let Ok(entries) = fs::read_dir(dir) {
+                for entry in entries.flatten() {
+                    found.push(entry.path());
+                    if entry.file_type().map(|kind| kind.is_dir()).unwrap_or(false) {
+                        walk(&entry.path(), found);
+                    }
+                }
+            }
+        }
+        let mut found = Vec::new();
+        walk(root, &mut found);
+        found.sort();
+        found
+    }
+
+    #[test]
+    fn a_child_is_planned_inside_its_parents_registered_folder() {
+        let l = layout("ground-parent");
+        let parent = GroundParent::Journey { id: "house", registered: Some(&l.project) };
+        let plan = plan_journey_ground("garden", parent, &l.mirror_home, &l.user_home).unwrap();
+        assert_eq!(plan.path, l.project.join("garden"));
+        assert_eq!(plan.rule, GroundRule::InsideParent);
+        assert_eq!(plan.existing, GroundExisting::Nothing);
+    }
+
+    #[test]
+    fn a_child_of_a_parent_with_no_folder_is_planned_inside_the_parents_neutral_folder() {
+        let l = layout("ground-neutral-parent");
+        let before = tree_of(&l.user_home);
+        let parent = GroundParent::Journey { id: "house", registered: None };
+        let plan = plan_journey_ground("garden", parent, &l.mirror_home, &l.user_home).unwrap();
+        assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("house").join("garden"));
+        assert_eq!(plan.rule, GroundRule::InsideParent);
+        assert_eq!(tree_of(&l.user_home), before, "a plan never makes a folder");
+    }
+
+    #[test]
+    fn a_parent_whose_folder_cannot_be_used_plans_its_child_in_the_parents_neutral_folder() {
+        let l = layout("ground-unusable-parent");
+        let missing = l.user_home.join("projects/gone");
+        let parent = GroundParent::Journey { id: "house", registered: Some(&missing) };
+        let plan = plan_journey_ground("garden", parent, &l.mirror_home, &l.user_home).unwrap();
+        assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("house").join("garden"));
+
+        let inside_home = l.mirror_home.join("identity");
+        fs::create_dir_all(&inside_home).unwrap();
+        let parent = GroundParent::Journey { id: "house", registered: Some(&inside_home) };
+        let plan = plan_journey_ground("garden", parent, &l.mirror_home, &l.user_home).unwrap();
+        assert!(!plan.path.starts_with(&l.mirror_home), "a Journey's folder is never made in the Mirror home");
+    }
+
+    #[test]
+    fn a_root_journey_with_no_siblings_is_planned_under_mirror_journeys() {
+        let l = layout("ground-root-alone");
+        let plan = plan_journey_ground("garden", GroundParent::Root { siblings: &[] }, &l.mirror_home, &l.user_home).unwrap();
+        assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("garden"));
+        assert_eq!(plan.rule, GroundRule::DefaultRoot);
+        assert!(!l.user_home.join(NEUTRAL_FOLDER).exists(), "a plan never makes a folder");
+    }
+
+    #[test]
+    fn a_root_journey_follows_the_folder_its_siblings_share_when_they_agree() {
+        let l = layout("ground-root-shared");
+        let shared = l.user_home.join("Work");
+        fs::create_dir_all(&shared).unwrap();
+        let siblings = [shared.join("book"), shared.join("course")];
+        let plan = plan_journey_ground("garden", GroundParent::Root { siblings: &siblings }, &l.mirror_home, &l.user_home).unwrap();
+        assert_eq!(plan.path, shared.join("garden"));
+        assert_eq!(plan.rule, GroundRule::SharedRoot);
+    }
+
+    #[test]
+    fn a_root_journey_goes_to_mirror_journeys_when_its_siblings_disagree_or_cannot_be_read() {
+        let l = layout("ground-root-split");
+        let one = l.user_home.join("One");
+        let two = l.user_home.join("Two");
+        fs::create_dir_all(&one).unwrap();
+        fs::create_dir_all(&two).unwrap();
+        let split = [one.join("book"), two.join("course")];
+        let plan = plan_journey_ground("garden", GroundParent::Root { siblings: &split }, &l.mirror_home, &l.user_home).unwrap();
+        assert_eq!((plan.path, plan.rule), (l.user_home.join(NEUTRAL_FOLDER).join("garden"), GroundRule::DefaultRoot));
+
+        let gone = [l.user_home.join("Gone/book")];
+        let plan = plan_journey_ground("garden", GroundParent::Root { siblings: &gone }, &l.mirror_home, &l.user_home).unwrap();
+        assert_eq!(plan.rule, GroundRule::DefaultRoot, "a shared folder that does not exist is not followed");
+
+        let relative = [PathBuf::from("book")];
+        let plan = plan_journey_ground("garden", GroundParent::Root { siblings: &relative }, &l.mirror_home, &l.user_home).unwrap();
+        assert_eq!(plan.rule, GroundRule::DefaultRoot, "a relative path agrees with nothing");
+
+        let in_home = l.mirror_home.join("identity");
+        fs::create_dir_all(&in_home).unwrap();
+        let homed = [in_home.join("book")];
+        let plan = plan_journey_ground("garden", GroundParent::Root { siblings: &homed }, &l.mirror_home, &l.user_home).unwrap();
+        assert_eq!(plan.rule, GroundRule::DefaultRoot, "the Mirror home is never a root");
+    }
+
+    #[test]
+    fn the_plan_says_what_is_at_the_planned_path_and_changes_nothing() {
+        let l = layout("ground-existing");
+        let ask = |l: &Layout| {
+            let parent = GroundParent::Journey { id: "house", registered: Some(&l.project) };
+            plan_journey_ground("garden", parent, &l.mirror_home, &l.user_home).unwrap().existing
+        };
+        let planned = l.project.join("garden");
+        assert_eq!(ask(&l), GroundExisting::Nothing);
+
+        fs::create_dir(&planned).unwrap();
+        assert_eq!(ask(&l), GroundExisting::EmptyFolder);
+
+        fs::write(planned.join("notes.md"), "mine").unwrap();
+        let before = tree_of(&l.user_home);
+        assert_eq!(ask(&l), GroundExisting::FolderWithFiles);
+        assert_eq!(tree_of(&l.user_home), before);
+        assert_eq!(fs::read_to_string(planned.join("notes.md")).unwrap(), "mine");
+
+        fs::remove_dir_all(&planned).unwrap();
+        fs::write(&planned, "a file where a folder should be").unwrap();
+        assert_eq!(ask(&l), GroundExisting::NotAFolder);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_is_named_and_refused_where_the_folder_would_go() {
+        let l = layout("ground-links");
+        let elsewhere = l.user_home.join("elsewhere");
+        fs::create_dir_all(&elsewhere).unwrap();
+
+        // A link at the planned path is reported, not followed.
+        std::os::unix::fs::symlink(&elsewhere, l.project.join("garden")).unwrap();
+        let parent = GroundParent::Journey { id: "house", registered: Some(&l.project) };
+        let plan = plan_journey_ground("garden", parent, &l.mirror_home, &l.user_home).unwrap();
+        assert_eq!(plan.existing, GroundExisting::Link);
+
+        // A link where the Journeys root would be makes the plan refuse, as the neutral folder does.
+        std::os::unix::fs::symlink(&elsewhere, l.user_home.join(NEUTRAL_FOLDER)).unwrap();
+        let refused = plan_journey_ground("garden", GroundParent::Root { siblings: &[] }, &l.mirror_home, &l.user_home);
+        assert!(refused.unwrap_err().contains("link"), "the refusal names a link");
+        assert!(tree_of(&elsewhere).is_empty(), "nothing was made through the link");
+    }
+
+    #[test]
+    fn a_slug_must_be_one_plain_folder_name() {
+        let l = layout("ground-slug");
+        for bad in ["", ".hidden", "a/b", "..", "a b"] {
+            let result = plan_journey_ground(bad, GroundParent::Root { siblings: &[] }, &l.mirror_home, &l.user_home);
+            assert!(result.is_err(), "{bad:?} is not a folder name");
+        }
     }
 }

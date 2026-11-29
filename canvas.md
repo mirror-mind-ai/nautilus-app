@@ -31,8 +31,13 @@
 | ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate · depois da DS-004 |
 | ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |
 | ↳　DS-007 · Say What Linux Is | 🟡 Candidate · depois da DS-005 |
-| **CV-017 · Journeys Ready to Work In** | 🟡 Candidate · não selecionada |
-| ↳　DS-001 · The Journey's Ground | 🟡 Candidate · primeira · histórias escritas · sem modelo e sem mudança no Core |
+| **CV-017 · Journeys Ready to Work In** | 🔵 In progress · a DS-001 em construção · as outras seis não selecionadas |
+| ↳　DS-001 · The Journey's Ground | 🔵 In progress · plano aprovado · sem modelo e sem mudança no Core |
+| ↳↳　DS-001.TS-1 · Plan a New Journey's Folder From the Tree | 🔵 In progress · função e testes prontos · 9 testes novos |
+| ↳↳　DS-001.TS-2 · Create the Folder and the Starting Files | 🟡 Planned · depois da TS-1 |
+| ↳↳　DS-001.TS-3 · Create, Then Register | 🟡 Planned · depois da TS-2 |
+| ↳↳　DS-001.US-1 · Choose Where the Journey Lives | 🟡 Planned · depois da TS-3 |
+| ↳↳　DS-001.US-2 · See the Ground Ready | 🟡 Planned · fecha a DS-001 |
 | ↳　DS-002 · The Briefing and Its Working Agreement | 🟡 Candidate · precisa de uma chamada nova no Core |
 | ↳　DS-003 · The Journey's Language | 🟡 Candidate · pode correr ao lado da DS-002 |
 | ↳　DS-004 · Start and Set Up | 🟡 Candidate · depois da DS-001 e da DS-002 |

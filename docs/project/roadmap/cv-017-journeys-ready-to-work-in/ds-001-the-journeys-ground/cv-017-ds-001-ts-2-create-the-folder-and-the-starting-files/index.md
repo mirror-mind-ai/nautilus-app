@@ -2,7 +2,7 @@
 
 # CV-017.DS-001.TS-2 - Create the Folder and the Starting Files
 
-**Status:** 🟡 Candidate
+**Status:** 🟡 Planned
 **Type:** Technical Story
 
 ---

@@ -2,7 +2,7 @@
 
 # CV-017.DS-001.TS-1 - Plan a New Journey's Folder From the Tree
 
-**Status:** 🟡 Candidate
+**Status:** 🔵 In progress
 **Type:** Technical Story
 
 ---
@@ -57,3 +57,38 @@ Then the parent's folder is its neutral folder (CR176) and the child is planned 
 ## Validation
 
 Rust unit tests over temporary folders, run in a clean environment as the machine policy requires.
+
+## Evidence
+
+Built on 2026-11-29, test first: the nine tests were written and failed to compile because the
+function did not exist, then the function was written and they passed.
+
+**Baseline before any change, clean environment.** Vitest: 401 files, 3358 passed, 4 skipped. This
+matches the count the alpha.29 prepare reported. The 399 files and 3354 passed seen earlier came from
+the trial-merge worktree, not from `main`; why they differed was not checked file by file. Cargo: 598 passed, 12 ignored.
+
+**After.** Cargo: 607 passed, 12 ignored, none failed. The frontend is not touched by this story.
+
+**What was added**, in `src-tauri/src/journey_workspace.rs`, beside `plan_journey_workspace`:
+
+- `plan_journey_ground(slug, parent, mirror_home, user_home)` returns a `GroundPlan` with the
+  planned `path`, the `rule` that chose it (`InsideParent`, `SharedRoot` or `DefaultRoot`) and what is
+  `existing` there (`Nothing`, `EmptyFolder`, `FolderWithFiles`, `NotAFolder` or `Link`).
+- `GroundParent` is either a parent Journey (its id and registered folder) or the registered folders
+  of the other root Journeys. The caller reads the tree; the function reads only the disk.
+- A parent's folder is taken from `plan_journey_workspace`, so a parent with no usable folder puts its
+  child inside the parent's neutral folder, and the refusals of a turn hold.
+
+**Decisions taken while building, for the Navigator to see at validation.**
+
+- Root Journeys agree only when every one of them has an absolute folder whose parent exists and is
+  not the Mirror home. One that does not fails the agreement, and the root falls back to
+  `~/Mirror Journeys`. This is the stricter reading of "when they agree"; the looser one would
+  ignore the odd sibling and follow the rest.
+- A link is reported at the planned path and refused where the folder's own parent would be.
+  Ancestors higher up are not walked: the parent's folder comes from the canonical path a turn
+  already uses, and the default root is checked as `neutral_folder` checks it.
+- The three types and the function carry `#[allow(dead_code)]` until TS-2 calls them; it is removed
+  there.
+
+**Not done here.** Reading the tree to build the inputs, and creating anything, which is TS-2.
