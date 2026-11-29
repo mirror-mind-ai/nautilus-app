@@ -258,14 +258,30 @@ import {
 } from "../domain/compactionChapters";
 import { compactJourneySession } from "./compactionStorage";
 import { otherBuildRefusal } from "../domain/otherBuildRefusal";
-import { classifyCompactionRefusal, clearCompactionNoticeOnNewTurn, compactionNoticeLifecycle } from "./compactionNoticeLifecycle";
+import {
+  classifyCompactionRefusal,
+  clearCompactionNoticesOnNewTurn,
+  compactionNoticeLifecycle,
+  compactionNoticeOf,
+  dropCompactionNotice,
+  putCompactionNotice,
+  type CompactionNotices,
+} from "./compactionNoticeLifecycle";
+import {
+  compactingJourneyIds,
+  conversationIsCompacting,
+  finishConversationCompaction,
+  journeyIsCompacting,
+  startConversationCompaction,
+  type ConversationCompactions,
+} from "../domain/conversationCompactions";
 import { announceSettlement, playTurnCompletionTone, previewTurnCompletionTone } from "./turnCompletionSound";
 import { TURN_COMPLETION_SUCCESS_TONES, TURN_COMPLETION_TONE_IDS } from "../domain/turnCompletionTone";
 import { manualCompactionAvailability } from "./manualCompactionAvailability";
 import {
   enqueueMessage,
-  holdJourneyQueues,
   holdQueue,
+  holdWaitingQueue,
   markQueueSending,
   queueContent,
   queueReadyToRelease,
@@ -305,7 +321,7 @@ import { createSettlementTimingRegistry, timeFinalizationPorts } from "./settlem
 import { appendSettlementTiming } from "./settlementTimingStorage";
 import { settlementAbandonmentOffer } from "./settlementAbandonment";
 import {
-  journeyWorkspace, runtimeWorkspaceKey, workspaceOfAuthority, type JourneyWorkspace,
+  journeyWorkspace, runtimeWorkspaceKey, sameJourneyWorkspace, workspaceOfAuthority, type JourneyWorkspace,
 } from "../domain/journeyWorkspaceKey";
 import type { FinishingPhasePresentation } from "./ComposerRuntimeFooter";
 
@@ -1030,20 +1046,23 @@ export function App({ model }: AppProps) {
   const [modelIntentsError, setModelIntentsError] = useState(false);
   const [modelIntentMenuOpen, setModelIntentMenuOpen] = useState(false);
   const modelIntentMenuRef = useRef<HTMLDivElement | null>(null);
-  // CR080: manual compaction from the context label. The in-flight Journey is occupancy;
-  // the epoch forces the context reading to run again once the session was rewritten.
+  // CR080: manual compaction from the context label. The conversations compacting are occupancy;
+  // the epoch forces the context reading to run again once the session was rewritten. CR308: one
+  // per conversation, so a sibling and another Journey compact and send meanwhile.
   const [contextMenuOpen, setContextMenuOpen] = useState(false);
   const contextMenuRef = useRef<HTMLDivElement | null>(null);
-  const [compactingJourneyId, setCompactingJourneyId] = useState<string>();
+  const [compactingConversations, setCompactingConversations] = useState<ConversationCompactions>([]);
   // CR104: the branch state Pi refuses on, as the last inspection reported it. Cleared as
   // soon as a turn is admitted, because a turn appends entries and the branch can no longer
-  // end in a compaction. Undefined means unknown, which never forbids the action.
-  const [compactedLeaf, setCompactedLeaf] = useState<{ journeyId: string; leafIsCompaction: boolean }>();
-  const [compactionOperation, setCompactionOperation] = useState<{
+  // end in a compaction. Undefined means unknown, which never forbids the action. CR308: it
+  // describes one conversation's branch, so it carries that conversation.
+  const [compactedLeaf, setCompactedLeaf] = useState<{ journeyId: string; threadId: string; leafIsCompaction: boolean }>();
+  const [compactionNotices, setCompactionNotices] = useState<CompactionNotices<{
     journeyId: string;
+    threadId: string;
     operation: ProjectedRuntimeOperation;
     nothingToDo?: true;
-  }>();
+  }>>({});
   const [contextRefreshEpoch, setContextRefreshEpoch] = useState(0);
   const [contextRefreshAttempt, setContextRefreshAttempt] = useState(0);
   const [agentSettingsMessage, setAgentSettingsMessage] = useState<string | undefined>();
@@ -1490,6 +1509,11 @@ export function App({ model }: AppProps) {
     : selectedJourneyCatalog.rootThreadId;
   const selectedWorkspace = journeyWorkspace(selectedJourney, selectedThreadId ?? null);
   selectedWorkspaceRef.current = selectedWorkspace;
+  // CR308: the conversation on screen is held only by its own compaction; the Journey's status
+  // reads any of its conversations compacting.
+  const compactionInFlight = conversationIsCompacting(compactingConversations, selectedWorkspace);
+  const selectedJourneyCompacting = journeyIsCompacting(compactingConversations, selectedJourney);
+  const selectedCompactionNotice = compactionNoticeOf(compactionNotices, selectedWorkspace);
   const navigationPresentation = deriveJourneyNavigationPresentation({
     runtimeState: journeyRuntimeState,
     selectedJourneyId: selectedJourney,
@@ -1525,7 +1549,7 @@ export function App({ model }: AppProps) {
   const selectedAgentStatus = deriveJourneyAgentStatus({
     runtimePhase: selectedJourneyWork?.phase,
     finishedAttention: journeyFinishedAttention[selectedJourney],
-    compacting: compactingJourneyId === selectedJourney,
+    compacting: selectedJourneyCompacting,
     turnOutcome: journeyTurnOutcomes[selectedJourney],
   });
   const workingFolder = describeWorkingFolder(workspacePreviewFor(journeyWorkspaceReading, selectedJourney), homeDirectory);
@@ -1885,7 +1909,7 @@ export function App({ model }: AppProps) {
     sameConversationExecutionActive: Boolean(runStartReservation) || selectedRuntimeBusy,
     nativeAdmission: piInvocationPresentation.allowed ? "allowed" : piInvocationPresentation.reason,
     recoveryInspectionActive: turnRecoveryBusy || isJourneyReloading,
-    compactionActive: compactingJourneyId !== undefined && compactingJourneyId === selectedJourney,
+    compactionActive: compactionInFlight,
     mirrorSynchronizationPending: showConversationSyncNotice,
   });
   const selectedInvocationAdmissionBlocked = !conversationAvailability.canSend;
@@ -1925,7 +1949,6 @@ export function App({ model }: AppProps) {
       }
     : undefined;
   const hasInlineGrammar = Boolean(streamMissionDraft || streamWarnings.length > 0 || streamSafety || streamDiagnostics.length > 0);
-  const compactionInFlight = compactingJourneyId !== undefined && compactingJourneyId === selectedJourney;
   // CR259: the queue of the conversation on screen, and whether a message typed now joins it.
   const selectedQueueKey = visibleComposerDraftKey(
     selectedJourney,
@@ -2562,7 +2585,7 @@ export function App({ model }: AppProps) {
             loadedHistoryScopeRef.current,
           );
           restoredConversation = projectPiBackedConversationSurface(restoredConversation, inspection);
-          setCompactedLeaf({ journeyId: selectedJourney, leafIsCompaction: inspection.leafIsCompaction });
+          setCompactedLeaf({ journeyId: selectedJourney, threadId: classified.thread.threadId, leafIsCompaction: inspection.leafIsCompaction });
           setPiClosedChapterCount(inspection.compactionCount);
           // What the reader can still reach, stated by the reading that bounded it.
           setHistoricalSegmentCount(inspection.window?.omittedChapterCount ?? 0);
@@ -2737,16 +2760,14 @@ export function App({ model }: AppProps) {
   }, [voiceNotice]);
 
   useEffect(() => {
-    if (!compactionOperation) return;
-    if (compactionNoticeLifecycle({
-      status: compactionOperation.operation.status,
-      nothingToDo: compactionOperation.nothingToDo,
-    }) !== "transient") return;
-    const scheduled = compactionOperation;
-    return scheduleTransientComposerNotice(() => {
-      setCompactionOperation((current) => (current === scheduled ? undefined : current));
-    });
-  }, [compactionOperation]);
+    const cancels = Object.values(compactionNotices).filter((notice) => compactionNoticeLifecycle({
+      status: notice.operation.status,
+      nothingToDo: notice.nothingToDo,
+    }) === "transient").map((scheduled) => scheduleTransientComposerNotice(() => {
+      setCompactionNotices((current) => dropCompactionNotice(current, scheduled));
+    }));
+    return () => { for (const cancel of cancels) cancel(); };
+  }, [compactionNotices]);
 
   useEffect(() => {
     let cancelled = false;
@@ -4099,6 +4120,7 @@ export function App({ model }: AppProps) {
         ? livePiAgentStream(packet, effectiveProviderConfig, runAuthority)
         : missingRunAuthorityStream();
     const ownerJourneyId = baseConversation.journeyId;
+    const ownerWorkspace = journeyWorkspace(ownerJourneyId, baseConversation.liveIdentity.harnessConversationId);
     const ownerGeneration = baseConversation.liveIdentity.generation;
     if (mode === "live" && selectedJourneyRef.current === ownerJourneyId) {
       setPiContextState(hasMatchingContextStats(
@@ -4114,12 +4136,12 @@ export function App({ model }: AppProps) {
       setPiInvocationOccupancy((current) => retainExpectedPiInvocationLease(current, invocationAuthority));
     }
     setUnsentDraftNotices((current) => clearUnsentDraft(current, ownerJourneyId));
-    setCompactedLeaf((current) => (current?.journeyId === ownerJourneyId ? undefined : current));
+    setCompactedLeaf((current) => (current && sameJourneyWorkspace(current, ownerWorkspace) ? undefined : current));
     // CR150: the Navigator named their next turn as a dismissal for a compaction result they are
     // done with. This is the admission site rather than `run_started`, which also fires for the
     // compaction's own run two lines before it sets this notice. The reducer decides which
-    // outcomes a turn may clear, so a failure still survives it.
-    setCompactionOperation((current) => clearCompactionNoticeOnNewTurn(current, ownerJourneyId));
+    // outcomes a turn may clear, so a failure still survives it. CR308: only in its conversation.
+    setCompactionNotices((current) => clearCompactionNoticesOnNewTurn(current, ownerWorkspace));
     dispatchJourneyFinishedAttention({ type: "run_started", journeyId: ownerJourneyId });
     dispatchJourneyRuntime({
       type: "register",
@@ -5677,14 +5699,15 @@ export function App({ model }: AppProps) {
   }
 
   function requestDesktopConversationDeletion(entry: Extract<ConversationCatalogEntry, { kind: "desktop_conversation" }>) {
-    if (compactionInFlight || selectedRuntimeBusy || runStartReservation || conversationActionBusy) return;
+    // CR308: deleting is not about one session, so any compaction in the Journey keeps it.
+    if (selectedJourneyCompacting || selectedRuntimeBusy || runStartReservation || conversationActionBusy) return;
     setConversationDeleteError(undefined);
     setConversationDeleteTarget(entry);
   }
 
   async function confirmDesktopConversationDeletion() {
     const entry = conversationDeleteTarget;
-    if (!entry || compactionInFlight || selectedRuntimeBusy || runStartReservation || conversationActionBusy) return;
+    if (!entry || selectedJourneyCompacting || selectedRuntimeBusy || runStartReservation || conversationActionBusy) return;
     setConversationActionBusy(true);
     setConversationDeleteError(undefined);
     setConversationActionMessage("Deleting Desktop Conversation…");
@@ -7033,7 +7056,7 @@ export function App({ model }: AppProps) {
   async function compactSelectedConversationNow() {
     setContextMenuOpen(false);
     if (journeyThreadState.kind !== "ready" || !journeyThreadState.activeGeneration.piSessionFile) return;
-    if (!conversationAvailability.canSend || compactingJourneyId) return;
+    if (!conversationAvailability.canSend || compactionInFlight) return;
     const authority = {
       journeyId: selectedJourney,
       threadId: journeyThreadState.thread.threadId,
@@ -7042,14 +7065,18 @@ export function App({ model }: AppProps) {
       sessionFile: journeyThreadState.activeGeneration.piSessionFile,
     };
     const selectedConversationId = conversation.id;
-    setCompactingJourneyId(authority.journeyId);
+    // CR308: the claim, the notice and the queue are this conversation's.
+    const compacted = workspaceOfAuthority(authority);
+    const queueKey = selectedQueueKey;
+    setCompactingConversations((current) => startConversationCompaction(current, compacted));
     recordAdmittedJourneyActivity(authority.journeyId, new Date().toISOString());
     dispatchJourneyFinishedAttention({ type: "run_started", journeyId: authority.journeyId });
     // CR303: closing a chapter is followed where a turn is, and, as with a turn (CR290), the saved
     // choice of view is left as it is.
     setActivityView(true);
-    setCompactionOperation({
+    setCompactionNotices((current) => putCompactionNotice(current, {
       journeyId: authority.journeyId,
+      threadId: authority.threadId,
       operation: {
         id: "manual-compaction",
         kind: "compaction",
@@ -7057,7 +7084,7 @@ export function App({ model }: AppProps) {
         status: "running",
         arguments: { reason: "manual" },
       },
-    });
+    }));
     try {
       const result = await compactJourneySession({
         journeyId: authority.journeyId,
@@ -7077,7 +7104,7 @@ export function App({ model }: AppProps) {
           loadedHistoryScopeRef.current,
         );
         const reprojected = projectPiBackedConversationSurface(conversationRef.current, inspection);
-        setCompactedLeaf({ journeyId: authority.journeyId, leafIsCompaction: inspection.leafIsCompaction });
+        setCompactedLeaf({ journeyId: authority.journeyId, threadId: authority.threadId, leafIsCompaction: inspection.leafIsCompaction });
         // The compaction that just closed a chapter moved both of these.
         setPiClosedChapterCount(inspection.compactionCount);
         setHistoricalSegmentCount(inspection.window?.omittedChapterCount ?? 0);
@@ -7110,8 +7137,9 @@ export function App({ model }: AppProps) {
           ),
         );
       }
-      setCompactionOperation({
+      setCompactionNotices((current) => putCompactionNotice(current, {
         journeyId: authority.journeyId,
+        threadId: authority.threadId,
         operation: {
           id: "manual-compaction",
           kind: "compaction",
@@ -7121,7 +7149,7 @@ export function App({ model }: AppProps) {
           output: `Chapter closed: ${chapterTitleFromSummary(result.summary)}`,
           isError: false,
         },
-      });
+      }));
       // Triggering a compaction and leaving is the normal case, so its end has to reach the
       // Journey list. Only the successful path announces: a failure keeps its own notice and
       // does not masquerade as Finished, exactly as a failed turn does not.
@@ -7147,19 +7175,20 @@ export function App({ model }: AppProps) {
           authority.sessionFile,
         );
         leafIsCompaction = inspection.leafIsCompaction;
-        setCompactedLeaf({ journeyId: authority.journeyId, leafIsCompaction });
+        setCompactedLeaf({ journeyId: authority.journeyId, threadId: authority.threadId, leafIsCompaction });
       } catch {
         // An unreadable branch cannot confirm anything, so the refusal stays a failure.
       }
       const nothingToDo = classifyCompactionRefusal(message, leafIsCompaction) === "nothing_to_do";
       // CR259: a refusal with nothing to compact leaves the context as it was, so what waits can go.
-      // A failure might leave it full, so the Navigator decides.
-      if (!nothingToDo) {
-        updateCompactionQueues((current) => holdJourneyQueues(current, authority.journeyId,
+      // A failure might leave it full, so the Navigator decides. CR308: only this conversation waited.
+      if (!nothingToDo && queueKey) {
+        updateCompactionQueues((current) => holdWaitingQueue(current, queueKey,
           `The compaction failed, so these were not sent: ${message}`));
       }
-      setCompactionOperation({
+      setCompactionNotices((current) => putCompactionNotice(current, {
         journeyId: authority.journeyId,
+        threadId: authority.threadId,
         operation: {
           id: "manual-compaction",
           kind: "compaction",
@@ -7172,9 +7201,9 @@ export function App({ model }: AppProps) {
           isError: !nothingToDo,
         },
         ...(nothingToDo ? { nothingToDo: true as const } : {}),
-      });
+      }));
     } finally {
-      setCompactingJourneyId((current) => (current === authority.journeyId ? undefined : current));
+      setCompactingConversations((current) => finishConversationCompaction(current, compacted));
     }
   }
 
@@ -7464,7 +7493,7 @@ export function App({ model }: AppProps) {
                 journeyRootThreadIds, journeyCatalogState(conversationCatalogs, journeyId).rootThreadId, journeyId,
               ),
               finishedAttention: journeyFinishedAttention,
-              compactingJourneyId,
+              compactingJourneyIds: compactingJourneyIds(compactingConversations),
               turnOutcomes: journeyTurnOutcomes,
               turnOutcomeOwners: journeyTurnOutcomeOwners,
               waitingCountOf: (journeyId) => waitingMessageCount(compactionQueues, journeyId),
@@ -7558,7 +7587,7 @@ export function App({ model }: AppProps) {
             const agentStatus = deriveJourneyAgentStatus({
               runtimePhase: journeyWork?.phase,
               finishedAttention: journeyFinishedAttention[journey.id],
-              compacting: compactingJourneyId === journey.id,
+              compacting: journeyIsCompacting(compactingConversations, journey.id),
               turnOutcome: journeyTurnOutcomes[journey.id],
             });
             // CR259: a queue waits for its conversation to be opened, so the row says it is there.
@@ -8363,11 +8392,11 @@ export function App({ model }: AppProps) {
           {fileAttachmentError ? <p className="context-attachment-error" role="alert">{fileAttachmentError}</p> : null}
           {voiceError ? <p className="context-attachment-error voice-error" role="alert">{voiceError}</p> : null}
           {voiceNotice ? <p className="voice-notice" role="status">{voiceNotice}</p> : null}
-          {compactionOperation && compactionOperation.journeyId === selectedJourney ? (
+          {selectedCompactionNotice ? (
             <CompactionNotice
-              operation={compactionOperation.operation}
-              nothingToDo={compactionOperation.nothingToDo}
-              onDismiss={() => setCompactionOperation(undefined)}
+              operation={selectedCompactionNotice.operation}
+              nothingToDo={selectedCompactionNotice.nothingToDo}
+              onDismiss={() => setCompactionNotices((current) => dropCompactionNotice(current, selectedCompactionNotice))}
             />
           ) : null}
           <VoiceSessionStatus session={voiceSession} elapsedSeconds={voiceElapsedSeconds} microphone={voiceMicrophone} onCancel={cancelVoiceRecording} />
@@ -8415,7 +8444,7 @@ export function App({ model }: AppProps) {
 
               safeTestMode: effectiveProviderConfig.safeTestMode,
 
-              leafIsCompaction: compactedLeaf?.journeyId === selectedJourney ? compactedLeaf.leafIsCompaction : undefined,
+              leafIsCompaction: compactedLeaf && sameJourneyWorkspace(compactedLeaf, selectedWorkspace) ? compactedLeaf.leafIsCompaction : undefined,
 
             })}
 
@@ -8486,7 +8515,7 @@ export function App({ model }: AppProps) {
                     {...manualCompactionAvailability({
                       canSend: conversationAvailability.canSend,
                       safeTestMode: effectiveProviderConfig.safeTestMode,
-                      leafIsCompaction: compactedLeaf?.journeyId === selectedJourney
+                      leafIsCompaction: compactedLeaf && sameJourneyWorkspace(compactedLeaf, selectedWorkspace)
                         ? compactedLeaf.leafIsCompaction
                         : undefined,
                     })}

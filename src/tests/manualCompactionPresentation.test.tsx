@@ -31,23 +31,23 @@ describe("manual compaction presentation", () => {
     // second, bespoke way of saying the same thing.
     expect(appSource).toContain("<CompactionNotice");
     expect(noticeSource).toContain("<RuntimeCompaction");
-    // A compaction occupies one Journey. The card is state on a single App, so it has to
-    // carry the Journey it belongs to and be rendered only there — the outcome phases
+    // A compaction occupies one conversation (CR308). The card is state on a single App, so it
+    // has to carry the conversation it belongs to and be rendered only there — the outcome phases
     // outlive the in-flight claim, so the claim alone cannot gate the surface.
-    expect(appSource).toContain("compactionOperation.journeyId === selectedJourney");
-    const start = appSource.indexOf("setCompactionOperation({");
-    expect(appSource.slice(start, start + 120)).toContain("journeyId: authority.journeyId");
-    expect(appSource).toContain("compactionOperation");
+    expect(appSource).toContain("const selectedCompactionNotice = compactionNoticeOf(compactionNotices, selectedWorkspace);");
+    const start = appSource.indexOf("putCompactionNotice(current, {");
+    expect(appSource.slice(start, start + 160)).toContain("journeyId: authority.journeyId,");
+    expect(appSource.slice(start, start + 160)).toContain("threadId: authority.threadId,");
     // The bespoke notice it replaces is gone.
-    expect(appSource).not.toContain("setCompactionNotice");
+    expect(appSource).not.toMatch(/\bsetCompactionNotice\b/);
     expect(cssSource).toContain(".runtime-compaction");
   });
 
-  // The agent must not work hidden from the user. A compaction occupies the Journey for
-  // minutes, so it raises the Journey in the recents and turns its status indicator to
+  // The agent must not work hidden from the user. A compaction occupies a conversation of the
+  // Journey for minutes, so it raises the Journey in the recents and turns its status indicator to
   // Working, exactly as an admitted turn does.
   it("surfaces a compaction as agent activity on the Journey list", () => {
-    const start = appSource.indexOf("setCompactingJourneyId(authority.journeyId);");
+    const start = appSource.indexOf("setCompactingConversations((current) => startConversationCompaction(current, compacted));");
     expect(start).toBeGreaterThan(-1);
     expect(appSource.slice(start, start + 400)).toContain("recordAdmittedJourneyActivity(authority.journeyId");
     // Both the sidebar row and the selected-Journey header derive it.
@@ -62,7 +62,7 @@ describe("manual compaction presentation", () => {
   // the Journey list. The badge follows the contract turns already set: it marks a run that
   // succeeded, and a failure is carried by its own notice instead of masquerading as Ready.
   it("announces a finished compaction on its Journey, and never a failed one", () => {
-    const start = appSource.indexOf("setCompactingJourneyId(authority.journeyId);");
+    const start = appSource.indexOf("setCompactingConversations((current) => startConversationCompaction(current, compacted));");
     const body = appSource.slice(start, appSource.indexOf("async function loadCompleteSegmentHistory"));
 
     // A stale Ready badge from an earlier turn must not survive the compaction and reappear.
@@ -81,7 +81,7 @@ describe("manual compaction presentation", () => {
   // and waiting for the next turn threw that away at the exact moment the Navigator had just
   // acted on the context.
   it("leaves an approximate reading from the compaction result", () => {
-    const start = appSource.indexOf("setCompactingJourneyId(authority.journeyId);");
+    const start = appSource.indexOf("setCompactingConversations((current) => startConversationCompaction(current, compacted));");
     const body = appSource.slice(start, appSource.indexOf("async function loadCompleteSegmentHistory"));
     expect(body).toContain("result.estimatedTokensAfter");
     expect(body).toContain("estimated: true");

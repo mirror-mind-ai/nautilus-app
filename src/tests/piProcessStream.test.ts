@@ -594,7 +594,7 @@ describe("Pi process stream adapter", () => {
       "This conversation already has an active or finalizing Pi invocation.",
       "This Journey is already running as much work as it can at once.",
       "The global Pi process capacity is occupied.",
-      "Pi invocation admission failed: A compaction is in flight for this Journey; send after it completes.",
+      "Pi invocation admission failed: A compaction is in flight for this conversation; send after it completes.",
       "Pi invocation admission failed: This Journey's turn journal is full and no finished turn can be"
         + " retired yet; it makes room when a running turn in this Journey finishes (turn_journal_full).",
     ];

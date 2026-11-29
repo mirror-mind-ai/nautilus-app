@@ -24,6 +24,8 @@ The system **fails closed** today, which is to its credit. But it means re-keyin
 2. **The per-Journey share is three.** The alternative — two, with title suggestions excluded from share accounting — was rejected because it requires the registry to classify runs by kind, and a run kind read from a `run_id` prefix is exactly the kind of inference this project avoids. Three admits two Navigator workspaces and one background title suggestion. The number is derived from the measured consumers and is falsifiable; a fourth consumer would reopen it.
 3. **The turn/compaction mutual exclusion stays per-Journey**, coarser than the per-thread file it protects. It is named here as deliberate contention so the next reader does not file the unnecessary refusal as a defect.
 
+   *Later:* the Navigator met that refusal in the field and asked for it to go. [CR308](../rs016-ongoing-product-improvements-and-adjustments/cr308-compact-one-conversation-while-others-work.md) (RS016, 2026-11-29) narrows the exclusion to the conversation, with the file-safety argument this Story asked for.
+
 ## Desired Outcome
 
 Work in a Journey workspace is admitted while a conversation inside it works, where native process capacity and exact authority permit. Where they do not, the refusal names its real constraint — the same workspace is busy, the Journey's share of three is spent, global capacity is spent, or a compaction is in flight — rather than a generic global busy state.

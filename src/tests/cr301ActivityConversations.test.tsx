@@ -177,7 +177,7 @@ describe("the lines, derived for each Journey", () => {
     occupancy: createUnknownPiInvocationOccupancy(),
     rootThreadIdOf: () => "root",
     finishedAttention: {},
-    compactingJourneyId: undefined,
+    compactingJourneyIds: [],
     turnOutcomes: {},
     turnOutcomeOwners: {},
     waitingCountOf: () => 0,

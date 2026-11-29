@@ -51,8 +51,8 @@ describe("CR259: the App queues messages behind a compaction", () => {
   });
 
   it("a failed compaction holds the queue, and a refused one lets it go", () => {
-    expect(compaction).toContain("if (!nothingToDo) {");
-    expect(compaction).toContain("holdJourneyQueues(current, authority.journeyId,");
+    expect(compaction).toContain("if (!nothingToDo && queueKey) {");
+    expect(compaction).toContain("holdWaitingQueue(current, queueKey,");
   });
 
   it("the sidebar counts a Journey's waiting messages beside its name", () => {

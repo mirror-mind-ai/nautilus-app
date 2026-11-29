@@ -37,9 +37,10 @@ export function parsePiCompactionResult(value: unknown): PiCompactionResult {
 }
 
 /**
- * Compacts the selected Journey's active generation while it is idle. The native command
- * refuses if a turn is active or another compaction is in flight, and turn admission
- * refuses while this runs, so the two can never overlap on one session.
+ * Compacts the selected conversation's active generation while it is idle. The native command
+ * refuses if a turn of this conversation is active or this conversation is already compacting,
+ * and a turn in this conversation is refused while this runs, so the two can never overlap on
+ * one session. Its siblings and other Journeys are not held (CR308).
  */
 export async function compactJourneySession(input: {
   journeyId: string;

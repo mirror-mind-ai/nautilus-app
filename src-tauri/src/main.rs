@@ -185,11 +185,54 @@ struct PiProcessState {
 }
 
 // CR080: a manual compaction rewrites the session file, so it is occupancy in its own
-// right and must never overlap a turn on the same Journey in either direction. Claimed
-// while the process registry lock is held; turn admission checks it after reserving.
+// right and must never overlap a turn in either direction. Claimed while the process
+// registry lock is held; turn admission checks it after reserving. CR308: the session file
+// is one conversation's, so the claim is `(journey_id, thread_id)` and its siblings work on.
 #[derive(Default)]
 struct CompactionState {
-    in_flight: Arc<Mutex<std::collections::HashSet<String>>>,
+    in_flight: Arc<Mutex<std::collections::HashSet<(String, String)>>>,
+}
+
+/// CR308: what a compaction waits for. A sibling's turn writes another session file.
+fn conversation_is_executing(registry: &PiInvocationRegistryInspection, journey_id: &str, thread_id: &str) -> bool {
+    registry.entries.iter().any(|entry| {
+        entry.authority.journey_id == journey_id && entry.authority.thread_id == thread_id && entry.is_active_execution()
+    })
+}
+
+fn claim_conversation_compaction(
+    in_flight: &mut std::collections::HashSet<(String, String)>,
+    journey_id: &str,
+    thread_id: &str,
+) -> Result<(), String> {
+    if !in_flight.insert((journey_id.to_string(), thread_id.to_string())) {
+        return Err("A compaction is already in flight for this conversation.".to_string());
+    }
+    Ok(())
+}
+
+fn release_conversation_compaction(
+    in_flight: &mut std::collections::HashSet<(String, String)>,
+    journey_id: &str,
+    thread_id: &str,
+) {
+    in_flight.remove(&(journey_id.to_string(), thread_id.to_string()));
+}
+
+/// CR308: what a turn waits for. A lock that cannot be read refuses, as CR080's admission did.
+fn compaction_blocks_turn(
+    in_flight: &Mutex<std::collections::HashSet<(String, String)>>,
+    journey_id: &str,
+    thread_id: &str,
+) -> bool {
+    in_flight.lock()
+        .map(|set| set.contains(&(journey_id.to_string(), thread_id.to_string())))
+        .unwrap_or(true)
+}
+
+/// The coarse reading, for what is about the whole Journey rather than one session.
+fn journey_is_compacting(in_flight: &std::collections::HashSet<(String, String)>, journey_id: &str) -> bool {
+    in_flight.iter().any(|(journey, _)| journey == journey_id)
 }
 
 impl Default for PiProcessState {
@@ -2348,7 +2391,8 @@ fn journey_deletion_context(app: &AppHandle, journey_id: &str) -> Result<Journey
 fn journey_deletion_busy(app: &AppHandle, journey_id: &str) -> Option<String> {
     let running = (|| {
         let registry = app.state::<PiProcessState>().registry.lock().ok()?.inspect();
-        let compacting = app.state::<CompactionState>().in_flight.lock().ok()?.contains(journey_id);
+        let compacting = app.state::<CompactionState>().in_flight.lock().ok()
+            .map(|set| journey_is_compacting(&set, journey_id))?;
         let provisioning = app.state::<JourneyProvisioningState>().active.lock().ok()?.contains(journey_id);
         Some(registry.entries.iter().any(|entry| entry.authority.journey_id == journey_id) || compacting || provisioning)
     })();
@@ -4169,9 +4213,10 @@ fn is_pi_compaction_response_line(line: &str) -> bool {
 }
 
 // CR080: compaction runs for minutes. Held on the command thread it froze the whole GUI,
-// which reads as a crash rather than as work in progress. The Journey claim is still taken
+// which reads as a crash rather than as work in progress. The claim is still taken
 // synchronously under the registry lock — that ordering is what keeps a turn and a
 // compaction mutually exclusive — and only the process run moves off the thread.
+// CR308: the claim is the conversation's, so its siblings and other Journeys work meanwhile.
 #[tauri::command]
 async fn compact_pi_session(
     app: AppHandle,
@@ -4195,23 +4240,19 @@ async fn compact_pi_session(
     let (_session_id, session_file) = pi_session_for_active_generation(&app, &journey_id, &thread_id)?;
     let workspace = resolved_journey_workspace(&app, &journey_id, &active_runtime_channel()?, true)?.path;
     {
-        // Claim the Journey while holding the registry lock, so a turn reserving
-        // concurrently either sees the claim in its admission closure or is seen here.
+        // Claim the conversation while holding the registry lock, so a turn reserving
+        // concurrently in it either sees the claim in its admission closure or is seen here.
         let registry = process_state.registry.lock()
             .map_err(|_| "Could not access the Pi process registry.".to_string())?;
-        if registry.inspect().entries.iter().any(|entry| {
-            entry.authority.journey_id == journey_id && entry.is_active_execution()
-        }) {
-            return Err("This Journey has an active Pi invocation; compact after it settles.".to_string());
+        if conversation_is_executing(&registry.inspect(), &journey_id, &thread_id) {
+            return Err("This conversation has an active Pi invocation; compact after it settles.".to_string());
         }
         let mut in_flight = compaction_state.in_flight.lock()
             .map_err(|_| "Could not access the compaction registry.".to_string())?;
-        if !in_flight.insert(journey_id.clone()) {
-            return Err("A compaction is already in flight for this Journey.".to_string());
-        }
+        claim_conversation_compaction(&mut in_flight, &journey_id, &thread_id)?;
     }
     let in_flight_registry = compaction_state.in_flight.clone();
-    let claimed_journey = journey_id.clone();
+    let (claimed_journey, claimed_thread) = (journey_id.clone(), thread_id.clone());
     let forget_app = app.clone();
     let outcome = tauri::async_runtime::spawn_blocking(move || {
         let mediated = config.invocation_mode == "mirror";
@@ -4219,7 +4260,7 @@ async fn compact_pi_session(
         // Released on the same thread that ran the process, so the claim cannot outlive it
         // even if the awaiting side goes away.
         if let Ok(mut in_flight) = in_flight_registry.lock() {
-            in_flight.remove(&claimed_journey);
+            release_conversation_compaction(&mut in_flight, &claimed_journey, &claimed_thread);
         }
         // CV-010.DS-005 slice 3d: the folder left the transcript, so the next turn is full again.
         // Best effort: a missed signal leaves the next turn a delta, as on the terminal.
@@ -4274,13 +4315,11 @@ fn start_pi_invocation(
         config.clone(),
         move |target| {
             // CR080: checked after reservation, so a compaction claimed under the registry
-            // lock is always seen here; a poisoned lock fails closed.
-            if compaction_in_flight.lock()
-                .map(|set| set.contains(&run_authority.journey_id))
-                .unwrap_or(true)
-            {
+            // lock is always seen here; a poisoned lock fails closed. CR308: only this
+            // conversation's compaction rewrites the session this turn writes.
+            if compaction_blocks_turn(&compaction_in_flight, &run_authority.journey_id, &run_authority.thread_id) {
                 return Err(PiInvocationStartError::Admission(
-                    "A compaction is in flight for this Journey; send after it completes.".to_string(),
+                    "A compaction is in flight for this conversation; send after it completes.".to_string(),
                 ));
             }
             materialize_completed_journal_delivery_debt(&app, &run_authority.journey_id)
@@ -11838,27 +11877,98 @@ mod tests {
         }
     }
 
-    // CR139 item 5. The turn/compaction mutual exclusion stays per Journey in both directions, and
-    // that is DELIBERATELY COARSER than the per-thread session file a compaction actually rewrites:
-    // compacting one conversation blocks a turn in a sibling workspace, and vice versa. The cost is
-    // contention, never a wrong result. Narrowing it to the thread is a separate decision, and this
-    // guard exists so that decision cannot be taken silently.
+    // CR308 narrowed what CR139 item 5 kept Journey-wide on purpose. A compaction rewrites one
+    // conversation's session file and nothing a sibling writes (the argument is in CR308), so a
+    // turn and a compaction exclude each other per conversation, in both directions. The readings
+    // that stay coarse are pinned here too, so widening or narrowing them is again a visible act.
     #[test]
-    fn compaction_and_turn_exclusion_stays_journey_wide_by_deliberate_choice() {
+    fn compaction_and_turn_exclude_each_other_per_conversation() {
         let compaction = MAIN_SOURCE
             .split_once("async fn compact_pi_session").expect("compaction command").1;
-        let claim = compaction.split_once("in_flight.insert").expect("compaction claim").0;
-        // Compaction refuses while ANY workspace in the Journey is executing: the scan compares the
-        // Journey, not the thread.
-        assert!(claim.contains("entry.authority.journey_id == journey_id && entry.is_active_execution()"));
-        assert!(!claim.contains("entry.authority.thread_id == thread_id"));
+        let claim = compaction.split_once("let in_flight_registry").expect("compaction claim").0;
+        assert!(claim.contains("conversation_is_executing(&registry.inspect(), &journey_id, &thread_id)"));
+        assert!(claim.contains("claim_conversation_compaction(&mut in_flight, &journey_id, &thread_id)"));
+        assert!(!claim.contains("entry.authority.journey_id == journey_id && entry.is_active_execution()"));
+        let worker = compaction.split_once("spawn_blocking").expect("compaction worker").1;
+        assert!(worker.contains("release_conversation_compaction(&mut in_flight, &claimed_journey, &claimed_thread)"));
 
         let admission = MAIN_SOURCE
             .split_once("fn start_pi_invocation").expect("turn command").1;
         let closure = admission.split_once("materialize_completed_journal_delivery_debt").expect("closure").0;
-        // The turn refuses while the Journey compacts, keyed by Journey on the same side.
-        assert!(closure.contains("set.contains(&run_authority.journey_id)"));
-        assert!(!closure.contains("thread_id"));
+        assert!(closure.contains(
+            "compaction_blocks_turn(&compaction_in_flight, &run_authority.journey_id, &run_authority.thread_id)"
+        ));
+
+        // Deleting a Journey is about every conversation in it, so any of its compactions keeps it.
+        let deletion = MAIN_SOURCE.split_once("fn journey_deletion_busy(").expect("deletion check").1;
+        assert!(deletion.split_once("\n}\n").expect("its body").0.contains("journey_is_compacting(&set, journey_id)"));
+    }
+
+    fn cr308_provider_config() -> crate::ProviderConfig {
+        crate::ProviderConfig {
+            command: "pi".to_string(),
+            args: Vec::new(),
+            use_stdin: true,
+            safe_test_mode: true,
+            invocation_mode: "mirror".to_string(),
+        }
+    }
+
+    #[test]
+    fn cr308_a_compaction_waits_only_for_its_own_conversation() {
+        let root = test_root("cr308-compaction-scan");
+        let runs = crate::PiProcessState::default();
+        runs.registry.lock().unwrap().reserve(test_run_authority(&root), cr308_provider_config()).unwrap();
+        let inspection = runs.registry.lock().unwrap().inspect();
+
+        assert!(crate::conversation_is_executing(&inspection, "journey-one", "thread-one"));
+        assert!(!crate::conversation_is_executing(&inspection, "journey-one", "thread-two"), "a sibling's turn");
+        assert!(!crate::conversation_is_executing(&inspection, "journey-two", "thread-one"), "another Journey");
+    }
+
+    #[test]
+    fn cr308_conversations_compact_at_once_and_each_compacts_once() {
+        let compactions = crate::CompactionState::default();
+        let mut in_flight = compactions.in_flight.lock().unwrap();
+        assert_eq!(crate::claim_conversation_compaction(&mut in_flight, "journey-one", "thread-one"), Ok(()));
+        assert_eq!(crate::claim_conversation_compaction(&mut in_flight, "journey-one", "thread-two"), Ok(()), "a sibling");
+        assert_eq!(crate::claim_conversation_compaction(&mut in_flight, "journey-two", "thread-one"), Ok(()), "another Journey");
+        assert_eq!(
+            crate::claim_conversation_compaction(&mut in_flight, "journey-one", "thread-one"),
+            Err("A compaction is already in flight for this conversation.".to_string()),
+        );
+
+        crate::release_conversation_compaction(&mut in_flight, "journey-one", "thread-one");
+        assert_eq!(crate::claim_conversation_compaction(&mut in_flight, "journey-one", "thread-one"), Ok(()), "released");
+    }
+
+    #[test]
+    fn cr308_a_turn_waits_only_for_its_own_conversation_s_compaction() {
+        let compactions = crate::CompactionState::default();
+        assert!(!crate::compaction_blocks_turn(&compactions.in_flight, "journey-one", "thread-one"));
+        compactions.in_flight.lock().unwrap().insert(("journey-one".to_string(), "thread-one".to_string()));
+
+        assert!(crate::compaction_blocks_turn(&compactions.in_flight, "journey-one", "thread-one"));
+        assert!(!crate::compaction_blocks_turn(&compactions.in_flight, "journey-one", "thread-two"), "a sibling");
+        assert!(!crate::compaction_blocks_turn(&compactions.in_flight, "journey-two", "thread-one"), "another Journey");
+
+        // A lock that cannot be read still refuses every turn, as CR080's admission did.
+        let poisoned = compactions.in_flight.clone();
+        let _ = std::thread::spawn(move || {
+            let _held = poisoned.lock().unwrap();
+            panic!("poison the compaction lock");
+        }).join();
+        assert!(crate::compaction_blocks_turn(&compactions.in_flight, "journey-two", "thread-one"));
+    }
+
+    #[test]
+    fn cr308_a_journey_is_compacting_while_any_of_its_conversations_is() {
+        let compactions = crate::CompactionState::default();
+        assert!(!crate::journey_is_compacting(&compactions.in_flight.lock().unwrap(), "journey-one"));
+        compactions.in_flight.lock().unwrap().insert(("journey-one".to_string(), "thread-two".to_string()));
+
+        assert!(crate::journey_is_compacting(&compactions.in_flight.lock().unwrap(), "journey-one"));
+        assert!(!crate::journey_is_compacting(&compactions.in_flight.lock().unwrap(), "journey-two"));
     }
 
     #[test]
@@ -12887,7 +12997,7 @@ mod tests {
     fn desktop_is_busy_while_a_run_a_compaction_or_a_thread_is_in_flight() {
         let (runs, compactions, threads) = (crate::PiProcessState::default(), crate::CompactionState::default(), crate::JourneyProvisioningState::default());
         assert!(!crate::desktop_is_busy_with(&runs, &compactions, &threads));
-        compactions.in_flight.lock().unwrap().insert("journey-one".into());
+        compactions.in_flight.lock().unwrap().insert(("journey-one".into(), "thread-one".into()));
         assert!(crate::desktop_is_busy_with(&runs, &compactions, &threads));
         compactions.in_flight.lock().unwrap().clear();
         threads.active.lock().unwrap().insert("journey-one".into());
@@ -16779,7 +16889,7 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         let anchor = compaction.find("anchor_session_cwd(").expect("the compaction anchors its session");
         assert!(anchor < compaction.find("pi_turn_command(&config.command, args, &profile, workspace)").expect("in the same folder"));
         let caller = body_of(&source, "fn compact_pi_session(");
-        assert!(caller.find("resolved_journey_workspace(").unwrap() < caller.find("in_flight.insert(").unwrap(), "resolved before the claim");
+        assert!(caller.find("resolved_journey_workspace(").unwrap() < caller.find("claim_conversation_compaction(").unwrap(), "resolved before the claim");
 
         // Session provisioning and title suggestion trust no project folder either.
         let provision = body_of(&source, "fn provision_pi_session(");

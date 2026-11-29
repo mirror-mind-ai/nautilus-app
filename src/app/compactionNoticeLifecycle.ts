@@ -1,6 +1,7 @@
+import { runtimeWorkspaceKey, type JourneyWorkspace } from "../domain/journeyWorkspaceKey";
 import type { ProjectedRuntimeOperation } from "./runtimeActivityModel";
 
-type CompactionStatus = ProjectedRuntimeOperation["status"];
+export type CompactionStatus = ProjectedRuntimeOperation["status"];
 
 /**
  * How long a compaction outcome may stay on the Composer surface, named by what clears it:
@@ -75,6 +76,57 @@ export function clearCompactionNoticeOnNewTurn<
   if (!current || current.journeyId !== journeyId) return current;
   const lifecycle = compactionNoticeLifecycle({ status: current.operation.status, nothingToDo: current.nothingToDo });
   return lifecycle === "until-next-turn" ? undefined : current;
+}
+
+/**
+ * CR308: conversations compact at once, so each keeps its own notice, keyed as RS024 keys a
+ * workspace and shown only on its own conversation. The lifetimes above apply to each one.
+ */
+type ConversationCompactionNotice = {
+  journeyId: string;
+  threadId: string;
+  operation: { status: CompactionStatus };
+  nothingToDo?: true;
+};
+
+export type CompactionNotices<T extends ConversationCompactionNotice> = Readonly<Record<string, T>>;
+
+const noticeKey = (notice: ConversationCompactionNotice) => runtimeWorkspaceKey(notice);
+
+export function putCompactionNotice<T extends ConversationCompactionNotice>(
+  notices: CompactionNotices<T>,
+  notice: T,
+): CompactionNotices<T> {
+  return { ...notices, [noticeKey(notice)]: notice };
+}
+
+export function compactionNoticeOf<T extends ConversationCompactionNotice>(
+  notices: CompactionNotices<T>,
+  workspace: JourneyWorkspace,
+): T | undefined {
+  return workspace.threadId === null ? undefined : notices[runtimeWorkspaceKey(workspace)];
+}
+
+/** Drops the notice it was given only while it is still the one shown; a newer one stays. */
+export function dropCompactionNotice<T extends ConversationCompactionNotice>(
+  notices: CompactionNotices<T>,
+  notice: T,
+): CompactionNotices<T> {
+  const key = noticeKey(notice);
+  if (notices[key] !== notice) return notices;
+  const rest = { ...notices };
+  delete rest[key];
+  return rest;
+}
+
+/** A turn is a dismissal only in its own conversation. */
+export function clearCompactionNoticesOnNewTurn<T extends ConversationCompactionNotice>(
+  notices: CompactionNotices<T>,
+  workspace: JourneyWorkspace,
+): CompactionNotices<T> {
+  const notice = compactionNoticeOf(notices, workspace);
+  if (!notice) return notices;
+  return clearCompactionNoticeOnNewTurn(notice, workspace.journeyId) ? notices : dropCompactionNotice(notices, notice);
 }
 
 /**

@@ -64,13 +64,9 @@ function keyInJourney(key: string, journeyId: string): boolean {
   return key === journeyId || key.startsWith(`${journeyId}__conversation_`);
 }
 
-/** A compaction is the Journey's, so its failure holds the waiting queue of every conversation in it. */
-export function holdJourneyQueues(queues: CompactionQueueMap, journeyId: string, reason: string): CompactionQueueMap {
-  let next = queues;
-  for (const [key, queue] of Object.entries(queues)) {
-    if (keyInJourney(key, journeyId) && queue.state === "waiting") next = holdQueue(next, key, reason);
-  }
-  return next;
+/** CR308: a compaction is its conversation's, so its failure holds that conversation's waiting queue. */
+export function holdWaitingQueue(queues: CompactionQueueMap, key: string, reason: string): CompactionQueueMap {
+  return queues[key]?.state === "waiting" ? holdQueue(queues, key, reason) : queues;
 }
 
 export function waitingMessageCount(queues: CompactionQueueMap, journeyId: string): number {

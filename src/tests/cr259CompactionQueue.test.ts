@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   COMPACTION_QUEUE_MAX_ITEMS,
   enqueueMessage,
-  holdJourneyQueues,
   holdQueue,
+  holdWaitingQueue,
   markQueueSending,
   queueContent,
   queueReadyToRelease,
@@ -72,17 +72,15 @@ describe("CR259: messages wait for the compaction", () => {
     expect(queueReadyToRelease(markQueueSending(queues, "journey-a")["journey-a"], { canSend: true, compacting: false })).toBe(false);
   });
 
-  it("a failed compaction holds every waiting queue of its Journey and no other", () => {
+  it("a failed compaction holds the waiting queue of its conversation and no other (CR308)", () => {
     let queues: CompactionQueueMap = enqueueMessage({}, "journey-a", "root").queues;
     queues = enqueueMessage(queues, child, "child").queues;
-    queues = enqueueMessage(queues, "journey-ab", "other journey").queues;
     queues = markQueueSending(enqueueMessage(queues, "journey-c", "sending").queues, "journey-c");
-    const held = holdJourneyQueues(queues, "journey-a", "The compaction failed: boom");
-    expect(held["journey-a"]?.state).toBe("held");
+    const held = holdWaitingQueue(queues, child, "The compaction failed: boom");
     expect(held[child]?.state).toBe("held");
-    expect(held["journey-ab"]?.state).toBe("waiting");
-    expect(held["journey-c"]?.state).toBe("sending");
-    expect(holdJourneyQueues(held, "journey-z", "nothing")).toBe(held);
+    expect(held["journey-a"]?.state).toBe("waiting");
+    expect(holdWaitingQueue(held, "journey-c", "boom")).toBe(held);
+    expect(holdWaitingQueue(held, "journey-z", "nothing")).toBe(held);
   });
 
   it("removes one item, and the queue with its last item", () => {

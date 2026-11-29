@@ -28,7 +28,8 @@ export function deriveJourneyActivityInputs(input: {
   occupancy: PiInvocationOccupancyState;
   rootThreadIdOf: (journeyId: string) => string | undefined;
   finishedAttention: JourneyFinishedAttentionState;
-  compactingJourneyId: string | undefined;
+  /** CR308: every Journey with a conversation compacting now; several compact at once. */
+  compactingJourneyIds: readonly string[];
   turnOutcomes: Readonly<Record<string, JourneyTurnOutcome | undefined>>;
   /** The workspace of the turn each of `turnOutcomes` reports, as the turn journal names it. */
   turnOutcomeOwners: Readonly<Record<string, JourneyWorkOwner | undefined>>;
@@ -52,7 +53,7 @@ export function deriveJourneyActivityInputs(input: {
       runtimePhase: runtimePhase?.phase,
       runtimeIdentity: runtimePhase?.identity,
     });
-    const compacting = input.compactingJourneyId === journey.id;
+    const compacting = input.compactingJourneyIds.includes(journey.id);
     // CR134: `inside` is claimed only when the owner is known not to be the Journey's own thread.
     const insideOwner = work?.locus === "inside" ? work.owner : undefined;
     const liveEntries = selectJourneyRuntimeEntries(input.runtimeState, journey.id)

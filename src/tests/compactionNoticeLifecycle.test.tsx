@@ -174,7 +174,7 @@ describe("compaction notice lifecycle", () => {
   it("derives the auto-expiry from the rule instead of hardcoding one status", () => {
     expect(appSource).toContain("compactionNoticeLifecycle(");
     expect(appSource).toContain("<CompactionNotice");
-    expect(withoutComments(appSource)).not.toContain('compactionOperation?.operation.status !== "completed"');
+    expect(withoutComments(appSource)).not.toContain('operation.status !== "completed"');
   });
 
   it("clears the notice only through dismissal, a later compaction, or the next turn", () => {
@@ -183,12 +183,15 @@ describe("compaction notice lifecycle", () => {
     // and right about where to watch; the Navigator asked for exactly it. So the guard is
     // narrowed rather than removed: the one clearing a turn may do is the success, and the
     // reducer — not this call site — is what decides that.
+    // CR308: one notice per conversation, so dropping one names the notice, never "all of them".
     const source = withoutComments(appSource);
-    expect(source.match(/setCompactionOperation\(undefined\)/g) ?? []).toHaveLength(1);
-    expect(source.match(/clearCompactionNoticeOnNewTurn\(/g) ?? []).toHaveLength(1);
+    expect(source.match(/dropCompactionNotice\(/g) ?? []).toHaveLength(2);
+    expect(source).toContain("onDismiss={() => setCompactionNotices((current) => dropCompactionNotice(current, selectedCompactionNotice))}");
+    expect(source.match(/clearCompactionNoticesOnNewTurn\(/g) ?? []).toHaveLength(1);
+    expect(source).not.toContain("setCompactionNotices({})");
 
     const scheduled = source.slice(source.indexOf("compactionNoticeLifecycle("));
-    expect(scheduled.slice(0, 400)).toContain("current === scheduled ? undefined : current");
+    expect(scheduled.slice(0, 400)).toContain("dropCompactionNotice(current, scheduled)");
   });
 
   it("clears it on turn admission, beside the other things a turn already clears", () => {
@@ -202,7 +205,7 @@ describe("compaction notice lifecycle", () => {
     const source = withoutComments(appSource);
     const admission = source.indexOf("setUnsentDraftNotices((current) => clearUnsentDraft(current, ownerJourneyId));");
     expect(admission).toBeGreaterThan(0);
-    expect(source.slice(admission, admission + 600)).toContain("clearCompactionNoticeOnNewTurn(current, ownerJourneyId)");
+    expect(source.slice(admission, admission + 700)).toContain("clearCompactionNoticesOnNewTurn(current, ownerWorkspace)");
 
     // Steering is not a turn, so it must not reach the reducer.
     expect(source).toContain("void generatePacket(\"live\")");

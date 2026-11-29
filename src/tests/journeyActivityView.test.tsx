@@ -96,7 +96,7 @@ describe("what the Activity view is derived from", () => {
     occupancy: createUnknownPiInvocationOccupancy(),
     rootThreadIdOf: () => undefined,
     finishedAttention: {},
-    compactingJourneyId: undefined,
+    compactingJourneyIds: [],
     turnOutcomes: {},
     turnOutcomeOwners: {},
     waitingCountOf: () => 0,
@@ -179,8 +179,17 @@ describe("what the Activity view is derived from", () => {
   });
 
   it("reads a compaction as work, as the Journey row does", () => {
-    const [a] = derive({ compactingJourneyId: "a" });
+    const [a, b] = derive({ compactingJourneyIds: ["a"] });
     expect([a.status, a.doing]).toEqual(["working", "Compacting the conversation"]);
+    expect([b.status, b.doing]).toEqual(["idle", undefined]);
+  });
+
+  it("CR308: reads two Journeys compacting at once as two at work", () => {
+    const rows = derive({ compactingJourneyIds: ["a", "b"] });
+    expect(rows.map((row) => [row.status, row.doing])).toEqual([
+      ["working", "Compacting the conversation"],
+      ["working", "Compacting the conversation"],
+    ]);
   });
 });
 
@@ -341,7 +350,7 @@ describe("CR303: a manual compaction shows the Activity view as sending a turn d
   it("switches once, after the guards and before the compaction is awaited", () => {
     expect(start).toBeGreaterThan(-1);
     expect(body.split(call)).toHaveLength(2);
-    expect(body.indexOf(call)).toBeGreaterThan(body.indexOf("if (!conversationAvailability.canSend || compactingJourneyId) return;"));
+    expect(body.indexOf(call)).toBeGreaterThan(body.indexOf("if (!conversationAvailability.canSend || compactionInFlight) return;"));
     expect(body.indexOf(call)).toBeGreaterThan(body.indexOf('dispatchJourneyFinishedAttention({ type: "run_started"'));
     expect(body.indexOf(call)).toBeLessThan(body.indexOf("await compactJourneySession("));
   });
