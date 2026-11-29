@@ -2,7 +2,7 @@
 
 # CR308: Compact One Conversation While Others Work
 
-**Status:** in_progress 2026-11-29, built and committed locally, waiting for the Navigator's validation in a dev build
+**Status:** done 2026-11-29 (`770e856d`), validated by the Navigator in a dev build, with the limit named under Validated
 **Driver:** Navigator
 **Requested:** on 2026-11-29, in this Journey, after the diagnosis below. The Navigator had met both
 refusals in the field: "Eu peguei essa 'Compactar a conversa A é recusado porque a conversa B da mesma
@@ -174,3 +174,15 @@ compact one conversation of Nautilus App while another answers.
 - `reconcile_pi_backed_mirror_delivery_debt` still waits for any active run of the Journey. It is recovery
   over the Journey's turn journal, not compaction.
 - Automatic compaction inside a turn is Pi's own and already happens inside that conversation's turn.
+
+## Validated
+
+The Navigator ran the route in a dev build on 2026-11-29 and closed the CR on that evidence. The sessions
+of the throwaway home were too small to compact: Pi refused with "Nothing to compact (session too
+small)". That refusal comes from Pi, so the compaction had already passed the native claim and started
+its process while a sibling conversation was open, which is the refusal CR308 removes. What the dev run
+did not show, because Pi's refusal ends the compaction at once: sending in B while A really compacts,
+two Journeys compacting together, and a turn refused in the conversation that compacts. Those three rest
+on the automated tests (the four Rust cases, `cr308ConversationCompactions.test.ts` and the Activity case).
+The falsifier in production stays the field report: compact one conversation of Nautilus App while
+another answers.
