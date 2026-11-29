@@ -2,8 +2,8 @@
 
 # Plan - CV-016.DS-001 The Bench and a Dev Run
 
-**Status:** proposal, written 2026-11-28; not approved. CV-016 is still a candidate and this plan
-selects nothing.
+**Status:** approved by the Navigator on 2026-11-29, with the decisions below as they were taken.
+CV-016 is still a candidate: this approval starts DS-001 as a measurement and selects no capability.
 
 ## Pull
 
@@ -49,16 +49,21 @@ needed for this story.
 - **Nothing here touches a production Mirror.** The guest has none; a home is made for the test and
   the run starts from a clean environment, as the machine policy requires.
 
-## Decisions Before It Starts
+## Decisions
 
-1. **Grow the guest before cloning it.** Proposed: the virtual disk to 30 GB and memory to 6 GB, then
-   the filesystem grown inside the guest, then the clone. The disk image is sparse, so the Mac pays
-   only for what the guest uses. Whether UTM 4.7.5 resizes this disk from its own interface was not
-   checked; the first step of TS-2 is to check it and say so.
-2. **What the clean clone is.** Proposed: a clone of the VM in UTM, about 10 GB on the Mac. Any
-   restore point the Navigator trusts will do. It is the Navigator's act in UTM.
-3. **How the guide reaches the guest.** Proposed: pasted from the Mac, no push. A push of the two local
-   documentation commits is a separate word of the Navigator's and is not needed here.
+Taken by the Navigator, as they happened (2026-11-28 and 2026-11-29):
+
+1. **Disk and memory before the clone.** The VM has a 30 GB disk and 6 GB of memory in UTM. The partition
+   grew with `growpart` on 2026-11-28, before any clone existed, so the clone does not restore that step.
+   The clone was taken on 2026-11-29, and the filesystem grew after it, with `resize2fs`, online, to 29.5 GiB.
+   The order differs from the first proposal, which put the clone after the filesystem growth.
+2. **The clone.** `Linux 2`, made in UTM with the VM stopped. It was not booted after the copy. It is the
+   restore point for the filesystem change, and then the clean base of TS-2, kept untouched.
+3. **How the guide reaches the guest.** Pasted from the Mac, with no push. The two local documentation
+   commits stay local.
+4. **The two VMs.** `Linux` is the bench, for TS-1, the dev run and the frontend checks. `Linux 2` stays
+   untouched as the clean base of TS-2. The two are never running at the same time: each may use 6 GB of
+   memory, and both carry the same machine name.
 
 ## Scope
 
@@ -87,8 +92,8 @@ story), then records what happened beside it. A prediction that fails is the use
 
 Order:
 
-1. Decisions 1 to 3, the Navigator's.
-2. TS-1, on the live guest, read-only. It can run today and does not depend on the decisions.
+1. Decisions: taken, see above.
+2. TS-1, on the live guest, read-only. Done on 2026-11-29.
 3. TS-2 on the clone: the section is written on the Mac, pasted, followed literally; every correction
    goes into the guide; a second fresh clone needs none.
 4. TS-3 on the machine TS-2 left ready: `npm run tauri:dev`, then a stop at the first failure or an
@@ -119,5 +124,5 @@ fail conditions.
 
 ## Checkpoint
 
-Implementation must not start until the Navigator approves this plan. TS-1 is the one thing that can
-start earlier, because it only reads, and only on the Navigator's word.
+Approved by the Navigator on 2026-11-29. Implementation follows the order above: TS-2 is next, on a
+clone of `Linux 2`.

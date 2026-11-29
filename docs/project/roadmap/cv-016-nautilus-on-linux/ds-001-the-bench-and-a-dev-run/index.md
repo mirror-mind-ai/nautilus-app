@@ -2,7 +2,7 @@
 
 # CV-016.DS-001 - The Bench and a Dev Run
 
-**Status:** 🟡 Candidate
+**Status:** 🔵 In progress
 
 ## Outcome
 
@@ -15,7 +15,7 @@ for Linux. It measures, so that the Navigator can choose the rest from what was 
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| [CV-016.DS-001.TS-1](cv-016-ds-001-ts-1-bench-facts-recorded/index.md) | Bench Facts Recorded | Technical Story | Distribution, session type, glibc, WebKitGTK and FUSE 2 are written down with the command that gave each | 🟡 Candidate |
+| [CV-016.DS-001.TS-1](cv-016-ds-001-ts-1-bench-facts-recorded/index.md) | Bench Facts Recorded | Technical Story | Distribution, session type, glibc, WebKitGTK and FUSE 2 are written down with the command that gave each | ✅ Done |
 | [CV-016.DS-001.TS-2](cv-016-ds-001-ts-2-build-prerequisites-proven-on-a-clean-clone/index.md) | Build Prerequisites Proven on a Clean Clone | Technical Story | The Linux section of the setup guide is followed literally on a clone of the VM and needs no step it does not hold | 🟡 Candidate |
 | [CV-016.DS-001.TS-3](cv-016-ds-001-ts-3-the-source-app-starts-on-the-bench/index.md) | The Source App Starts on the Bench | Technical Story | `npm run tauri:dev` either opens a window or stops at a recorded first failure, each owned by a later story | 🟡 Candidate |
 | [CV-016.DS-001.TS-4](cv-016-ds-001-ts-4-the-frontend-meets-webkitgtk/index.md) | The Frontend Meets WebKitGTK | Technical Story | The suites and the engine checks that set the macOS floor run on the bench, and each failure is listed | 🟡 Candidate |
@@ -24,8 +24,8 @@ for Linux. It measures, so that the Navigator can choose the rest from what was 
 
 ## Plan
 
-The [plan](plan.md) is a proposal awaiting the Navigator, with three decisions that come before the first
-run. The [test guide](test-guide.md) holds the commands and the pass and fail conditions.
+The [plan](plan.md) was approved by the Navigator on 2026-11-29, with the decisions as they were taken.
+The [test guide](test-guide.md) holds the commands and the pass and fail conditions.
 
 ## Order
 
@@ -35,8 +35,8 @@ is the finding. US-2 closes the story.
 
 ## Needs From the Navigator
 
-- The output of the bench commands in TS-1.
-- A clone of the Mint VM taken before any build tool is installed, which is the clean clone of TS-2.
+- Received on 2026-11-29: the output of the bench commands in TS-1, validated.
+- Received on 2026-11-29: the clone `Linux 2` of the Mint VM, taken before any build tool was installed. It is the clean clone of TS-2 and stays untouched.
 - Leave the ISO in Downloads for now; deleting it is the Navigator's own act.
 
 ## Done Condition

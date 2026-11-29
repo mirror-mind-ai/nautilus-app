@@ -4,8 +4,7 @@
 
 **Status:** 🟡 Candidate. Captured from the Navigator on 2026-11-28 ("vamos atualizar o roadmap
 ariad para ele receber tudo o que vamos precisar fazer para portar o nautilus pra ele rodar em uma
-distribuição linux. Usarei o mint que acabamos de instalar como espaço de testes"); not planned,
-and no code has been changed.
+distribuição linux. Usarei o mint que acabamos de instalar como espaço de testes"); not selected. DS-001 was approved on 2026-11-29 as a measurement; no code of the app has been changed.
 
 ## Outcome
 
@@ -72,9 +71,9 @@ These are facts read in the code, not decisions.
 | Voice | `scripts/voice_component_manifest.mjs`, the whisper build scripts | macOS and Windows entries only |
 
 **Not yet known.** None of these has been run: `tauri build` on Linux, the AppImage's behaviour on a
-default Mint, the real WebKitGTK version the bench carries, whether the frontend passes the
+default Mint, whether the frontend passes the
 WebKitGTK engine (the macOS 12 floor taught that an old WebKit rejects lookbehind, `.at()` and bare
-`color-mix()`), and how the embedded Node, Core and Pi behave under a home with accented characters.
+`color-mix()`), and how the embedded Node, Core and Pi behave under a home with accented characters. The bench carries WebKitGTK 2.50.3 and glibc 2.39, read on 2026-11-29 (TS-1).
 
 ## Open Before Planning
 
@@ -86,7 +85,7 @@ WebKitGTK engine (the macOS 12 floor taught that an old WebKit rejects lookbehin
 - **Wayland.** The bench is X11. A second guest (Ubuntu 24.04 desktop, GNOME on Wayland, an ISO of
   about 6 GB) answers it, and costs disk the Mac is short of.
 - **FUSE.** AppImage needs `libfuse2`, which Ubuntu 24.04 no longer installs by default. Whether
-  Nautilus asks the person to install it, extracts itself, or ships another way is a decision.
+  Nautilus asks the person to install it, extracts itself, or ships another way is a decision. On the bench the library is present (TS-1, 2026-11-29).
 - **Closing the window.** Quit, as on Windows, or stay in a tray, which Linux desktops do not
   agree on. Proposed: quit.
 - **Voice.** Ship the first Linux build without it and say so, or build whisper.cpp for Linux first.
@@ -97,13 +96,14 @@ WebKitGTK engine (the macOS 12 floor taught that an old WebKit rejects lookbehin
 
 ## Candidate Delivery Stories
 
-The first story proves the path on the bench; the others widen it. Nothing is built before the
+The first story proves the path on the bench; the others widen it. DS-001 was approved on
+2026-11-29 and runs as a measurement: it builds nothing for Linux. Nothing else is built before the
 Navigator selects the capability. Each story is then split into small CRs, test first, in a new
 refinement stream (RS029 is the next free number), as the Windows line was.
 
 | Code | Delivery Story | Outcome | Status |
 |------|----------------|---------|--------|
-| [CV-016.DS-001](ds-001-the-bench-and-a-dev-run/index.md) | The Bench and a Dev Run | The prerequisites for building on Mint are written down and the source app starts on the bench with `npm run tauri:dev`, with whatever it shows recorded, including the WebKitGTK version and the first visible breakages | 🟡 Candidate |
+| [CV-016.DS-001](ds-001-the-bench-and-a-dev-run/index.md) | The Bench and a Dev Run | The prerequisites for building on Mint are written down and the source app starts on the bench with `npm run tauri:dev`, with whatever it shows recorded, including the WebKitGTK version and the first visible breakages | 🔵 In progress |
 | CV-016.DS-002 | A Linux Host Runtime | The pin knows `linux-x64` and a checked Node for it, the host lays out its runtime, the lockfile filter takes glibc only, and the test that wanted the refusal now wants the layout | 🟡 Candidate |
 | CV-016.DS-003 | A Shell That Behaves on Linux | Window close, paths and XDG folders, opening links and revealing files, drag and drop of attachments and the first-run assistant work on the bench, each pinned by a test where the code can say so | 🟡 Candidate |
 | CV-016.DS-004 | A Linux Bundle and Its CI | `tauri.linux.conf.json` narrows the bundle to the chosen artifact, a workflow on `ubuntu-24.04` runs the suites and builds it, and starts the built app headless as the Windows CI starts the installer | 🟡 Candidate |

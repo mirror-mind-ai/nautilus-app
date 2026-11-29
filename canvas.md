@@ -19,8 +19,7 @@
 | **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🟡 Candidate · não selecionada |
-| ↳　DS-001 · The Bench and a Dev Run | 🟡 Candidate · em planejamento · o plano aguarda o Navigator |
-| ↳↳　DS-001.TS-1 · Bench Facts Recorded | 🟡 Candidate · faltam as saídas dos cinco comandos |
+| ↳　DS-001 · The Bench and a Dev Run | 🔵 In progress · plano aprovado · próxima: TS-2 |
 | ↳↳　DS-001.TS-2 · Build Prerequisites Proven on a Clean Clone | 🟡 Candidate · clone feito · falta a seção Linux do guia de setup |
 | ↳↳　DS-001.TS-3 · The Source App Starts on the Bench | 🟡 Candidate · depois da TS-2 |
 | ↳↳　DS-001.TS-4 · The Frontend Meets WebKitGTK | 🟡 Candidate · depois da TS-3 |

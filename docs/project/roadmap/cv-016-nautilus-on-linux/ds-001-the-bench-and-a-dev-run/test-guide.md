@@ -70,4 +70,6 @@ Fourth reading, 2026-11-29, same guest:
 - `sudo resize2fs /dev/sda2` ran online, with no error: `old_desc_blocks = 3, new_desc_blocks = 4`. The filesystem is now 7732987 4 KiB blocks long, which is 29.5 GiB.
 - `df -h /`: Size 29G, Used 9.3G, Avail 19G, Use% 34%. The size reads below the partition's 29.5 GiB because `df` does not count the space ext4 keeps for its own structures (inode tables, journal). The 30G estimated earlier was wrong.
 
-Open: nothing on the disk. The five read-only facts of TS-1 (distribution, session type, glibc, WebKitGTK 4.1 package, FUSE 2 library) are next.
+TS-1 is validated, and its facts are in its own file (2026-11-29).
+
+Open: TS-2, the Linux section of the setup guide, followed on a clone of `Linux 2`.
