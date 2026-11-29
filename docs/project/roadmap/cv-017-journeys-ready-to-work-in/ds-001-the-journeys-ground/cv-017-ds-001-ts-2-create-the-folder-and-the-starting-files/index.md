@@ -2,7 +2,7 @@
 
 # CV-017.DS-001.TS-2 - Create the Folder and the Starting Files
 
-**Status:** 🟡 Planned
+**Status:** 🔵 In progress
 **Type:** Technical Story
 
 ---
@@ -65,3 +65,48 @@ Then nothing is created and the reply says where and why
 
 Rust tests over temporary folders, in a clean environment. The constant's text has its own test, so a
 change to it is a visible change.
+
+## Evidence
+
+Built on 2026-11-29, test first: the twelve tests were written with the module declared and failed to
+compile for want of the four pieces they name, then the pieces were written and they passed. One test
+of mine was wrong, not the code (it replaced a letter that also occurs in the fixed text); it was
+corrected to use distinctive markers.
+
+**After.** Cargo: 619 passed, 12 ignored, none failed (607 before, plus 12). Vitest: 401 files, 3358
+passed, 4 skipped, the baseline. `tsc` clean. The command census reads 133. No new compiler warning:
+the two that remain were there before.
+
+**What was added.**
+
+- `src-tauri/src/journey_ground.rs`: `starting_files` (the one text, with its own test),
+  `create_ground` (makes the folder and the files that are missing), `make_ground` (plans the folder
+  from the registry, or takes the one the person chose, and calls `create_ground`).
+- `create_journey_ground` in `main.rs`, serialised and off the main thread, registered in the handler.
+  It reads the tree again before it plans (CR197).
+- `chosen_folder` in `journey_workspace.rs`: a folder the person chose is held to the rules a turn
+  applies to a registered one.
+- The `allow(dead_code)` of TS-1 is gone, because the plan is now called.
+
+**How it keeps its promises.** Every level it would make is checked before the first is made, so a
+refusal leaves the disk as it was. A file is written with `create_new`, so a file that exists, a link or
+a folder in its place is left alone and listed, never written through. Nothing is removed, and a
+failure after some folders were made leaves them where they are.
+
+**The Git measurement** the scope asked for, made on 2026-11-29 in a throwaway repository with the same
+layout the command makes: with one tracked file and a clean tree, the new folder shows as one line,
+`?? garden/`. The five files show only with `git status -uall`. `git add -A` would stage them. No remedy
+is offered here, as the story's out-of-scope says. What the measurement settles is that the parent's
+status gains one untracked line, and that nothing is staged for the person.
+
+**Decisions taken while building, for the Navigator at validation.**
+
+- A planned folder that already holds files is refused by the command, with a message that says to
+  choose it or give the Journey another id. The person's own choice of a folder is the only way to use
+  one that holds files, which keeps the "unless the person chose it" rule of US-1. How a second attempt
+  after a refused registration finds the folder it made is TS-3's.
+- A folder the person chose is made canonical like a registered one, so a link in its path is followed
+  by the system and not refused; a link at the planned path is refused.
+- The preview of the planned folder that US-1 needs is a read-only command of its own, which US-1 will
+  add and which moves the census to 134. The plan said the census grows by one in TS-2, and it did; the
+  preview is a second, later change that the plan did not name.

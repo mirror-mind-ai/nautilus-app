@@ -6,6 +6,7 @@ mod agent_settings;
 mod anthropic_provider;
 mod claude_sign_in;
 mod journey_briefing;
+mod journey_ground;
 mod journey_memory;
 mod pasted_image;
 mod clipboard_files;
@@ -8283,6 +8284,65 @@ fn preview_journey_workspace(app: AppHandle, journey_id: String) -> Result<Journ
     })
 }
 
+/// CV-017.DS-001.TS-2: what the create path sends before it registers a Journey.
+#[derive(Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
+struct JourneyGroundRequest {
+    slug: String,
+    name: String,
+    description: String,
+    parent_id: Option<String>,
+    /// A folder the person chose; absent when the tree plans it.
+    folder: Option<String>,
+}
+
+#[derive(Clone, Serialize, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+struct JourneyGroundTransport {
+    folder: String,
+    folders_created: Vec<String>,
+    created: Vec<String>,
+    left_alone: Vec<String>,
+}
+
+/// CV-017.DS-001.TS-2: make the folder of a Journey about to be created, with the five starting
+/// files, and say what was made and what was already there. The Core registers only a folder that
+/// exists, so the create path calls this first and `create_journey` after it. The folder is planned
+/// from a tree read just now (CR197), never overwrites a file and never removes anything.
+#[tauri::command(async)]
+fn create_journey_ground(app: AppHandle, request: JourneyGroundRequest) -> Result<JourneyGroundTransport, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    let profile = active_runtime_channel()?;
+    let user_home = app.path().home_dir().map_err(|error| format!("Could not resolve your home folder: {error}"))?;
+    let _ = refresh_journey_registry_payload(&app);
+    let roots: Vec<Value> = journey_registry_path(&app)
+        .ok()
+        .and_then(|path| fs::read_to_string(path).ok())
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+        .and_then(|payload| payload.get("roots").and_then(Value::as_array).cloned())
+        .unwrap_or_default();
+    let folder = request.folder.as_deref().map(Path::new);
+    let date = Utc::now().format("%Y-%m-%d").to_string();
+    let made = journey_ground::make_ground(&journey_ground::GroundInput {
+        slug: &request.slug,
+        name: &request.name,
+        description: &request.description,
+        parent_id: request.parent_id.as_deref(),
+        folder,
+        roots: &roots,
+        mirror_home: &profile.mirror_home,
+        user_home: &user_home,
+        date: &date,
+    })?;
+    let text = |paths: Vec<PathBuf>| paths.into_iter().map(|path| path.to_string_lossy().into_owned()).collect::<Vec<_>>();
+    Ok(JourneyGroundTransport {
+        folder: made.folder.to_string_lossy().into_owned(),
+        folders_created: text(made.folders_created),
+        created: text(made.created),
+        left_alone: text(made.left_alone),
+    })
+}
+
 /// CR202, after the Navigator: why a folder cannot be opened yet. `~/Mirror Journeys/<id>` is made
 /// by the turn that uses it, and a preview makes nothing, so the line can name a folder that does
 /// not exist. Saying that is better than spawning Finder at a path and watching nothing happen.
@@ -11128,6 +11188,7 @@ fn main() {
             load_journey_registry,
             refresh_journey_registry,
             preview_journey_workspace,
+            create_journey_ground,
             open_journey_workspace,
             mutate_journey_registry,
             preview_journey_deletion,

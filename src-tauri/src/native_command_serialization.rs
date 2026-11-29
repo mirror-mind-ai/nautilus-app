@@ -208,7 +208,9 @@ mod tests {
         // folder, serialised and off the main thread: 130 → 131.
         // `inspect_clipboard_files` (clipboard_files.rs) reads which files a paste is about and inspects
         // them as dropped files, serialised and off the main thread: 131 → 132.
-        assert_eq!(v.len(), 132, "the command census changed; update SOURCES or this count");
+        // CV-017.DS-001.TS-2 added `create_journey_ground`, serialised and off the main thread, which makes
+        // the folder and the five starting files of a Journey about to be created: 132 → 133.
+        assert_eq!(v.len(), 133, "the command census changed; update SOURCES or this count");
         v
     }
 

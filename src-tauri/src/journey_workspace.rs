@@ -138,6 +138,12 @@ fn usable_project_path(registered: &Path, mirror_home: &Path) -> Result<PathBuf,
     Ok(path)
 }
 
+/// CV-017.DS-001.TS-2: a folder the person chose for a new Journey, held to the rules a turn applies
+/// to a registered one: absolute, existing, a folder, and not the Mirror home or inside it.
+pub(crate) fn chosen_folder(path: &Path, mirror_home: &Path) -> Result<PathBuf, String> {
+    usable_project_path(path, mirror_home).map_err(|reason| format!("The folder {} {reason}.", path.display()))
+}
+
 /// `~/Mirror Journeys/<journey>` as a path, without touching the disk. A plan must not create the
 /// folder, so an unsafe level there is found when the turn runs, not when the surface reads.
 fn planned_neutral_folder(journey_id: &str, user_home: &Path) -> Result<PathBuf, String> {
@@ -160,7 +166,6 @@ fn neutral_folder(journey_id: &str, user_home: &Path) -> Result<PathBuf, String>
 
 /// CV-017.DS-001.TS-1: where a Journey is created from.
 #[derive(Debug, PartialEq, Clone, Copy)]
-#[allow(dead_code)]
 pub(crate) enum GroundParent<'a> {
     /// A child: its folder goes inside the parent's, which is the parent's registered folder when
     /// usable and its neutral folder otherwise, by the rules a turn uses.
@@ -171,7 +176,6 @@ pub(crate) enum GroundParent<'a> {
 
 /// Which rule chose the folder, carried as data so the form can say it.
 #[derive(Debug, PartialEq, Clone, Copy)]
-#[allow(dead_code)]
 pub(crate) enum GroundRule {
     InsideParent,
     /// The folder every other root Journey's folder sits in, when they agree.
@@ -181,7 +185,6 @@ pub(crate) enum GroundRule {
 
 /// What is at the planned path now. A link is named, never followed.
 #[derive(Debug, PartialEq, Clone, Copy)]
-#[allow(dead_code)]
 pub(crate) enum GroundExisting {
     Nothing,
     EmptyFolder,
@@ -191,7 +194,6 @@ pub(crate) enum GroundExisting {
 }
 
 #[derive(Debug, PartialEq)]
-#[allow(dead_code)]
 pub(crate) struct GroundPlan {
     pub path: PathBuf,
     pub rule: GroundRule,
@@ -202,7 +204,6 @@ pub(crate) struct GroundPlan {
 /// anything. The folder is named by the slug, inside its parent's folder or, for a root Journey,
 /// inside the folder the other root Journeys share, `~/Mirror Journeys` when they do not agree.
 /// A link where the folder's own parent would be is refused, as `neutral_folder` refuses it.
-#[allow(dead_code)]
 pub(crate) fn plan_journey_ground(
     slug: &str,
     parent: GroundParent<'_>,
