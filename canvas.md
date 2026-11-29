@@ -35,7 +35,7 @@
 | ↳　DS-001 · The Journey's Ground | 🔵 In progress · plano aprovado · sem modelo e sem mudança no Core |
 | ↳↳　DS-001.TS-1 · Plan a New Journey's Folder From the Tree | 🔵 In progress · construída · 9 testes novos |
 | ↳↳　DS-001.TS-2 · Create the Folder and the Starting Files | 🔵 In progress · construída · 12 testes novos · comando e censo 133 |
-| ↳↳　DS-001.TS-3 · Create, Then Register | 🟡 Planned · depois da TS-2 |
+| ↳↳　DS-001.TS-3 · Create, Then Register | 🔵 In progress · construída · 12 testes novos · falta rodar no app de dev |
 | ↳↳　DS-001.US-1 · Choose Where the Journey Lives | 🟡 Planned · depois da TS-3 |
 | ↳↳　DS-001.US-2 · See the Ground Ready | 🟡 Planned · fecha a DS-001 |
 | ↳　DS-002 · The Briefing and Its Working Agreement | 🟡 Candidate · precisa de uma chamada nova no Core |

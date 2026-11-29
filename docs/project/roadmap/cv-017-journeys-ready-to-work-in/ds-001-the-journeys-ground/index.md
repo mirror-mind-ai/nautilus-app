@@ -17,7 +17,7 @@ this way is ready to talk: its first turn runs in its own folder.
 |------|-------|------|---------|--------|
 | [CV-017.DS-001.TS-1](cv-017-ds-001-ts-1-plan-a-new-journeys-folder-from-the-tree/index.md) | Plan a New Journey's Folder From the Tree | Technical Story | A pure plan names the folder of a Journey about to be created and says what is there now, creating nothing | 🔵 In progress |
 | [CV-017.DS-001.TS-2](cv-017-ds-001-ts-2-create-the-folder-and-the-starting-files/index.md) | Create the Folder and the Starting Files | Technical Story | One native command creates the planned folder and the five starting files from one tested text, and never changes a file that exists | 🔵 In progress |
-| [CV-017.DS-001.TS-3](cv-017-ds-001-ts-3-create-then-register/index.md) | Create, Then Register | Technical Story | The create path plans, creates and only then sends `create_journey` with the folder, and a refused registration leaves the folder in place and says where | 🟡 Planned |
+| [CV-017.DS-001.TS-3](cv-017-ds-001-ts-3-create-then-register/index.md) | Create, Then Register | Technical Story | The create path plans, creates and only then sends `create_journey` with the folder, and a refused registration leaves the folder in place and says where | 🔵 In progress |
 | [CV-017.DS-001.US-1](cv-017-ds-001-us-1-choose-where-the-journey-lives/index.md) | Choose Where the Journey Lives | User Story | The New Journey form shows the planned folder and lets the person choose an existing one instead | 🟡 Planned |
 | [CV-017.DS-001.US-2](cv-017-ds-001-us-2-see-the-ground-ready/index.md) | See the Ground Ready | User Story | Right after creating a Journey, the person finds its folder and its starting files in the Agentic Field | 🟡 Planned |
 

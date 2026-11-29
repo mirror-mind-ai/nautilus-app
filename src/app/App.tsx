@@ -580,6 +580,8 @@ import {
   sanitizeJourneyPreferenceState,
   type JourneyPreferenceState,
 } from "../domain/journeyPreferencePersistence";
+import { createJourneyGround } from "./journeyGroundStorage";
+import { createJourneyWithGround, groundRequestFor, type RememberedGround } from "../domain/journeyGround";
 import { appendJourneyPosition, createMutationRequest, identityEditIntent, journeyAdminHeading, isStaleSourceError, JOURNEY_STATUSES, journeyAdministrationError, projectPathIntent, rebaseCreateIntent, replacementJourneyAfterDeletion, suggestJourneySlug, type JourneyMutationRequest, type ProjectPathIntent } from "../domain/journeyMutation";
 import {
   agentThinkingLevels,
@@ -872,6 +874,8 @@ export function App({ model }: AppProps) {
   const [journeyAdminParent, setJourneyAdminParent] = useState("");
   const [journeyAdminPosition, setJourneyAdminPosition] = useState(0);
   const [journeyAdminPath, setJourneyAdminPath] = useState("");
+  // CV-017.DS-001.TS-3: the ground a refused create already made, so a second attempt does not make it again.
+  const [journeyAdminGround, setJourneyAdminGround] = useState<RememberedGround | null>(null);
   const [journeyAdminStatus, setJourneyAdminStatus] = useState("");
   const [journeyAdminState, setJourneyAdminState] = useState<"idle" | "saving" | "failed">("idle");
   const [journeyAdminMessage, setJourneyAdminMessage] = useState<string | undefined>();
@@ -6184,7 +6188,7 @@ export function App({ model }: AppProps) {
     setJourneyAdminDialog({ mode: "create", parentId: parentId || undefined });
     setJourneyAdminName(""); setJourneyAdminSlug(""); setJourneyAdminDescription("");
     setJourneyAdminParent(parentId); setJourneyAdminPosition(appendJourneyPosition(journeyRegistry, parentId));
-    setJourneyAdminPath(""); setJourneyAdminMessage(undefined); setJourneyAdminState("idle"); setJourneyAdminPendingRequest(null);
+    setJourneyAdminPath(""); setJourneyAdminMessage(undefined); setJourneyAdminState("idle"); setJourneyAdminPendingRequest(null); setJourneyAdminGround(null);
     setJourneyTreeMenuOpen(false); setJourneyItemMenu(null);
   }
 
@@ -6421,10 +6425,23 @@ export function App({ model }: AppProps) {
     event.preventDefault();
     if (!journeyAdminDialog) return;
     if (journeyAdminDialog.mode === "create") {
-      await executeJourneyMutation("create_journey", {
+      // CV-017.DS-001.TS-3: Mirror registers only a folder that exists, so the ground is made first and
+      // `create_journey` carries the folder the command answered. A refusal keeps the folder.
+      const intent = {
         name: journeyAdminName.trim(), slug: journeyAdminSlug.trim(), description: journeyAdminDescription.trim(),
         parentId: journeyAdminParent || null, position: appendJourneyPosition(journeyRegistry, journeyAdminParent),
-        ...(journeyAdminPath.trim() ? { projectPath: journeyAdminPath.trim() } : {}),
+      };
+      setJourneyAdminState("saving"); setJourneyAdminMessage(undefined);
+      await createJourneyWithGround({
+        makeGround: createJourneyGround,
+        register: (payload, onRefused) => executeJourneyMutation("create_journey", payload, true, onRefused),
+        remember: setJourneyAdminGround,
+        fail: (message) => { setJourneyAdminState("failed"); setJourneyAdminMessage(message); },
+        note: (message) => setJourneyAdminMessage((current) => (current ? `${current} ${message}` : message)),
+      }, {
+        request: groundRequestFor({ ...intent, projectPath: journeyAdminPath }),
+        payload: intent,
+        remembered: journeyAdminGround,
       });
     } else if (journeyAdminDialog.mode === "edit") {
       /**
