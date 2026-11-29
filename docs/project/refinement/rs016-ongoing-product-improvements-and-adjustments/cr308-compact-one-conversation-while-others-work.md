@@ -186,3 +186,8 @@ two Journeys compacting together, and a turn refused in the conversation that co
 on the automated tests (the four Rust cases, `cr308ConversationCompactions.test.ts` and the Activity case).
 The falsifier in production stays the field report: compact one conversation of Nautilus App while
 another answers.
+
+On the same day the Navigator updated to alpha.30, which carries this CR (tag `v0.4.0-alpha.30`, source
+revision `511a981c`), reported that it worked and asked for the CR to stay closed. What that report covers
+was not itemised: it does not say that a compaction ran beside a sibling's turn. The three cases named
+above stay on the automated tests.
