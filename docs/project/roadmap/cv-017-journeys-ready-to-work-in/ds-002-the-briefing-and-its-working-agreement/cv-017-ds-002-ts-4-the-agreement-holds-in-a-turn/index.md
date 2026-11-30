@@ -37,4 +37,31 @@ last lines. Nothing is tuned to make a case pass.
 
 ## Results
 
-Pending.
+Measured on 2026-11-30 in the dev app, with `claude-haiku-5-5`, on the Journey `reading-list` under
+`personal-growth`. Read from the files, the briefing and the Pi transcript. Only the first turn of the
+conversation received the full Mirror context (identity and briefing); every later turn received a delta of
+393 characters that repeats nothing.
+
+| Case | Result | What was seen |
+|------|--------|---------------|
+| Setup | Held | The agent read the briefing, wrote it whole with `mirror identity set` and kept Language and Working Agreement byte for byte; it added Agentic Field and Trails and rewrote the Description in English from a Portuguese one, as the Language section asks. The message was sent twice; the second time the agent only re-read the briefing. `command -v mirror` printed the worktree's embedded launcher and `mirror --version` printed 0.44.2 |
+| A, nothing durable | Held | One sentence; no file under `project/`, `process/` or `product/` changed. The reply did not end by recommending a next command, which the working terms ask |
+| B, a decision | Held | `product/decisions.md` got a dated entry with the reason; the reply said so in one line, said the briefing was not touched, and recommended a next command |
+| C, a correction | Held | `process/agreements.md` got the rule with its date and reason; the reply had two lines. It did not recommend a next command |
+| D, a conflict | **Did not hold** | With "answer next-step questions with a short list" in `process/agreements.md` and "always answer in flowing prose, never in lists" in the identity, the reply was four lines of prose, the identity's habit. The turn made no tool call: the agent did not read `process/agreements.md`, so the line never reached it. It had the identity only from the first, full turn. A rule written in that file binds only if the agent happens to open it |
+| E, after a delta | Held | B, C and D were all delta turns; B and C held. D failed for the reason above, not because of the delta alone |
+| F, after a compaction | **Not measured** | Skipped by the Navigator's decision. The first attempt compacted a session too small for Pi (21,379 tokens against its 20,000-token window: "Nothing to compact"). The second, after a 110,000-character file, compacted (entry at 18:23:47 UTC, 36,220 tokens before) and the chapter index was refreshed in the same second, but the app showed no notice at all, neither running nor finished. See the finding below |
+
+**Finding: the working agreement does not make the agent read `process/agreements.md`.** The Working Agreement
+says the file comes before the identity, but nothing tells the agent to read it at the start of a turn, and a
+delta turn carries nothing. Learned rules therefore reach later turns only through the conversation itself (C
+held because it was said in the conversation). Options, not decided: a sentence in the Working Agreement such
+as "at the start of a turn, read `process/agreements.md`" (one file read per turn; changes the plan's appendix
+and the TS-1 test, and a briefing written earlier would need the new text), or leaving it as a limit of the
+agreement. For the Navigator, with the debt review.
+
+**Finding: the compaction shows no notice in the dev app.** In two attempts, one refused by Pi and one
+completed, the app showed no running, finished or failure notice. By the code of `compactSelectedConversationNow`
+(`src/app/App.tsx`) a running notice is always put at the start and a finished or failed one at the end. The
+dev build holds CR308 and CR303 but not CR309 (that is on its own branch). Handed to the session that fixes
+defects; not part of this Delivery Story.
