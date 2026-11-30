@@ -2,7 +2,7 @@
 
 # CR307: Open a Journey Whose Pi Session Outgrew the Inspection Bound
 
-**Status:** in_progress 2026-11-29, built, in alpha.30; the Navigator validates it in production, after the update
+**Status:** done 2026-11-30, in alpha.30 (tag `v0.4.0-alpha.30`, `511a981c`), validated by the Navigator in production
 **Driver:** Navigator
 **Requested:** on 2026-11-29, in this Journey, after the diagnosis below: "Sim, registre a CR. Vamos corrigir
 para ler em duas passadas. Você pode decidir sobre a home descartável."
@@ -173,3 +173,7 @@ the production Journey has the condition, and asked for alpha.30 to carry it. Th
 4. Optional, the known limit: "Load earlier chapters" is refused on Nautilus App.
 
 If step 1 shows "This Journey conversation could not be loaded", this CR reopens.
+
+**Result, 2026-11-30.** After updating to alpha.30 the Navigator reported: "sim, a cr307 deu certo, abriu no
+alpha.30." Nautilus App opened, which is the falsifier named above. He did not report steps 2 and 3 (the
+other Journeys and the short turn), so they are not claimed here. The CR closes `done` on that report.
