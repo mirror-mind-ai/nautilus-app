@@ -10,9 +10,9 @@
 | ↳　CR300 · Build a Private Apple Silicon Test Bundle on the arm64 Runner | 🔵 in_progress · implementada · o Navigator envia o bundle ao Vinicius |
 | ↳　CR309 · Refresh the Chapter Index of a Session Past the Byte Bound | 🔵 in_progress · entra na alpha.31 · valida em produção, compactando o Nautilus App |
 | ↳　CR310 · Open a Chat Link Written from the Journey Folder with "./" | 🔵 in_progress · PR #39 mesclado · entra na alpha.31 · aguarda a validação do Navigator |
-| ↳　CR311 · Show the Notice of a Manual Compaction in the Journey's Own Conversation | 🔵 in_progress · construída numa branch da alpha.31 · regressão da CR308, não da CR309 · aguarda o Navigator |
-| ↳　CR312 · Take the Code Fence Out With the Ariad Block It Held | 🔵 in_progress · construída numa branch · o app deixava uma caixa de código vazia onde o bloco Ariad devia aparecer · aguarda o Navigator |
-| ↳　CR313 · Admit One Enter per Send Until Its Run Is Reserved | 🔵 in_progress · construída na mesma branch · dois Enters seguidos iniciavam o envio duas vezes · aguarda o Navigator |
+| ↳　CR311 · Show the Notice of a Manual Compaction in the Journey's Own Conversation | 🔵 in_progress · publicada na alpha.32 · regressão da CR308, não da CR309 · aguarda o Navigator |
+| ↳　CR312 · Take the Code Fence Out With the Ariad Block It Held | 🔵 in_progress · publicada na alpha.32 · o app deixava uma caixa de código vazia onde o bloco Ariad devia aparecer · aguarda o Navigator |
+| ↳　CR313 · Admit One Enter per Send Until Its Run Is Reserved | 🔵 in_progress · publicada na alpha.32 · dois Enters seguidos iniciavam o envio duas vezes · aguarda o Navigator |
 
 ## Roadmap
 

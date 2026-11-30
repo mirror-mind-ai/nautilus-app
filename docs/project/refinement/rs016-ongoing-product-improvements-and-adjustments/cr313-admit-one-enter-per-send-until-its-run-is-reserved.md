@@ -2,7 +2,7 @@
 
 # CR313: Admit One Enter per Send Until Its Run Is Reserved
 
-**Status:** in_progress 2026-11-30, built and committed on branch `cr312-cr313-ariad-fence-and-double-enter` (`c3ba3d3a`), cut from `origin/main` (`985de12c`); not released
+**Status:** in_progress 2026-11-30, built on branch `cr312-cr313-ariad-fence-and-double-enter` (`c3ba3d3a`), cut from `origin/main` (`985de12c`); published in alpha.32 on macOS and Windows (2026-11-30, as `08ab712e`), awaiting the Navigator's validation in use
 **Driver:** Navigator
 **Requested:** on 2026-11-30, as a defect: "typing the command in the composer and pressing Enter twice gives an error; it looks as if the command is sent twice."
 

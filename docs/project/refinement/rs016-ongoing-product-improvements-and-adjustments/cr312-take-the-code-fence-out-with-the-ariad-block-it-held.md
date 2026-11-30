@@ -2,7 +2,7 @@
 
 # CR312: Take the Code Fence Out With the Ariad Block It Held
 
-**Status:** in_progress 2026-11-30, built and committed on branch `cr312-cr313-ariad-fence-and-double-enter` (`7b12d186`), cut from `origin/main` (`985de12c`); not released
+**Status:** in_progress 2026-11-30, built on branch `cr312-cr313-ariad-fence-and-double-enter` (`7b12d186`), cut from `origin/main` (`985de12c`); published in alpha.32 on macOS and Windows (2026-11-30, as `a8c68d99`), awaiting the Navigator's validation in use
 **Driver:** Navigator
 **Requested:** on 2026-11-30, as a defect: "the agent in the main session of the Nautilus App Journey writes the Ariad blocks with `<<<`, and I think that is why the block is not rendered as a proper component."
 
