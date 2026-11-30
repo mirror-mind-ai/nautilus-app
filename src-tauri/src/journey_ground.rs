@@ -721,7 +721,9 @@ mod tests {
         let user_home = root.join("home");
         let mirror_home = root.join("mirror-home");
         fs::create_dir_all(&mirror_home).unwrap();
-        let taken = user_home.join("Mirror Journeys/garden");
+        // One component per join: the refusal prints the path the code built, and on Windows a slash inside a
+        // joined string would not match it as text.
+        let taken = user_home.join("Mirror Journeys").join("garden");
         fs::create_dir_all(&taken).unwrap();
         fs::write(taken.join("mine.md"), "mine").unwrap();
 
