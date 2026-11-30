@@ -69,11 +69,13 @@ describe("manual compaction presentation", () => {
     const opening = body.slice(0, body.indexOf("try {"));
     expect(opening).toContain('type: "run_started"');
 
-    const settled = body.slice(body.indexOf('status: "completed"'), body.indexOf("} catch (error) {"));
+    // CR309: the chapter index has a catch of its own inside the success; the compaction's is the one that names `message`.
+    const compactionCatch = body.indexOf("} catch (error) {\n      const message");
+    const settled = body.slice(body.indexOf('status: "completed"'), compactionCatch);
     expect(settled).toContain('type: "run_finished"');
     expect(settled).toContain("selected: selectedJourneyRef.current === authority.journeyId");
 
-    const failure = body.slice(body.indexOf("} catch (error) {"), body.indexOf("} finally {"));
+    const failure = body.slice(compactionCatch, body.indexOf("} finally {"));
     expect(failure).not.toContain("run_finished");
   });
 

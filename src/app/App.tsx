@@ -252,6 +252,7 @@ import type { ConversationSegmentManifest } from "../domain/conversationSegments
 import {
   chapterOpeningMessageIds,
   chapterTitleFromSummary,
+  compactionResultOutput,
   needsChapterEvidenceRefresh,
   projectConversationChapters,
   segmentProjectionsTouchedByCompaction,
@@ -7196,14 +7197,21 @@ export function App({ model }: AppProps) {
         setPiContextState("unknown_after_compaction");
         setContextRefreshEpoch((epoch) => epoch + 1);
       }
-      const manifest = await refreshConversationSegments(authority);
-      if (manifest && stillSelected) {
-        await publishConversationSegmentProjections(
-          authority,
-          segmentProjectionsTouchedByCompaction(
-            partitionConversationBySegments(conversationRef.current, manifest),
-          ),
-        );
+      // CR309: Pi has compacted by now. The chapter index is rebuilt from the session afterwards,
+      // and a failure of that is reported as what it is, not as a compaction that did not happen.
+      let indexFailure: string | undefined;
+      try {
+        const manifest = await refreshConversationSegments(authority);
+        if (manifest && stillSelected) {
+          await publishConversationSegmentProjections(
+            authority,
+            segmentProjectionsTouchedByCompaction(
+              partitionConversationBySegments(conversationRef.current, manifest),
+            ),
+          );
+        }
+      } catch (error) {
+        indexFailure = error instanceof Error ? error.message : String(error);
       }
       setCompactionNotices((current) => putCompactionNotice(current, {
         journeyId: authority.journeyId,
@@ -7214,7 +7222,7 @@ export function App({ model }: AppProps) {
           name: "Context compaction",
           status: "completed",
           arguments: { reason: "manual" },
-          output: `Chapter closed: ${chapterTitleFromSummary(result.summary)}`,
+          output: compactionResultOutput(chapterTitleFromSummary(result.summary), indexFailure),
           isError: false,
         },
       }));

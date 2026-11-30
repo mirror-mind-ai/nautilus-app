@@ -9,6 +9,16 @@ export const CHAPTER_TITLE_MAX_LENGTH = 120;
 const HEADING = /^#{1,6}\s/u;
 const GOAL_HEADING = /^#{1,6}\s*goal\b/iu;
 
+/**
+ * CR309: what the notice of a manual compaction says. The chapter closed when Pi compacted; what
+ * happens to the chapter index afterwards is a second fact, and a failure of it is not a failure of
+ * the compaction.
+ */
+export function compactionResultOutput(title: string, indexFailure?: string): string {
+  const closed = `Chapter closed: ${title}`;
+  return indexFailure ? `${closed} (The chapter index was not updated: ${indexFailure})` : closed;
+}
+
 export function chapterTitleFromSummary(summary: string): string {
   const lines = summary.split(/\r?\n/u).map((line) => line.trim());
   const goalIndex = lines.findIndex((line) => GOAL_HEADING.test(line));

@@ -4619,6 +4619,80 @@ fn load_dedicated_pi_user_entries(
     project_pi_user_entries(&fs::read_to_string(session_file).map_err(|error| error.to_string())?)
 }
 
+/// CR309: what the chapter index needs of one entry of a session, and nothing else. Reading the
+/// index keeps this much of every entry, so a session of any size costs what its entries cost and
+/// not what their content costs.
+#[derive(Clone)]
+struct SegmentSourceEntry {
+    id: Option<String>,
+    parent_id: Option<String>,
+    is_compaction: bool,
+    first_kept_entry_id: Option<String>,
+    summary_head: Option<String>,
+    timestamp: Option<String>,
+    is_cut_point: bool,
+}
+
+fn segment_source_entry(value: &Value) -> SegmentSourceEntry {
+    let text = |key: &str| value.get(key).and_then(Value::as_str).map(str::to_string);
+    SegmentSourceEntry {
+        id: text("id"),
+        parent_id: text("parentId"),
+        is_compaction: value.get("type").and_then(Value::as_str) == Some("compaction"),
+        first_kept_entry_id: text("firstKeptEntryId"),
+        summary_head: value.get("summary").and_then(Value::as_str).map(bounded_summary_head),
+        timestamp: text("timestamp"),
+        is_cut_point: is_pi_cut_point(value),
+    }
+}
+
+/// Every line must be JSON, as it always had to be; the header is not an entry.
+fn read_segment_source_entries(reader: &mut impl BufRead) -> Result<Vec<SegmentSourceEntry>, String> {
+    let mut entries = Vec::new();
+    let mut line = Vec::new();
+    loop {
+        line.clear();
+        let read = reader.read_until(b'\n', &mut line)
+            .map_err(|_| "Could not read Pi Segment source.".to_string())?;
+        if read == 0 { break; }
+        let text = match line.strip_suffix(b"\n") {
+            Some(rest) => rest.strip_suffix(b"\r").unwrap_or(rest),
+            None => &line[..],
+        };
+        let text = std::str::from_utf8(text).map_err(|_| "Could not read Pi Segment source.".to_string())?;
+        let value: Value = serde_json::from_str(text)
+            .map_err(|_| "Pi Segment source JSONL is invalid.".to_string())?;
+        if value.get("type").and_then(Value::as_str) == Some("session") { continue; }
+        if entries.len() >= 1_000_000 {
+            return Err("Pi Segment source exceeds its entry bound.".to_string());
+        }
+        entries.push(segment_source_entry(&value));
+    }
+    Ok(entries)
+}
+
+/// The active branch as `active_pi_session_entries` finds it: from the last entry that has an id,
+/// through its parents, stopping at a repeat or at a parent the file does not hold.
+fn active_segment_source_branch(entries: Vec<SegmentSourceEntry>) -> Vec<SegmentSourceEntry> {
+    let Some(leaf_id) = entries.iter().rev().find_map(|entry| entry.id.clone()) else {
+        return entries;
+    };
+    let by_id: HashMap<&str, usize> = entries.iter().enumerate()
+        .filter_map(|(index, entry)| entry.id.as_deref().map(|id| (id, index)))
+        .collect();
+    let mut branch = Vec::new();
+    let mut next_id = Some(leaf_id.as_str());
+    let mut visited = HashSet::new();
+    while let Some(id) = next_id {
+        if !visited.insert(id.to_string()) { break; }
+        let Some(index) = by_id.get(id) else { break; };
+        branch.push(entries[*index].clone());
+        next_id = entries[*index].parent_id.as_deref();
+    }
+    branch.reverse();
+    branch
+}
+
 fn project_conversation_segment_manifest(
     content: &str,
     journey_id: &str,
@@ -4627,39 +4701,49 @@ fn project_conversation_segment_manifest(
     pi_session_id: &str,
     turns: &[(String, String, String)],
 ) -> Result<Value, String> {
-    for line in content.lines() {
-        serde_json::from_str::<Value>(line)
-            .map_err(|_| "Pi Segment source JSONL is invalid.".to_string())?;
-    }
-    let entries = active_pi_session_entries(content);
+    project_conversation_segment_manifest_from_reader(
+        std::io::Cursor::new(content.as_bytes()), journey_id, thread_id, generation, pi_session_id, turns,
+    )
+}
+
+/// CR309: the chapter index of a session read as a stream. The file's size is no longer a bound.
+fn project_conversation_segment_manifest_from_reader(
+    mut reader: impl BufRead,
+    journey_id: &str,
+    thread_id: &str,
+    generation: u64,
+    pi_session_id: &str,
+    turns: &[(String, String, String)],
+) -> Result<Value, String> {
+    let entries = active_segment_source_branch(read_segment_source_entries(&mut reader)?);
     if entries.len() > 1_000_000 {
         return Err("Pi Segment source exceeds its entry bound.".to_string());
     }
     let positions: HashMap<&str, usize> = entries.iter().enumerate()
-        .filter_map(|(index, entry)| entry.get("id").and_then(Value::as_str).map(|id| (id, index)))
+        .filter_map(|(index, entry)| entry.id.as_deref().map(|id| (id, index)))
         .collect();
     if positions.len() != entries.len() {
         return Err("Pi Segment source contains missing or duplicate entry ids.".to_string());
     }
     let mut segments = Vec::new();
-    let mut source_from = entries.first().and_then(|entry| entry.get("id")).and_then(Value::as_str);
+    let mut source_from = entries.first().and_then(|entry| entry.id.as_deref());
     for (index, entry) in entries.iter().enumerate() {
-        if entry.get("type").and_then(Value::as_str) != Some("compaction") { continue; }
+        if !entry.is_compaction { continue; }
         if segments.len() >= 255 {
             return Err("Pi Segment checkpoint count exceeds its bound.".to_string());
         }
-        let compaction_id = entry.get("id").and_then(Value::as_str)
+        let compaction_id = entry.id.as_deref()
             .ok_or_else(|| "Pi compaction has no exact id.".to_string())?;
-        let through = entry.get("parentId").and_then(Value::as_str)
+        let through = entry.parent_id.as_deref()
             .ok_or_else(|| "Pi compaction has no exact parent.".to_string())?;
-        let retained = entry.get("firstKeptEntryId").and_then(Value::as_str)
+        let retained = entry.first_kept_entry_id.as_deref()
             .ok_or_else(|| "Pi compaction has no retained-tail authority.".to_string())?;
         let through_position = positions.get(through).copied()
             .ok_or_else(|| "Pi compaction parent does not resolve.".to_string())?;
         let retained_position = positions.get(retained).copied()
             .ok_or_else(|| "Pi compaction retained tail does not resolve.".to_string())?;
         if through_position >= index || retained_position > through_position
-            || !is_pi_cut_point(&entries[retained_position])
+            || !entries[retained_position].is_cut_point
         {
             return Err("Pi compaction checkpoint is structurally invalid.".to_string());
         }
@@ -4672,16 +4756,15 @@ fn project_conversation_segment_manifest(
         set_optional_entry_id(&mut closed, "sourceFromEntryId", source_from);
         // CR080: chapter evidence. The summary head is what naming a chapter needs; the whole
         // summary would not fit 255 of them in a manifest.
-        if let Some(summary) = entry.get("summary").and_then(Value::as_str) {
-            closed["summaryHead"] = Value::String(bounded_summary_head(summary));
+        if let Some(head) = &entry.summary_head {
+            closed["summaryHead"] = Value::String(head.clone());
         }
-        if let Some(closed_at) = entry.get("timestamp").and_then(Value::as_str) {
-            closed["closedAt"] = Value::String(closed_at.to_string());
+        if let Some(closed_at) = &entry.timestamp {
+            closed["closedAt"] = Value::String(closed_at.clone());
         }
         if let Some(opened_at) = source_from
             .and_then(|id| positions.get(id))
-            .and_then(|position| entries[*position].get("timestamp"))
-            .and_then(Value::as_str)
+            .and_then(|position| entries[*position].timestamp.as_deref())
         {
             closed["openedAt"] = Value::String(opened_at.to_string());
         }
@@ -4695,12 +4778,11 @@ fn project_conversation_segment_manifest(
     set_optional_entry_id(&mut current, "sourceFromEntryId", source_from);
     set_optional_entry_id(
         &mut current, "sourceThroughEntryId",
-        entries.last().and_then(|entry| entry.get("id")).and_then(Value::as_str),
+        entries.last().and_then(|entry| entry.id.as_deref()),
     );
     if let Some(opened_at) = source_from
         .and_then(|id| positions.get(id))
-        .and_then(|position| entries[*position].get("timestamp"))
-        .and_then(Value::as_str)
+        .and_then(|position| entries[*position].timestamp.as_deref())
     {
         current["openedAt"] = Value::String(opened_at.to_string());
     }
@@ -4792,12 +4874,10 @@ fn refresh_conversation_segments(
     validate_conversation_session_authority(
         &app, &journey_id, &thread_id, generation, &session_id, &session_file,
     )?;
-    let metadata = fs::metadata(&session_file)
+    // CR309: read as a stream, so the size of the session is no bound on its chapter index.
+    fs::metadata(&session_file)
         .map_err(|_| "Could not inspect Pi Segment source.".to_string())?;
-    if metadata.len() > 256 * 1024 * 1024 {
-        return Err("Pi Segment source exceeds its byte bound.".to_string());
-    }
-    let content = fs::read_to_string(&session_file)
+    let source = fs::File::open(&session_file)
         .map_err(|_| "Could not read Pi Segment source.".to_string())?;
     let projection_path = conversation_projection_path(&app, &journey_id, &thread_id, generation)?;
     let projection: Value = serde_json::from_slice(
@@ -4811,8 +4891,8 @@ fn refresh_conversation_segments(
                 turn.pointer("/pi/assistantEntryId")?.as_str()?.to_string(),
             ))
         }).collect::<Vec<_>>();
-    let manifest = project_conversation_segment_manifest(
-        &content, &journey_id, &thread_id, generation, &session_id, &turns,
+    let manifest = project_conversation_segment_manifest_from_reader(
+        std::io::BufReader::new(source), &journey_id, &thread_id, generation, &session_id, &turns,
     )?;
     let path = conversation_segment_manifest_path(&app, &journey_id, &thread_id, generation)?;
     publish_conversation_segment_manifest_at(&path, &manifest, &persistence)?;
@@ -12040,6 +12120,330 @@ mod tests {
         for other in ["turn_journal_unreadable", "some_future_code", ""] {
             assert_eq!(describe_turn_journal_admission_failure(other.to_string()), other);
         }
+    }
+
+    // CR309. The chapter index is rebuilt from a light stream of the session instead of from the
+    // whole of it in one string, so it has no byte bound. The old reading is kept here as the
+    // oracle: the new one must return what it returned, errors included, for the same content.
+    mod cr309_oracle {
+        use crate::{active_pi_session_entries, bounded_summary_head, is_pi_cut_point, set_optional_entry_id};
+        use serde_json::{json, Value};
+        use std::collections::HashMap;
+
+        pub fn manifest(
+            content: &str,
+            journey_id: &str,
+            thread_id: &str,
+            generation: u64,
+            pi_session_id: &str,
+            turns: &[(String, String, String)],
+        ) -> Result<Value, String> {
+            for line in content.lines() {
+                serde_json::from_str::<Value>(line)
+                    .map_err(|_| "Pi Segment source JSONL is invalid.".to_string())?;
+            }
+            let entries = active_pi_session_entries(content);
+            if entries.len() > 1_000_000 {
+                return Err("Pi Segment source exceeds its entry bound.".to_string());
+            }
+            let positions: HashMap<&str, usize> = entries.iter().enumerate()
+                .filter_map(|(index, entry)| entry.get("id").and_then(Value::as_str).map(|id| (id, index)))
+                .collect();
+            if positions.len() != entries.len() {
+                return Err("Pi Segment source contains missing or duplicate entry ids.".to_string());
+            }
+            let mut segments = Vec::new();
+            let mut source_from = entries.first().and_then(|entry| entry.get("id")).and_then(Value::as_str);
+            for (index, entry) in entries.iter().enumerate() {
+                if entry.get("type").and_then(Value::as_str) != Some("compaction") { continue; }
+                if segments.len() >= 255 {
+                    return Err("Pi Segment checkpoint count exceeds its bound.".to_string());
+                }
+                let compaction_id = entry.get("id").and_then(Value::as_str)
+                    .ok_or_else(|| "Pi compaction has no exact id.".to_string())?;
+                let through = entry.get("parentId").and_then(Value::as_str)
+                    .ok_or_else(|| "Pi compaction has no exact parent.".to_string())?;
+                let retained = entry.get("firstKeptEntryId").and_then(Value::as_str)
+                    .ok_or_else(|| "Pi compaction has no retained-tail authority.".to_string())?;
+                let through_position = positions.get(through).copied()
+                    .ok_or_else(|| "Pi compaction parent does not resolve.".to_string())?;
+                let retained_position = positions.get(retained).copied()
+                    .ok_or_else(|| "Pi compaction retained tail does not resolve.".to_string())?;
+                if through_position >= index || retained_position > through_position
+                    || !is_pi_cut_point(&entries[retained_position])
+                {
+                    return Err("Pi compaction checkpoint is structurally invalid.".to_string());
+                }
+                let number = segments.len() + 1;
+                let mut closed = json!({
+                    "segment": number, "segmentId": format!("segment-{}", number), "status": "closed",
+                    "sourceThroughEntryId": through,
+                    "retainedTailFromEntryId": retained, "compactionEntryId": compaction_id,
+                });
+                set_optional_entry_id(&mut closed, "sourceFromEntryId", source_from);
+                // CR080: chapter evidence. The summary head is what naming a chapter needs; the whole
+                // summary would not fit 255 of them in a manifest.
+                if let Some(summary) = entry.get("summary").and_then(Value::as_str) {
+                    closed["summaryHead"] = Value::String(bounded_summary_head(summary));
+                }
+                if let Some(closed_at) = entry.get("timestamp").and_then(Value::as_str) {
+                    closed["closedAt"] = Value::String(closed_at.to_string());
+                }
+                if let Some(opened_at) = source_from
+                    .and_then(|id| positions.get(id))
+                    .and_then(|position| entries[*position].get("timestamp"))
+                    .and_then(Value::as_str)
+                {
+                    closed["openedAt"] = Value::String(opened_at.to_string());
+                }
+                segments.push(closed);
+                source_from = Some(retained);
+            }
+            let number = segments.len() + 1;
+            let mut current = json!({
+                "segment": number, "segmentId": format!("segment-{}", number), "status": "current",
+            });
+            set_optional_entry_id(&mut current, "sourceFromEntryId", source_from);
+            set_optional_entry_id(
+                &mut current, "sourceThroughEntryId",
+                entries.last().and_then(|entry| entry.get("id")).and_then(Value::as_str),
+            );
+            if let Some(opened_at) = source_from
+                .and_then(|id| positions.get(id))
+                .and_then(|position| entries[*position].get("timestamp"))
+                .and_then(Value::as_str)
+            {
+                current["openedAt"] = Value::String(opened_at.to_string());
+            }
+            segments.push(current);
+            for segment in &mut segments {
+                let from = segment.get("sourceFromEntryId").and_then(Value::as_str).and_then(|id| positions.get(id)).copied();
+                let through = segment.get("sourceThroughEntryId").and_then(Value::as_str).and_then(|id| positions.get(id)).copied();
+                let included = turns.iter().filter(|(_, user, assistant)| {
+                    let user_position = positions.get(user.as_str()).copied();
+                    let assistant_position = positions.get(assistant.as_str()).copied();
+                    matches!((from, through, user_position), (Some(from), Some(through), Some(position)) if position >= from && position <= through)
+                        || matches!((from, through, assistant_position), (Some(from), Some(through), Some(position)) if position >= from && position <= through)
+                }).collect::<Vec<_>>();
+                if let (Some(first), Some(last)) = (included.first(), included.last()) {
+                    segment["firstTurnId"] = Value::String(first.0.clone());
+                    segment["lastTurnId"] = Value::String(last.0.clone());
+                }
+                segment["turnCount"] = Value::from(included.len());
+            }
+            Ok(json!({
+                "schemaVersion": "1.0.0", "journeyId": journey_id, "threadId": thread_id,
+                "generation": generation, "piSessionId": pi_session_id,
+                "sourceEntryCount": entries.len(), "segments": segments,
+            }))
+        }
+
+    }
+
+    fn cr309_message(id: &str, parent: &str, role: &str, text: &str) -> String {
+        let parent = if parent.is_empty() { "null".to_string() } else { format!("\"{parent}\"") };
+        format!(
+            r#"{{"type":"message","id":"{id}","parentId":{parent},"timestamp":"2026-11-30T10:00:00Z","message":{{"role":"{role}","content":"{text}"}}}}"#
+        )
+    }
+
+    fn cr309_compaction(id: &str, parent: &str, kept: &str, summary: &str) -> String {
+        format!(
+            r#"{{"type":"compaction","id":"{id}","parentId":"{parent}","firstKeptEntryId":"{kept}","timestamp":"2026-11-30T10:05:00Z","summary":"{summary}"}}"#
+        )
+    }
+
+    const CR309_HEADER: &str = r#"{"type":"session","version":3,"id":"cr309"}"#;
+
+    fn cr309_sessions() -> Vec<(&'static str, String)> {
+        let long_summary = format!("## Goal\\n{}", "ação ".repeat(200));
+        let chain = |extra: Vec<String>| {
+            let mut lines = vec![
+                CR309_HEADER.to_string(),
+                cr309_message("u1", "", "user", "one"),
+                cr309_message("a1", "u1", "assistant", "two"),
+                cr309_message("t1", "a1", "toolResult", "tool"),
+            ];
+            lines.extend(extra);
+            lines.join("\n")
+        };
+        let two_chapters = chain(vec![
+            cr309_compaction("c1", "t1", "u1", &long_summary),
+            cr309_message("u2", "c1", "user", "three"),
+            cr309_message("a2", "u2", "assistant", "four"),
+            cr309_compaction("c2", "a2", "u2", "## Goal\\nSecond."),
+            cr309_message("u3", "c2", "user", "five"),
+        ]);
+        let mut many = vec![CR309_HEADER.to_string(), cr309_message("m0", "", "user", "start")];
+        for n in 1..=256 {
+            many.push(cr309_compaction(&format!("c{n}"), &format!("m{}", n - 1), &format!("m{}", n - 1), "x"));
+            many.push(cr309_message(&format!("m{n}"), &format!("c{n}"), "user", "next"));
+        }
+        vec![
+            ("an empty file", String::new()),
+            ("a header only", CR309_HEADER.to_string()),
+            ("one chapter", chain(vec![
+                cr309_compaction("c1", "t1", "u1", "## Goal\\nOne."),
+                cr309_message("u2", "c1", "user", "next"),
+            ])),
+            ("two chapters, one with a long multi-byte summary", two_chapters.clone()),
+            ("two chapters, no newline at the end and CRLF", two_chapters.replace('\n', "\r\n")),
+            ("a branch ending in a compaction", chain(vec![cr309_compaction("c1", "t1", "u1", "## Goal\\nEnd.")])),
+            ("a fork: the last entry hangs off an earlier one", chain(vec![
+                cr309_message("u2", "a1", "user", "abandoned"),
+                cr309_message("u3", "u1", "user", "taken"),
+            ])),
+            ("a parent that is not in the file", chain(vec![cr309_message("u2", "missing", "user", "orphan")])),
+            ("a cycle", format!("{}\n{}\n{}", CR309_HEADER, cr309_message("x", "y", "user", "x"), cr309_message("y", "x", "user", "y"))),
+            ("the same id twice", chain(vec![cr309_message("u1", "t1", "user", "again")])),
+            ("entries with no id", format!("{}\n{}", CR309_HEADER, r#"{"type":"message","message":{"role":"user","content":"x"}}"#)),
+            ("a custom entry and a branch summary", chain(vec![
+                r#"{"type":"custom_message","id":"k1","parentId":"t1","timestamp":"2026-11-30T10:01:00Z","customType":"mirror-context","content":"x","display":false}"#.to_string(),
+                r#"{"type":"branch_summary","id":"k2","parentId":"k1","timestamp":"2026-11-30T10:02:00Z","summary":"s"}"#.to_string(),
+                cr309_compaction("c1", "k2", "k1", "## Goal\\nKept at Mirror's context."),
+            ])),
+            ("a line that is not JSON", chain(vec!["not json".to_string(), cr309_message("u2", "t1", "user", "after")])),
+            ("a blank line in the middle", chain(vec![String::new(), cr309_message("u2", "t1", "user", "after")])),
+            ("a compaction with no retained tail", chain(vec![
+                r#"{"type":"compaction","id":"c1","parentId":"t1","timestamp":"2026-11-30T10:05:00Z","summary":"s"}"#.to_string(),
+            ])),
+            ("a compaction retaining a tool result", chain(vec![cr309_compaction("c1", "t1", "t1", "s")])),
+            ("a compaction whose tail comes after its parent", chain(vec![
+                cr309_compaction("c1", "u1", "a1", "s"),
+            ])),
+            ("more checkpoints than the bound", many.join("\n")),
+        ]
+    }
+
+    #[test]
+    fn cr309_the_light_reading_returns_what_the_whole_reading_returned() {
+        let turns = vec![
+            ("turn-1".to_string(), "u1".to_string(), "a1".to_string()),
+            ("turn-2".to_string(), "u2".to_string(), "a2".to_string()),
+            ("turn-3".to_string(), "missing".to_string(), "u3".to_string()),
+        ];
+        for (name, content) in cr309_sessions() {
+            for turns in [&turns[..], &[][..]] {
+                let old = cr309_oracle::manifest(&content, "journey-one", "thread-one", 4, "cr309", turns);
+                let new = crate::project_conversation_segment_manifest(&content, "journey-one", "thread-one", 4, "cr309", turns);
+                assert_eq!(new, old, "{name}");
+                let streamed = crate::project_conversation_segment_manifest_from_reader(
+                    std::io::BufReader::with_capacity(7, content.as_bytes()), "journey-one", "thread-one", 4, "cr309", turns,
+                );
+                assert_eq!(streamed, old, "{name}, read in small pieces");
+            }
+        }
+    }
+
+    /// A session the file bound used to refuse, produced line by line so the test holds one line of
+    /// it at a time: three chapters of 34 tool results of 3 MiB each, then a short current one.
+    struct Cr309HugeSession {
+        lines: Box<dyn Iterator<Item = String>>,
+        current: Vec<u8>,
+        at: usize,
+        served: std::rc::Rc<std::cell::Cell<u64>>,
+    }
+
+    impl std::io::Read for Cr309HugeSession {
+        fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+            if self.at >= self.current.len() {
+                match self.lines.next() {
+                    Some(line) => { self.current = format!("{line}\n").into_bytes(); self.at = 0; }
+                    None => return Ok(0),
+                }
+            }
+            let count = out.len().min(self.current.len() - self.at);
+            out[..count].copy_from_slice(&self.current[self.at..self.at + count]);
+            self.at += count;
+            self.served.set(self.served.get() + count as u64);
+            Ok(count)
+        }
+    }
+
+    #[test]
+    fn cr309_a_session_past_the_old_byte_bound_yields_its_chapter_index() {
+        const CHAPTERS: usize = 3;
+        const FILLERS: usize = 34;
+        let filler_text = "x".repeat(3 * 1024 * 1024);
+        let served = std::rc::Rc::new(std::cell::Cell::new(0_u64));
+        let lines = (0..CHAPTERS).flat_map(move |chapter| {
+            let first = chapter == 0;
+            let previous = if first { String::new() } else { format!("c{}", chapter) };
+            let user = format!("u{chapter}");
+            let mut chain = Vec::new();
+            if first { chain.push(CR309_HEADER.to_string()); }
+            chain.push(cr309_message(&user, &previous, "user", "question"));
+            let mut parent = user.clone();
+            for filler in 0..FILLERS {
+                let id = format!("t{chapter}-{filler}");
+                chain.push(cr309_message(&id, &parent, "toolResult", &filler_text));
+                parent = id;
+            }
+            chain.push(cr309_compaction(&format!("c{}", chapter + 1), &parent, &user, "## Goal\\nChapter."));
+            chain
+        }).chain(std::iter::once(cr309_message("last", "c3", "user", "now")));
+
+        let reader = std::io::BufReader::new(Cr309HugeSession {
+            lines: Box::new(lines), current: Vec::new(), at: 0, served: served.clone(),
+        });
+        let manifest = crate::project_conversation_segment_manifest_from_reader(reader, "journey-one", "thread-one", 4, "cr309", &[])
+            .expect("a session past 256 MiB has a chapter index");
+
+        assert!(served.get() > 256 * 1024 * 1024, "the stream was {} bytes", served.get());
+        let segments = manifest["segments"].as_array().unwrap();
+        assert_eq!(segments.len(), CHAPTERS + 1);
+        assert_eq!(segments[0]["compactionEntryId"], "c1");
+        assert_eq!(segments[CHAPTERS - 1]["status"], "closed");
+        assert_eq!(segments[CHAPTERS]["status"], "current");
+        assert_eq!(segments[CHAPTERS]["sourceThroughEntryId"], "last");
+        assert_eq!(manifest["sourceEntryCount"], CHAPTERS * (FILLERS + 2) + 1);
+    }
+
+    #[test]
+    fn cr309_the_refresh_reads_the_session_as_a_stream_with_no_byte_bound() {
+        let refresh = MAIN_SOURCE.split_once("fn refresh_conversation_segments(").expect("the refresh").1
+            .split_once("\nfn load_conversation_segments_at(").expect("its end").0;
+        assert!(!refresh.contains("256 * 1024 * 1024"), "{refresh}");
+        assert!(!refresh.contains("byte bound"), "{refresh}");
+        assert!(!refresh.contains("read_to_string"), "{refresh}");
+        assert!(refresh.contains("project_conversation_segment_manifest_from_reader("), "{refresh}");
+        assert!(refresh.contains("BufReader"), "{refresh}");
+    }
+
+    #[test]
+    fn cr309_the_entry_bound_stops_a_stream_before_it_is_all_in_memory() {
+        let entries = (0..1_000_001).map(|n| format!(r#"{{"type":"custom","id":"e{n}"}}"#));
+        let content = std::iter::once(CR309_HEADER.to_string()).chain(entries).collect::<Vec<_>>().join("\n");
+        assert_eq!(
+            crate::project_conversation_segment_manifest(&content, "journey-one", "thread-one", 4, "cr309", &[]),
+            Err("Pi Segment source exceeds its entry bound.".to_string()),
+        );
+    }
+
+    #[test]
+    #[ignore = "reads CR309_SESSION_FILE, a copy of a real session; prints the time of both readings"]
+    fn cr309_measure_a_real_session() {
+        let path = std::env::var("CR309_SESSION_FILE").expect("CR309_SESSION_FILE names a copy of a session");
+        if std::env::var("CR309_ONLY_LIGHT").is_ok() {
+            let started = std::time::Instant::now();
+            let new = crate::project_conversation_segment_manifest_from_reader(
+                std::io::BufReader::new(fs::File::open(&path).unwrap()), "journey-one", "thread-one", 4, "cr309", &[],
+            ).unwrap();
+            println!("light reading alone: {:?}, segments: {}", started.elapsed(), new["segments"].as_array().unwrap().len());
+            return;
+        }
+        let started = std::time::Instant::now();
+        let content = fs::read_to_string(&path).unwrap();
+        let old = cr309_oracle::manifest(&content, "journey-one", "thread-one", 4, "cr309", &[]).unwrap();
+        println!("whole reading: {:?}", started.elapsed());
+        drop(content);
+        let started = std::time::Instant::now();
+        let new = crate::project_conversation_segment_manifest_from_reader(
+            std::io::BufReader::new(fs::File::open(&path).unwrap()), "journey-one", "thread-one", 4, "cr309", &[],
+        ).unwrap();
+        println!("light reading: {:?}", started.elapsed());
+        assert_eq!(new, old);
+        println!("segments: {}, entries: {}", new["segments"].as_array().unwrap().len(), new["sourceEntryCount"]);
     }
 
     // CR308 narrowed what CR139 item 5 kept Journey-wide on purpose. A compaction rewrites one
