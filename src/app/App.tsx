@@ -373,7 +373,7 @@ import { defaultJourneyAltitude } from "./journeyAltitudePreview";
 import { normalizeJourneySurfaceSelection } from "./journeySurfaceAvailability";
 import { loadJourneyProjections } from "./journeyProjectionStorage";
 import { readJourneyCanvas } from "./journeyCanvasStorage";
-import { readJourneyBriefing } from "./journeyBriefingStorage";
+import { readJourneyBriefing, writeWorkingAgreement } from "./journeyBriefingStorage";
 import { readJourneyMemories } from "./journeyMemoryStorage";
 import { JourneyMemoryPanel, type JourneyMemoryPanelStatus } from "./JourneyMemoryPanel";
 import { memoryConversationTarget, type JourneyMemory, type MemoryConversationTarget } from "../domain/journeyMemory";
@@ -6487,6 +6487,8 @@ export function App({ model }: AppProps) {
         },
         isRegistered: async (slug, folder) => registeredWithFolder(findJourneyById(await refreshJourneyRegistry(), slug), folder),
         settle: settleJourneyGround,
+        writeAgreement: (slug) => writeWorkingAgreement(slug),
+        progress: (message, phase) => { setJourneyRegistryRefreshState(phase === "done" ? "succeeded" : "idle"); setJourneyRegistryRefreshMessage(message); },
         fail: (message) => { setJourneyAdminState("failed"); setJourneyAdminMessage(message); },
         note: (message) => setJourneyAdminMessage((current) => (current ? `${current} ${message}` : message)),
         report: (message) => { setJourneyRegistryRefreshState("failed"); setJourneyRegistryRefreshMessage(message); },

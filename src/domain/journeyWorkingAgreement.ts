@@ -1,4 +1,4 @@
-import { briefingSections } from "./journeyBriefing";
+import { briefingSections, type JourneyBriefing } from "./journeyBriefing";
 
 /**
  * CV-017.DS-002.TS-1: the two sections the app owns in a Journey's briefing. The Language section
@@ -107,4 +107,24 @@ function placeFixedSections(content: string, slug: string, language: JourneyLang
   if (endsWithNewline) lines = lines.slice(0, -1);
   const gap = lines.length > 0 && !blank(lines[lines.length - 1]) ? [""] : [];
   return [...lines, ...gap, ...block, ...(endsWithNewline ? [""] : [])].join("\n");
+}
+
+/**
+ * CV-017.DS-002.TS-2: put the app's sections into a Journey's briefing as Mirror holds it now. The text is
+ * composed from a fresh read and written with that read's `updatedAt`, so the native side refuses it when
+ * the briefing changed in between. Nothing is sent when the sections are already there as they are.
+ */
+export async function writeFixedSectionsWith(
+  io: {
+    read: (journeyId: string) => Promise<JourneyBriefing>;
+    write: (journeyId: string, content: string, expectedUpdatedAt: string) => Promise<unknown>;
+  },
+  journeyId: string,
+  language: JourneyLanguage = DEFAULT_JOURNEY_LANGUAGE,
+): Promise<"written" | "unchanged"> {
+  const briefing = await io.read(journeyId);
+  const content = withFixedSections(briefing.content, journeyId, language);
+  if (content === briefing.content) return "unchanged";
+  await io.write(journeyId, content, briefing.updatedAt);
+  return "written";
 }

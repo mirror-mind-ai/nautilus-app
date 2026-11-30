@@ -51,6 +51,9 @@ function harness(options: Options = {}) {
       state.settlements.push(input);
       return options.settle ? options.settle(input.outcome) : settled();
     },
+    // CV-017.DS-002.TS-2's fourth step, proven in its own test; here it succeeds and says nothing.
+    writeAgreement: async () => undefined,
+    progress: () => undefined,
     fail: (message) => state.failed.push(message),
     note: (message) => state.notes.push(message),
     report: (message) => state.reports.push(message),

@@ -76,12 +76,35 @@ export type CreateWithGroundDeps = {
    */
   isRegistered: (slug: string, folder: string) => Promise<boolean | null>;
   settle: (input: { folder: string; name: string; description: string; outcome: GroundOutcome }) => Promise<SettledGround>;
+  /** CV-017.DS-002.TS-2: writes the app's two sections into the new Journey's briefing. */
+  writeAgreement: (slug: string) => Promise<unknown>;
+  /** A passing line while the briefing is written, and one once it is. */
+  progress: (message: string, phase: "working" | "done") => void;
   /** The dialog is open: a message shown with the form. */
   fail: (message: string) => void;
   note: (message: string) => void;
   /** The dialog has closed on a success: a message the tree shows. */
   report: (message: string) => void;
 };
+
+function asSentence(text: string): string {
+  return /[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`;
+}
+
+/**
+ * CV-017.DS-002.TS-2: the fourth step, after the folder. Each write copies the whole Mirror database
+ * first, so the tree says it is writing; the words of a failure come back for the caller to place.
+ */
+async function writeAgreementOf(deps: CreateWithGroundDeps, request: JourneyGroundRequest): Promise<string | undefined> {
+  deps.progress(`Writing the working agreement into the briefing of ${request.name}…`, "working");
+  try {
+    await deps.writeAgreement(request.slug);
+  } catch (error) {
+    return journeyAdministrationError(error);
+  }
+  deps.progress(`The working agreement is in the briefing of ${request.name}.`, "done");
+  return undefined;
+}
 
 /** Make the folder, register, then fill it or give it back. True only when the Journey was registered. */
 export async function createJourneyWithGround(
@@ -101,10 +124,19 @@ export async function createJourneyWithGround(
   let reason: string | undefined;
   const registered = await deps.register({ ...input.payload, projectPath: folder }, (said) => { reason = said; });
   if (registered) {
+    let filesProblem: string | undefined;
     try {
       await deps.settle({ folder, ...settleInput, outcome: "registered" });
     } catch (error) {
-      deps.report(`The Journey was created in ${folder}, but its starting files could not all be made: ${journeyAdministrationError(error)}`);
+      filesProblem = `The Journey was created in ${folder}, but its starting files could not all be made: ${journeyAdministrationError(error)}`;
+    }
+    const agreementProblem = await writeAgreementOf(deps, request);
+    if (filesProblem && agreementProblem) {
+      deps.report(`${asSentence(filesProblem)} Its working agreement could not be written into its briefing either: ${agreementProblem}`);
+    } else if (filesProblem) {
+      deps.report(filesProblem);
+    } else if (agreementProblem) {
+      deps.report(`The Journey was created in ${folder}, but its working agreement could not be written into its briefing: ${agreementProblem}`);
     }
     return true;
   }
@@ -123,6 +155,8 @@ export async function createJourneyWithGround(
     } catch (error) {
       deps.note(`Mirror did create this Journey after all, but its starting files could not all be made in ${folder}: ${journeyAdministrationError(error)}`);
     }
+    const agreementProblem = await writeAgreementOf(deps, request);
+    if (agreementProblem) deps.note(`Its working agreement could not be written into its briefing: ${agreementProblem}`);
     return false;
   }
   try {

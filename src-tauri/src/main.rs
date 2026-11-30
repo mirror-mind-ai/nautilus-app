@@ -11270,6 +11270,7 @@ fn main() {
             persona_admin::read_persona,
             persona_admin::update_persona,
             journey_briefing::read_journey_briefing,
+            journey_briefing::write_journey_briefing,
             journey_memory::list_journey_memories,
             save_dedicated_journey_conversation,
             load_dedicated_journey_conversation,
