@@ -80,3 +80,31 @@ export function checkBriefing(content: string, slug: string): BriefingCheck {
     long: characters > BRIEFING_LONG_AT,
   };
 }
+
+const APP_SECTIONS: ReadonlyArray<{ name: BriefingSectionName; state: (check: BriefingCheck) => FixedSectionState }> = [
+  { name: "Language", state: (check) => check.fixed.language },
+  { name: "Working Agreement", state: (check) => check.fixed.workingAgreement },
+];
+
+/** CV-017.DS-002.US-1: what the panel says of a check, one sentence a line, none of them a request. */
+export function briefingCheckLines(check: BriefingCheck): string[] {
+  const present = check.sections.filter((section) => section.present).map((section) => section.name);
+  const lines = [present.length > 0 ? `Sections: ${present.join(", ")}.` : "No sections yet."];
+  const appNames: readonly string[] = APP_SECTIONS.map((section) => section.name);
+  const notYet = check.missing.filter((name) => !appNames.includes(name));
+  if (notYet.length > 0) lines.push(`Not written yet: ${notYet.join(", ")}.`);
+  const states = APP_SECTIONS.map((section) => ({ name: section.name, state: section.state(check) }));
+  if (states.every((each) => each.state === "as_written")) {
+    lines.push("The Language and Working Agreement sections are as the app writes them.");
+  } else if (states.every((each) => each.state === "missing")) {
+    lines.push("No Language or Working Agreement section from the app.");
+  } else {
+    for (const { name, state } of states) {
+      if (state === "changed") lines.push(`The ${name} section is not the text the app writes for this Journey.`);
+      if (state === "missing") lines.push(`No ${name} section from the app.`);
+    }
+  }
+  if (check.language) lines.push(`Language: ${check.language.name} (${check.language.code}).`);
+  if (check.long) lines.push(`This briefing is long: ${check.characters.toLocaleString("en-US")} characters, and every turn receives all of it.`);
+  return lines;
+}

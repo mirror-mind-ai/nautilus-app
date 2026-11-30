@@ -21,6 +21,7 @@ import {
   type DocumentationTreeViewState,
 } from "../domain/journeyDocumentation";
 import { briefingBodyOf, type BriefingReadStatus } from "../domain/journeyBriefing";
+import { briefingCheckLines, checkBriefing } from "../domain/journeyBriefingCheck";
 import {
   BRIEFING_PLACE,
   canGoBackInField,
@@ -97,6 +98,8 @@ export function resolveArtifactNavigationIntent(
 }
 
 type JourneyDocumentationSurfaceProps = {
+  /** CV-017.DS-002.US-1: the Journey whose briefing the check compares with the app's text. */
+  journeyId?: string;
   tree: DocumentationTreeViewState;
   /** The briefing, the ground of the field, opens in the viewer in place of a selected artifact. */
   briefingSelected?: boolean;
@@ -512,6 +515,7 @@ export function JourneyDocumentationBrowser({
   return (
     <>
       <JourneyDocumentationSurface
+        journeyId={journeyId}
         tree={tree}
         briefingSelected={briefingSelected}
         onSelectBriefing={selectBriefing}
@@ -566,6 +570,7 @@ export function JourneyDocumentationBrowser({
 }
 
 export function JourneyDocumentationSurface({
+  journeyId,
   tree,
   briefingSelected = false,
   onSelectBriefing = () => undefined,
@@ -683,7 +688,7 @@ export function JourneyDocumentationSurface({
         {previewExpanded ? null : <AgenticFieldDivider share={treeShare} onChange={onTreeShareChange} onCollapse={() => onPreviewExpandedChange(true)} />}
         <div className="operational-artifact-document-viewer">
           {briefingSelected
-            ? <BriefingDocument briefing={journeyBriefing} status={briefingStatus} error={briefingError} />
+            ? <BriefingDocument journeyId={journeyId} briefing={journeyBriefing} status={briefingStatus} error={briefingError} />
             : renderViewer(selectedNode, content, onSelect)}
         </div>
         {/* CR260 iteration 3: where the place is, at the foot, as a file manager's path bar. The
@@ -901,12 +906,13 @@ function FolderListing({ entries, onSelect }: { entries: DocumentationNode[]; on
 // CR156 iteration 3: the briefing rendered in the same viewer as a file, as markdown, with no
 // presence marker and none of the old admitted-context notes. Its content lives in the Journey
 // registry, not in a workspace file, so it is selected from its own entry rather than the tree.
-function BriefingDocument({ briefing, status, error }: { briefing?: string; status: BriefingReadStatus; error?: string }) {
+function BriefingDocument({ journeyId, briefing, status, error }: { journeyId?: string; briefing?: string; status: BriefingReadStatus; error?: string }) {
   // CR263: the whole content, minus the title, Status and Stage the app shows elsewhere.
   const body = briefing ? briefingBodyOf(briefing) : "";
   return (
     <article className="journey-documentation-content journey-documentation-briefing">
       <h2 className="journey-documentation-briefing-title">Journey Briefing</h2>
+      {status === "ready" && briefing && body && journeyId ? <BriefingCheckFindings lines={briefingCheckLines(checkBriefing(briefing, journeyId))} /> : null}
       <div className="journey-documentation-body content-markdown">
         {status === "loading"
           ? <p className="journey-documentation-briefing-empty" role="status">Reading the briefing from Mirror…</p>
@@ -917,6 +923,16 @@ function BriefingDocument({ briefing, status, error }: { briefing?: string; stat
               : <p className="journey-documentation-briefing-empty">This Journey records no briefing text yet.</p>}
       </div>
     </article>
+  );
+}
+
+// CV-017.DS-002.US-1: what the briefing check found, as quiet sentences under the title. Findings only:
+// nothing here approves, fixes or asks.
+function BriefingCheckFindings({ lines }: { lines: string[] }) {
+  return (
+    <section className="journey-briefing-check" aria-label="What the check found">
+      {lines.map((line) => <p key={line}>{line}</p>)}
+    </section>
   );
 }
 
