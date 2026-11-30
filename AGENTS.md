@@ -1,6 +1,6 @@
 # Mirror Desktop Repository Instructions
 
-- Use `uv run` for project Python commands when applicable.
+- Python appears only in `scripts/diagnostics` and in the contract probe under `contracts/`; run it with `python3 -I`. The project has no Python environment (no `pyproject.toml`, no `uv.lock`), so `uv run` does not apply.
 - Follow TDD for behavior changes and keep architecture/roadmap documentation aligned.
 - Use descriptive English Git commit messages that explain why the change exists.
 - Commit the coherent changes made during each implementation or documentation turn before reporting completion.
@@ -8,8 +8,8 @@
 - Humans and coding agents must use [docs/development/environment-setup.md](docs/development/environment-setup.md) as the single canonical development setup guide. Do not reproduce its commands in agent instructions.
 - Treat [docs/project/history/nautilus-harness-transfer.md](docs/project/history/nautilus-harness-transfer.md) as the lineage record for the transition from Nautilus Harness to Mirror Desktop.
 - Treat the Navigator's exact request “promova para produção” as authorization to run the canonical local promotion procedure for that turn. It does not authorize Git push, remote release publication or deployment.
-- `$HOME/mirror` is a production runtime dependency, not a Mirror Desktop development workspace. Mirror Desktop work may inspect and execute that released checkout but must never edit, patch, test source changes in, or commit to it.
-- Any required Mirror source change must be developed in the checkout associated with Journey `mirror-dev` at `$HOME/.mirror-journeys/mirror-mind/mirror-dev`, pass Mirror's own gates and reach `$HOME/mirror` only through the official Mirror release and runtime-update path. Mirror Desktop authorization never implies production Mirror repair authority.
+- `$HOME/mirror` is the Python-era Mirror checkout. Since the move to the TypeScript Core it no longer serves the Mirror home, and the app embeds its own Core. Mirror Desktop work may inspect it but must never edit, patch or commit to it, nor run its runtime against the Mirror home.
+- Any required Mirror Core change is developed in the TypeScript Core checkout (`$HOME/Code/mirror-ts`), on a non-`stable` branch, passes the Core's own gates and reaches the app only through the Core's release and a new pin of the embedded Core (`vendor/mirror-host`). Mirror Desktop authorization never implies authority to change the Core: each Core change needs its own authorization.
 
 ## Working in parallel with `main`
 
