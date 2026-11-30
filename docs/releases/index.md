@@ -10,6 +10,7 @@ Release notes are local preparation artifacts. Creating or editing them does not
 
 ## Releases
 
+- [v0.4.0-alpha.32 · The compaction notice comes back, and a message is sent once](v0.4.0-alpha.32.md) · The notice of a manual compaction shows in a Journey's own conversation again (CR311); a block handed back inside a code fence leaves no empty box (CR312); Enter twice sends a message once (CR313)
 - [v0.4.0-alpha.31 · A new Journey gets its ground, and a long conversation keeps its chapter index](v0.4.0-alpha.31.md) · A new Journey is made with its folder and five starting files before it is registered (CV-017.DS-001); the chapter index of a very long session is built from a stream (CR309); a link written with `./` opens (CR310); the Windows installer ends the app's own Node processes before it writes (CR298)
 - [v0.4.0-alpha.30 · A long Journey opens again, and compactions stop waiting for each other](v0.4.0-alpha.30.md) · A Journey whose Pi session passed 256 MiB opens on its current chapter (CR307); a compaction holds only its own conversation, not its Journey or the app (CR308)
 - [v0.4.0-alpha.29 · Paste a screenshot, and an Activity view that reaches the conversation](v0.4.0-alpha.29.md) · A pasted image is attached and kept out of Git (CR304); on Windows a file copied in Explorer can be pasted (CR305); the Activity view lists the conversations a Journey is working in (CR301, CR303); every Journey can have its own image (CR302); the footer no longer shows the size from before a compaction (CR306)
