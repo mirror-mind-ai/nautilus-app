@@ -151,14 +151,30 @@ describe("the choice in the dialog's layout", () => {
 });
 
 describe("the choice in the light themes", () => {
-  it("colours its legend, choices and notes through the light theme muted colour", () => {
+  it("colours its legend and notes through the light theme muted colour", () => {
     const end = appCss.indexOf(".journey-ground-notes\n) {\n  color: var(--light-muted);");
     expect(end).toBeGreaterThan(-1);
     const block = appCss.slice(appCss.lastIndexOf(":where(", end), end);
     expect(block).toContain(".journey-ground-field legend");
-    expect(block).toContain(".journey-ground-choice");
     expect(block).toContain(".journey-appearance-message");
     expect(appCss).toContain(".journey-ground-field {");
+  });
+
+  // The Navigator's validation of 2026-11-30: the two choices were bigger than the labels around them and
+  // in the muted grey, which made them look undefined. They are a choice to act on, so they read like the
+  // checkbox rows of Settings (`.provider-check`): the text colour and the same size.
+  it("reads the two choices like the checkbox rows of Settings, in every theme", () => {
+    const rule = (selector: string) => appCss.slice(appCss.indexOf(`${selector} {`), appCss.indexOf("}", appCss.indexOf(`${selector} {`)));
+    const settingsRow = rule(".provider-check");
+    const choice = rule(".journey-ground-choice");
+    expect(settingsRow).toContain("color: var(--ui-text)");
+    expect(choice).toContain("color: var(--ui-text)");
+    expect(choice).toContain("font-size: 0.82rem");
+    expect(settingsRow).toContain("font-size: 0.82rem");
+
+    const end = appCss.indexOf(".journey-ground-notes\n) {\n  color: var(--light-muted);");
+    const muted = appCss.slice(appCss.lastIndexOf(":where(", end), end);
+    expect(muted).not.toContain(".journey-ground-choice");
   });
 
   it("uses no selector or function the macOS 12 floor lacks", () => {

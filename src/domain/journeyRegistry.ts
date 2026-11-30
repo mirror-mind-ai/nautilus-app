@@ -283,6 +283,23 @@ export function filterInactiveJourneyTree<T extends FlattenedJourney>(
   return Object.assign(visible, { hiddenCount: journeys.length - visible.length });
 }
 
+/** The branches above a Journey, outermost first; none for a root or for an id the tree does not hold. */
+export function journeyAncestorIds(registry: JourneyRegistry, journeyId: string): string[] {
+  const path: string[] = [];
+  for (const journey of flattenJourneyRegistry(registry)) {
+    path.length = journey.depth;
+    if (journey.id === journeyId) return [...path];
+    path.push(journey.id);
+  }
+  return [];
+}
+
+/** CV-017.DS-001.TS-3: the closed branches with those above `journeyId` opened, and no other changed. */
+export function withoutAncestorsOf(collapsed: ReadonlySet<string>, registry: JourneyRegistry, journeyId: string): Set<string> {
+  const ancestors = new Set(journeyAncestorIds(registry, journeyId));
+  return new Set([...collapsed].filter((id) => !ancestors.has(id)));
+}
+
 /**
  * CR200: every branch closed at once, except the ancestors of `keepOpenFor`, so the selected
  * Journey stays on screen. The selected Journey's own children close like any other.

@@ -549,6 +549,7 @@ import {
   filterCollapsedJourneyTree,
   filterInactiveJourneyTree,
   findJourneyById,
+  withoutAncestorsOf,
   isInactiveJourney,
   flattenJourneyRegistry,
   markJourneyRecent,
@@ -582,7 +583,7 @@ import {
 } from "../domain/journeyPreferencePersistence";
 import { prepareJourneyGround, previewJourneyGround, settleJourneyGround } from "./journeyGroundStorage";
 import { JourneyGroundField } from "./JourneyGroundField";
-import { createJourneyWithGround, groundRequestFor, type JourneyGroundChoice, type JourneyGroundPreview } from "../domain/journeyGround";
+import { createJourneyWithGround, groundRequestFor, registeredWithFolder, type JourneyGroundChoice, type JourneyGroundPreview } from "../domain/journeyGround";
 import { appendJourneyPosition, createMutationRequest, identityEditIntent, journeyAdminHeading, isStaleSourceError, JOURNEY_STATUSES, journeyAdministrationError, projectPathIntent, rebaseCreateIntent, replacementJourneyAfterDeletion, suggestJourneySlug, type JourneyMutationRequest, type ProjectPathIntent } from "../domain/journeyMutation";
 import {
   agentThinkingLevels,
@@ -850,6 +851,7 @@ export function App({ model }: AppProps) {
   const [userAvatarMessage, setUserAvatarMessage] = useState<string>();
   const [relativeTimeNow, setRelativeTimeNow] = useState(() => Date.now());
   const [collapsedJourneyIds, setCollapsedJourneyIds] = useState<Set<string>>(() => new Set());
+  const [revealJourneyId, setRevealJourneyId] = useState<string | null>(null);
   // CR199: the tree leaves out completed, paused and planned Journeys unless the Navigator asks.
   const [hideInactiveJourneys, setHideInactiveJourneys] = useState(defaultJourneyPreferenceState.hideInactiveJourneys ?? true);
   // CR221: the sidebar's Personas section, and the personas the Core lists for it.
@@ -6445,6 +6447,21 @@ export function App({ model }: AppProps) {
     setJourneyAdminMessage(`Journeys changed in Mirror while you were editing. "${slug}" can still be created under ${parentId ?? "Root"}; confirm again to create it.`);
   }
 
+  // CV-017.DS-001.TS-3: reveal a Journey that was just created. It is selected, the branches above it are
+  // opened and the tree is scrolled to it, so the focus does not stay on the Journey that was open and a
+  // new Journey under a closed branch is not out of sight. It waits until the registry holds the Journey.
+  useEffect(() => {
+    if (!revealJourneyId) return;
+    if (!findJourneyById(journeyRegistry, revealJourneyId)) return;
+    setRevealJourneyId(null);
+    setCollapsedJourneyIds((current) => withoutAncestorsOf(current, journeyRegistry, revealJourneyId));
+    selectJourney(revealJourneyId);
+    window.requestAnimationFrame(() => {
+      const item = journeyListRef.current?.querySelector<HTMLElement>(`[data-journey-id="${revealJourneyId}"]`);
+      item?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  }, [revealJourneyId, journeyRegistry]);
+
   async function submitJourneyAdministration(event: FormEvent) {
     event.preventDefault();
     if (!journeyAdminDialog) return;
@@ -6463,8 +6480,12 @@ export function App({ model }: AppProps) {
       setJourneyAdminState("saving"); setJourneyAdminMessage(undefined);
       await createJourneyWithGround({
         prepare: prepareJourneyGround,
-        register: (payload, onRefused) => executeJourneyMutation("create_journey", payload, true, onRefused),
-        isRegistered: async (slug) => Boolean(findJourneyById(await refreshJourneyRegistry(), slug)),
+        register: async (payload, onRefused) => {
+          const accepted = await executeJourneyMutation("create_journey", payload, true, onRefused);
+          if (accepted) setRevealJourneyId(typeof payload.slug === "string" ? payload.slug : null);
+          return accepted;
+        },
+        isRegistered: async (slug, folder) => registeredWithFolder(findJourneyById(await refreshJourneyRegistry(), slug), folder),
         settle: settleJourneyGround,
         fail: (message) => { setJourneyAdminState("failed"); setJourneyAdminMessage(message); },
         note: (message) => setJourneyAdminMessage((current) => (current ? `${current} ${message}` : message)),

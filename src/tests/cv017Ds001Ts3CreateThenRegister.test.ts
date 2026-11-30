@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createJourneyWithGround, groundRequestFor, refusedGroundMessage, type CreateWithGroundDeps, type PreparedGround, type SettledGround } from "../domain/journeyGround";
+import { createJourneyWithGround, groundRequestFor, refusedGroundMessage, registeredWithFolder, type CreateWithGroundDeps, type PreparedGround, type SettledGround } from "../domain/journeyGround";
 import appSource from "../app/App.tsx?raw";
 import storageSource from "../app/journeyGroundStorage.ts?raw";
 import tauriSource from "../../src-tauri/src/main.rs?raw";
@@ -25,7 +25,7 @@ function harness(options: Options = {}) {
   const calls: string[] = [];
   const state = {
     failed: [] as string[], notes: [] as string[], reports: [] as string[],
-    registered: [] as Array<Record<string, unknown>>, settlements: [] as Array<Record<string, unknown>>,
+    registered: [] as Array<Record<string, unknown>>, settlements: [] as Array<Record<string, unknown>>, asked: [] as string[],
   };
   const deps: CreateWithGroundDeps = {
     prepare: async (request) => {
@@ -41,8 +41,9 @@ function harness(options: Options = {}) {
       }
       return true;
     },
-    isRegistered: async () => {
+    isRegistered: async (_slug, folder) => {
       calls.push("isRegistered");
+      state.asked.push(folder);
       return options.registeredAfterwards === undefined ? false : options.registeredAfterwards;
     },
     settle: async (input) => {
@@ -129,7 +130,28 @@ describe("a Journey the Core refuses leaves nothing on disk", () => {
     expect(await run(deps)).toBe(false);
     expect(calls).toEqual(["prepare", "register", "isRegistered", "settle:registered"]);
     expect(calls).not.toContain("settle:refused");
-    expect(state.notes.join(" ")).toContain("Mirror did create the Journey");
+    expect(state.notes.join(" ")).toContain("Mirror did create this Journey after all");
+  });
+
+  // The Navigator's validation of 2026-11-30: a new Journey given the id of one that already existed was
+  // refused, and the app answered "Mirror did create the Journey" because an older one had that id, then
+  // filled the folder of the Journey that was never made.
+  it("asks about the Journey and its folder, so an older Journey with the same id is not taken for the new one", async () => {
+    const { deps, state, calls } = harness({ accept: false, refusal: "Journey slug is invalid or already exists." });
+    await run(deps);
+    expect(state.asked).toEqual([FOLDER]);
+    expect(calls).toContain("settle:refused");
+    expect(calls).not.toContain("settle:registered");
+  });
+
+  it("reads a Journey as the one just created only when it holds the folder that was made for it", () => {
+    expect(registeredWithFolder({ projectPath: FOLDER }, FOLDER)).toBe(true);
+    expect(registeredWithFolder({ projectPath: `${FOLDER}/` }, FOLDER)).toBe(true);
+    expect(registeredWithFolder({ projectPath: "/home/me/Work/other/garden" }, FOLDER)).toBe(false);
+    expect(registeredWithFolder({}, FOLDER)).toBe(false);
+    expect(registeredWithFolder(undefined, FOLDER)).toBe(false);
+    expect(registeredWithFolder({ projectPath: "C:\\Users\\me\\Work\\house\\garden" }, "c:/users/me/work/house/garden")).toBe(true);
+    expect(registeredWithFolder({ projectPath: "/home/me/Work/house/Garden" }, FOLDER)).toBe(false);
   });
 
   it("leaves the folder alone when it cannot tell whether Mirror created the Journey", async () => {
@@ -184,6 +206,7 @@ describe("where the create path is wired", () => {
     const create = appSource.slice(appSource.indexOf("async function submitJourneyAdministration"), appSource.indexOf('} else if (journeyAdminDialog.mode === "edit")'));
     expect(create).toContain("isRegistered:");
     expect(create).toContain("refreshJourneyRegistry()");
+    expect(create).toContain("registeredWithFolder(");
   });
 
   it("reaches the native commands only through its storage module, which names the two commands", () => {

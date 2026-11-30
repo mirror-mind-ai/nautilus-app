@@ -126,3 +126,25 @@ that did not exist.
   The tests for the order, the refusal, the registry read, and the native prepare, settle and release
   were written before the code; they were not run red first, because they did not compile without it.
 - **Not verified.** The new order has not been run in the dev app.
+
+### Second round of the Navigator's validation (2026-11-30)
+
+- **A refusal was read as a success, and the folder was filled.** The app asked Mirror whether a Journey
+  with the new id existed after a failure, and an older Journey with that id answered yes. It took the
+  refused Journey for a created one and made the starting files in the folder of the Journey that did not
+  exist, which is what the change above was meant to prevent. The check is now the id and the folder that
+  was made for it (`registeredWithFolder`), so only the Journey just created counts. The message for the
+  rare real case reads "Mirror did create this Journey after all, so its folder was kept and its starting
+  files were made."
+- **The new Journey is selected and shown.** Creating a Journey left the focus on the one that was open,
+  and a new Journey under a closed branch was out of sight. After the Core accepts it, the app selects
+  the new Journey, opens the branches above it and scrolls the tree to it (`withoutAncestorsOf`, and an
+  effect that waits for the registry to hold the Journey). This applies to every create, not only to one
+  with a folder, because it is the same path.
+- **The two folder choices read like the rest of the form.** They were in the muted grey at the browser's
+  default size, bigger than the labels around them. They now use the text colour at 0.82rem, the same as
+  the checkbox rows of Settings, and the computed style of the two is identical.
+- **Counts.** Vitest: 403 files, 3416 passed, 4 skipped. `tsc` clean. No Rust changed in this round, so
+  cargo stays at 642 passed, 13 ignored. The tests that failed first: the check with the folder, the
+  helper for the branches above a Journey, and the colour and size of the choices.
+- **Not verified.** The reveal and the repeated refusal have not been run in the dev app.

@@ -46,6 +46,17 @@ export function groundRequestFor(form: { slug: string; name: string; description
   };
 }
 
+function folderKey(path: string): string {
+  const slashed = path.trim().replace(/\\/g, "/").replace(/\/+$/, "");
+  return /^[a-z]:\//i.test(slashed) ? slashed.toLowerCase() : slashed;
+}
+
+/** Whether a registered Journey is the one created for this folder: the same folder, not only the same id. */
+export function registeredWithFolder(journey: { projectPath?: string } | undefined, folder: string): boolean {
+  const path = journey?.projectPath;
+  return Boolean(path) && folderKey(path as string) === folderKey(folder);
+}
+
 /** What the dialog says once a refused Journey's folder has been given back. */
 export function refusedGroundMessage(reason: string | undefined, kept: string[]): string | undefined {
   if (kept.length > 0) {
@@ -59,8 +70,11 @@ export type CreateWithGroundDeps = {
   prepare: (request: JourneyGroundRequest) => Promise<PreparedGround>;
   /** Sends `create_journey`; calls `onRefused` with the words of a refusal it shows in the dialog. */
   register: (payload: Record<string, unknown>, onRefused: (message: string) => void) => Promise<boolean>;
-  /** Whether Mirror holds a Journey with this id now, read fresh; null when that could not be read. */
-  isRegistered: (slug: string) => Promise<boolean | null>;
+  /**
+   * Whether Mirror holds this Journey now, read fresh: the id and the folder that was made for it. An id alone
+   * would take an older Journey with the same id for the new one. Null when that could not be read.
+   */
+  isRegistered: (slug: string, folder: string) => Promise<boolean | null>;
   settle: (input: { folder: string; name: string; description: string; outcome: GroundOutcome }) => Promise<SettledGround>;
   /** The dialog is open: a message shown with the form. */
   fail: (message: string) => void;
@@ -97,7 +111,7 @@ export async function createJourneyWithGround(
 
   // Not registered as far as the form knows. The Core is asked again before a folder is given back, so a
   // Journey Mirror did create is never left with its folder taken away.
-  const held = await deps.isRegistered(request.slug).catch(() => null);
+  const held = await deps.isRegistered(request.slug, folder).catch(() => null);
   if (held === null) {
     deps.note(`Nautilus could not confirm whether Mirror created the Journey, so ${folder} was left as it is.`);
     return false;
@@ -105,9 +119,9 @@ export async function createJourneyWithGround(
   if (held) {
     try {
       await deps.settle({ folder, ...settleInput, outcome: "registered" });
-      deps.note("Mirror did create the Journey, and its folder was filled in.");
+      deps.note("Mirror did create this Journey after all, so its folder was kept and its starting files were made.");
     } catch (error) {
-      deps.note(`Mirror did create the Journey, but its starting files could not all be made in ${folder}: ${journeyAdministrationError(error)}`);
+      deps.note(`Mirror did create this Journey after all, but its starting files could not all be made in ${folder}: ${journeyAdministrationError(error)}`);
     }
     return false;
   }
