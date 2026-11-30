@@ -3523,7 +3523,9 @@ fn classify_chat_local_reference_at_with_home(
             .collect::<Vec<_>>()
             .join("/")
     } else {
-        trimmed_path.replace('\\', "/")
+        // `./docs/guide.md` is `docs/guide.md`: a step that stays where it is names nothing. Agents
+        // write it, and the chat already draws it as a link because the file is there.
+        trimmed_path.replace('\\', "/").split('/').filter(|part| *part != ".").collect::<Vec<_>>().join("/")
     };
     if names_what_the_field_omits(&relative) {
         resolve_existing_local_file_at(trimmed_path, Some(workspace_root.to_string_lossy().as_ref()), home_directory)?;
@@ -16318,6 +16320,42 @@ mod tests {
         assert!(classify_chat_local_reference_at(&root, ".tmp/../../outside.txt").is_err());
 
         fs::remove_dir_all(root).unwrap();
+    }
+
+    /// Agents also write a Journey file from the folder itself (`./docs/guide.md`). The chat draws it
+    /// as a link because the file is there, so the click opens it like the same path without the `./`.
+    #[test]
+    fn routes_a_path_written_from_the_journey_folder_like_the_same_path_without_the_dot() {
+        let root = test_root("chat-dot-slash-routing");
+        fs::create_dir_all(root.join("docs")).unwrap();
+        fs::create_dir_all(root.join(".tmp/design")).unwrap();
+        let root = crate::platform::canonicalize(&root).unwrap();
+        fs::write(root.join("docs/guide.md"), "guide").unwrap();
+        fs::write(root.join(".tmp/design/mockup.png"), "png").unwrap();
+        let outside = root.parent().unwrap().join("chat-dot-slash-routing-outside.txt");
+        fs::write(&outside, "outside").unwrap();
+        let document = classify_chat_local_reference_at(&root, "docs/guide.md").unwrap();
+        assert_eq!(document.kind, "journey_document");
+        let external = crate::ChatLocalReferenceDisposition { kind: "external_file".to_string(), relative_path: None };
+
+        assert_eq!(classify_chat_local_reference_at(&root, "./docs/guide.md").unwrap(), document);
+        assert_eq!(classify_chat_local_reference_at(&root, ".\\docs\\guide.md").unwrap(), document);
+        assert_eq!(classify_chat_local_reference_at(&root, "docs/./guide.md").unwrap(), document);
+        // A file the Field omits is still opened outside the app, and the click's own path finds it.
+        assert_eq!(classify_chat_local_reference_at(&root, "./.tmp/design/mockup.png").unwrap(), external);
+        let opened = resolve_existing_local_file("./.tmp/design/mockup.png", Some(root.to_string_lossy().as_ref())).unwrap();
+        assert_eq!(opened, root.join(".tmp").join("design").join("mockup.png"));
+        // What was refused before is still refused: a path that leaves, a missing file, a folder, the
+        // Journey folder itself.
+        assert!(classify_chat_local_reference_at(&root, "./../chat-dot-slash-routing-outside.txt").is_err());
+        assert!(classify_chat_local_reference_at(&root, "./docs/../../chat-dot-slash-routing-outside.txt").is_err());
+        assert!(classify_chat_local_reference_at(&root, "./docs/missing.md").is_err());
+        assert!(classify_chat_local_reference_at(&root, "./docs").is_err());
+        assert!(classify_chat_local_reference_at(&root, "./").is_err());
+        assert!(classify_chat_local_reference_at(&root, ".").is_err());
+
+        fs::remove_dir_all(root).unwrap();
+        fs::remove_file(outside).unwrap();
     }
 
     /// The chat links a Windows path with its drive and forward slashes, as agents write it
