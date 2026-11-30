@@ -2,7 +2,7 @@
 
 # CR309: Refresh the Chapter Index of a Session Past the Byte Bound
 
-**Status:** in_progress 2026-11-30, being built on branch `cr309-segment-manifest-past-the-bound`, cut from the tag `v0.4.0-alpha.30`
+**Status:** in_progress 2026-11-30, built and committed on branch `cr309-segment-manifest-past-the-bound` (`a512f45b`), cut from the tag `v0.4.0-alpha.30`; not released
 **Driver:** Navigator
 **Requested:** on 2026-11-30, in this Journey, after the report: "Estou recebendo esse erro na compactação da
 sessão grande: Pi Segment source exceeds its byte bound." Then: "sim, registre e construa. Sim, apareceu logo
@@ -67,6 +67,63 @@ Tests first, and seen failing:
 - measured on a copy of the production session: the manifest is equal to the one from the old reading of
   the same content, and the time and peak memory of both.
 
+## What Changed
+
+On the branch, in its own worktree (`~/.cache/nautilus-cr309`), commit `a512f45b`:
+
+- **`main.rs`.** `SegmentSourceEntry` keeps seven fields of an entry. `read_segment_source_entries` reads a
+  session line by line, with the same refusals as before (a line that is not JSON, the entry bound) and the
+  header left out. `active_segment_source_branch` finds the branch as `active_pi_session_entries` did.
+  `project_conversation_segment_manifest_from_reader` is the projection; `project_conversation_segment_manifest`
+  keeps its signature and reads the content in memory through it, so the tests that call it pin the new
+  reading. `refresh_conversation_segments` opens the file and streams it; its byte bound is gone.
+- **`App.tsx`, `compactionChapters.ts`.** After `compactJourneySession` returns, the refresh and publication of the
+  index have a `try` of their own. A failure is named in the notice, which stays a success:
+  `Chapter closed: <title> (The chapter index was not updated: <reason>)`. The waiting messages are not held.
+
+Tests, written first (the Rust ones did not compile until the reading existed; the pin on the refresh and the
+three renderer cases failed):
+
+- `cr309_the_light_reading_returns_what_the_whole_reading_returned`: 18 sessions (empty, header only, chapters
+  with a long multi-byte summary, CRLF, a fork, a branch ending in a compaction, a missing parent, a cycle, a
+  repeated id, entries with no id, custom entries, a line that is not JSON, a blank line, a compaction with no
+  tail, with a tool result as tail, with a tail after its parent, and 256 checkpoints), with and without turns,
+  and read in 7-byte pieces; the old reading is the oracle and the results, errors included, are equal.
+- `cr309_a_session_past_the_old_byte_bound_yields_its_chapter_index`: a stream of over 300 MiB, produced line by
+  line, gives its four chapters and its entry count.
+- `cr309_the_refresh_reads_the_session_as_a_stream_with_no_byte_bound` and
+  `cr309_the_entry_bound_stops_a_stream_before_it_is_all_in_memory`.
+- `cr309CompactionIndexFailure.test.ts`: the wording, the `try` of its own, and no held queue.
+- `cr309_measure_a_real_session` (ignored): reads a copy named by `CR309_SESSION_FILE`.
+
+Gates, in a clean environment, on the branch: `cargo test` 609 passed, 14 ignored, 0 failed (605 on the tag).
+`npm test` 401 files and 3,375 tests passed, 4 skipped. A first run, before the pinned Mirror host runtime was
+materialized in the new worktree, failed four files that need it; with it, all passed.
+
+## Measured
+
+On a copy of the production session (273,091,833 bytes, cut at its last whole line), in a debug build:
+
+| Reading | Time | Peak memory |
+| --- | --- | --- |
+| Whole (what alpha.30 does, without its bound) | 9.2 s | over 1 GB |
+| Light | 4.3 s | about 109 MB |
+
+The two manifests are equal (`assert_eq` on the whole value): 161 segments and 37,730 entries. The copy was
+deleted.
+
+## Validation Route
+
+Only the production session has the condition, as for CR307, so it is validated after the release that
+carries it (alpha.31, on the Navigator's word):
+
+1. Compact the conversation of Nautilus App by hand. The notice reads "Chapter closed: ...", with no
+   mention of the index, and the messages waiting in the conversation, if any, are not held.
+2. Open the chapter list: it counts the compactions the session has, 161 and more, and not 158.
+3. A turn in which Pi compacts by itself settles without an error.
+
+If step 1 shows "Pi Segment source exceeds its byte bound", or an index failure in the notice, this CR reopens.
+
 ## Out of Scope
 
 - The other whole-session readers (the complete transcript behind "Load earlier chapters", the user entries
@@ -75,3 +132,8 @@ Tests first, and seen failing:
   asks for one when the chapter count differs.
 - No change to the 255-checkpoint bound. The session has 160 compactions; four were written in the last
   two days, some by Pi itself, so the bound is a matter of weeks away at that rate and would be its own CR.
+- **The 255-checkpoint bound.** The session has 160 compactions and the index refuses 256. Four were written
+  in two days, some by Pi itself.
+- **A stale index repairs itself.** `needsChapterEvidenceRefresh` compares the chapter count with the closed
+  segments and asks for a refresh when they differ, so the first open of the Journey after the release should
+  rebuild it. That path was not run.

@@ -71,6 +71,10 @@ at this size: the user entries for steering repair, the complete transcript, the
 the segment manifest. The leaf inspection (CR160) refuses a symlink with "exceeds its inspection bound",
 which is not what happened.
 
+**Correction, 2026-11-30 (CR309).** The sentence above was written without checking the segment manifest, and
+it was wrong: that reader refuses a session file over 256 MiB. It stopped the manual compaction of Nautilus
+App's conversation the day after alpha.30 shipped.
+
 ## What Changed
 
 Rust only, in `src-tauri/src/main.rs`; the renderer is untouched.
