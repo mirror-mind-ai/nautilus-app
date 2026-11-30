@@ -4,8 +4,8 @@
 
 **Status:** 🔵 In progress. Captured on 2026-11-28 from an accepted exploration, at the Navigator's
 request to turn its design into this roadmap. DS-001 was pulled on 2026-11-29, validated and closed on
-2026-11-30 and integrated into `main` as the first unit of coherence. DS-002 was pulled on 2026-11-30
-and its plan waits for the Navigator's approval; the other five Delivery Stories are not selected.
+2026-11-30 and integrated into `main` as the first unit of coherence. DS-002 was pulled on 2026-11-30,
+its plan approved the same day and four of its five stories built; the measured turns wait for the Navigator; the other five Delivery Stories are not selected.
 
 ## Outcome
 
@@ -125,7 +125,7 @@ These are facts read in the code, not decisions.
 | Code | Delivery Story | Outcome | Status |
 |------|----------------|---------|--------|
 | [CV-017.DS-001](ds-001-the-journeys-ground/index.md) | The Journey's Ground | When a Journey is created, the app plans its folder from the tree, creates it with the five starting files of the triad and registers it, with no model; the person can choose an existing folder instead, and nothing that exists is overwritten | ✅ Done |
-| [CV-017.DS-002](ds-002-the-briefing-and-its-working-agreement/index.md) | The Briefing and Its Working Agreement | A new Journey's briefing carries the app's fixed parts unchanged and the agent's written parts, a deterministic check says whether it is whole, and real turns show whether the agreement holds | 🟡 Planned |
+| [CV-017.DS-002](ds-002-the-briefing-and-its-working-agreement/index.md) | The Briefing and Its Working Agreement | A new Journey's briefing carries the app's fixed parts unchanged and the agent's written parts, a deterministic check says whether it is whole, and real turns show whether the agreement holds | 🔵 In progress |
 | [CV-017.DS-003](ds-003-the-journeys-language/index.md) | The Journey's Language | Every Journey has a language, filled from the system language, and the texts the app writes for it reach that language once, with an English fallback that names it | 🟡 Candidate |
 | [CV-017.DS-004](ds-004-start-and-set-up/index.md) | Start and Set Up | On a Journey not yet started, Start and set up fills the composer with a short message the app composed, after a notice says what will happen, and the empty conversation shows the Journey's level until it is complete | 🟡 Candidate |
 | [CV-017.DS-005](ds-005-what-the-canvas-shows-on-day-one/index.md) | What the Canvas Shows on Day One | Before the work has a shape, the app draws a strip from the Journey's own files above an undrawn canvas, and number cards and progress bars written by the agent are drawn by the app | 🟡 Candidate |

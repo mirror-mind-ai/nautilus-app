@@ -5,7 +5,7 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** proposal, written 2026-11-30; not approved. The five child stories are traceable work packages of this one plan; the Navigator validates at the end, not after each one.
+**Status:** approved by the Navigator on 2026-11-30 ("aprovo o plano. Implemente."). The five child stories are traceable work packages of this one plan; the Navigator validates at the end, not after each one.
 
 ## Delivery Story
 

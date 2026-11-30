@@ -88,4 +88,24 @@ case whether it did.
 
 ## Validation Evidence
 
-Pending implementation and validation.
+**Automated, on 2026-11-30, from the worktree in a clean environment.** Baseline before any change
+(after `origin/main` was merged in): vitest 404 files, 3421 passed, 5 skipped; `tsc` clean; cargo 643
+passed, 13 ignored. After TS-1, TS-2, TS-3 and US-1: vitest 409 files, 3468 passed, 5 skipped; `tsc` clean;
+cargo 657 passed, 14 ignored; the `real_host` tests, the new one among them, passed with
+`MIRROR_HOST_RUNTIME` set to the worktree's own runtime; `mirror_host_pin.mjs check` READY.
+
+| Story | Commit | Tests added |
+|-------|--------|-------------|
+| TS-1 | `81b8a3d0` | `cv017Ds002Ts1FixedText.test.ts` (12) |
+| TS-2 | `ba13c046` | `cv017Ds002Ts2Launcher.test.mjs` (7), `cv017Ds002Ts2WriteTheAgreement.test.ts` (9), 13 Rust tests and one `real_host` |
+| TS-3 | `3f889240` | `cv017Ds002Ts3BriefingCheck.test.ts` (10) |
+| US-1 | `0e233310`, `7b7bfc55` | `cv017Ds002Us1BriefingCheckInThePanel.test.tsx` (9) |
+
+The tests of TS-1, TS-3 and US-1 were run red before their code; in TS-2 the frontend test and its code
+were written together and run once, green.
+
+**The ground for the Navigator's route** (Decision 6 of the plan): the home `~/Mirror Homes/cv017-ds002`
+and its folder `~/nautilus-teste/cv017-ds002/`, described in [TS-4](cv-017-ds-002-ts-4-the-agreement-holds-in-a-turn/index.md).
+The dev app is bound to that home; the CR307 binding waits beside it to be restored.
+
+**Navigator validation and the measured turns:** pending.

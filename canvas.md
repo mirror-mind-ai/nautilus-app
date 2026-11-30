@@ -27,9 +27,13 @@
 | ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate · depois da DS-004 |
 | ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |
 | ↳　DS-007 · Say What Linux Is | 🟡 Candidate · depois da DS-005 |
-| **CV-017 · Journeys Ready to Work In** | 🔵 In progress · a DS-001 concluída e integrada na `main` · a DS-002 planejada · as outras cinco não selecionadas |
-| ↳　DS-001 · The Journey's Ground | ✅ Done · validada pelo Navigator em 2026-11-30 · dois itens adiados na revisão |
-| ↳　DS-002 · The Briefing and Its Working Agreement | 🟡 Planned · plano proposto em 2026-11-30 · aguarda a aprovação do Navigator · sem Core novo |
+| **CV-017 · Journeys Ready to Work In** | 🔵 In progress · a DS-001 concluída e integrada na `main` · a DS-002 em curso · as outras cinco não selecionadas |
+| ↳　DS-002 · The Briefing and Its Working Agreement | 🔵 In progress · plano aprovado em 2026-11-30 · quatro histórias construídas no ramo da CV-017 · faltam os turnos medidos e a validação do Navigator |
+| ↳↳　DS-002.TS-1 · The Fixed Text as One Constant | 🔵 In progress · construída · falta a validação do Navigator |
+| ↳↳　DS-002.TS-2 · A Write Path Into the Briefing | 🔵 In progress · construída · falta a validação do Navigator |
+| ↳↳　DS-002.TS-3 · The Briefing Check | 🔵 In progress · construída · falta a validação do Navigator |
+| ↳↳　DS-002.US-1 · Read the Briefing and What the Check Found | 🔵 In progress · construída · falta a validação do Navigator |
+| ↳↳　DS-002.TS-4 · The Agreement Holds in a Turn | 🔵 In progress · home descartável pronto · faltam os turnos medidos com o Navigator |
 | ↳　DS-003 · The Journey's Language | 🟡 Candidate · pode correr ao lado da DS-002 |
 | ↳　DS-004 · Start and Set Up | 🟡 Candidate · depois da DS-001 e da DS-002 |
 | ↳　DS-005 · What the Canvas Shows on Day One | 🟡 Candidate · a US-1 não depende de nada |
