@@ -325,6 +325,7 @@ import { settlementAbandonmentOffer } from "./settlementAbandonment";
 import {
   journeyWorkspace, runtimeWorkspaceKey, sameJourneyWorkspace, workspaceOfAuthority, type JourneyWorkspace,
 } from "../domain/journeyWorkspaceKey";
+import { createSendAdmissionGate } from "../domain/sendAdmissionGate";
 import type { FinishingPhasePresentation } from "./ComposerRuntimeFooter";
 
 // CR119: one collector per Journey while its turn is being settled. Timing is accumulated in
@@ -1388,6 +1389,8 @@ export function App({ model }: AppProps) {
   const journeyRuntimeStateRef = useRef(journeyRuntimeState);
   const conversationLoadCoordinatorRef = useRef(createJourneyConversationLoadCoordinator());
   const runStartReservationRef = useRef<JourneyRunIdentity | undefined>(undefined);
+  // CR313: a second Enter while a send is still checking and has not reserved its run.
+  const sendAdmissionGate = useRef(createSendAdmissionGate()).current;
   const piInvocationInspectionSequenceRef = useRef(0);
   const steeringEvidenceByRunRef = useRef<Record<string, SteeringEvidence[]>>({});
   conversationRef.current = conversation;
@@ -3998,6 +4001,16 @@ export function App({ model }: AppProps) {
   }
 
   async function generatePacket(mode: "mock" | "live", queued?: { key: string; content: string }) {
+    // CR313: the draft stays in the composer and no run is reserved until the awaits below have
+    // finished, so a second Enter in that stretch read the same draft through the same open guards and
+    // started the message twice. The gate is freed when the run is reserved, which the guard on
+    // `runStartReservationRef` covers from there, and when the send ends by any other road.
+    const leaveGate = sendAdmissionGate.enter();
+    if (!leaveGate) return;
+    try { await startPacket(mode, queued, leaveGate); } finally { leaveGate(); }
+  }
+
+  async function startPacket(mode: "mock" | "live", queued: { key: string; content: string } | undefined, leaveGate: () => void) {
     const content = (queued?.content ?? draftRef.current).trim();
     // CR259: a queue that cannot become a turn stops waiting and says why, rather than retrying.
     const holdQueuedTurn = (reason: string) => {
@@ -4146,6 +4159,7 @@ export function App({ model }: AppProps) {
     }
     runStartReservationRef.current = runtimeIdentity;
     setRunStartReservation(runtimeIdentity);
+    leaveGate();
 
     if (invocationAuthority) {
       setPiInvocationOccupancy((current) => retainExpectedPiInvocationLease(current, invocationAuthority));
