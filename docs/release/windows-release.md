@@ -80,6 +80,14 @@ It runs before the installer's own check for a running application. On an update
 
 The walk costs two system calls for each process on the machine: about half a second with a few hundred processes, on every installation.
 
+## What an update looks like, and what the application checks after it
+
+The updater runs the new version's installer in the silent mode (`plugins.updater.windows.installMode: "quiet"` in `src-tauri/tauri.nautilus-update.conf.json`, which is NSIS's `/S`): the application closes, nothing is shown, and the application opens again. The mode is read from the version that is updating, so it applies to updates **from** the first release that carries it; an update into that release still shows the progress window.
+
+The silent mode has no way to say that a file could not be written. It skips the file and exits 0. The installer's own step above removes the case that was met in the field, the application's Node still running. For any other program holding `mirror-host\node\node.exe`, the application is the one that tells: the receipt of a Windows runtime (`pin-receipt.json`, written by `scripts/mirror_host_pin.mjs materialize`) records the hash of `node.exe` itself, and `check_bundled_runtime` holds the file to it. When it is another version's, every action that needs the Mirror host answers "Nautilus was updated, but its Node runtime is from another version. Close Nautilus and install it again." The hash is computed once for the file as it is, about a tenth of a second.
+
+Two consequences for whoever builds: a Windows runtime laid out before this is refused by the bundling step until `node scripts/mirror_host_pin.mjs materialize --replace` is run, and a macOS runtime records no such hash, because a bundle may be signed after it is laid out.
+
 ## Who is offered the update
 
 Every Windows installation of the user channel of a retained version, including those installed before this route existed: they already poll `windows/<version>/latest.json` and carry the public key. Development and evaluation builds do not update.
@@ -98,4 +106,5 @@ Three layers, as in the Mirror installer, from cheapest to most faithful:
 
 - **Code signing.** The installer is not signed with a Windows certificate, so a browser download shows the unknown-publisher warning. The updater signature is a different thing: it is what lets an installed application trust an update.
 - **ARM64.** One architecture, x64.
-- **Something else holding the bundled Node.** The installer ends the install folder's own Node processes (see below). A file scanner or any other program holding `mirror-host\node\node.exe` at that moment is not ended: the installer then stops at an Abort / Retry / Ignore dialog in its default mode, and Retry continues once the file is free.
+- **Something else holding the bundled Node.** The installer ends the install folder's own Node processes (see below). A file scanner or any other program holding `mirror-host\node\node.exe` at that moment is not ended: an update leaves the previous file, and the application says so when it differs from the one its receipt records (see below). An installer run by hand, in its default mode, stops at an Abort / Retry / Ignore dialog, and Retry continues once the file is free.
+- **Any other file left behind by a silent update.** Only `node.exe` is held to a recorded hash, with `host.mjs`, which already was. Nothing checks the application's own executable or the other files of the bundle.

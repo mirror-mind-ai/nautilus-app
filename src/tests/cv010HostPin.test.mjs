@@ -49,6 +49,16 @@ function fakeNodeArchive(dir, version, platform, reported = version) {
   return archive;
 }
 
+/** A fake official Node zip for Windows: `node-v<version>-win-x64/node.exe`, holding `bytes`. */
+function fakeWindowsNodeArchive(dir, version, bytes) {
+  const top = `node-v${version}-win-x64`;
+  mkdirSync(join(dir, "src", top), { recursive: true });
+  writeFileSync(join(dir, "src", top, "node.exe"), bytes);
+  const archive = join(dir, nodeArchiveName(version, "win-x64"));
+  execFileSync(systemTar(), ["--format", "zip", "-cf", archive, "-C", join(dir, "src"), top]);
+  return archive;
+}
+
 function fakePin(version, platform, archive) {
   return {
     ...pin,
@@ -133,7 +143,38 @@ describe("the 0.3 runtime pin", { timeout: 30_000 }, () => {
       node: { version: "24.99.0", sha256: sha256File(archive) },
       core: { commit: pin.core.commit, sha256: pin.core.sha256 },
     });
+    // Only a Windows runtime records the binary's own hash (below).
+    expect(JSON.parse(readFileSync(join(outDir, "pin-receipt.json"), "utf8")).node).not.toHaveProperty("binarySha256");
     expect(readdirSync(join(work, "runtime"))).toEqual([platform]);
+  });
+
+  // An update's installer that cannot write node.exe leaves the previous version's under the new app,
+  // and in the silent mode says nothing. The Windows receipt records the binary's own hash so the app
+  // can tell (`check_bundled_runtime`), and so can this script.
+  it("records the Windows Node binary's own hash in the receipt, and holds the runtime to it", async () => {
+    const work = mkdtempSync(join(tmpdir(), "mirror-host-pin-win-"));
+    const platform = "win-x64";
+    const archive = fakeWindowsNodeArchive(work, pin.node.version, "the Node of this version");
+    const realPin = { ...pin, node: { ...pin.node, platforms: { ...pin.node.platforms, [platform]: { ...pin.node.platforms[platform], sha256: sha256File(archive) } } } };
+    const outDir = join(work, "runtime", platform);
+    await materializeHost({
+      root, pin: realPin, platform, outDir, runVersionCheck: false,
+      fetchArchive: async (_url, destination) => writeFileSync(destination, readFileSync(archive)),
+    });
+    const stale = "the runtime's node/node.exe is not the one its receipt records";
+    expect(JSON.parse(readFileSync(join(outDir, "pin-receipt.json"), "utf8")).node).toEqual({
+      version: pin.node.version,
+      sha256: sha256File(archive),
+      binarySha256: sha256("the Node of this version"),
+    });
+    expect(checkRuntime({ root, pin: realPin, platform, dir: outDir })).not.toContain(stale);
+    writeFileSync(join(outDir, "node", "node.exe"), "the Node the previous version left behind");
+    expect(checkRuntime({ root, pin: realPin, platform, dir: outDir })).toContain(stale);
+    // A Windows runtime laid out before the receipt recorded it is not bundled as it is.
+    const receiptPath = join(outDir, "pin-receipt.json");
+    const { binarySha256: _dropped, ...node } = JSON.parse(readFileSync(receiptPath, "utf8")).node;
+    writeFileSync(receiptPath, JSON.stringify({ ...JSON.parse(readFileSync(receiptPath, "utf8")), node }));
+    expect(checkRuntime({ root, pin: realPin, platform, dir: outDir }).join(" ")).toMatch(/does not record the hash of node\/node\.exe; run: node scripts\/mirror_host_pin\.mjs materialize --replace/);
   });
 
   it("refuses an archive whose hash does not match, and leaves nothing", async () => {

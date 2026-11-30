@@ -80,6 +80,9 @@ pub(crate) fn registry_from_tree(tree: &Value, synced_at: &str) -> Result<String
 }
 
 pub(crate) const RUNTIME_MISSING: &str = "Nautilus is missing its Mirror host runtime. Reinstall the app.";
+/// The app is whole except for its Node, which is another version's: what an update leaves when its
+/// installer could not write `node.exe` and, in the silent mode, did not say so.
+pub(crate) const RUNTIME_NODE_STALE: &str = "Nautilus was updated, but its Node runtime is from another version. Close Nautilus and install it again.";
 
 /// Where the laid-out runtime is: the app's own `Resources/mirror-host` when it carries one,
 /// checked against its receipt; otherwise, for the Development channel only, the repository's.
@@ -130,10 +133,47 @@ fn check_bundled_runtime(directory: &Path, platform: &str) -> Result<(), String>
     }
     let host = std::fs::read(directory.join("host.mjs")).map_err(|_| RUNTIME_MISSING.to_string())?;
     let recorded = receipt.pointer("/host/sha256").and_then(Value::as_str);
-    if recorded != Some(format!("{:x}", Sha256::digest(&host)).as_str()) || !crate::platform::runtime_node_bin(directory).is_file() {
+    let node = crate::platform::runtime_node_bin(directory);
+    if recorded != Some(format!("{:x}", Sha256::digest(&host)).as_str()) || !node.is_file() {
         return Err(RUNTIME_MISSING.to_string());
     }
+    // A Windows receipt also records the Node binary's own hash. The installer of an update that
+    // cannot write `node.exe` leaves the previous version's there, and in the silent mode it says
+    // nothing: the app that starts afterwards is the one that can tell.
+    if let Some(expected) = receipt.pointer("/node/binarySha256").and_then(Value::as_str) {
+        if node_binary_sha256(&node).as_deref() != Some(expected) {
+            return Err(RUNTIME_NODE_STALE.to_string());
+        }
+    }
     Ok(())
+}
+
+/// The Node binary's SHA-256. It is some ninety megabytes and this is asked on every turn, so the
+/// answer is kept for the file as it is: its path, its length and the moment it was last written.
+fn node_binary_sha256(node: &Path) -> Option<String> {
+    use sha2::{Digest, Sha256};
+    type Read = (PathBuf, u64, std::time::SystemTime, String);
+    static LAST: std::sync::Mutex<Option<Read>> = std::sync::Mutex::new(None);
+    let metadata = std::fs::metadata(node).ok()?;
+    let written = metadata.modified().ok()?;
+    let mut last = LAST.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some((path, length, at, hash)) = last.as_ref() {
+        if path == node && *length == metadata.len() && *at == written {
+            return Some(hash.clone());
+        }
+    }
+    // Read a megabyte at a time: with the default small buffer the same hash took twice as long.
+    let mut file = std::fs::File::open(node).ok()?;
+    let mut buffer = vec![0u8; 1 << 20];
+    let mut hasher = Sha256::new();
+    loop {
+        let read = std::io::Read::read(&mut file, &mut buffer).ok()?;
+        if read == 0 { break; }
+        hasher.update(&buffer[..read]);
+    }
+    let hash = format!("{:x}", hasher.finalize());
+    *last = Some((node.to_path_buf(), metadata.len(), written, hash.clone()));
+    Some(hash)
 }
 
 /// The sentence every route the 0.3 line does not carry answers with, before touching any state.
@@ -627,6 +667,45 @@ mod tests {
         lay_out_bundled(&resources, this_platform(), "// host\n");
         std::fs::remove_file(bundled.join("pin-receipt.json")).unwrap();
         assert_eq!(runtime_dir(RuntimeChannel::Development, Some(&resources), &repository, "x86_64").unwrap_err(), RUNTIME_MISSING);
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    /// An update's installer that cannot write `node.exe` leaves the previous version's under the new
+    /// app, and in the silent mode says nothing. The receipt of a Windows runtime records the Node
+    /// binary's own hash, so the app that starts afterwards says it, in words that name the remedy.
+    #[test]
+    fn a_node_the_receipt_does_not_name_is_refused_in_its_own_words() {
+        use sha2::{Digest, Sha256};
+        let base = scratch_dir("stale-node");
+        let resources = base.join("Resources");
+        let repository = base.join("repository");
+        let bundled = lay_out_bundled(&resources, this_platform(), "// host\n");
+        let node = crate::platform::runtime_node_bin(&bundled);
+        let host_hash = format!("{:x}", Sha256::digest(b"// host\n"));
+        let receipt = |node_hash: Option<String>| {
+            let mut receipt = json!({"platform": this_platform(), "host": {"sha256": host_hash}, "node": {"version": "24.0.0"}});
+            if let Some(hash) = node_hash { receipt["node"]["binarySha256"] = json!(hash); }
+            std::fs::write(bundled.join("pin-receipt.json"), receipt.to_string()).unwrap();
+        };
+        let ask = || runtime_dir(RuntimeChannel::User, Some(&resources), &repository, "x86_64");
+
+        std::fs::write(&node, "the Node of this version").unwrap();
+        receipt(Some(format!("{:x}", Sha256::digest(b"the Node of this version"))));
+        assert_eq!(ask().unwrap(), bundled);
+        assert_eq!(ask().unwrap(), bundled, "asked again, the same file answers the same");
+
+        std::fs::write(&node, "the Node the previous version left behind").unwrap();
+        assert_eq!(ask().unwrap_err(), RUNTIME_NODE_STALE);
+        assert!(RUNTIME_NODE_STALE.contains("install it again"), "{RUNTIME_NODE_STALE}");
+
+        std::fs::write(&node, "the Node of this version").unwrap();
+        assert_eq!(ask().unwrap(), bundled, "installed again, the runtime is accepted");
+
+        // A runtime whose receipt records no binary hash (macOS, and every runtime laid out before
+        // this) is judged as before: a Node that is there.
+        std::fs::write(&node, "any Node").unwrap();
+        receipt(None);
+        assert_eq!(ask().unwrap(), bundled);
         let _ = std::fs::remove_dir_all(&base);
     }
 
