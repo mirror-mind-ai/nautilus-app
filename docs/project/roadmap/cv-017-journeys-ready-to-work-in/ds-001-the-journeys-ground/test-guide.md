@@ -62,10 +62,10 @@ an old build and is not a valid test.
 | Story | The Navigator does | Expected observation | Pass | Fail |
 |-------|--------------------|----------------------|------|------|
 | US-1 | Open New Journey, select a parent, type a name | The form names the folder it will create inside the parent's folder; it changes when the parent or the slug changes | The path shown is the path made in the next step | The form shows one path and another is made, or it shows nothing |
-| US-1, TS-1 | Type a slug whose folder already exists in the test folder | The form says the folder exists and does not create there unless chosen | The Journey is not created in that folder by default | The existing folder is used without being chosen |
+| US-1, TS-1 | Type a slug whose folder already exists in the test folder and holds a file (an empty folder is used, and the form says it is empty) | The form says the folder exists and does not create there unless chosen | The Journey is not created in that folder by default | The existing folder is used without being chosen |
 | TS-2, TS-3 | Create the Journey with "Create a folder for me" | The folder exists with `project/`, `process/` and `product/` and five files before or as the Journey appears; its first turn runs in that folder | The files hold the tested text, the name and the description | A file is missing, empty, or the turn runs in another folder |
-| US-1, TS-2 | Create a Journey with "Use an existing folder" holding one of the five files with text of the Navigator's own | The form says which files will be added; after creating, only those exist | The Navigator's file is byte for byte as it was | Any existing file changed, in content or in date |
-| TS-3 | Make the Core refuse the registration (a slug taken by another window after the form opened), then read the dialog | The dialog says the folder was created, where, and why the Journey was not; the folder is still there | Nothing was removed, and a second attempt with a new slug works | The folder is removed, or the dialog does not say where it is |
+| US-1, TS-2 | Create a Journey with "Use an existing folder" holding one of the five files with text of the Navigator's own | The form shows "Will add" with four files and "Already there, kept" with the one; after creating, only those four were made | The Navigator's file is byte for byte as it was | Any existing file changed, in content or in date |
+| TS-3 | Make the Core refuse the registration (give the new Journey the id of one that already exists in the tree), then read the dialog | The dialog says Mirror's reason and that nothing was created; the folder the attempt made is not on the disk afterwards | Mirror's reason is shown and the folder is gone | The folder or any of its files is left behind, or the reason is missing |
 | US-2 | Open the new Journey's Agentic Field | `project/`, `process/` and `product/` with their five files, each readable in the viewer; the project readme carries the name and the description | All five open | A folder or a file is missing from the field |
 | Aggregate | Compare the test folder and the Navigator's real Journeys' folders before and after | No real Journey's folder was created, moved or changed | Unchanged | Any change outside the test folder |
 
@@ -83,3 +83,12 @@ environment:
 `tsc` is clean, `roadmap:check` reads READY, and no compiler warning was added. The Git measurement of
 TS-2 is in its story file. The dev run's observations are completed here after the Navigator's run;
 nothing in the Navigator table above has been observed yet.
+
+### Findings of the Navigator's first run (2026-11-30) and what changed
+
+| Finding | Cause | Change |
+|---------|-------|--------|
+| The Folder field of the form showed its two choices stretched across the dialog, with their words pushed out of it | The dialog gives every input the full width and a padding, and that reached the two radio buttons | A rule that keeps a radio button the size of one, and a test that fails without it |
+| With an existing folder, the form mixed what exists and what will be made in five lines | One list of sentences that repeated the path and said "nothing will change" beside files that would be added | Two lines: "Will add" and "Already there, kept"; no repeated path and no source line for a chosen folder |
+| A Journey the Core refused left its folder and five files behind | The first design kept the folder and remembered it for a second attempt | Prepare the empty folder, ask the Core, then fill or give back (TS-3) |
+| A child Journey created as a root, in a folder under the default root, in one attempt | Not found. The disk and the Core show a first attempt that made the folder under its parent and a second that registered a root; the dialog's words at the first are unknown | Open; asked of the Navigator. With the new order a first attempt that fails leaves nothing |

@@ -18,9 +18,11 @@ So that a Journey is registered only with a folder that is there.
 
 The create mode of `submitJourneyAdministration` (`src/app/App.tsx`) and `src/domain/journeyMutation.ts`
 run plan, create and register in that order. The embedded Core refuses a path that is not an existing
-folder (`canonicalDirectory`, `invalid_path`), so the order is required, not a preference. If the
-registration is refused, the folder and its files stay, and the dialog says where they are. Nothing
-is deleted.
+folder (`canonicalDirectory`, `invalid_path`), so the order is required, not a preference. The folder is
+made first and empty; its three folders and five files are made only when the Core has accepted the
+Journey. If the registration is refused, the empty folder is taken away again and the dialog says
+Mirror's reason and that nothing was created (changed after the Navigator's validation, 2026-11-30:
+the first build kept the folder and its files).
 
 ## Acceptance Behavior
 
@@ -32,8 +34,8 @@ Then the folder exists before create_journey is sent with its path,
 
 Given the Core refuses create_journey (a stale tree, an id already taken)
 When the person reads the dialog
-Then it says the folder was created and where, and why the Journey was not,
-  and nothing is removed
+Then it says why the Journey was not created and that nothing was created,
+  and the folder the attempt made is no longer on the disk
 
 Given an existing Journey with no registered folder
 When its turn runs
@@ -44,8 +46,8 @@ Then it works in its neutral folder as today (CR176), and nothing is created for
 
 - The existing conflict and stale-tree handling of `journeyMutation.ts` stays as it is; the folder
   step comes before it.
-- A second attempt with the same slug finds the folder of the first through the plan of TS-1 and does
-  not create it again.
+- A refused attempt leaves nothing on the disk, so a second attempt starts from nothing and needs no
+  memory of the first.
 
 ## Out Of Scope
 
@@ -99,3 +101,28 @@ changed in this story, so cargo stays at 619 passed, 12 ignored.
 
 **Not verified.** The order has been tested with injected dependencies and the wiring by source
 assertions; no real create has been run in the dev app. That is the Navigator's route at the end.
+
+### Changed after the Navigator's validation (2026-11-30)
+
+The Navigator ran the dev app and asked whether a refusal by the Core should simply say so and do
+nothing. It should, and the first build did not: it kept the folder with its five files and
+remembered it for a second attempt. That kept a Journey's worth of files on the disk for a Journey
+that did not exist.
+
+- **New order.** `prepare_journey_ground` makes only the Journey's folder (and the folder above it when
+  that was missing too), empty, or finds the folder the person chose. The Core is asked. Then
+  `settle_journey_ground` either makes the three folders and the five files (registered) or gives the
+  made folders back (refused). The renderer cannot ask for a removal: the native side removes only what
+  its own prepare recorded, and with `remove_dir`, which refuses a folder that has anything in it. A
+  folder the person already had is never removed, because the prepare did not make it.
+- **Registered but not read back.** When the registration reports a failure, the app reads the registry
+  again before it gives anything back. A Journey Mirror did create is filled, never emptied; when the
+  registry cannot be read, the folder is left as it is and the dialog says so.
+- **Removed.** The memory of a folder between two attempts (`RememberedGround`, `groundKey`,
+  `keptGroundMessage`, and the dialog's state for it) is gone, because a refusal leaves nothing to
+  remember. `create_journey_ground` became `prepare_journey_ground`, and `settle_journey_ground` is new:
+  the command census reads 135.
+- **Counts.** Vitest: 402 files, 3408 passed, 4 skipped. Cargo: 642 passed, 13 ignored. `tsc` clean.
+  The tests for the order, the refusal, the registry read, and the native prepare, settle and release
+  were written before the code; they were not run red first, because they did not compile without it.
+- **Not verified.** The new order has not been run in the dev app.

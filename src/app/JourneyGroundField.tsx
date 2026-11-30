@@ -47,8 +47,8 @@ export function JourneyGroundField({
       <div className="journey-ground-notes" role="status">
         {previewError ? <p>{previewError}</p> : noSlug ? <p>Type an id to see the folder.</p> : preview ? (
           <>
-            <p><code>{preview.folder}</code></p>
-            <p>{groundSourceLine(preview.source)}</p>
+            {choice === "make" ? <p><code>{preview.folder}</code></p> : null}
+            {choice === "make" ? <p>{groundSourceLine(preview.source)}</p> : null}
             {describeGroundPreview(preview, choice).map((line) => <p key={line}>{line}</p>)}
           </>
         ) : choice === "existing" ? <p>Choose a folder, or type its full path.</p> : null}

@@ -1,24 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { createJourneyWithGround, groundRequestFor, keptGroundMessage, type CreateWithGroundDeps, type JourneyGround, type RememberedGround } from "../domain/journeyGround";
+import { createJourneyWithGround, groundRequestFor, refusedGroundMessage, type CreateWithGroundDeps, type PreparedGround, type SettledGround } from "../domain/journeyGround";
 import appSource from "../app/App.tsx?raw";
 import storageSource from "../app/journeyGroundStorage.ts?raw";
 import tauriSource from "../../src-tauri/src/main.rs?raw";
 
 // CV-017.DS-001.TS-3: the Core registers only a folder that exists, so the create path makes the
-// ground first and registers the Journey after it. These tests hold the order, the refusal that
-// keeps the folder, and the second attempt that does not make it again.
+// Journey's folder first, empty, and asks the Core after. These tests hold the order, and the rule the
+// Navigator set when he validated it: a Journey the Core refuses leaves nothing on disk. The levels and
+// the five starting files wait for the registration; a refusal gives the empty folder back.
 
+const FOLDER = "/home/me/Work/house/garden";
 const form = { slug: "garden", name: "The Garden", description: "Vegetables.", parentId: "house" as string | null, projectPath: "" };
-const ground = (folder: string): JourneyGround => ({ folder, foldersCreated: [folder], created: [`${folder}/project/readme.md`], leftAlone: [] });
+const settled = (extra: Partial<SettledGround> = {}): SettledGround => ({ folder: FOLDER, foldersCreated: [], created: [], leftAlone: [], kept: [], ...extra });
 
-function harness(options: { makeGround?: (folder?: string) => Promise<JourneyGround>; accept?: boolean; refusal?: string } = {}) {
+type Options = {
+  prepare?: (folder?: string) => Promise<PreparedGround>;
+  accept?: boolean;
+  refusal?: string;
+  registeredAfterwards?: boolean | null;
+  settle?: (outcome: string) => Promise<SettledGround>;
+};
+
+function harness(options: Options = {}) {
   const calls: string[] = [];
-  const state = { remembered: null as RememberedGround | null, failed: [] as string[], notes: [] as string[], registered: [] as Array<Record<string, unknown>>, grounds: 0 };
+  const state = {
+    failed: [] as string[], notes: [] as string[], reports: [] as string[],
+    registered: [] as Array<Record<string, unknown>>, settlements: [] as Array<Record<string, unknown>>,
+  };
   const deps: CreateWithGroundDeps = {
-    makeGround: async (request) => {
-      calls.push("ground");
-      state.grounds += 1;
-      return options.makeGround ? options.makeGround(request.folder) : ground(request.folder ?? "/home/me/Work/house/garden");
+    prepare: async (request) => {
+      calls.push("prepare");
+      return options.prepare ? options.prepare(request.folder) : { folder: request.folder ?? FOLDER, foldersCreated: [request.folder ?? FOLDER] };
     },
     register: async (payload, onRefused) => {
       calls.push("register");
@@ -29,84 +41,119 @@ function harness(options: { makeGround?: (folder?: string) => Promise<JourneyGro
       }
       return true;
     },
-    remember: (value) => { state.remembered = value; },
+    isRegistered: async () => {
+      calls.push("isRegistered");
+      return options.registeredAfterwards === undefined ? false : options.registeredAfterwards;
+    },
+    settle: async (input) => {
+      calls.push(`settle:${input.outcome}`);
+      state.settlements.push(input);
+      return options.settle ? options.settle(input.outcome) : settled();
+    },
     fail: (message) => state.failed.push(message),
     note: (message) => state.notes.push(message),
+    report: (message) => state.reports.push(message),
   };
   return { deps, state, calls };
 }
 
 const payloadOf = (extra: Record<string, unknown> = {}) => ({ name: "The Garden", slug: "garden", description: "Vegetables.", parentId: "house", position: 0, ...extra });
+const run = (deps: CreateWithGroundDeps, request = groundRequestFor(form)) => createJourneyWithGround(deps, { request, payload: payloadOf() });
 
-describe("the create path makes the ground, then registers", () => {
-  it("makes the folder before create_journey is sent, and sends the folder it made", async () => {
+describe("the create path makes the folder, registers, then fills it", () => {
+  it("makes the folder before create_journey is sent, sends the folder it made and fills it once the Core accepts", async () => {
     const { deps, state, calls } = harness();
-    const ok = await createJourneyWithGround(deps, { request: groundRequestFor(form), payload: payloadOf(), remembered: null });
-    expect(ok).toBe(true);
-    expect(calls).toEqual(["ground", "register"]);
-    expect(state.registered).toEqual([payloadOf({ projectPath: "/home/me/Work/house/garden" })]);
-    expect(state.remembered).toBeNull();
+    expect(await run(deps)).toBe(true);
+    expect(calls).toEqual(["prepare", "register", "settle:registered"]);
+    expect(state.registered).toEqual([payloadOf({ projectPath: FOLDER })]);
+    expect(state.settlements).toEqual([{ folder: FOLDER, name: "The Garden", description: "Vegetables.", outcome: "registered" }]);
     expect(state.failed).toEqual([]);
+    expect(state.reports).toEqual([]);
   });
 
   it("does not register a Journey whose folder could not be made", async () => {
-    const { deps, state, calls } = harness({ makeGround: async () => { throw new Error("/home/me/Work/house/garden already holds files."); } });
-    const ok = await createJourneyWithGround(deps, { request: groundRequestFor(form), payload: payloadOf(), remembered: null });
-    expect(ok).toBe(false);
-    expect(calls).toEqual(["ground"]);
+    const { deps, state, calls } = harness({ prepare: async () => { throw new Error("/home/me/Work/house/garden already holds files."); } });
+    expect(await run(deps)).toBe(false);
+    expect(calls).toEqual(["prepare"]);
     expect(state.failed).toEqual(["/home/me/Work/house/garden already holds files."]);
-    expect(state.remembered).toBeNull();
   });
 
-  it("keeps the folder when the registration is refused, and says where it is and that nothing was removed", async () => {
-    const { deps, state } = harness({ accept: false, refusal: "A Journey with id garden now exists in Mirror." });
-    const ok = await createJourneyWithGround(deps, { request: groundRequestFor(form), payload: payloadOf(), remembered: null });
-    expect(ok).toBe(false);
-    expect(state.failed).toHaveLength(1);
-    expect(state.failed[0]).toContain("/home/me/Work/house/garden");
-    expect(state.failed[0]).toContain("A Journey with id garden now exists in Mirror.");
-    expect(state.failed[0]).toMatch(/nothing was removed/i);
-    expect(state.remembered?.ground.folder).toBe("/home/me/Work/house/garden");
+  it("reports a Journey whose starting files could not be made, since the dialog has closed on the success", async () => {
+    const { deps, state } = harness({ settle: async () => { throw new Error("Could not create product/readme.md: disk full"); } });
+    expect(await run(deps)).toBe(true);
+    expect(state.reports).toHaveLength(1);
+    expect(state.reports[0]).toContain("The Journey was created");
+    expect(state.reports[0]).toContain(FOLDER);
+    expect(state.reports[0]).toContain("disk full");
+  });
+});
+
+describe("a Journey the Core refuses leaves nothing on disk", () => {
+  it("gives the folder back and says Mirror's reason and that nothing was created", async () => {
+    const { deps, state, calls } = harness({ accept: false, refusal: "A Journey with id garden now exists in Mirror." });
+    expect(await run(deps)).toBe(false);
+    expect(calls).toEqual(["prepare", "register", "isRegistered", "settle:refused"]);
+    expect(state.settlements).toEqual([{ folder: FOLDER, name: "The Garden", description: "Vegetables.", outcome: "refused" }]);
+    expect(state.failed).toEqual(["A Journey with id garden now exists in Mirror. Nothing was created."]);
   });
 
-  it("says where the folder is even when the refusal was not Mirror's words (a tree that moved)", async () => {
-    const { deps, state } = harness({ accept: false });
-    await createJourneyWithGround(deps, { request: groundRequestFor(form), payload: payloadOf(), remembered: null });
+  it("gives the folder back and stays quiet when the refusal was a tree that moved, which the form already explains", async () => {
+    const { deps, state, calls } = harness({ accept: false });
+    expect(await run(deps)).toBe(false);
+    expect(calls).toContain("settle:refused");
     expect(state.failed).toEqual([]);
-    expect(state.notes).toHaveLength(1);
-    expect(state.notes[0]).toContain("/home/me/Work/house/garden");
-    expect(state.remembered?.ground.folder).toBe("/home/me/Work/house/garden");
+    expect(state.notes).toEqual([]);
   });
 
-  it("makes nothing again on a second attempt with the same slug, parent and folder", async () => {
-    const first = harness({ accept: false, refusal: "stale" });
-    await createJourneyWithGround(first.deps, { request: groundRequestFor(form), payload: payloadOf(), remembered: null });
-    const remembered = first.state.remembered;
-    expect(remembered).not.toBeNull();
-
-    const second = harness();
-    const ok = await createJourneyWithGround(second.deps, { request: groundRequestFor(form), payload: payloadOf(), remembered });
-    expect(ok).toBe(true);
-    expect(second.calls).toEqual(["register"]);
-    expect(second.state.registered).toEqual([payloadOf({ projectPath: "/home/me/Work/house/garden" })]);
-    expect(second.state.remembered).toBeNull();
+  it("says where a folder stayed when something was put in it meanwhile", async () => {
+    const { deps, state } = harness({ accept: false, refusal: "Mirror said no.", settle: async () => settled({ kept: ["/home/me/Work/house", FOLDER] }) });
+    await run(deps);
+    expect(state.failed).toHaveLength(1);
+    expect(state.failed[0]).toContain("Mirror said no.");
+    expect(state.failed[0]).toContain(FOLDER);
+    expect(state.failed[0]).toMatch(/something is in it/);
+    expect(state.failed[0]).not.toContain("Nothing was created");
   });
 
-  it("makes a new ground when the slug, the parent or the chosen folder changed", async () => {
-    const first = harness({ accept: false, refusal: "stale" });
-    await createJourneyWithGround(first.deps, { request: groundRequestFor(form), payload: payloadOf(), remembered: null });
-    for (const changed of [{ slug: "orchard" }, { parentId: null }, { projectPath: "/home/me/chosen" }]) {
-      const next = harness();
-      await createJourneyWithGround(next.deps, { request: groundRequestFor({ ...form, ...changed }), payload: payloadOf(), remembered: first.state.remembered });
-      expect(next.calls, JSON.stringify(changed)).toEqual(["ground", "register"]);
-    }
+  it("says a folder that could not be given back, without hiding Mirror's reason", async () => {
+    const { deps, state } = harness({ accept: false, refusal: "Mirror said no.", settle: async () => { throw new Error("permission denied"); } });
+    await run(deps);
+    expect(state.failed).toHaveLength(1);
+    expect(state.failed[0]).toContain("Mirror said no.");
+    expect(state.failed[0]).toContain(FOLDER);
+    expect(state.failed[0]).toContain("permission denied");
   });
 
-  it("asks the folder the person chose to be filled, and registers the folder the command answers", async () => {
-    const { deps, state } = harness({ makeGround: async (folder) => ground(`${folder}`) });
+  it("never removes the folder of a Journey Mirror did create, when the app failed after the Core said yes", async () => {
+    const { deps, state, calls } = harness({ accept: false, refusal: "Could not read the registry back.", registeredAfterwards: true });
+    expect(await run(deps)).toBe(false);
+    expect(calls).toEqual(["prepare", "register", "isRegistered", "settle:registered"]);
+    expect(calls).not.toContain("settle:refused");
+    expect(state.notes.join(" ")).toContain("Mirror did create the Journey");
+  });
+
+  it("leaves the folder alone when it cannot tell whether Mirror created the Journey", async () => {
+    const { deps, state, calls } = harness({ accept: false, refusal: "Mirror did not answer.", registeredAfterwards: null });
+    expect(await run(deps)).toBe(false);
+    expect(calls).toEqual(["prepare", "register", "isRegistered"]);
+    expect(state.notes.join(" ")).toContain(FOLDER);
+    expect(state.notes.join(" ")).toMatch(/left as it is/);
+  });
+
+  it("names the refusal and the kept folder in the words the dialog shows", () => {
+    expect(refusedGroundMessage("Mirror said no.", [])).toBe("Mirror said no. Nothing was created.");
+    expect(refusedGroundMessage(undefined, [])).toBeUndefined();
+    expect(refusedGroundMessage("Mirror said no.", ["/a", "/a/b"])).toBe("Mirror said no. The folder /a/b stays, because something is in it.");
+    expect(refusedGroundMessage(undefined, ["/a/b"])).toBe("The folder /a/b stays, because something is in it.");
+  });
+});
+
+describe("what the create path asks for", () => {
+  it("asks the folder the person chose, and registers the folder the command answers", async () => {
+    const { deps, state } = harness();
     const request = groundRequestFor({ ...form, projectPath: "  /home/me/chosen  " });
     expect(request).toEqual({ slug: "garden", name: "The Garden", description: "Vegetables.", parentId: "house", folder: "/home/me/chosen" });
-    await createJourneyWithGround(deps, { request, payload: payloadOf({ projectPath: "/home/me/chosen" }), remembered: null });
+    await run(deps, request);
     expect(state.registered[0].projectPath).toBe("/home/me/chosen");
   });
 
@@ -114,10 +161,6 @@ describe("the create path makes the ground, then registers", () => {
     expect(groundRequestFor({ ...form, parentId: null, name: "  The Garden ", description: " Vegetables.\n" })).toEqual({
       slug: "garden", name: "The Garden", description: "Vegetables.", parentId: null,
     });
-  });
-
-  it("names the folder and the reason in the words the dialog shows", () => {
-    expect(keptGroundMessage("/a/b", "Mirror said no.")).toBe("The folder /a/b was made and stays there. Mirror did not create the Journey: Mirror said no. Nothing was removed.");
   });
 });
 
@@ -132,14 +175,30 @@ describe("where the create path is wired", () => {
     expect(edit).not.toContain("createJourneyWithGround");
   });
 
-  it("reaches the native command only through its storage module, which names the one command", () => {
-    expect(storageSource).toContain('invoke<JourneyGround>("create_journey_ground"');
-    expect(appSource).not.toContain('"create_journey_ground"');
+  it("keeps no memory of a folder between attempts, because a refusal leaves none", () => {
+    expect(appSource).not.toContain("journeyAdminGround");
+    expect(appSource).not.toContain("RememberedGround");
   });
 
-  it("is the only caller of make_ground, so a turn never creates a folder for an existing Journey", () => {
-    const callers = tauriSource.split("journey_ground::make_ground(").length - 1;
-    expect(callers).toBe(1);
-    expect(tauriSource).toContain("create_journey_ground,");
+  it("reads whether the Core holds the Journey from a registry read just now", () => {
+    const create = appSource.slice(appSource.indexOf("async function submitJourneyAdministration"), appSource.indexOf('} else if (journeyAdminDialog.mode === "edit")'));
+    expect(create).toContain("isRegistered:");
+    expect(create).toContain("refreshJourneyRegistry()");
+  });
+
+  it("reaches the native commands only through its storage module, which names the two commands", () => {
+    expect(storageSource).toContain('"prepare_journey_ground"');
+    expect(storageSource).toContain('"settle_journey_ground"');
+    expect(appSource).not.toContain('"prepare_journey_ground"');
+    expect(appSource).not.toContain('"settle_journey_ground"');
+    expect(storageSource).not.toContain("create_journey_ground");
+    expect(tauriSource).not.toContain("create_journey_ground");
+  });
+
+  it("is the only caller of prepare_from_input, so a turn never creates a folder for an existing Journey", () => {
+    expect(tauriSource.split("journey_ground::prepare_from_input(").length - 1).toBe(1);
+    expect(tauriSource.split("journey_ground::settle_ground(").length - 1).toBe(1);
+    expect(tauriSource).toContain("prepare_journey_ground,");
+    expect(tauriSource).toContain("settle_journey_ground,");
   });
 });

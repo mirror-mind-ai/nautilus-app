@@ -1,13 +1,21 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { JourneyGround, JourneyGroundPreview, JourneyGroundRequest } from "../domain/journeyGround";
+import type { GroundOutcome, JourneyGroundPreview, JourneyGroundRequest, PreparedGround, SettledGround } from "../domain/journeyGround";
 
 /**
- * CV-017.DS-001.TS-2: make the folder of a Journey about to be created, with its five starting
- * files. The native side plans the folder from a tree it reads just now, or fills the folder the
- * person chose, and never overwrites or removes anything.
+ * CV-017.DS-001.TS-2: make the folder of a Journey about to be created, empty. The native side plans the
+ * folder from a tree it reads just now, or takes the folder the person chose, and never replaces anything.
  */
-export async function createJourneyGround(request: JourneyGroundRequest): Promise<JourneyGround> {
-  return invoke<JourneyGround>("create_journey_ground", { request });
+export async function prepareJourneyGround(request: JourneyGroundRequest): Promise<PreparedGround> {
+  return invoke<PreparedGround>("prepare_journey_ground", { request });
+}
+
+/**
+ * CV-017.DS-001.TS-3: the last step, once the Core has answered. A registered Journey gets its three
+ * folders and five starting files; a refused one gets back the folders the prepare made. The native side
+ * acts only on the folder the prepare answered.
+ */
+export async function settleJourneyGround(request: { folder: string; name: string; description: string; outcome: GroundOutcome }): Promise<SettledGround> {
+  return invoke<SettledGround>("settle_journey_ground", { request });
 }
 
 /**

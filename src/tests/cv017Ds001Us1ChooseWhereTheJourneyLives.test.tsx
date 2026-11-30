@@ -57,20 +57,28 @@ describe("what the form says about what is already there", () => {
     const text = describeGroundPreview(planned({ existing: "folder_with_files", alreadyThere: ["project/readme.md"], wouldAdd: FIVE.slice(1) }), "make").join(" ");
     expect(text).toContain("already exists and holds files");
     expect(text).toContain("unless you choose it with Use an existing folder");
-    expect(text).not.toMatch(/will be added/);
+    expect(text).not.toMatch(/Will add/);
   });
 
-  it("names the starting files an existing folder will get and says nothing in it changes", () => {
-    const text = describeGroundPreview(planned({ source: "chosen", existing: "folder_with_files", alreadyThere: ["project/readme.md"], wouldAdd: FIVE.slice(1) }), "existing").join(" ");
-    expect(text).toContain("These starting files will be added: project/history.md, process/agreements.md, product/readme.md, product/decisions.md");
-    expect(text).toContain("Already there, left as it is: project/readme.md");
-    expect(text).toContain("Nothing in the folder will change");
+  // The Navigator's validation of 2026-11-30: one sentence for what will be made and one for what is
+  // already there, with nothing that says "nothing changes" beside a list of files that will be added.
+  it("names what an existing folder will get and what it keeps, in two lines that do not mix", () => {
+    const lines = describeGroundPreview(planned({ source: "chosen", existing: "folder_with_files", alreadyThere: ["project/readme.md"], wouldAdd: FIVE.slice(1) }), "existing");
+    expect(lines).toEqual([
+      "Will add: project/history.md, process/agreements.md, product/readme.md, product/decisions.md.",
+      "Already there, kept: project/readme.md.",
+    ]);
+  });
+
+  it("says nothing of what stays when nothing was there, and does not say nothing will change when files are added", () => {
+    const lines = describeGroundPreview(planned({ source: "chosen", existing: "folder_with_files", alreadyThere: [], wouldAdd: FIVE }), "existing");
+    expect(lines).toEqual([`Will add: ${FIVE.join(", ")}.`]);
+    expect(lines.join(" ")).not.toContain("Nothing in the folder will change");
   });
 
   it("says when everything is already there", () => {
-    const text = describeGroundPreview(planned({ source: "chosen", existing: "folder_with_files", alreadyThere: FIVE, wouldAdd: [] }), "existing").join(" ");
-    expect(text).toContain("Everything is already there");
-    expect(text).not.toContain("will be added");
+    const lines = describeGroundPreview(planned({ source: "chosen", existing: "folder_with_files", alreadyThere: FIVE, wouldAdd: [] }), "existing");
+    expect(lines).toEqual(["Everything is already there. Nothing will be added."]);
   });
 
   it("says a link or a file at the path cannot be a Journey's folder", () => {
@@ -78,10 +86,25 @@ describe("what the form says about what is already there", () => {
     expect(describeGroundPreview(planned({ existing: "not_a_folder", wouldAdd: [] }), "make").join(" ")).toContain("a file, not a folder");
   });
 
-  it("says nothing is there yet and which files will be made", () => {
-    const text = describeGroundPreview(planned(), "make").join(" ");
-    expect(text).toContain("Nothing is there yet");
-    expect(text).toContain("project/readme.md");
+  it("says a new folder gets the five starting files, without listing them", () => {
+    expect(describeGroundPreview(planned(), "make")).toEqual(["A new folder, with the five starting files."]);
+  });
+
+  it("says an empty folder that exists gets the five starting files", () => {
+    expect(describeGroundPreview(planned({ existing: "empty_folder" }), "make")).toEqual(["The folder exists and is empty. It gets the five starting files."]);
+    expect(describeGroundPreview(planned({ source: "chosen", existing: "empty_folder" }), "existing")).toEqual(["The folder exists and is empty. It gets the five starting files."]);
+  });
+
+  it("does not repeat, under a folder the person chose, the path the input above already shows", () => {
+    const chosen = field({
+      choice: "existing", path: "/home/me/chosen",
+      preview: planned({ source: "chosen", folder: "/home/me/chosen", existing: "folder_with_files", alreadyThere: ["process/agreements.md"], wouldAdd: FIVE.filter((f) => f !== "process/agreements.md") }),
+    });
+    expect(chosen).not.toContain("<code>");
+    expect(chosen).not.toContain("The folder you chose");
+    expect(chosen).toContain("Will add: project/readme.md");
+    expect(chosen).toContain("Already there, kept: process/agreements.md.");
+    expect(field()).toContain("<code>/home/me/Work/house/garden</code>");
   });
 });
 
@@ -106,6 +129,24 @@ describe("where the choice is wired", () => {
     expect(storageSource).toContain('invoke<JourneyGroundPreview>("preview_journey_ground"');
     expect(appSource).not.toContain('"preview_journey_ground"');
     expect(tauriSource).toContain("preview_journey_ground,");
+  });
+});
+
+describe("the choice in the dialog's layout", () => {
+  // The Navigator's validation of 2026-11-30 saw the two radio buttons stretched across the form and
+  // their words pushed out of it: the dialog gives every input the full width and a padding.
+  it("keeps a radio button the size of a radio button inside the dialog, beside its words", () => {
+    const rule = appCss.slice(appCss.indexOf(".journey-admin-dialog .journey-ground-choice input"));
+    const body = rule.slice(0, rule.indexOf("}"));
+    expect(body).toContain("width: auto");
+    expect(body).toContain("padding: 0");
+    expect(body).toContain("flex: none");
+    expect(appCss).toMatch(/\.journey-ground-choice span \{[^}]*min-width: 0/);
+  });
+
+  it("is more specific than the rule that gives every dialog input the full width", () => {
+    expect(appCss).toContain(".journey-admin-dialog input,\n.journey-admin-dialog select,\n.journey-admin-dialog textarea {");
+    expect(appCss.indexOf(".journey-admin-dialog .journey-ground-choice input")).toBeGreaterThan(appCss.indexOf(".journey-admin-dialog input,\n.journey-admin-dialog select"));
   });
 });
 

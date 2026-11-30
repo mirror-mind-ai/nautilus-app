@@ -8360,26 +8360,26 @@ struct JourneyGroundRequest {
 
 #[derive(Clone, Serialize, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
-struct JourneyGroundTransport {
+struct JourneyGroundPrepared {
     folder: String,
+    /// The folders this call made: empty when the folder was already there.
     folders_created: Vec<String>,
-    created: Vec<String>,
-    left_alone: Vec<String>,
 }
 
-/// CV-017.DS-001.TS-2: make the folder of a Journey about to be created, with the five starting
-/// files, and say what was made and what was already there. The Core registers only a folder that
-/// exists, so the create path calls this first and `create_journey` after it. The folder is planned
-/// from a tree read just now (CR197), never overwrites a file and never removes anything.
+/// CV-017.DS-001.TS-2: make the folder of a Journey about to be created, empty. The Core registers only
+/// a folder that exists, so the create path calls this first, `create_journey` after it, and
+/// `settle_journey_ground` last. The folder is planned from a tree read just now (CR197) and never
+/// replaces anything. Nothing goes into it yet: a Journey the Core refuses leaves only this folder to
+/// undo.
 #[tauri::command(async)]
-fn create_journey_ground(app: AppHandle, request: JourneyGroundRequest) -> Result<JourneyGroundTransport, String> {
+fn prepare_journey_ground(app: AppHandle, request: JourneyGroundRequest) -> Result<JourneyGroundPrepared, String> {
     let _serialized = crate::native_command_serialization::acquire();
     let profile = active_runtime_channel()?;
     let user_home = app.path().home_dir().map_err(|error| format!("Could not resolve your home folder: {error}"))?;
     let roots = fresh_journey_roots(&app);
     let folder = request.folder.as_deref().map(Path::new);
     let date = Utc::now().format("%Y-%m-%d").to_string();
-    let made = journey_ground::make_ground(&journey_ground::GroundInput {
+    let prepared = journey_ground::prepare_from_input(&journey_ground::GroundInput {
         slug: &request.slug,
         name: &request.name,
         description: &request.description,
@@ -8390,12 +8390,56 @@ fn create_journey_ground(app: AppHandle, request: JourneyGroundRequest) -> Resul
         user_home: &user_home,
         date: &date,
     })?;
+    Ok(JourneyGroundPrepared {
+        folder: prepared.folder.to_string_lossy().into_owned(),
+        folders_created: prepared.folders_created.into_iter().map(|path| path.to_string_lossy().into_owned()).collect(),
+    })
+}
+
+/// CV-017.DS-001.TS-3: what the create path sends once the Core has answered.
+#[derive(Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
+struct JourneyGroundSettleRequest {
+    folder: String,
+    name: String,
+    description: String,
+    /// `registered` or `refused`.
+    outcome: String,
+}
+
+#[derive(Clone, Serialize, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+struct JourneyGroundSettled {
+    folder: String,
+    folders_created: Vec<String>,
+    created: Vec<String>,
+    left_alone: Vec<String>,
+    /// Folders a refusal could not remove because something is in them.
+    kept: Vec<String>,
+}
+
+/// CV-017.DS-001.TS-3: the last step of a create. A registered Journey gets its three folders and the
+/// five starting files, never over a file that is there. A refused one gets back the folders the
+/// prepare made, and only those: the command acts on the folder the prepare answered, never on a path
+/// the renderer composes, and `remove_dir` cannot take away anything with content in it.
+#[tauri::command(async)]
+fn settle_journey_ground(request: JourneyGroundSettleRequest) -> Result<JourneyGroundSettled, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    let outcome = match request.outcome.as_str() {
+        "registered" => journey_ground::Outcome::Registered,
+        "refused" => journey_ground::Outcome::Refused,
+        other => return Err(format!("Unknown outcome {other:?} for a Journey's folder.")),
+    };
+    let date = Utc::now().format("%Y-%m-%d").to_string();
+    let folder = PathBuf::from(&request.folder);
+    let settled = journey_ground::settle_ground(&folder, outcome, &journey_ground::starting_files(&request.name, &request.description, &date))?;
     let text = |paths: Vec<PathBuf>| paths.into_iter().map(|path| path.to_string_lossy().into_owned()).collect::<Vec<_>>();
-    Ok(JourneyGroundTransport {
-        folder: made.folder.to_string_lossy().into_owned(),
-        folders_created: text(made.folders_created),
-        created: text(made.created),
-        left_alone: text(made.left_alone),
+    Ok(JourneyGroundSettled {
+        folder: request.folder,
+        folders_created: text(settled.folders_created),
+        created: text(settled.created),
+        left_alone: text(settled.left_alone),
+        kept: text(settled.kept),
     })
 }
 
@@ -11244,7 +11288,8 @@ fn main() {
             load_journey_registry,
             refresh_journey_registry,
             preview_journey_workspace,
-            create_journey_ground,
+            prepare_journey_ground,
+            settle_journey_ground,
             preview_journey_ground,
             open_journey_workspace,
             mutate_journey_registry,

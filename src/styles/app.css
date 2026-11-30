@@ -975,6 +975,8 @@ textarea {
 .journey-ground-field { display: grid; gap: 6px; margin: 0; padding: 8px 10px 10px; border: 1px solid rgba(var(--ui-accent-rgb), 0.16); border-radius: 8px; min-width: 0; }
 .journey-ground-field legend { padding: 0 4px; color: #9eb0b4; font-size: 0.72rem; }
 .journey-ground-choice { display: flex; align-items: center; gap: 8px; }
+.journey-ground-choice span { min-width: 0; }
+.journey-admin-dialog .journey-ground-choice input { flex: none; width: auto; margin: 0; padding: 0; }
 .journey-ground-notes { display: grid; gap: 4px; color: #9eb0b4; font-size: 0.72rem; }
 .journey-ground-notes p { margin: 0; overflow-wrap: anywhere; }
 .journey-admin-summary {

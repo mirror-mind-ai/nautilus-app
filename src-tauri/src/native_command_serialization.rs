@@ -212,7 +212,10 @@ mod tests {
         // the folder and the five starting files of a Journey about to be created: 132 → 133.
         // CV-017.DS-001.US-1 added `preview_journey_ground`, serialised and off the main thread, a read of the
         // folder the form would create and of which starting files it would add: 133 → 134.
-        assert_eq!(v.len(), 134, "the command census changed; update SOURCES or this count");
+        // CV-017.DS-001 after the Navigator's validation: the create path is `prepare_journey_ground` (which
+        // replaced `create_journey_ground`, so the count stands), then the Core, then `settle_journey_ground`,
+        // which fills a registered Journey's folder or gives a refused one its folder back: 134 → 135.
+        assert_eq!(v.len(), 135, "the command census changed; update SOURCES or this count");
         v
     }
 

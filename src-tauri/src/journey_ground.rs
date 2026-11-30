@@ -1,15 +1,18 @@
 //! CV-017.DS-001.TS-2: the ground of a new Journey, made before the Journey is registered.
 //!
-//! The embedded Core registers only a folder that exists, so the app makes the folder and the five
-//! starting files of the project, process and product triad first. Only the name, the description
-//! and the date enter the files. Nothing is ever overwritten or removed: a file that is there is
-//! left alone and said so, and a failure leaves what was made in place.
+//! The embedded Core registers only a folder that exists, so the app makes the Journey's folder first,
+//! empty, and the Core is asked after. Only when the Core accepts the Journey does the folder get the
+//! project, process and product folders and the five starting files; when it refuses, the folder the
+//! app made is removed again, and `remove_dir` takes away only an empty one. Only the name, the
+//! description and the date enter the files. Nothing is ever overwritten: a file that is there is
+//! left alone and said so.
 
 use crate::journey_workspace::{self, GroundExisting, GroundParent, GroundPlan, GroundRule};
 use serde_json::Value;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 /// The three folders of the triad. Their names are English in every language, because the app
 /// reads them by name.
@@ -58,11 +61,18 @@ fn level_state(path: &Path) -> Result<bool, String> {
     }
 }
 
-/// Make `folder` and the files that are missing in it. Every level is checked before the first is
-/// made, so a refusal leaves the disk as it was.
-pub(crate) fn create_ground(folder: &Path, files: &[(&'static str, String)]) -> Result<GroundCreated, String> {
-    let base = folder.parent().ok_or_else(|| format!("{} has no parent folder.", folder.display()))?;
-    let base_exists = level_state(base)?;
+/// What is on the disk at the three levels a ground touches, read before anything is made.
+struct Checked {
+    base: PathBuf,
+    base_exists: bool,
+    folder_exists: bool,
+    levels_missing: Vec<PathBuf>,
+}
+
+/// Every level is checked before the first is made, so a refusal leaves the disk as it was.
+fn check_ground(folder: &Path) -> Result<Checked, String> {
+    let base = folder.parent().ok_or_else(|| format!("{} has no parent folder.", folder.display()))?.to_path_buf();
+    let base_exists = level_state(&base)?;
     let folder_exists = base_exists && level_state(folder)?;
     let mut levels_missing = Vec::new();
     for level in LEVELS {
@@ -77,21 +87,44 @@ pub(crate) fn create_ground(folder: &Path, files: &[(&'static str, String)]) -> 
             return Err(format!("{} does not exist, so {} cannot be made in it.", above.display(), base.display()));
         }
     }
+    Ok(Checked { base, base_exists, folder_exists, levels_missing })
+}
 
+fn make_folder(path: &Path, made: &mut Vec<PathBuf>) -> Result<(), String> {
+    fs::create_dir(path).map_err(|error| format!("Could not create {}: {error}", path.display()))?;
+    made.push(path.to_path_buf());
+    Ok(())
+}
+
+/// The first step of a create: make the Journey's folder, and nothing in it. The Core registers only
+/// a folder that exists, so the folder has to be there first; the levels and the starting files wait
+/// until the Core has accepted the Journey, so that a refusal has only an empty folder to undo.
+/// Returns the folders this call made, the one above the Journey's first when that was missing too.
+pub(crate) fn prepare_ground(folder: &Path) -> Result<Vec<PathBuf>, String> {
+    let checked = check_ground(folder)?;
+    let mut made = Vec::new();
+    if !checked.base_exists {
+        make_folder(&checked.base, &mut made)?;
+    }
+    if !checked.folder_exists {
+        make_folder(folder, &mut made)?;
+    }
+    Ok(made)
+}
+
+/// Make the levels and the files that are missing in `folder`. Never overwrites: a file that is
+/// there is left alone and said so.
+pub(crate) fn create_ground(folder: &Path, files: &[(&'static str, String)]) -> Result<GroundCreated, String> {
+    let checked = check_ground(folder)?;
     let mut folders_created = Vec::new();
-    let mut make = |path: &Path| -> Result<(), String> {
-        fs::create_dir(path).map_err(|error| format!("Could not create {}: {error}", path.display()))?;
-        folders_created.push(path.to_path_buf());
-        Ok(())
-    };
-    if !base_exists {
-        make(base)?;
+    if !checked.base_exists {
+        make_folder(&checked.base, &mut folders_created)?;
     }
-    if !folder_exists {
-        make(folder)?;
+    if !checked.folder_exists {
+        make_folder(folder, &mut folders_created)?;
     }
-    for path in &levels_missing {
-        make(path)?;
+    for path in &checked.levels_missing {
+        make_folder(path, &mut folders_created)?;
     }
 
     let mut created = Vec::new();
@@ -108,6 +141,79 @@ pub(crate) fn create_ground(folder: &Path, files: &[(&'static str, String)]) -> 
         }
     }
     Ok(GroundCreated { folder: folder.to_path_buf(), folders_created, created, left_alone })
+}
+
+/// Undo a prepare: remove, deepest first, the folders it made. `remove_dir` removes only an empty
+/// folder, so nothing with content in it can be lost; whatever cannot be removed is returned, in the
+/// order it was made, so the surface can say where it stayed.
+pub(crate) fn release_ground(made: &[PathBuf]) -> Vec<PathBuf> {
+    let mut kept = Vec::new();
+    for path in made.iter().rev() {
+        match fs::symlink_metadata(path) {
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Ok(metadata) if metadata.is_dir() && !metadata.file_type().is_symlink() => {
+                if fs::remove_dir(path).is_err() {
+                    kept.push(path.clone());
+                }
+            }
+            _ => kept.push(path.clone()),
+        }
+    }
+    kept.reverse();
+    kept
+}
+
+/// What each prepare made, kept here and not in the renderer: a refusal removes only what this
+/// process recorded, never a path the surface names.
+static PREPARED: Mutex<Vec<(PathBuf, Vec<PathBuf>)>> = Mutex::new(Vec::new());
+
+pub(crate) fn remember_prepared(folder: &Path, made: Vec<PathBuf>) {
+    let mut prepared = PREPARED.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    prepared.retain(|(key, _)| key != folder);
+    prepared.push((folder.to_path_buf(), made));
+}
+
+fn take_prepared(folder: &Path) -> Option<Vec<PathBuf>> {
+    let mut prepared = PREPARED.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    prepared.iter().position(|(key, _)| key == folder).map(|index| prepared.remove(index).1)
+}
+
+pub(crate) fn forget_prepared(folder: &Path) -> Vec<PathBuf> {
+    take_prepared(folder).unwrap_or_default()
+}
+
+/// Whether the Core accepted the Journey the folder was prepared for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Outcome {
+    Registered,
+    Refused,
+}
+
+/// What settling a prepared folder did.
+#[derive(Debug, PartialEq, Default)]
+pub(crate) struct Settled {
+    pub folders_created: Vec<PathBuf>,
+    pub created: Vec<PathBuf>,
+    pub left_alone: Vec<PathBuf>,
+    /// Folders a refusal could not remove because something is in them.
+    pub kept: Vec<PathBuf>,
+}
+
+/// The last step of a create. A registered Journey gets its levels and its five files; a refused one
+/// gets back the folders the prepare made, and a folder that already had content stays as it is.
+pub(crate) fn settle_ground(folder: &Path, outcome: Outcome, files: &[(&'static str, String)]) -> Result<Settled, String> {
+    let prepared = take_prepared(folder);
+    match outcome {
+        Outcome::Refused => Ok(Settled { kept: release_ground(&prepared.unwrap_or_default()), ..Settled::default() }),
+        Outcome::Registered => {
+            // Only a folder this run prepared is filled: the surface cannot name a path to fill.
+            let prepared = prepared.ok_or_else(|| format!("{} was not prepared, so no starting files were made in it.", folder.display()))?;
+            let made = create_ground(folder, files)?;
+            let mut folders_created = prepared;
+            folders_created.extend(made.folders_created);
+            Ok(Settled { folders_created, created: made.created, left_alone: made.left_alone, kept: Vec::new() })
+        }
+    }
 }
 
 /// What the create path asks for: a folder the person chose, or the one the tree plans.
@@ -190,7 +296,7 @@ pub(crate) fn existing_label(existing: GroundExisting) -> &'static str {
     }
 }
 
-/// What `make_ground` would do, said before it does anything.
+/// What a create would do, said before it does anything.
 #[derive(Debug, PartialEq)]
 pub(crate) struct GroundPreview {
     pub folder: PathBuf,
@@ -230,14 +336,23 @@ pub(crate) fn preview_ground(input: &GroundInput<'_>) -> Result<GroundPreview, S
     Ok(GroundPreview { folder, source, existing, would_add, already_there })
 }
 
-/// The create path's first step: plan the folder (or take the one the person chose) and make the
-/// ground in it.
-pub(crate) fn make_ground(input: &GroundInput<'_>) -> Result<GroundCreated, String> {
+/// The folder a create made ready, and the folders it had to make for it.
+#[derive(Debug, PartialEq)]
+pub(crate) struct Prepared {
+    pub folder: PathBuf,
+    pub folders_created: Vec<PathBuf>,
+}
+
+/// The create path's first step: plan the folder (or take the one the person chose) and make it,
+/// empty. What it made is remembered for the settlement.
+pub(crate) fn prepare_from_input(input: &GroundInput<'_>) -> Result<Prepared, String> {
     let folder = match input.folder {
         Some(chosen) => journey_workspace::chosen_folder(chosen, input.mirror_home)?,
         None => planned_folder(input)?,
     };
-    create_ground(&folder, &starting_files(input.name, input.description, input.date))
+    let folders_created = prepare_ground(&folder)?;
+    remember_prepared(&folder, folders_created.clone());
+    Ok(Prepared { folder, folders_created })
 }
 
 #[cfg(test)]
@@ -406,6 +521,158 @@ mod tests {
         assert!(made.left_alone.contains(&third.join("project/readme.md")));
     }
 
+    // The Navigator's validation of 2026-11-30: a Journey the Core refuses must leave nothing on disk.
+    // The folder is made first because the Core registers only a folder that exists, but the levels and
+    // the five files wait for the registration, so what a refusal has to undo is an empty folder.
+
+    #[test]
+    fn preparing_a_folder_where_nothing_exists_makes_only_that_folder() {
+        let root = scratch("prepare");
+        let folder = root.join("Journeys").join("garden");
+        let made = prepare_ground(&folder).unwrap();
+
+        assert_eq!(made, vec![root.join("Journeys"), folder.clone()]);
+        assert_eq!(tree_of(&root), vec![root.join("Journeys"), folder.clone()], "no level and no file yet");
+    }
+
+    #[test]
+    fn preparing_a_folder_that_exists_makes_nothing() {
+        let root = scratch("prepare-existing");
+        let folder = root.join("garden");
+        fs::create_dir_all(folder.join("project")).unwrap();
+        fs::write(folder.join("project/readme.md"), "my own readme\n").unwrap();
+        let before = tree_of(&root);
+
+        assert!(prepare_ground(&folder).unwrap().is_empty());
+        assert_eq!(tree_of(&root), before);
+    }
+
+    #[test]
+    fn preparing_refuses_a_file_a_link_or_a_blocked_level_before_making_anything() {
+        let root = scratch("prepare-refused");
+        let planned = root.join("garden");
+        fs::write(&planned, "a file").unwrap();
+        let before = tree_of(&root);
+        assert!(prepare_ground(&planned).unwrap_err().contains(&planned.display().to_string()));
+        assert_eq!(tree_of(&root), before);
+
+        let other = root.join("other");
+        fs::create_dir_all(&other).unwrap();
+        fs::write(other.join("process"), "a file").unwrap();
+        let before = tree_of(&root);
+        assert!(prepare_ground(&other).unwrap_err().contains("process"));
+        assert_eq!(tree_of(&root), before, "the registration is not attempted on a folder whose levels cannot be made");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn preparing_refuses_a_link_where_the_folder_goes() {
+        let root = scratch("prepare-link");
+        let elsewhere = root.join("elsewhere");
+        fs::create_dir_all(&elsewhere).unwrap();
+        let planned = root.join("garden");
+        std::os::unix::fs::symlink(&elsewhere, &planned).unwrap();
+        assert!(prepare_ground(&planned).unwrap_err().contains("link"));
+        assert!(tree_of(&elsewhere).is_empty());
+    }
+
+    #[test]
+    fn a_refused_registration_leaves_the_disk_as_it_was() {
+        let root = scratch("refused");
+        let folder = root.join("Journeys").join("garden");
+        let before = tree_of(&root);
+        let made = prepare_ground(&folder).unwrap();
+        remember_prepared(&folder, made);
+
+        let settled = settle_ground(&folder, Outcome::Refused, &starting_files("The Garden", "Vegetables.", DATE)).unwrap();
+
+        assert_eq!(tree_of(&root), before, "the folder and the one above it, both made by the prepare, are gone");
+        assert!(settled.created.is_empty() && settled.kept.is_empty());
+    }
+
+    #[test]
+    fn a_refusal_never_removes_a_folder_that_was_there_before() {
+        let root = scratch("refused-existing");
+        let folder = root.join("garden");
+        fs::create_dir_all(&folder).unwrap();
+        let before = tree_of(&root);
+        let made = prepare_ground(&folder).unwrap();
+        remember_prepared(&folder, made);
+
+        settle_ground(&folder, Outcome::Refused, &starting_files("The Garden", "Vegetables.", DATE)).unwrap();
+
+        assert_eq!(tree_of(&root), before, "an empty folder the person already had stays");
+    }
+
+    #[test]
+    fn a_folder_that_got_content_meanwhile_is_kept_and_said() {
+        let root = scratch("refused-content");
+        let folder = root.join("Journeys").join("garden");
+        let made = prepare_ground(&folder).unwrap();
+        remember_prepared(&folder, made);
+        fs::write(folder.join("note.md"), "written after the folder was made\n").unwrap();
+
+        let settled = settle_ground(&folder, Outcome::Refused, &starting_files("The Garden", "Vegetables.", DATE)).unwrap();
+
+        assert_eq!(fs::read_to_string(folder.join("note.md")).unwrap(), "written after the folder was made\n");
+        assert_eq!(settled.kept, vec![root.join("Journeys"), folder.clone()], "nothing with content is ever removed");
+    }
+
+    #[test]
+    fn a_registered_journey_gets_the_levels_and_the_five_files() {
+        let root = scratch("registered");
+        let folder = root.join("Journeys").join("garden");
+        let files = starting_files("The Garden", "Vegetables.", DATE);
+        let made = prepare_ground(&folder).unwrap();
+        remember_prepared(&folder, made);
+
+        let settled = settle_ground(&folder, Outcome::Registered, &files).unwrap();
+
+        for (path, text) in &files {
+            assert_eq!(fs::read_to_string(folder.join(path)).unwrap(), *text);
+        }
+        let created: Vec<_> = settled.created.iter().map(|p| p.strip_prefix(&folder).unwrap().to_string_lossy().replace('\\', "/")).collect();
+        assert_eq!(created, FIVE);
+        assert_eq!(settled.folders_created, vec![root.join("Journeys"), folder.clone(), folder.join("project"), folder.join("process"), folder.join("product")]);
+        assert!(settled.kept.is_empty());
+    }
+
+    #[test]
+    fn a_folder_that_was_never_prepared_is_not_removed_by_a_refusal() {
+        let root = scratch("never-prepared");
+        let folder = root.join("garden");
+        fs::create_dir_all(&folder).unwrap();
+        let before = tree_of(&root);
+
+        // Not recorded: another process, or a restart, took the memory away.
+        let settled = settle_ground(&folder, Outcome::Refused, &starting_files("The Garden", "Vegetables.", DATE)).unwrap();
+
+        assert_eq!(tree_of(&root), before);
+        assert!(settled.kept.is_empty() && settled.created.is_empty());
+    }
+
+    #[test]
+    fn a_folder_that_was_not_prepared_is_not_filled() {
+        let root = scratch("not-prepared");
+        let folder = root.join("garden");
+        fs::create_dir_all(&folder).unwrap();
+        let before = tree_of(&root);
+
+        let refused = settle_ground(&folder, Outcome::Registered, &starting_files("The Garden", "", DATE)).unwrap_err();
+
+        assert!(refused.contains("was not prepared"), "{refused}");
+        assert_eq!(tree_of(&root), before);
+    }
+
+    #[test]
+    fn what_a_prepare_made_is_remembered_once() {
+        let root = scratch("remembered");
+        let folder = root.join("garden");
+        remember_prepared(&folder, vec![folder.clone()]);
+        assert_eq!(forget_prepared(&folder), vec![folder.clone()]);
+        assert!(forget_prepared(&folder).is_empty(), "a second settlement finds nothing to undo");
+    }
+
     #[test]
     fn the_folder_of_a_new_journey_is_planned_from_the_registry_and_made() {
         let root = scratch("registry");
@@ -419,9 +686,10 @@ mod tests {
             slug: "garden", name: "The Garden", description: "Vegetables.", parent_id: Some("house"),
             folder: None, roots: roots.as_array().unwrap(), mirror_home: &mirror_home, user_home: &user_home, date: DATE,
         };
-        let made = make_ground(&input).unwrap();
+        let made = prepare_from_input(&input).unwrap();
         assert_eq!(made.folder, house.join("garden"));
-        assert!(house.join("garden/project/readme.md").is_file());
+        assert!(house.join("garden").is_dir(), "the folder exists, so the Core can register it");
+        assert!(!house.join("garden/project").exists(), "the levels and the files wait for the registration");
     }
 
     #[test]
@@ -441,10 +709,10 @@ mod tests {
             slug: "garden", name: "The Garden", description: "", parent_id: None,
             folder: None, roots: roots.as_array().unwrap(), mirror_home: &mirror_home, user_home: &user_home, date: DATE,
         };
-        assert_eq!(make_ground(&input).unwrap().folder, shared.join("garden"));
+        assert_eq!(prepare_from_input(&input).unwrap().folder, shared.join("garden"));
 
         let alone = GroundInput { slug: "second", roots: &[], ..input };
-        assert_eq!(make_ground(&alone).unwrap().folder, user_home.join("Mirror Journeys/second"));
+        assert_eq!(prepare_from_input(&alone).unwrap().folder, user_home.join("Mirror Journeys/second"));
     }
 
     #[test]
@@ -461,15 +729,15 @@ mod tests {
             slug: "garden", name: "The Garden", description: "", parent_id: None,
             folder: None, roots: &[], mirror_home: &mirror_home, user_home: &user_home, date: DATE,
         };
-        let refused = make_ground(&input).unwrap_err();
+        let refused = prepare_from_input(&input).unwrap_err();
         assert!(refused.contains("already holds files") && refused.contains(&taken.display().to_string()), "{refused}");
         assert!(!taken.join("project").exists());
 
         let chosen = GroundInput { folder: Some(taken.as_path()), ..input };
-        let made = make_ground(&chosen).unwrap();
+        let made = prepare_from_input(&chosen).unwrap();
         assert_eq!(made.folder, taken);
+        assert!(made.folders_created.is_empty(), "a folder the person chose is not made, so a refusal never removes it");
         assert_eq!(fs::read_to_string(taken.join("mine.md")).unwrap(), "mine");
-        assert_eq!(made.created.len(), 5);
     }
 
     #[test]
@@ -480,7 +748,7 @@ mod tests {
         fs::create_dir_all(mirror_home.join("identity")).unwrap();
         fs::create_dir_all(&user_home).unwrap();
         let ask = |folder: &Path| {
-            make_ground(&GroundInput {
+            prepare_from_input(&GroundInput {
                 slug: "garden", name: "The Garden", description: "", parent_id: None,
                 folder: Some(folder), roots: &[], mirror_home: &mirror_home, user_home: &user_home, date: DATE,
             })

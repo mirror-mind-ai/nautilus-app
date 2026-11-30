@@ -110,3 +110,10 @@ status gains one untracked line, and that nothing is staged for the person.
 - The preview of the planned folder that US-1 needs is a read-only command of its own, which US-1 will
   add and which moves the census to 134. The plan said the census grows by one in TS-2, and it did; the
   preview is a second, later change that the plan did not name.
+
+### Changed after the Navigator's validation (2026-11-30)
+
+`create_journey_ground` is now two steps. `prepare_ground` makes only the Journey's folder, empty, so
+the Core can register it; `create_ground`, unchanged, makes the three folders and the five files and
+now runs when the Core has accepted the Journey (`settle_ground`). A refusal removes the folders the
+prepare made with `remove_dir` (`release_ground`). Details and counts are in TS-3.

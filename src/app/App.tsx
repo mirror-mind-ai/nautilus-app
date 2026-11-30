@@ -580,9 +580,9 @@ import {
   sanitizeJourneyPreferenceState,
   type JourneyPreferenceState,
 } from "../domain/journeyPreferencePersistence";
-import { createJourneyGround, previewJourneyGround } from "./journeyGroundStorage";
+import { prepareJourneyGround, previewJourneyGround, settleJourneyGround } from "./journeyGroundStorage";
 import { JourneyGroundField } from "./JourneyGroundField";
-import { createJourneyWithGround, groundRequestFor, type JourneyGroundChoice, type JourneyGroundPreview, type RememberedGround } from "../domain/journeyGround";
+import { createJourneyWithGround, groundRequestFor, type JourneyGroundChoice, type JourneyGroundPreview } from "../domain/journeyGround";
 import { appendJourneyPosition, createMutationRequest, identityEditIntent, journeyAdminHeading, isStaleSourceError, JOURNEY_STATUSES, journeyAdministrationError, projectPathIntent, rebaseCreateIntent, replacementJourneyAfterDeletion, suggestJourneySlug, type JourneyMutationRequest, type ProjectPathIntent } from "../domain/journeyMutation";
 import {
   agentThinkingLevels,
@@ -876,7 +876,6 @@ export function App({ model }: AppProps) {
   const [journeyAdminPosition, setJourneyAdminPosition] = useState(0);
   const [journeyAdminPath, setJourneyAdminPath] = useState("");
   // CV-017.DS-001.TS-3: the ground a refused create already made, so a second attempt does not make it again.
-  const [journeyAdminGround, setJourneyAdminGround] = useState<RememberedGround | null>(null);
   // CV-017.DS-001.US-1: "Create a folder for me" (default) or "Use an existing folder", and what the form reads of each.
   const [journeyAdminFolderChoice, setJourneyAdminFolderChoice] = useState<JourneyGroundChoice>("make");
   const [journeyGroundPreview, setJourneyGroundPreview] = useState<JourneyGroundPreview | null>(null);
@@ -6212,7 +6211,7 @@ export function App({ model }: AppProps) {
     setJourneyAdminDialog({ mode: "create", parentId: parentId || undefined });
     setJourneyAdminName(""); setJourneyAdminSlug(""); setJourneyAdminDescription("");
     setJourneyAdminParent(parentId); setJourneyAdminPosition(appendJourneyPosition(journeyRegistry, parentId));
-    setJourneyAdminPath(""); setJourneyAdminMessage(undefined); setJourneyAdminState("idle"); setJourneyAdminPendingRequest(null); setJourneyAdminGround(null);
+    setJourneyAdminPath(""); setJourneyAdminMessage(undefined); setJourneyAdminState("idle"); setJourneyAdminPendingRequest(null);
     setJourneyAdminFolderChoice("make"); setJourneyGroundPreview(null); setJourneyGroundPreviewError(undefined);
     setJourneyTreeMenuOpen(false); setJourneyItemMenu(null);
   }
@@ -6450,8 +6449,9 @@ export function App({ model }: AppProps) {
     event.preventDefault();
     if (!journeyAdminDialog) return;
     if (journeyAdminDialog.mode === "create") {
-      // CV-017.DS-001.TS-3: Mirror registers only a folder that exists, so the ground is made first and
-      // `create_journey` carries the folder the command answered. A refusal keeps the folder.
+      // CV-017.DS-001.TS-3: Mirror registers only a folder that exists, so the folder is made first, empty, and
+      // `create_journey` carries the folder the command answered. The starting files wait for the Core's yes;
+      // a refusal gives the empty folder back, so a Journey that is not created leaves nothing on disk.
       const intent = {
         name: journeyAdminName.trim(), slug: journeyAdminSlug.trim(), description: journeyAdminDescription.trim(),
         parentId: journeyAdminParent || null, position: appendJourneyPosition(journeyRegistry, journeyAdminParent),
@@ -6462,15 +6462,16 @@ export function App({ model }: AppProps) {
       }
       setJourneyAdminState("saving"); setJourneyAdminMessage(undefined);
       await createJourneyWithGround({
-        makeGround: createJourneyGround,
+        prepare: prepareJourneyGround,
         register: (payload, onRefused) => executeJourneyMutation("create_journey", payload, true, onRefused),
-        remember: setJourneyAdminGround,
+        isRegistered: async (slug) => Boolean(findJourneyById(await refreshJourneyRegistry(), slug)),
+        settle: settleJourneyGround,
         fail: (message) => { setJourneyAdminState("failed"); setJourneyAdminMessage(message); },
         note: (message) => setJourneyAdminMessage((current) => (current ? `${current} ${message}` : message)),
+        report: (message) => { setJourneyRegistryRefreshState("failed"); setJourneyRegistryRefreshMessage(message); },
       }, {
         request: groundRequestFor({ ...intent, projectPath: journeyAdminFolderChoice === "existing" ? journeyAdminPath : "" }),
         payload: intent,
-        remembered: journeyAdminGround,
       });
     } else if (journeyAdminDialog.mode === "edit") {
       /**

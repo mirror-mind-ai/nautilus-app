@@ -2,9 +2,10 @@ import { journeyAdministrationError } from "./journeyMutation";
 
 /**
  * CV-017.DS-001.TS-3: the create path of a Journey. Mirror's Core registers only a folder that
- * exists, so the folder and the five starting files are made first and `create_journey` is sent
- * after, with the folder the native command answered. A registration that is refused leaves the
- * folder where it is; nothing is ever removed.
+ * exists, so the folder is made first, empty, and `create_journey` is sent after it with the folder
+ * the native command answered. Only when the Core accepts the Journey does the folder get its three
+ * folders and five starting files. A Journey the Core refuses leaves nothing on disk: the native side
+ * takes the empty folder back, and only an empty one, so nothing with content in it can be lost.
  */
 export type JourneyGroundRequest = {
   slug: string;
@@ -15,16 +16,24 @@ export type JourneyGroundRequest = {
   folder?: string;
 };
 
-/** What the native command made and what it found already there. */
-export type JourneyGround = {
+/** What the native command made ready before the Core was asked. */
+export type PreparedGround = {
+  folder: string;
+  /** The folders this call made: empty when the folder was already there. */
+  foldersCreated: string[];
+};
+
+/** What settling the folder did, once the Core had answered. */
+export type SettledGround = {
   folder: string;
   foldersCreated: string[];
   created: string[];
   leftAlone: string[];
+  /** Folders a refusal could not remove because something is in them. */
+  kept: string[];
 };
 
-/** The ground a refused attempt made, kept so a second attempt does not make it again. */
-export type RememberedGround = { key: string; ground: JourneyGround };
+export type GroundOutcome = "registered" | "refused";
 
 export function groundRequestFor(form: { slug: string; name: string; description: string; parentId: string | null; projectPath: string }): JourneyGroundRequest {
   const folder = form.projectPath.trim();
@@ -37,54 +46,78 @@ export function groundRequestFor(form: { slug: string; name: string; description
   };
 }
 
-/** Two requests with the same key would make the same folder. */
-export function groundKey(request: JourneyGroundRequest): string {
-  return JSON.stringify([request.slug, request.parentId, request.folder ?? null]);
-}
-
-export function keptGroundMessage(folder: string, reason?: string, ground?: JourneyGround): string {
-  const nothingMade = ground !== undefined && ground.foldersCreated.length === 0 && ground.created.length === 0;
-  const where = nothingMade ? `The folder ${folder} already held everything and stays as it is.` : `The folder ${folder} was made and stays there.`;
-  return reason ? `${where} Mirror did not create the Journey: ${reason} Nothing was removed.` : `${where} Nothing was removed.`;
+/** What the dialog says once a refused Journey's folder has been given back. */
+export function refusedGroundMessage(reason: string | undefined, kept: string[]): string | undefined {
+  if (kept.length > 0) {
+    const stays = `The folder ${kept[kept.length - 1]} stays, because something is in it.`;
+    return reason ? `${reason} ${stays}` : stays;
+  }
+  return reason ? `${reason} Nothing was created.` : undefined;
 }
 
 export type CreateWithGroundDeps = {
-  makeGround: (request: JourneyGroundRequest) => Promise<JourneyGround>;
+  prepare: (request: JourneyGroundRequest) => Promise<PreparedGround>;
   /** Sends `create_journey`; calls `onRefused` with the words of a refusal it shows in the dialog. */
   register: (payload: Record<string, unknown>, onRefused: (message: string) => void) => Promise<boolean>;
-  remember: (ground: RememberedGround | null) => void;
+  /** Whether Mirror holds a Journey with this id now, read fresh; null when that could not be read. */
+  isRegistered: (slug: string) => Promise<boolean | null>;
+  settle: (input: { folder: string; name: string; description: string; outcome: GroundOutcome }) => Promise<SettledGround>;
+  /** The dialog is open: a message shown with the form. */
   fail: (message: string) => void;
   note: (message: string) => void;
+  /** The dialog has closed on a success: a message the tree shows. */
+  report: (message: string) => void;
 };
 
-/** Plan and make the ground, then register. True only when the Journey was registered. */
+/** Make the folder, register, then fill it or give it back. True only when the Journey was registered. */
 export async function createJourneyWithGround(
   deps: CreateWithGroundDeps,
-  input: { request: JourneyGroundRequest; payload: Record<string, unknown>; remembered: RememberedGround | null },
+  input: { request: JourneyGroundRequest; payload: Record<string, unknown> },
 ): Promise<boolean> {
-  const key = groundKey(input.request);
-  let ground: JourneyGround;
-  if (input.remembered?.key === key) {
-    ground = input.remembered.ground;
-  } else {
-    try {
-      ground = await deps.makeGround(input.request);
-    } catch (error) {
-      deps.fail(journeyAdministrationError(error));
-      return false;
-    }
-    deps.remember({ key, ground });
+  const { request } = input;
+  const settleInput = { name: request.name, description: request.description };
+  let prepared: PreparedGround;
+  try {
+    prepared = await deps.prepare(request);
+  } catch (error) {
+    deps.fail(journeyAdministrationError(error));
+    return false;
   }
-  let said = false;
-  const registered = await deps.register({ ...input.payload, projectPath: ground.folder }, (reason) => {
-    said = true;
-    deps.fail(keptGroundMessage(ground.folder, reason, ground));
-  });
+  const folder = prepared.folder;
+  let reason: string | undefined;
+  const registered = await deps.register({ ...input.payload, projectPath: folder }, (said) => { reason = said; });
   if (registered) {
-    deps.remember(null);
+    try {
+      await deps.settle({ folder, ...settleInput, outcome: "registered" });
+    } catch (error) {
+      deps.report(`The Journey was created in ${folder}, but its starting files could not all be made: ${journeyAdministrationError(error)}`);
+    }
     return true;
   }
-  if (!said) deps.note(keptGroundMessage(ground.folder, undefined, ground));
+
+  // Not registered as far as the form knows. The Core is asked again before a folder is given back, so a
+  // Journey Mirror did create is never left with its folder taken away.
+  const held = await deps.isRegistered(request.slug).catch(() => null);
+  if (held === null) {
+    deps.note(`Nautilus could not confirm whether Mirror created the Journey, so ${folder} was left as it is.`);
+    return false;
+  }
+  if (held) {
+    try {
+      await deps.settle({ folder, ...settleInput, outcome: "registered" });
+      deps.note("Mirror did create the Journey, and its folder was filled in.");
+    } catch (error) {
+      deps.note(`Mirror did create the Journey, but its starting files could not all be made in ${folder}: ${journeyAdministrationError(error)}`);
+    }
+    return false;
+  }
+  try {
+    const given = await deps.settle({ folder, ...settleInput, outcome: "refused" });
+    const message = refusedGroundMessage(reason, given.kept);
+    if (message) deps.fail(message);
+  } catch (error) {
+    deps.fail(`${reason ? `${reason} ` : ""}The folder ${folder} could not be given back: ${journeyAdministrationError(error)}`);
+  }
   return false;
 }
 
@@ -110,7 +143,10 @@ export function groundSourceLine(source: JourneyGroundPreview["source"]): string
   }
 }
 
-/** What is at the folder now and what the create would do about it, as sentences for the form. */
+/**
+ * What is at the folder now and what the create would do about it, as sentences for the form. What will be
+ * made and what is already there are two lines that do not mix (the Navigator's validation, 2026-11-30).
+ */
 export function describeGroundPreview(preview: JourneyGroundPreview, choice: JourneyGroundChoice): string[] {
   if (preview.existing === "link") return ["That path is a link, and a Journey's folder is not made through a link."];
   if (preview.existing === "not_a_folder") return ["That path is a file, not a folder."];
@@ -120,12 +156,10 @@ export function describeGroundPreview(preview: JourneyGroundPreview, choice: Jou
       "The Journey is not created there unless you choose it with Use an existing folder.",
     ];
   }
-  const lines: string[] = [];
-  if (preview.existing === "nothing") lines.push("Nothing is there yet.");
-  if (preview.existing === "empty_folder") lines.push("The folder exists and is empty.");
-  if (preview.wouldAdd.length > 0) lines.push(`These starting files will be added: ${preview.wouldAdd.join(", ")}.`);
-  else lines.push("Everything is already there.");
-  if (preview.alreadyThere.length > 0 && preview.wouldAdd.length > 0) lines.push(`Already there, left as it is: ${preview.alreadyThere.join(", ")}.`);
-  if (choice === "existing") lines.push("Nothing in the folder will change.");
+  if (preview.existing === "nothing") return ["A new folder, with the five starting files."];
+  if (preview.existing === "empty_folder") return ["The folder exists and is empty. It gets the five starting files."];
+  if (preview.wouldAdd.length === 0) return ["Everything is already there. Nothing will be added."];
+  const lines = [`Will add: ${preview.wouldAdd.join(", ")}.`];
+  if (preview.alreadyThere.length > 0) lines.push(`Already there, kept: ${preview.alreadyThere.join(", ")}.`);
   return lines;
 }
