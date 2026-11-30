@@ -2,7 +2,10 @@
 
 # CV-017.DS-002 - The Briefing and Its Working Agreement
 
-**Status:** 🟡 Candidate
+**Status:** 🟡 Planned
+
+Pulled on 2026-11-30 with `delivery_story` as its flow unit; [its plan](plan.md) waits for the
+Navigator's approval. The [test guide](test-guide.md) holds the validation route and the measured turns.
 
 ## Outcome
 
