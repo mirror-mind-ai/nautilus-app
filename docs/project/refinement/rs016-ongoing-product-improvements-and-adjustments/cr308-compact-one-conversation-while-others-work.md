@@ -2,7 +2,7 @@
 
 # CR308: Compact One Conversation While Others Work
 
-**Status:** done 2026-11-29 (`770e856d`), validated by the Navigator in a dev build, with the limit named under Validated
+**Status:** done 2026-11-29 (`15735d2a`), validated by the Navigator in a dev build, with the limit named under Validated
 **Driver:** Navigator
 **Requested:** on 2026-11-29, in this Journey, after the diagnosis below. The Navigator had met both
 refusals in the field: "Eu peguei essa 'Compactar a conversa A é recusado porque a conversa B da mesma

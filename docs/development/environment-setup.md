@@ -39,7 +39,6 @@ The current supported desktop validation platform is macOS. Install:
 
 - Node.js and npm;
 - Rust and Cargo;
-- `uv`;
 - Pi;
 - Tauri 2 system prerequisites.
 
@@ -50,8 +49,52 @@ node --version
 npm --version
 rustc --version
 cargo --version
-uv --version
 pi --version
+```
+
+### Linux (Linux Mint 22.x Xfce, Ubuntu 24.04 base)
+
+**Draft.** Linux is not a supported platform yet (CV-016, a candidate). This section holds what the
+Tauri 2 documentation lists for Debian and Ubuntu, and it counts as true only after it has been
+followed, line by line, on a clean clone of the test VM (CV-016.DS-001.TS-2). Fedora, Arch, Debian
+itself and Wayland sessions are untested. Of the rest of this guide, only sections 2 and 3 apply on
+Linux: the others name macOS tools (Finder, the app bundle, `promote:production`).
+
+System packages, from the Tauri 2 prerequisites page for Debian, plus `git`, which the page does not
+list:
+
+```bash
+sudo apt update
+sudo apt install libwebkit2gtk-4.1-dev \
+  build-essential \
+  curl \
+  wget \
+  file \
+  libxdo-dev \
+  libssl-dev \
+  libayatana-appindicator3-dev \
+  librsvg2-dev \
+  git
+```
+
+Rust, with the installer Tauri's page names (read the script before running it, as the page advises):
+
+```bash
+curl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf | sh
+```
+
+Node.js 24, the version the CI workflows use. The distribution's own `nodejs` package is older, so
+install Node 24 with a version manager or the NodeSource repository. The exact route is chosen when
+this section is proven.
+
+Verify:
+
+```bash
+node --version
+npm --version
+rustc --version
+cargo --version
+pkg-config --modversion webkit2gtk-4.1
 ```
 
 ## 1. Prepare Mirror Dev
@@ -62,22 +105,14 @@ Mirror Dev must live at the exact Journey-associated development root:
 test -d "$HOME/.mirror-journeys/mirror-mind/mirror-dev/.git"
 cd "$HOME/.mirror-journeys/mirror-mind/mirror-dev"
 git status --short --branch
-uv sync --frozen
 ```
 
 If the checkout is absent, materialize or associate Journey `mirror-dev` before continuing. Do not substitute `$HOME/mirror` or an unrelated clone.
 
-Create an isolated Mirror home only when it does not already exist:
-
-```bash
-cd "$HOME/.mirror-journeys/mirror-mind/mirror-dev"
-MIRROR_HOME="$HOME/.mirror-minds/mirror-dev" \
-MIRROR_USER="mirror-dev" \
-DB_PATH="$HOME/.mirror-minds/mirror-dev/memory.db" \
-uv run python -m memory init mirror-dev
-```
-
-Then seed that development home according to the Mirror development repository instructions. Never copy `memory.db`, credentials, conversations or identity state from a stable Mirror home as a shortcut.
+The Python-era command that created this home (`uv run python -m memory init`) is removed: the app
+refuses `uv` and never runs the Python Mirror. How a development home is made on the 0.3 line is not
+described in this guide yet. Never copy `memory.db`, credentials, conversations or identity state from a
+stable Mirror home as a shortcut.
 
 Verify the database exists:
 
@@ -268,10 +303,6 @@ Unset stale values before launching, or set them exactly to the Mirror Dev contr
 ### Port 1420 is already in use
 
 Stop the previous Vite/Tauri development process. The stable installed app does not use this development server.
-
-### An app launched from Finder cannot start Pi or uv
-
-Finder launches macOS apps with a minimal process `PATH`. Mirror Desktop does not inherit or trust that incomplete value: the native runtime resolves only `pi` and `uv` from its bounded executable search path, then supplies that same controlled path to Pi and Mirror subprocesses. Verify the tools are installed in a standard supported location such as `/usr/local/bin` or `/opt/homebrew/bin`; do not solve this by embedding an interactive shell profile in the app.
 
 ## Reset Safety
 
