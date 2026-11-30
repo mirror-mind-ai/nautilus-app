@@ -2,7 +2,9 @@
 
 # CV-017.DS-001.TS-2 - Create the Folder and the Starting Files
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
+
+Closed by the Navigator on 2026-11-30 ("aceito. feche a ds").
 **Type:** Technical Story
 
 ---

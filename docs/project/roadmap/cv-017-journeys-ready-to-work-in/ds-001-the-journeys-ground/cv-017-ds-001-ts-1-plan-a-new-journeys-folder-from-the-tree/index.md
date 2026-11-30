@@ -2,7 +2,9 @@
 
 # CV-017.DS-001.TS-1 - Plan a New Journey's Folder From the Tree
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
+
+Closed by the Navigator on 2026-11-30 ("aceito. feche a ds").
 **Type:** Technical Story
 
 ---

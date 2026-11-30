@@ -2,11 +2,11 @@
 
 ## Status
 
-pending_navigator_validation
+passed
 
 ## Summary
 
-TS-1, TS-2, TS-3, US-1 and US-2 built test first and committed locally (a0ef5906, 5bb6fd88, fb4515fb, b27eb818). Clean environment: cargo 624 passed 12 ignored (baseline 598); vitest 403 files 3385 passed 4 skipped (baseline 401 files 3358); tsc clean; roadmap check ready; command census 134. Not yet observed: any real create in the dev app, the form in a rendered window, the Agentic Field right after a create.
+The Navigator validated DS-001 in the dev app over two routes on 2026-11-30 and accepted it: a new Journey gets its folder and the five starting files before it is registered, a refusal by the Core leaves nothing on disk, an existing folder is kept and only completed, the folder choice reads like the rest of the form, and the new Journey is selected and shown in the tree. Defects the Navigator found along the way were fixed test first and re-validated. Suites on the branch: 403 files, 3416 passed, 4 skipped; tsc clean; cargo 642 passed, 13 ignored; roadmap check ready.
 
 ## Child Work Packages
 
@@ -18,5 +18,5 @@ TS-1, TS-2, TS-3, US-1 and US-2 built test first and committed locally (a0ef5906
 
 ## Boundary
 
-Do not proceed to DS-level Debt Review until Navigator validation is accepted.
-<!-- ariad-seal sha256:e289263f61320eaee60870ed22f4aecec928b72da1ce50a6eb53466725009d90 — Ariad wrote this file and rewrites it only while this line matches the text above it. Edit the file and Ariad will leave it as it is. -->
+No push or release action is authorized by this checkpoint.
+<!-- ariad-seal sha256:cec5f1aca71abd92cf065e8c733a74a8038af0861387e97fdb7c64bac332abc1 — Ariad wrote this file and rewrites it only while this line matches the text above it. Edit the file and Ariad will leave it as it is. -->

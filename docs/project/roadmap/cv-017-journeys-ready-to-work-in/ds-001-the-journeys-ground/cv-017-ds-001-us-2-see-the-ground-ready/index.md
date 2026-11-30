@@ -2,7 +2,9 @@
 
 # CV-017.DS-001.US-2 - See the Ground Ready
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
+
+Closed by the Navigator on 2026-11-30 ("aceito. feche a ds").
 **Type:** User Story
 
 ---
