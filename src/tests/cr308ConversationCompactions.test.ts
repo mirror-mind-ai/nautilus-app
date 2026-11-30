@@ -123,7 +123,7 @@ describe("CR308: the App asks about the conversation, and about the Journey only
   });
 
   it("blocks the conversation on screen only by its own compaction", () => {
-    expect(appSource).toContain("const compactionInFlight = conversationIsCompacting(compactingConversations, selectedWorkspace);");
+    expect(appSource).toContain("const compactionInFlight = conversationIsCompacting(compactingConversations, compactionWorkspace);");
     expect(appSource).toContain("compactionActive: compactionInFlight,");
     expect(compaction).toContain("if (!conversationAvailability.canSend || compactionInFlight) return;");
   });
@@ -145,14 +145,14 @@ describe("CR308: the App asks about the conversation, and about the Journey only
   });
 
   it("shows a conversation its own notice, and a failure holds its own queue", () => {
-    expect(appSource).toContain("const selectedCompactionNotice = compactionNoticeOf(compactionNotices, selectedWorkspace);");
+    expect(appSource).toContain("const selectedCompactionNotice = compactionNoticeOf(compactionNotices, compactionWorkspace);");
     expect(compaction).toContain("const queueKey = selectedQueueKey;");
     expect(compaction).toContain("updateCompactionQueues((current) => holdWaitingQueue(current, queueKey,");
   });
 
   it("keeps CR104's leaf state with its conversation", () => {
     expect(appSource).not.toContain("compactedLeaf?.journeyId === selectedJourney");
-    expect(appSource.match(/compactedLeaf && sameJourneyWorkspace\(compactedLeaf, selectedWorkspace\)/g)).toHaveLength(2);
+    expect(appSource.match(/compactedLeaf && sameJourneyWorkspace\(compactedLeaf, compactionWorkspace\)/g)).toHaveLength(2);
     expect(appSource).toContain("setCompactedLeaf((current) => (current && sameJourneyWorkspace(current, ownerWorkspace) ? undefined : current));");
   });
 });

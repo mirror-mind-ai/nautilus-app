@@ -1,4 +1,4 @@
-import { sameJourneyWorkspace, type JourneyWorkspace } from "./journeyWorkspaceKey";
+import { journeyWorkspace, sameJourneyWorkspace, type JourneyWorkspace } from "./journeyWorkspaceKey";
 
 /**
  * CR308: the manual compactions in flight, one per conversation.
@@ -37,3 +37,19 @@ export function journeyIsCompacting(current: ConversationCompactions, journeyId:
 export function compactingJourneyIds(current: ConversationCompactions): string[] {
   return [...new Set(current.map((entry) => entry.journeyId))];
 }
+
+/**
+ * CR311: the conversation the screen asks about when it asks about a compaction is the one that is
+ * loaded, which is the one `compact_pi_session` claims by its thread. It is not the conversation the
+ * catalog names: the catalog is read only when a Journey's conversations are expanded, so for the
+ * Journey's own conversation it knows no thread until then, and a compaction started in that time
+ * was claimed and run under a conversation the screen did not look at: no notice, no composer hold.
+ */
+export function loadedConversationWorkspace(
+  journeyId: string,
+  loadedThread: { threadId: string; journeyId?: string } | undefined,
+): JourneyWorkspace {
+  const belongsHere = loadedThread !== undefined && (loadedThread.journeyId === undefined || loadedThread.journeyId === journeyId);
+  return journeyWorkspace(journeyId, belongsHere ? loadedThread.threadId : null);
+}
+

@@ -34,7 +34,7 @@ describe("manual compaction presentation", () => {
     // A compaction occupies one conversation (CR308). The card is state on a single App, so it
     // has to carry the conversation it belongs to and be rendered only there — the outcome phases
     // outlive the in-flight claim, so the claim alone cannot gate the surface.
-    expect(appSource).toContain("const selectedCompactionNotice = compactionNoticeOf(compactionNotices, selectedWorkspace);");
+    expect(appSource).toContain("const selectedCompactionNotice = compactionNoticeOf(compactionNotices, compactionWorkspace);");
     const start = appSource.indexOf("putCompactionNotice(current, {");
     expect(appSource.slice(start, start + 160)).toContain("journeyId: authority.journeyId,");
     expect(appSource.slice(start, start + 160)).toContain("threadId: authority.threadId,");

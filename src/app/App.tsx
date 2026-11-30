@@ -273,6 +273,7 @@ import {
   conversationIsCompacting,
   finishConversationCompaction,
   journeyIsCompacting,
+  loadedConversationWorkspace,
   startConversationCompaction,
   type ConversationCompactions,
 } from "../domain/conversationCompactions";
@@ -1521,10 +1522,13 @@ export function App({ model }: AppProps) {
   const selectedWorkspace = journeyWorkspace(selectedJourney, selectedThreadId ?? null);
   selectedWorkspaceRef.current = selectedWorkspace;
   // CR308: the conversation on screen is held only by its own compaction; the Journey's status
-  // reads any of its conversations compacting.
-  const compactionInFlight = conversationIsCompacting(compactingConversations, selectedWorkspace);
+  // reads any of its conversations compacting. CR311: "on screen" is the loaded conversation, the one
+  // the compaction claims, and not `selectedWorkspace`, whose thread is unknown for the Journey's own
+  // conversation until its conversation list has been read.
+  const compactionWorkspace = loadedConversationWorkspace(selectedJourney, journeyThreadState.kind === "ready" ? journeyThreadState.thread : undefined);
+  const compactionInFlight = conversationIsCompacting(compactingConversations, compactionWorkspace);
   const selectedJourneyCompacting = journeyIsCompacting(compactingConversations, selectedJourney);
-  const selectedCompactionNotice = compactionNoticeOf(compactionNotices, selectedWorkspace);
+  const selectedCompactionNotice = compactionNoticeOf(compactionNotices, compactionWorkspace);
   const navigationPresentation = deriveJourneyNavigationPresentation({
     runtimeState: journeyRuntimeState,
     selectedJourneyId: selectedJourney,
@@ -8520,7 +8524,7 @@ export function App({ model }: AppProps) {
 
               safeTestMode: effectiveProviderConfig.safeTestMode,
 
-              leafIsCompaction: compactedLeaf && sameJourneyWorkspace(compactedLeaf, selectedWorkspace) ? compactedLeaf.leafIsCompaction : undefined,
+              leafIsCompaction: compactedLeaf && sameJourneyWorkspace(compactedLeaf, compactionWorkspace) ? compactedLeaf.leafIsCompaction : undefined,
 
             })}
 
@@ -8591,7 +8595,7 @@ export function App({ model }: AppProps) {
                     {...manualCompactionAvailability({
                       canSend: conversationAvailability.canSend,
                       safeTestMode: effectiveProviderConfig.safeTestMode,
-                      leafIsCompaction: compactedLeaf && sameJourneyWorkspace(compactedLeaf, selectedWorkspace)
+                      leafIsCompaction: compactedLeaf && sameJourneyWorkspace(compactedLeaf, compactionWorkspace)
                         ? compactedLeaf.leafIsCompaction
                         : undefined,
                     })}
