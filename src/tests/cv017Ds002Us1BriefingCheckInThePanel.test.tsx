@@ -1,3 +1,4 @@
+// @ts-expect-error Vitest runs in Node; production code has no Node dependency.
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -7,8 +8,7 @@ import { withFixedSections } from "../domain/journeyWorkingAgreement";
 import type { DocumentationTree } from "../domain/journeyDocumentation";
 import browserSource from "../app/JourneyDocumentationBrowser.tsx?raw";
 
-// @ts-expect-error Vitest runs in Node, where import.meta.url is a file URL readFileSync accepts.
-const css = readFileSync(new URL("../styles/app.css", import.meta.url), "utf8");
+const css: string = readFileSync(new URL("../styles/app.css", import.meta.url), "utf8");
 
 // CV-017.DS-002.US-1: the Journey Briefing panel says, under its title, what the briefing check found:
 // the sections there and not yet written, whether the app's two are as it writes them, the language, and,
