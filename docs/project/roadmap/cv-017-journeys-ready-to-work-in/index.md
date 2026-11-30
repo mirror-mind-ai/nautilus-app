@@ -59,8 +59,13 @@ These are facts read in the code, not decisions.
   otherwise `invalid_path`). **The app has to create the folder before it registers it.**
 - The Core's library entry (`lib/desktop.js` in the same package) exports `addJourney`,
   `updateJourney`, `setJourneyProjectPath`, `moveJourney`, `deleteJourney` and `readJourney`, and no
-  identity write; `updateJourney` takes a name, a description and a status. **The app cannot write a
-  briefing today**, nor store a language in the Journey.
+  identity write; `updateJourney` takes a name, a description and a status. The Desktop API therefore
+  cannot write a briefing, nor store a language in the Journey. **Corrected on 2026-11-30:** the same
+  package, which the app embeds whole (`vendor/mirror-host/mirror-mind-0.44.2.tgz`, installed under
+  `.mirror-host/bundle/<platform>/node_modules/mirror-mind`), ships the `mirror` command
+  (`bin/mirror.js`), and `mirror identity set journey <slug> --file <path>` writes a briefing. Run with
+  the app's own Node and the variables the app gives the agent, on a copy of a throwaway home, it wrote
+  the briefing and `identity get` returned the new text. The briefing needs no new Core call.
 - The app stores and checks an OpenRouter key (`src-tauri/src/openrouter_key.rs`) but makes no
   completion call. Translation would be its first.
 - The canvas prompts are pure composers (`src/domain/journeyCanvasPrompts.ts`), the model for the
@@ -77,13 +82,13 @@ These are facts read in the code, not decisions.
 
 ## Open Before Planning
 
-- **The briefing's write path.** A new Core call that writes a Journey's briefing, through the Core's
-  own gates and release and then a new pin, is the route for the fixed parts. It needs its own
-  authorization. How the agent's written parts reach the briefing is open: through the same call, from
-  a file the agent writes, or through the `mirror` command line, which the agent may not reach on a
-  clean machine (the host starts with an empty environment, `src-tauri/src/mirror_host.rs`, and no
-  `mirror` command was found on the agent's path in the code). The command line alone is not a safe
-  route.
+- **The briefing's write path.** Settled on 2026-11-30, replacing the earlier plan of a new Core call.
+  The app writes the briefing by running the embedded Core's `mirror identity set journey <slug> --file`
+  with the app's own Node, so it needs no Core change, no Core release and no new pin. Open for the
+  plan: the agent's own writes (the agent runs the `mirror` found on the machine's path today, with
+  the bound home's variables, and the embedded one is not on that path, so a person without a separate
+  Mirror command has none); whether to put the embedded command on the agent's path; the same route on
+  Windows; and a read-then-write check so a second write does not overwrite a newer briefing.
 - **When the ground is made.** Read here as: with the Journey's creation, because the Core registers
   only a folder that exists. Start without setting up then leaves the folder and its files in place and
   sends nothing. The Navigator confirms when DS-001 is planned.

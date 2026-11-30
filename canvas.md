@@ -27,7 +27,7 @@
 | ↳　DS-007 · Say What Linux Is | 🟡 Candidate · depois da DS-005 |
 | **CV-017 · Journeys Ready to Work In** | 🔵 In progress · a DS-001 concluída e integrada na `main` · a DS-002 puxada · as outras cinco não selecionadas |
 | ↳　DS-001 · The Journey's Ground | ✅ Done · validada pelo Navigator em 2026-11-30 · dois itens adiados na revisão |
-| ↳　DS-002 · The Briefing and Its Working Agreement | 🟡 Pulled · escopo explicado · aguarda a unidade de fluxo e o plano · a TS-2 precisa de uma chamada nova no Core |
+| ↳　DS-002 · The Briefing and Its Working Agreement | 🟡 Pulled · unidade de fluxo: delivery_story · aguarda o plano · sem Core novo: o `mirror identity set` embutido grava o briefing |
 | ↳　DS-003 · The Journey's Language | 🟡 Candidate · pode correr ao lado da DS-002 |
 | ↳　DS-004 · Start and Set Up | 🟡 Candidate · depois da DS-001 e da DS-002 |
 | ↳　DS-005 · What the Canvas Shows on Day One | 🟡 Candidate · a US-1 não depende de nada |

@@ -16,16 +16,16 @@ turns show whether the agreement holds.
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
 | CV-017.DS-002.TS-1 | The Fixed Text as One Constant | Technical Story | The working agreement (what to document by the triad, the five working terms, the end-of-turn review with its canvas clauses and the learning of corrections into `process/agreements.md`, the precedence) and the language section are one pure, tested module | 🟡 Candidate |
-| CV-017.DS-002.TS-2 | A Write Path Into the Briefing | Technical Story | A new Core call writes a Journey's briefing from the app, through the Core's gates, release and a new pin; how the agent's written parts reach the same briefing is measured on a clean machine, not assumed | 🟡 Candidate |
+| CV-017.DS-002.TS-2 | A Write Path Into the Briefing | Technical Story | The app writes a Journey's briefing by running the embedded Core's `mirror identity set journey <slug> --file`, with no Core change; how the agent's written parts reach the same briefing is measured on a clean machine, not assumed | 🟡 Candidate |
 | CV-017.DS-002.TS-3 | The Briefing Check | Technical Story | A pure check over the briefing read today (CR263) reports the sections present, the language section and the size, the size as a discreet nudge with no hard limit | 🟡 Candidate |
 | CV-017.DS-002.US-1 | Read the Briefing and What the Check Found | User Story | In the Journey Briefing panel the person reads the briefing and the check's findings, and nothing asks them to approve it | 🟡 Candidate |
 | CV-017.DS-002.TS-4 | The Agreement Holds in a Turn | Technical Story | Measured turns on a test Journey: the review touches nothing when nothing durable happened and updates the right file when something did, a deliberate conflict resolves to the Journey's agreement, and the agreement holds after a delta delivery and after a compaction | 🟡 Candidate |
 
 ## Order
 
-TS-1 needs nothing and can be written first. TS-2 needs the Navigator's authorization for Core work and
-travels through the Core's release, so it is asked for early. TS-3 needs TS-1. US-1 needs TS-3. TS-4
-needs TS-1 and TS-2 and closes the story.
+TS-1 needs nothing and can be written first. TS-2 needs no Core work: the embedded Core already writes a
+briefing (corrected on 2026-11-30, see the capability index), so it is an app-side change. TS-3 needs
+TS-1. US-1 needs TS-3. TS-4 needs TS-1 and TS-2 and closes the story.
 
 ## Notes From the Exploration
 
