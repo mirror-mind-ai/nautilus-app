@@ -2,7 +2,7 @@
 
 # CV-017.DS-001.US-1 - Choose Where the Journey Lives
 
-**Status:** 🟡 Candidate
+**Status:** 🔵 In progress
 **Type:** User Story
 
 ---
@@ -52,3 +52,39 @@ Then the form says it exists, and the Journey is not created there unless the pe
 
 The Navigator creates Journeys in the dev app (`npm run tauri:dev`) with both choices, under a test
 folder they chose, and checks what the form said against what was made.
+
+## Evidence
+
+Built on 2026-11-29, test first: four Rust tests for the preview and fifteen frontend tests were written
+against pieces that did not exist and failed on them, then the pieces were written. Two of my own
+tests were wrong, not the code: a CSS guard that searched for text the edit had changed, and an import of
+the stylesheet through `?raw`, which Vite processes; both were rewritten.
+
+**After.** Cargo: 624 passed, 12 ignored, none failed. Vitest: 403 files, 3385 passed, 4 skipped.
+`tsc` clean. The legacy WebKit gate passes. The command census reads 134.
+
+**What was added.**
+
+- `preview_journey_ground` (Rust, `main.rs`) and `preview_ground` (`journey_ground.rs`): the folder the
+  create would use, where it came from, what is there and which of the five files it would add. It reads
+  and makes nothing. The tree is read from Mirror just before (CR197).
+- `JourneyGroundField` (`src/app/JourneyGroundField.tsx`) and `describeGroundPreview`
+  (`src/domain/journeyGround.ts`): "Create a folder for me" (default) and "Use an existing folder", with
+  the planned folder, where it sits, and what is there. The Choose button and the path input are the ones
+  the form always had, shown only for an existing folder.
+- In `App.tsx`: the choice and the preview as state, a 250 ms debounced read that drops a late answer for
+  an earlier slug, and a refusal, before anything is made, of "Use an existing folder" with no folder.
+  The edit form keeps its own project path field.
+- Light themes: the legend, the choices and the notes join the light muted colour list in `app.css`.
+
+**Deviation from the plan, for the Navigator.** The plan said TS-2 adds one command, and it did. US-1
+adds a second, because the form needs a read that creates nothing, and a read with a flag on the command
+that creates was the alternative I did not take. Both are serialised and off the main thread.
+
+**Decisions taken while building.**
+
+- A planned folder that exists with files is shown as such, and the command refuses it. The submit button
+  is not disabled for it; the form says so, and the create says so again if the person goes ahead.
+- The preview is silent until the slug matches the form's own pattern.
+- The form has not been looked at in a rendered window: the tests read markup and source. The Navigator's
+  look in the dev app is the route for how it reads and how it sits in each theme.

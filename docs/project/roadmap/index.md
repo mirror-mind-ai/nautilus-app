@@ -34,7 +34,7 @@ The transfer record is [Nautilus Harness to Mirror Desktop Transfer](../history/
 | [CV-014](cv-014-a-demonstration-video/index.md) | A Demonstration Video | A short narrated video shows a new person what Nautilus does, recorded by the agent from a script in the real interface and reviewed by the Navigator before publication | 🟡 Candidate |
 | [CV-015](cv-015-personas-beside-journeys/index.md) | Personas Beside Journeys | A persona is a first-class place beside the Journeys: in Recent, Pinned, Tree and search, with its own image, created from "+", and opening a continuous conversation, specific conversations, a Field and a Canvas, as a Journey does | 🟡 Candidate |
 | [CV-016](cv-016-nautilus-on-linux/index.md) | Nautilus on Linux | A person on a common Linux desktop installs Nautilus for Mirror as one file, connects to their Mirror and works in their Journeys with updates, and is told plainly what the Linux build does not yet do | 🟡 Candidate |
-| [CV-017](cv-017-journeys-ready-to-work-in/index.md) | Journeys Ready to Work In | A person who creates a Journey and presses Start and set up finds it ready to work in: its own folder, the project, process and product files, a briefing around a working agreement in the Journey's language, and a canvas from the first day | 🟡 Candidate |
+| [CV-017](cv-017-journeys-ready-to-work-in/index.md) | Journeys Ready to Work In | A person who creates a Journey and presses Start and set up finds it ready to work in: its own folder, the project, process and product files, a briefing around a working agreement in the Journey's language, and a canvas from the first day | 🔵 In progress |
 
 ## Delivery Arc — Operable Agent Cockpit
 
@@ -108,7 +108,7 @@ After the launch (Navigator, 2026-11-04): CV-009 (signing), as soon as Apple all
 
 **Linux (Navigator, 2026-11-28).** [CV-016](cv-016-nautilus-on-linux/index.md), Nautilus on Linux, is captured as a candidate with seven candidate Delivery Stories and a test bench: a Linux Mint 22.3 Xfce virtual machine on the Navigator's Mac. It is not selected and no code has changed; its first story measures what the port costs.
 
-**Journeys ready to work in (2026-11-28).** [CV-017](cv-017-journeys-ready-to-work-in/index.md), Journeys Ready to Work In, is captured as a candidate from an accepted exploration of how a new Journey is set up, with seven candidate Delivery Stories; the stories of its first, The Journey's Ground, are written. It is not selected and no code has changed. Its briefing story needs a new Core call, which needs its own authorization.
+**Journeys ready to work in (2026-11-28).** [CV-017](cv-017-journeys-ready-to-work-in/index.md), Journeys Ready to Work In, is captured as a candidate from an accepted exploration of how a new Journey is set up, with seven candidate Delivery Stories; the stories of its first, The Journey's Ground, are written. Its first, DS-001, was pulled on 2026-11-29 and is being built; the other six are not selected. Its briefing story needs a new Core call, which needs its own authorization.
 
 CV-001 through CV-007 formed the completed Mirror Desktop baseline. CV-007 has since been reopened for one incremental Delivery Story, In-App What's New, without invalidating the trusted self-update evidence completed through DS-003. CV-001 through CV-006 remain completed historical contracts.
 

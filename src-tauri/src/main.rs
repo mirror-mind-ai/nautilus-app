@@ -6,6 +6,7 @@ mod agent_settings;
 mod anthropic_provider;
 mod claude_sign_in;
 mod journey_briefing;
+mod journey_ground;
 mod journey_memory;
 mod pasted_image;
 mod clipboard_files;
@@ -8283,6 +8284,165 @@ fn preview_journey_workspace(app: AppHandle, journey_id: String) -> Result<Journ
     })
 }
 
+/// CV-017.DS-001.TS-2: the `roots` of the Journey tree, read from Mirror just now (CR197) and, when
+/// that fails, from the app's cache; empty when neither can be read.
+fn fresh_journey_roots(app: &AppHandle) -> Vec<Value> {
+    let _ = refresh_journey_registry_payload(app);
+    journey_registry_path(app)
+        .ok()
+        .and_then(|path| fs::read_to_string(path).ok())
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+        .and_then(|payload| payload.get("roots").and_then(Value::as_array).cloned())
+        .unwrap_or_default()
+}
+
+/// CV-017.DS-001.US-1: what the form asks to see before it creates anything.
+#[derive(Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
+struct JourneyGroundPreviewRequest {
+    slug: String,
+    parent_id: Option<String>,
+    folder: Option<String>,
+}
+
+#[derive(Clone, Serialize, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+struct JourneyGroundPreviewTransport {
+    folder: String,
+    /// `inside_parent`, `shared_root`, `default_root` or `chosen`.
+    source: String,
+    /// `nothing`, `empty_folder`, `folder_with_files`, `not_a_folder` or `link`.
+    existing: String,
+    would_add: Vec<String>,
+    already_there: Vec<String>,
+}
+
+/// CV-017.DS-001.US-1: the folder the create path would use for this slug and parent, or for the
+/// folder the person chose, and which starting files it would add. Reads, and makes nothing.
+#[tauri::command(async)]
+fn preview_journey_ground(app: AppHandle, request: JourneyGroundPreviewRequest) -> Result<JourneyGroundPreviewTransport, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    let profile = active_runtime_channel()?;
+    let user_home = app.path().home_dir().map_err(|error| format!("Could not resolve your home folder: {error}"))?;
+    let roots = fresh_journey_roots(&app);
+    let folder = request.folder.as_deref().map(Path::new);
+    let preview = journey_ground::preview_ground(&journey_ground::GroundInput {
+        slug: &request.slug,
+        name: "",
+        description: "",
+        parent_id: request.parent_id.as_deref(),
+        folder,
+        roots: &roots,
+        mirror_home: &profile.mirror_home,
+        user_home: &user_home,
+        date: "",
+    })?;
+    Ok(JourneyGroundPreviewTransport {
+        folder: preview.folder.to_string_lossy().into_owned(),
+        source: preview.source.label().to_string(),
+        existing: journey_ground::existing_label(preview.existing).to_string(),
+        would_add: preview.would_add,
+        already_there: preview.already_there,
+    })
+}
+
+/// CV-017.DS-001.TS-2: what the create path sends before it registers a Journey.
+#[derive(Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
+struct JourneyGroundRequest {
+    slug: String,
+    name: String,
+    description: String,
+    parent_id: Option<String>,
+    /// A folder the person chose; absent when the tree plans it.
+    folder: Option<String>,
+}
+
+#[derive(Clone, Serialize, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+struct JourneyGroundPrepared {
+    folder: String,
+    /// The folders this call made: empty when the folder was already there.
+    folders_created: Vec<String>,
+}
+
+/// CV-017.DS-001.TS-2: make the folder of a Journey about to be created, empty. The Core registers only
+/// a folder that exists, so the create path calls this first, `create_journey` after it, and
+/// `settle_journey_ground` last. The folder is planned from a tree read just now (CR197) and never
+/// replaces anything. Nothing goes into it yet: a Journey the Core refuses leaves only this folder to
+/// undo.
+#[tauri::command(async)]
+fn prepare_journey_ground(app: AppHandle, request: JourneyGroundRequest) -> Result<JourneyGroundPrepared, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    let profile = active_runtime_channel()?;
+    let user_home = app.path().home_dir().map_err(|error| format!("Could not resolve your home folder: {error}"))?;
+    let roots = fresh_journey_roots(&app);
+    let folder = request.folder.as_deref().map(Path::new);
+    let date = Utc::now().format("%Y-%m-%d").to_string();
+    let prepared = journey_ground::prepare_from_input(&journey_ground::GroundInput {
+        slug: &request.slug,
+        name: &request.name,
+        description: &request.description,
+        parent_id: request.parent_id.as_deref(),
+        folder,
+        roots: &roots,
+        mirror_home: &profile.mirror_home,
+        user_home: &user_home,
+        date: &date,
+    })?;
+    Ok(JourneyGroundPrepared {
+        folder: prepared.folder.to_string_lossy().into_owned(),
+        folders_created: prepared.folders_created.into_iter().map(|path| path.to_string_lossy().into_owned()).collect(),
+    })
+}
+
+/// CV-017.DS-001.TS-3: what the create path sends once the Core has answered.
+#[derive(Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
+struct JourneyGroundSettleRequest {
+    folder: String,
+    name: String,
+    description: String,
+    /// `registered` or `refused`.
+    outcome: String,
+}
+
+#[derive(Clone, Serialize, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+struct JourneyGroundSettled {
+    folder: String,
+    folders_created: Vec<String>,
+    created: Vec<String>,
+    left_alone: Vec<String>,
+    /// Folders a refusal could not remove because something is in them.
+    kept: Vec<String>,
+}
+
+/// CV-017.DS-001.TS-3: the last step of a create. A registered Journey gets its three folders and the
+/// five starting files, never over a file that is there. A refused one gets back the folders the
+/// prepare made, and only those: the command acts on the folder the prepare answered, never on a path
+/// the renderer composes, and `remove_dir` cannot take away anything with content in it.
+#[tauri::command(async)]
+fn settle_journey_ground(request: JourneyGroundSettleRequest) -> Result<JourneyGroundSettled, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    let outcome = match request.outcome.as_str() {
+        "registered" => journey_ground::Outcome::Registered,
+        "refused" => journey_ground::Outcome::Refused,
+        other => return Err(format!("Unknown outcome {other:?} for a Journey's folder.")),
+    };
+    let date = Utc::now().format("%Y-%m-%d").to_string();
+    let folder = PathBuf::from(&request.folder);
+    let settled = journey_ground::settle_ground(&folder, outcome, &journey_ground::starting_files(&request.name, &request.description, &date))?;
+    let text = |paths: Vec<PathBuf>| paths.into_iter().map(|path| path.to_string_lossy().into_owned()).collect::<Vec<_>>();
+    Ok(JourneyGroundSettled {
+        folder: request.folder,
+        folders_created: text(settled.folders_created),
+        created: text(settled.created),
+        left_alone: text(settled.left_alone),
+        kept: text(settled.kept),
+    })
+}
+
 /// CR202, after the Navigator: why a folder cannot be opened yet. `~/Mirror Journeys/<id>` is made
 /// by the turn that uses it, and a preview makes nothing, so the line can name a folder that does
 /// not exist. Saying that is better than spawning Finder at a path and watching nothing happen.
@@ -11128,6 +11288,9 @@ fn main() {
             load_journey_registry,
             refresh_journey_registry,
             preview_journey_workspace,
+            prepare_journey_ground,
+            settle_journey_ground,
+            preview_journey_ground,
             open_journey_workspace,
             mutate_journey_registry,
             preview_journey_deletion,
