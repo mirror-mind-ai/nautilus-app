@@ -5,9 +5,10 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
-| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 1 captured |
+| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 2 in_progress · 1 captured |
 | ↳　CR298 · Stop the App's Own Node Processes Before an Update Installs | 🟡 captured · o instalador encontrou o node.exe em uso na atualização da VM |
 | ↳　CR300 · Build a Private Apple Silicon Test Bundle on the arm64 Runner | 🔵 in_progress · implementada · o Navigator envia o bundle ao Vinicius |
+| ↳　CR309 · Refresh the Chapter Index of a Session Past the Byte Bound | 🔵 in_progress · em construção numa branch cortada da alpha.30 |
 
 ## Roadmap
 
