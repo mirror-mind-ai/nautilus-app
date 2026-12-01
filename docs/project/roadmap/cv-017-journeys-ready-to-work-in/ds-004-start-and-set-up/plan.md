@@ -5,7 +5,7 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** written on 2026-12-01 for the Navigator's approval. The five child stories are traceable work packages of this one plan; the Navigator validates at the end, not after each one.
+**Status:** approved by the Navigator on 2026-12-01 ("Plano aprovado. Implemente."), as written, the two proposals of Decision 6 included. The five child stories are traceable work packages of this one plan; the Navigator validates at the end, not after each one.
 
 ## Delivery Story
 
@@ -237,7 +237,7 @@ briefing, so the text rather than the code needs to change.
 
 ## Approval Gate
 
-Approval authorizes local implementation and local commits for the five children on the CV-017 branch, the
+The Navigator approved this plan on 2026-12-01 without changes. Approval authorizes local implementation and local commits for the five children on the CV-017 branch, the
 use of the bound throwaway home of Decision 8, and nothing else. Validation acceptance, pushing, any
 release, closing `done` and the debt decisions remain the Navigator's explicit words.
 
