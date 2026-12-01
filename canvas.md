@@ -30,17 +30,11 @@
 | ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate · depois da DS-004 |
 | ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |
 | ↳　DS-007 · Say What Linux Is | 🟡 Candidate · depois da DS-005 |
-| **CV-017 · Journeys Ready to Work In** | 🔵 In progress · a DS-001 concluída e integrada na `main` · a DS-002 em curso · as outras cinco não selecionadas |
-| ↳　DS-002 · The Briefing and Its Working Agreement | 🔵 In progress · plano aprovado em 2026-11-30 · quatro histórias construídas no ramo da CV-017 · faltam os turnos medidos e a validação do Navigator |
-| ↳↳　DS-002.TS-1 · The Fixed Text as One Constant | 🔵 In progress · construída · falta a validação do Navigator |
-| ↳↳　DS-002.TS-2 · A Write Path Into the Briefing | 🔵 In progress · construída · falta a validação do Navigator |
-| ↳↳　DS-002.TS-3 · The Briefing Check | 🔵 In progress · construída · falta a validação do Navigator |
-| ↳↳　DS-002.US-1 · Read the Briefing and What the Check Found | 🔵 In progress · construída · falta a validação do Navigator |
-| ↳↳　DS-002.TS-4 · The Agreement Holds in a Turn | 🔵 In progress · home descartável pronto · faltam os turnos medidos com o Navigator |
-| ↳　DS-003 · The Journey's Language | 🟡 Candidate · pode correr ao lado da DS-002 |
-| ↳　DS-004 · Start and Set Up | 🟡 Candidate · depois da DS-001 e da DS-002 |
+| **CV-017 · Journeys Ready to Work In** | 🔵 In progress · a DS-001 concluída e integrada na `main` · a DS-002 concluída no ramo da CV-017, entra com a DS-003 e a DS-004 · as outras quatro não selecionadas |
+| ↳　DS-003 · The Journey's Language | 🟡 Candidate · próxima puxada recomendada |
+| ↳　DS-004 · Start and Set Up | 🟡 Candidate · depois da DS-003 |
 | ↳　DS-005 · What the Canvas Shows on Day One | 🟡 Candidate · a US-1 não depende de nada |
-| ↳　DS-006 · Existing Journeys Under the Same Agreement | 🟡 Candidate · depois da DS-002 e da DS-004 |
+| ↳　DS-006 · Existing Journeys Under the Same Agreement | 🟡 Candidate · depois da DS-004 |
 | ↳　DS-007 · A Journey Icon From an SVG | 🟡 Candidate · por último |
 | **CV-009 · Trusted macOS Distribution** | 🟡 Planned · aguarda a Apple |
 | ↳　DS-001 · Software Zen Publisher and Credential Custody | 🟡 Planned |

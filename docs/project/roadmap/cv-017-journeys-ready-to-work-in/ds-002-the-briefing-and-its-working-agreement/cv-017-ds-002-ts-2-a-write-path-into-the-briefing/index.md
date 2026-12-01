@@ -2,7 +2,9 @@
 
 # CV-017.DS-002.TS-2 - A Write Path Into the Briefing
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
+
+Closed by the Navigator on 2026-11-30 (validation accepted; debt review deferred, five items).
 
 Built on 2026-11-30 (`ba13c046` on `cv-017-journeys-ready-to-work-in`); waits for the Navigator's
 validation of the Delivery Story.

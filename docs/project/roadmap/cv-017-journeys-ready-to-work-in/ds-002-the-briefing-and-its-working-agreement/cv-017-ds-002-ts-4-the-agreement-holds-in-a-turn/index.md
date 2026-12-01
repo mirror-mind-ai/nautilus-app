@@ -2,7 +2,9 @@
 
 # CV-017.DS-002.TS-4 - The Agreement Holds in a Turn
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
+
+Closed by the Navigator on 2026-11-30 (validation accepted; debt review deferred, five items).
 
 Ready on 2026-11-30: the throwaway home and its binding are in place; the measured turns wait for the
 Navigator in the dev app.
