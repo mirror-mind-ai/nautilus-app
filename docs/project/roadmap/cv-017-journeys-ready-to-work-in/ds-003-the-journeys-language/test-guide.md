@@ -102,4 +102,4 @@ new arguments (the canvas call's language, the edit branch's condition, the sett
 `keepLanguage` dependency). A look at the field and the setting, rendered with the app's CSS in the dark
 and daylight themes, found them in the dialog's and the You tab's patterns (`/private/tmp/ds003-visual`).
 
-**Navigator validation and the measured turn:** pending.
+**Navigator validation, 2026-11-30:** accepted in the dev app ("Tudo validado. Funcionando."), after the simplified route of eight steps over the setting, the create form, the files and the briefing panel, the canvas message, the English and Spanish defaults, the change of language in the edit form, the Journey with no kept language, and the return to "Follow the system". The optional measured turn (the Portuguese setup message) is not recorded here: the Navigator did not report it, and it stays unmeasured until he says otherwise. WebKit 15 and WebView2 remain declared, not measured.
