@@ -26,6 +26,8 @@ It downloads the latest released installer, checks it against the published SHA-
 
 **Or download the `.exe`** from [the stable address](https://updates.mirrormind.sh/nautilus/downloads/windows/nautilus-latest-setup.exe), with [`SHA256SUMS`](https://updates.mirrormind.sh/nautilus/downloads/windows/SHA256SUMS) beside it to check the file. It is not code-signed yet, so on a browser download Windows may show "Windows protected your PC": click **More info → Run anyway**.
 
+**If Windows 11 has Smart App Control on,** it blocks Nautilus by either way in, because Nautilus is not code-signed yet, and Windows makes no exception for one program. `get.ps1` says so and downloads nothing. To install, Smart App Control has to be turned off (Windows Security → App & browser control → Smart App Control settings), which applies to every program on the computer; that screen says whether it can be turned on again.
+
 Once installed, Nautilus updates itself: the version chip offers the update. Uninstalling removes the program, not your Mirror or the application's data.
 
 Both addresses exist from the first release published through the Windows route. A tagged release reaches Windows through that second route, described in the [Windows release guide](docs/release/windows-release.md): CI builds the installer from the tag without the updater key, and the publisher signs it locally, publishes it beside the macOS artifacts and verifies what installed Windows applications poll and what `get.ps1` reads.

@@ -39,6 +39,8 @@ irm https://raw.githubusercontent.com/mirror-mind-ai/nautilus-app/main/get.ps1 |
 
 `get.ps1` reads `downloads/windows/SHA256SUMS`, refuses to go on unless it is one line naming `nautilus-latest-setup.exe`, downloads that file, deletes it and stops if the hash differs, and otherwise opens the installer. A file PowerShell downloads carries no mark of the web, so SmartScreen does not warn; the hash check takes the place of its reputation check. `NAUTILUS_INSTALLER_URL` points it at another host (a test server), and `NAUTILUS_INSTALLER_DOWNLOAD_ONLY=1` stops after the check and prints the path.
 
+Smart App Control is a different block from SmartScreen: it refuses a program that is not code-signed however it arrived, and has no "run anyway". On 2026-12-01, on a new Windows 11 machine with it on, the browser download installed and the installed program was blocked, and `get.ps1` had the installer itself blocked at `Start-Process`. So the script reads Smart App Control's state first (`VerifiedAndReputablePolicyState` under `HKLMSYSTEMCurrentControlSetControlCIPolicy`: 1 is on) and, when it is on, says what blocks, where it is turned off and what that means, and downloads nothing. It never changes the setting. `NAUTILUS_INSTALLER_IGNORE_SMART_APP_CONTROL=1` goes on regardless. Only code signing removes the block.
+
 The script is served from `main`, so it changes for everyone when `main` changes; what it runs is whatever the last Windows publication verified.
 
 ## The updater key stays on the publisher's machine
