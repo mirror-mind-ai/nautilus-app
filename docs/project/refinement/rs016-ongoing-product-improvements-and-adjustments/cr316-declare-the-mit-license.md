@@ -2,8 +2,8 @@
 
 # CR316: Declare the MIT License
 
-**Status:** captured 2026-12-01, waiting for the Navigator's selection, Driver and Delivery decisions
-**Driver:** —
+**Status:** in_progress 2026-12-01, delivered on `main` in `7bdb3662` at the Navigator's word ("commit e push"), after reading the diffs and asking for the `authors` field to say the same thing as the copyright line; waiting for the Navigator's word to close as done
+**Driver:** Navigator
 **Requested:** the Navigator, on 2026-12-01, answering the Windows signing demand brought by Rodrigo: the intention is MIT for the app, the same as the Core and the installer.
 
 ## Friction
@@ -34,7 +34,9 @@ The default branch of the public repository declares MIT in the three places a r
 
 ## Validation
 
-The Navigator reads the diff. There is nothing to see in a running app and nothing to exercise on a device: this is a declaration, and the check is that it says what was decided, in the places it belongs.
+The Navigator read the diff of the three files, and asked for one correction before it was committed: `authors` said `Mirror Mind` while the copyright said Alisson Vale and contributors, so the manifest described an owner the LICENSE did not. The Navigator word was "commit e push" on 2026-12-01.
+
+`cargo metadata` reads the manifest after the change (`authors` and `license` as above), and `package.json` parses with `"license": "MIT"`. There was nothing to see in a running app and nothing to exercise on a device: this is a declaration, and the check is that it says what was decided, in the places it belongs.
 
 ## Falsifier
 
