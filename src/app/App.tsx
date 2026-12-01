@@ -618,10 +618,14 @@ import {
   type JourneySystemIconId,
 } from "../domain/journeyAppearance";
 import {
+  defaultNewJourneyLanguage,
   keptJourneyLanguage,
   sanitizeJourneyLanguageById,
+  systemJourneyLanguage,
+  webviewLanguageTags,
   type JourneyLanguageById,
 } from "../domain/journeyLanguages";
+import { NewJourneyLanguageSettings } from "./NewJourneyLanguageSettings";
 import {
   addFileAttachments,
   MAX_FILE_ATTACHMENTS,
@@ -847,6 +851,8 @@ export function App({ model }: AppProps) {
   const [journeyAppearanceById, setJourneyAppearanceById] = useState<JourneyAppearanceById>(defaultJourneyPreferenceState.journeyAppearanceById);
   // CV-017.DS-003.TS-2: each Journey's language, kept here and never read back from its briefing.
   const [journeyLanguageById, setJourneyLanguageById] = useState<JourneyLanguageById>({});
+  // CV-017.DS-003.US-2: the language new Journeys start in, when the person chose one; absent follows the system.
+  const [newJourneyLanguage, setNewJourneyLanguage] = useState<string | undefined>();
   const [journeyAppearanceBusy, setJourneyAppearanceBusy] = useState(false);
   const [journeyAppearanceMessage, setJourneyAppearanceMessage] = useState<string>();
   const [userAvatar, setUserAvatar] = useState<string>();
@@ -1490,6 +1496,10 @@ export function App({ model }: AppProps) {
   const selectedJourneyVisual = journeyVisual(selectedJourneyItem.id);
   const selectedJourneyAppearance = journeyAppearanceById[selectedJourneyItem.id];
   const selectedJourneyLanguage = keptJourneyLanguage(journeyLanguageById, selectedJourneyItem.id);
+  // CV-017.DS-003.US-2: the system is read each render, never stored, so "Follow the system" follows it.
+  const systemLanguageTags = webviewLanguageTags(typeof navigator === "undefined" ? undefined : navigator);
+  const systemLanguage = systemJourneyLanguage(systemLanguageTags);
+  const newJourneyDefault = defaultNewJourneyLanguage(newJourneyLanguage, systemLanguageTags);
   const selectedJourneyBasePath = selectedJourneyItem.projectPath;
   const selectedConversationSpace = resolveSelectedConversationSpace(conversationSelection, selectedJourney);
   const selectedConversationEntry = selectedConversationSpace.kind === "journey_workspace"
@@ -2462,6 +2472,7 @@ export function App({ model }: AppProps) {
       setVoiceInputDeviceId(sanitizedPreferences.voiceInputDeviceId);
       setJourneyAppearanceById(sanitizedPreferences.journeyAppearanceById);
       setJourneyLanguageById(sanitizedPreferences.journeyLanguageById ?? {});
+      setNewJourneyLanguage(sanitizedPreferences.newJourneyLanguage);
       if (nextActiveJourney) {
         setSelectedJourney(nextActiveJourney);
         setVisibleComposerDraft(restoredDrafts[nextActiveJourney] ?? "");
@@ -3214,8 +3225,9 @@ export function App({ model }: AppProps) {
       personasSectionOpen,
       workedConversations: [...workedConversations],
       journeyLanguageById,
+      ...(newJourneyLanguage ? { newJourneyLanguage } : {}),
     });
-  }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, journeyLanguageById, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, extensions, collapsedJourneyIds, hideInactiveJourneys, personasSectionOpen, workedConversations, registryLoaded, preferencesLoaded]);
+  }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, journeyLanguageById, newJourneyLanguage, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, extensions, collapsedJourneyIds, hideInactiveJourneys, personasSectionOpen, workedConversations, registryLoaded, preferencesLoaded]);
 
   /**
    * CR202: the folder the selected Journey's next turn would run in. Re-read when the Journey
@@ -9345,6 +9357,11 @@ export function App({ model }: AppProps) {
                   message={userAvatarMessage}
                   onChoose={() => void chooseUserAvatar()}
                   onRemove={() => void clearUserAvatar()}
+                />
+                <NewJourneyLanguageSettings
+                  chosen={newJourneyLanguage}
+                  system={systemLanguage}
+                  onChange={setNewJourneyLanguage}
                 />
                 <section className="settings-section appearance-card" aria-label="Application appearance">
               <h3>Appearance</h3>

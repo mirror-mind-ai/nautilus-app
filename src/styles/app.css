@@ -2562,6 +2562,18 @@ button.journey-agent-status:focus-visible {
   width: 100%;
 }
 
+/* CV-017.DS-003.US-2: the language new Journeys start in, laid out like the name above it. */
+.new-journey-language-card select {
+  margin-top: 10px;
+  max-width: 360px;
+  width: 100%;
+}
+
+.new-journey-language-card small {
+  display: block;
+  margin-top: 8px;
+}
+
 .journey-menu button:not(:disabled):hover {
   background: rgba(255, 255, 255, 0.07);
 }
