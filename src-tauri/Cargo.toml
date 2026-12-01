@@ -2,8 +2,8 @@
 name = "mirror-desktop"
 version = "0.4.0-alpha.33"
 description = "Mirror Desktop application"
-authors = ["Mirror Mind"]
-license = "UNLICENSED"
+authors = ["Alisson Vale and contributors"]
+license = "MIT"
 repository = ""
 edition = "2021"
 
