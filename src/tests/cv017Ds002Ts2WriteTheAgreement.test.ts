@@ -125,7 +125,8 @@ describe("the create path writes the working agreement after the folder", () => 
   it("is wired in the create dialog with the tree's passing line", () => {
     const create = appSource.slice(appSource.indexOf("await createJourneyWithGround({"), appSource.indexOf("} else if (journeyAdminDialog.mode === \"edit\")"));
     // CV-017.DS-003.US-1: the sections are written in the language of the form.
-    expect(create).toContain("writeAgreement: (slug, language) => writeWorkingAgreement(slug, language),");
+    expect(create).toContain("writeAgreement: async (slug, language) => {");
+    expect(create).toContain("await writeWorkingAgreement(slug, language)");
     expect(create).toContain("progress: (message, phase) => { setJourneyRegistryRefreshState(phase === \"done\" ? \"succeeded\" : \"idle\"); setJourneyRegistryRefreshMessage(message); },");
   });
 });

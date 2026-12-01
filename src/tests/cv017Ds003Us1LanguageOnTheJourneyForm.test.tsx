@@ -222,7 +222,8 @@ describe("CV-017.DS-003.US-1 where the field is wired", () => {
   });
 
   it("creates with the form's language and keeps it for the Journey", () => {
-    expect(create).toContain("writeAgreement: (slug, language) => writeWorkingAgreement(slug, language),");
+    expect(create).toContain("writeAgreement: async (slug, language) => {");
+    expect(create).toContain("await writeWorkingAgreement(slug, language)");
     expect(create).toContain("keepLanguage: (slug, language) => setJourneyLanguageById((current) => ({ ...current, [slug]: language.code })),");
     expect(create).toContain("language: journeyLanguageByCode(journeyAdminLanguage) ?? newJourneyDefault,");
   });

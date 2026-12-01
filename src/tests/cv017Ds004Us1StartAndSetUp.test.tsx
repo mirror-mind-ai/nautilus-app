@@ -104,6 +104,15 @@ describe("CV-017.DS-004.US-1 the start in App.tsx", () => {
     expect(body).toContain("if (setUp && placeOpeningOver(");
   });
 
+  it("reads the briefing again once the app has written its sections, because the new Journey is selected before they are", () => {
+    // Found by the Navigator in the dev app: the Journey is selected as soon as the Core registers it, and the
+    // briefing's sections are written after the starting files, so the first read saw none and kept it.
+    const create = source.slice(source.indexOf("writeAgreement: async"), source.indexOf("keepLanguage:"));
+    expect(create).toContain("await writeWorkingAgreement(slug, language)");
+    expect(create).toContain("setJourneyBriefingReadNonce(");
+    expect(source).toMatch(/levelBriefingWanted, conversation\.id, journeyBriefingReadNonce\]/);
+  });
+
   it("starts without setting up as it always started", () => {
     expect(source).toContain("onStart={journeyThreadState.kind === \"absent\" && journeyStart.canStart ? () => void startSelectedJourney() : undefined}");
     expect(source).toContain("onStartWithout");

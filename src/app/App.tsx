@@ -6614,7 +6614,13 @@ export function App({ model }: AppProps) {
         },
         isRegistered: async (slug, folder) => registeredWithFolder(findJourneyById(await refreshJourneyRegistry(), slug), folder),
         settle: settleJourneyGround,
-        writeAgreement: (slug, language) => writeWorkingAgreement(slug, language),
+        // The Journey is selected as soon as the Core registers it, before the agreement is written, so what
+        // the not-started surface read first has none of it; reading again is what makes the offer appear.
+        writeAgreement: async (slug, language) => {
+          const written = await writeWorkingAgreement(slug, language);
+          setJourneyBriefingReadNonce((nonce) => nonce + 1);
+          return written;
+        },
         keepLanguage: (slug, language) => setJourneyLanguageById((current) => ({ ...current, [slug]: language.code })),
         progress: (message, phase) => { setJourneyRegistryRefreshState(phase === "done" ? "succeeded" : "idle"); setJourneyRegistryRefreshMessage(message); },
         fail: (message) => { setJourneyAdminState("failed"); setJourneyAdminMessage(message); },
