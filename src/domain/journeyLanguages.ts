@@ -55,3 +55,45 @@ export function webviewLanguageTags(source: { languages?: readonly string[]; lan
   if (source?.languages && source.languages.length > 0) return [...source.languages];
   return source?.language ? [source.language] : [];
 }
+
+/**
+ * CV-017.DS-003.TS-2: the language the app keeps for each Journey, a code by the Journey's id, in the
+ * app's preferences beside the Journey's image. The Navigator settled on 2026-11-30 that it is kept as
+ * a structured value and never read back from the briefing, whose Language section is only what the
+ * app writes from it for the agent. The preferences stay on one device and one channel.
+ */
+export type JourneyLanguageById = Record<string, string>;
+
+const JOURNEY_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
+
+/** The default for new Journeys: the one the person chose, or the system's while they choose none. */
+export function defaultNewJourneyLanguage(chosen: string | undefined, systemTags: readonly string[]): JourneyLanguage {
+  return journeyLanguageByCode(chosen) ?? systemJourneyLanguage(systemTags);
+}
+
+/** The language the app keeps for a Journey, when it keeps one. */
+export function keptJourneyLanguage(languages: JourneyLanguageById | undefined, journeyId: string): JourneyLanguage | undefined {
+  return languages && Object.prototype.hasOwnProperty.call(languages, journeyId) ? journeyLanguageByCode(languages[journeyId]) : undefined;
+}
+
+/** A chosen default the app carries; anything else is no choice. */
+export function parseNewJourneyLanguage(value: unknown): string | undefined {
+  return journeyLanguageByCode(value)?.code;
+}
+
+/**
+ * The map as the preferences file holds it. An entry whose id is not a Journey's or whose code the app does
+ * not carry is dropped alone; a value that is not a map is no map. Neither costs the rest of the file.
+ */
+export function parseJourneyLanguageById(value: unknown): JourneyLanguageById | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>)
+      .filter(([journeyId, code]) => JOURNEY_ID.test(journeyId) && journeyLanguageByCode(code) !== undefined),
+  ) as JourneyLanguageById;
+}
+
+/** The map without the Journeys the registry no longer holds, as the Journeys' images are. */
+export function sanitizeJourneyLanguageById(languages: JourneyLanguageById, isJourney: (journeyId: string) => boolean): JourneyLanguageById {
+  return Object.fromEntries(Object.entries(languages).filter(([journeyId]) => isJourney(journeyId)));
+}
