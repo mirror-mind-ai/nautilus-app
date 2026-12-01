@@ -26,7 +26,7 @@
 | ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |
 | ↳　DS-007 · Say What Linux Is | 🟡 Candidate · depois da DS-005 |
 | **CV-017 · Journeys Ready to Work In** | 🔵 In progress · a DS-001 concluída e integrada na `main` · a DS-002 concluída no ramo da CV-017, entra com a DS-003 e a DS-004 · a DS-003 puxada · as outras três não selecionadas |
-| ↳　DS-003 · The Journey's Language | 🟡 Planned · plano escrito, aguarda aprovação e a escolha da Decisão 2 · sem tradução por modelo |
+| ↳　DS-003 · The Journey's Language | 🔵 In progress · plano aprovado em 2026-11-30, idioma de cada Journey nas preferências do app · implementação no branch do CV-017 |
 | ↳　DS-004 · Start and Set Up | 🟡 Candidate · depois da DS-003 |
 | ↳　DS-005 · What the Canvas Shows on Day One | 🟡 Candidate · a US-1 não depende de nada |
 | ↳　DS-006 · Existing Journeys Under the Same Agreement | 🟡 Candidate · depois da DS-004 |

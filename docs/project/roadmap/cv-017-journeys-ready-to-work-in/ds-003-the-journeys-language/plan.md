@@ -5,7 +5,7 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** waiting for the Navigator's approval. The five child stories are traceable work packages of this one plan; the Navigator validates at the end, not after each one.
+**Status:** approved by the Navigator on 2026-11-30 ("aprovo o plano. Implemente."), with Decision 2 settled the other way: a Journey's language is kept in the app's preferences. The five child stories are traceable work packages of this one plan; the Navigator validates at the end, not after each one.
 
 ## Delivery Story
 
@@ -89,9 +89,10 @@ taken again at the first step of implementation, in a clean environment, before 
   3,000-character bound for each, so a change to one alone fails.
 - **The Portuguese text is read by the agent every turn**, like the English one, and only the Navigator
   can judge its words. It is drafted in full in the appendix for that.
-- **A Journey's language read from its briefing** holds only while the Language sentence stays as the
-  app wrote it. The agent is told to keep it; when it does not, the app knows no language for that
-  Journey, the check says the section changed, and the callers fall back to today's behaviour.
+- **A Journey's language kept in the app's preferences** (Decision 2) stays on one device and one
+  channel: the dev app and the installed app keep separate preferences, and another machine has none.
+  A Journey created in one shows no language in the other, and there the edit form offers none and the
+  canvas rule is today's; its briefing still names the language for the agent.
 - **The language of an edit is written while turns may read the briefing.** The write refuses a
   briefing that changed since it was read, as DS-002's does; a turn writing after that is the same
   narrow window DS-002 named.
@@ -108,31 +109,32 @@ taken again at the first step of implementation, in a clean environment, before 
    Portuguese, whose texts are written in Brazil's Portuguese; a language not on the list becomes
    English. The texts exist in English and Brazilian Portuguese; the other nine get the English texts
    with their name in the Language section.
-2. **Where a Journey's language lives.** Proposed: in the Language section of its briefing, which the
-   app writes and the agent reads every turn. It travels with the Mirror home to the installed app, the
-   dev app and another machine, and it cannot disagree with what the agent reads. The exploration had
-   already said that once the briefing has its language section, the briefing rules. The alternative,
-   as the scope first said, is the app's preferences beside the Journey's image: no read of the
-   briefing is needed, but it stays on one device and channel and can drift from the briefing. Only
-   the default for new Journeys lives in the preferences, in either case.
+2. **Where a Journey's language lives. Settled by the Navigator on 2026-11-30: in the app's
+   preferences**, a map from each Journey's id to its language code (`journeyLanguageById`), beside the
+   Journey's image and removed with it when the Journey is deleted. His reason: a structured value is
+   better than one read from the middle of a text the agent may change. The briefing's Language section
+   is what the app writes from that value for the agent to read; the app never reads the language back
+   from it. The proposal it replaces was the briefing's Language section itself. The default for new
+   Journeys lives in the same preferences.
 3. **The setting.** "Language for new Journeys", in Settings, You, with "Follow the system (<the
    language read>)" first and the eleven languages after it. Nothing is stored until the person
    chooses one; choosing "Follow the system" again removes it. The line under it says the app's own
    screens stay in English.
-4. **The edit form.** It reads the briefing when it opens and shows the language its Language section
-   names. A change, on save, rewrites the app's two sections in the new language through DS-002's write
-   path, after the Core's edit, and the dialog says so; the starting files and the sections the agent
-   wrote are not touched. A Journey whose briefing has no Language section from the app shows the
-   field as not available and nothing is written to it (DS-006 brings those Journeys in).
+4. **The edit form.** It shows the language the preferences keep for the Journey. A change, on save,
+   rewrites the app's two sections in the new language through DS-002's write path, after the Core's
+   edit, and only then is the new language kept; the line under the tree says the sections were
+   rewritten. The starting files and the sections the agent wrote are not touched. When the briefing
+   has neither of the app's sections the rewrite refuses, nothing is written and the language stays as
+   it was. A Journey with no language kept shows the field as not available (DS-006 brings those
+   Journeys in).
 5. **What follows the language and what does not.** The contents of the five starting files and of the
    app's two sections follow it. Folder names, file names and the briefing's section headings
    (`Language`, `Working Agreement`, `Description`, `Agentic Field`, `Trails`, `Current focus`) stay in
    English, as DS-002 fixed them, because the app and the agent find them by name. The app's screens
    and the body of the canvas messages stay in English.
-6. **The canvas prompts.** When the briefing names the Journey's language, the rule says it explicitly
+6. **The canvas prompts.** When the app keeps the Journey's language, the rule names it explicitly
    and tells the agent to write `canvas.md` and `canvas-instructions.md` in it whatever the language of
-   the message. When it does not, today's rule stays. The canvas surface reads the briefing when it
-   opens, the same read the panel makes.
+   the message. When it does not, today's rule stays. No briefing is read for it.
 7. **Where the validation runs.** In the throwaway home the dev app is still bound to,
    `~/Mirror Homes/cv017-ds002`, with the new Journeys created as children of `personal-growth`, so
    their folders land under `~/nautilus-teste/cv017-ds002/personal-growth/`. The CR307 binding stays
@@ -143,21 +145,22 @@ taken again at the first step of implementation, in a clean environment, before 
 - **TS-1** adds `src/domain/journeyLanguages.ts`: the list of Decision 1, a lookup by code, and
   `systemJourneyLanguage(languages)`, which reduces `navigator.languages` (or `[navigator.language]`
   where the list is empty) to one entry of it.
-- **TS-2** adds the optional `newJourneyLanguage` to the persisted preferences, parsed and saved like
-  `voiceLanguage`, absent meaning "Follow the system", and `defaultNewJourneyLanguage(setting, system)`.
-  With Decision 2 as proposed, `journeyLanguageOf(briefing)` returns the language the briefing's
-  Language section names, or nothing; with the alternative, a `journeyLanguageById` map in the same
-  preferences, removed when the Journey is deleted, as the image is.
+- **TS-2** adds two optional fields to the persisted preferences: `newJourneyLanguage`, absent meaning
+  "Follow the system", and `journeyLanguageById`, sanitized against the registry so a deleted Journey
+  loses its entry, as its image does. A code the app does not carry is dropped on reading and costs
+  nothing else. `defaultNewJourneyLanguage(setting, system)` gives the default.
 - **TS-3** has three parts. `journeyWorkingAgreement.ts` composes both sections in English or Brazilian
-  Portuguese (`workingAgreementSection(slug, language)`), and `journeyLanguageOf` and the check read the
-  Language sentence in either. `starting_files` in `journey_ground.rs` takes the language and returns
+  Portuguese (`workingAgreementSection(slug, language)`), and the check compares both sections with the
+  text of the language the app keeps for the Journey, or, when it keeps none, of the language the
+  Language sentence names in either. `starting_files` in `journey_ground.rs` takes the language and returns
   the English or Brazilian Portuguese texts; `settle_journey_ground` takes an optional `language`,
   English when absent. `languageRule` in `journeyCanvasPrompts.ts` takes the Journey's language when
-  known, and the canvas surface reads the briefing to give it.
+  the app keeps one.
 - **US-2** adds the setting to the You tab of Settings and passes its value to the create form.
 - **US-1** adds the Language field to the create form, filled with the default, and passes it to
-  `settle_journey_ground` and to the briefing write. The edit form reads the briefing, shows the
-  language, and on a change rewrites the app's sections after the Core's edit, as Decision 4 says.
+  `settle_journey_ground` and to the briefing write, and keeps it for the Journey once the Core accepts
+  it. The edit form shows the kept language and, on a change, rewrites the app's sections after the
+  Core's edit, as Decision 4 says.
 
 ## Non-Goals
 
@@ -193,9 +196,9 @@ Then the first has the English texts; the second has the English texts and its L
 Given the Portuguese Journey's language is changed to English in the edit form
 When the person saves
 Then the app's two sections are in English, the starting files and the agent's sections are unchanged,
-  and the dialog says the sections were rewritten
+  the app says the sections were rewritten, and the edit form shows English
 
-Given a Journey whose briefing has no Language section from the app
+Given a Journey for which the app keeps no language
 When the person opens its edit form or its canvas
 Then the language field is not available, nothing is written, and the canvas rule is today's
 
@@ -253,7 +256,7 @@ test no longer fits.
 
 ## Approval Gate
 
-Implementation does not start until the Navigator approves this plan, with Decision 2 chosen.
+The Navigator approved this plan on 2026-11-30, with Decision 2 settled for the preferences.
 Approval authorizes local implementation and local commits for the five children on the CV-017 branch,
 the use of the bound throwaway home of Decision 7, and nothing else. Validation acceptance, pushing,
 any release, closing `done` and the debt decisions remain the Navigator's explicit words.
@@ -356,12 +359,11 @@ Uma linha para cada trabalho e cada descoberta: onde está e o que diz.
 Uma linha para cada decisão: a decisão, a data e por quê.
 ```
 
-**The canvas rule, when the briefing names the language** (the canvas messages stay in English; for
-an English Journey the last sentence is left out):
+**The canvas rule, when the app keeps the Journey's language** (the canvas messages stay in English;
+for an English Journey the last sentence is left out):
 
 ```text
-Language. This Journey's language is Brazilian Portuguese (`pt-BR`), as its briefing says. Write
-everything in it, `canvas.md` and `canvas-instructions.md` included, whatever the language of this
+Language. This Journey's language is Brazilian Portuguese (`pt-BR`). Write everything in it, `canvas.md` and `canvas-instructions.md` included, whatever the language of this
 message. Do not translate anything into English.
 ```
 

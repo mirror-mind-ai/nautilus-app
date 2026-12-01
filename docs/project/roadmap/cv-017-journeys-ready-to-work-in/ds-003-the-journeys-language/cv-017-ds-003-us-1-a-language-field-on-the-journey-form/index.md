@@ -16,12 +16,13 @@ So that its starting files, the app's sections of its briefing and the agent fol
 ## Outcome
 
 The create form has a Language field, filled with the default of US-2, and the create path passes it
-to the starting files, to the briefing's sections and to the Journey's language (TS-2). The edit form
-shows the language read from the briefing. When the person changes it and saves, the app rewrites its
-two sections in the new language through DS-002's write path, which refuses when the briefing changed
-since it was read; the starting files and every section the agent wrote stay as they are. A Journey
-whose briefing has no app Language section shows the field as not available, with one line saying
-that Journeys made before this version are brought in later (DS-006).
+to the starting files and to the briefing's sections, and keeps it for the Journey (TS-2) once the
+Core accepts it. The edit form shows the language kept for the Journey. When the person changes it and
+saves, the app rewrites its two sections in the new language through DS-002's write path, which
+refuses when the briefing changed since it was read or holds neither section, and keeps the new
+language only after that; the starting files and every section the agent wrote stay as they are. A
+Journey with no language kept shows the field as not available, with one line saying that Journeys
+made before this version are brought in later (DS-006).
 
 ## Acceptance Behavior
 
@@ -37,9 +38,9 @@ Then they hold the Brazilian Portuguese texts, and the edit form shows Brazilian
 Given that Journey's language is changed to English in the edit form
 When the person saves
 Then the Language and Working Agreement sections are in English, the starting files and the agent's
-  sections are unchanged, and the dialog says the two sections were rewritten
+  sections are unchanged, and the app says the two sections were rewritten
 
-Given a Journey whose briefing has no Language section from the app
+Given a Journey for which the app keeps no language
 When the person opens its edit form
 Then the language field is not available and nothing is written to its briefing
 ```

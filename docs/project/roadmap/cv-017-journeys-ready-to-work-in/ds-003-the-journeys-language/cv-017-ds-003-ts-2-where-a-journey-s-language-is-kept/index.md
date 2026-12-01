@@ -17,12 +17,12 @@ So that the app and the agent never read two different languages for the same Jo
 
 ## Outcome
 
-The default for new Journeys is kept in the app's preferences (`journey-preferences.json`, per home),
-and only when the person chooses one: absent means "Follow the system". A Journey's own language is
-kept where the plan's Decision 2 settles. Proposed: in the Language section of its briefing, the text
-the agent reads every turn, which travels with the Mirror home to the installed app, the dev app and
-another machine; the app reads it with the parser of TS-3. A Journey without that section has no
-language the app knows, and the app keeps today's behaviour for it.
+Both are kept in the app's preferences (`journey-preferences.json`, per home), as the Navigator
+settled on 2026-11-30 (the plan's Decision 2): a structured value, never read back from the briefing's
+text. The default for new Journeys is stored only when the person chooses one; absent means "Follow the
+system". Each Journey's language is a code in a map by the Journey's id, beside its image, and a
+Journey deleted from the registry loses its entry. A Journey with no entry has no language the app
+knows, and the app keeps today's behaviour for it. The preferences stay on one device and one channel.
 
 ## Acceptance Behavior
 
@@ -35,15 +35,15 @@ Given the person chose German for new Journeys
 When the preferences are saved and read back
 Then the default is German (de)
 
-Given a briefing whose Language section the app wrote in English or Brazilian Portuguese
-When the app reads the Journey's language
-Then it is that section's language
+Given Brazilian Portuguese kept for one Journey and a code the app does not carry for another
+When the preferences are saved and read back
+Then the first Journey's language is Brazilian Portuguese (pt-BR) and the second has none
 
-Given a briefing with no Language section, or one the app cannot read
-When the app reads the Journey's language
-Then there is none, and the callers fall back to what they do today
+Given a Journey that is no longer in the registry
+When the preferences are sanitized against it
+Then its language is gone with it
 ```
 
 ## Validation
 
-Vitest over the preference parsing and over the reading of a briefing's language.
+Vitest over the preference parsing and sanitizing.

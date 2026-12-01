@@ -38,16 +38,16 @@ env -i PATH="/usr/local/bin:/usr/bin:/bin" HOME="$(mktemp -d)" npm run -s roadma
 | Story | What the tests prove |
 |-------|----------------------|
 | TS-1 | Any `pt` reduces to Brazilian Portuguese; the first language on the list wins; an empty list or none on the list gives English; codes and names are the eleven of Decision 1 |
-| TS-2 | Preferences without a default read as "Follow the system" and store nothing; a chosen default survives a save and a read; the Journey's language is read from a Language section in either language, and none is read from a missing or changed one (or, with the alternative of Decision 2, the map survives a save and loses a deleted Journey) |
-| TS-3 | The English texts are unchanged; the Brazilian Portuguese starting files and sections are the appendix word for word, with only the name, description, date and slug as facts; the two agreements hold the same paths, commands and number of terms, each under 3,000 characters; a third language gets the English texts with its name; the check reads both languages as written; the canvas rule names the language when known and is today's when not |
+| TS-2 | Preferences without a default read as "Follow the system" and store nothing; a chosen default survives a save and a read; the map of each Journey's language survives a save and a read, drops a code the app does not carry, and loses a Journey no longer in the registry |
+| TS-3 | The English texts are unchanged; the Brazilian Portuguese starting files and sections are the appendix word for word, with only the name, description, date and slug as facts; the two agreements hold the same paths, commands and number of terms, each under 3,000 characters; a third language gets the English texts with its name; the check compares with the kept language's text, and reads both languages when none is kept; the canvas rule names the language when kept and is today's when not |
 | US-2 | The You tab shows the setting with "Follow the system (<language>)" first, the line about the app's screens, and the eleven languages; a choice reaches the create form; "Follow the system" removes it |
-| US-1 | The create form shows the language filled with the default and passes it to the files and the briefing; the edit form shows the briefing's language, rewrites only the app's sections on a change and says so, refuses a changed briefing, and offers no field to a briefing without the app's sections |
+| US-1 | The create form shows the language filled with the default, passes it to the files and the briefing, and keeps it once the Core accepts the Journey; the edit form shows the kept language, rewrites only the app's sections on a change and says so, refuses a changed briefing or one with neither section, and offers no field to a Journey with no language kept |
 
 ## Navigator Validation
 
 In the dev app, rebuilt from the CV-017 worktree and bound to `~/Mirror Homes/cv017-ds002`
 (Decision 7 of [the plan](plan.md)). Before the first step the agent confirms the binding, that only one
-`tauri:dev` runs, and that `personal-growth`'s briefing has no Language section from the app.
+`tauri:dev` runs, and that the app keeps no language for `personal-growth`.
 
 | Step | What the Navigator does | Expected observation | Pass | Fail |
 |------|-------------------------|----------------------|------|------|
@@ -58,7 +58,7 @@ In the dev app, rebuilt from the CV-017 worktree and bound to `~/Mirror Homes/cv
 | 5 | Open its canvas and press "Teach the agent to draw the canvas"; do not send | The message's last paragraph names Brazilian Portuguese (`pt-BR`) | The rule of the appendix is there | Today's rule, or no rule |
 | 6 | Choose English in Settings and create a second Journey under `personal-growth` | The English texts of DS-001 and DS-002 | The check names English (`en`) | Portuguese texts |
 | 7 | Choose Spanish and create a third one | The English texts; the Language section names Spanish (`es`) | The check names Spanish and says "as written" | Portuguese texts, or no language named |
-| 8 | Edit the first Journey, change its language to English and save | The dialog says the two sections were rewritten | The app's sections are in English, the files and the agent's sections still in Portuguese | Anything else changed, or nothing did |
+| 8 | Edit the first Journey, change its language to English and save | The line under the tree says the two sections were rewritten; the edit form shows English when opened again | The app's sections are in English, the files and the agent's sections still in Portuguese | Anything else changed, or nothing did |
 | 9 | Open the edit form of `personal-growth` | The language field is not available, with its line | Nothing is written to its briefing | A field to choose, or a write |
 | 10 | Choose "Follow the system" again | The setting names the system's language | Nothing is stored for it | A language stays stored |
 

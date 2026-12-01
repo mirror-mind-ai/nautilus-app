@@ -21,9 +21,10 @@ sections of the briefing (`src/domain/journeyWorkingAgreement.ts`) exist in Engl
 Portuguese, as drafted in the plan's appendix. In any other language they are in English, and the
 Language section names the language the agent must use. Folder names, file names and the briefing's
 section headings stay in English in every language, because the app and the agent find them by name.
-The briefing check (DS-002.TS-3) reads the Language section in either language and compares both
-sections with the text of the language it names. The canvas prompts (`journeyCanvasPrompts.ts`)
-name the Journey's language explicitly when the app knows it, and keep today's rule when it does not.
+The briefing check (DS-002.TS-3) compares both sections with the text of the language the app keeps
+for the Journey, and, when it keeps none, with the text of the language the Language sentence names in
+either language. The canvas prompts (`journeyCanvasPrompts.ts`) name the Journey's language explicitly
+when the app keeps it, and keep today's rule when it does not.
 
 ## Acceptance Behavior
 
@@ -44,7 +45,7 @@ Given a briefing whose app sections are in Brazilian Portuguese as the app write
 When the check reads it
 Then both sections are "as written" and the language is Brazilian Portuguese (pt-BR)
 
-Given a Journey whose briefing has the app's Language section
+Given a Journey whose language the app keeps
 When the canvas teaching or redraw message is composed
 Then its language rule names that language and says to write in it whatever the language of the message
 ```
