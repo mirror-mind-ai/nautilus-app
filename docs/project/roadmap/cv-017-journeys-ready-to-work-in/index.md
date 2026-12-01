@@ -6,7 +6,7 @@
 request to turn its design into this roadmap. DS-001 was pulled on 2026-11-29, validated and closed on
 2026-11-30 and integrated into `main` as the first unit of coherence. DS-002 was pulled, planned, built,
 validated and closed on 2026-11-30, its debt review deferred with five items; it is on the CV-017 branch and
-enters `main` together with DS-003 and DS-004. DS-003 was pulled, planned and approved the same day and is being built. The other three Delivery Stories are not selected.
+enters `main` together with DS-003 and DS-004. DS-003 was pulled, planned, approved and built the same day, and waits for the Navigator's validation. The other three Delivery Stories are not selected.
 
 ## Outcome
 

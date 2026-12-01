@@ -2,7 +2,10 @@
 
 # CV-017.DS-003.TS-2 - Where a Journey's Language Is Kept
 
-**Status:** 🟡 Planned
+**Status:** 🔵 In progress
+
+Built on 2026-11-30 (`dec664d2` on `cv-017-journeys-ready-to-work-in`); waits for the Navigator's
+validation of the Delivery Story.
 **Type:** Technical Story
 
 ---

@@ -81,4 +81,25 @@ that fails is a finding.
 
 ## Validation Evidence
 
-Pending implementation and validation.
+**Automated, on 2026-11-30, from the worktree in a clean environment.** Baseline before any change
+(`origin/main` was already in the branch): vitest 409 files, 3468 passed, 5 skipped; `tsc` clean; cargo
+657 passed, 14 ignored. After the five stories: vitest 415 files, 3539 passed, 5 skipped; `tsc` clean;
+cargo 663 passed, 14 ignored; the native command census still 136.
+
+| Story | Commit | Tests added |
+|-------|--------|-------------|
+| TS-1 | `4dce3f36` | `cv017Ds003Ts1SystemLanguage.test.ts` (7) |
+| TS-2 | `dec664d2` | `cv017Ds003Ts2LanguagePreferences.test.ts` (9) |
+| TS-3 | `43761fd1` | `cv017Ds003Ts3TextsInTheLanguage.test.ts` (17), `cv017Ds003Ts3KeptLanguageReachesItsReaders.test.tsx` (6), 5 Rust tests in `journey_ground.rs` and one in `main.rs` |
+| US-2 | `b3d7f0ac` | `cv017Ds003Us2LanguageForNewJourneys.test.tsx` (8) |
+| US-1 | `759f7656`, `4e58e00c` | `cv017Ds003Us1LanguageOnTheJourneyForm.test.tsx` (24) |
+
+Every new test file was run red before its code, except the TS-3 wiring test, written before the wiring
+and run only after it. The English texts did not change. Existing tests that changed, each with the
+reason in its commit: two DS-002 tests used `pt-BR` as an example of a language with no text of its own
+and now use Spanish; a CR112 test, a slice 4b test and the DS-001 and DS-002 create harnesses follow the
+new arguments (the canvas call's language, the edit branch's condition, the settle's language, the
+`keepLanguage` dependency). A look at the field and the setting, rendered with the app's CSS in the dark
+and daylight themes, found them in the dialog's and the You tab's patterns (`/private/tmp/ds003-visual`).
+
+**Navigator validation and the measured turn:** pending.
