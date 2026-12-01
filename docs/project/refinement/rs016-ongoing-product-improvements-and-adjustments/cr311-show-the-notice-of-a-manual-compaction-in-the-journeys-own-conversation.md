@@ -2,7 +2,7 @@
 
 # CR311: Show the Notice of a Manual Compaction in the Journey's Own Conversation
 
-**Status:** in_progress 2026-11-30, built on branch `cr311-compaction-notice-without-a-loaded-catalog` (`4528018e`), cut from the tag `v0.4.0-alpha.31`; published in alpha.32 on macOS and Windows (2026-11-30, as `bbc1a09a`), awaiting the Navigator's validation in use
+**Status:** done 2026-11-30, validated by the Navigator (`bbc1a09a`, in alpha.32); earlier: built on branch `cr311-compaction-notice-without-a-loaded-catalog` (`4528018e`), cut from the tag `v0.4.0-alpha.31`; published in alpha.32 on macOS and Windows (2026-11-30, as `bbc1a09a`), awaiting the Navigator's validation in use
 **Driver:** Navigator
 **Requested:** on 2026-11-30, from the dev app, as a defect: the manual compaction shows no notice on screen. The Navigator
 suspected a regression of CR308 or CR309, and asked for it to be checked before it was assumed.

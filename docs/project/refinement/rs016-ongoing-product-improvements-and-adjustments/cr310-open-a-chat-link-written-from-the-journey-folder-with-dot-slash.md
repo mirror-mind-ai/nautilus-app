@@ -2,7 +2,7 @@
 
 # CR310: Open a Chat Link Written from the Journey Folder with "./"
 
-**Status:** in_progress 2026-11-30, merged (`3b2be78e`) and in the alpha.31 build; waiting for the Navigator's validation
+**Status:** done 2026-11-30, validated by the Navigator (PR #39, `3b2be78e`, in alpha.31); earlier: merged (`3b2be78e`) and in the alpha.31 build; waiting for the Navigator's validation
 **Driver:** Rodrigo (`rodrigoimmaginario`), external contribution; evaluated and merged by the assistant
 **Requested:** contribution [PR #39](https://github.com/mirror-mind-ai/nautilus-app/pull/39), found in daily use on alpha.29 and
 not new in it; merged on the Navigator's word, 2026-11-30 ("sim, mesclar", with PR #38). Merge commit `3b2be78e`; the

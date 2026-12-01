@@ -2,7 +2,7 @@
 
 # CR298: Stop the App's Own Node Processes Before an Update Installs
 
-**Status:** in_progress 2026-11-30, option B chosen by the Navigator, merged (`985de12c`) and in the alpha.31 build; waiting for the Navigator's validation on the Windows virtual machine
+**Status:** done 2026-11-30, validated by the Navigator (PR #38, `985de12c`, in alpha.31); earlier: option B chosen by the Navigator, merged (`985de12c`) and in the alpha.31 build; waiting for the Navigator's validation on the Windows virtual machine
 **Driver:** Navigator
 **Requested:** on 2026-11-26, from the Windows 11 virtual machine, updating alpha.27 to alpha.28: the installer stopped with "Error opening file for writing: ...\Nautilus for Mirror\mirror-host\node\node.exe" and the choice Abort, Retry or Ignore. The Navigator pressed Retry after waiting a few seconds and the installation went on ("O Repetir e esperar funcionou, era isso mesmo"). The same update from alpha.26 to alpha.27 had run without the error.
 

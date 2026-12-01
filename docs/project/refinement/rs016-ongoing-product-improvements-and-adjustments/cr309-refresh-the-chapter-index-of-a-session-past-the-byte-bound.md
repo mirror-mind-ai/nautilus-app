@@ -2,7 +2,7 @@
 
 # CR309: Refresh the Chapter Index of a Session Past the Byte Bound
 
-**Status:** in_progress 2026-11-30, built and committed on branch `cr309-segment-manifest-past-the-bound` (`a512f45b`), cut from the tag `v0.4.0-alpha.30`; not released
+**Status:** done 2026-11-30, validated by the Navigator (`a512f45b`, in alpha.31); earlier: built and committed on branch `cr309-segment-manifest-past-the-bound` (`a512f45b`), cut from the tag `v0.4.0-alpha.30`; not released
 **Driver:** Navigator
 **Requested:** on 2026-11-30, in this Journey, after the report: "Estou recebendo esse erro na compactação da
 sessão grande: Pi Segment source exceeds its byte bound." Then: "sim, registre e construa. Sim, apareceu logo
