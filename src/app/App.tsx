@@ -373,7 +373,7 @@ import { defaultJourneyAltitude } from "./journeyAltitudePreview";
 import { normalizeJourneySurfaceSelection } from "./journeySurfaceAvailability";
 import { loadJourneyProjections } from "./journeyProjectionStorage";
 import { readJourneyCanvas } from "./journeyCanvasStorage";
-import { readJourneyBriefing, writeWorkingAgreement } from "./journeyBriefingStorage";
+import { readJourneyBriefing, rewriteWorkingAgreement, writeWorkingAgreement } from "./journeyBriefingStorage";
 import { readJourneyMemories } from "./journeyMemoryStorage";
 import { JourneyMemoryPanel, type JourneyMemoryPanelStatus } from "./JourneyMemoryPanel";
 import { memoryConversationTarget, type JourneyMemory, type MemoryConversationTarget } from "../domain/journeyMemory";
@@ -619,6 +619,7 @@ import {
 } from "../domain/journeyAppearance";
 import {
   defaultNewJourneyLanguage,
+  journeyLanguageByCode,
   keptJourneyLanguage,
   sanitizeJourneyLanguageById,
   systemJourneyLanguage,
@@ -626,6 +627,8 @@ import {
   type JourneyLanguageById,
 } from "../domain/journeyLanguages";
 import { NewJourneyLanguageSettings } from "./NewJourneyLanguageSettings";
+import { JourneyLanguageField } from "./JourneyLanguageField";
+import { changedJourneyLanguage, changeJourneyLanguage } from "../domain/journeyLanguageChange";
 import {
   addFileAttachments,
   MAX_FILE_ATTACHMENTS,
@@ -890,6 +893,8 @@ export function App({ model }: AppProps) {
   const [journeyAdminParent, setJourneyAdminParent] = useState("");
   const [journeyAdminPosition, setJourneyAdminPosition] = useState(0);
   const [journeyAdminPath, setJourneyAdminPath] = useState("");
+  // CV-017.DS-003.US-1: the language code on the form; empty on the edit form of a Journey with none kept.
+  const [journeyAdminLanguage, setJourneyAdminLanguage] = useState("");
   // CV-017.DS-001.TS-3: the ground a refused create already made, so a second attempt does not make it again.
   // CV-017.DS-001.US-1: "Create a folder for me" (default) or "Use an existing folder", and what the form reads of each.
   const [journeyAdminFolderChoice, setJourneyAdminFolderChoice] = useState<JourneyGroundChoice>("make");
@@ -6237,6 +6242,7 @@ export function App({ model }: AppProps) {
     setJourneyAdminParent(parentId); setJourneyAdminPosition(appendJourneyPosition(journeyRegistry, parentId));
     setJourneyAdminPath(""); setJourneyAdminMessage(undefined); setJourneyAdminState("idle"); setJourneyAdminPendingRequest(null);
     setJourneyAdminFolderChoice("make"); setJourneyGroundPreview(null); setJourneyGroundPreviewError(undefined);
+    setJourneyAdminLanguage(newJourneyDefault.code);
     setJourneyTreeMenuOpen(false); setJourneyItemMenu(null);
   }
 
@@ -6250,6 +6256,7 @@ export function App({ model }: AppProps) {
     setJourneyAdminDescription(journey.description ?? "");
     setJourneyAdminStatus(journey.status ?? "");
     setJourneyAdminPath(journey.projectPath ?? "");
+    setJourneyAdminLanguage(keptJourneyLanguage(journeyLanguageById, journeyId)?.code ?? "");
     setJourneyAppearanceMessage(undefined);
     setJourneyAdminMessage(undefined); setJourneyAdminState("idle"); setJourneyAdminPendingRequest(null); setJourneyItemMenu(null);
   }
@@ -6510,7 +6517,8 @@ export function App({ model }: AppProps) {
         },
         isRegistered: async (slug, folder) => registeredWithFolder(findJourneyById(await refreshJourneyRegistry(), slug), folder),
         settle: settleJourneyGround,
-        writeAgreement: (slug) => writeWorkingAgreement(slug),
+        writeAgreement: (slug, language) => writeWorkingAgreement(slug, language),
+        keepLanguage: (slug, language) => setJourneyLanguageById((current) => ({ ...current, [slug]: language.code })),
         progress: (message, phase) => { setJourneyRegistryRefreshState(phase === "done" ? "succeeded" : "idle"); setJourneyRegistryRefreshMessage(message); },
         fail: (message) => { setJourneyAdminState("failed"); setJourneyAdminMessage(message); },
         note: (message) => setJourneyAdminMessage((current) => (current ? `${current} ${message}` : message)),
@@ -6518,6 +6526,7 @@ export function App({ model }: AppProps) {
       }, {
         request: groundRequestFor({ ...intent, projectPath: journeyAdminFolderChoice === "existing" ? journeyAdminPath : "" }),
         payload: intent,
+        language: journeyLanguageByCode(journeyAdminLanguage) ?? newJourneyDefault,
       });
     } else if (journeyAdminDialog.mode === "edit") {
       /**
@@ -6538,22 +6547,39 @@ export function App({ model }: AppProps) {
         setJourneyAdminMessage(journeyAdministrationError(error));
         return;
       }
+      // CV-017.DS-003.US-1: a new language is the last step, after the Core's edit and the path, and the
+      // dialog closes only once its sections are rewritten; a refusal keeps it open with the old language.
+      const language = changedJourneyLanguage(journeyLanguageById, journeyId, journeyAdminLanguage);
       if (identity.kind === "update") {
-        const accepted = await executeJourneyMutation("update_journey", identity.payload, intent.kind === "unchanged");
-        if (!accepted || intent.kind === "unchanged") return;
+        const accepted = await executeJourneyMutation("update_journey", identity.payload, intent.kind === "unchanged" && !language);
+        if (!accepted || (intent.kind === "unchanged" && !language)) return;
       }
-      if (intent.kind === "unchanged") {
-        setJourneyAdminDialog(null);
-        setJourneyAdminState("idle");
-        setJourneyAdminMessage(undefined);
-        setJourneyAdminPendingRequest(null);
+      if (intent.kind !== "unchanged") {
+        const moved = intent.kind === "clear"
+          ? await executeJourneyMutation("clear_project_path", { journeyId }, !language)
+          : await executeJourneyMutation("set_project_path", { journeyId, projectPath: intent.projectPath }, !language);
+        if (!moved || !language) return;
+      }
+      if (language) {
+        const name = findJourneyById(journeyRegistry, journeyId)?.name ?? journeyId;
+        const from = keptJourneyLanguage(journeyLanguageById, journeyId) ?? language;
+        setJourneyAdminState("saving"); setJourneyAdminMessage(undefined);
+        await changeJourneyLanguage({
+          rewrite: rewriteWorkingAgreement,
+          keep: (id, kept) => setJourneyLanguageById((current) => ({ ...current, [id]: kept.code })),
+          progress: (message) => { setJourneyRegistryRefreshState("idle"); setJourneyRegistryRefreshMessage(message); },
+          fail: (message) => { setJourneyRegistryRefreshMessage(undefined); setJourneyAdminState("failed"); setJourneyAdminMessage(message); },
+          done: (message) => {
+            setJourneyAdminDialog(null); setJourneyAdminState("idle"); setJourneyAdminPendingRequest(null);
+            setJourneyRegistryRefreshState("succeeded"); setJourneyRegistryRefreshMessage(message);
+          },
+        }, { journeyId, name, from, to: language });
         return;
       }
-      if (intent.kind === "clear") {
-        await executeJourneyMutation("clear_project_path", { journeyId });
-      } else {
-        await executeJourneyMutation("set_project_path", { journeyId, projectPath: intent.projectPath });
-      }
+      setJourneyAdminDialog(null);
+      setJourneyAdminState("idle");
+      setJourneyAdminMessage(undefined);
+      setJourneyAdminPendingRequest(null);
     } else if (journeyAdminDialog.mode === "move") {
       await executeJourneyMutation("move_journey", { journeyId: journeyAdminDialog.journeyId, parentId: journeyAdminParent || null, position: journeyAdminPosition });
     } else {
@@ -9093,6 +9119,12 @@ export function App({ model }: AppProps) {
                   </select></label>
                 ) : null}
                 {journeyAdminDialog.mode === "edit" ? <small id="journey-uneditable-canonical" className="journey-admin-immutable-note">The slug is this Journey's id in Mirror. Its Conversations, memories and tasks are kept under it, so it cannot be changed here.</small> : null}
+                <JourneyLanguageField
+                  mode={journeyAdminDialog.mode === "create" ? "create" : "edit"}
+                  code={journeyAdminLanguage || undefined}
+                  onChange={setJourneyAdminLanguage}
+                  disabled={journeyAdminState === "saving"}
+                />
               </>
             ) : null}
             {journeyAdminDialog.mode === "edit" && journeyAdminDialog.journeyId ? (

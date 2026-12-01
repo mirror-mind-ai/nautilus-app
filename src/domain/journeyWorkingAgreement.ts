@@ -174,3 +174,26 @@ export async function writeFixedSectionsWith(
   await io.write(journeyId, content, briefing.updatedAt);
   return "written";
 }
+
+/**
+ * CV-017.DS-003.US-1: the app's sections rewritten in another language, when a Journey's language changes
+ * in the edit form. Like the create's write it composes from a fresh read and writes with that read's
+ * `updatedAt`. A briefing with neither section from the app is not touched: the app only rewrites what it
+ * wrote, and bringing older Journeys in is DS-006's.
+ */
+export async function rewriteFixedSectionsWith(
+  io: {
+    read: (journeyId: string) => Promise<JourneyBriefing>;
+    write: (journeyId: string, content: string, expectedUpdatedAt: string) => Promise<unknown>;
+  },
+  journeyId: string,
+  language: JourneyLanguage,
+): Promise<"written" | "unchanged" | "no_sections"> {
+  const briefing = await io.read(journeyId);
+  const headings = briefingSections(briefing.content.replace(/\r\n/g, "\n")).map((section) => section.heading);
+  if (!headings.includes(LANGUAGE_HEADING) && !headings.includes(WORKING_AGREEMENT_HEADING)) return "no_sections";
+  const content = withFixedSections(briefing.content, journeyId, language);
+  if (content === briefing.content) return "unchanged";
+  await io.write(journeyId, content, briefing.updatedAt);
+  return "written";
+}

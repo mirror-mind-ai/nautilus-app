@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { sanitizeJourneyBriefing, type JourneyBriefing } from "../domain/journeyBriefing";
-import { DEFAULT_JOURNEY_LANGUAGE, writeFixedSectionsWith, type JourneyLanguage } from "../domain/journeyWorkingAgreement";
+import { DEFAULT_JOURNEY_LANGUAGE, rewriteFixedSectionsWith, writeFixedSectionsWith, type JourneyLanguage } from "../domain/journeyWorkingAgreement";
 
 const UNREADABLE = "Mirror answered without the briefing.";
 
@@ -23,4 +23,9 @@ export async function writeJourneyBriefing(journeyId: string, content: string, e
 /** CV-017.DS-002.TS-2: the app's Language and Working Agreement sections, put into a Journey's briefing. */
 export async function writeWorkingAgreement(journeyId: string, language: JourneyLanguage = DEFAULT_JOURNEY_LANGUAGE): Promise<"written" | "unchanged"> {
   return writeFixedSectionsWith({ read: readJourneyBriefing, write: writeJourneyBriefing }, journeyId, language);
+}
+
+/** CV-017.DS-003.US-1: the app's two sections rewritten in a Journey's new language; nothing when the briefing has neither. */
+export async function rewriteWorkingAgreement(journeyId: string, language: JourneyLanguage): Promise<"written" | "unchanged" | "no_sections"> {
+  return rewriteFixedSectionsWith({ read: readJourneyBriefing, write: writeJourneyBriefing }, journeyId, language);
 }

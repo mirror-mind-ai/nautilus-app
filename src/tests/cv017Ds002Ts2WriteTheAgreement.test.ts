@@ -64,6 +64,8 @@ function harness(options: Options = {}) {
       calls.push(`writeAgreement:${slug}`);
       if (options.agreementFails) throw options.agreementFails;
     },
+    // CV-017.DS-003.US-1 keeps the Journey's language once Mirror holds it, proven in its own test.
+    keepLanguage: () => undefined,
     progress: (message, phase) => state.progress.push(`${phase}: ${message}`),
     fail: (message) => state.failed.push(message),
     note: (message) => state.notes.push(message),
@@ -122,7 +124,8 @@ describe("the create path writes the working agreement after the folder", () => 
 
   it("is wired in the create dialog with the tree's passing line", () => {
     const create = appSource.slice(appSource.indexOf("await createJourneyWithGround({"), appSource.indexOf("} else if (journeyAdminDialog.mode === \"edit\")"));
-    expect(create).toContain("writeAgreement: (slug) => writeWorkingAgreement(slug),");
+    // CV-017.DS-003.US-1: the sections are written in the language of the form.
+    expect(create).toContain("writeAgreement: (slug, language) => writeWorkingAgreement(slug, language),");
     expect(create).toContain("progress: (message, phase) => { setJourneyRegistryRefreshState(phase === \"done\" ? \"succeeded\" : \"idle\"); setJourneyRegistryRefreshMessage(message); },");
   });
 });

@@ -979,6 +979,11 @@ textarea {
 .journey-admin-dialog .journey-ground-choice input { flex: none; width: auto; margin: 0; padding: 0; }
 .journey-ground-notes { display: grid; gap: 4px; color: #9eb0b4; font-size: 0.72rem; }
 .journey-ground-notes p { margin: 0; overflow-wrap: anywhere; }
+/* CV-017.DS-003.US-1: the Journey's language, a label like the dialog's others with its notes under it. */
+.journey-language-field { display: grid; gap: 5px; }
+.journey-language-field label,
+.journey-language-field-label { display: grid; gap: 5px; color: #a9bdc2; font-size: 0.76rem; font-weight: 620; }
+.journey-language-field small { color: #819399; font-size: 0.72rem; line-height: 1.4; }
 .journey-admin-summary {
   padding: 9px 10px;
   border: 1px solid rgba(var(--ui-accent-rgb), 0.16);
@@ -2570,8 +2575,19 @@ button.journey-agent-status:focus-visible {
 }
 
 .new-journey-language-card small {
+  color: #8fa3a8;
   display: block;
+  font-size: 0.74rem;
+  line-height: 1.45;
   margin-top: 8px;
+}
+
+:is(
+  .app-shell[data-application-theme="daylight"],
+  .app-shell[data-application-theme="mist"],
+  .app-shell[data-application-theme="parchment"]
+) .new-journey-language-card small {
+  color: var(--light-muted);
 }
 
 .journey-menu button:not(:disabled):hover {
@@ -8853,6 +8869,9 @@ dd {
   .journey-appearance-fieldset > p,
   .journey-custom-image-control small,
   .journey-appearance-message,
+  .journey-language-field label,
+  .journey-language-field-label,
+  .journey-language-field small,
   .journey-ground-field legend,
   .journey-ground-notes
 ) {

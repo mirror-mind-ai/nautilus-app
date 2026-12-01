@@ -1,4 +1,5 @@
 import { journeyAdministrationError } from "./journeyMutation";
+import { ENGLISH, type JourneyLanguage } from "./journeyLanguages";
 
 /**
  * CV-017.DS-001.TS-3: the create path of a Journey. Mirror's Core registers only a folder that
@@ -75,9 +76,12 @@ export type CreateWithGroundDeps = {
    * would take an older Journey with the same id for the new one. Null when that could not be read.
    */
   isRegistered: (slug: string, folder: string) => Promise<boolean | null>;
-  settle: (input: { folder: string; name: string; description: string; outcome: GroundOutcome }) => Promise<SettledGround>;
-  /** CV-017.DS-002.TS-2: writes the app's two sections into the new Journey's briefing. */
-  writeAgreement: (slug: string) => Promise<unknown>;
+  /** CV-017.DS-003.TS-3: `language` is the Journey's language code; the starting files are written in it. */
+  settle: (input: { folder: string; name: string; description: string; outcome: GroundOutcome; language: string }) => Promise<SettledGround>;
+  /** CV-017.DS-002.TS-2: writes the app's two sections into the new Journey's briefing, in its language (DS-003). */
+  writeAgreement: (slug: string, language: JourneyLanguage) => Promise<unknown>;
+  /** CV-017.DS-003.US-1: keeps the Journey's language (TS-2), once Mirror holds the Journey. */
+  keepLanguage: (slug: string, language: JourneyLanguage) => void;
   /** A passing line while the briefing is written, and one once it is. */
   progress: (message: string, phase: "working" | "done") => void;
   /** The dialog is open: a message shown with the form. */
@@ -95,10 +99,10 @@ function asSentence(text: string): string {
  * CV-017.DS-002.TS-2: the fourth step, after the folder. Each write copies the whole Mirror database
  * first, so the tree says it is writing; the words of a failure come back for the caller to place.
  */
-async function writeAgreementOf(deps: CreateWithGroundDeps, request: JourneyGroundRequest): Promise<string | undefined> {
+async function writeAgreementOf(deps: CreateWithGroundDeps, request: JourneyGroundRequest, language: JourneyLanguage): Promise<string | undefined> {
   deps.progress(`Writing the working agreement into the briefing of ${request.name}…`, "working");
   try {
-    await deps.writeAgreement(request.slug);
+    await deps.writeAgreement(request.slug, language);
   } catch (error) {
     return journeyAdministrationError(error);
   }
@@ -109,10 +113,11 @@ async function writeAgreementOf(deps: CreateWithGroundDeps, request: JourneyGrou
 /** Make the folder, register, then fill it or give it back. True only when the Journey was registered. */
 export async function createJourneyWithGround(
   deps: CreateWithGroundDeps,
-  input: { request: JourneyGroundRequest; payload: Record<string, unknown> },
+  input: { request: JourneyGroundRequest; payload: Record<string, unknown>; language?: JourneyLanguage },
 ): Promise<boolean> {
   const { request } = input;
-  const settleInput = { name: request.name, description: request.description };
+  const language = input.language ?? ENGLISH;
+  const settleInput = { name: request.name, description: request.description, language: language.code };
   let prepared: PreparedGround;
   try {
     prepared = await deps.prepare(request);
@@ -124,13 +129,14 @@ export async function createJourneyWithGround(
   let reason: string | undefined;
   const registered = await deps.register({ ...input.payload, projectPath: folder }, (said) => { reason = said; });
   if (registered) {
+    deps.keepLanguage(request.slug, language);
     let filesProblem: string | undefined;
     try {
       await deps.settle({ folder, ...settleInput, outcome: "registered" });
     } catch (error) {
       filesProblem = `The Journey was created in ${folder}, but its starting files could not all be made: ${journeyAdministrationError(error)}`;
     }
-    const agreementProblem = await writeAgreementOf(deps, request);
+    const agreementProblem = await writeAgreementOf(deps, request, language);
     if (filesProblem && agreementProblem) {
       deps.report(`${asSentence(filesProblem)} Its working agreement could not be written into its briefing either: ${agreementProblem}`);
     } else if (filesProblem) {
@@ -149,13 +155,14 @@ export async function createJourneyWithGround(
     return false;
   }
   if (held) {
+    deps.keepLanguage(request.slug, language);
     try {
       await deps.settle({ folder, ...settleInput, outcome: "registered" });
       deps.note("Mirror did create this Journey after all, so its folder was kept and its starting files were made.");
     } catch (error) {
       deps.note(`Mirror did create this Journey after all, but its starting files could not all be made in ${folder}: ${journeyAdministrationError(error)}`);
     }
-    const agreementProblem = await writeAgreementOf(deps, request);
+    const agreementProblem = await writeAgreementOf(deps, request, language);
     if (agreementProblem) deps.note(`Its working agreement could not be written into its briefing: ${agreementProblem}`);
     return false;
   }
