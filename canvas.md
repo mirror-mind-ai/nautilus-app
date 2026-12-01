@@ -30,8 +30,8 @@
 | ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate · depois da DS-004 |
 | ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |
 | ↳　DS-007 · Say What Linux Is | 🟡 Candidate · depois da DS-005 |
-| **CV-017 · Journeys Ready to Work In** | 🔵 In progress · a DS-001 concluída e integrada na `main` · a DS-002 concluída no ramo da CV-017, entra com a DS-003 e a DS-004 · as outras quatro não selecionadas |
-| ↳　DS-003 · The Journey's Language | 🟡 Candidate · próxima puxada recomendada |
+| **CV-017 · Journeys Ready to Work In** | 🔵 In progress · a DS-001 concluída e integrada na `main` · a DS-002 concluída no ramo da CV-017, entra com a DS-003 e a DS-004 · a DS-003 puxada · as outras três não selecionadas |
+| ↳　DS-003 · The Journey's Language | 🟡 Planned · puxada em 2026-11-30 · aguarda a unidade de fluxo e o plano |
 | ↳　DS-004 · Start and Set Up | 🟡 Candidate · depois da DS-003 |
 | ↳　DS-005 · What the Canvas Shows on Day One | 🟡 Candidate · a US-1 não depende de nada |
 | ↳　DS-006 · Existing Journeys Under the Same Agreement | 🟡 Candidate · depois da DS-004 |
