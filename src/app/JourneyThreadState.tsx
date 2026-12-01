@@ -12,6 +12,18 @@ export function runtimeReadFailure(error: unknown): Extract<JourneyThreadDisplay
   return detail ? { kind: "unavailable", reason: "runtime_read_failed", detail } : { kind: "unavailable", reason: "runtime_read_failed" };
 }
 
+/**
+ * CV-017.DS-004.US-1: a Journey the app set up is offered Start and set up beside Start without setting up,
+ * under a notice that says what each does before the click. While the briefing is read the actions wait.
+ */
+export type JourneySetup = {
+  offer: "waiting" | "offered";
+  /** The folder the agent will work in, as the surface shows it. */
+  folder?: string;
+  onStartAndSetUp: () => void;
+  onStartWithout: () => void;
+};
+
 type Props = {
   journeyName: string;
   state: Exclude<JourneyThreadDisplayState, { kind: "ready" }>;
@@ -25,6 +37,7 @@ type Props = {
    * action must state its reason instead of disappearing.
    */
   startUnavailableReason?: string;
+  setup?: JourneySetup;
 };
 
 export function JourneyThreadState({
@@ -35,6 +48,7 @@ export function JourneyThreadState({
   error,
   onStart,
   startUnavailableReason,
+  setup,
 }: Props) {
   if (state.kind === "loading") {
     return <section className="journey-thread-state" role="status"><p className="eyebrow">Nautilus conversation</p><h2>Checking Journey conversation…</h2></section>;
@@ -76,6 +90,36 @@ export function JourneyThreadState({
         <h2>{provisioningPhaseLabel(startingPhase)}</h2>
         <p>Preparing one dedicated native pair for this Journey. No model is being invoked.</p>
         <div className="journey-thread-progress" aria-hidden="true"><span /></div>
+      </section>
+    );
+  }
+  if (setup?.offer === "waiting") {
+    return (
+      <section className="journey-thread-state" role="status">
+        <p className="eyebrow">Nautilus conversation</p>
+        <h2>This Journey has not started in Nautilus</h2>
+        <p>{journeyName} does not yet have a dedicated Nautilus conversation.</p>
+        <p className="journey-thread-unavailable">Reading the Journey's briefing from Mirror…</p>
+      </section>
+    );
+  }
+  if (setup?.offer === "offered") {
+    const enabled = Boolean(onStart);
+    return (
+      <section className="journey-thread-state" role="status">
+        <p className="eyebrow">Nautilus conversation</p>
+        <h2>This Journey has not started in Nautilus</h2>
+        <p>{journeyName} does not yet have a dedicated Nautilus conversation.</p>
+        <p className="journey-thread-setup-notice">
+          Start and set up opens the conversation with a message in the composer, written for you to read, change and send.
+          Once you send it, the agent will create and edit files in this Journey's folder{setup.folder ? `: ${setup.folder}` : ""}.
+        </p>
+        {error ? <p className="journey-thread-error">Start did not complete: {error}</p> : null}
+        <div className="journey-thread-actions">
+          <button type="button" className="journey-thread-start" disabled={!enabled} onClick={setup.onStartAndSetUp}>Start and set up</button>
+          <button type="button" className="journey-thread-start secondary-button" disabled={!enabled} onClick={setup.onStartWithout}>Start without setting up</button>
+        </div>
+        {startUnavailableReason ? <p className="journey-thread-unavailable" role="status">{startUnavailableReason}</p> : null}
       </section>
     );
   }

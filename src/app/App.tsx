@@ -214,6 +214,10 @@ import { JourneyProjectionNotice } from "./JourneyProjectionNotice";
 import { JourneyProjectionLoadingState } from "./JourneyProjectionLoadingState";
 import { JourneyThreadState, runtimeReadFailure, type JourneyThreadDisplayState } from "./JourneyThreadState";
 import { JourneyArrivalSurface } from "./JourneyArrivalSurface";
+import { journeySetupOffer, placeOpeningOver } from "./journeySetupOffer";
+import { checkBriefing } from "../domain/journeyBriefingCheck";
+import { journeyLevel } from "../domain/journeyLevel";
+import { openingMessage } from "../domain/journeyOpeningMessage";
 import { EmptyDesktopConversation } from "./EmptyDesktopConversation";
 import { FocusedConversationSidebar } from "./FocusedConversationSidebar";
 import { deriveConversationWork } from "./conversationWorkIndicator";
@@ -549,6 +553,7 @@ import {
   filterCollapsedJourneyTree,
   filterInactiveJourneyTree,
   findJourneyById,
+  journeyBreadcrumb,
   withoutAncestorsOf,
   isInactiveJourney,
   flattenJourneyRegistry,
@@ -1377,6 +1382,14 @@ export function App({ model }: AppProps) {
     { journeyId: "", status: "loading", content: "" },
   );
   const [journeyBriefingReadNonce, setJourneyBriefingReadNonce] = useState(0);
+  /**
+   * CV-017.DS-004: the briefing as the not-started surface and the empty conversation need it, to say
+   * whether the app set the Journey up and how far it is. It is its own read, so the panel's reading
+   * (above) is never turned back to "loading" by a change of conversation.
+   */
+  const [levelBriefingRead, setLevelBriefingRead] = useState<{ journeyId: string; status: BriefingReadStatus; content: string }>(
+    { journeyId: "", status: "loading", content: "" },
+  );
   const chatStreamRef = useRef<HTMLElement | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const composerInputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -1671,6 +1684,19 @@ export function App({ model }: AppProps) {
     ? undefined
     : describeAdmissionRefusal(piInvocationPresentation.reason, admissionRefusalContext);
   const mirrorCommitError = navigationPresentation.mirrorCommitError;
+  // CV-017.DS-004: what the selected Journey's briefing says of its level, and whether the app set it up.
+  const levelBriefing = levelBriefingRead.journeyId === selectedJourney ? levelBriefingRead : undefined;
+  const levelBriefingStatus: BriefingReadStatus = !runtimeBindingReady ? "failed" : levelBriefing?.status ?? "loading";
+  const levelCheck = levelBriefing?.status === "ready"
+    ? checkBriefing(levelBriefing.content, selectedJourney, selectedJourneyLanguage)
+    : undefined;
+  const selectedLevel = journeyLevel({
+    projectPath: selectedJourneyItem.projectPath,
+    preview: workspacePreviewFor(journeyWorkspaceReading, selectedJourney),
+    description: selectedJourneyItem.description,
+    check: levelCheck,
+  });
+  const setupOffer = journeySetupOffer({ read: levelBriefingStatus, check: levelCheck, level: selectedLevel });
   // CR093: a bounded contract rejection has a cause the Navigator can act on. Name it above
   // the raw reason code instead of leaving only a generic persistence sentence.
   const mirrorCommitExplanation = mirrorCommitError
@@ -2932,6 +2958,24 @@ export function App({ model }: AppProps) {
       cancelled = true;
     };
   }, [selectedJourney, registryLoaded, runtimeBindingReady, artifactsSurfaceSelected, journeyBriefingReadNonce]);
+
+  // CV-017.DS-004: read where it is needed (a Journey not started, or a conversation with nothing in it)
+  // and nowhere else, so a Journey being worked in pays nothing for it.
+  const levelBriefingWanted = journeyThreadState.kind === "absent"
+    || (journeyThreadState.kind === "ready" && messages.length === 0);
+  useEffect(() => {
+    if (!runtimeBindingReady || !selectedJourney || !registryLoaded || !levelBriefingWanted) return;
+    const journeyId = selectedJourney;
+    let cancelled = false;
+    setLevelBriefingRead({ journeyId, status: "loading", content: "" });
+    void readJourneyBriefing(journeyId)
+      .then((briefing) => { if (!cancelled) setLevelBriefingRead({ journeyId, status: "ready", content: briefing.content }); })
+      .catch(() => { if (!cancelled) setLevelBriefingRead({ journeyId, status: "failed", content: "" }); });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedJourney, registryLoaded, runtimeBindingReady, levelBriefingWanted, conversation.id, journeyBriefingReadNonce]);
 
   // The memory panel reads when it is open, and again when the Journey under it changes or the
   // person asks; closed, it costs nothing.
@@ -4791,13 +4835,27 @@ export function App({ model }: AppProps) {
     setRunStartReservation((current) => current === runtimeIdentity ? undefined : current);
   }
 
-  async function startSelectedJourney() {
+  // CV-017.DS-004.TS-1: the message of "Start and set up", from the facts the app knows now. The folder is
+  // the one read for the Journey's turns, so what the message says is what Pi receives.
+  function setupMessageFor(journeyId: string, journeyName: string, description: string | undefined): string {
+    const reading = journeyWorkspaceReadingRef.current;
+    return openingMessage({
+      id: journeyId,
+      name: journeyName,
+      chain: journeyBreadcrumb(journeyRegistry, journeyId).slice(0, -1),
+      description,
+      folder: reading?.journeyId === journeyId ? reading.preview.path : undefined,
+    }, keptJourneyLanguage(journeyLanguageById, journeyId));
+  }
+
+  async function startSelectedJourney(setUp = false) {
     // CR107: provisioning needs a validated binding and a free native slot for this Journey.
     // It deliberately does not require the global absence of runs: work in an unrelated
     // Journey is not a conflict, and treating it as one excluded most Journeys from the app.
     if (!journeyStart.canStart || journeyThreadState.kind !== "absent" || startingJourneyId) return;
     const ownerJourneyId = selectedJourney;
     const ownerJourneyName = selectedJourneyItem.name;
+    const ownerJourneyDescription = selectedJourneyItem.description;
     setStartingJourneyId(ownerJourneyId);
     setJourneyStartPhase("reserving_operation");
     setJourneyStartError(undefined);
@@ -4813,6 +4871,13 @@ export function App({ model }: AppProps) {
       setConversation(dedicatedConversation);
       setJourneyThreadState(classified);
       setPiContextState("not_initialized");
+      // CV-017.DS-004.US-1: Start and set up only places the message, written for the person to read,
+      // change and send. It never replaces what they had already written, and nothing is sent.
+      if (setUp && placeOpeningOver(draftRef.current)) {
+        setJourneyComposerDraft(ownerJourneyId, setupMessageFor(ownerJourneyId, ownerJourneyName, ownerJourneyDescription));
+        showConversation();
+        focusComposer();
+      }
     } catch (error) {
       if (selectedJourneyRef.current === ownerJourneyId) {
         setJourneyStartError(error instanceof Error ? error.message : String(error));
@@ -8204,6 +8269,14 @@ export function App({ model }: AppProps) {
             error={journeyStartError}
             onStart={journeyThreadState.kind === "absent" && journeyStart.canStart ? () => void startSelectedJourney() : undefined}
             startUnavailableReason={journeyThreadState.kind === "absent" ? journeyStart.unavailableReason : undefined}
+            setup={journeyThreadState.kind === "absent" && setupOffer !== "plain"
+              ? {
+                offer: setupOffer,
+                folder: workingFolder?.action.label,
+                onStartAndSetUp: () => void startSelectedJourney(true),
+                onStartWithout: () => void startSelectedJourney(),
+              }
+              : undefined}
           />
         ) : null}
 

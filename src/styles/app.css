@@ -7158,6 +7158,20 @@ dd {
   opacity: 0.75;
 }
 
+/* CV-017.DS-004.US-1: the notice before Start and set up, and the two actions side by side. */
+.journey-thread-setup-notice {
+  margin: 0.75rem auto 0;
+  max-width: 28rem;
+  font-size: 0.9rem;
+}
+
+.journey-thread-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
 .journey-thread-progress {
   position: relative;
   overflow: hidden;
