@@ -214,7 +214,8 @@ import { JourneyProjectionNotice } from "./JourneyProjectionNotice";
 import { JourneyProjectionLoadingState } from "./JourneyProjectionLoadingState";
 import { JourneyThreadState, runtimeReadFailure, type JourneyThreadDisplayState } from "./JourneyThreadState";
 import { JourneyArrivalSurface } from "./JourneyArrivalSurface";
-import { journeySetupOffer, placeOpeningOver } from "./journeySetupOffer";
+import { journeySetupOffer, openingLineVisible, placeOpeningOver } from "./journeySetupOffer";
+import { OpeningMessageLine } from "./OpeningMessageLine";
 import { checkBriefing } from "../domain/journeyBriefingCheck";
 import { journeyLevel } from "../domain/journeyLevel";
 import { openingMessage } from "../domain/journeyOpeningMessage";
@@ -1387,6 +1388,8 @@ export function App({ model }: AppProps) {
    * whether the app set the Journey up and how far it is. It is its own read, so the panel's reading
    * (above) is never turned back to "loading" by a change of conversation.
    */
+  /** CV-017.DS-004.US-2: the Journey whose composer holds the message the app placed; in memory only. */
+  const [openingPlacement, setOpeningPlacement] = useState<{ journeyId: string } | undefined>(undefined);
   const [levelBriefingRead, setLevelBriefingRead] = useState<{ journeyId: string; status: BriefingReadStatus; content: string }>(
     { journeyId: "", status: "loading", content: "" },
   );
@@ -2976,6 +2979,12 @@ export function App({ model }: AppProps) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedJourney, registryLoaded, runtimeBindingReady, levelBriefingWanted, conversation.id, journeyBriefingReadNonce]);
+
+  useEffect(() => {
+    if (openingPlacement && !openingLineVisible({ placement: openingPlacement, selectedJourney, draftBlank, messageCount: messages.length })) {
+      setOpeningPlacement(undefined);
+    }
+  }, [openingPlacement, selectedJourney, draftBlank, messages.length]);
 
   // The memory panel reads when it is open, and again when the Journey under it changes or the
   // person asks; closed, it costs nothing.
@@ -4875,6 +4884,7 @@ export function App({ model }: AppProps) {
       // change and send. It never replaces what they had already written, and nothing is sent.
       if (setUp && placeOpeningOver(draftRef.current)) {
         setJourneyComposerDraft(ownerJourneyId, setupMessageFor(ownerJourneyId, ownerJourneyName, ownerJourneyDescription));
+        setOpeningPlacement({ journeyId: ownerJourneyId });
         showConversation();
         focusComposer();
       }
@@ -8342,14 +8352,14 @@ export function App({ model }: AppProps) {
                   disabled: runtimeBusy,
                   onLoad: requestEarlierHistory,
                 }}
-                onChoose={(text) => setJourneyComposerDraft(selectedJourney, text)}
+                onChoose={(text) => { setOpeningPlacement(undefined); setJourneyComposerDraft(selectedJourney, text); }}
               />
             ) : null}
             {messages.length === 0 && journeyThreadState.kind === "ready" && selectedConversationSpace.kind === "journey_workspace" ? (
               <JourneyArrivalSurface
                 journeyName={selectedJourneyItem.name}
                 stage={selectedJourneyItem.stage}
-                onChoose={(text) => setJourneyComposerDraft(selectedJourney, text)}
+                onChoose={(text) => { setOpeningPlacement(undefined); setJourneyComposerDraft(selectedJourney, text); }}
               />
             ) : null}
             {messages.length > 0 && (historicalSegmentCount > 0 || historicalSegmentState === "error") ? (
@@ -8651,6 +8661,7 @@ export function App({ model }: AppProps) {
             onDismiss={() => setPromptCacheNoticeDismissed(conversation.id)}
 
           />
+          {openingLineVisible({ placement: openingPlacement, selectedJourney, draftBlank, messageCount: messages.length }) ? <OpeningMessageLine /> : null}
           <div className={`composer-input-wrap${fileDropActive ? " is-file-drop-active" : ""}`}>
             {fileDropActive ? <div className="file-drop-overlay" role="status">Drop files to attach</div> : null}
             <ComposerDraftInput

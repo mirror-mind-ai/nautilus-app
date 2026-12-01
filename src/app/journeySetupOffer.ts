@@ -21,3 +21,17 @@ export function journeySetupOffer({ read, check, level }: { read: BriefingReadSt
 export function placeOpeningOver(draft: string): boolean {
   return draft.trim() === "";
 }
+
+/**
+ * CV-017.DS-004.US-2: the line shows while the conversation is empty and the composer holds the message the
+ * app placed, changed or not. It goes when the message is sent, when the composer is emptied and when
+ * another Journey is selected; it is not kept across a restart.
+ */
+export function openingLineVisible({ placement, selectedJourney, draftBlank, messageCount }: {
+  placement: { journeyId: string } | undefined;
+  selectedJourney: string;
+  draftBlank: boolean;
+  messageCount: number;
+}): boolean {
+  return placement !== undefined && placement.journeyId === selectedJourney && !draftBlank && messageCount === 0;
+}

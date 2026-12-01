@@ -7158,6 +7158,13 @@ dd {
   opacity: 0.75;
 }
 
+/* CV-017.DS-004.US-2: the line over the composer says the app wrote the message and that it waits. */
+.opening-message-line {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
 /* CV-017.DS-004.US-1: the notice before Start and set up, and the two actions side by side. */
 .journey-thread-setup-notice {
   margin: 0.75rem auto 0;
