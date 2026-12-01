@@ -5,9 +5,10 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
-| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 2 in_progress |
+| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 3 in_progress |
 | ↳　CR300 · Build a Private Apple Silicon Test Bundle on the arm64 Runner | 🔵 in_progress · implementada · o Navigator envia o bundle ao Vinicius |
 | ↳　CR312 · Take the Code Fence Out With the Ariad Block It Held | 🔵 in_progress · publicada na alpha.32 · o app deixava uma caixa de código vazia onde o bloco Ariad devia aparecer · aguarda o Navigator |
+| ↳　CR314 · Take Ariad Blocks Out of the Live Comments of a Run | 🔵 in_progress · o turno recém-terminado mostrava o bloco cru até o turno seguinte · numa branch, sem release · aguarda o Navigator |
 
 ## Roadmap
 
