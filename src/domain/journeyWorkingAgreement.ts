@@ -1,4 +1,5 @@
 import { briefingSections, type JourneyBriefing } from "./journeyBriefing";
+import { ENGLISH, type JourneyLanguage } from "./journeyLanguages";
 
 /**
  * CV-017.DS-002.TS-1: the two sections the app owns in a Journey's briefing. The Language section
@@ -10,10 +11,10 @@ import { briefingSections, type JourneyBriefing } from "./journeyBriefing";
  * The agent writes the other sections (Description, Agentic Field, Trails); the app writes these two
  * when a Journey is created, and the briefing check (TS-3) compares them with what this module composes.
  */
-export type JourneyLanguage = { code: string; name: string };
+export type { JourneyLanguage };
 
-/** Until the form gives a language (DS-003), a Journey works in English. */
-export const DEFAULT_JOURNEY_LANGUAGE: JourneyLanguage = { code: "en", name: "English" };
+/** A Journey the form gave no language works in English. */
+export const DEFAULT_JOURNEY_LANGUAGE: JourneyLanguage = ENGLISH;
 
 export const LANGUAGE_HEADING = "Language";
 export const WORKING_AGREEMENT_HEADING = "Working Agreement";
