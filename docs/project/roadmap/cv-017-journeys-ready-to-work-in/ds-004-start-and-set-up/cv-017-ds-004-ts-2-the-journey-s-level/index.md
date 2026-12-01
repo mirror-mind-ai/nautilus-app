@@ -2,7 +2,9 @@
 
 # CV-017.DS-004.TS-2 - The Journey's Level
 
-**Status:** 🟡 Planned
+**Status:** 🔵 In progress
+
+Built on 2026-12-01 on the CV-017 branch (`1caccccf`); the suites are green ([test guide](../test-guide.md)). Waits for the Navigator's validation in the dev app.
 **Type:** Technical Story
 
 ---

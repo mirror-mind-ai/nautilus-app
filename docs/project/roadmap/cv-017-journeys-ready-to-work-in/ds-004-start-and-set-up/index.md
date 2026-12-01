@@ -2,10 +2,11 @@
 
 # CV-017.DS-004 - Start and Set Up
 
-**Status:** 🟡 Planned
+**Status:** 🔵 In progress
 
-Pulled on 2026-12-01, right after DS-003 closed. Flow unit `delivery_story`; the [plan](plan.md) and the
-[test guide](test-guide.md) were written the same day and wait for the Navigator's approval.
+Pulled on 2026-12-01, right after DS-003 closed. Flow unit `delivery_story`; the [plan](plan.md) was approved
+the same day and the five stories were built on the CV-017 branch with the suites green ([test guide](test-guide.md)).
+The Delivery Story waits for the Navigator's validation in the dev app.
 
 ## Outcome
 
@@ -19,11 +20,11 @@ Working Agreement; every other Journey starts as today until DS-006 (the plan's 
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| CV-017.DS-004.US-1 | Start and Set Up, or Start Without Setting Up | User Story | The not-started surface offers both actions, and a notice before the click says the agent will create and edit files in the Journey's folder | 🟡 Planned |
-| CV-017.DS-004.TS-1 | Compose the Opening Message | Technical Story | A pure composer in the style of `journeyCanvasPrompts.ts` injects the facts the app knows (name, description, parent chain, folder, language) into a message of about eighty words that opens a dialogue, asks no questions, carries none of the fixed text, and says explicitly, in the Journey's language, to write the briefing and to reply in that language from then on (the Navigator, 2026-11-30) | 🟡 Planned |
-| CV-017.DS-004.US-2 | Nothing Is Sent Until I Send | User Story | A line over the composer says the message was written for the person, can be edited, and is not sent until they send it | 🟡 Planned |
-| CV-017.DS-004.TS-2 | The Journey's Level | Technical Story | A pure function reads the level: ready to talk with a usable registered folder and a description, complete when the briefing passes the check of DS-002.TS-3; the icon and the canvas are invitations | 🟡 Planned |
-| CV-017.DS-004.US-3 | The Level Card in the Empty Conversation | User Story | A compact card shows what the Journey has and what it is invited to have, and goes away when the Journey is complete; proposed, for the Navigator to keep or remove: the card can fill the setup message, and the briefing panel says the level | 🟡 Planned |
+| CV-017.DS-004.US-1 | Start and Set Up, or Start Without Setting Up | User Story | The not-started surface offers both actions, and a notice before the click says the agent will create and edit files in the Journey's folder | 🔵 In progress |
+| CV-017.DS-004.TS-1 | Compose the Opening Message | Technical Story | A pure composer in the style of `journeyCanvasPrompts.ts` injects the facts the app knows (name, description, parent chain, folder, language) into a message of about eighty words that opens a dialogue, asks no questions, carries none of the fixed text, and says explicitly, in the Journey's language, to write the briefing and to reply in that language from then on (the Navigator, 2026-11-30) | 🔵 In progress |
+| CV-017.DS-004.US-2 | Nothing Is Sent Until I Send | User Story | A line over the composer says the message was written for the person, can be edited, and is not sent until they send it | 🔵 In progress |
+| CV-017.DS-004.TS-2 | The Journey's Level | Technical Story | A pure function reads the level: ready to talk with a usable registered folder and a description, complete when the briefing passes the check of DS-002.TS-3; the icon and the canvas are invitations | 🔵 In progress |
+| CV-017.DS-004.US-3 | The Level Card in the Empty Conversation | User Story | A compact card shows what the Journey has and what it is invited to have, and goes away when the Journey is complete; proposed, for the Navigator to keep or remove: the card can fill the setup message, and the briefing panel says the level | 🔵 In progress |
 
 ## Order
 

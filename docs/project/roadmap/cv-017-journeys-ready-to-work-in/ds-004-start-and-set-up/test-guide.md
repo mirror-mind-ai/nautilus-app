@@ -66,4 +66,30 @@ route the agent restores the CR307 binding, with the dev app stopped.
 
 ## Validation Evidence
 
-Pending implementation and validation.
+**Automated, on 2026-12-01, from the worktree in a clean environment.** Baseline before any change
+(`origin/main` already merged in): vitest 415 files, 3539 passed, 5 skipped. After the five stories: vitest
+420 files, 3582 passed, 5 skipped; `tsc` clean; `vite build` ok; cargo 663 passed, 14 ignored (no Rust
+changed); the native command census stays at 136. Every story was built test first: the failing test was run
+before its code, and went green before the next story began.
+
+| Story | Commit | Tests added |
+|-------|--------|-------------|
+| TS-1 | `7dcad703` | `cv017Ds004Ts1OpeningMessage.test.ts` (7) |
+| TS-2 | `1caccccf` | `cv017Ds004Ts2JourneyLevel.test.ts` (7) |
+| US-1 | `e27378d7` | `cv017Ds004Us1StartAndSetUp.test.tsx` (13) |
+| US-2 | `9e134f1b` | `cv017Ds004Us2NothingIsSentUntilISend.test.tsx` (6) |
+| US-3 | `bc7dfd30`, `1ac87f3c` | `cv017Ds004Us3LevelCard.test.tsx` (10) |
+
+Looked at in dark and daylight (the not-started surface with its notice and two actions, the level card and
+the line over the composer): the daylight card had no visible border and was given a neutral one.
+
+**The ground for the Navigator's route** (Decision 8 of the plan): the dev app is rebuilt from the CV-017
+worktree and bound to `~/Mirror Homes/cv017-ds002`. For step 2 the home holds a Journey the app did not
+set up, `livro-antigo` (a root Journey made with `mirror identity set journey`, whose briefing has no
+section from the app and no registered folder), created in that throwaway home only. The Journeys made in
+the DS-003 validation (for example "Diário de leitura") are in the same home and were probably started.
+
+**Not measured:** how long the briefing read makes the not-started surface wait (the plan's stop condition is
+about a second); WebKit 15 and WebView2 are declared, as before.
+
+**Navigator validation and the turn that sends the message:** pending.

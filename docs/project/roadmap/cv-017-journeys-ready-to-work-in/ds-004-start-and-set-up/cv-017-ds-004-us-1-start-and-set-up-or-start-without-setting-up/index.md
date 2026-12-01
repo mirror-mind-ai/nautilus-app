@@ -2,7 +2,9 @@
 
 # CV-017.DS-004.US-1 - Start and Set Up, or Start Without Setting Up
 
-**Status:** 🟡 Planned
+**Status:** 🔵 In progress
+
+Built on 2026-12-01 on the CV-017 branch (`e27378d7`); the suites are green ([test guide](../test-guide.md)). Waits for the Navigator's validation in the dev app.
 **Type:** User Story
 
 ---
