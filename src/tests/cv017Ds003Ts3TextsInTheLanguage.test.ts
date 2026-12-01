@@ -31,6 +31,8 @@ O app mantém esta seção como está. O jeito de trabalhar muda em \`process/ag
 - \`process/agreements.md\`: como trabalhamos aqui, cada acordo com a sua data e o seu motivo.
 - \`product/readme.md\`: o que o trabalho produz. \`product/decisions.md\`: cada decisão com a sua data e o seu motivo.
 
+**O Campo Agêntico.** O Campo Agêntico é a pasta desta Journey: tudo o que você enxerga a partir dela é o seu território de trabalho e a sua memória documental. Quando a pessoa pedir para trazer algo para o campo, ponha-o na pasta onde cabe, diga onde ficou e acrescente-o à seção \`## Agentic Field\` deste briefing se for um caminho principal. Copie em vez de mover o original, a menos que a pessoa peça para mover.
+
 **Termos de trabalho.** Padrões que a pessoa pode mudar:
 
 - Depois de mudar arquivos, diga o que mudou.

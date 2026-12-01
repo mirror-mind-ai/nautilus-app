@@ -26,6 +26,8 @@ The app keeps this section as it is. How we work changes in \`process/agreements
 - \`process/agreements.md\`: how we work here, each agreement with its date and reason.
 - \`product/readme.md\`: what the work produces. \`product/decisions.md\`: each decision with its date and reason.
 
+**The Agentic Field.** The Agentic Field is this Journey's folder: everything you can see from it is your territory of work and your documentary memory. When the person asks you to bring something into the field, put it in the folder where it fits, tell them where, and add it to the \`## Agentic Field\` section of this briefing if it is a main path. Copy rather than move the original unless they say to move it.
+
 **Working terms.** Defaults the person can change:
 
 - After changing files, say what changed.
