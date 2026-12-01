@@ -11519,3 +11519,17 @@ body.is-resizing-sidebar .app-shell { transition: none; }
 
 /* CR241: the button that lets the system name the microphones sits under the picker, not stretched. */
 .voice-model-picker .voice-input-allow { justify-self: start; }
+
+/* CV-017.DS-004.US-3: the level card in the empty conversation. Text only, in the muted register. */
+.journey-level-card {
+  align-self: center;
+  justify-self: center;
+  width: min(34rem, calc(100% - 3rem));
+  margin: 1rem auto;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  border-radius: 0.75rem;
+}
+
+.journey-level-card h3 { margin: 0 0 0.5rem; }
+.journey-level-card ul { margin: 0 0 0.75rem; padding-left: 1.1rem; line-height: 1.55; font-size: 0.9rem; }

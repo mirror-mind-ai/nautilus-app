@@ -46,3 +46,8 @@ export function journeyLevel({ projectPath, preview, description, check }: Journ
 export function setUpByTheApp(check: BriefingCheck | undefined): boolean {
   return check !== undefined && check.fixed.workingAgreement !== "missing";
 }
+
+/** CV-017.DS-004.US-3: the level in the Journey Briefing panel, one line, none of it a request. */
+export function levelLine(level: JourneyLevel): string {
+  return level.level === "complete" ? "Level: complete." : level.level === "ready_to_talk" ? "Level: ready to talk." : "Level: not ready to talk yet.";
+}

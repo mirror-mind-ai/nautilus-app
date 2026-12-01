@@ -17,6 +17,11 @@ export function journeySetupOffer({ read, check, level }: { read: BriefingReadSt
   return setUpByTheApp(check) && level.level !== "complete" ? "offered" : "plain";
 }
 
+/** CV-017.DS-004.US-3: the card shows for a Journey the app set up that is not complete, and for no other. */
+export function levelCardVisible(check: BriefingCheck | undefined, level: JourneyLevel): boolean {
+  return setUpByTheApp(check) && level.level !== "complete";
+}
+
 /** The message is placed only where the person has written nothing; their own words are never replaced. */
 export function placeOpeningOver(draft: string): boolean {
   return draft.trim() === "";

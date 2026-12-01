@@ -214,10 +214,11 @@ import { JourneyProjectionNotice } from "./JourneyProjectionNotice";
 import { JourneyProjectionLoadingState } from "./JourneyProjectionLoadingState";
 import { JourneyThreadState, runtimeReadFailure, type JourneyThreadDisplayState } from "./JourneyThreadState";
 import { JourneyArrivalSurface } from "./JourneyArrivalSurface";
-import { journeySetupOffer, openingLineVisible, placeOpeningOver } from "./journeySetupOffer";
+import { journeySetupOffer, levelCardVisible, openingLineVisible, placeOpeningOver } from "./journeySetupOffer";
+import { JourneyLevelCard } from "./JourneyLevelCard";
 import { OpeningMessageLine } from "./OpeningMessageLine";
 import { checkBriefing } from "../domain/journeyBriefingCheck";
-import { journeyLevel } from "../domain/journeyLevel";
+import { journeyLevel, levelLine, setUpByTheApp } from "../domain/journeyLevel";
 import { openingMessage } from "../domain/journeyOpeningMessage";
 import { EmptyDesktopConversation } from "./EmptyDesktopConversation";
 import { FocusedConversationSidebar } from "./FocusedConversationSidebar";
@@ -1700,6 +1701,18 @@ export function App({ model }: AppProps) {
     check: levelCheck,
   });
   const setupOffer = journeySetupOffer({ read: levelBriefingStatus, check: levelCheck, level: selectedLevel });
+  // The panel's own reading of the briefing, so its line is the level of what the panel shows.
+  const panelCheck = journeyBriefingRead.journeyId === selectedJourney && journeyBriefingRead.status === "ready"
+    ? checkBriefing(journeyBriefingRead.content, selectedJourney, selectedJourneyLanguage)
+    : undefined;
+  const panelLevelLine = panelCheck && setUpByTheApp(panelCheck)
+    ? levelLine(journeyLevel({
+      projectPath: selectedJourneyItem.projectPath,
+      preview: workspacePreviewFor(journeyWorkspaceReading, selectedJourney),
+      description: selectedJourneyItem.description,
+      check: panelCheck,
+    }))
+    : undefined;
   // CR093: a bounded contract rejection has a cause the Navigator can act on. Name it above
   // the raw reason code instead of leaving only a generic persistence sentence.
   const mirrorCommitExplanation = mirrorCommitError
@@ -4855,6 +4868,15 @@ export function App({ model }: AppProps) {
       description,
       folder: reading?.journeyId === journeyId ? reading.preview.path : undefined,
     }, keptJourneyLanguage(journeyLanguageById, journeyId));
+  }
+
+  // CV-017.DS-004.US-3: the level card's action. The same message as Start and set up, through the same
+  // function, and, like it, never over text the person already has in the composer.
+  function writeSetupMessage() {
+    if (!placeOpeningOver(draftRef.current)) return;
+    setJourneyComposerDraft(selectedJourney, setupMessageFor(selectedJourney, selectedJourneyItem.name, selectedJourneyItem.description));
+    setOpeningPlacement({ journeyId: selectedJourney });
+    focusComposer();
   }
 
   async function startSelectedJourney(setUp = false) {
@@ -8195,6 +8217,7 @@ export function App({ model }: AppProps) {
             briefingStatus={journeyBriefingRead.journeyId === selectedJourneyItem.id ? journeyBriefingRead.status : "loading"}
             briefingError={journeyBriefingRead.error}
             journeyLanguage={selectedJourneyLanguage}
+            briefingLevelLine={panelLevelLine}
             workspaceRoot={selectedJourneyItem.projectPath}
             homeDirectory={homeDirectory}
             storageChannel={runtimeChannel?.channel ?? "checking"}
@@ -8340,6 +8363,14 @@ export function App({ model }: AppProps) {
                 messageCount={messages.length}
                 historicalSegmentCount={historicalSegmentCount}
                 loadedHistoricalSegmentCount={loadedHistoricalSegmentCount}
+              />
+            ) : null}
+            {messages.length === 0 && journeyThreadState.kind === "ready" && levelCardVisible(levelCheck, selectedLevel) ? (
+              <JourneyLevelCard
+                level={selectedLevel}
+                folder={workingFolder?.action.label}
+                composerHasText={!draftBlank}
+                onWriteSetupMessage={writeSetupMessage}
               />
             ) : null}
             {messages.length === 0 && journeyThreadState.kind === "ready" && selectedConversationEntry?.kind === "desktop_conversation" ? (
