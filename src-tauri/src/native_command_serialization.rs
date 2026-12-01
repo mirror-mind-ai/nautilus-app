@@ -215,7 +215,10 @@ mod tests {
         // CV-017.DS-001 after the Navigator's validation: the create path is `prepare_journey_ground` (which
         // replaced `create_journey_ground`, so the count stands), then the Core, then `settle_journey_ground`,
         // which fills a registered Journey's folder or gives a refused one its folder back: 134 → 135.
-        assert_eq!(v.len(), 135, "the command census changed; update SOURCES or this count");
+        // CV-017.DS-002.TS-2 added `write_journey_briefing`, async like the installers: the embedded `mirror`
+        // copies the whole database before it writes, so the command guard is taken only for its two reads
+        // of the briefing, never while Mirror writes: 135 → 136.
+        assert_eq!(v.len(), 136, "the command census changed; update SOURCES or this count");
         v
     }
 

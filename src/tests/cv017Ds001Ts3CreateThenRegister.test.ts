@@ -51,6 +51,11 @@ function harness(options: Options = {}) {
       state.settlements.push(input);
       return options.settle ? options.settle(input.outcome) : settled();
     },
+    // CV-017.DS-002.TS-2's fourth step, proven in its own test; here it succeeds and says nothing.
+    writeAgreement: async () => undefined,
+    // CV-017.DS-003.US-1 keeps the Journey's language once Mirror holds it, proven in its own test.
+    keepLanguage: () => undefined,
+    progress: () => undefined,
     fail: (message) => state.failed.push(message),
     note: (message) => state.notes.push(message),
     report: (message) => state.reports.push(message),
@@ -67,7 +72,8 @@ describe("the create path makes the folder, registers, then fills it", () => {
     expect(await run(deps)).toBe(true);
     expect(calls).toEqual(["prepare", "register", "settle:registered"]);
     expect(state.registered).toEqual([payloadOf({ projectPath: FOLDER })]);
-    expect(state.settlements).toEqual([{ folder: FOLDER, name: "The Garden", description: "Vegetables.", outcome: "registered" }]);
+    // CV-017.DS-003.TS-3: the settle carries the Journey's language, English when the caller gives none.
+    expect(state.settlements).toEqual([{ folder: FOLDER, name: "The Garden", description: "Vegetables.", outcome: "registered", language: "en" }]);
     expect(state.failed).toEqual([]);
     expect(state.reports).toEqual([]);
   });
@@ -94,7 +100,7 @@ describe("a Journey the Core refuses leaves nothing on disk", () => {
     const { deps, state, calls } = harness({ accept: false, refusal: "A Journey with id garden now exists in Mirror." });
     expect(await run(deps)).toBe(false);
     expect(calls).toEqual(["prepare", "register", "isRegistered", "settle:refused"]);
-    expect(state.settlements).toEqual([{ folder: FOLDER, name: "The Garden", description: "Vegetables.", outcome: "refused" }]);
+    expect(state.settlements).toEqual([{ folder: FOLDER, name: "The Garden", description: "Vegetables.", outcome: "refused", language: "en" }]);
     expect(state.failed).toEqual(["A Journey with id garden now exists in Mirror. Nothing was created."]);
   });
 

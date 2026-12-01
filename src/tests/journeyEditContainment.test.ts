@@ -88,12 +88,14 @@ describe("Slice 4b — Edit Journey saves what Mirror accepts", () => {
 
   it("sends the identity first, the path second, and nothing when neither changed", () => {
     const branch = editBranch();
-    const identity = branch.indexOf('executeJourneyMutation("update_journey", identity.payload, intent.kind === "unchanged")');
+    // CV-017.DS-003.US-1: a change of language comes last, so the identity and the path close the dialog
+    // only when no language changed.
+    const identity = branch.indexOf('executeJourneyMutation("update_journey", identity.payload, intent.kind === "unchanged" && !language)');
     expect(identity).toBeGreaterThan(-1);
-    expect(branch).toContain('if (!accepted || intent.kind === "unchanged") return;');
+    expect(branch).toContain('if (!accepted || (intent.kind === "unchanged" && !language)) return;');
     expect(branch.indexOf('executeJourneyMutation("set_project_path"')).toBeGreaterThan(identity);
     expect(branch.indexOf('executeJourneyMutation("clear_project_path"')).toBeGreaterThan(identity);
-    expect(branch).toContain('if (intent.kind === "unchanged") {');
+    expect(branch).toContain('if (intent.kind !== "unchanged") {');
     expect(branch).toContain("setJourneyAdminDialog(null)");
   });
 

@@ -24,6 +24,9 @@ pub struct RuntimeChannelProfile {
     pub(crate) pi_bin: PathBuf,
     pub(crate) node_bin: PathBuf,
     pi_runtime_directory: PathBuf,
+    /// CV-017.DS-002.TS-2: the folder of the embedded `mirror` command's launchers, first on the
+    /// agent's PATH, when the runtime carries them.
+    mirror_launcher_directory: Option<PathBuf>,
     home: PathBuf,
     /// CR173: the app's own Anthropic provider, by its Pi extension when it is installed; CR275:
     /// or only an earlier pin's.
@@ -339,7 +342,10 @@ impl RuntimeChannelProfile {
         let node_directory = pi.node_bin.parent().map(Path::to_path_buf).unwrap_or_else(|| runtime_dir.clone());
         let anthropic = crate::anthropic_provider::anthropic_install(&app_data_root, &runtime_dir)
             .unwrap_or(crate::anthropic_provider::AnthropicInstall::Absent);
-        Ok(Self::from_home(channel, &home, &marked, pi.pi_bin, pi.node_bin, node_directory).with_anthropic_install(anthropic))
+        let launcher = crate::mirror_host_bridge::mirror_launcher_directory(&runtime_dir);
+        Ok(Self::from_home(channel, &home, &marked, pi.pi_bin, pi.node_bin, node_directory)
+            .with_anthropic_install(anthropic)
+            .with_mirror_launcher(launcher))
     }
 
     pub(crate) fn from_home(
@@ -362,9 +368,14 @@ impl RuntimeChannelProfile {
             pi_bin,
             node_bin,
             pi_runtime_directory,
+            mirror_launcher_directory: None,
             home: home.to_path_buf(),
             anthropic: crate::anthropic_provider::AnthropicInstall::Absent,
         }
+    }
+
+    pub(crate) fn with_mirror_launcher(self, mirror_launcher_directory: Option<PathBuf>) -> Self {
+        Self { mirror_launcher_directory, ..self }
     }
 
     pub(crate) fn with_anthropic_install(self, anthropic: crate::anthropic_provider::AnthropicInstall) -> Self {
@@ -434,13 +445,16 @@ impl RuntimeChannelProfile {
     }
 
     fn runtime_search_directories(&self) -> Vec<PathBuf> {
-        let mut directories = vec![
+        // CV-017.DS-002.TS-2: the embedded `mirror` comes before any `mirror` installed on the
+        // machine, so the agent's commands and the app use the same Core on the same home.
+        let mut directories: Vec<PathBuf> = self.mirror_launcher_directory.iter().cloned().collect();
+        directories.extend([
             self.pi_runtime_directory.clone(),
             self.node_bin
                 .parent()
                 .unwrap_or(Path::new("/usr/bin"))
                 .to_path_buf(),
-        ];
+        ]);
         directories.extend(runtime_search_directories(&self.home));
         directories.dedup();
         directories
@@ -510,6 +524,7 @@ impl RuntimeChannelProfile {
 #[cfg(test)]
 mod tests {
     use super::{runtime_search_directories, RuntimeChannel, RuntimeChannelProfile};
+    use std::path::PathBuf;
 
     #[test]
     fn the_desktops_anthropic_provider_replaces_the_persons_bridge() {
@@ -869,6 +884,25 @@ mod tests {
                 .get_envs()
                 .any(|(key, value)| key == removed && value.is_none()), "{removed} is not removed");
         }
+    }
+
+    /// CV-017.DS-002.TS-2: with the runtime's launchers, the agent's `mirror` is the embedded one,
+    /// ahead of every folder the machine has; without them the PATH is what it was.
+    #[test]
+    fn puts_the_embedded_mirror_first_on_the_agents_path() {
+        let base = RuntimeChannelProfile::for_home(RuntimeChannel::Development, Path::new("/Users/example"));
+        let path_of = |profile: &RuntimeChannelProfile| {
+            let mut command = Command::new("pi");
+            profile.apply_to_command(&mut command);
+            let value = command.get_envs().find(|(key, _)| *key == "PATH").and_then(|(_, value)| value).unwrap().to_os_string();
+            std::env::split_paths(&value).collect::<Vec<_>>()
+        };
+        let without = path_of(&base);
+        assert!(!without.contains(&PathBuf::from("/trusted/runtime/bin")));
+        let launcher = PathBuf::from("/trusted/runtime").join("bin");
+        let with = path_of(&base.clone().with_mirror_launcher(Some(launcher.clone())));
+        assert_eq!(with[0], launcher);
+        assert_eq!(with[1..], without[..]);
     }
 
     #[test]
