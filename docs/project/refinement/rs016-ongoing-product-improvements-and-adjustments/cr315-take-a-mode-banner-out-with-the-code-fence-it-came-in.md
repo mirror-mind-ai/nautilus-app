@@ -8,7 +8,7 @@
 
 ## Friction
 
-After the Navigator activated Explorer Mode in the conversation of `alissonvale-com`, the answer showed its first paragraphs as prose and then one large code box holding the rest of the message: monospaced, cut at the right edge, with `**` showing instead of bold, and a blank stretch at its top.
+After the Navigator activated Explorer Mode in a Journey's conversation, the answer showed its first paragraphs as prose and then one large code box holding the rest of the message: monospaced, cut at the right edge, with `**` showing instead of bold, and a blank stretch at its top.
 
 ## Cause
 
