@@ -2,9 +2,9 @@
 
 # CV-017.DS-004.US-2 - Nothing Is Sent Until I Send
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
 
-Built on 2026-12-01 on the CV-017 branch (`9e134f1b`); the suites are green ([test guide](../test-guide.md)). Waits for the Navigator's validation in the dev app.
+Closed by the Navigator on 2026-12-01 (validation accepted; debt review deferred, nine items).
 **Type:** User Story
 
 ---

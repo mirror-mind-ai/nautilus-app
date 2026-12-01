@@ -25,8 +25,7 @@
 | ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate · depois da DS-004 |
 | ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |
 | ↳　DS-007 · Say What Linux Is | 🟡 Candidate · depois da DS-005 |
-| **CV-017 · Journeys Ready to Work In** | 🔵 In progress · a DS-001 concluída e integrada na `main` · a DS-002 e a DS-003 concluídas no ramo da CV-017, entram com a DS-004 · a DS-004 construída · as outras duas não selecionadas |
-| ↳　DS-004 · Start and Set Up | 🔵 In progress · cinco histórias construídas no branch do CV-017 em 2026-12-01, suítes verdes · aguarda a validação do Navigator no app de dev |
+| **CV-017 · Journeys Ready to Work In** | 🔵 In progress · a DS-001 concluída e integrada na `main` · a DS-002, a DS-003 e a DS-004 concluídas no ramo da CV-017, aguardam a integração na `main` · as outras três não selecionadas |
 | ↳　DS-005 · What the Canvas Shows on Day One | 🟡 Candidate · a US-1 não depende de nada |
 | ↳　DS-006 · Existing Journeys Under the Same Agreement | 🟡 Candidate · depois da DS-004 |
 | ↳　DS-007 · A Journey Icon From an SVG | 🟡 Candidate · por último |
