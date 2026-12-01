@@ -6,7 +6,7 @@
 request to turn its design into this roadmap. DS-001 was pulled on 2026-11-29, validated and closed on
 2026-11-30 and integrated into `main` as the first unit of coherence. DS-002 was pulled, planned, built,
 validated and closed on 2026-11-30, its debt review deferred with five items; it is on the CV-017 branch and
-enters `main` together with DS-003 and DS-004. DS-003 was pulled, planned, built, validated and closed the same day, its debt review deferred with six items; it is on the CV-017 branch too, and enters `main` together with DS-002 and DS-004. DS-004 was pulled on 2026-12-01. The other two Delivery Stories are not selected.
+enters `main` together with DS-003 and DS-004. DS-003 was pulled, planned, built, validated and closed the same day, its debt review deferred with six items; it is on the CV-017 branch too, and enters `main` together with DS-002 and DS-004. DS-004 was pulled on 2026-12-01 and its plan written the same day for the Navigator's approval. The other two Delivery Stories are not selected.
 
 ## Outcome
 
@@ -114,6 +114,8 @@ These are facts read in the code, not decisions.
 - **What "complete" holds.** The exploration first listed canvas instructions and the icon in it; the
   canvas decision then moved the instructions out of day one. Read here as: the briefing passes the
   check, and the icon and the canvas remain invitations. The Navigator confirms when DS-004 is planned.
+  Proposed in DS-004's plan (Decision 2): ready to talk is a registered folder the turn can use and a
+  description; complete adds the six sections of the check with the app's two as written.
 
 ## Findings Outside This Capability
 

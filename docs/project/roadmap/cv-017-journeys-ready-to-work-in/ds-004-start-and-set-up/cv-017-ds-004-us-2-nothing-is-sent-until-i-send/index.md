@@ -1,6 +1,6 @@
 [< Parent](../index.md)
 
-# CV-017.DS-004.US-2 — Nothing Is Sent Until I Send
+# CV-017.DS-004.US-2 - Nothing Is Sent Until I Send
 
 **Status:** 🟡 Planned
 **Type:** User Story
@@ -9,31 +9,34 @@
 
 ## User Story
 
-As a user,
-I want to Nothing Is Sent Until I Send,
-So that I can receive the value of this story.
+As a person who finds a message already written in my composer,
+I want to be told that the app wrote it for me and that it waits for me,
+So that I read and change it before anything reaches the agent.
 
 ## Outcome
 
-Navigator can validate Nothing Is Sent Until I Send as an observable behavior.
+A line over the composer: "Nautilus wrote this message for you. Change it as you like: nothing is sent
+until you send it." It shows while the conversation is empty and the composer holds the message the app
+placed, changed or not, and goes when the message is sent, when the composer is emptied or when a
+starter replaces the text. It is not kept across a restart.
 
 ## Acceptance Behavior
 
 ```text
-Given the user is ready for Nothing Is Sent Until I Send
-When the user performs the planned action
-Then the expected observable behavior is visible
-And unrelated Delivery Story scope remains untouched
+Given the opening message placed by Start and set up
+When the person looks at the composer
+Then the line is over it
+
+Given the line shown
+When the person changes a word
+Then it stays
+
+Given the line shown
+When the person sends the message, empties the composer or chooses a starter
+Then it goes
 ```
-
-## Scope
-
-- Nothing Is Sent Until I Send
-
-## Out Of Scope
-
-- Sibling Delivery Story scope.
 
 ## Validation
 
-Navigator-visible validation route plus automated checks.
+Vitest over the line and the state that marks the placed message. In the dev app, steps 3 and 4 of
+[the test guide](../test-guide.md).
