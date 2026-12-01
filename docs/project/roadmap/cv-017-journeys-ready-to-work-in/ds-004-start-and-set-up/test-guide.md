@@ -99,4 +99,10 @@ briefing, so the first read found no Working Agreement and kept that answer. The
 (the creation bumps the briefing read when the agreement is written), with a test that holds the callback;
 the race itself was read in the code, not reproduced by a test, and the dev app is the proof.
 
+**Revised after the Navigator's second finding, 2026-12-01.** The opening message, the notice, the card and the
+Working Agreement's list of durable things were rewritten from the exploration (see the plan's revision).
+Tests held word for word: the message in both languages, the notice, the card; vitest 420 files, 3584 passed, 5
+skipped; tsc clean; vite build ok. Journeys created before this change carry the earlier Working Agreement and
+the check reads it as changed; create a new Journey for the route.
+
 **Navigator validation and the turn that sends the message:** pending.

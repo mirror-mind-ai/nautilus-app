@@ -27,3 +27,8 @@ TS-1 needs nothing. TS-2 needs TS-1. TS-3 needs TS-2. US-1 needs TS-3 and DS-004
 
 Every story above is done, the trial of TS-3 is recorded with the icons it refused and why, and a
 Journey in the dev app carries an image that started as its agent's `icon.svg`.
+
+**Already done in DS-004 (2026-12-01).** The opening message of Start and set up asks the agent to draw
+`icon.svg` and to convert it to `icon.png` with a tool the machine already has, and to say so when there is
+none. When this Delivery Story makes the app convert the SVG, that conversion sentence leaves the message
+(the Navigator's decision), and the agent writes only `icon.svg`.

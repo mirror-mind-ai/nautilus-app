@@ -241,6 +241,30 @@ The Navigator approved this plan on 2026-12-01 without changes. Approval authori
 use of the bound throwaway home of Decision 8, and nothing else. Validation acceptance, pushing, any
 release, closing `done` and the debt decisions remain the Navigator's explicit words.
 
+## Revision After the Navigator's First Try (2026-12-01)
+
+The Navigator tried the flow in the dev app and found the opening message plainer than what the exploration
+had settled, which was read again from its conversation of 2026-11-28. The Navigator approved a revised
+message, in English and Brazilian Portuguese, and two companion changes. This revision replaces the opening
+message of the appendix below; the notice and the card change as stated here; every other text stands.
+
+- **The opening message** writes the briefing whole and keeps its title, its Status and every section the
+  agent did not write; asks for a Description in prose; an Agentic Field with the main paths, what each holds
+  and what it is for; Trails with each finding, decision and document and its path; real Stage and Current
+  focus (written, not proposed); a two-level listing of the folder when it holds more than the starting files;
+  only the names of the children; `project/readme.md` filled in; an `icon.svg` and its conversion to
+  `icon.png` with a tool the machine already has, installing nothing, saying so when there is none; and an end
+  as the Working Agreement says. No Done condition. The app converts no image until DS-007, and the
+  conversion sentence leaves the message when it does.
+- **The notice** now begins by recommending the setup and saying the agent will help, then says what Start and
+  set up does and that the agent will create and edit files in the folder.
+- **The card** says what each missing section gives the person, not what it is.
+- **The Working Agreement** counts a new document or folder among the durable things and says where it goes
+  (where it fits, pointed to from the readme of its folder), in both languages. This changes the text DS-002
+  wrote; Journeys created before the change show the Working Agreement as not the app's text in the briefing
+  check, and the throwaway home has such Journeys.
+- **Not measured:** how the revised message behaves in a real turn; the length is about 330 words in English.
+
 ## Appendix: the Texts, as Drafted
 
 Facts the app injects are in braces; a sentence in square brackets is left out when its fact is missing.
