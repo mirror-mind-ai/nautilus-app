@@ -57,6 +57,7 @@ describe("CV-017.DS-004.US-1 the not-started surface", () => {
 
   it("says before the click what will happen, names the folder, and offers the two actions in order", () => {
     const html = render({ onStart: () => undefined, setup: setup("offered") });
+    expect(html).toContain("We recommend setting up a Journey before you use it. Your AI agent will help: it will read what you wrote about this Journey and write down what it learns, so it can work well here from the first message.");
     expect(html).toContain("Start and set up opens the conversation with a message in the composer, written for you to read, change and send.");
     expect(html).toContain(`Once you send it, the agent will create and edit files in this Journey&#x27;s folder: ${folder}.`);
     expect(html.indexOf("Start and set up</button>")).toBeGreaterThan(-1);

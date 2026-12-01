@@ -26,11 +26,12 @@ describe("CV-017.DS-004.US-3 the card", () => {
   it("says the Journey is ready to talk and what is not written yet", () => {
     const html = render(levelOf(APP, "caderno"));
     expect(html).toContain("Ready to talk");
-    expect(html).toContain("Folder: ~/Mirror Journeys/caderno.");
-    expect(html).toContain("Description: written.");
-    expect(html).toContain("Not written yet: Agentic Field, Trails.");
-    expect(html).toContain("Complete when the briefing has its six sections and the app&#x27;s two as written.");
-    expect(html).toContain("Also possible, never required: an image for the Journey and a canvas.");
+    expect(html).toContain("Folder: ~/Mirror Journeys/caderno. Your files live here, and the agent works here.");
+    expect(html).toContain("Description: written. The agent starts from it.");
+    expect(html).toContain("Agentic Field, not written yet: the map of the folder, so the agent knows where your files are and where to put new ones.");
+    expect(html).toContain("Trails, not written yet: where findings, decisions and documents are kept, so the work is not done twice.");
+    expect(html).toContain("Complete when the briefing has all its sections, and the app&#x27;s own two as it wrote them.");
+    expect(html).toContain("Also possible, never required: an image for the Journey, and a canvas, a page the agent draws to show where the work stands.");
     expect(html).toContain("Write the setup message");
   });
 
@@ -38,7 +39,7 @@ describe("CV-017.DS-004.US-3 the card", () => {
     const html = render(levelOf(APP, "caderno", { projectPath: undefined, description: "" }), { folder: "~/Mirror Journeys/caderno" });
     expect(html).toContain("Not ready to talk yet");
     expect(html).toContain("No folder of its own yet: the agent works in ~/Mirror Journeys/caderno.");
-    expect(html).toContain("No description yet.");
+    expect(html).toContain("No description yet. Without it the agent has little to start from.");
   });
 
   it("says when an app section is not the app's text", () => {

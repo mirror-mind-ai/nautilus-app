@@ -111,6 +111,7 @@ export function JourneyThreadState({
         <h2>This Journey has not started in Nautilus</h2>
         <p>{journeyName} does not yet have a dedicated Nautilus conversation.</p>
         <p className="journey-thread-setup-notice">
+          We recommend setting up a Journey before you use it. Your AI agent will help: it will read what you wrote about this Journey and write down what it learns, so it can work well here from the first message.
           Start and set up opens the conversation with a message in the composer, written for you to read, change and send.
           Once you send it, the agent will create and edit files in this Journey's folder{setup.folder ? `: ${setup.folder}` : ""}.
         </p>

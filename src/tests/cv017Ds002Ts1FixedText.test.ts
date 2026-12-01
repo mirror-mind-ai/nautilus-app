@@ -34,7 +34,7 @@ The app keeps this section as it is. How we work changes in \`process/agreements
 - Follow this Journey's language.
 - End a turn by recommending the next command the person can give.
 
-**End-of-turn review.** Before ending a turn, ask whether something durable happened: a decision, an agreement, a fact about the work, a change of direction. If so, update the file it belongs to and say so in one line. If not, touch nothing. When the work has a shape of its own and there is no \`canvas-instructions.md\`, write it and a first \`canvas.md\`, and say so in one line; after that, redraw \`canvas.md\` only when what it shows has changed.
+**End-of-turn review.** Before ending a turn, ask whether something durable happened: a decision, an agreement, a fact about the work, a change of direction, a new document or folder. If so, update the file it belongs to, or put the new material where it fits and point to it from the readme of its folder, and say so in one line. If not, touch nothing. When the work has a shape of its own and there is no \`canvas-instructions.md\`, write it and a first \`canvas.md\`, and say so in one line; after that, redraw \`canvas.md\` only when what it shows has changed.
 
 **Learning.** When the person corrects how you work, record it in \`process/agreements.md\` with the date and the reason, and follow it from then on.
 

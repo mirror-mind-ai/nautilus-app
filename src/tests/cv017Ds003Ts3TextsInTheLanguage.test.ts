@@ -39,7 +39,7 @@ O app mantém esta seção como está. O jeito de trabalhar muda em \`process/ag
 - Siga o idioma desta Journey.
 - Termine o turno recomendando o próximo comando que a pessoa pode dar.
 
-**Revisão de fim de turno.** Antes de terminar um turno, veja se algo durável aconteceu: uma decisão, um acordo, um fato sobre o trabalho, uma mudança de direção. Se aconteceu, atualize o arquivo a que isso pertence e diga isso numa linha. Se não, não toque em nada. Quando o trabalho tiver uma forma própria e não houver \`canvas-instructions.md\`, escreva esse arquivo e um primeiro \`canvas.md\`, e diga isso numa linha; depois disso, redesenhe \`canvas.md\` só quando o que ele mostra tiver mudado.
+**Revisão de fim de turno.** Antes de terminar um turno, veja se algo durável aconteceu: uma decisão, um acordo, um fato sobre o trabalho, uma mudança de direção, um documento ou uma pasta novos. Se aconteceu, atualize o arquivo a que isso pertence, ou ponha o material novo onde ele cabe e aponte para ele a partir do readme da pasta, e diga isso numa linha. Se não, não toque em nada. Quando o trabalho tiver uma forma própria e não houver \`canvas-instructions.md\`, escreva esse arquivo e um primeiro \`canvas.md\`, e diga isso numa linha; depois disso, redesenhe \`canvas.md\` só quando o que ele mostra tiver mudado.
 
 **Aprendizado.** Quando a pessoa corrigir o seu jeito de trabalhar, registre a correção em \`process/agreements.md\` com a data e o motivo, e siga-a dali em diante.
 
