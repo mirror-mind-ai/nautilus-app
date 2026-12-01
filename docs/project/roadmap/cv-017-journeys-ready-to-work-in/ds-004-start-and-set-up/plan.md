@@ -263,6 +263,9 @@ message of the appendix below; the notice and the card change as stated here; ev
   (where it fits, pointed to from the readme of its folder), in both languages. This changes the text DS-002
   wrote; Journeys created before the change show the Working Agreement as not the app's text in the briefing
   check, and the throwaway home has such Journeys.
+- **The Agentic Field** is defined in the Working Agreement (the Journey's folder; what is brought into the
+  field goes where it fits, is told to the person and added to the briefing's Agentic Field section when it is
+  a main path; the original is copied, not moved, unless the person says so), in both languages.
 - **Not measured:** how the revised message behaves in a real turn; the length is about 330 words in English.
 
 ## Appendix: the Texts, as Drafted
