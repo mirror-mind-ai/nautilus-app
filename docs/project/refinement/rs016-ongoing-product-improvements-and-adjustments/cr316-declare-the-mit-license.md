@@ -2,7 +2,7 @@
 
 # CR316: Declare the MIT License
 
-**Status:** in_progress 2026-12-01, delivered on `main` in `7bdb3662` at the Navigator's word ("commit e push"), after reading the diffs and asking for the `authors` field to say the same thing as the copyright line; waiting for the Navigator's word to close as done
+**Status:** done 2026-12-01, closed by the Navigator after the Foundation application was submitted; delivered on `main` in `7bdb3662`, with the two pages the form asks for added in `9a77a9f0` and `5218de69`
 **Driver:** Navigator
 **Requested:** the Navigator, on 2026-12-01, answering the Windows signing demand brought by Rodrigo: the intention is MIT for the app, the same as the Core and the installer.
 
@@ -44,6 +44,12 @@ The public repository still shows no detected license, or a reader who opens the
 
 ## Ordering and Dependencies
 
-This CR blocks the Foundation application, because the application names the license of a public project and the reviewer follows that link. The application itself is the Navigator's own act, outside this workbench; it is not a Change Request. It carries one question of its own, whether the Foundation limits signing volume, which is asked in the form and answered there.
+This CR blocked the Foundation application, because the application names the license of a public project and the reviewer follows that link. The application itself was the Navigator's own act, outside this workbench, and it is not a Change Request.
 
-The order is: this CR reaches the default branch, the Navigator applies, and only then does the Windows signing work become capturable with a known scope (SignPath's CI route, or a paid certificate if the Foundation refuses). That later work is not captured here, because its shape depends on the answer.
+What the application needed beyond the declaration, and what this CR therefore ended up carrying, was two pages it asks for by URL. The download page: the Windows section of the README now says that signing is being arranged through the SignPath Foundation (`9a77a9f0`), written in the future tense because the installer is not signed yet. The privacy policy: `docs/privacy.md` (`5218de69`), read from the source before writing it down, since the form asks for one when the software collects data and this app collects nothing.
+
+The order was: this CR reached the default branch, both pages answered, and the Navigator submitted the form on 2026-12-01 ("Form submitted"). The application also asked, in its `Reputation` field, only what is true: the embedded runtime's 4,285 npm downloads in November 2026, testers on both systems, and that adoption is a small circle today. The Foundation may still refuse on that field, which is a fact about the project and not a defect in the application.
+
+The Foundation's question about signing volume, which Rodrigo asked to have asked, has no field in the form. It goes by e-mail, to the address the Foundation answers from.
+
+The Windows signing work itself is not captured here, because its shape depends on the answer: SignPath's CI route if the Foundation accepts, a paid certificate if it refuses. It becomes capturable once that answer arrives.
