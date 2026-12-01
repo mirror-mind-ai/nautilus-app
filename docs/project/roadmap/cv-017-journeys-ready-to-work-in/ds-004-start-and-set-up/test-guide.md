@@ -92,4 +92,11 @@ the DS-003 validation (for example "Diário de leitura") are in the same home an
 **Not measured:** how long the briefing read makes the not-started surface wait (the plan's stop condition is
 about a second); WebKit 15 and WebView2 are declared, as before.
 
+**Found in the Navigator's first try, 2026-12-01.** A Journey created in the dev app never showed Start and set
+up. The Journey is selected as soon as the Core registers it, before the agreement is written into its
+briefing, so the first read found no Working Agreement and kept that answer. The home's briefing was right
+(it had the section, 2,334 characters); the surface had read too early. Fixed in the commit that follows US-3
+(the creation bumps the briefing read when the agreement is written), with a test that holds the callback;
+the race itself was read in the code, not reproduced by a test, and the dev app is the proof.
+
 **Navigator validation and the turn that sends the message:** pending.
