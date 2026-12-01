@@ -19,13 +19,65 @@ use std::sync::Mutex;
 const LEVELS: [&str; 3] = ["project", "process", "product"];
 
 const NO_DESCRIPTION: &str = "Not written yet. Say in a sentence what this Journey is for.";
+const NO_DESCRIPTION_PT: &str = "Ainda não escrito. Diga numa frase para que serve esta Journey.";
 
-/// The five starting files and their text, as paths inside the Journey's folder.
+/// CV-017.DS-003.TS-3: the languages the app has starting files of its own in, written by hand. A
+/// Journey in any other language gets the English files; its briefing's Language section names the
+/// language for the agent. The file and folder names stay English in every language.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum TextLanguage {
+    English,
+    BrazilianPortuguese,
+}
+
+impl TextLanguage {
+    /// The texts for a Journey's language code, as the renderer names it (`pt-BR`); English otherwise.
+    pub(crate) fn of(code: Option<&str>) -> Self {
+        match code {
+            Some("pt-BR") => Self::BrazilianPortuguese,
+            _ => Self::English,
+        }
+    }
+}
+
+/// The five starting files in English. The preview reads only their paths, which every language shares.
 pub(crate) fn starting_files(name: &str, description: &str, date: &str) -> Vec<(&'static str, String)> {
-    let purpose = match description.trim() {
-        "" => NO_DESCRIPTION,
+    starting_files_in(TextLanguage::English, name, description, date)
+}
+
+/// The five starting files and their text in a language, as paths inside the Journey's folder.
+pub(crate) fn starting_files_in(language: TextLanguage, name: &str, description: &str, date: &str) -> Vec<(&'static str, String)> {
+    match language {
+        TextLanguage::English => english_files(name, description, date),
+        TextLanguage::BrazilianPortuguese => portuguese_files(name, description, date),
+    }
+}
+
+fn purpose_or<'a>(description: &'a str, missing: &'a str) -> &'a str {
+    match description.trim() {
+        "" => missing,
         text => text,
-    };
+    }
+}
+
+fn portuguese_files(name: &str, description: &str, date: &str) -> Vec<(&'static str, String)> {
+    let purpose = purpose_or(description, NO_DESCRIPTION_PT);
+    vec![
+        (
+            "project/readme.md",
+            format!(
+                "# {name}\n\n## Propósito\n\n{purpose}\n\n## Etapa\n\nAinda não definida.\n\n## Próximos passos\n\n- Nenhum ainda.\n\n## Caminhos\n\n- `project/`: o que é a Journey e onde ela está.\n- `process/`: como o trabalho é feito aqui.\n- `product/`: o que o trabalho produz e decide.\n"
+            ),
+        ),
+        ("project/history.md", format!("# Histórico\n\n- {date}: A Journey começou.\n")),
+        ("process/agreements.md", "# Acordos\n\nUma linha para cada regra vigente: a regra, a data em que foi definida e por quê.\n".to_string()),
+        ("product/readme.md", "# Produto\n\nUma linha para cada trabalho e cada descoberta: onde está e o que diz.\n".to_string()),
+        ("product/decisions.md", "# Decisões\n\nUma linha para cada decisão: a decisão, a data e por quê.\n".to_string()),
+    ]
+}
+
+fn english_files(name: &str, description: &str, date: &str) -> Vec<(&'static str, String)> {
+    let purpose = purpose_or(description, NO_DESCRIPTION);
     vec![
         (
             "project/readme.md",
@@ -416,6 +468,66 @@ mod tests {
         for ((_, first), (_, second)) in one.iter().zip(two.iter()) {
             let masked = first.replace("NAME-ONE", "NAME-TWO").replace("TEXT-ONE", "TEXT-TWO").replace(DATE, "2030-01-01");
             assert_eq!(masked, *second);
+        }
+    }
+
+    // CV-017.DS-003.TS-3: the five files written by hand in Brazilian Portuguese, the plan's appendix as the
+    // Navigator approved it on 2026-11-30. A change to the words is a change here.
+    #[test]
+    fn the_five_files_in_brazilian_portuguese_have_one_tested_text() {
+        let files = starting_files_in(TextLanguage::BrazilianPortuguese, "Diário de leitura", "Livros do curso.", DATE);
+        assert_eq!(files.iter().map(|(path, _)| *path).collect::<Vec<_>>(), FIVE);
+        assert_eq!(
+            files[0].1,
+            "# Diário de leitura\n\n## Propósito\n\nLivros do curso.\n\n## Etapa\n\nAinda não definida.\n\n## Próximos passos\n\n- Nenhum ainda.\n\n## Caminhos\n\n- `project/`: o que é a Journey e onde ela está.\n- `process/`: como o trabalho é feito aqui.\n- `product/`: o que o trabalho produz e decide.\n"
+        );
+        assert_eq!(files[1].1, "# Histórico\n\n- 2026-11-29: A Journey começou.\n");
+        assert_eq!(files[2].1, "# Acordos\n\nUma linha para cada regra vigente: a regra, a data em que foi definida e por quê.\n");
+        assert_eq!(files[3].1, "# Produto\n\nUma linha para cada trabalho e cada descoberta: onde está e o que diz.\n");
+        assert_eq!(files[4].1, "# Decisões\n\nUma linha para cada decisão: a decisão, a data e por quê.\n");
+    }
+
+    #[test]
+    fn a_journey_in_brazilian_portuguese_without_a_description_says_so_in_portuguese() {
+        let files = starting_files_in(TextLanguage::BrazilianPortuguese, "Diário", " ", DATE);
+        assert!(files[0].1.contains("## Propósito\n\nAinda não escrito. Diga numa frase para que serve esta Journey.\n"), "{}", files[0].1);
+    }
+
+    #[test]
+    fn nothing_but_the_name_the_description_and_the_date_enters_the_portuguese_files() {
+        let one = starting_files_in(TextLanguage::BrazilianPortuguese, "NAME-ONE", "TEXT-ONE", DATE);
+        let two = starting_files_in(TextLanguage::BrazilianPortuguese, "NAME-TWO", "TEXT-TWO", "2030-01-01");
+        for ((_, first), (_, second)) in one.iter().zip(two.iter()) {
+            let masked = first.replace("NAME-ONE", "NAME-TWO").replace("TEXT-ONE", "TEXT-TWO").replace(DATE, "2030-01-01");
+            assert_eq!(masked, *second);
+        }
+    }
+
+    #[test]
+    fn only_brazilian_portuguese_has_starting_files_of_its_own() {
+        assert_eq!(TextLanguage::of(Some("pt-BR")), TextLanguage::BrazilianPortuguese);
+        for code in [None, Some("en"), Some("es"), Some("pt"), Some("PT-BR"), Some("")] {
+            assert_eq!(TextLanguage::of(code), TextLanguage::English, "{code:?}");
+        }
+        assert_eq!(starting_files_in(TextLanguage::English, "The Garden", "Vegetables.", DATE), starting_files("The Garden", "Vegetables.", DATE));
+    }
+
+    #[test]
+    fn a_registered_journey_in_brazilian_portuguese_gets_its_files_as_they_were_composed() {
+        let root = scratch("registered-pt");
+        let folder = root.join("Jornadas").join("diario");
+        let files = starting_files_in(TextLanguage::BrazilianPortuguese, "Diário de leitura", "Livros do curso.", DATE);
+        let made = prepare_ground(&folder).unwrap();
+        remember_prepared(&folder, made);
+
+        settle_ground(&folder, Outcome::Registered, &files).unwrap();
+
+        for (path, text) in &files {
+            let mut written = folder.clone();
+            for part in path.split('/') {
+                written = written.join(part);
+            }
+            assert_eq!(fs::read_to_string(&written).unwrap(), *text, "{path}");
         }
     }
 

@@ -34,7 +34,7 @@ describe("manual compaction presentation", () => {
     // A compaction occupies one conversation (CR308). The card is state on a single App, so it
     // has to carry the conversation it belongs to and be rendered only there — the outcome phases
     // outlive the in-flight claim, so the claim alone cannot gate the surface.
-    expect(appSource).toContain("const selectedCompactionNotice = compactionNoticeOf(compactionNotices, selectedWorkspace);");
+    expect(appSource).toContain("const selectedCompactionNotice = compactionNoticeOf(compactionNotices, compactionWorkspace);");
     const start = appSource.indexOf("putCompactionNotice(current, {");
     expect(appSource.slice(start, start + 160)).toContain("journeyId: authority.journeyId,");
     expect(appSource.slice(start, start + 160)).toContain("threadId: authority.threadId,");
@@ -69,11 +69,13 @@ describe("manual compaction presentation", () => {
     const opening = body.slice(0, body.indexOf("try {"));
     expect(opening).toContain('type: "run_started"');
 
-    const settled = body.slice(body.indexOf('status: "completed"'), body.indexOf("} catch (error) {"));
+    // CR309: the chapter index has a catch of its own inside the success; the compaction's is the one that names `message`.
+    const compactionCatch = body.indexOf("} catch (error) {\n      const message");
+    const settled = body.slice(body.indexOf('status: "completed"'), compactionCatch);
     expect(settled).toContain('type: "run_finished"');
     expect(settled).toContain("selected: selectedJourneyRef.current === authority.journeyId");
 
-    const failure = body.slice(body.indexOf("} catch (error) {"), body.indexOf("} finally {"));
+    const failure = body.slice(compactionCatch, body.indexOf("} finally {"));
     expect(failure).not.toContain("run_finished");
   });
 

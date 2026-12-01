@@ -103,9 +103,26 @@ export function stripMirrorSurfaceBlocks(content: string): string {
   const surfaces = captureMirrorSurfaces(content);
   let stripped = content;
   for (const surface of [...surfaces].reverse()) {
-    stripped = `${stripped.slice(0, surface.start)}${stripped.slice(surface.end)}`;
+    const { start, end } = widenToEmptiedFence(stripped, surface.start, surface.end);
+    stripped = `${stripped.slice(0, start)}${stripped.slice(end)}`;
   }
   return stripped.replace(/\n{3,}/g, "\n\n").trim();
+}
+
+const FENCE_OPENING_BEFORE = /(?:^|\n)[ \t]*```[\w-]*[ \t]*\n\s*$/;
+const FENCE_CLOSING_AFTER = /^\s*\n[ \t]*```[ \t]*(?=\n|$)/;
+
+/**
+ * CR312: an agent may hand a block back inside a code fence. Taking the block out of the fence left
+ * an empty code box in the chat where the component belongs, so the range grows to the fence when
+ * the block was all the fence held. A fence with anything else in it, or one that was empty, stays.
+ */
+function widenToEmptiedFence(text: string, start: number, end: number): { start: number; end: number } {
+  const opening = FENCE_OPENING_BEFORE.exec(text.slice(0, start));
+  const closing = FENCE_CLOSING_AFTER.exec(text.slice(end));
+  if (!opening || !closing) return { start, end };
+  const fenceStart = start - opening[0].length + (opening[0].startsWith("\n") ? 1 : 0);
+  return { start: fenceStart, end: end + closing[0].length };
 }
 
 export function normalizeMirrorSurfaceContent(content: string): string {

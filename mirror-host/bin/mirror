@@ -1,0 +1,11 @@
+#!/bin/sh
+# CV-017.DS-002.TS-2: the `mirror` command of the Core Nautilus embeds. The app puts this folder
+# first on the PATH of the agent's turns, so the agent and the app use the same Core on the same
+# home. It runs the app's own Node on that Core, both found beside this file; the home comes from
+# MIRROR_HOME, MIRROR_USER and DB_PATH, which the app sets for every turn. On Windows, Pi runs its
+# commands in Git Bash, which reaches this file too, and Node is `node/node.exe` there.
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P) || exit 1
+runtime=$(dirname -- "$here")
+node="$runtime/node/bin/node"
+[ -x "$node" ] || node="$runtime/node/node.exe"
+exec "$node" "$runtime/node_modules/mirror-mind/bin/mirror.js" "$@"

@@ -4,6 +4,7 @@ import {
   composeCanvasRedrawPrompt,
   composeCanvasTeachingPrompt,
 } from "../domain/journeyCanvasPrompts";
+import type { JourneyLanguage } from "../domain/journeyLanguages";
 
 /**
  * CR112: hosts the drawing a Journey's agent keeps. The app supplies the slot, when it was drawn,
@@ -21,6 +22,8 @@ type JourneyCanvasSurfaceProps = {
    * and the app has to carry it in. It is never displayed here.
    */
   journeyBriefing?: string;
+  /** CV-017.DS-003.TS-3: the language the app keeps for this Journey; named in the prompts in place of the excerpt. */
+  journeyLanguage?: JourneyLanguage;
   canvas: JourneyCanvasViewState;
   onCompose: (message: string) => void;
   onReload: () => void;
@@ -74,12 +77,12 @@ export function JourneyCanvasSurface(props: JourneyCanvasSurfaceProps) {
   );
 }
 
-function TeachingAction({ journeyName, journeyBriefing, onCompose }: Pick<JourneyCanvasSurfaceProps, "journeyName" | "journeyBriefing" | "onCompose">) {
+function TeachingAction({ journeyName, journeyBriefing, journeyLanguage, onCompose }: Pick<JourneyCanvasSurfaceProps, "journeyName" | "journeyBriefing" | "journeyLanguage" | "onCompose">) {
   return (
     <button
       type="button"
       className="secondary-button"
-      onClick={() => onCompose(composeCanvasTeachingPrompt(journeyName, journeyBriefing))}
+      onClick={() => onCompose(composeCanvasTeachingPrompt(journeyName, journeyBriefing, journeyLanguage))}
     >
       Teach the agent to draw on the canvas
     </button>
@@ -87,7 +90,7 @@ function TeachingAction({ journeyName, journeyBriefing, onCompose }: Pick<Journe
 }
 
 function canvasBody(props: JourneyCanvasSurfaceProps) {
-  const { journeyName, journeyBriefing, canvas, onCompose, onReload, reloading } = props;
+  const { journeyName, journeyBriefing, journeyLanguage, canvas, onCompose, onReload, reloading } = props;
 
   if (canvas.status === "loading") {
     return <p className="journey-canvas-state" role="status">Reading the canvas…</p>;
@@ -119,7 +122,7 @@ function canvasBody(props: JourneyCanvasSurfaceProps) {
           </p>
         </div>
         <div className="journey-canvas-actions">
-          <TeachingAction journeyName={journeyName} journeyBriefing={journeyBriefing} onCompose={onCompose} />
+          <TeachingAction journeyName={journeyName} journeyBriefing={journeyBriefing} journeyLanguage={journeyLanguage} onCompose={onCompose} />
         </div>
         <ComposeNotice />
       </>
@@ -182,12 +185,12 @@ function canvasBody(props: JourneyCanvasSurfaceProps) {
         <button
           type="button"
           className="secondary-button"
-          onClick={() => onCompose(composeCanvasRedrawPrompt(journeyName, journeyBriefing))}
+          onClick={() => onCompose(composeCanvasRedrawPrompt(journeyName, journeyBriefing, journeyLanguage))}
         >
           Ask the agent to redraw the canvas
         </button>
         {!canvas.instructionsPresent ? (
-          <TeachingAction journeyName={journeyName} journeyBriefing={journeyBriefing} onCompose={onCompose} />
+          <TeachingAction journeyName={journeyName} journeyBriefing={journeyBriefing} journeyLanguage={journeyLanguage} onCompose={onCompose} />
         ) : null}
       </div>
       <ComposeNotice />

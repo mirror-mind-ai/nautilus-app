@@ -10,6 +10,7 @@
  */
 
 import { CANVAS_FILE_NAME, CANVAS_INSTRUCTIONS_FILE_NAME } from "./journeyCanvas";
+import type { JourneyLanguage } from "./journeyLanguages";
 
 /** A long description must not be able to push the prohibitions down the prompt. */
 export const CANVAS_BRIEFING_EXCERPT_MAX_CHARS = 600;
@@ -23,7 +24,8 @@ export const CANVAS_BRIEFING_EXCERPT_MAX_CHARS = 600;
  * description. CR105 measured that the briefing never reaches a Desktop turn, so the agent cannot
  * read it and the app has to carry it in.
  */
-function languageRule(briefing?: string): string {
+function languageRule(briefing?: string, language?: JourneyLanguage): string {
+  if (language) return keptLanguageRule(language);
   const trimmed = briefing?.trim();
   if (!trimmed) {
     return `Language. Write everything in the language this Journey's own documents are written
@@ -39,6 +41,17 @@ documents are in Portuguese, so is everything you write.`;
 
 Write everything in the language of that description and of this Journey's own documents, not in
 the language of this request. Do not translate anything into English.`;
+}
+
+/**
+ * CV-017.DS-003.TS-3: a Journey whose language the app keeps (TS-2) is named, so no excerpt has to stand
+ * in for it. The rest of the message stays in English, which is why the files are named here as well.
+ */
+function keptLanguageRule(language: JourneyLanguage): string {
+  const rule = `Language. This Journey's language is ${language.name} (\`${language.code}\`). Write everything in it,
+\`${CANVAS_FILE_NAME}\` and \`${CANVAS_INSTRUCTIONS_FILE_NAME}\` included, whatever the language of this message.`;
+  return language.code === "en" ? rule : `${rule} Do not
+translate anything into English.`;
 }
 
 /**
@@ -66,7 +79,7 @@ blockquotes, and inline bold, italic and code. Do not use links of any kind; the
 literal text.
 - Do not change anything else in this Journey.`;
 
-export function composeCanvasTeachingPrompt(journeyName: string, briefing?: string): string {
+export function composeCanvasTeachingPrompt(journeyName: string, briefing?: string, language?: JourneyLanguage): string {
   return `I want this Journey, ${journeyName}, to keep a durable drawing of what is happening in
 it, in a file named exactly ${CANVAS_FILE_NAME} at the root of this Journey, beside JOURNEY.md.
 Nautilus renders that file in a Canvas tab. It assigns no meaning to what you draw there:
@@ -90,10 +103,10 @@ job, not the app's. Tell me where you wrote it, so I know where to edit it later
 
 ${drawingRules}
 
-${languageRule(briefing)}`;
+${languageRule(briefing, language)}`;
 }
 
-export function composeCanvasRedrawPrompt(journeyName: string, briefing?: string): string {
+export function composeCanvasRedrawPrompt(journeyName: string, briefing?: string, language?: JourneyLanguage): string {
   return `Please redraw the canvas for this Journey, ${journeyName}.
 
 Read ${CANVAS_INSTRUCTIONS_FILE_NAME} at the root of this Journey and follow it. Then rewrite
@@ -105,5 +118,5 @@ what belongs there.
 
 ${drawingRules}
 
-${languageRule(briefing)}`;
+${languageRule(briefing, language)}`;
 }

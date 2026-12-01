@@ -12,9 +12,10 @@ export async function prepareJourneyGround(request: JourneyGroundRequest): Promi
 /**
  * CV-017.DS-001.TS-3: the last step, once the Core has answered. A registered Journey gets its three
  * folders and five starting files; a refused one gets back the folders the prepare made. The native side
- * acts only on the folder the prepare answered.
+ * acts only on the folder the prepare answered. CV-017.DS-003.TS-3: the files are in the Journey's language
+ * when the app has them in it, and in English otherwise.
  */
-export async function settleJourneyGround(request: { folder: string; name: string; description: string; outcome: GroundOutcome }): Promise<SettledGround> {
+export async function settleJourneyGround(request: { folder: string; name: string; description: string; outcome: GroundOutcome; language: string }): Promise<SettledGround> {
   return invoke<SettledGround>("settle_journey_ground", { request });
 }
 

@@ -47,6 +47,10 @@ export const PI_INSTALLER_PATH = "mirror-host/pi-install.mjs";
 export const PI_AUTH_PATH = "mirror-host/pi-auth.mjs";
 // Slice 3d: the Pi extension that hands a turn its Mirror context.
 export const MIRROR_CONTEXT_PATH = "mirror-host/mirror-context.mjs";
+// CV-017.DS-002.TS-2: the `mirror` command of the embedded Core, for the agent's turns. The POSIX
+// script serves macOS and Git Bash on Windows; the `.cmd` serves cmd and PowerShell.
+export const LAUNCHER_DIR = "mirror-host/bin";
+export const LAUNCHER_FILES = ["mirror", "mirror.cmd"];
 export const PI_REGISTRY = "https://registry.npmjs.org/";
 
 export function readPin(root) {
@@ -237,6 +241,11 @@ function extractPackage(tarball, target) {
   execFileSync(tarExecutable(), ["-xzf", tarball, "-C", target, "--strip-components=1"]);
 }
 
+/** The sha256 of each launcher in the repository, by file name. */
+export function launcherHashes(root) {
+  return Object.fromEntries(LAUNCHER_FILES.map((name) => [name, sha256File(join(root, LAUNCHER_DIR, name))]));
+}
+
 /**
  * Lay out the host beside its core in `outDir`, which must not exist: `host.mjs`, the core and
  * `yaml` under `node_modules`, and a receipt. Without Node, so the host's tests can run it on any
@@ -258,6 +267,9 @@ export function layoutHost({ root, pin, outDir, node = null }) {
   mkdirSync(join(outDir, "anthropic"));
   copyFileSync(join(root, pin.anthropic.lockfile), join(outDir, "anthropic", "package-lock.json"));
   cpSync(join(root, pin.anthropic.source), join(outDir, "anthropic", "provider"), { recursive: true });
+  mkdirSync(join(outDir, "bin"));
+  for (const name of LAUNCHER_FILES) copyFileSync(join(root, LAUNCHER_DIR, name), join(outDir, "bin", name));
+  if (process.platform !== "win32") chmodSync(join(outDir, "bin", "mirror"), 0o755);
   writeFileSync(join(outDir, "pin-receipt.json"), `${JSON.stringify({
     schemaVersion: "1.0.0",
     ...(node ?? {}),
@@ -269,6 +281,7 @@ export function layoutHost({ root, pin, outDir, node = null }) {
     piInstaller: { sha256: sha256File(join(root, PI_INSTALLER_PATH)) },
     piAuth: { sha256: sha256File(join(root, PI_AUTH_PATH)) },
     mirrorContext: { sha256: sha256File(join(root, MIRROR_CONTEXT_PATH)) },
+    launcher: launcherHashes(root),
   }, null, 2)}\n`);
 }
 
@@ -366,6 +379,16 @@ export function checkRuntime({ root, pin, platform, dir }) {
   if (!existsSync(context) || sha256File(context) !== receipt.mirrorContext?.sha256) {
     problems.push("the runtime's mirror-context.mjs is not the one its receipt records");
   }
+  const current = launcherHashes(root);
+  if (LAUNCHER_FILES.some((name) => receipt.launcher?.[name] !== current[name])) {
+    problems.push(`the runtime's mirror launcher is not the current ${LAUNCHER_DIR}; rematerialize with --replace`);
+  }
+  for (const name of LAUNCHER_FILES) {
+    const launcher = join(dir, "bin", name);
+    if (!existsSync(launcher) || sha256File(launcher) !== receipt.launcher?.[name]) {
+      problems.push(`the runtime's bin/${name} is not the one its receipt records`);
+    }
+  }
   const lockCopy = join(dir, "pi", "package-lock.json");
   if (!existsSync(lockCopy) || sha256File(lockCopy) !== receipt.pi?.lockfileSha256) problems.push("the runtime's Pi lockfile is not the one its receipt records");
   if (receipt.anthropic?.sourceSha256 !== pin.anthropic.sourceSha256 || receipt.anthropic?.lockfileSha256 !== pin.anthropic.lockfileSha256
@@ -393,7 +416,7 @@ export function checkRuntime({ root, pin, platform, dir }) {
 }
 
 /** What the app carries from a runtime: npm, corepack and Node's headers stay behind. */
-export const BUNDLE_ENTRIES = ["host.mjs", "pin-receipt.json", "node/bin/node", "node/LICENSE", "node_modules", "pi-install.mjs", "pi-auth.mjs", "mirror-context.mjs", "pi", "anthropic"];
+export const BUNDLE_ENTRIES = ["host.mjs", "pin-receipt.json", "node/bin/node", "node/LICENSE", "node_modules", "pi-install.mjs", "pi-auth.mjs", "mirror-context.mjs", "pi", "anthropic", "bin"];
 
 /**
  * Copy `BUNDLE_ENTRIES` of the runtime at `runtimeDir` into `outDir`, replacing it, all or
@@ -416,7 +439,10 @@ export function stageBundle({ root, pin, platform, runtimeDir, outDir }) {
         },
       });
     }
-    if (!isWindowsPlatform(platform)) chmodSync(join(staging, "node", "bin", "node"), 0o755);
+    if (!isWindowsPlatform(platform)) {
+      chmodSync(join(staging, "node", "bin", "node"), 0o755);
+      chmodSync(join(staging, "bin", "mirror"), 0o755);
+    }
     rmSync(outDir, { recursive: true, force: true });
     renameSync(staging, outDir);
   } finally {

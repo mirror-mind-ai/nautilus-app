@@ -27,6 +27,28 @@ const TITLE_LINE = /^#\s+\S/;
 const STATUS_OR_STAGE_LINE = /^\*\*(?:Status|Stage):\*\*/;
 const SECTION_LINE = /^##\s/;
 
+/** A `## ` section of a briefing, as line indexes: from its heading to the line before the next one. */
+export type BriefingSection = { heading: string; start: number; end: number };
+
+const FENCE_LINE = /^\s*(```|~~~)/;
+
+/**
+ * CV-017.DS-002: the `## ` sections of `content`, in order. A heading inside a fenced block is the
+ * author's text, not a section. Lines are split on `\n`, so a `\r` stays with its line.
+ */
+export function briefingSections(content: string): BriefingSection[] {
+  const lines = content.split("\n");
+  const sections: BriefingSection[] = [];
+  let fenced = false;
+  lines.forEach((line, index) => {
+    if (FENCE_LINE.test(line)) fenced = !fenced;
+    if (fenced || !SECTION_LINE.test(line)) return;
+    if (sections.length > 0) sections[sections.length - 1].end = index;
+    sections.push({ heading: line.slice(3).trim(), start: index, end: lines.length });
+  });
+  return sections;
+}
+
 /**
  * What the panel shows of `content`: all of it, except the title, Status and Stage lines that come
  * before the first section. The same lines inside a section are the author's text and stay.

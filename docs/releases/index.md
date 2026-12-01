@@ -10,6 +10,7 @@ Release notes are local preparation artifacts. Creating or editing them does not
 
 ## Releases
 
+- [v0.4.0-alpha.33 · Start and set up: a new Journey leaves ready to work in](v0.4.0-alpha.33.md) · A new Journey carries a working agreement in its briefing and has a language (CV-017.DS-002, DS-003); Start and set up places a message in the composer for the agent to follow, and an empty conversation shows how far the Journey is from ready (CV-017.DS-004)
 - [v0.4.0-alpha.32 · The compaction notice comes back, and a message is sent once](v0.4.0-alpha.32.md) · The notice of a manual compaction shows in a Journey's own conversation again (CR311); a block handed back inside a code fence leaves no empty box (CR312); Enter twice sends a message once (CR313)
 - [v0.4.0-alpha.31 · A new Journey gets its ground, and a long conversation keeps its chapter index](v0.4.0-alpha.31.md) · A new Journey is made with its folder and five starting files before it is registered (CV-017.DS-001); the chapter index of a very long session is built from a stream (CR309); a link written with `./` opens (CR310); the Windows installer ends the app's own Node processes before it writes (CR298)
 - [v0.4.0-alpha.30 · A long Journey opens again, and compactions stop waiting for each other](v0.4.0-alpha.30.md) · A Journey whose Pi session passed 256 MiB opens on its current chapter (CR307); a compaction holds only its own conversation, not its Journey or the app (CR308)

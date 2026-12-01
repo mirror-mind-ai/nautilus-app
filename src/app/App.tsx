@@ -214,6 +214,12 @@ import { JourneyProjectionNotice } from "./JourneyProjectionNotice";
 import { JourneyProjectionLoadingState } from "./JourneyProjectionLoadingState";
 import { JourneyThreadState, runtimeReadFailure, type JourneyThreadDisplayState } from "./JourneyThreadState";
 import { JourneyArrivalSurface } from "./JourneyArrivalSurface";
+import { journeySetupOffer, levelCardVisible, openingLineVisible, placeOpeningOver } from "./journeySetupOffer";
+import { JourneyLevelCard } from "./JourneyLevelCard";
+import { OpeningMessageLine } from "./OpeningMessageLine";
+import { checkBriefing } from "../domain/journeyBriefingCheck";
+import { journeyLevel, levelLine, setUpByTheApp } from "../domain/journeyLevel";
+import { openingMessage } from "../domain/journeyOpeningMessage";
 import { EmptyDesktopConversation } from "./EmptyDesktopConversation";
 import { FocusedConversationSidebar } from "./FocusedConversationSidebar";
 import { deriveConversationWork } from "./conversationWorkIndicator";
@@ -252,6 +258,7 @@ import type { ConversationSegmentManifest } from "../domain/conversationSegments
 import {
   chapterOpeningMessageIds,
   chapterTitleFromSummary,
+  compactionResultOutput,
   needsChapterEvidenceRefresh,
   projectConversationChapters,
   segmentProjectionsTouchedByCompaction,
@@ -272,6 +279,7 @@ import {
   conversationIsCompacting,
   finishConversationCompaction,
   journeyIsCompacting,
+  loadedConversationWorkspace,
   startConversationCompaction,
   type ConversationCompactions,
 } from "../domain/conversationCompactions";
@@ -323,6 +331,7 @@ import { settlementAbandonmentOffer } from "./settlementAbandonment";
 import {
   journeyWorkspace, runtimeWorkspaceKey, sameJourneyWorkspace, workspaceOfAuthority, type JourneyWorkspace,
 } from "../domain/journeyWorkspaceKey";
+import { createSendAdmissionGate } from "../domain/sendAdmissionGate";
 import type { FinishingPhasePresentation } from "./ComposerRuntimeFooter";
 
 // CR119: one collector per Journey while its turn is being settled. Timing is accumulated in
@@ -373,7 +382,7 @@ import { defaultJourneyAltitude } from "./journeyAltitudePreview";
 import { normalizeJourneySurfaceSelection } from "./journeySurfaceAvailability";
 import { loadJourneyProjections } from "./journeyProjectionStorage";
 import { readJourneyCanvas } from "./journeyCanvasStorage";
-import { readJourneyBriefing } from "./journeyBriefingStorage";
+import { readJourneyBriefing, rewriteWorkingAgreement, writeWorkingAgreement } from "./journeyBriefingStorage";
 import { readJourneyMemories } from "./journeyMemoryStorage";
 import { JourneyMemoryPanel, type JourneyMemoryPanelStatus } from "./JourneyMemoryPanel";
 import { memoryConversationTarget, type JourneyMemory, type MemoryConversationTarget } from "../domain/journeyMemory";
@@ -549,6 +558,7 @@ import {
   filterCollapsedJourneyTree,
   filterInactiveJourneyTree,
   findJourneyById,
+  journeyBreadcrumb,
   withoutAncestorsOf,
   isInactiveJourney,
   flattenJourneyRegistry,
@@ -617,6 +627,18 @@ import {
   type JourneyAppearanceById,
   type JourneySystemIconId,
 } from "../domain/journeyAppearance";
+import {
+  defaultNewJourneyLanguage,
+  journeyLanguageByCode,
+  keptJourneyLanguage,
+  sanitizeJourneyLanguageById,
+  systemJourneyLanguage,
+  webviewLanguageTags,
+  type JourneyLanguageById,
+} from "../domain/journeyLanguages";
+import { NewJourneyLanguageSettings } from "./NewJourneyLanguageSettings";
+import { JourneyLanguageField } from "./JourneyLanguageField";
+import { changedJourneyLanguage, changeJourneyLanguage } from "../domain/journeyLanguageChange";
 import {
   addFileAttachments,
   MAX_FILE_ATTACHMENTS,
@@ -840,6 +862,10 @@ export function App({ model }: AppProps) {
   const [lastWorkedAtByJourneyId, setLastWorkedAtByJourneyId] = useState(defaultJourneyPreferenceState.lastWorkedAtByJourneyId);
   const [applicationTheme, setApplicationTheme] = useState<ApplicationTheme>(defaultJourneyPreferenceState.applicationTheme);
   const [journeyAppearanceById, setJourneyAppearanceById] = useState<JourneyAppearanceById>(defaultJourneyPreferenceState.journeyAppearanceById);
+  // CV-017.DS-003.TS-2: each Journey's language, kept here and never read back from its briefing.
+  const [journeyLanguageById, setJourneyLanguageById] = useState<JourneyLanguageById>({});
+  // CV-017.DS-003.US-2: the language new Journeys start in, when the person chose one; absent follows the system.
+  const [newJourneyLanguage, setNewJourneyLanguage] = useState<string | undefined>();
   const [journeyAppearanceBusy, setJourneyAppearanceBusy] = useState(false);
   const [journeyAppearanceMessage, setJourneyAppearanceMessage] = useState<string>();
   const [userAvatar, setUserAvatar] = useState<string>();
@@ -877,6 +903,8 @@ export function App({ model }: AppProps) {
   const [journeyAdminParent, setJourneyAdminParent] = useState("");
   const [journeyAdminPosition, setJourneyAdminPosition] = useState(0);
   const [journeyAdminPath, setJourneyAdminPath] = useState("");
+  // CV-017.DS-003.US-1: the language code on the form; empty on the edit form of a Journey with none kept.
+  const [journeyAdminLanguage, setJourneyAdminLanguage] = useState("");
   // CV-017.DS-001.TS-3: the ground a refused create already made, so a second attempt does not make it again.
   // CV-017.DS-001.US-1: "Create a folder for me" (default) or "Use an existing folder", and what the form reads of each.
   const [journeyAdminFolderChoice, setJourneyAdminFolderChoice] = useState<JourneyGroundChoice>("make");
@@ -1359,6 +1387,16 @@ export function App({ model }: AppProps) {
     { journeyId: "", status: "loading", content: "" },
   );
   const [journeyBriefingReadNonce, setJourneyBriefingReadNonce] = useState(0);
+  /**
+   * CV-017.DS-004: the briefing as the not-started surface and the empty conversation need it, to say
+   * whether the app set the Journey up and how far it is. It is its own read, so the panel's reading
+   * (above) is never turned back to "loading" by a change of conversation.
+   */
+  /** CV-017.DS-004.US-2: the Journey whose composer holds the message the app placed; in memory only. */
+  const [openingPlacement, setOpeningPlacement] = useState<{ journeyId: string } | undefined>(undefined);
+  const [levelBriefingRead, setLevelBriefingRead] = useState<{ journeyId: string; status: BriefingReadStatus; content: string }>(
+    { journeyId: "", status: "loading", content: "" },
+  );
   const chatStreamRef = useRef<HTMLElement | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const composerInputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -1386,6 +1424,8 @@ export function App({ model }: AppProps) {
   const journeyRuntimeStateRef = useRef(journeyRuntimeState);
   const conversationLoadCoordinatorRef = useRef(createJourneyConversationLoadCoordinator());
   const runStartReservationRef = useRef<JourneyRunIdentity | undefined>(undefined);
+  // CR313: a second Enter while a send is still checking and has not reserved its run.
+  const sendAdmissionGate = useRef(createSendAdmissionGate()).current;
   const piInvocationInspectionSequenceRef = useRef(0);
   const steeringEvidenceByRunRef = useRef<Record<string, SteeringEvidence[]>>({});
   conversationRef.current = conversation;
@@ -1482,6 +1522,11 @@ export function App({ model }: AppProps) {
     };
   const selectedJourneyVisual = journeyVisual(selectedJourneyItem.id);
   const selectedJourneyAppearance = journeyAppearanceById[selectedJourneyItem.id];
+  const selectedJourneyLanguage = keptJourneyLanguage(journeyLanguageById, selectedJourneyItem.id);
+  // CV-017.DS-003.US-2: the system is read each render, never stored, so "Follow the system" follows it.
+  const systemLanguageTags = webviewLanguageTags(typeof navigator === "undefined" ? undefined : navigator);
+  const systemLanguage = systemJourneyLanguage(systemLanguageTags);
+  const newJourneyDefault = defaultNewJourneyLanguage(newJourneyLanguage, systemLanguageTags);
   const selectedJourneyBasePath = selectedJourneyItem.projectPath;
   const selectedConversationSpace = resolveSelectedConversationSpace(conversationSelection, selectedJourney);
   const selectedConversationEntry = selectedConversationSpace.kind === "journey_workspace"
@@ -1520,10 +1565,13 @@ export function App({ model }: AppProps) {
   const selectedWorkspace = journeyWorkspace(selectedJourney, selectedThreadId ?? null);
   selectedWorkspaceRef.current = selectedWorkspace;
   // CR308: the conversation on screen is held only by its own compaction; the Journey's status
-  // reads any of its conversations compacting.
-  const compactionInFlight = conversationIsCompacting(compactingConversations, selectedWorkspace);
+  // reads any of its conversations compacting. CR311: "on screen" is the loaded conversation, the one
+  // the compaction claims, and not `selectedWorkspace`, whose thread is unknown for the Journey's own
+  // conversation until its conversation list has been read.
+  const compactionWorkspace = loadedConversationWorkspace(selectedJourney, journeyThreadState.kind === "ready" ? journeyThreadState.thread : undefined);
+  const compactionInFlight = conversationIsCompacting(compactingConversations, compactionWorkspace);
   const selectedJourneyCompacting = journeyIsCompacting(compactingConversations, selectedJourney);
-  const selectedCompactionNotice = compactionNoticeOf(compactionNotices, selectedWorkspace);
+  const selectedCompactionNotice = compactionNoticeOf(compactionNotices, compactionWorkspace);
   const navigationPresentation = deriveJourneyNavigationPresentation({
     runtimeState: journeyRuntimeState,
     selectedJourneyId: selectedJourney,
@@ -1648,6 +1696,31 @@ export function App({ model }: AppProps) {
     ? undefined
     : describeAdmissionRefusal(piInvocationPresentation.reason, admissionRefusalContext);
   const mirrorCommitError = navigationPresentation.mirrorCommitError;
+  // CV-017.DS-004: what the selected Journey's briefing says of its level, and whether the app set it up.
+  const levelBriefing = levelBriefingRead.journeyId === selectedJourney ? levelBriefingRead : undefined;
+  const levelBriefingStatus: BriefingReadStatus = !runtimeBindingReady ? "failed" : levelBriefing?.status ?? "loading";
+  const levelCheck = levelBriefing?.status === "ready"
+    ? checkBriefing(levelBriefing.content, selectedJourney, selectedJourneyLanguage)
+    : undefined;
+  const selectedLevel = journeyLevel({
+    projectPath: selectedJourneyItem.projectPath,
+    preview: workspacePreviewFor(journeyWorkspaceReading, selectedJourney),
+    description: selectedJourneyItem.description,
+    check: levelCheck,
+  });
+  const setupOffer = journeySetupOffer({ read: levelBriefingStatus, check: levelCheck, level: selectedLevel });
+  // The panel's own reading of the briefing, so its line is the level of what the panel shows.
+  const panelCheck = journeyBriefingRead.journeyId === selectedJourney && journeyBriefingRead.status === "ready"
+    ? checkBriefing(journeyBriefingRead.content, selectedJourney, selectedJourneyLanguage)
+    : undefined;
+  const panelLevelLine = panelCheck && setUpByTheApp(panelCheck)
+    ? levelLine(journeyLevel({
+      projectPath: selectedJourneyItem.projectPath,
+      preview: workspacePreviewFor(journeyWorkspaceReading, selectedJourney),
+      description: selectedJourneyItem.description,
+      check: panelCheck,
+    }))
+    : undefined;
   // CR093: a bounded contract rejection has a cause the Navigator can act on. Name it above
   // the raw reason code instead of leaving only a generic persistence sentence.
   const mirrorCommitExplanation = mirrorCommitError
@@ -2453,6 +2526,8 @@ export function App({ model }: AppProps) {
       setVoiceLanguage(sanitizedPreferences.voiceLanguage);
       setVoiceInputDeviceId(sanitizedPreferences.voiceInputDeviceId);
       setJourneyAppearanceById(sanitizedPreferences.journeyAppearanceById);
+      setJourneyLanguageById(sanitizedPreferences.journeyLanguageById ?? {});
+      setNewJourneyLanguage(sanitizedPreferences.newJourneyLanguage);
       if (nextActiveJourney) {
         setSelectedJourney(nextActiveJourney);
         setVisibleComposerDraft(restoredDrafts[nextActiveJourney] ?? "");
@@ -2908,6 +2983,30 @@ export function App({ model }: AppProps) {
     };
   }, [selectedJourney, registryLoaded, runtimeBindingReady, artifactsSurfaceSelected, journeyBriefingReadNonce]);
 
+  // CV-017.DS-004: read where it is needed (a Journey not started, or a conversation with nothing in it)
+  // and nowhere else, so a Journey being worked in pays nothing for it.
+  const levelBriefingWanted = journeyThreadState.kind === "absent"
+    || (journeyThreadState.kind === "ready" && messages.length === 0);
+  useEffect(() => {
+    if (!runtimeBindingReady || !selectedJourney || !registryLoaded || !levelBriefingWanted) return;
+    const journeyId = selectedJourney;
+    let cancelled = false;
+    setLevelBriefingRead({ journeyId, status: "loading", content: "" });
+    void readJourneyBriefing(journeyId)
+      .then((briefing) => { if (!cancelled) setLevelBriefingRead({ journeyId, status: "ready", content: briefing.content }); })
+      .catch(() => { if (!cancelled) setLevelBriefingRead({ journeyId, status: "failed", content: "" }); });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedJourney, registryLoaded, runtimeBindingReady, levelBriefingWanted, conversation.id, journeyBriefingReadNonce]);
+
+  useEffect(() => {
+    if (openingPlacement && !openingLineVisible({ placement: openingPlacement, selectedJourney, draftBlank, messageCount: messages.length })) {
+      setOpeningPlacement(undefined);
+    }
+  }, [openingPlacement, selectedJourney, draftBlank, messages.length]);
+
   // The memory panel reads when it is open, and again when the Journey under it changes or the
   // person asks; closed, it costs nothing.
   useEffect(() => {
@@ -3204,8 +3303,10 @@ export function App({ model }: AppProps) {
       hideInactiveJourneys,
       personasSectionOpen,
       workedConversations: [...workedConversations],
+      journeyLanguageById,
+      ...(newJourneyLanguage ? { newJourneyLanguage } : {}),
     });
-  }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, extensions, collapsedJourneyIds, hideInactiveJourneys, personasSectionOpen, workedConversations, registryLoaded, preferencesLoaded]);
+  }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, journeyLanguageById, newJourneyLanguage, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, extensions, collapsedJourneyIds, hideInactiveJourneys, personasSectionOpen, workedConversations, registryLoaded, preferencesLoaded]);
 
   /**
    * CR202: the folder the selected Journey's next turn would run in. Re-read when the Journey
@@ -3993,6 +4094,16 @@ export function App({ model }: AppProps) {
   }
 
   async function generatePacket(mode: "mock" | "live", queued?: { key: string; content: string }) {
+    // CR313: the draft stays in the composer and no run is reserved until the awaits below have
+    // finished, so a second Enter in that stretch read the same draft through the same open guards and
+    // started the message twice. The gate is freed when the run is reserved, which the guard on
+    // `runStartReservationRef` covers from there, and when the send ends by any other road.
+    const leaveGate = sendAdmissionGate.enter();
+    if (!leaveGate) return;
+    try { await startPacket(mode, queued, leaveGate); } finally { leaveGate(); }
+  }
+
+  async function startPacket(mode: "mock" | "live", queued: { key: string; content: string } | undefined, leaveGate: () => void) {
     const content = (queued?.content ?? draftRef.current).trim();
     // CR259: a queue that cannot become a turn stops waiting and says why, rather than retrying.
     const holdQueuedTurn = (reason: string) => {
@@ -4141,6 +4252,7 @@ export function App({ model }: AppProps) {
     }
     runStartReservationRef.current = runtimeIdentity;
     setRunStartReservation(runtimeIdentity);
+    leaveGate();
 
     if (invocationAuthority) {
       setPiInvocationOccupancy((current) => retainExpectedPiInvocationLease(current, invocationAuthority));
@@ -4764,13 +4876,36 @@ export function App({ model }: AppProps) {
     setRunStartReservation((current) => current === runtimeIdentity ? undefined : current);
   }
 
-  async function startSelectedJourney() {
+  // CV-017.DS-004.TS-1: the message of "Start and set up", from the facts the app knows now. The folder is
+  // the one read for the Journey's turns, so what the message says is what Pi receives.
+  function setupMessageFor(journeyId: string, journeyName: string, description: string | undefined): string {
+    const reading = journeyWorkspaceReadingRef.current;
+    return openingMessage({
+      id: journeyId,
+      name: journeyName,
+      chain: journeyBreadcrumb(journeyRegistry, journeyId).slice(0, -1),
+      description,
+      folder: reading?.journeyId === journeyId ? reading.preview.path : undefined,
+    }, keptJourneyLanguage(journeyLanguageById, journeyId));
+  }
+
+  // CV-017.DS-004.US-3: the level card's action. The same message as Start and set up, through the same
+  // function, and, like it, never over text the person already has in the composer.
+  function writeSetupMessage() {
+    if (!placeOpeningOver(draftRef.current)) return;
+    setJourneyComposerDraft(selectedJourney, setupMessageFor(selectedJourney, selectedJourneyItem.name, selectedJourneyItem.description));
+    setOpeningPlacement({ journeyId: selectedJourney });
+    focusComposer();
+  }
+
+  async function startSelectedJourney(setUp = false) {
     // CR107: provisioning needs a validated binding and a free native slot for this Journey.
     // It deliberately does not require the global absence of runs: work in an unrelated
     // Journey is not a conflict, and treating it as one excluded most Journeys from the app.
     if (!journeyStart.canStart || journeyThreadState.kind !== "absent" || startingJourneyId) return;
     const ownerJourneyId = selectedJourney;
     const ownerJourneyName = selectedJourneyItem.name;
+    const ownerJourneyDescription = selectedJourneyItem.description;
     setStartingJourneyId(ownerJourneyId);
     setJourneyStartPhase("reserving_operation");
     setJourneyStartError(undefined);
@@ -4786,6 +4921,14 @@ export function App({ model }: AppProps) {
       setConversation(dedicatedConversation);
       setJourneyThreadState(classified);
       setPiContextState("not_initialized");
+      // CV-017.DS-004.US-1: Start and set up only places the message, written for the person to read,
+      // change and send. It never replaces what they had already written, and nothing is sent.
+      if (setUp && placeOpeningOver(draftRef.current)) {
+        setJourneyComposerDraft(ownerJourneyId, setupMessageFor(ownerJourneyId, ownerJourneyName, ownerJourneyDescription));
+        setOpeningPlacement({ journeyId: ownerJourneyId });
+        showConversation();
+        focusComposer();
+      }
     } catch (error) {
       if (selectedJourneyRef.current === ownerJourneyId) {
         setJourneyStartError(error instanceof Error ? error.message : String(error));
@@ -6215,6 +6358,7 @@ export function App({ model }: AppProps) {
     setJourneyAdminParent(parentId); setJourneyAdminPosition(appendJourneyPosition(journeyRegistry, parentId));
     setJourneyAdminPath(""); setJourneyAdminMessage(undefined); setJourneyAdminState("idle"); setJourneyAdminPendingRequest(null);
     setJourneyAdminFolderChoice("make"); setJourneyGroundPreview(null); setJourneyGroundPreviewError(undefined);
+    setJourneyAdminLanguage(newJourneyDefault.code);
     setJourneyTreeMenuOpen(false); setJourneyItemMenu(null);
   }
 
@@ -6228,6 +6372,7 @@ export function App({ model }: AppProps) {
     setJourneyAdminDescription(journey.description ?? "");
     setJourneyAdminStatus(journey.status ?? "");
     setJourneyAdminPath(journey.projectPath ?? "");
+    setJourneyAdminLanguage(keptJourneyLanguage(journeyLanguageById, journeyId)?.code ?? "");
     setJourneyAppearanceMessage(undefined);
     setJourneyAdminMessage(undefined); setJourneyAdminState("idle"); setJourneyAdminPendingRequest(null); setJourneyItemMenu(null);
   }
@@ -6370,6 +6515,7 @@ export function App({ model }: AppProps) {
           .catch((error) => console.warn("Deleted Journey custom image could not be cleaned up.", error));
       }
       setJourneyAppearanceById((current) => sanitizeJourneyAppearanceById(current, result.registry));
+      setJourneyLanguageById((current) => sanitizeJourneyLanguageById(current, (journeyId) => Boolean(findJourneyById(result.registry, journeyId))));
       if (selectedAfterMutation !== selectedJourney) setSelectedJourney(selectedAfterMutation);
       setJourneyPreferences((current) => ({ ...current, activeJourneyId: selectedAfterMutation, pinnedJourneyIds: reconciled.pinnedJourneyIds, recentJourneyIds: reconciled.recentJourneyIds }));
       setCollapsedJourneyIds(reconciled.collapsedJourneyIds);
@@ -6487,12 +6633,22 @@ export function App({ model }: AppProps) {
         },
         isRegistered: async (slug, folder) => registeredWithFolder(findJourneyById(await refreshJourneyRegistry(), slug), folder),
         settle: settleJourneyGround,
+        // The Journey is selected as soon as the Core registers it, before the agreement is written, so what
+        // the not-started surface read first has none of it; reading again is what makes the offer appear.
+        writeAgreement: async (slug, language) => {
+          const written = await writeWorkingAgreement(slug, language);
+          setJourneyBriefingReadNonce((nonce) => nonce + 1);
+          return written;
+        },
+        keepLanguage: (slug, language) => setJourneyLanguageById((current) => ({ ...current, [slug]: language.code })),
+        progress: (message, phase) => { setJourneyRegistryRefreshState(phase === "done" ? "succeeded" : "idle"); setJourneyRegistryRefreshMessage(message); },
         fail: (message) => { setJourneyAdminState("failed"); setJourneyAdminMessage(message); },
         note: (message) => setJourneyAdminMessage((current) => (current ? `${current} ${message}` : message)),
         report: (message) => { setJourneyRegistryRefreshState("failed"); setJourneyRegistryRefreshMessage(message); },
       }, {
         request: groundRequestFor({ ...intent, projectPath: journeyAdminFolderChoice === "existing" ? journeyAdminPath : "" }),
         payload: intent,
+        language: journeyLanguageByCode(journeyAdminLanguage) ?? newJourneyDefault,
       });
     } else if (journeyAdminDialog.mode === "edit") {
       /**
@@ -6513,22 +6669,39 @@ export function App({ model }: AppProps) {
         setJourneyAdminMessage(journeyAdministrationError(error));
         return;
       }
+      // CV-017.DS-003.US-1: a new language is the last step, after the Core's edit and the path, and the
+      // dialog closes only once its sections are rewritten; a refusal keeps it open with the old language.
+      const language = changedJourneyLanguage(journeyLanguageById, journeyId, journeyAdminLanguage);
       if (identity.kind === "update") {
-        const accepted = await executeJourneyMutation("update_journey", identity.payload, intent.kind === "unchanged");
-        if (!accepted || intent.kind === "unchanged") return;
+        const accepted = await executeJourneyMutation("update_journey", identity.payload, intent.kind === "unchanged" && !language);
+        if (!accepted || (intent.kind === "unchanged" && !language)) return;
       }
-      if (intent.kind === "unchanged") {
-        setJourneyAdminDialog(null);
-        setJourneyAdminState("idle");
-        setJourneyAdminMessage(undefined);
-        setJourneyAdminPendingRequest(null);
+      if (intent.kind !== "unchanged") {
+        const moved = intent.kind === "clear"
+          ? await executeJourneyMutation("clear_project_path", { journeyId }, !language)
+          : await executeJourneyMutation("set_project_path", { journeyId, projectPath: intent.projectPath }, !language);
+        if (!moved || !language) return;
+      }
+      if (language) {
+        const name = findJourneyById(journeyRegistry, journeyId)?.name ?? journeyId;
+        const from = keptJourneyLanguage(journeyLanguageById, journeyId) ?? language;
+        setJourneyAdminState("saving"); setJourneyAdminMessage(undefined);
+        await changeJourneyLanguage({
+          rewrite: rewriteWorkingAgreement,
+          keep: (id, kept) => setJourneyLanguageById((current) => ({ ...current, [id]: kept.code })),
+          progress: (message) => { setJourneyRegistryRefreshState("idle"); setJourneyRegistryRefreshMessage(message); },
+          fail: (message) => { setJourneyRegistryRefreshMessage(undefined); setJourneyAdminState("failed"); setJourneyAdminMessage(message); },
+          done: (message) => {
+            setJourneyAdminDialog(null); setJourneyAdminState("idle"); setJourneyAdminPendingRequest(null);
+            setJourneyRegistryRefreshState("succeeded"); setJourneyRegistryRefreshMessage(message);
+          },
+        }, { journeyId, name, from, to: language });
         return;
       }
-      if (intent.kind === "clear") {
-        await executeJourneyMutation("clear_project_path", { journeyId });
-      } else {
-        await executeJourneyMutation("set_project_path", { journeyId, projectPath: intent.projectPath });
-      }
+      setJourneyAdminDialog(null);
+      setJourneyAdminState("idle");
+      setJourneyAdminMessage(undefined);
+      setJourneyAdminPendingRequest(null);
     } else if (journeyAdminDialog.mode === "move") {
       await executeJourneyMutation("move_journey", { journeyId: journeyAdminDialog.journeyId, parentId: journeyAdminParent || null, position: journeyAdminPosition });
     } else {
@@ -7196,14 +7369,21 @@ export function App({ model }: AppProps) {
         setPiContextState("unknown_after_compaction");
         setContextRefreshEpoch((epoch) => epoch + 1);
       }
-      const manifest = await refreshConversationSegments(authority);
-      if (manifest && stillSelected) {
-        await publishConversationSegmentProjections(
-          authority,
-          segmentProjectionsTouchedByCompaction(
-            partitionConversationBySegments(conversationRef.current, manifest),
-          ),
-        );
+      // CR309: Pi has compacted by now. The chapter index is rebuilt from the session afterwards,
+      // and a failure of that is reported as what it is, not as a compaction that did not happen.
+      let indexFailure: string | undefined;
+      try {
+        const manifest = await refreshConversationSegments(authority);
+        if (manifest && stillSelected) {
+          await publishConversationSegmentProjections(
+            authority,
+            segmentProjectionsTouchedByCompaction(
+              partitionConversationBySegments(conversationRef.current, manifest),
+            ),
+          );
+        }
+      } catch (error) {
+        indexFailure = error instanceof Error ? error.message : String(error);
       }
       setCompactionNotices((current) => putCompactionNotice(current, {
         journeyId: authority.journeyId,
@@ -7214,7 +7394,7 @@ export function App({ model }: AppProps) {
           name: "Context compaction",
           status: "completed",
           arguments: { reason: "manual" },
-          output: `Chapter closed: ${chapterTitleFromSummary(result.summary)}`,
+          output: compactionResultOutput(chapterTitleFromSummary(result.summary), indexFailure),
           isError: false,
         },
       }));
@@ -8068,6 +8248,8 @@ export function App({ model }: AppProps) {
             journeyBriefing={journeyBriefingRead.journeyId === selectedJourneyItem.id ? journeyBriefingRead.content : ""}
             briefingStatus={journeyBriefingRead.journeyId === selectedJourneyItem.id ? journeyBriefingRead.status : "loading"}
             briefingError={journeyBriefingRead.error}
+            journeyLanguage={selectedJourneyLanguage}
+            briefingLevelLine={panelLevelLine}
             workspaceRoot={selectedJourneyItem.projectPath}
             homeDirectory={homeDirectory}
             storageChannel={runtimeChannel?.channel ?? "checking"}
@@ -8092,6 +8274,7 @@ export function App({ model }: AppProps) {
             journeyName={selectedJourneyItem.name}
             // Only the language anchor for the composed prompts. It is never rendered here.
             journeyBriefing={selectedJourneyItem.description}
+            journeyLanguage={selectedJourneyLanguage}
             canvas={journeyCanvasView}
             // Pre-fills the composer and goes there. Nothing is sent until the Navigator decides.
             onCompose={composeCanvasRequest}
@@ -8151,6 +8334,14 @@ export function App({ model }: AppProps) {
             error={journeyStartError}
             onStart={journeyThreadState.kind === "absent" && journeyStart.canStart ? () => void startSelectedJourney() : undefined}
             startUnavailableReason={journeyThreadState.kind === "absent" ? journeyStart.unavailableReason : undefined}
+            setup={journeyThreadState.kind === "absent" && setupOffer !== "plain"
+              ? {
+                offer: setupOffer,
+                folder: workingFolder?.action.label,
+                onStartAndSetUp: () => void startSelectedJourney(true),
+                onStartWithout: () => void startSelectedJourney(),
+              }
+              : undefined}
           />
         ) : null}
 
@@ -8206,6 +8397,14 @@ export function App({ model }: AppProps) {
                 loadedHistoricalSegmentCount={loadedHistoricalSegmentCount}
               />
             ) : null}
+            {messages.length === 0 && journeyThreadState.kind === "ready" && levelCardVisible(levelCheck, selectedLevel) ? (
+              <JourneyLevelCard
+                level={selectedLevel}
+                folder={workingFolder?.action.label}
+                composerHasText={!draftBlank}
+                onWriteSetupMessage={writeSetupMessage}
+              />
+            ) : null}
             {messages.length === 0 && journeyThreadState.kind === "ready" && selectedConversationEntry?.kind === "desktop_conversation" ? (
               <EmptyDesktopConversation
                 entry={selectedConversationEntry}
@@ -8216,14 +8415,14 @@ export function App({ model }: AppProps) {
                   disabled: runtimeBusy,
                   onLoad: requestEarlierHistory,
                 }}
-                onChoose={(text) => setJourneyComposerDraft(selectedJourney, text)}
+                onChoose={(text) => { setOpeningPlacement(undefined); setJourneyComposerDraft(selectedJourney, text); }}
               />
             ) : null}
             {messages.length === 0 && journeyThreadState.kind === "ready" && selectedConversationSpace.kind === "journey_workspace" ? (
               <JourneyArrivalSurface
                 journeyName={selectedJourneyItem.name}
                 stage={selectedJourneyItem.stage}
-                onChoose={(text) => setJourneyComposerDraft(selectedJourney, text)}
+                onChoose={(text) => { setOpeningPlacement(undefined); setJourneyComposerDraft(selectedJourney, text); }}
               />
             ) : null}
             {messages.length > 0 && (historicalSegmentCount > 0 || historicalSegmentState === "error") ? (
@@ -8512,7 +8711,7 @@ export function App({ model }: AppProps) {
 
               safeTestMode: effectiveProviderConfig.safeTestMode,
 
-              leafIsCompaction: compactedLeaf && sameJourneyWorkspace(compactedLeaf, selectedWorkspace) ? compactedLeaf.leafIsCompaction : undefined,
+              leafIsCompaction: compactedLeaf && sameJourneyWorkspace(compactedLeaf, compactionWorkspace) ? compactedLeaf.leafIsCompaction : undefined,
 
             })}
 
@@ -8525,6 +8724,7 @@ export function App({ model }: AppProps) {
             onDismiss={() => setPromptCacheNoticeDismissed(conversation.id)}
 
           />
+          {openingLineVisible({ placement: openingPlacement, selectedJourney, draftBlank, messageCount: messages.length }) ? <OpeningMessageLine /> : null}
           <div className={`composer-input-wrap${fileDropActive ? " is-file-drop-active" : ""}`}>
             {fileDropActive ? <div className="file-drop-overlay" role="status">Drop files to attach</div> : null}
             <ComposerDraftInput
@@ -8583,7 +8783,7 @@ export function App({ model }: AppProps) {
                     {...manualCompactionAvailability({
                       canSend: conversationAvailability.canSend,
                       safeTestMode: effectiveProviderConfig.safeTestMode,
-                      leafIsCompaction: compactedLeaf && sameJourneyWorkspace(compactedLeaf, selectedWorkspace)
+                      leafIsCompaction: compactedLeaf && sameJourneyWorkspace(compactedLeaf, compactionWorkspace)
                         ? compactedLeaf.leafIsCompaction
                         : undefined,
                     })}
@@ -9066,6 +9266,12 @@ export function App({ model }: AppProps) {
                   </select></label>
                 ) : null}
                 {journeyAdminDialog.mode === "edit" ? <small id="journey-uneditable-canonical" className="journey-admin-immutable-note">The slug is this Journey's id in Mirror. Its Conversations, memories and tasks are kept under it, so it cannot be changed here.</small> : null}
+                <JourneyLanguageField
+                  mode={journeyAdminDialog.mode === "create" ? "create" : "edit"}
+                  code={journeyAdminLanguage || undefined}
+                  onChange={setJourneyAdminLanguage}
+                  disabled={journeyAdminState === "saving"}
+                />
               </>
             ) : null}
             {journeyAdminDialog.mode === "edit" && journeyAdminDialog.journeyId ? (
@@ -9330,6 +9536,11 @@ export function App({ model }: AppProps) {
                   message={userAvatarMessage}
                   onChoose={() => void chooseUserAvatar()}
                   onRemove={() => void clearUserAvatar()}
+                />
+                <NewJourneyLanguageSettings
+                  chosen={newJourneyLanguage}
+                  system={systemLanguage}
+                  onChange={setNewJourneyLanguage}
                 />
                 <section className="settings-section appearance-card" aria-label="Application appearance">
               <h3>Appearance</h3>

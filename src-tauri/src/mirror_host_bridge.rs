@@ -117,6 +117,15 @@ pub(crate) fn current_runtime_dir() -> Result<PathBuf, String> {
     )
 }
 
+/// CV-017.DS-002.TS-2: the folder of the embedded `mirror` command's launchers in `runtime_dir`, when
+/// the runtime carries them: `bin/mirror` runnable on POSIX, `bin/mirror.cmd` on Windows. A runtime
+/// laid out before them has none, and the agent's PATH is then what it was.
+pub(crate) fn mirror_launcher_directory(runtime_dir: &Path) -> Option<PathBuf> {
+    let directory = runtime_dir.join("bin");
+    let launcher = directory.join(if cfg!(windows) { "mirror.cmd" } else { "mirror" });
+    crate::platform::executable_file(&launcher).then_some(directory)
+}
+
 /// A bundled runtime is the one its receipt names: this platform's, with that `host.mjs`, and a
 /// `node` to run it. A damaged app refuses rather than runs something else.
 fn check_bundled_runtime(directory: &Path, platform: &str) -> Result<(), String> {
@@ -656,6 +665,24 @@ mod tests {
     }
 
     /// The real host, through the same functions the app's routes use. Run with
+    #[test]
+    fn the_launcher_folder_is_named_only_when_the_runtime_carries_a_runnable_launcher() {
+        let runtime = std::env::temp_dir().join(format!("cv017-launcher-{}-{:?}", std::process::id(), std::thread::current().id()));
+        let _ = std::fs::remove_dir_all(&runtime);
+        std::fs::create_dir_all(runtime.join("bin")).unwrap();
+        assert_eq!(mirror_launcher_directory(&runtime), None);
+        let launcher = runtime.join("bin").join(if cfg!(windows) { "mirror.cmd" } else { "mirror" });
+        std::fs::write(&launcher, "launcher").unwrap();
+        #[cfg(unix)]
+        {
+            assert_eq!(mirror_launcher_directory(&runtime), None, "a launcher that cannot run is not offered");
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&launcher, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        assert_eq!(mirror_launcher_directory(&runtime), Some(runtime.join("bin")));
+        let _ = std::fs::remove_dir_all(&runtime);
+    }
+
     /// `MIRROR_HOST_RUNTIME=<repo>/.mirror-host/runtime/<platform> cargo test -- --ignored real_host_feeds`.
     #[test]
     #[ignore]

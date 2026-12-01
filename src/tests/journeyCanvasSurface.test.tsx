@@ -114,8 +114,9 @@ describe("JourneyCanvasSurface", () => {
   });
 
   it("carries the Journey's description into both prompts without displaying it", () => {
-    expect(canvasSurfaceSource).toContain("composeCanvasTeachingPrompt(journeyName, journeyBriefing)");
-    expect(canvasSurfaceSource).toContain("composeCanvasRedrawPrompt(journeyName, journeyBriefing)");
+    // CV-017.DS-003.TS-3: the language the app keeps goes beside the description; the description still goes.
+    expect(canvasSurfaceSource).toContain("composeCanvasTeachingPrompt(journeyName, journeyBriefing, journeyLanguage)");
+    expect(canvasSurfaceSource).toContain("composeCanvasRedrawPrompt(journeyName, journeyBriefing, journeyLanguage)");
     expect(render(drawnView)).not.toContain(BRIEFING);
     expect(render({ ...paths, instructionsPresent: false, status: "undrawn" })).not.toContain(BRIEFING);
   });

@@ -27,6 +27,12 @@ import {
   type TurnCompletionToneId,
 } from "./turnCompletionTone";
 import { parseWorkedConversations, sanitizeWorkedConversations, type WorkedConversation } from "./workedConversations";
+import {
+  parseJourneyLanguageById,
+  parseNewJourneyLanguage,
+  sanitizeJourneyLanguageById,
+  type JourneyLanguageById,
+} from "./journeyLanguages";
 
 export type PersistedJourneyPreferences = {
   schemaVersion: "0.1.0";
@@ -82,6 +88,13 @@ export type PersistedJourneyPreferences = {
     // CR301: the conversations a turn was sent in, newest first, so the Activity view keeps one being
     // worked between turns within reach after a relaunch. Absent in a file from an older build.
     workedConversations?: WorkedConversation[];
+    // CV-017.DS-003.TS-2: the language code new Journeys start with, stored only when the person chose one
+    // in Settings; absent means "Follow the system", read again each time.
+    newJourneyLanguage?: string;
+    // CV-017.DS-003.TS-2: each Journey's language code, kept here as a structured value (the Navigator,
+    // 2026-11-30) and never read back from the briefing. Beside the Journeys' images, and like them on
+    // this device only.
+    journeyLanguageById?: JourneyLanguageById;
   };
   savedAt: string;
 };
@@ -194,6 +207,12 @@ export function parsePersistedJourneyPreferences(value: unknown): PersistedJourn
   const workedConversations = preferences.workedConversations === undefined
     ? []
     : parseWorkedConversations(preferences.workedConversations) ?? [];
+  // CV-017.DS-003.TS-2 takes CR133's departure: a language the app does not carry is no choice, and an
+  // entry that cannot be read is dropped alone; neither costs the pins or the theme.
+  const newJourneyLanguage = parseNewJourneyLanguage(preferences.newJourneyLanguage);
+  const journeyLanguageById = preferences.journeyLanguageById === undefined
+    ? undefined
+    : parseJourneyLanguageById(preferences.journeyLanguageById) ?? {};
   const voiceLanguage = preferences.voiceLanguage === undefined
     ? defaultVoiceLanguage
     : parseVoiceLanguage(preferences.voiceLanguage);
@@ -239,6 +258,8 @@ export function parsePersistedJourneyPreferences(value: unknown): PersistedJourn
       hideInactiveJourneys,
       personasSectionOpen,
       workedConversations,
+      ...(newJourneyLanguage ? { newJourneyLanguage } : {}),
+      ...(journeyLanguageById ? { journeyLanguageById } : {}),
     },
     savedAt: record.savedAt,
   };
@@ -280,6 +301,10 @@ export function sanitizeJourneyPreferenceState(
     hideInactiveJourneys: preferences.hideInactiveJourneys ?? defaultJourneyPreferenceState.hideInactiveJourneys,
     personasSectionOpen: preferences.personasSectionOpen ?? defaultJourneyPreferenceState.personasSectionOpen,
     workedConversations: sanitizeWorkedConversations(preferences.workedConversations ?? [], registry),
+    ...(preferences.newJourneyLanguage ? { newJourneyLanguage: preferences.newJourneyLanguage } : {}),
+    ...(preferences.journeyLanguageById
+      ? { journeyLanguageById: sanitizeJourneyLanguageById(preferences.journeyLanguageById, (journeyId) => Boolean(findJourneyById(registry, journeyId))) }
+      : {}),
   };
 }
 
