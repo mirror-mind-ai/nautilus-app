@@ -105,4 +105,8 @@ Tests held word for word: the message in both languages, the notice, the card; v
 skipped; tsc clean; vite build ok. Journeys created before this change carry the earlier Working Agreement and
 the check reads it as changed; create a new Journey for the route.
 
-**Navigator validation and the turn that sends the message:** pending.
+**Navigator validation, 2026-12-01.** After the two findings above were fixed and the app of the dev channel
+was restarted on the current code, the Navigator reported "Deu tudo certo. DS Validada." Not reported, so not
+recorded: which model sent the message, whether the context of that turn was full or delta, how long the
+briefing read made the not-started surface wait, and what the agent did with a request to bring a file into the
+field. WebKit 15 and WebView2 remain declared, not measured.
