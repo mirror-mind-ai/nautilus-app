@@ -1,0 +1,47 @@
+# Privacy
+
+Nautilus for Mirror is published by Software Zen. It is a desktop application that
+keeps your work on your own machine, and this page says exactly what leaves it.
+
+## What we collect
+
+Nothing. The application has no telemetry, no analytics, no crash reporting and no
+account. Software Zen does not receive your Mirror, your conversations, your Journey
+files, your prompts or your answers, and has no server that stores them.
+
+## Where your data lives
+
+Your Mirror memory, your conversations and your Journey files are written to your own
+computer, in the folder you chose. The desktop application's own settings live beside
+them. Nothing is uploaded to us, and no feature of the application exists to upload it.
+
+If you uninstall the application, the program is removed and your data is not: the
+Mirror and the application's folder stay where they were, so a later install finds them
+again. Deleting them is a separate act, done by you in your file manager.
+
+## The model provider you configure
+
+The agent works through a model provider, and you bring your own credentials: you connect
+a provider in Settings and the key or the OAuth session stays on your machine, in the
+application's folder. Your prompts, your Mirror's context and the answers travel between
+your computer and the provider you chose, under that provider's terms and privacy policy.
+That traffic never passes through Software Zen.
+
+## The one request of ours: updates
+
+The application asks our update host, `updates.mirrormind.ai`, whether a newer version
+exists. That request carries the application's version and platform, and, like every web
+request, the address it comes from, which the host keeps in its ordinary server logs.
+It carries nothing about your Mirror, your conversations or your work. An update is
+downloaded and installed only when you accept it, and the manifest we publish is signed,
+so what you install is what we published.
+
+## Voice transcription
+
+When you dictate, the audio is transcribed on your machine by a local component. The
+audio is not sent to Software Zen or to a transcription service.
+
+## Asking us anything
+
+Open an issue at <https://github.com/mirror-mind-ai/nautilus-app/issues> about this
+page, or about anything the application does with your data.
