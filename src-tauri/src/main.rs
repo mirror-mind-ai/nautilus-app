@@ -8407,6 +8407,10 @@ struct JourneyGroundSettleRequest {
     description: String,
     /// `registered` or `refused`.
     outcome: String,
+    /// CV-017.DS-003.TS-3: the Journey's language code; the starting files are English when it is absent
+    /// or one the app has no files in.
+    #[serde(default)]
+    language: Option<String>,
 }
 
 #[derive(Clone, Serialize, Debug, PartialEq)]
@@ -8434,7 +8438,13 @@ fn settle_journey_ground(request: JourneyGroundSettleRequest) -> Result<JourneyG
     };
     let date = Utc::now().format("%Y-%m-%d").to_string();
     let folder = PathBuf::from(&request.folder);
-    let settled = journey_ground::settle_ground(&folder, outcome, &journey_ground::starting_files(&request.name, &request.description, &date))?;
+    let files = journey_ground::starting_files_in(
+        journey_ground::TextLanguage::of(request.language.as_deref()),
+        &request.name,
+        &request.description,
+        &date,
+    );
+    let settled = journey_ground::settle_ground(&folder, outcome, &files)?;
     let text = |paths: Vec<PathBuf>| paths.into_iter().map(|path| path.to_string_lossy().into_owned()).collect::<Vec<_>>();
     Ok(JourneyGroundSettled {
         folder: request.folder,
@@ -8443,6 +8453,29 @@ fn settle_journey_ground(request: JourneyGroundSettleRequest) -> Result<JourneyG
         left_alone: text(settled.left_alone),
         kept: text(settled.kept),
     })
+}
+
+#[cfg(test)]
+mod cv017_ds003_settle_language_tests {
+    use super::JourneyGroundSettleRequest;
+    use crate::journey_ground::TextLanguage;
+
+    // CV-017.DS-003.TS-3: the create path sends the Journey's language with the settle; a request from a
+    // renderer that sends none still settles, in English.
+    #[test]
+    fn a_settle_request_carries_the_language_and_reads_without_one() {
+        let with: JourneyGroundSettleRequest = serde_json::from_value(serde_json::json!({
+            "folder": "/tmp/diario", "name": "Diário", "description": "", "outcome": "registered", "language": "pt-BR",
+        }))
+        .unwrap();
+        assert_eq!(TextLanguage::of(with.language.as_deref()), TextLanguage::BrazilianPortuguese);
+        let without: JourneyGroundSettleRequest = serde_json::from_value(serde_json::json!({
+            "folder": "/tmp/garden", "name": "Garden", "description": "", "outcome": "registered",
+        }))
+        .unwrap();
+        assert_eq!(without.language, None);
+        assert_eq!(TextLanguage::of(without.language.as_deref()), TextLanguage::English);
+    }
 }
 
 /// CR202, after the Navigator: why a folder cannot be opened yet. `~/Mirror Journeys/<id>` is made

@@ -60,10 +60,11 @@ describe("CV-017.DS-002.TS-1: the fixed text as one constant", () => {
     expect(DEFAULT_JOURNEY_LANGUAGE).toEqual({ code: "en", name: "English" });
   });
 
+  // CV-017.DS-003.TS-3 gave Brazilian Portuguese a text of its own, so a language with none stands in here.
   it("names the language it is given and nothing else changes", () => {
-    const portuguese = languageSection({ code: "pt-BR", name: "Portuguese (Brazil)" });
-    expect(portuguese.split("\n")[2]).toBe(
-      "This Journey's language is Portuguese (Brazil) (`pt-BR`). Write in it: replies, the written parts of this briefing, and the files under `project/`, `process/` and `product/`. Folder names, file names and the headings of this briefing stay as they are.",
+    const spanish = languageSection({ code: "es", name: "Spanish" });
+    expect(spanish.split("\n")[2]).toBe(
+      "This Journey's language is Spanish (`es`). Write in it: replies, the written parts of this briefing, and the files under `project/`, `process/` and `product/`. Folder names, file names and the headings of this briefing stay as they are.",
     );
     expect(workingAgreementSection("reading-list")).toBe(EXPECTED.slice(EXPECTED.indexOf("## Working Agreement")));
   });

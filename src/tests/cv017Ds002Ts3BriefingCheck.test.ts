@@ -46,10 +46,11 @@ describe("CV-017.DS-002.TS-3: the briefing check", () => {
     expect(checkBriefing(WHOLE, "another-journey").fixed.workingAgreement).toBe("changed");
   });
 
+  // CV-017.DS-003.TS-3 gave Brazilian Portuguese a text of its own, so a language with none stands in here.
   it("reads another language from its section, and an unreadable section as changed", () => {
-    const portuguese = WHOLE.replace(languageSection({ code: "en", name: "English" }), languageSection({ code: "pt-BR", name: "Portuguese (Brazil)" }));
-    const check = checkBriefing(portuguese, "reading-list");
-    expect(check.language).toEqual({ code: "pt-BR", name: "Portuguese (Brazil)" });
+    const spanish = WHOLE.replace(languageSection({ code: "en", name: "English" }), languageSection({ code: "es", name: "Spanish" }));
+    const check = checkBriefing(spanish, "reading-list");
+    expect(check.language).toEqual({ code: "es", name: "Spanish" });
     expect(check.fixed.language).toBe("as_written");
     const unreadable = WHOLE.replace(/This Journey's language is English \(`en`\)\./, "We write in English.");
     expect(checkBriefing(unreadable, "reading-list").fixed.language).toBe("changed");

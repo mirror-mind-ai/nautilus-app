@@ -8,6 +8,11 @@ import { ENGLISH, type JourneyLanguage } from "./journeyLanguages";
  * and the language are the only facts put in. The words are the plan's appendix as the Navigator
  * approved it on 2026-11-30, and the TS-1 test holds them: a change here is a change there.
  *
+ * CV-017.DS-003.TS-3: the same two sections written by hand in Brazilian Portuguese, held by DS-003's
+ * TS-3 test. A Journey in any other language gets the English text, its Language section naming the
+ * language. The headings stay in English in every language, because the app and the agent find the
+ * sections by name.
+ *
  * The agent writes the other sections (Description, Agentic Field, Trails); the app writes these two
  * when a Journey is created, and the briefing check (TS-3) compares them with what this module composes.
  */
@@ -20,15 +25,25 @@ export const LANGUAGE_HEADING = "Language";
 export const WORKING_AGREEMENT_HEADING = "Working Agreement";
 export const CURRENT_FOCUS_HEADING = "Current focus";
 
-export function languageSection(language: JourneyLanguage): string {
-  return [
-    `## ${LANGUAGE_HEADING}`,
-    "",
-    `This Journey's language is ${language.name} (\`${language.code}\`). Write in it: replies, the written parts of this briefing, and the files under \`project/\`, \`process/\` and \`product/\`. Folder names, file names and the headings of this briefing stay as they are.`,
-  ].join("\n");
+/** The languages the app has its own texts in; every other language gets the English ones. */
+export type AppTextLanguage = "en" | "pt-BR";
+
+export function appTextLanguage(language: JourneyLanguage): AppTextLanguage {
+  return language.code === "pt-BR" ? "pt-BR" : "en";
 }
 
-export function workingAgreementSection(slug: string): string {
+export function languageSection(language: JourneyLanguage): string {
+  const sentence = appTextLanguage(language) === "pt-BR"
+    ? "O idioma desta Journey é português do Brasil (`pt-BR`). Escreva nele: as respostas, as partes escritas deste briefing e os arquivos em `project/`, `process/` e `product/`. Os nomes de pastas e de arquivos e os títulos das seções deste briefing ficam como estão."
+    : `This Journey's language is ${language.name} (\`${language.code}\`). Write in it: replies, the written parts of this briefing, and the files under \`project/\`, \`process/\` and \`product/\`. Folder names, file names and the headings of this briefing stay as they are.`;
+  return [`## ${LANGUAGE_HEADING}`, "", sentence].join("\n");
+}
+
+export function workingAgreementSection(slug: string, language: JourneyLanguage = DEFAULT_JOURNEY_LANGUAGE): string {
+  return appTextLanguage(language) === "pt-BR" ? portugueseWorkingAgreement(slug) : englishWorkingAgreement(slug);
+}
+
+function englishWorkingAgreement(slug: string): string {
   return [
     `## ${WORKING_AGREEMENT_HEADING}`,
     "",
@@ -58,9 +73,39 @@ export function workingAgreementSection(slug: string): string {
   ].join("\n");
 }
 
+function portugueseWorkingAgreement(slug: string): string {
+  return [
+    `## ${WORKING_AGREEMENT_HEADING}`,
+    "",
+    "O app mantém esta seção como está. O jeito de trabalhar muda em `process/agreements.md`, não aqui.",
+    "",
+    "**Onde as coisas ficam.** Este briefing é o índice; os arquivos são o conteúdo.",
+    "",
+    "- `project/readme.md`: o que é esta Journey e por quê. `project/history.md`: o que aconteceu, com data.",
+    "- `process/agreements.md`: como trabalhamos aqui, cada acordo com a sua data e o seu motivo.",
+    "- `product/readme.md`: o que o trabalho produz. `product/decisions.md`: cada decisão com a sua data e o seu motivo.",
+    "",
+    "**Termos de trabalho.** Padrões que a pessoa pode mudar:",
+    "",
+    "- Depois de mudar arquivos, diga o que mudou.",
+    "- Pergunte antes de apagar ou mover qualquer coisa.",
+    "- Diga quando não tiver certeza.",
+    "- Siga o idioma desta Journey.",
+    "- Termine o turno recomendando o próximo comando que a pessoa pode dar.",
+    "",
+    "**Revisão de fim de turno.** Antes de terminar um turno, veja se algo durável aconteceu: uma decisão, um acordo, um fato sobre o trabalho, uma mudança de direção. Se aconteceu, atualize o arquivo a que isso pertence e diga isso numa linha. Se não, não toque em nada. Quando o trabalho tiver uma forma própria e não houver `canvas-instructions.md`, escreva esse arquivo e um primeiro `canvas.md`, e diga isso numa linha; depois disso, redesenhe `canvas.md` só quando o que ele mostra tiver mudado.",
+    "",
+    "**Aprendizado.** Quando a pessoa corrigir o seu jeito de trabalhar, registre a correção em `process/agreements.md` com a data e o motivo, e siga-a dali em diante.",
+    "",
+    "**Precedência.** Dentro desta Journey, esta seção e `process/agreements.md` vêm antes das orientações gerais da identidade Mirror da pessoa. As restrições de segurança e de execução vêm antes de ambas.",
+    "",
+    `**Este briefing.** Leia-o com \`mirror identity get journey ${slug}\`. Escreva-o inteiro com \`mirror identity set journey ${slug} --file <arquivo>\`, mantendo as seções Language e Working Agreement exatamente como estão. Não use \`mirror journey update\` para o briefing e nunca escreva diretamente no banco de dados do Mirror.`,
+  ].join("\n");
+}
+
 /** Both sections, Language first, as the app writes them. */
 export function fixedBriefingSections(slug: string, language: JourneyLanguage = DEFAULT_JOURNEY_LANGUAGE): string {
-  return `${languageSection(language)}\n\n${workingAgreementSection(slug)}`;
+  return `${languageSection(language)}\n\n${workingAgreementSection(slug, language)}`;
 }
 
 const blank = (line: string) => line.trim() === "";
@@ -80,7 +125,7 @@ function placeFixedSections(content: string, slug: string, language: JourneyLang
   if (blank(content)) return fixedBriefingSections(slug, language);
   const owned: Array<[string, string]> = [
     [LANGUAGE_HEADING, languageSection(language)],
-    [WORKING_AGREEMENT_HEADING, workingAgreementSection(slug)],
+    [WORKING_AGREEMENT_HEADING, workingAgreementSection(slug, language)],
   ];
   let lines = content.split("\n");
   const missing: string[] = [];

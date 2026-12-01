@@ -7,12 +7,18 @@ import {
   workingAgreementSection,
   type JourneyLanguage,
 } from "./journeyWorkingAgreement";
+import { ENGLISH, journeyLanguageByCode } from "./journeyLanguages";
 
 /**
  * CV-017.DS-002.TS-3: what a Journey's briefing holds, read from the text the panel already shows
  * (CR263). The six sections under their fixed names (and the names the person's briefings already use),
  * whether the app's two are the text the app writes for this Journey, the language the Language section
  * names, and the size. Findings only: nothing here asks for approval or offers to change the briefing.
+ *
+ * CV-017.DS-003.TS-3: "the text the app writes for this Journey" is the text of the language the app keeps
+ * for it (TS-2). When it keeps none, the language the Language sentence names, in English or in Brazilian
+ * Portuguese, stands in; and when no language can be known, a Working Agreement is compared with every
+ * text the app carries.
  */
 export type BriefingSectionName = "Description" | "Language" | "Working Agreement" | "Agentic Field" | "Trails" | "Current focus";
 
@@ -35,20 +41,35 @@ export type BriefingCheck = {
   sections: Array<{ name: BriefingSectionName; present: boolean; heading?: string }>;
   missing: BriefingSectionName[];
   fixed: { language: FixedSectionState; workingAgreement: FixedSectionState };
-  /** The language the Language section names, when it can be read. */
+  /** The language the app keeps for the Journey, or else the one its Language section names, when it can be read. */
   language: JourneyLanguage | undefined;
   characters: number;
   long: boolean;
 };
 
-const LANGUAGE_LINE = /^This Journey's language is (.+) \(`([^`]+)`\)\./;
+const LANGUAGE_LINES = [
+  /^This Journey's language is (.+) \(`([^`]+)`\)\./,
+  /^O idioma desta Journey é (.+) \(`([^`]+)`\)\./,
+];
+
+// The language a Language sentence names, by its code when the app carries it, so the Portuguese
+// sentence's "português do Brasil" and the English one's name agree.
+function namedLanguage(line: string | undefined): JourneyLanguage | undefined {
+  for (const pattern of LANGUAGE_LINES) {
+    const parsed = line ? pattern.exec(line) : null;
+    if (parsed) return journeyLanguageByCode(parsed[2]) ?? { code: parsed[2], name: parsed[1] };
+  }
+  return undefined;
+}
+
+const CARRIED_TEXTS: readonly JourneyLanguage[] = [ENGLISH, journeyLanguageByCode("pt-BR") as JourneyLanguage];
 
 // Line endings and spaces at the ends of lines are not the text; everything else is.
 function normalized(text: string): string {
   return text.replace(/\r\n?/g, "\n").split("\n").map((line) => line.replace(/\s+$/, "")).join("\n");
 }
 
-export function checkBriefing(content: string, slug: string): BriefingCheck {
+export function checkBriefing(content: string, slug: string, kept?: JourneyLanguage): BriefingCheck {
   const text = normalized(content);
   const lines = text.split("\n");
   const found = briefingSections(text);
@@ -63,9 +84,9 @@ export function checkBriefing(content: string, slug: string): BriefingCheck {
 
   const languageText = sectionText(LANGUAGE_HEADING);
   const firstLine = languageText?.split("\n").slice(1).find((line) => line.trim() !== "");
-  const parsed = firstLine ? LANGUAGE_LINE.exec(firstLine) : null;
-  const language = parsed ? { code: parsed[2], name: parsed[1] } : undefined;
+  const language = kept ?? namedLanguage(firstLine);
   const agreementText = sectionText(WORKING_AGREEMENT_HEADING);
+  const agreements = (language ? [language] : CARRIED_TEXTS).map((each) => workingAgreementSection(slug, each));
   const characters = Array.from(content).length;
 
   return {
@@ -73,7 +94,7 @@ export function checkBriefing(content: string, slug: string): BriefingCheck {
     missing: sections.filter((section) => !section.present).map((section) => section.name),
     fixed: {
       language: languageText === undefined ? "missing" : language && languageText === languageSection(language) ? "as_written" : "changed",
-      workingAgreement: agreementText === undefined ? "missing" : agreementText === workingAgreementSection(slug) ? "as_written" : "changed",
+      workingAgreement: agreementText === undefined ? "missing" : agreements.includes(agreementText) ? "as_written" : "changed",
     },
     language,
     characters,

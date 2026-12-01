@@ -22,6 +22,7 @@ import {
 } from "../domain/journeyDocumentation";
 import { briefingBodyOf, type BriefingReadStatus } from "../domain/journeyBriefing";
 import { briefingCheckLines, checkBriefing } from "../domain/journeyBriefingCheck";
+import type { JourneyLanguage } from "../domain/journeyLanguages";
 import {
   BRIEFING_PLACE,
   canGoBackInField,
@@ -58,6 +59,8 @@ type JourneyDocumentationBrowserProps = {
   journeyBriefing?: string;
   briefingStatus?: BriefingReadStatus;
   briefingError?: string;
+  /** CV-017.DS-003.TS-3: the language the app keeps for this Journey, which the briefing check compares with. */
+  journeyLanguage?: JourneyLanguage;
   /** The Journey's registered folder and the person's home folder, for the path bar only. */
   workspaceRoot?: string;
   homeDirectory?: string;
@@ -107,6 +110,8 @@ type JourneyDocumentationSurfaceProps = {
   journeyBriefing?: string;
   briefingStatus?: BriefingReadStatus;
   briefingError?: string;
+  /** CV-017.DS-003.TS-3: the language the app keeps for this Journey, which the briefing check compares with. */
+  journeyLanguage?: JourneyLanguage;
   expandedPaths: ReadonlySet<string>;
   selectedNode?: DocumentationNode;
   content: DocumentationContentViewState;
@@ -162,6 +167,7 @@ export function JourneyDocumentationBrowser({
   journeyBriefing,
   briefingStatus,
   briefingError,
+  journeyLanguage,
   workspaceRoot,
   homeDirectory,
   storageChannel = "checking",
@@ -522,6 +528,7 @@ export function JourneyDocumentationBrowser({
         journeyBriefing={journeyBriefing}
         briefingStatus={briefingStatus}
         briefingError={briefingError}
+        journeyLanguage={journeyLanguage}
         expandedPaths={expandedPaths}
         selectedNode={selectedNode}
         content={content}
@@ -577,6 +584,7 @@ export function JourneyDocumentationSurface({
   journeyBriefing,
   briefingStatus = "ready",
   briefingError,
+  journeyLanguage,
   expandedPaths,
   selectedNode,
   content,
@@ -688,7 +696,7 @@ export function JourneyDocumentationSurface({
         {previewExpanded ? null : <AgenticFieldDivider share={treeShare} onChange={onTreeShareChange} onCollapse={() => onPreviewExpandedChange(true)} />}
         <div className="operational-artifact-document-viewer">
           {briefingSelected
-            ? <BriefingDocument journeyId={journeyId} briefing={journeyBriefing} status={briefingStatus} error={briefingError} />
+            ? <BriefingDocument journeyId={journeyId} briefing={journeyBriefing} status={briefingStatus} error={briefingError} language={journeyLanguage} />
             : renderViewer(selectedNode, content, onSelect)}
         </div>
         {/* CR260 iteration 3: where the place is, at the foot, as a file manager's path bar. The
@@ -906,13 +914,13 @@ function FolderListing({ entries, onSelect }: { entries: DocumentationNode[]; on
 // CR156 iteration 3: the briefing rendered in the same viewer as a file, as markdown, with no
 // presence marker and none of the old admitted-context notes. Its content lives in the Journey
 // registry, not in a workspace file, so it is selected from its own entry rather than the tree.
-function BriefingDocument({ journeyId, briefing, status, error }: { journeyId?: string; briefing?: string; status: BriefingReadStatus; error?: string }) {
+function BriefingDocument({ journeyId, briefing, status, error, language }: { journeyId?: string; briefing?: string; status: BriefingReadStatus; error?: string; language?: JourneyLanguage }) {
   // CR263: the whole content, minus the title, Status and Stage the app shows elsewhere.
   const body = briefing ? briefingBodyOf(briefing) : "";
   return (
     <article className="journey-documentation-content journey-documentation-briefing">
       <h2 className="journey-documentation-briefing-title">Journey Briefing</h2>
-      {status === "ready" && briefing && body && journeyId ? <BriefingCheckFindings lines={briefingCheckLines(checkBriefing(briefing, journeyId))} /> : null}
+      {status === "ready" && briefing && body && journeyId ? <BriefingCheckFindings lines={briefingCheckLines(checkBriefing(briefing, journeyId, language))} /> : null}
       <div className="journey-documentation-body content-markdown">
         {status === "loading"
           ? <p className="journey-documentation-briefing-empty" role="status">Reading the briefing from Mirror…</p>

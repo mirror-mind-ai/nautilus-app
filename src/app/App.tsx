@@ -618,6 +618,11 @@ import {
   type JourneySystemIconId,
 } from "../domain/journeyAppearance";
 import {
+  keptJourneyLanguage,
+  sanitizeJourneyLanguageById,
+  type JourneyLanguageById,
+} from "../domain/journeyLanguages";
+import {
   addFileAttachments,
   MAX_FILE_ATTACHMENTS,
   removeFileAttachment,
@@ -840,6 +845,8 @@ export function App({ model }: AppProps) {
   const [lastWorkedAtByJourneyId, setLastWorkedAtByJourneyId] = useState(defaultJourneyPreferenceState.lastWorkedAtByJourneyId);
   const [applicationTheme, setApplicationTheme] = useState<ApplicationTheme>(defaultJourneyPreferenceState.applicationTheme);
   const [journeyAppearanceById, setJourneyAppearanceById] = useState<JourneyAppearanceById>(defaultJourneyPreferenceState.journeyAppearanceById);
+  // CV-017.DS-003.TS-2: each Journey's language, kept here and never read back from its briefing.
+  const [journeyLanguageById, setJourneyLanguageById] = useState<JourneyLanguageById>({});
   const [journeyAppearanceBusy, setJourneyAppearanceBusy] = useState(false);
   const [journeyAppearanceMessage, setJourneyAppearanceMessage] = useState<string>();
   const [userAvatar, setUserAvatar] = useState<string>();
@@ -1482,6 +1489,7 @@ export function App({ model }: AppProps) {
     };
   const selectedJourneyVisual = journeyVisual(selectedJourneyItem.id);
   const selectedJourneyAppearance = journeyAppearanceById[selectedJourneyItem.id];
+  const selectedJourneyLanguage = keptJourneyLanguage(journeyLanguageById, selectedJourneyItem.id);
   const selectedJourneyBasePath = selectedJourneyItem.projectPath;
   const selectedConversationSpace = resolveSelectedConversationSpace(conversationSelection, selectedJourney);
   const selectedConversationEntry = selectedConversationSpace.kind === "journey_workspace"
@@ -2453,6 +2461,7 @@ export function App({ model }: AppProps) {
       setVoiceLanguage(sanitizedPreferences.voiceLanguage);
       setVoiceInputDeviceId(sanitizedPreferences.voiceInputDeviceId);
       setJourneyAppearanceById(sanitizedPreferences.journeyAppearanceById);
+      setJourneyLanguageById(sanitizedPreferences.journeyLanguageById ?? {});
       if (nextActiveJourney) {
         setSelectedJourney(nextActiveJourney);
         setVisibleComposerDraft(restoredDrafts[nextActiveJourney] ?? "");
@@ -3204,8 +3213,9 @@ export function App({ model }: AppProps) {
       hideInactiveJourneys,
       personasSectionOpen,
       workedConversations: [...workedConversations],
+      journeyLanguageById,
     });
-  }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, extensions, collapsedJourneyIds, hideInactiveJourneys, personasSectionOpen, workedConversations, registryLoaded, preferencesLoaded]);
+  }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, journeyLanguageById, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, extensions, collapsedJourneyIds, hideInactiveJourneys, personasSectionOpen, workedConversations, registryLoaded, preferencesLoaded]);
 
   /**
    * CR202: the folder the selected Journey's next turn would run in. Re-read when the Journey
@@ -6370,6 +6380,7 @@ export function App({ model }: AppProps) {
           .catch((error) => console.warn("Deleted Journey custom image could not be cleaned up.", error));
       }
       setJourneyAppearanceById((current) => sanitizeJourneyAppearanceById(current, result.registry));
+      setJourneyLanguageById((current) => sanitizeJourneyLanguageById(current, (journeyId) => Boolean(findJourneyById(result.registry, journeyId))));
       if (selectedAfterMutation !== selectedJourney) setSelectedJourney(selectedAfterMutation);
       setJourneyPreferences((current) => ({ ...current, activeJourneyId: selectedAfterMutation, pinnedJourneyIds: reconciled.pinnedJourneyIds, recentJourneyIds: reconciled.recentJourneyIds }));
       setCollapsedJourneyIds(reconciled.collapsedJourneyIds);
@@ -8070,6 +8081,7 @@ export function App({ model }: AppProps) {
             journeyBriefing={journeyBriefingRead.journeyId === selectedJourneyItem.id ? journeyBriefingRead.content : ""}
             briefingStatus={journeyBriefingRead.journeyId === selectedJourneyItem.id ? journeyBriefingRead.status : "loading"}
             briefingError={journeyBriefingRead.error}
+            journeyLanguage={selectedJourneyLanguage}
             workspaceRoot={selectedJourneyItem.projectPath}
             homeDirectory={homeDirectory}
             storageChannel={runtimeChannel?.channel ?? "checking"}
@@ -8094,6 +8106,7 @@ export function App({ model }: AppProps) {
             journeyName={selectedJourneyItem.name}
             // Only the language anchor for the composed prompts. It is never rendered here.
             journeyBriefing={selectedJourneyItem.description}
+            journeyLanguage={selectedJourneyLanguage}
             canvas={journeyCanvasView}
             // Pre-fills the composer and goes there. Nothing is sent until the Navigator decides.
             onCompose={composeCanvasRequest}
