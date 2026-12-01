@@ -22,7 +22,7 @@ export type OpeningFacts = {
   /** The names from the root to this Journey's parent; empty for a root Journey. */
   chain: readonly string[];
   description?: string;
-  /** The folder the Journey's turn runs in, as the surface shows it. */
+  /** The folder the Journey's turn runs in, as an absolute path the agent can use. */
   folder?: string;
 };
 
