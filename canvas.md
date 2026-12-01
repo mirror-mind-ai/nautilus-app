@@ -8,6 +8,7 @@
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 2 in_progress |
 | ↳　CR300 · Build a Private Apple Silicon Test Bundle on the arm64 Runner | 🔵 in_progress · implementada · o Navigator envia o bundle ao Vinicius |
 | ↳　CR314 · Take Ariad Blocks Out of the Live Comments of a Run | 🔵 in_progress · o turno recém-terminado mostrava o bloco cru até o turno seguinte · numa branch, sem release · aguarda o Navigator |
+| ↳　CR315 · Take a Mode Banner Out With the Code Fence It Came In | 🔵 in_progress · a cerca do banner do Explorer perdia o fechamento e o resto da resposta virava caixa de código · numa branch, sem release · aguarda o Navigator |
 
 ## Roadmap
 
