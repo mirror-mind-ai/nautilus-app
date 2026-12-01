@@ -36,7 +36,7 @@ The design and the reasons behind each choice are in the
 | The flow | Setup is a pair, like the canvas: one gesture when nothing exists, one to review when something does. The guide lives in the app. The opening message only fills the composer; nothing is sent until the person sends it |
 | Two levels | Ready to talk: a usable registered folder and a description. Complete: a briefing that passes the app's check. The icon and the canvas are invitations and hold no Journey back |
 | The surface | Start and set up is the main action and Start without setting up the secondary one. A notice before the click says the agent will create and edit files in the Journey's folder. A compact level card sits in the empty conversation and goes away when the Journey is complete |
-| Language | A language field on the Journey form, filled from the system language. The app's texts reach that language once, through OpenRouter; without a key or on failure they stay in English with one line naming the language. Once the briefing has its language section, the briefing rules |
+| Language | A language field on the Journey form, filled from a default the person sets in Settings, which follows the system until they choose. The app's texts are written by hand in English and Brazilian Portuguese, and are in English with the language named otherwise; no model translates them (changed on 2026-11-30 from a translation through OpenRouter, see DS-003). Once the briefing has its language section, the briefing rules |
 | The folder | The mirrored path is a default, not a rule: a new Journey gets a folder named by its slug inside its parent's folder, or under `~/Mirror Journeys` at the root, and the person can choose an existing folder instead. Drift is offered for review and never repaired; an existing folder is never adopted or overwritten without asking |
 | What is kept | No interview. The project, process and product triad: `project/readme.md` and `project/history.md`, `process/agreements.md`, `product/readme.md` and `product/decisions.md`, created by the app with no model. Folder names are fixed in English; contents follow the Journey's language. The briefing is the index and the files are the content |
 | The briefing | Fixed parts owned by the app, as one tested text: the working agreement and the language section. Written parts by the agent: Description, Campo Agêntico, Trilhas. No approval step; a deterministic check after the fact |
@@ -68,7 +68,7 @@ These are facts read in the code, not decisions.
   the app's own Node and the variables the app gives the agent, on a copy of a throwaway home, it wrote
   the briefing and `identity get` returned the new text. The briefing needs no new Core call.
 - The app stores and checks an OpenRouter key (`src-tauri/src/openrouter_key.rs`) but makes no
-  completion call. Translation would be its first.
+  completion call. Translation would have been its first; DS-003 dropped it on 2026-11-30.
 - The canvas prompts are pure composers (`src/domain/journeyCanvasPrompts.ts`), the model for the
   opening and review messages: the app injects the facts it knows, the text carries only behaviour.
 - The canvas is drawn by `src/app/ArtifactMarkdown.tsx` through `parseMessageBlocks`
@@ -101,8 +101,8 @@ These are facts read in the code, not decisions.
   when they agree, `~/Mirror Journeys` otherwise. Nothing migrates.
 - **A child folder inside a Git repository** shows as untracked in the parent's status. Named and
   measured in DS-001, not solved there.
-- **Language detection** on WebKit 15 (macOS 12) and WebView2, and the translation's cost, failure and
-  caching.
+- **Language detection** on WebKit 15 (macOS 12) and WebView2. A WKWebView on macOS 26 reads the
+  system's language (measured on 2026-11-30); the other two are not measured.
 - **The counting convention of the strip.** Proposed: one heading per decision, agreement or history
   entry.
 - **Whether the five working terms are the right few**, and whether the agent keeps the end-of-turn
@@ -127,7 +127,7 @@ These are facts read in the code, not decisions.
 |------|----------------|---------|--------|
 | [CV-017.DS-001](ds-001-the-journeys-ground/index.md) | The Journey's Ground | When a Journey is created, the app plans its folder from the tree, creates it with the five starting files of the triad and registers it, with no model; the person can choose an existing folder instead, and nothing that exists is overwritten | ✅ Done |
 | [CV-017.DS-002](ds-002-the-briefing-and-its-working-agreement/index.md) | The Briefing and Its Working Agreement | A new Journey's briefing carries the app's fixed parts unchanged and the agent's written parts, a deterministic check says whether it is whole, and real turns show whether the agreement holds | ✅ Done |
-| [CV-017.DS-003](ds-003-the-journeys-language/index.md) | The Journey's Language | Every Journey has a language, filled from the system language, and the texts the app writes for it reach that language once, with an English fallback that names it | 🟡 Planned |
+| [CV-017.DS-003](ds-003-the-journeys-language/index.md) | The Journey's Language | A new Journey has a language, filled from a default set in Settings, and the app's texts for it are written by hand in English and Brazilian Portuguese, in English with the language named otherwise | 🟡 Planned |
 | [CV-017.DS-004](ds-004-start-and-set-up/index.md) | Start and Set Up | On a Journey not yet started, Start and set up fills the composer with a short message the app composed, after a notice says what will happen, and the empty conversation shows the Journey's level until it is complete | 🟡 Candidate |
 | [CV-017.DS-005](ds-005-what-the-canvas-shows-on-day-one/index.md) | What the Canvas Shows on Day One | Before the work has a shape, the app draws a strip from the Journey's own files above an undrawn canvas, and number cards and progress bars written by the agent are drawn by the app | 🟡 Candidate |
 | [CV-017.DS-006](ds-006-existing-journeys-under-the-same-agreement/index.md) | Existing Journeys Under the Same Agreement | A Journey that existed before this capability can be reviewed from its briefing panel: the triad is written as a mapping onto its current files, no file is moved, and drift of its folder is offered for review | 🟡 Candidate |
@@ -135,8 +135,8 @@ These are facts read in the code, not decisions.
 
 DS-001 comes first: it needs no model and no Core change, and on its own it makes a new Journey ready
 to talk. DS-002 needs no Core change: the embedded Core's `mirror identity set` writes the briefing.
-DS-003 can run beside DS-002. DS-004 needs DS-001 and DS-002; without DS-003 its texts stay in
-English with the language named. DS-005's visual vocabulary (US-1) needs nothing, and its strip needs
+DS-003 can run beside DS-002. DS-004 needs DS-001 and DS-002, and takes its language and its
+texts from DS-003. DS-005's visual vocabulary (US-1) needs nothing, and its strip needs
 DS-001's files. DS-006 needs DS-002 and DS-004. DS-007 needs nothing and comes last.
 
 The stories of DS-001 are written. The others are listed in their Delivery Stories and are written,

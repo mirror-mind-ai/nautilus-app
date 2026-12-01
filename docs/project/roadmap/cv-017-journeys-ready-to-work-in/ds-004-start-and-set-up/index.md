@@ -16,7 +16,7 @@ nothing filled in.
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
 | CV-017.DS-004.US-1 | Start and Set Up, or Start Without Setting Up | User Story | The not-started surface offers both actions, and a notice before the click says the agent will create and edit files in the Journey's folder | 🟡 Candidate |
-| CV-017.DS-004.TS-1 | Compose the Opening Message | Technical Story | A pure composer in the style of `journeyCanvasPrompts.ts` injects the facts the app knows (name, description, parent chain, folder, language) into a message of about sixty words that opens a dialogue, asks no questions and carries none of the fixed text | 🟡 Candidate |
+| CV-017.DS-004.TS-1 | Compose the Opening Message | Technical Story | A pure composer in the style of `journeyCanvasPrompts.ts` injects the facts the app knows (name, description, parent chain, folder, language) into a message of about sixty words that opens a dialogue, asks no questions, carries none of the fixed text, and says explicitly, in the Journey's language, to write the briefing and to reply in that language from then on (the Navigator, 2026-11-30) | 🟡 Candidate |
 | CV-017.DS-004.US-2 | Nothing Is Sent Until I Send | User Story | A line over the composer says the message was written for the person, can be edited, and is not sent until they send it | 🟡 Candidate |
 | CV-017.DS-004.TS-2 | The Journey's Level | Technical Story | A pure function reads the level: ready to talk with a usable registered folder and a description, complete when the briefing passes the check of DS-002.TS-3; the icon and the canvas are invitations | 🟡 Candidate |
 | CV-017.DS-004.US-3 | The Level Card in the Empty Conversation | User Story | A compact card shows what the Journey has and what it is invited to have, and goes away when the Journey is complete | 🟡 Candidate |
@@ -24,7 +24,8 @@ nothing filled in.
 ## Order
 
 TS-1 and TS-2 come first. US-1 and US-2 need TS-1. US-3 needs TS-2. The level "complete" needs
-DS-002's check; without DS-003 the message stays in English with the language named.
+DS-002's check. The message takes the Journey's language and its texts from DS-003: written in
+English and Brazilian Portuguese, in English with the language named otherwise.
 
 ## Done Condition
 

@@ -4,32 +4,52 @@
 
 **Status:** 🟡 Planned
 
-Pulled on 2026-11-30, the day DS-002 closed. Its flow unit and plan wait for the Navigator.
+Pulled on 2026-11-30, the day DS-002 closed. Flow unit `delivery_story`; the [plan](plan.md) waits for
+the Navigator's approval.
 
 ## Outcome
 
-Every Journey has a language, filled from the system language, and the texts the app writes for it
-(the fixed parts of the briefing, the starting files, the opening and review messages) reach that
-language once. Without a key or on failure they stay in English, with one line naming the language the
-agent must use. Full internationalization of the app is not part of this story.
+A new Journey has a language, filled from a default the person sets in Settings ("Follow the system"
+until they choose one). The texts the app writes for it, the five starting files and the Language and
+Working Agreement sections of its briefing, are in that language when the app carries it (English and
+Brazilian Portuguese); in any other language they are in English, and the Language section names the
+language the agent must use. The canvas prompts name a Journey's language explicitly. Full
+internationalization of the app is not part of this story.
+
+## Decided on 2026-11-30, Before the Plan
+
+The Navigator changed what the exploration of 2026-11-28 had set for the language:
+
+- **No translation by a model.** The app's texts are written by hand for each language it carries,
+  English and Brazilian Portuguese to begin with. There is no OpenRouter call, no cost and no failure
+  mode, and a Journey's name enters a text as a fact, never translated. A translation by model for
+  other languages may come back later as its own story.
+- **No notice that the Journey's name leaves the machine.** The former US-2 was dropped: much of the
+  person's data already reaches OpenRouter without one, and what goes where belongs in the terms of
+  use, not in the create dialog.
+- **A setting for the default**, so a person whose system is in one language can work in another.
+- **The canvas prompts** name the Journey's language explicitly.
+- **DS-004's opening message** says explicitly, in the Journey's language, to write the briefing and to
+  reply in that language from then on.
 
 ## Stories
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| CV-017.DS-003.US-1 | A Language Field on the Journey Form | User Story | The create and edit forms carry a language, filled from the system language, with the same default for Journeys that predate the field | 🟡 Planned |
-| CV-017.DS-003.TS-1 | Read the System Language | Technical Story | The webview's language is read and reduced to one language name on WebKit 15 and WebView2, measured on both | 🟡 Planned |
-| CV-017.DS-003.TS-2 | Keep the Language Beside the Journey | Technical Story | The app keeps a Journey's language in its own data, as it keeps a Journey's image (CR302), because the Core's Journey calls take none | 🟡 Planned |
-| CV-017.DS-003.TS-3 | Translate the App's Texts Once | Technical Story | A new native command makes the app's first OpenRouter completion call with the stored key; a result is accepted only if it keeps the Journey's name, is cached per language and text version, and falls back to English with the language named | 🟡 Planned |
-| CV-017.DS-003.US-2 | Know Before the Name Leaves the Machine | User Story | Before translation first runs, the notice says once that the Journey's name goes to OpenRouter | 🟡 Planned |
+| CV-017.DS-003.TS-1 | Read the System Language | Technical Story | The webview's languages are reduced to one of the app's languages; measured in a WKWebView on macOS 26, declared for WebKit 15 and WebView2 | 🟡 Planned |
+| CV-017.DS-003.TS-2 | Where a Journey's Language Is Kept | Technical Story | The default for new Journeys lives in the app's preferences, stored only when chosen; a Journey's own language lives where the plan's Decision 2 settles (proposed: the Language section of its briefing) | 🟡 Planned |
+| CV-017.DS-003.TS-3 | The App's Texts in the Journey's Language | Technical Story | The starting files and the briefing's two app sections in English and Brazilian Portuguese, English with the language named otherwise; the check reads both, and the canvas prompts name the language | 🟡 Planned |
+| CV-017.DS-003.US-2 | A Language for New Journeys in Settings | User Story | Settings, You, offers "Follow the system" or one of the app's languages as the default for new Journeys | 🟡 Planned |
+| CV-017.DS-003.US-1 | A Language Field on the Journey Form | User Story | The create form carries the language, filled with the default; the edit form shows it and a change rewrites the app's two sections in the new language | 🟡 Planned |
 
 ## Order
 
-TS-1 and TS-2 come first and do not depend on each other. US-1 needs both. TS-3 needs the fixed text of
-DS-002.TS-1. US-2 comes with TS-3.
+TS-1 and TS-2 come first and do not depend on each other. TS-3 needs DS-002.TS-1's text and TS-2's
+reading. US-2 needs TS-1 and TS-2. US-1 needs all of them.
 
 ## Done Condition
 
-Every story above is done. A Journey created in Portuguese in the dev app receives its fixed texts in
-Portuguese with its name intact, and the same Journey with no key receives them in English with the
-line naming Portuguese.
+Every story above is done. On a system in Brazilian Portuguese, a Journey created in the dev app gets
+its starting files and the app's briefing sections in Brazilian Portuguese with its name intact; with
+English chosen in Settings the next one gets them in English, and with Spanish, in English with Spanish
+named; and a real turn in the Portuguese Journey writes the briefing's own parts in Portuguese.
