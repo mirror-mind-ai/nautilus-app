@@ -5,10 +5,12 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
-| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 2 in_progress |
+| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 2 in_progress · 2 captured |
 | ↳　CR300 · Build a Private Apple Silicon Test Bundle on the arm64 Runner | 🔵 in_progress · implementada · o Navigator envia o bundle ao Vinicius |
 | ↳　CR314 · Take Ariad Blocks Out of the Live Comments of a Run | 🔵 in_progress · o turno recém-terminado mostrava o bloco cru até o turno seguinte · numa branch, sem release · aguarda o Navigator |
 | ↳　CR315 · Take a Mode Banner Out With the Code Fence It Came In | 🔵 in_progress · a cerca do banner do Explorer perdia o fechamento e o resto da resposta virava caixa de código · numa branch, sem release · aguarda o Navigator |
+| ↳　CR316 · Declare the MIT License | 🟡 captured · sem LICENSE, o Cargo.toml diz UNLICENSED e o package.json não declara · o pedido à SignPath Foundation depende disso · aguarda seleção |
+| ↳　CR317 · Warn of the Smart App Control Block Before Downloading | 🟡 captured · o Smart App Control bloqueia o instalador sem assinatura e o script passou a avisar antes de baixar · PR #44 do Rodrigo · aguarda validação |
 
 ## Roadmap
 
