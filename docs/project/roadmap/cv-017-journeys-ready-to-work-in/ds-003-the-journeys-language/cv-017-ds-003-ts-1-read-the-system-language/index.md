@@ -2,10 +2,9 @@
 
 # CV-017.DS-003.TS-1 - Read the System Language
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
 
-Built on 2026-11-30 (`4dce3f36` on `cv-017-journeys-ready-to-work-in`); waits for the Navigator's
-validation of the Delivery Story.
+Closed by the Navigator on 2026-11-30 (validation accepted; debt review deferred, six items).
 **Type:** Technical Story
 
 ---

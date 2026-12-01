@@ -2,12 +2,12 @@
 
 # CV-017.DS-003 - The Journey's Language
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
 
 Pulled on 2026-11-30, the day DS-002 closed. Flow unit `delivery_story`; the [plan](plan.md) was approved
 the same day, with a Journey's language kept in the app's preferences (its Decision 2). The five stories
 were built the same day on the CV-017 branch, with the suites green ([test guide](test-guide.md)); the
-Delivery Story waits for the Navigator's validation in the dev app.
+Delivery Story was validated by the Navigator in the dev app and closed on 2026-11-30, its debt review deferred with six items ([review](review.md)). It stays on the CV-017 branch and enters `main` together with DS-002 and DS-004.
 
 ## Outcome
 
@@ -40,11 +40,11 @@ The Navigator changed what the exploration of 2026-11-28 had set for the languag
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| CV-017.DS-003.TS-1 | Read the System Language | Technical Story | The webview's languages are reduced to one of the app's languages; measured in a WKWebView on macOS 26, declared for WebKit 15 and WebView2 | 🔵 In progress |
-| CV-017.DS-003.TS-2 | Where a Journey's Language Is Kept | Technical Story | The default for new Journeys and each Journey's language live in the app's preferences, as structured values; the default is stored only when chosen | 🔵 In progress |
-| CV-017.DS-003.TS-3 | The App's Texts in the Journey's Language | Technical Story | The starting files and the briefing's two app sections in English and Brazilian Portuguese, English with the language named otherwise; the check reads both, and the canvas prompts name the language | 🔵 In progress |
-| CV-017.DS-003.US-2 | A Language for New Journeys in Settings | User Story | Settings, You, offers "Follow the system" or one of the app's languages as the default for new Journeys | 🔵 In progress |
-| CV-017.DS-003.US-1 | A Language Field on the Journey Form | User Story | The create form carries the language, filled with the default; the edit form shows it and a change rewrites the app's two sections in the new language | 🔵 In progress |
+| CV-017.DS-003.TS-1 | Read the System Language | Technical Story | The webview's languages are reduced to one of the app's languages; measured in a WKWebView on macOS 26, declared for WebKit 15 and WebView2 | ✅ Done |
+| CV-017.DS-003.TS-2 | Where a Journey's Language Is Kept | Technical Story | The default for new Journeys and each Journey's language live in the app's preferences, as structured values; the default is stored only when chosen | ✅ Done |
+| CV-017.DS-003.TS-3 | The App's Texts in the Journey's Language | Technical Story | The starting files and the briefing's two app sections in English and Brazilian Portuguese, English with the language named otherwise; the check reads both, and the canvas prompts name the language | ✅ Done |
+| CV-017.DS-003.US-2 | A Language for New Journeys in Settings | User Story | Settings, You, offers "Follow the system" or one of the app's languages as the default for new Journeys | ✅ Done |
+| CV-017.DS-003.US-1 | A Language Field on the Journey Form | User Story | The create form carries the language, filled with the default; the edit form shows it and a change rewrites the app's two sections in the new language | ✅ Done |
 
 ## Order
 

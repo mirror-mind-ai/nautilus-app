@@ -2,10 +2,9 @@
 
 # CV-017.DS-003.US-2 - A Language for New Journeys in Settings
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
 
-Built on 2026-11-30 (`b3d7f0ac` on `cv-017-journeys-ready-to-work-in`); waits for the Navigator's
-validation of the Delivery Story.
+Closed by the Navigator on 2026-11-30 (validation accepted; debt review deferred, six items).
 **Type:** User Story
 
 ---

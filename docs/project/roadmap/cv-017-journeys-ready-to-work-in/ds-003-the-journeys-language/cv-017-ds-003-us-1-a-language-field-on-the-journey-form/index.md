@@ -2,10 +2,9 @@
 
 # CV-017.DS-003.US-1 - A Language Field on the Journey Form
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
 
-Built on 2026-11-30 (`759f7656`, `4e58e00c` on `cv-017-journeys-ready-to-work-in`); waits for the Navigator's
-validation of the Delivery Story.
+Closed by the Navigator on 2026-11-30 (validation accepted; debt review deferred, six items).
 **Type:** User Story
 
 ---
