@@ -44,15 +44,16 @@
     function Say([string]$en, [string]$ptText) { Write-Host ("Nautilus: " + $(if ($pt) { $ptText } else { $en })) }
 
     # Smart App Control keeps its state here: 0 off, 1 on, 2 evaluating (it blocks nothing while it evaluates).
+    # Any other value is not a state this script can vouch for, so it is treated as one that blocks.
     $policyKey = if ($env:NAUTILUS_INSTALLER_POLICY_KEY) { $env:NAUTILUS_INSTALLER_POLICY_KEY } else { "HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy" }
     $smartAppControl = try { (Get-ItemProperty -Path $policyKey -Name VerifiedAndReputablePolicyState).VerifiedAndReputablePolicyState } catch { 0 }
-    if ($smartAppControl -eq 1 -and $env:NAUTILUS_INSTALLER_IGNORE_SMART_APP_CONTROL -ne "1") {
+    if ($smartAppControl -notin 0, 2 -and $env:NAUTILUS_INSTALLER_IGNORE_SMART_APP_CONTROL -ne "1") {
         # The file stays ASCII (see the test): the accented letters of the Portuguese text are named here.
         $a = [char]0xE1; $ao = [char]0xE3; $c = [char]0xE7; $o = [char]0xF5; $e = [char]0xE9
         Say "Smart App Control is on in this Windows. It blocks programs that are not code-signed, and Nautilus is not code-signed yet." "O Controle Inteligente de Aplicativos est$a ligado neste Windows. Ele bloqueia programas sem assinatura digital, e o Nautilus ainda n${ao}o $e assinado."
         Say "Nothing was downloaded." "Nada foi baixado."
         Say "Windows makes no exception for one program. To install Nautilus, Smart App Control has to be turned off: Windows Security > App & browser control > Smart App Control settings > Off." "O Windows n${ao}o abre exce${c}${ao}o para um programa s$([char]0xF3). Para instalar o Nautilus $e preciso desligar esse controle: Seguran${c}a do Windows > Controle de aplicativos e do navegador > Configura${c}${o}es do Controle Inteligente de Aplicativos > Desativado."
-        Say "That applies to every program on this computer, and that screen says whether it can be turned on again. The choice is yours." "Isso vale para todos os programas deste computador, e essa tela diz se d$a para ligar de novo. A escolha $e sua."
+        Say "That applies to every program on this computer. The choice is yours, and that screen is worth reading before you change it." "Isso vale para todos os programas deste computador. A escolha $e sua, e vale ler o que essa tela diz antes de mudar."
         Say "To try with it on: `$env:NAUTILUS_INSTALLER_IGNORE_SMART_APP_CONTROL = '1' and run this line again." "Para tentar com ele ligado: `$env:NAUTILUS_INSTALLER_IGNORE_SMART_APP_CONTROL = '1' e rode esta linha de novo."
         return
     }
