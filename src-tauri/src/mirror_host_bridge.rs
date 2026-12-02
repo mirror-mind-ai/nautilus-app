@@ -150,11 +150,22 @@ fn check_bundled_runtime(directory: &Path, platform: &str) -> Result<(), String>
     // cannot write `node.exe` leaves the previous version's there, and in the silent mode it says
     // nothing: the app that starts afterwards is the one that can tell.
     if let Some(expected) = receipt.pointer("/node/binarySha256").and_then(Value::as_str) {
-        if node_binary_sha256(&node).as_deref() != Some(expected) {
-            return Err(RUNTIME_NODE_STALE.to_string());
-        }
+        return node_verdict(node_binary_sha256(&node).as_deref(), expected).map(|_| ());
     }
     Ok(())
+}
+
+/// Which of the two sentences a Node answered with, when the receipt records its own hash. The file is
+/// known to exist here: no hash means it could not be read, which is a damaged install and not another
+/// version's file, and the sentence says the remedy either way. The two sentences are the whole of what
+/// `src/domain/installationProblem.ts` knows, so a third would quietly send the person back to the screen
+/// that offers a new Mirror home.
+fn node_verdict(actual: Option<&str>, expected: &str) -> Result<(), String> {
+    match actual {
+        None => Err(RUNTIME_MISSING.to_string()),
+        Some(actual) if actual != expected => Err(RUNTIME_NODE_STALE.to_string()),
+        Some(_) => Ok(()),
+    }
 }
 
 /// The Node binary's SHA-256. It is some ninety megabytes and this is asked on every turn, so the
@@ -677,6 +688,16 @@ mod tests {
         std::fs::remove_file(bundled.join("pin-receipt.json")).unwrap();
         assert_eq!(runtime_dir(RuntimeChannel::Development, Some(&resources), &repository, "x86_64").unwrap_err(), RUNTIME_MISSING);
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    /// A file that cannot be read is a damaged install, not another version's. The two sentences are
+    /// all `src/domain/installationProblem.ts` knows, and telling a damaged install that its Node is from
+    /// another version would send the person looking for the wrong cause.
+    #[test]
+    fn a_node_that_cannot_be_read_is_a_damaged_install_not_another_version() {
+        assert_eq!(node_verdict(None, "a"), Err(RUNTIME_MISSING.to_string()));
+        assert_eq!(node_verdict(Some("b"), "a"), Err(RUNTIME_NODE_STALE.to_string()));
+        assert_eq!(node_verdict(Some("a"), "a"), Ok(()));
     }
 
     /// An update's installer that cannot write `node.exe` leaves the previous version's under the new
