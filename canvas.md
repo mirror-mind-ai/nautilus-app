@@ -5,12 +5,12 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
-| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 3 in_progress · 1 captured |
+| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 4 in_progress |
 | ↳　CR300 · Build a Private Apple Silicon Test Bundle on the arm64 Runner | 🔵 in_progress · implementada · o Navigator envia o bundle ao Vinicius |
 | ↳　CR314 · Take Ariad Blocks Out of the Live Comments of a Run | 🔵 in_progress · o turno recém-terminado mostrava o bloco cru até o turno seguinte · numa branch, sem release · aguarda o Navigator |
 | ↳　CR315 · Take a Mode Banner Out With the Code Fence It Came In | 🔵 in_progress · a cerca do banner do Explorer perdia o fechamento e o resto da resposta virava caixa de código · numa branch, sem release · aguarda o Navigator |
 | ↳　CR317 · Warn of the Smart App Control Block Before Downloading | 🔵 in_progress · o Smart App Control bloqueia o instalador sem assinatura e o script passou a avisar antes de baixar · PR #44 mesclado e revisado · medido numa VM em Avaliação, o estado Ativado não foi provocado · aguarda o Navigator |
-| ↳　CR318 · Install a Windows Update Silently, and Say When Its Node Was Left Behind | 🟡 captured · o modo silencioso pula o node.exe preso e a tela oferecia criar outra home · PR #41 lido e autorizado a mesclar · aguarda a mesclagem |
+| ↳　CR318 · Install a Windows Update Silently, and Say When Its Node Was Left Behind | 🔵 in_progress · o modo silencioso pula o node.exe preso e a tela oferecia criar outra home · PR #41 mesclado e revisado · falta a prova de campo · aguarda o Navigator |
 
 ## Roadmap
 
