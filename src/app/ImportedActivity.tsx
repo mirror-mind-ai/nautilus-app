@@ -247,7 +247,24 @@ export function extractMirrorModeEventsFromContent(input: {
 
 export function stripMirrorModeBlocks(content: string): string {
   const block = findMirrorModeBlock(content);
-  return block ? content.replace(block, "").replace(/^\s*Mirror\s*(?=\n|$)/i, "").trim() : content;
+  if (!block) return content;
+  // CR315: a banner handed back inside a code fence takes the fence out with it, as a surface does.
+  const at = content.indexOf(block);
+  const widened = at < 0 ? undefined : widenToEmptiedFence(content, at, at + block.length);
+  const withoutFence = widened && widened.start !== at;
+  const stripped = !widened
+    ? content.replace(block, "")
+    : withoutFence
+      ? joinAcrossGap(content.slice(0, widened.start), content.slice(widened.end))
+      : `${content.slice(0, at)}${content.slice(at + block.length)}`;
+  return stripped.replace(/^\s*Mirror\s*(?=\n|$)/i, "").trim();
+}
+
+/** The paragraphs on either side of a removed fence stay one blank line apart, not four newlines. */
+function joinAcrossGap(before: string, after: string): string {
+  const head = before.replace(/\s+$/, "");
+  const tail = after.replace(/^\s+/, "");
+  return head && tail ? `${head}\n\n${tail}` : `${head}${tail}`;
 }
 
 function findMirrorModeBlock(content: string): string | undefined {
@@ -274,6 +291,10 @@ function findMirrorModeBlock(content: string): string | undefined {
   while (end < lines.length) {
     const line = lines[end];
     if (/^\s*[◇✦]\s*(?:Persona:)?/i.test(line)) {
+      break;
+    }
+    // CR315: the closing line of a code fence is not part of the banner it closes.
+    if (/^\s*```/.test(line)) {
       break;
     }
     if (!line.trim() && end > start) {

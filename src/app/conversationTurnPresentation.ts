@@ -63,7 +63,10 @@ export function projectAgentTurnPresentation(input: AgentTurnPresentationInput):
   const linkedSystemSurfaces = input.linkedActivity.filter(isSystemSurface);
   const remainingActivity = input.linkedActivity.filter((activity) => !isSystemSurface(activity));
   const runtimeSystemSurfaces = input.runtimeProjection
-    ? extractRuntimeSystemSurfaces(input.runtimeProjection)
+    ? [
+        ...extractRuntimeSystemSurfaces(input.runtimeProjection),
+        ...extractLiveCommentSurfaces(input.runtimeProjection, input.messageId, input.createdAt),
+      ]
     : [];
 
   return {
@@ -92,8 +95,9 @@ function projectAgentComments(
 ): Pick<AgentTurnPresentation, "commentTrail" | "closingComment"> {
   // CR188: the live comments come straight from the stream, with the model's own `◇ <persona>`
   // line; the restored answer is stripped of it, so these are too, or it shows and then vanishes.
+  // CR314: and of the Ariad blocks, which the restored answer has never carried either.
   const comments = (projection?.agentComments ?? [])
-    .map((comment) => stripMessageSpeakerSignature(comment.trim()))
+    .map((comment) => stripMessageSpeakerSignature(stripMirrorModeBlocks(stripMirrorSurfaceBlocks(comment.trim()))))
     .filter(Boolean);
   if (comments.length === 0) {
     return restoredRole === "trail" && restoredComment.trim()
@@ -113,6 +117,24 @@ function projectAgentComments(
   // A lone comment still being written is left alone, so an ordinary answer does not first
   // appear as a note and then reflow into an answer.
   return interrupted || comments.length > 1 ? { commentTrail: comments } : {};
+}
+
+/**
+ * CR314: the blocks a live comment carried are taken out of its text, so they are shown here as the
+ * components they are; a settled message with the same block is the same surface once deduplicated.
+ */
+function extractLiveCommentSurfaces(
+  projection: RuntimeProjectionState,
+  messageId: string,
+  createdAt: string,
+): ImportedConversationActivityEvent[] {
+  return (projection.agentComments ?? []).flatMap((comment, index) => {
+    const withoutSurfaces = stripMirrorSurfaceBlocks(comment);
+    return [
+      ...extractMirrorSurfaceEventsFromContent({ content: comment, messageId: `${messageId}-comment-${index}`, createdAt }),
+      ...extractMirrorModeEventsFromContent({ content: withoutSurfaces, messageId: `${messageId}-comment-${index}`, createdAt }),
+    ];
+  });
 }
 
 function hasSemanticAgentActions(projection: RuntimeProjectionState): boolean {
