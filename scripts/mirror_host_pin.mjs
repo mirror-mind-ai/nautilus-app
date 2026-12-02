@@ -336,7 +336,12 @@ export async function materializeHost({
     rmSync(extracted, { recursive: true, force: true });
     // The host and its core are laid out inside the staging directory, and the Node joins them.
     const laidOut = join(staging, "layout");
-    layoutHost({ root, pin, outDir: laidOut, node: { platform, node: { version, sha256: actual } } });
+    // The Windows receipt also records the binary's own hash: it is the Windows installer that can
+    // leave the previous version's node.exe behind (in the silent mode, without a word), and the
+    // app holds its Node to this hash. A macOS bundle may be signed after it is laid out, which
+    // changes the binary, so no hash is recorded there.
+    const binary = isWindowsPlatform(platform) ? { binarySha256: sha256File(nodeBin) } : {};
+    layoutHost({ root, pin, outDir: laidOut, node: { platform, node: { version, sha256: actual, ...binary } } });
     renameWithRetry(join(staging, "node"), join(laidOut, "node"));
     renameWithRetry(laidOut, outDir);
     rmSync(staging, { recursive: true, force: true });
@@ -407,7 +412,14 @@ export function checkRuntime({ root, pin, platform, dir }) {
   if (!existsSync(installer) || sha256File(installer) !== receipt.piInstaller?.sha256) problems.push("the runtime's pi-install.mjs is not the one its receipt records");
   const host = join(dir, "host.mjs");
   if (!existsSync(host) || sha256File(host) !== receipt.host?.sha256) problems.push("the runtime's host.mjs is not the one its receipt records");
-  if (!existsSync(join(dir, nodeBinaryEntry(platform)))) problems.push(`the runtime has no ${nodeBinaryEntry(platform)}`);
+  const nodeBinary = join(dir, nodeBinaryEntry(platform));
+  if (!existsSync(nodeBinary)) problems.push(`the runtime has no ${nodeBinaryEntry(platform)}`);
+  else if (isWindowsPlatform(platform) && !receipt.node?.binarySha256) {
+    // A runtime laid out before the receipt recorded it: bundled as it is, the app could not tell.
+    problems.push(`the runtime's receipt does not record the hash of ${nodeBinaryEntry(platform)}; run: node scripts/mirror_host_pin.mjs materialize --replace`);
+  } else if (receipt.node?.binarySha256 && sha256File(nodeBinary) !== receipt.node.binarySha256) {
+    problems.push(`the runtime's ${nodeBinaryEntry(platform)} is not the one its receipt records`);
+  }
   const corePackage = join(dir, "node_modules", pin.core.package, "package.json");
   if (!existsSync(corePackage) || JSON.parse(readFileSync(corePackage, "utf8")).version !== pin.core.version) {
     problems.push(`the runtime's ${pin.core.package} is not version ${pin.core.version}`);

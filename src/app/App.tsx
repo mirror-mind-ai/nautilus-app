@@ -169,6 +169,8 @@ import { InterruptedNativeAttemptNotice } from "./InterruptedNativeAttemptNotice
 import { ProviderFailureLine } from "./ProviderFailureLine";
 import { answerClaudeLogin, cancelClaudeLogin, inspectClaudeSignIn, signOutOfClaudeCode, startClaudeLogin, type ClaudeSignInState } from "./claudeSignIn";
 import { MirrorHomeSetup } from "./MirrorHomeSetup";
+import { InstallationIncomplete } from "./InstallationIncomplete";
+import { installationProblemOf } from "../domain/installationProblem";
 import { MirrorHomeAdoption } from "./MirrorHomeAdoption";
 import type { HomeAdoptionInspection } from "../domain/mirrorHomeAdoption";
 import { PiInstallStep, type PiInstallView } from "./PiInstallStep";
@@ -7036,6 +7038,9 @@ export function App({ model }: AppProps) {
 
   const runtimeSetupNeedsConnection = Boolean(runtimeChannel)
     && (runtimeChannel?.status !== "validated" || runtimeOnboardingEditing);
+  // The app is incomplete, not the Mirror home: a damaged install, or an update that left a file of the
+  // previous version. The person installs again; no home is created or opened for that.
+  const installationProblem = installationProblemOf(runtimeChannel);
   const runtimeSetupNeedsPi = !runtimeSetupNeedsConnection && runtimeChannel?.piInstalled === false;
   // Slice 3c-1: with Pi installed, a provider must be connected before the model is chosen.
   // CR175: Claude through the app's own Claude Code is a connected provider too, so a person whose
@@ -7169,10 +7174,11 @@ export function App({ model }: AppProps) {
       >
         <section
           className="runtime-onboarding-card"
-          aria-label={!runtimeChannel ? "Prepare Nautilus" : runtimeSetupNeedsConnection ? "Connect your Mirror" : runtimeSetupNeedsPi ? "Install Pi" : runtimeSetupNeedsProvider ? "Connect a model provider" : runtimeSetupNeedsOpenRouter ? "Mirror's context" : agentProfileConfigured !== true ? "Choose your model" : "Prepare Nautilus"}
+          aria-label={!runtimeChannel ? "Prepare Nautilus" : runtimeSetupNeedsConnection && installationProblem ? "Install Nautilus again" : runtimeSetupNeedsConnection ? "Connect your Mirror" : runtimeSetupNeedsPi ? "Install Pi" : runtimeSetupNeedsProvider ? "Connect a model provider" : runtimeSetupNeedsOpenRouter ? "Mirror's context" : agentProfileConfigured !== true ? "Choose your model" : "Prepare Nautilus"}
         >
           <span className="runtime-onboarding-mark" aria-hidden="true"><img src={appIconUrl} alt="" /></span>
-          {runtimeSetupNeedsConnection && homeAdoptionReview ? homeAdoptionReview : runtimeSetupNeedsConnection ? (
+          {runtimeSetupNeedsConnection && installationProblem ? <InstallationIncomplete message={installationProblem} />
+            : runtimeSetupNeedsConnection && homeAdoptionReview ? homeAdoptionReview : runtimeSetupNeedsConnection ? (
             <MirrorHomeSetup
               binding={runtimeBindingState !== "idle"}
               error={runtimeChannelError}
