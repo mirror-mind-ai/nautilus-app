@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -334,6 +334,8 @@ describe("get.ps1, the one-line install", () => {
     // Windows PowerShell 5.1 reads a file without a BOM as ANSI: the script stays ASCII.
     expect(/^[\x00-\x7F]*$/.test(script)).toBe(true);
     expect(script).not.toMatch(/-Verb\s+RunAs|Set-ExecutionPolicy/i);
+    // It reads Windows' protections and says what it found. It never changes one.
+    expect(script).not.toMatch(/Set-ItemProperty|New-ItemProperty|reg(\.exe)?\s+add|Set-MpPreference|citool/i);
   });
 
   async function serving(files, run) {
@@ -351,11 +353,21 @@ describe("get.ps1, the one-line install", () => {
       await new Promise((done) => server.close(done));
     }
   }
-  const get = (url) => new Promise((done) => {
+  // Smart App Control is read from a key that does not exist, unless a test names another: the machine's own
+  // setting does not decide these tests.
+  const getWith = (environment) => (url) => new Promise((done) => {
     execFile("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", resolve(repositoryRoot, "get.ps1")], {
-      env: { ...process.env, NAUTILUS_INSTALLER_URL: url, NAUTILUS_INSTALLER_DOWNLOAD_ONLY: "1" }, encoding: "utf8",
+      env: { ...process.env, NAUTILUS_INSTALLER_URL: url, NAUTILUS_INSTALLER_DOWNLOAD_ONLY: "1", NAUTILUS_INSTALLER_POLICY_KEY: "HKCU:\\Software\\Nautilus-Get-Test-No-Such-Key", ...environment }, encoding: "utf8",
     }, (error, stdout, stderr) => done({ code: error?.code ?? 0, stdout, stderr }));
   });
+  const get = getWith({});
+  // A key of the test's own, holding the value Windows keeps Smart App Control's state in (0 off, 1 on, 2 evaluation).
+  async function withSmartAppControl(state, run) {
+    const key = `HKCU\\Software\\Nautilus-Get-Test-${process.pid}-${Date.now()}`;
+    execFileSync("reg.exe", ["add", key, "/f", ...(state === null ? [] : ["/v", "VerifiedAndReputablePolicyState", "/t", "REG_DWORD", "/d", String(state)])]);
+    try { return await run(key.replace("HKCU\\", "HKCU:\\")); } finally { execFileSync("reg.exe", ["delete", key, "/f"]); }
+  }
+  const published = { "SHA256SUMS": windowsChecksums({ name: "nautilus-latest-setup.exe", sha256: sha256(installerBytes) }), "nautilus-latest-setup.exe": installerBytes, "latest.json": JSON.stringify({ version }) };
   const downloaded = (stdout) => stdout.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.endsWith("nautilus-latest-setup.exe")).pop();
   const temporaryFolders = () => readdirSync(process.env.TEMP).filter((entry) => entry.startsWith("Nautilus-Setup-")).sort();
   const sums = (bytes, name = "nautilus-latest-setup.exe") => windowsChecksums({ name, sha256: sha256(bytes) });
@@ -377,6 +389,47 @@ describe("get.ps1, the one-line install", () => {
     expect(result.stderr).toMatch(/SHA-256 mismatch for nautilus-latest-setup\.exe/);
     expect(result.stderr).toContain("Nothing was run.");
     expect(downloaded(result.stdout)).toBeUndefined();
+    expect(temporaryFolders()).toEqual(before);
+  }, 60000);
+
+  windowsOnly("downloads nothing and says why when Smart App Control is on", async () => {
+    const before = temporaryFolders();
+    const result = await withSmartAppControl(1, (key) => serving(published, async (url, requests) => ({ ...(await getWith({ NAUTILUS_INSTALLER_POLICY_KEY: key })(url)), requests })));
+    expect(result.requests).toEqual([]);
+    expect(result.code, result.stderr).toBe(0);
+    expect(result.stderr).toBe("");
+    expect(result.stdout).toMatch(/Smart App Control is on|Controle Inteligente de Aplicativos est. ligado/);
+    expect(result.stdout).toMatch(/Nothing was downloaded|Nada foi baixado/);
+    expect(result.stdout).toMatch(/Windows Security > App & browser control|Seguran.a do Windows > Controle de aplicativos e do navegador/);
+    expect(result.stdout).toContain("NAUTILUS_INSTALLER_IGNORE_SMART_APP_CONTROL");
+    expect(downloaded(result.stdout)).toBeUndefined();
+    expect(temporaryFolders()).toEqual(before);
+  }, 60000);
+
+  windowsOnly("goes on when Smart App Control is off, only evaluating, or not there to read", async () => {
+    for (const state of [0, 2, null]) {
+      const result = await withSmartAppControl(state, (key) => serving(published, getWith({ NAUTILUS_INSTALLER_POLICY_KEY: key })));
+      expect(result.code, result.stderr).toBe(0);
+      const path = downloaded(result.stdout);
+      expect(readFileSync(path)).toEqual(installerBytes);
+      await rm(dirname(path), { recursive: true, force: true });
+    }
+  }, 90000);
+
+  windowsOnly("goes on with Smart App Control on when the person asks to try anyway", async () => {
+    const result = await withSmartAppControl(1, (key) => serving(published, getWith({ NAUTILUS_INSTALLER_POLICY_KEY: key, NAUTILUS_INSTALLER_IGNORE_SMART_APP_CONTROL: "1" })));
+    expect(result.code, result.stderr).toBe(0);
+    const path = downloaded(result.stdout);
+    expect(readFileSync(path)).toEqual(installerBytes);
+    await rm(dirname(path), { recursive: true, force: true });
+  }, 60000);
+
+  windowsOnly("keeps nothing when Windows refuses to open the installer", async () => {
+    // The bytes are the published ones and are not a program: Windows refuses them, as it refuses a blocked one.
+    const before = temporaryFolders();
+    const result = await serving(published, getWith({ NAUTILUS_INSTALLER_DOWNLOAD_ONLY: "0" }));
+    expect(result.code).not.toBe(0);
+    expect(result.stderr).toContain("Start-Process");
     expect(temporaryFolders()).toEqual(before);
   }, 60000);
 
