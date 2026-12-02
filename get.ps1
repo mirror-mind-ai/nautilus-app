@@ -44,9 +44,10 @@
     function Say([string]$en, [string]$ptText) { Write-Host ("Nautilus: " + $(if ($pt) { $ptText } else { $en })) }
 
     # Smart App Control keeps its state here: 0 off, 1 on, 2 evaluating (it blocks nothing while it evaluates).
+    # Any other value is not a state this script can vouch for, so it is treated as one that blocks.
     $policyKey = if ($env:NAUTILUS_INSTALLER_POLICY_KEY) { $env:NAUTILUS_INSTALLER_POLICY_KEY } else { "HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy" }
     $smartAppControl = try { (Get-ItemProperty -Path $policyKey -Name VerifiedAndReputablePolicyState).VerifiedAndReputablePolicyState } catch { 0 }
-    if ($smartAppControl -eq 1 -and $env:NAUTILUS_INSTALLER_IGNORE_SMART_APP_CONTROL -ne "1") {
+    if ($smartAppControl -notin 0, 2 -and $env:NAUTILUS_INSTALLER_IGNORE_SMART_APP_CONTROL -ne "1") {
         # The file stays ASCII (see the test): the accented letters of the Portuguese text are named here.
         $a = [char]0xE1; $ao = [char]0xE3; $c = [char]0xE7; $o = [char]0xF5; $e = [char]0xE9
         Say "Smart App Control is on in this Windows. It blocks programs that are not code-signed, and Nautilus is not code-signed yet." "O Controle Inteligente de Aplicativos est$a ligado neste Windows. Ele bloqueia programas sem assinatura digital, e o Nautilus ainda n${ao}o $e assinado."

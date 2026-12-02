@@ -416,6 +416,17 @@ describe("get.ps1, the one-line install", () => {
     }
   }, 90000);
 
+  // A state the script does not know is not a state it can vouch for: it says what it found and leaves the choice.
+  windowsOnly("downloads nothing and says why on a state it does not recognise", async () => {
+    const before = temporaryFolders();
+    const result = await withSmartAppControl(3, (key) => serving(published, async (url, requests) => ({ ...(await getWith({ NAUTILUS_INSTALLER_POLICY_KEY: key })(url)), requests })));
+    expect(result.requests).toEqual([]);
+    expect(result.code, result.stderr).toBe(0);
+    expect(result.stdout).toMatch(/Smart App Control is on|Controle Inteligente de Aplicativos est. ligado/);
+    expect(downloaded(result.stdout)).toBeUndefined();
+    expect(temporaryFolders()).toEqual(before);
+  }, 60000);
+
   windowsOnly("goes on with Smart App Control on when the person asks to try anyway", async () => {
     const result = await withSmartAppControl(1, (key) => serving(published, getWith({ NAUTILUS_INSTALLER_POLICY_KEY: key, NAUTILUS_INSTALLER_IGNORE_SMART_APP_CONTROL: "1" })));
     expect(result.code, result.stderr).toBe(0);
