@@ -18,11 +18,13 @@ The same box carries the second half of the problem. The size in the header come
 
 One CR, because the note and the header describe the same thing in the same box and cannot be right one at a time. Two CRs would have to be released together to avoid a screen that contradicts itself.
 
-- **Cut block:** "Only the beginning of this thought is kept."
-- **Turn ceiling:** "The rest of this turn's thinking was not kept."
+- **Cut block:** "This thought is longer than the app keeps, so only its beginning is kept."
+- **Turn ceiling:** "This turn's thinking already filled what the app keeps, so the rest was not kept."
 - **Header size:** counts characters and says so, "1.3k characters" and "8.2k characters", using 1000 as the thousand, above the same 1000 character threshold the label already had.
 
 The reasons: the vocabulary follows the header; the note loses its number, because it is the one fact the app knows imprecisely and the one that least serves a reader; the sentence says the app's copy was cut, not that the model stopped; and the header keeps a measure, which is what a header is for, but one that names what it measures.
+
+The sentences explain the cause, which the first draft only named the outcome of. The Navigator refined them on 2026-12-01: a reader meeting this note is asking, silently, whether this is a failure or a limit, and the causal form answers before the doubt forms. His word was "very long"; it became "longer than the app keeps", which names the bound instead of judging the thought. The relative form also ages well: a change of bound, which CR076 showed is plausible, would leave it true, where the figure would have to be rewritten with it. The cost is one clause in small text, paid here because it is the only place the reason fits.
 
 What the header measures is the text that was kept, not what the model produced. On a cut block that is exactly 8,192 characters, so "8.2k characters" is true of what is on screen and silent about what is not. The note supplies that part.
 
@@ -47,4 +49,4 @@ Not included: "The full thought is in the Pi session." It is true, the Pi sessio
 
 ## Falsifier
 
-Open a thought that was cut: the note reads "Only the beginning of this thought is kept.", the header reads "8.2k characters", and neither mentions a block limit in KB. Open a turn that reached the ceiling: the note reads "The rest of this turn's thinking was not kept." Open an ordinary thought of about 1,300 characters: the header reads "1.3k characters" and no note appears. If any of them still names a limit in KB, this CR reopens.
+Open a thought that was cut: the note reads "This thought is longer than the app keeps, so only its beginning is kept.", the header reads "8.2k characters", and neither mentions a block limit in KB. Open a turn that reached the ceiling: the note reads "This turn's thinking already filled what the app keeps, so the rest was not kept." Open an ordinary thought of about 1,300 characters: the header reads "1.3k characters" and no note appears. If any of them still names a limit in KB, this CR reopens.
