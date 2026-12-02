@@ -2,7 +2,7 @@
 
 # CR318: Install a Windows Update Silently, and Say When Its Node Was Left Behind
 
-**Status:** in_progress 2026-12-01, merged in `cd8070fc` (the contribution, PR #41) and `5364f188` (its review, from `681cadc9`); the falsifier below has not been run
+**Status:** done 2026-12-02, validated in production on the Navigator's word and released in 0.4.0-alpha.34; merged in `cd8070fc` (the contribution, PR #41) and `5364f188` (its review, from `681cadc9`). The falsifier below was not run before the release; the closure rests on the Navigator's word
 **Driver:** Rodrigo (`rodrigoimmaginario`), external contribution, reviewed by the assistant
 **Requested:** contribution [PR #41](https://github.com/mirror-mind-ai/nautilus-app/pull/41), from the rehearsal of CR298 and issue #37; author's commit `e9bc01b0`.
 

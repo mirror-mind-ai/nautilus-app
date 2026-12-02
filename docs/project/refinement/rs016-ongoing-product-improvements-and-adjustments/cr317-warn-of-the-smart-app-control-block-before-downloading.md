@@ -2,7 +2,7 @@
 
 # CR317: Warn of the Smart App Control Block Before Downloading
 
-**Status:** in_progress 2026-12-01, merged in `ec94313d` (the contribution, PR #44) and `0bc8593b` (its review); the enforced state has not been met on a machine of ours, so the closure is the Navigator's to decide
+**Status:** done 2026-12-02, validated in production on the Navigator's word and released in 0.4.0-alpha.34; merged in `ec94313d` (the contribution, PR #44) and `0bc8593b` (its review). The enforced state was not met on a machine of ours before the release; the closure rests on the Navigator's word
 **Driver:** Rodrigo (`rodrigoimmaginario`), external contribution, reviewed and applied by the assistant
 **Requested:** contribution [PR #44](https://github.com/mirror-mind-ai/nautilus-app/pull/44), found installing on a friend's PC with Windows 11; author's commit `46a70d5c`.
 

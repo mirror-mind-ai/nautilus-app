@@ -5,12 +5,8 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
-| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 4 in_progress |
+| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · a alpha.34, publicada em 2026-12-02, levou a CR314, a CR315, a CR316, a CR317 e a CR318, validadas em produção |
 | ↳　CR300 · Build a Private Apple Silicon Test Bundle on the arm64 Runner | 🔵 in_progress · implementada · o Navigator envia o bundle ao Vinicius |
-| ↳　CR314 · Take Ariad Blocks Out of the Live Comments of a Run | 🔵 in_progress · o turno recém-terminado mostrava o bloco cru até o turno seguinte · mergeada na `main` em 2026-12-01 · sem release · aguarda o Navigator |
-| ↳　CR315 · Take a Mode Banner Out With the Code Fence It Came In | 🔵 in_progress · a cerca do banner do Explorer perdia o fechamento e o resto da resposta virava caixa de código · mergeada na `main` em 2026-12-01 · sem release · aguarda o Navigator |
-| ↳　CR317 · Warn of the Smart App Control Block Before Downloading | 🔵 in_progress · o Smart App Control bloqueia o instalador sem assinatura e o script passou a avisar antes de baixar · PR #44 mesclado e revisado · medido numa VM em Avaliação, o estado Ativado não foi provocado · aguarda o Navigator |
-| ↳　CR318 · Install a Windows Update Silently, and Say When Its Node Was Left Behind | 🔵 in_progress · o modo silencioso pula o node.exe preso e a tela oferecia criar outra home · PR #41 mesclado e revisado · falta a prova de campo · aguarda o Navigator |
 | ↳　CR319 · Say What the App Kept of a Thought It Cut | 🟡 decided · a nota do raciocínio cortado diz o nosso limite em KB e o cabeçalho chama caracteres de KB · texto e medida decididos, nada implementado |
 
 ## Roadmap

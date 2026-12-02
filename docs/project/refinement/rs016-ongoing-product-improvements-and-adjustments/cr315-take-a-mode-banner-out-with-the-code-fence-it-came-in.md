@@ -2,7 +2,7 @@
 
 # CR315: Take a Mode Banner Out With the Code Fence It Came In
 
-**Status:** in_progress 2026-12-01, built on branch `cr315-mode-banner-in-a-fence` (worktree `~/.cache/nautilus-release-alpha32`, `c053e365`), cut from the CR314 branch; merged into `main` on 2026-12-01 (`46c2d0fc`), not released and not yet seen in the app
+**Status:** done 2026-12-02, validated in production on the Navigator's word and released in 0.4.0-alpha.34; built on branch `cr315-mode-banner-in-a-fence` (worktree `~/.cache/nautilus-release-alpha32`, `c053e365`), cut from the CR314 branch, merged into `main` on 2026-12-01 (`46c2d0fc`)
 **Driver:** Navigator
 **Requested:** on 2026-12-01, with a screenshot: "See how it rendered after I activated Explorer Mode. It became hard to read."
 
