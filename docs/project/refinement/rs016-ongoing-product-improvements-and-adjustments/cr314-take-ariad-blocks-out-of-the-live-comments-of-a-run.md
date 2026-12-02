@@ -2,7 +2,7 @@
 
 # CR314: Take Ariad Blocks Out of the Live Comments of a Run
 
-**Status:** in_progress 2026-11-30, built on branch `cr314-live-comment-ariad-blocks` (worktree `~/.cache/nautilus-release-alpha32`, `bcbc0013`), cut from the alpha.32 release branch; not released
+**Status:** in_progress 2026-11-30, built on branch `cr314-live-comment-ariad-blocks` (worktree `~/.cache/nautilus-release-alpha32`, `bcbc0013`), cut from the alpha.32 release branch; merged into `main` on 2026-12-01 (`46c2d0fc`), not released and not yet seen in the app
 **Driver:** Navigator
 **Requested:** on 2026-11-30, with a screenshot of the Nautilus App conversation: "When it is the turn that has just ended, the Ariad blocks all appear open. When the next turn is sent, the blocks of the previous ones close. Is it supposed to be like this?"
 
