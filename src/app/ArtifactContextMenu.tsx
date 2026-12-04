@@ -9,8 +9,11 @@ type ArtifactContextMenuProps = {
   returnFocusTo: HTMLElement | null;
   /** Why the Composer cannot take a file now, when it cannot; the entry is then shown disabled. */
   composerRefusal?: string;
+  /** Why the path cannot be copied, when it cannot; the entry is then shown disabled. */
+  pathRefusal?: string;
   onOpen: (node: DocumentationNode) => void;
   onTakeToComposer: (node: DocumentationNode) => void;
+  onCopyPath: (node: DocumentationNode) => void;
   onReveal: (node: DocumentationNode) => void;
   onDismiss: () => void;
 };
@@ -21,8 +24,10 @@ export function ArtifactContextMenu({
   y,
   returnFocusTo,
   composerRefusal,
+  pathRefusal,
   onOpen,
   onTakeToComposer,
+  onCopyPath,
   onReveal,
   onDismiss,
 }: ArtifactContextMenuProps) {
@@ -60,6 +65,7 @@ export function ArtifactContextMenu({
   const actions: Record<ArtifactMenuEntry["id"], (target: DocumentationNode) => void> = {
     open: onOpen,
     compose: onTakeToComposer,
+    copyPath: onCopyPath,
     reveal: onReveal,
   };
 
@@ -76,7 +82,7 @@ export function ArtifactContextMenu({
       aria-label={`${node.name} options`}
       style={{ left: x, top: y }}
     >
-      {artifactMenuEntries(node, composerRefusal).map((entry) => (
+      {artifactMenuEntries(node, composerRefusal, pathRefusal).map((entry) => (
         <button
           key={entry.id}
           type="button"

@@ -16,8 +16,8 @@ const node: DocumentationNode = {
 
 describe("Artifact context menu", () => {
   it.each([
-    [node, "Reveal File...", 3],
-    [{ ...node, relativePath: "guides", name: "guides", kind: "folder" as const }, "Reveal Folder...", 2],
+    [node, "Reveal File...", 4],
+    [{ ...node, relativePath: "guides", name: "guides", kind: "folder" as const }, "Reveal Folder...", 3],
   ])("offers one exact-target %s reveal action among the item's entries (CR321 added the others)", (target, expectedLabel, entryCount) => {
     const html = renderToStaticMarkup(
       <ArtifactContextMenu
@@ -27,6 +27,7 @@ describe("Artifact context menu", () => {
         returnFocusTo={null}
         onOpen={vi.fn()}
         onTakeToComposer={vi.fn()}
+        onCopyPath={vi.fn()}
         onReveal={vi.fn()}
         onDismiss={vi.fn()}
       />,
