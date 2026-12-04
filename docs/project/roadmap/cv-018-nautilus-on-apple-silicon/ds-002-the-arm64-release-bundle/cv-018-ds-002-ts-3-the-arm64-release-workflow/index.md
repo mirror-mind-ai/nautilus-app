@@ -2,7 +2,7 @@
 
 # CV-018.DS-002.TS-3 - The arm64 Release Workflow
 
-**Status:** 🟡 Candidate
+**Status:** 🟢 Built on the branch (`986c965e`); record in [the story](../index.md#what-was-built-2026-12-04)
 **Type:** Technical Story
 
 ---

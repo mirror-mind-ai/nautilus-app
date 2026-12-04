@@ -5,7 +5,7 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** proposal, written 2026-12-04; not approved.
+**Status:** approved by the Navigator on 2026-12-04 ("plano da DS-002 aprovado"), with its four decisions as proposed. Two things were settled in building, below.
 
 ## Delivery Story
 
@@ -67,3 +67,10 @@ TS-1, TS-2, then TS-3 (which uses both), then US-1.
 ## Done Condition
 
 As in the [story](index.md).
+
+## Settled in Building (2026-12-04)
+
+- **The DMG is made by us, after the seal.** The plan left open whether Tauri seals before it builds the DMG and whether its DMG tool runs on a headless runner. Neither could be tried without a runner, so the workflow builds only the app (`--bundles app`), seals it (the CR300 way, known to work), packs the archive, and makes a plain DMG with `hdiutil` (the app and an `Applications` link). It has no styled window. A styled DMG is an improvement for later, if the Navigator wants it. The `signingIdentity: "-"` overlay stays, and the seal is checked for resources in the workflow.
+- **The check that the suites were green** reads `macos.yml` runs for the tagged revision. That workflow runs only on `main`, on pull requests and by hand, so a tag on a release-branch commit that never had a run fails the check on purpose; the message says to dispatch `macos.yml` on the tag and run again. Whether this is a nuisance in practice is not known.
+- **The CFBundleName of the user channel is `Nautilus`** (the bundle folder is `Nautilus for Mirror.app`), read from the installed app; the check uses it.
+- **The endpoint is plain in the executable**: the installed Intel app contains its updater URL as text, so the workflow checks, with `grep`, that the arm64 app holds the arm64 lane and not the shared one.
