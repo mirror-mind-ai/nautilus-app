@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   assertArchiveArchitecture,
   defaultTargets,
+  isBundleExecutable,
   latestMacosDmgUrl,
   latestMacosDownloadManifestUrl,
   manifestFor,
@@ -191,6 +192,13 @@ describe("private update publication", () => {
 
     it("refuses an architecture it does not know", () => {
       expect(() => planPrivateUpdatePublication({ ...versions, architecture: "arm" })).toThrow(/architecture/);
+    });
+
+    // The CI of Windows runs this suite, where a path has backslashes; the check cannot depend on the separator.
+    it("recognizes an app's executable by its place in the bundle, whatever the path separator", () => {
+      expect(isBundleExecutable("/tmp/x/Nautilus for Mirror.app/Contents/MacOS/mirror_desktop")).toBe(true);
+      expect(isBundleExecutable("C:\\Users\\runner\\x\\Nautilus for Mirror.app\\Contents\\MacOS\\mirror_desktop")).toBe(true);
+      expect(isBundleExecutable("/tmp/x/Nautilus for Mirror.app/Contents/Resources/mirror-host/node/bin/node")).toBe(false);
     });
 
     describe("reading the architecture of an archive", () => {

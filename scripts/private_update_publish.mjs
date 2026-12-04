@@ -72,12 +72,18 @@ export function updaterArtifactUrl(version, baseUrl = defaultBaseUrl, architectu
 // Mach-O cpu types, read from the executable's header without running it.
 const MACH_O_CPU = new Map([[0x01000007, "x64"], [0x0100000c, "arm64"]]);
 
+/// An app's executables live in `Contents/MacOS`. The path is read with either separator: a Windows runner builds it with
+/// backslashes, and this check runs wherever the suite does.
+export function isBundleExecutable(path) {
+  return path.replaceAll("\\", "/").includes("/Contents/MacOS/");
+}
+
 function executablesOf(directory) {
   const found = [];
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = resolve(directory, entry.name);
     if (entry.isDirectory()) found.push(...executablesOf(path));
-    else if (entry.isFile() && path.includes("/Contents/MacOS/")) found.push(path);
+    else if (entry.isFile() && isBundleExecutable(path)) found.push(path);
   }
   return found;
 }

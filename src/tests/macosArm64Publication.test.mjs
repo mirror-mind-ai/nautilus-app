@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, exist
 import { rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { CURRENT_RELEASE_LINE } from "../../scripts/release_line.mjs";
 import { windowsChecksumsName, windowsInstallerName, windowsInstallerUrl, latestWindowsInstallerUrl, windowsManifestPaths } from "../../scripts/windows_release.mjs";
@@ -149,8 +149,9 @@ describe("the arm64 names, lanes and download", () => {
       const commands = macosArm64PublicationCommands({ stageDir: "/stage", sshHost: "host", webRoot: "/var/www/x", manifestPaths: ["macos-arm64/0.4.0-alpha.34/latest.json"] });
       const text = commands.map(([command, args]) => `${command} ${args.join(" ")}`);
       const manifestAt = text.findIndex((line) => line.includes("manifests/macos-arm64"));
-      expect(text.findIndex((line) => line.includes("/stage/artifacts"))).toBeLessThan(manifestAt);
-      expect(text.findIndex((line) => line.includes("/stage/downloads/macos"))).toBeLessThan(manifestAt);
+      // The commands carry the platform's own paths, so the expectation is built the same way.
+      expect(text.findIndex((line) => line.includes(resolve("/stage", "artifacts")))).toBeLessThan(manifestAt);
+      expect(text.findIndex((line) => line.includes(resolve("/stage", "downloads", "macos")))).toBeLessThan(manifestAt);
       expect(text.join("\n")).not.toMatch(/nautilus-latest\.dmg|downloads\/macos\/latest\.json|darwin|windows/);
       expect(text.at(-1)).toContain("chmod");
     });
