@@ -5,7 +5,7 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** proposal, written 2026-12-04; not approved. TS-1 was built on the branch before the pull, as the first slice the Navigator approved ("Plano ok, pode começar"); the rest waits on this plan.
+**Status:** approved by the Navigator on 2026-12-04 ("plano aprovado"), with its four decisions as proposed. TS-1 was built on the branch before the pull, as the first slice ("Plano ok, pode começar").
 
 ## Delivery Story
 

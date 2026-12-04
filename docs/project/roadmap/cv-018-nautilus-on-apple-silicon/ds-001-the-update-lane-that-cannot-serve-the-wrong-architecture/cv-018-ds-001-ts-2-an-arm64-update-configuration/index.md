@@ -2,7 +2,7 @@
 
 # CV-018.DS-001.TS-2 - An arm64 Update Configuration
 
-**Status:** 🟡 Candidate
+**Status:** 🟢 Built on the branch (`5e56d844`); record in [the story](../index.md#what-was-built-ts-2-and-ts-3-2026-12-04)
 **Type:** Technical Story
 
 ---

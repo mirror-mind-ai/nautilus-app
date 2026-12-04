@@ -18,6 +18,6 @@ So that I accept or refuse the lane before DS-002 builds anything for it.
 
 ```text
 Given the branch with TS-1 to TS-3
-When the Navigator runs the two dry-run plans (commands written in the story when TS-3 closes)
+When the Navigator runs the two dry-run plans (the commands are in [the story](../index.md#dry-run-plans-for-us-1))
 Then each plan lists its manifest paths, its archive name and its download, and the two share no path
 ```
