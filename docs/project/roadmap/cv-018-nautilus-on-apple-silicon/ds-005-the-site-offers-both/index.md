@@ -2,7 +2,7 @@
 
 # CV-018.DS-005 - The Site Offers Both
 
-**Status:** 🔵 In progress. Pulled by the Navigator on 2026-12-04. The change itself is made in another Journey, `mirror-mind-website`, which owns the site; this story is the contract and the hand-off, and it waits to be *used* until the first arm64 release has settled with its tester. The [plan](plan.md) is a proposal awaiting approval.
+**Status:** 🔵 In progress. Pulled by the Navigator on 2026-12-04. The change itself is made in another Journey, `mirror-mind-website`, which owns the site; this story is the contract and the hand-off, and it waits to be *used* until the first arm64 release has settled with its tester. The [plan](plan.md) was approved the same day.
 
 ## Outcome
 
