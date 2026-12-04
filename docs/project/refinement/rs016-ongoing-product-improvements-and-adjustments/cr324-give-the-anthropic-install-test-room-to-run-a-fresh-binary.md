@@ -2,7 +2,7 @@
 
 # CR324: Give the Anthropic Install Test Room to Run a Fresh Binary
 
-**Status:** in_progress 2026-12-04; built on branch `cr324-anthropic-install-test-timeout` (`39ee2c1a`), awaiting the Navigator's word to close
+**Status:** done 2026-12-04, on the Navigator's word; on branch `cr324-anthropic-install-test-timeout` (`39ee2c1a`), merged into `main` on 2026-12-04 (`db076e0d`)
 **Driver:** Navigator
 **Requested:** on 2026-12-04, in this Journey, after a test of the Anthropic provider's installer timed out in two full runs of the suite on `main` while preparing a release: "investigate the Anthropic install test", and then "register and implement CR324".
 
@@ -35,6 +35,12 @@ The red is artificial and I say so: with the limit at 300 ms, the three cases ti
 ## Observed
 
 Nothing beyond the runs above. The cause of the slow first run of a fresh script is still not established.
+
+## Closed
+
+On 2026-12-04 the Navigator wrote "pode fechar, fazer push e gerar release" (close, push and generate the release). The CR has no app to validate in, so the word followed the record above and was not preceded by a run of theirs.
+
+Delivery: merged into `main` by a merge commit (`db076e0d`). `src/` on `main` is identical to the tested branch, `npm run build` passes, and the suite on the merged `main` passed twice in a row: 437 files, 3,677 tests, 10 skipped, the first time since the timeout appeared that two runs there were both green. The wider finding about `cv010DevTsHome.test.mjs` under heavy load stays open and is not a CR.
 
 ## Not Done
 
