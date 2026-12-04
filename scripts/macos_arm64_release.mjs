@@ -7,18 +7,27 @@
 //
 // Neither command signs, publishes, opens the app or reads a key. The archive's executables are read, never run.
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import process from "node:process";
 import { parseSemver, releaseVersionAt } from "./release_candidate.mjs";
 import { CURRENT_RELEASE_LINE } from "./release_line.mjs";
-import { assertArchiveArchitecture, updaterArtifactName } from "./private_update_publish.mjs";
+import { architectureLanes, assertArchiveArchitecture, defaultBaseUrl, manifestFor, manifestPaths, updaterArtifactName, webRootForBaseUrl } from "./private_update_publish.mjs";
+import { releaseNotesUrl, releaseReadingFromSource } from "./release_notes.mjs";
+import { compareReleaseVersions, deriveRetainedVersions } from "./release_deploy.mjs";
+import { releaseLineFor } from "./release_line.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 export const macosArm64DescriptorName = "macos-arm64-release.json";
+export const macosArm64Workflow = "macos-arm64-release.yml";
+export const macosArm64Artifact = "nautilus-macos-arm64-bundle";
+// Published beside the download, in the format `sha256sum` reads, and on the GitHub release.
+export const macosArm64ChecksumsName = "SHA256SUMS-macos-arm64.txt";
+
+const root = (baseUrl) => String(baseUrl).replace(/\/+$/, "");
 
 export function macosArm64ArchiveName(version) {
   return updaterArtifactName(version, "arm64");
@@ -101,6 +110,132 @@ export function verifyMacosArm64Directory({ dir, version, revision }) {
   const app = assertArchiveShape(archivePath);
   assertArchiveArchitecture(archivePath, "arm64");
   return { ...report, app };
+}
+
+// ---- CV-018.DS-003: what the arm64 publication writes. Every name carries the architecture, because the x64 download
+// and its `latest.json` are read by the site and the Windows ones by `get.ps1`, and nothing here may overwrite them.
+
+export function latestMacosArm64DmgUrl(baseUrl = defaultBaseUrl) {
+  return `${root(baseUrl)}/downloads/macos/${CURRENT_RELEASE_LINE.macosArm64DownloadAlias}`;
+}
+
+export function latestMacosArm64DownloadManifestUrl(baseUrl = defaultBaseUrl) {
+  return `${root(baseUrl)}/downloads/macos/latest-arm64.json`;
+}
+
+export function latestMacosArm64ChecksumsUrl(baseUrl = defaultBaseUrl) {
+  return `${root(baseUrl)}/downloads/macos/${macosArm64ChecksumsName}`;
+}
+
+/// GitHub replaces the spaces of an asset's name with periods. The DMG is uploaded already renamed, so the name in the
+/// release's checksums is the asset's name by construction.
+export function githubMacosArm64DmgAsset(version) {
+  return macosArm64DmgName(version).replace(/ /g, ".");
+}
+
+export function macosArm64ManifestPaths({ currentVersions }) {
+  return manifestPaths({ targets: architectureLanes.arm64, currentVersions });
+}
+
+export function macosArm64Checksums({ name, sha256: digest }) {
+  if (!/^[0-9a-f]{64}$/.test(digest ?? "")) throw new Error("A checksum line requires a real SHA-256 digest.");
+  return `${digest}  ${name}\n`;
+}
+
+/// The apps an arm64 publication must answer are the ones that exist: the releases of this line that carried an arm64
+/// DMG, and this release. The x64 route retains every earlier tag; arm64 has no apps before its first release.
+/// `releases` is `[{ tag, assets: [names] }]`, as GitHub lists them.
+export function retainedMacosArm64Versions({ version, releases }) {
+  const releaseVersion = parseSemver(version);
+  const line = releaseLineFor(releaseVersion);
+  const earlier = releases
+    .filter((release) => {
+      const candidate = String(release.tag).replace(/^v/, "");
+      try {
+        parseSemver(candidate);
+        return releaseLineFor(candidate) === line
+          && compareReleaseVersions(candidate, releaseVersion) < 0
+          && (release.assets ?? []).includes(githubMacosArm64DmgAsset(candidate));
+      } catch {
+        return false;
+      }
+    })
+    .map((release) => String(release.tag).replace(/^v/, ""))
+    .sort(compareReleaseVersions);
+  return [...earlier, releaseVersion];
+}
+
+export function stageMacosArm64Publication({ version, currentVersions, archive, dmg, signature, baseUrl = defaultBaseUrl, stageDir, releaseNote, pubDate }) {
+  const releaseVersion = parseSemver(version);
+  const archiveName = macosArm64ArchiveName(releaseVersion);
+  const dmgName = macosArm64DmgName(releaseVersion);
+  if (basename(archive) !== archiveName) throw new Error(`The archive must be named ${archiveName}, not ${basename(archive)}.`);
+  if (basename(dmg) !== dmgName) throw new Error(`The DMG must be named ${dmgName}, not ${basename(dmg)}.`);
+  const archiveBytes = readFileSync(archive);
+  const dmgBytes = readFileSync(dmg);
+  const signatureText = readFileSync(signature, "utf8").trim();
+  const noteSource = readFileSync(releaseNote ?? resolve(repositoryRoot, "docs", "releases", `v${releaseVersion}.md`), "utf8");
+  const releaseReading = releaseReadingFromSource({ version: releaseVersion, source: noteSource, baseUrl: `${root(baseUrl)}/releases` });
+  const manifest = manifestFor({ version: releaseVersion, signature: signatureText, baseUrl, pubDate, releaseReading, architecture: "arm64" });
+  const paths = macosArm64ManifestPaths({ currentVersions });
+
+  rmSync(stageDir, { recursive: true, force: true });
+  const artifactsDir = resolve(stageDir, "artifacts");
+  const downloadsDir = resolve(stageDir, "downloads", "macos");
+  const githubDir = resolve(stageDir, "github");
+  for (const directory of [artifactsDir, downloadsDir, githubDir]) mkdirSync(directory, { recursive: true });
+  writeFileSync(resolve(artifactsDir, archiveName), archiveBytes);
+  writeFileSync(resolve(artifactsDir, `${archiveName}.sig`), `${signatureText}\n`);
+  writeFileSync(resolve(artifactsDir, dmgName), dmgBytes);
+  const dmgDigest = sha256(dmgBytes);
+  writeFileSync(resolve(downloadsDir, CURRENT_RELEASE_LINE.macosArm64DownloadAlias), dmgBytes);
+  writeFileSync(resolve(downloadsDir, macosArm64ChecksumsName), macosArm64Checksums({ name: CURRENT_RELEASE_LINE.macosArm64DownloadAlias, sha256: dmgDigest }));
+  writeFileSync(resolve(downloadsDir, "latest-arm64.json"), `${JSON.stringify({
+    version: releaseVersion,
+    dmg: latestMacosArm64DmgUrl(baseUrl),
+    artifact: `${root(baseUrl)}/artifacts/${encodeURIComponent(dmgName)}`,
+    sha256: dmgDigest,
+    bytes: dmgBytes.length,
+    releaseNotes: releaseNotesUrl(`v${releaseVersion}`, `${root(baseUrl)}/releases`),
+  }, null, 2)}\n`);
+  writeFileSync(resolve(githubDir, githubMacosArm64DmgAsset(releaseVersion)), dmgBytes);
+  writeFileSync(resolve(githubDir, macosArm64ChecksumsName), macosArm64Checksums({ name: githubMacosArm64DmgAsset(releaseVersion), sha256: dmgDigest }));
+  const manifestSource = `${JSON.stringify(manifest, null, 2)}\n`;
+  for (const path of paths) {
+    const destination = resolve(stageDir, "manifests", path);
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, manifestSource);
+  }
+  return {
+    version: releaseVersion,
+    baseUrl: root(baseUrl),
+    stageDir,
+    archiveName,
+    dmgName,
+    archiveUrl: `${root(baseUrl)}/artifacts/${encodeURIComponent(archiveName)}`,
+    latestDmgUrl: latestMacosArm64DmgUrl(baseUrl),
+    githubAssets: [resolve(githubDir, githubMacosArm64DmgAsset(releaseVersion)), resolve(githubDir, macosArm64ChecksumsName)],
+    manifestPaths: paths,
+    webRoot: webRootForBaseUrl(baseUrl),
+  };
+}
+
+function shellQuote(value) {
+  return `'${String(value).replace(/'/g, `'"'"'`)}'`;
+}
+
+/// The host, folder scheme and permissions of the other routes. The files go first and the manifests last: until they
+/// land, no installed application is told of an archive that is not there yet. Only what was staged is copied, so no
+/// file of the x64 or Windows publications is touched.
+export function macosArm64PublicationCommands({ stageDir, sshHost = "szen-vps", webRoot = webRootForBaseUrl(defaultBaseUrl), manifestPaths: paths }) {
+  const remoteDirs = ["artifacts", "downloads/macos", ...paths.map((path) => dirname(path))].map((path) => `${webRoot}/${path}`);
+  return [
+    ["ssh", [sshHost, `set -e; sudo mkdir -p ${remoteDirs.map(shellQuote).join(" ")}; sudo chown -R $USER:$USER ${shellQuote(webRoot)}`]],
+    ["bash", ["-lc", `scp ${shellQuote(resolve(stageDir, "artifacts"))}/* ${shellQuote(`${sshHost}:${webRoot}/artifacts/`)}`]],
+    ["bash", ["-lc", `scp ${shellQuote(resolve(stageDir, "downloads", "macos"))}/* ${shellQuote(`${sshHost}:${webRoot}/downloads/macos/`)}`]],
+    ...paths.map((path) => ["scp", [resolve(stageDir, "manifests", path), `${sshHost}:${webRoot}/${path}`]]),
+    ["ssh", [sshHost, `set -e; sudo find ${shellQuote(webRoot)} -type d -exec chmod 755 {} +; sudo find ${shellQuote(webRoot)} -type f -exec chmod 644 {} +`]],
+  ];
 }
 
 function parseArguments(argv) {

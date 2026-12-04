@@ -36,6 +36,7 @@ export const RELEASE_LINES = Object.freeze([
     artifactName: "Nautilus for Mirror",
     downloadAlias: "nautilus-latest.dmg",
     windowsDownloadAlias: "nautilus-latest-setup.exe",
+    macosArm64DownloadAlias: "nautilus-latest-arm64.dmg",
   }),
 ]);
 

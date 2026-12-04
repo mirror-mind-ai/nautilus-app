@@ -138,8 +138,15 @@ describe("verifying a downloaded arm64 bundle", () => {
     expect(refused.stderr).toContain("BLOCKED");
   });
 
-  it("holds no key, signs nothing and publishes nothing", () => {
+  // The route that signs and publishes lives in the same file since DS-003, and runs only on the publisher's machine. What
+  // CI runs, `describe` and `verify`, reads and checks and holds no key.
+  it("holds no key, signs nothing and publishes nothing in what CI and the publisher's check run", () => {
     const source = readFileSync("scripts/macos_arm64_release.mjs", "utf8");
-    expect(source).not.toMatch(/TAURI_SIGNING|codesign|\bssh\b|\bscp\b|updater\.key/);
+    const part = (from, to) => source.slice(source.indexOf(from), source.indexOf(to));
+    const checked = [
+      part("export function assertArchiveShape", "// ---- CV-018.DS-003"),
+    ].join("\n");
+    expect(checked.length).toBeGreaterThan(1000);
+    expect(checked).not.toMatch(/TAURI_SIGNING|codesign|\bssh\b|\bscp\b|updater\.key|signer/);
   });
 });
