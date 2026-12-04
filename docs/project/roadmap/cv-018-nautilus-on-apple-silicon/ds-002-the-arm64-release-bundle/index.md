@@ -14,7 +14,7 @@ A tagged workflow on GitHub's arm64 runner builds the user-channel Nautilus for 
 |------|-------|------|---------|--------|
 | [CV-018.DS-002.TS-1](cv-018-ds-002-ts-1-an-arm64-release-build/index.md) | An arm64 Release Build | Technical Story | One command builds the user channel for arm64 from the user configuration, the unsigned overlay, the arm64 update overlay and an ad hoc seal, and the preflight reads the merged result as an arm64 build | 🟢 Built on the branch (`ee4af50f`) |
 | [CV-018.DS-002.TS-2](cv-018-ds-002-ts-2-a-descriptor-that-binds-the-bundle-to-its-tag/index.md) | A Descriptor That Binds the Bundle to Its Tag | Technical Story | The archive and the DMG are described with their digests, version, revision and architecture, and a descriptor that does not match the tag is refused | 🟢 Built on the branch (`48e9b69b`) |
-| [CV-018.DS-002.TS-3](cv-018-ds-002-ts-3-the-arm64-release-workflow/index.md) | The arm64 Release Workflow | Technical Story | On a tag, the arm64 runner builds, checks, seals, packs and uploads the bundle, with a read-only token and no secret | 🟢 Built on the branch (`986c965e`) |
+| [CV-018.DS-002.TS-3](cv-018-ds-002-ts-3-the-arm64-release-workflow/index.md) | The arm64 Release Workflow | Technical Story | On a tag, the arm64 runner builds, checks, seals, packs and uploads the bundle, with a read-only token and no secret | 🟢 Built on the branch (`986c965e`), first run green |
 | [CV-018.DS-002.US-1](cv-018-ds-002-us-1-take-the-bundle-and-check-it-from-outside/index.md) | Take the Bundle and Check It From Outside | User Story | The Navigator downloads the artifact and checks identity, architecture, the lane inside the app and the digests, without opening the app | 🟡 Candidate |
 
 ## Done Condition
@@ -32,3 +32,31 @@ Same branch, `cv-018-nautilus-on-apple-silicon`, cut from `origin/main` at `2e88
 **Run.** The whole suite in a clean environment (`/usr/sbin` on the PATH): 438 files, 3721 passed, 12 skipped, 0 failed. A stray folder named `~` appeared once in the worktree after a full run (npm's cache and logs); it came from a test that calls npm with a scratch HOME, none of the new ones, and was removed.
 
 **What this does not show.** The workflow has never run: not the seal, not the DMG with `hdiutil`, not the grep of the lane in the executable, not the artifact. That is US-1, and it needs the branch pushed and the workflow dispatched, which the Navigator has not asked for.
+
+## First Run and Checks From Outside (2026-12-04)
+
+The branch `cv-018-nautilus-on-apple-silicon` was pushed (head `986c965e`) at the Navigator's word. A manual dispatch failed with
+`HTTP 404: workflow macos-arm64-release.yml not found on the default branch`: GitHub dispatches only a workflow that is on the default
+branch. The Navigator chose a temporary push trigger on the branch (`fab5f470`), which started run `47430592574`, and a revert
+(`8a38721b`) removed it; the revert's push started no run, and `origin/main` stayed at `2e883dc5`.
+
+**The run.** Green on its first try, all 16 steps, on the arm64 runner; the tag guard and the `macos.yml` check were skipped because
+the ref was a branch, so they have not run yet and only a tag run will show them. The version in the tree on this branch is
+`0.4.0-alpha.34`, so the artifacts carry it (the branch was cut from `origin/main` before alpha.35).
+
+**Checked from outside** (artifact downloaded to an empty folder, `python3 -I`, nothing executed; the DMG mounted read-only):
+
+| Check | Result |
+|-------|--------|
+| digests and sizes of archive and DMG against the descriptor | match |
+| archive members | one `Nautilus for Mirror.app` at the top; no `._`, `__MACOSX` or `.DS_Store` |
+| identity | `ai.mirrormind.nautilus`, name `Nautilus`, version `0.4.0-alpha.34` |
+| main executable and the embedded Node | both `Mach-O 64-bit executable arm64`; runtime receipt `darwin-arm64` |
+| updater URL inside the executable | only `https://updates.mirrormind.sh/nautilus/macos-arm64/{{current_version}}/latest.json`; the shared lane appears 0 times |
+| seal | `Signature=adhoc`, `TeamIdentifier=not set`, `Sealed Resources` version 2 with 808 files; `codesign --verify --strict` says valid |
+| DMG | holds the app and an `Applications` link; the app is arm64, verifies, and is identical to the one in the archive (same CDHash `9302e75f`, `diff -r` clean) |
+
+So the three open questions of the plan are answered by this run: the seal covers the resources, `hdiutil` makes the DMG on the runner, and
+the lane is readable in the executable. Not shown: that the app opens (DS-004, on a real Apple Silicon Mac), and the tag path. Observation,
+not this story's work: `LSMinimumSystemVersion` is `10.13` in the bundle, while the project's floor is macOS 12 (`config/runtime-compatibility.json`).
+The folder with the downloaded files is `~/Downloads/nautilus-arm64-release-check.W7VZ1n`; the artifact expires in 30 days.
