@@ -7,7 +7,7 @@
 //
 // Neither command signs, publishes, opens the app or reads a key. The archive's executables are read, never run.
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -16,8 +16,9 @@ import { parseSemver, releaseVersionAt } from "./release_candidate.mjs";
 import { CURRENT_RELEASE_LINE } from "./release_line.mjs";
 import { architectureLanes, assertArchiveArchitecture, defaultBaseUrl, manifestFor, manifestPaths, updaterArtifactName, updaterArtifactUrl, webRootForBaseUrl } from "./private_update_publish.mjs";
 import { releaseNotesUrl, releaseReadingFromSource } from "./release_notes.mjs";
-import { compareReleaseVersions, verifyPublishedLane } from "./release_deploy.mjs";
-import { releaseLineFor } from "./release_line.mjs";
+import { assertBaseUrlAgreement, compareReleaseVersions, evidenceSlug, verifyPublishedLane } from "./release_deploy.mjs";
+import { verifyUpdaterSignature } from "./windows_release.mjs";
+import { assertReleaseLine, releaseLineFor } from "./release_line.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -304,18 +305,313 @@ export async function verifyPublishedMacosArm64({
   return { status: "verified", checks, archive, download: { ...download, manifestUrl: aliasUrl, version: alias.version, checksumsUrl } };
 }
 
+// ---- CV-018.DS-003: the route, run on the publisher's machine after the macOS x64 route has published the tag.
+//
+//   plan                 dry run: what would be published, and nothing is read or written
+//   prepare              fetch the workflow's bundle, verify it, sign the archive, check the signature, stage, confirm
+//   publish [--yes]      GitHub release assets, the host, blocking verification, evidence; without --yes it only shows
+//   reset                forget the prepared state for this version
+//
+// The outside world (git, gh, the signer, the host, the clock) comes in as `deps`, so the route is tested with fakes and
+// the real ones are built only at the command line. The updater key is read by `deps.sign` alone and never held here.
+
+export function macosArm64Context({ version, baseUrl = defaultBaseUrl, pubkey, work, evidenceDir, tags, releases }) {
+  const releaseVersion = parseSemver(version);
+  const retainedVersions = retainedMacosArm64Versions({ version: releaseVersion, releases });
+  return {
+    version: releaseVersion,
+    tag: `v${releaseVersion}`,
+    baseUrl: root(baseUrl),
+    tags,
+    releases,
+    retainedVersions,
+    pubkey,
+    paths: macosArm64ManifestPaths({ currentVersions: retainedVersions }),
+    work,
+    evidenceDir,
+  };
+}
+
+export function planMacosArm64Release(ctx) {
+  return [
+    "Nautilus macOS arm64 release plan (dry run: nothing is written or published)",
+    `Version: ${ctx.version}`,
+    `Tag: ${ctx.tag}, which the macOS x64 route must have published first`,
+    `Archive: ${macosArm64ArchiveName(ctx.version)}, DMG: ${macosArm64DmgName(ctx.version)}, built by ${macosArm64Workflow} on the tag`,
+    `Publication base URL (derived from the application updater endpoint): ${ctx.baseUrl}`,
+    `Retained arm64 versions (releases that carry an arm64 DMG, then this one): ${ctx.retainedVersions.join(", ")}`,
+    `Manifest paths: ${ctx.paths.join(", ")}`,
+    `Stable arm64 download: ${latestMacosArm64DmgUrl(ctx.baseUrl)}`,
+    "Route: prepare (fetch the bundle, verify it against the tag, sign here, check the signature, stage) then one confirmation, then publish --yes (GitHub release assets, the host, blocking verification, evidence).",
+  ].join("\n");
+}
+
+/// The workflow run that built this revision's bundle. A run still going, or one that failed, stops the route with what to
+/// do next instead of signing something else.
+export function selectMacosArm64Run(runs, revision) {
+  const ofRevision = runs.filter((candidate) => candidate.headSha === revision);
+  const passed = ofRevision.find((candidate) => candidate.status === "completed" && candidate.conclusion === "success");
+  if (passed) return passed;
+  const running = ofRevision.find((candidate) => candidate.status !== "completed");
+  if (running) throw new Error(`The arm64 release workflow is still running for ${revision}: ${running.url}. Run prepare again when it has finished.`);
+  if (ofRevision.length > 0) throw new Error(`The arm64 release workflow did not succeed for ${revision}: ${ofRevision[0].url}. Nothing was signed.`);
+  throw new Error(`No arm64 release workflow run exists for ${revision}. It starts when the tag is pushed; it can also be started by hand: gh workflow run ${macosArm64Workflow} --ref <tag>.`);
+}
+
+function actionsFor(ctx) {
+  return [
+    `add ${githubMacosArm64DmgAsset(ctx.version)} and ${macosArm64ChecksumsName} to the GitHub release ${ctx.tag}`,
+    `publish the arm64 archive, its signature, the DMG, the stable arm64 download with its checksums and the manifests of ${architectureLanes.arm64.join(", ")} to ${ctx.baseUrl}, the manifests last`,
+    "verify every polled arm64 manifest URL and the served archive and DMG bytes (blocking)",
+    "emit and commit publication evidence",
+  ];
+}
+
+function loadState(ctx) {
+  const path = resolve(ctx.work, "state.json");
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : { version: ctx.version, stages: {} };
+}
+
+function saveState(ctx, state) {
+  mkdirSync(ctx.work, { recursive: true });
+  writeFileSync(resolve(ctx.work, "state.json"), `${JSON.stringify(state, null, 2)}\n`);
+}
+
+async function runStage(ctx, state, name, execute) {
+  if (state.stages[name]?.status === "done") return state.stages[name].detail;
+  const detail = (await execute()) ?? null;
+  state.stages[name] = { status: "done", completedAt: new Date().toISOString(), detail };
+  saveState(ctx, state);
+  return detail;
+}
+
+export function renderMacosArm64Confirmation(payload) {
+  return [
+    "Nautilus macOS arm64 release: PREPARED, one confirmation required",
+    `Version: ${payload.version}`,
+    `Tag: ${payload.tag} at ${payload.revision}`,
+    `Built by: ${payload.workflowRun.url}`,
+    `Archive: ${payload.archive.name}  sha256=${payload.archive.sha256}  ${payload.archive.bytes} bytes`,
+    `DMG: ${payload.dmg.name}  sha256=${payload.dmg.sha256}  ${payload.dmg.bytes} bytes`,
+    `Updater signature: made here, verified against the application's public key ${payload.signature.keyId}`,
+    `Publication base URL (derived from the application updater endpoint): ${payload.baseUrl}`,
+    `Manifest paths: ${payload.manifestPaths.join(", ")}`,
+    `Evidence will be committed on branch ${payload.evidence.branch}, from ${payload.evidence.head}, and pushed`,
+    "On confirmation, without further questions:",
+    ...payload.actions.map((action) => `  - ${action}`),
+  ].join("\n");
+}
+
+export async function prepareMacosArm64Release(ctx, deps) {
+  if (!ctx.tags.includes(ctx.tag)) {
+    throw new Error(`Tag ${ctx.tag} does not exist. Publish the macOS x64 release first (release:deploy publish); the arm64 bundle is built from the tag.`);
+  }
+  const revision = deps.capture("git", ["rev-parse", `${ctx.tag}^{commit}`]);
+  const state = loadState(ctx);
+  if (state.revision && state.revision !== revision) throw new Error(`Prepared state is for ${state.revision}, but ${ctx.tag} is at ${revision}. Run reset first.`);
+  state.revision = revision;
+
+  const workflowRun = await runStage(ctx, state, "workflow-run", () => {
+    const runs = JSON.parse(deps.capture("gh", ["run", "list", "--workflow", macosArm64Workflow, "--commit", revision, "--json", "databaseId,status,conclusion,headSha,url,event"]));
+    const selected = selectMacosArm64Run(runs, revision);
+    return { id: selected.databaseId, url: selected.url, event: selected.event };
+  });
+  const downloadDir = resolve(ctx.work, "ci");
+  const bundle = await runStage(ctx, state, "bundle", () => {
+    rmSync(downloadDir, { recursive: true, force: true });
+    deps.run("gh", ["run", "download", String(workflowRun.id), "--name", macosArm64Artifact, "--dir", downloadDir]);
+    const report = verifyMacosArm64Directory({ dir: downloadDir, version: ctx.version, revision });
+    return { archive: report.archive, dmg: report.dmg, app: report.app };
+  });
+  const archivePath = resolve(downloadDir, bundle.archive.name);
+  const signature = await runStage(ctx, state, "signature", () => {
+    const value = String(deps.sign(archivePath)).trim();
+    const verified = deps.verifySignature({ data: readFileSync(archivePath), signature: value, pubkey: ctx.pubkey });
+    return { keyId: verified.keyId, value };
+  });
+  await runStage(ctx, state, "stage", () => {
+    writeFileSync(`${archivePath}.sig`, `${signature.value}\n`);
+    const staged = stageMacosArm64Publication({
+      version: ctx.version, currentVersions: ctx.retainedVersions,
+      archive: archivePath, dmg: resolve(downloadDir, bundle.dmg.name), signature: `${archivePath}.sig`,
+      baseUrl: ctx.baseUrl, stageDir: resolve(ctx.work, "stage"), releaseNote: ctx.releaseNote,
+    });
+    return { stageDir: staged.stageDir, manifestPaths: staged.manifestPaths };
+  });
+  const evidence = await runStage(ctx, state, "evidence-target", () => ({
+    branch: deps.capture("git", ["rev-parse", "--abbrev-ref", "HEAD"]),
+    head: deps.capture("git", ["rev-parse", "HEAD"]),
+  }));
+  state.confirmation = {
+    decision: "publish-macos-arm64-release",
+    version: ctx.version, tag: ctx.tag, revision,
+    baseUrl: ctx.baseUrl,
+    workflowRun: { ...workflowRun },
+    archive: { ...bundle.archive },
+    dmg: { ...bundle.dmg },
+    signature: { ...signature },
+    manifestPaths: [...ctx.paths],
+    evidence,
+    actions: actionsFor(ctx),
+  };
+  saveState(ctx, state);
+  return state.confirmation;
+}
+
+export function renderMacosArm64PublicationEvidence({ version, tag, revision, date, baseUrl, workflowRun, archive, dmg, signature, verification, githubReleaseUrl }) {
+  return [
+    `# macOS arm64 Release Publication: v${version}`,
+    "",
+    `**Release:** \`${tag}\``,
+    `**Date:** ${date}`,
+    `**Tag target:** \`${revision}\``,
+    `**Publication base URL (derived):** \`${baseUrl}\``,
+    `**GitHub release:** ${githubReleaseUrl}`,
+    "",
+    "Generated by `scripts/macos_arm64_release.mjs` from the data the route actually used.",
+    "",
+    "## Bundle",
+    "",
+    `- Built by ${workflowRun.url} from the tag's revision, without the updater key.`,
+    `- \`${archive.name}\`, ${archive.bytes} bytes, SHA-256 \`${archive.sha256}\`.`,
+    `- \`${dmg.name}\`, ${dmg.bytes} bytes, SHA-256 \`${dmg.sha256}\`.`,
+    `- Updater signature made on the publisher's machine and verified against the application's public key \`${signature.keyId}\` before publication.`,
+    "- Sealed ad hoc only: not notarized, so Gatekeeper warns on a downloaded copy. No voice component yet.",
+    "",
+    "## Post-Publication Verification",
+    "",
+    "Every URL below is exactly what an installed arm64 application polls. Each served the released version, the confirmed signature and the arm64 archive's address; any failure would have blocked the route.",
+    "",
+    "| Polled URL | Served version |",
+    "|------------|----------------|",
+    ...verification.checks.map((check) => `| \`${check.url}\` | \`${check.version}\` |`),
+    "",
+    "## Served Bytes",
+    "",
+    `- Update archive \`${verification.archive.url}\`: \`${verification.archive.sha256}\`, ${verification.archive.bytes} bytes`,
+    `- Announced by \`${verification.download.manifestUrl}\`: \`${verification.download.version}\``,
+    `- Site download \`${verification.download.url}\`: \`${verification.download.sha256}\`, ${verification.download.bytes} bytes`,
+    `- \`${verification.download.checksumsUrl}\` names that download with that digest`,
+    "",
+    "## Boundary",
+    "",
+    "The updater key signed on this machine and was not given to CI. The x64 and Windows publications were not touched. No Mirror data or app data was mutated.",
+    "",
+  ].join("\n");
+}
+
+export async function publishMacosArm64Release(ctx, deps, { yes = false } = {}) {
+  const state = loadState(ctx);
+  if (!state.confirmation) throw new Error("No prepared confirmation exists for this version. Run prepare first.");
+  const confirmation = state.confirmation;
+  if (!yes) return { published: false, confirmation, text: `${renderMacosArm64Confirmation(confirmation)}\n\nDry run: pass --yes after confirmation to execute the publication route.` };
+
+  const stageDir = resolve(ctx.work, "stage");
+  const staged = readFileSync(resolve(stageDir, "artifacts", confirmation.archive.name));
+  if (sha256(staged) !== confirmation.archive.sha256) throw new Error("The staged archive is not the confirmed one. Run reset, then prepare again.");
+
+  const githubReleaseUrl = await runStage(ctx, state, "github-release-assets", () => {
+    deps.run("gh", ["release", "upload", ctx.tag, resolve(stageDir, "github", githubMacosArm64DmgAsset(ctx.version)), resolve(stageDir, "github", macosArm64ChecksumsName), "--clobber"]);
+    return deps.capture("gh", ["release", "view", ctx.tag, "--json", "url", "-q", ".url"]);
+  });
+  await runStage(ctx, state, "endpoint-publish", () => {
+    for (const [command, args] of macosArm64PublicationCommands({ stageDir, sshHost: deps.sshHost, webRoot: webRootForBaseUrl(ctx.baseUrl), manifestPaths: confirmation.manifestPaths })) deps.run(command, args);
+    return { manifestPaths: confirmation.manifestPaths };
+  });
+  const verification = await runStage(ctx, state, "verify-endpoints", () => verifyPublishedMacosArm64({
+    baseUrl: ctx.baseUrl, version: ctx.version, retainedVersions: ctx.retainedVersions,
+    expectedArchiveSha256: confirmation.archive.sha256, expectedDmgSha256: confirmation.dmg.sha256, expectedSignature: confirmation.signature.value,
+    fetchJson: deps.fetchJson, fetchBinary: deps.fetchBinary,
+  }));
+  const evidencePath = await runStage(ctx, state, "publication-evidence", () => {
+    const date = deps.today();
+    const path = resolve(ctx.evidenceDir, `${evidenceSlug(ctx.version)}-macos-arm64-publication-${date}.md`);
+    writeFileSync(path, renderMacosArm64PublicationEvidence({
+      version: ctx.version, tag: ctx.tag, revision: confirmation.revision, date, baseUrl: ctx.baseUrl,
+      workflowRun: confirmation.workflowRun, archive: confirmation.archive, dmg: confirmation.dmg, signature: confirmation.signature, verification, githubReleaseUrl,
+    }));
+    deps.commitEvidence(path);
+    return path;
+  });
+  return { published: true, confirmation, githubReleaseUrl, verification, evidencePath };
+}
+
+const defaultSigningKey = `${process.env.HOME}/.mirror-desktop-updater/alpha/updater.key`;
+const valueOptions = ["--archive", "--dmg", "--revision", "--out", "--dir", "--version", "--base-url", "--ssh-host", "--signing-key"];
+const flagOptions = ["--yes", "--json"];
+
 function parseArguments(argv) {
   const [command, ...rest] = argv;
   const options = { command };
-  for (let index = 0; index < rest.length; index += 2) {
+  for (let index = 0; index < rest.length; index += 1) {
     const name = rest[index];
-    if (!["--archive", "--dmg", "--revision", "--out", "--dir", "--version"].includes(name) || !rest[index + 1]) throw new Error(`Unsupported or incomplete argument ${name}.`);
-    options[name.slice(2)] = rest[index + 1];
+    if (flagOptions.includes(name)) options[name.slice(2)] = true;
+    else if (valueOptions.includes(name) && rest[index + 1]) {
+      options[name.slice(2).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())] = rest[index + 1];
+      index += 1;
+    } else throw new Error(`Unsupported or incomplete argument ${name}.`);
   }
   return options;
 }
 
+function runCommand(command, args, { capture = false } = {}) {
+  const result = spawnSync(command, args, { cwd: repositoryRoot, encoding: "utf8", stdio: capture ? "pipe" : "inherit" });
+  if (result.error || result.status !== 0) {
+    throw new Error(`${command} ${args.join(" ")} failed${result.stderr ? `: ${String(result.stderr).trim()}` : ""}`);
+  }
+  return typeof result.stdout === "string" ? result.stdout.trim() : "";
+}
+
+/// The real world the route runs against. The key is read here, inside `sign`, and nowhere else.
+function realDeps(options) {
+  const signingKey = options.signingKey ?? process.env.MIRROR_DESKTOP_UPDATER_SIGNING_KEY ?? defaultSigningKey;
+  return {
+    capture: (command, args) => runCommand(command, args, { capture: true }),
+    run: (command, args) => { runCommand(command, args); },
+    sshHost: options.sshHost ?? "szen-vps",
+    sign(archivePath) {
+      if (!existsSync(signingKey)) throw new Error(`The updater signing key is unavailable at ${signingKey}.`);
+      rmSync(`${archivePath}.sig`, { force: true });
+      const result = spawnSync(process.execPath, [resolve(repositoryRoot, "node_modules", "@tauri-apps", "cli", "tauri.js"), "signer", "sign", archivePath], {
+        cwd: repositoryRoot, encoding: "utf8", stdio: "pipe",
+        env: { ...process.env, TAURI_SIGNING_PRIVATE_KEY: readFileSync(signingKey, "utf8"), TAURI_SIGNING_PRIVATE_KEY_PASSWORD: "" },
+      });
+      if (result.error || result.status !== 0) throw new Error("Signing the archive failed.");
+      return readFileSync(`${archivePath}.sig`, "utf8");
+    },
+    verifySignature: verifyUpdaterSignature,
+    fetchJson: defaultFetchJson,
+    fetchBinary: defaultFetchBinary,
+    commitEvidence(path) {
+      runCommand("git", ["add", path]);
+      runCommand("git", ["commit", "-m", `Record the macOS arm64 publication evidence of ${CURRENT_RELEASE_LINE.productName} ${basename(path)}`]);
+      runCommand("git", ["push", "origin", "HEAD"]);
+    },
+    today: () => new Date().toISOString().slice(0, 10),
+  };
+}
+
+function realContext(options, deps) {
+  const version = options.version ?? releaseVersionAt(repositoryRoot);
+  const baseUrl = assertBaseUrlAgreement(defaultBaseUrl, options.baseUrl);
+  const tauriConfig = JSON.parse(readFileSync(resolve(repositoryRoot, "src-tauri", "tauri.conf.json"), "utf8"));
+  assertReleaseLine({ version, baseUrl, identifier: tauriConfig.identifier, productName: tauriConfig.productName });
+  const tags = deps.capture("git", ["tag", "--list", "v*"]).split("\n").filter(Boolean);
+  const releases = deps.capture("gh", ["api", "repos/{owner}/{repo}/releases", "--paginate", "--jq", ".[] | {tag: .tag_name, assets: [.assets[].name]}"])
+    .split("\n").filter(Boolean).map((line) => JSON.parse(line));
+  const updaterConfig = JSON.parse(readFileSync(resolve(repositoryRoot, CURRENT_RELEASE_LINE.updaterConfig), "utf8"));
+  return macosArm64Context({
+    version, baseUrl, pubkey: updaterConfig.plugins.updater.pubkey, tags, releases,
+    work: resolve(repositoryRoot, ".tmp", "macos-arm64-release", `v${parseSemver(version)}`),
+    evidenceDir: resolve(repositoryRoot, "docs", "update"),
+  });
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const fail = (error) => {
+    console.error(`Nautilus macOS arm64 release: BLOCKED\n${error.message}`);
+    process.exit(1);
+  };
   try {
     const options = parseArguments(process.argv.slice(2));
     if (options.command === "describe") {
@@ -332,9 +628,24 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const version = options.version ?? releaseVersionAt(repositoryRoot);
       const report = verifyMacosArm64Directory({ dir: resolve(options.dir), version, revision: options.revision });
       console.log(`Verified ${report.archive.name} (${report.app}) and ${report.dmg.name} for v${version}.`);
-    } else throw new Error("Usage: macos_arm64_release.mjs <describe|verify> ...");
+    } else if (["plan", "prepare", "publish", "reset"].includes(options.command)) {
+      const deps = realDeps(options);
+      const ctx = realContext(options, deps);
+      if (options.command === "plan") console.log(planMacosArm64Release(ctx));
+      else if (options.command === "reset") {
+        rmSync(ctx.work, { recursive: true, force: true });
+        console.log(`macOS arm64 release state reset for v${ctx.version}.`);
+      } else if (options.command === "prepare") {
+        const confirmation = await prepareMacosArm64Release(ctx, deps).catch(fail);
+        console.log(options.json ? JSON.stringify(confirmation, null, 2) : renderMacosArm64Confirmation(confirmation));
+        console.log("\nBoundary: nothing was uploaded or published. Run `publish --yes` after confirmation, from a dedicated worktree.");
+      } else {
+        const result = await publishMacosArm64Release(ctx, deps, { yes: options.yes === true }).catch(fail);
+        if (!result.published) console.log(result.text);
+        else console.log(`\nNautilus macOS arm64 release: PUBLISHED AND VERIFIED\nVersion: ${ctx.version}\nGitHub release: ${result.githubReleaseUrl}\nVerified polled URLs: ${result.verification.checks.length}\nStable download: ${result.verification.download.url}\nPublication evidence: ${result.evidencePath}`);
+      }
+    } else throw new Error("Usage: macos_arm64_release.mjs <describe|verify|plan|prepare|publish|reset> ...");
   } catch (error) {
-    console.error(`Nautilus macOS arm64 release: BLOCKED\n${error.message}`);
-    process.exit(1);
+    fail(error);
   }
 }

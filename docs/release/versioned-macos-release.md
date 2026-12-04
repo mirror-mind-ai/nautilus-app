@@ -99,3 +99,7 @@ Rollback means pointing consumers to an earlier trusted version and checksum. It
 ## Boundaries
 
 This process does not implement in-app update discovery, automatic installation, public access widening, app-store distribution, Windows or Linux packaging. Signing and notarization remain explicit future decisions unless separately added to the release plan. When they are authorized, follow [macOS Publisher and Credential Custody](macos-publisher-and-credential-custody.md); updater signing does not replace Apple application signing or notarization.
+
+## The Apple Silicon build
+
+The route above publishes the Intel build. The native Apple Silicon build has its own route, run after this one: [macOS arm64 Release](macos-arm64-release.md).

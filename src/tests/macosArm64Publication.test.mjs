@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -12,12 +13,20 @@ import {
   latestMacosArm64ChecksumsUrl,
   latestMacosArm64DmgUrl,
   latestMacosArm64DownloadManifestUrl,
+  describeMacosArm64Release,
   macosArm64ArchiveName,
   macosArm64ChecksumsName,
+  macosArm64Context,
+  macosArm64DescriptorName,
   macosArm64DmgName,
   macosArm64ManifestPaths,
   macosArm64PublicationCommands,
+  planMacosArm64Release,
+  prepareMacosArm64Release,
+  publishMacosArm64Release,
+  renderMacosArm64Confirmation,
   retainedMacosArm64Versions,
+  selectMacosArm64Run,
   stageMacosArm64Publication,
   verifyPublishedMacosArm64,
 } from "../../scripts/macos_arm64_release.mjs";
@@ -208,5 +217,235 @@ describe("verifying what the host serves for arm64", () => {
   it("refuses to run without the confirmed digests and signature", async () => {
     await expect(verify(host(), { expectedArchiveSha256: "abc" })).rejects.toThrow(/digest/);
     await expect(verify(host(), { expectedSignature: " " })).rejects.toThrow(/signature/);
+  });
+});
+
+// CV-018.DS-003.TS-3: the route, run with fakes for `gh`, `git`, the signer, the host and HTTP. Nothing here reads the
+// real key, writes to the host, creates a release or pushes.
+describe("the arm64 publication route", () => {
+  const RV = "0.4.0-alpha.34";
+  const REV = "a".repeat(40);
+  const ARM64 = 0x0100000c;
+  const X86_64 = 0x01000007;
+  const tag = `v${RV}`;
+
+  function machO(cpu) {
+    const header = Buffer.alloc(32);
+    header.writeUInt32LE(0xfeedfacf, 0);
+    header.writeUInt32LE(cpu, 4);
+    return header;
+  }
+
+  // The folder the workflow's artifact leaves, written where `gh run download` is told to.
+  function writeBundle(dir, { cpu = ARM64, revision = REV } = {}) {
+    const work = mkdtempSync(join(tmpdir(), "nautilus-arm64-bundle-"));
+    roots.push(work);
+    const macos = join(work, "src", "Nautilus for Mirror.app", "Contents", "MacOS");
+    mkdirSync(macos, { recursive: true });
+    writeFileSync(join(macos, "mirror_desktop"), machO(cpu));
+    mkdirSync(dir, { recursive: true });
+    const archive = join(dir, macosArm64ArchiveName(RV));
+    spawnSync("tar", ["-czf", archive, "-C", join(work, "src"), "Nautilus for Mirror.app"], { env: { ...process.env, COPYFILE_DISABLE: "1" } });
+    writeFileSync(join(dir, macosArm64DmgName(RV)), "dmg bytes");
+    const descriptor = describeMacosArm64Release({
+      version: RV, revision,
+      archive: { name: macosArm64ArchiveName(RV), bytes: readFileSync(archive) },
+      dmg: { name: macosArm64DmgName(RV), bytes: readFileSync(join(dir, macosArm64DmgName(RV))) },
+    });
+    writeFileSync(join(dir, macosArm64DescriptorName), JSON.stringify(descriptor));
+  }
+
+  function world(options = {}) {
+    const root = scratch();
+    const calls = [];
+    const stageDir = join(root, "work", "stage");
+    const ctx = macosArm64Context({
+      version: RV, baseUrl: base, pubkey: "PUBKEY", work: join(root, "work"), evidenceDir: join(root, "evidence"),
+      tags: options.tags ?? [tag, "v0.4.0-alpha.33"],
+      releases: options.releases ?? [{ tag: "v0.4.0-alpha.33", assets: [githubMacosArm64DmgAsset("0.4.0-alpha.33")] }, { tag, assets: [] }],
+    });
+    mkdirSync(ctx.evidenceDir, { recursive: true });
+    const runs = options.runs ?? [{ databaseId: 7, status: "completed", conclusion: "success", headSha: REV, url: "https://github.example/run/7", event: "push" }];
+    const hostPath = (url) => {
+      const relative = decodeURIComponent(url.slice(base.length + 1));
+      return relative.startsWith("manifests") ? undefined : join(stageDir, relative.startsWith("macos-arm64") ? join("manifests", relative) : relative);
+    };
+    const deps = {
+      capture(command, args) {
+        const line = `${command} ${args.join(" ")}`;
+        calls.push(line);
+        if (line.includes(`${tag}^{commit}`)) return options.tagRevision ?? REV;
+        if (line.startsWith("git rev-parse --abbrev-ref HEAD")) return "release-branch";
+        if (line.startsWith("git rev-parse HEAD")) return "b".repeat(40);
+        if (line.startsWith("gh run list")) return JSON.stringify(runs);
+        if (line.startsWith("gh release view")) return "https://github.example/release/v";
+        throw new Error(`unexpected capture ${line}`);
+      },
+      run(command, args) {
+        const line = `${command} ${args.join(" ")}`;
+        calls.push(line);
+        if (command === "gh" && args[0] === "run" && args[1] === "download") writeBundle(args[args.indexOf("--dir") + 1], options.bundle);
+      },
+      sign: () => options.signature ?? "SIG",
+      verifySignature: ({ pubkey }) => { if (options.badSignature) throw new Error("The updater signature does not match the installer."); return { keyId: pubkey === "PUBKEY" ? "KEYID" : "?" }; },
+      fetchJson: async (url) => { const path = hostPath(url); if (!path || !existsSync(path) || options.hostMissing?.some((part) => url.includes(part))) throw new Error("HTTP 404"); return JSON.parse(readFileSync(path, "utf8")); },
+      fetchBinary: async (url) => { const path = hostPath(url); if (!path || !existsSync(path) || options.hostMissing?.some((part) => url.includes(part))) throw new Error("HTTP 404"); return readFileSync(path); },
+      commitEvidence: (path) => { calls.push(`commit ${path}`); },
+      today: () => "2026-12-04",
+    };
+    return { root, ctx, deps, calls, stageDir };
+  }
+
+  it("plans without writing or running anything, and names only arm64", () => {
+    const { ctx, calls, root } = world();
+    const text = planMacosArm64Release(ctx);
+    expect(calls).toEqual([]);
+    expect(existsSync(join(root, "work"))).toBe(false);
+    expect(text).toContain(macosArm64ArchiveName(RV));
+    expect(text).toContain("macos-arm64/0.4.0-alpha.33/latest.json");
+    expect(text).toContain("macos-arm64/0.4.0-alpha.34/latest.json");
+    expect(text).toContain(latestMacosArm64DmgUrl(base));
+    expect(text).not.toMatch(/darwin|windows|nautilus-latest\.dmg|nautilus-latest-setup/);
+  });
+
+  describe("choosing the workflow run", () => {
+    it("takes a successful run of the tag's revision, and says what is wrong otherwise", () => {
+      expect(selectMacosArm64Run([{ headSha: REV, status: "completed", conclusion: "success", url: "u" }], REV).url).toBe("u");
+      expect(() => selectMacosArm64Run([{ headSha: REV, status: "in_progress", url: "u" }], REV)).toThrow(/still running/);
+      expect(() => selectMacosArm64Run([{ headSha: REV, status: "completed", conclusion: "failure", url: "u" }], REV)).toThrow(/did not succeed/);
+      expect(() => selectMacosArm64Run([{ headSha: "c".repeat(40), status: "completed", conclusion: "success", url: "u" }], REV)).toThrow(/No arm64 release workflow run/);
+    });
+  });
+
+  describe("prepare", () => {
+    it("refuses a version whose tag does not exist, before it asks for anything", async () => {
+      const { ctx, deps, calls } = world({ tags: [] });
+      await expect(prepareMacosArm64Release(ctx, deps)).rejects.toThrow(/does not exist.*x64/s);
+      expect(calls).toEqual([]);
+    });
+
+    it("refuses when no successful run built the tag's revision, and signs nothing", async () => {
+      const { ctx, deps, calls } = world({ runs: [] });
+      await expect(prepareMacosArm64Release(ctx, deps)).rejects.toThrow(/No arm64 release workflow run/);
+      expect(calls.some((line) => line.startsWith("gh run download"))).toBe(false);
+    });
+
+    it("refuses a bundle built from another revision, or whose app is x64", async () => {
+      const other = world({ bundle: { revision: "d".repeat(40) } });
+      await expect(prepareMacosArm64Release(other.ctx, other.deps)).rejects.toThrow(/built from/);
+      const wrong = world({ bundle: { cpu: X86_64 } });
+      await expect(prepareMacosArm64Release(wrong.ctx, wrong.deps)).rejects.toThrow(/x64 code/);
+    });
+
+    it("refuses a signature that does not verify against the application's key, and stages nothing", async () => {
+      const w = world({ badSignature: true });
+      await expect(prepareMacosArm64Release(w.ctx, w.deps)).rejects.toThrow(/does not match/);
+      expect(existsSync(w.stageDir)).toBe(false);
+    });
+
+    it("signs, stages and returns one confirmation naming arm64 only, with no key in it", async () => {
+      const w = world();
+      const confirmation = await prepareMacosArm64Release(w.ctx, w.deps);
+      expect(confirmation).toMatchObject({
+        decision: "publish-macos-arm64-release", version: RV, tag, revision: REV,
+        workflowRun: { url: "https://github.example/run/7" },
+        archive: { name: macosArm64ArchiveName(RV) }, dmg: { name: macosArm64DmgName(RV) },
+        signature: { keyId: "KEYID", value: "SIG" },
+        manifestPaths: ["macos-arm64/0.4.0-alpha.33/latest.json", "macos-arm64/0.4.0-alpha.34/latest.json"],
+        evidence: { branch: "release-branch", head: "b".repeat(40) },
+      });
+      expect(Object.keys(confirmation).sort()).toEqual(["actions", "archive", "baseUrl", "decision", "dmg", "evidence", "manifestPaths", "revision", "signature", "tag", "version", "workflowRun"]);
+      const rendered = renderMacosArm64Confirmation(confirmation);
+      expect(rendered).toContain("release-branch");
+      expect(rendered).not.toMatch(/darwin|windows|nautilus-latest\.dmg/);
+      expect(existsSync(join(w.stageDir, "manifests", "macos-arm64", "0.4.0-alpha.33", "latest.json"))).toBe(true);
+      expect(w.calls.some((line) => /ssh|scp|release upload|git push|git commit/.test(line))).toBe(false);
+    });
+  });
+
+  describe("publish", () => {
+    it("is a dry run without --yes: it shows the confirmation and does nothing", async () => {
+      const w = world();
+      await prepareMacosArm64Release(w.ctx, w.deps);
+      const before = w.calls.length;
+      const result = await publishMacosArm64Release(w.ctx, w.deps, { yes: false });
+      expect(result.published).toBe(false);
+      expect(w.calls.length).toBe(before);
+    });
+
+    it("refuses without a prepared confirmation, or when the staged archive is not the confirmed one", async () => {
+      const w = world();
+      await expect(publishMacosArm64Release(w.ctx, w.deps, { yes: true })).rejects.toThrow(/prepare first/i);
+      await prepareMacosArm64Release(w.ctx, w.deps);
+      writeFileSync(join(w.stageDir, "artifacts", macosArm64ArchiveName(RV)), "tampered");
+      await expect(publishMacosArm64Release(w.ctx, w.deps, { yes: true })).rejects.toThrow(/not the confirmed one/);
+    });
+
+    it("uploads the assets, copies the files, then the manifests, verifies, and writes and commits the evidence, in that order", async () => {
+      const w = world();
+      await prepareMacosArm64Release(w.ctx, w.deps);
+      const start = w.calls.length;
+      const result = await publishMacosArm64Release(w.ctx, w.deps, { yes: true });
+      const steps = w.calls.slice(start);
+      const at = (needle) => steps.findIndex((line) => line.includes(needle));
+      expect(at("gh release upload")).toBeGreaterThanOrEqual(0);
+      expect(at("gh release upload")).toBeLessThan(at("downloads/macos"));
+      expect(at("downloads/macos")).toBeLessThan(at("manifests/macos-arm64"));
+      expect(at("manifests/macos-arm64")).toBeLessThan(steps.findIndex((line) => line.startsWith("commit ")));
+      expect(steps.join("\n")).toContain(githubMacosArm64DmgAsset(RV));
+      expect(steps.join("\n")).not.toMatch(/darwin|windows|nautilus-latest\.dmg/);
+      expect(result.published).toBe(true);
+      const evidence = readFileSync(result.evidencePath, "utf8");
+      expect(evidence).toContain("macos-arm64");
+      expect(evidence).toContain(macosArm64ArchiveName(RV));
+      expect(evidence).toContain(sha(Buffer.from("dmg bytes")));
+      expect(evidence).not.toMatch(/darwin|windows/);
+      expect(result.evidencePath).toContain("macos-arm64-publication-2026-12-04");
+    });
+
+    it("stops before the evidence when the host does not serve what was confirmed, and resumes without repeating what was done", async () => {
+      const w = world({ hostMissing: [macosArm64ChecksumsName] });
+      await prepareMacosArm64Release(w.ctx, w.deps);
+      await expect(publishMacosArm64Release(w.ctx, w.deps, { yes: true })).rejects.toThrow(/Post-publication verification/);
+      expect(w.calls.some((line) => line.startsWith("commit "))).toBe(false);
+      const uploads = () => w.calls.filter((line) => line.includes("gh release upload") || line.includes("sudo mkdir")).length;
+      const before = uploads();
+      w.deps.fetchBinary = async (url) => readFileSync(join(w.stageDir, decodeURIComponent(url.slice(base.length + 1))));
+      await publishMacosArm64Release(w.ctx, w.deps, { yes: true });
+      expect(uploads()).toBe(before);
+      expect(w.calls.some((line) => line.startsWith("commit "))).toBe(true);
+    });
+  });
+
+  it("reads the updater key in one place, the signer, and never writes it into the state, the confirmation or the evidence", () => {
+    const source = readFileSync("scripts/macos_arm64_release.mjs", "utf8");
+    expect(source.match(/readFileSync\(signingKey/g)).toHaveLength(1);
+    expect(source.indexOf("readFileSync(signingKey")).toBeGreaterThan(source.indexOf("sign(archivePath)"));
+    expect(source).not.toMatch(/console\.(log|error)\([^)]*signingKey/);
+    expect(source).not.toContain("secrets.");
+  });
+});
+
+// CV-018.DS-003.TS-4: the guide is the runbook of someone who did not build the route.
+describe("the arm64 release guide", () => {
+  const guide = readFileSync("docs/release/macos-arm64-release.md", "utf8");
+
+  it("names the commands, the lane, the download and the checksums the route uses", () => {
+    for (const command of ["plan", "prepare", "publish", "publish --yes", "reset"]) expect(guide).toContain(`macos_arm64_release.mjs ${command}`);
+    expect(guide).toContain("macos-arm64/<current version>/latest.json");
+    expect(guide).toContain(CURRENT_RELEASE_LINE.macosArm64DownloadAlias);
+    expect(guide).toContain("latest-arm64.json");
+    expect(guide).toContain(macosArm64ChecksumsName);
+    expect(guide).toContain("macos-arm64-release.yml");
+  });
+
+  it("says where the route runs, where the key stays and what is not covered", () => {
+    expect(guide).toContain("dedicated worktree");
+    expect(guide).toContain("The updater key stays on the publisher's machine");
+    expect(guide).toMatch(/Not covered here[\s\S]*CV-009[\s\S]*CR326/);
+  });
+
+  it("is linked from the macOS release guide, which the x64 route follows", () => {
+    expect(readFileSync("docs/release/versioned-macos-release.md", "utf8")).toContain("macos-arm64-release.md");
   });
 });
