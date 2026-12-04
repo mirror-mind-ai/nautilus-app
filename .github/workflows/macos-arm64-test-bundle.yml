@@ -1,27 +1,66 @@
-# macOS arm64 test bundle: a native Apple Silicon build of the evaluation channel, left as an artifact so
-# it can be handed by hand to someone who has an Apple Silicon Mac (CR300). Nautilus ships one macOS build,
-# x64, and nobody on the team has an Apple Silicon Mac to build or open one; GitHub's arm64 runner is the
-# one place a native build can be made.
+# macOS arm64 bundle: a native Apple Silicon build of the evaluation channel, made on GitHub's arm64 runner.
+# Nautilus ships one macOS build, x64, and nobody on the team has an Apple Silicon Mac to build or open an
+# arm64 one; this runner is the one place a native build can be made. Two uses, one job (CR300, CR325):
 #
-# By hand only: no push or pull_request trigger, so it spends no minutes unless a person starts it from the
-# Actions tab or with `gh workflow run macos-arm64-test-bundle.yml`.
+#   In CI, on a push to main and on a pull request that changes a path that shapes the bundle: it builds,
+#   checks and seals the bundle so a change that breaks the arm64 build is seen when it is made. Nothing is
+#   packed or uploaded; a docs-only or frontend-only change does not run it, since macos.yml and windows.yml
+#   already exercise those.
 #
-# Why the evaluation channel and not the user channel. The user channel enables the updater, which polls the
-# `darwin-aarch64` manifest, and that manifest names the x64 archive: an arm64 app of that channel would be
-# offered an Intel build at the next release. The evaluation channel has no updater, carries an amber-dot icon,
-# builds only the `.app` and asks for no updater key, so no secret reaches this job. What it costs is that it
-# shares the stable identifier, so it reads and writes the same app data as the installed app; the guide for the
-# tester says so (docs/alpha/apple-silicon-test-bundle.md).
+#   By hand, from the Actions tab or with `gh workflow run macos-arm64-test-bundle.yml`: the same, and it
+#   also packs the zip with its checksum and uploads it, to be handed to someone with an Apple Silicon Mac
+#   (docs/alpha/apple-silicon-test-bundle.md). `falsifier: wrong-arch` makes the check expect x86_64, so the
+#   job must fail at the check, which shows that a green run is able to turn red.
+#
+# Why the evaluation channel and not the user channel. The user channel enables the updater, and the updater
+# would offer an arm64 app the x64 archive: both architectures poll darwin/<version>/latest.json, because the
+# endpoint has a target and no arch, and that manifest names the one x64 archive. The evaluation channel has no
+# updater, carries an amber-dot icon, builds only the `.app` and asks for no updater key, so no secret reaches
+# this job. What it costs is that it shares the stable identifier, so it reads and writes the same app data as
+# the installed app; the guide for the tester says so.
 #
 # What this is not: a release. No tag, no updater artifact, no publication, no Apple signature. The bundle is
 # signed ad hoc, which an arm64 executable needs in order to run at all and which does not make Gatekeeper trust
 # it. The job cannot open the app, so it says nothing about the window, and the voice component has no arm64
 # entry in its manifest, so voice is not available in this build.
 
-name: macOS arm64 test bundle
+name: macOS arm64 bundle
 
 on:
   workflow_dispatch:
+    inputs:
+      falsifier:
+        description: "Make the check fail on purpose: none or wrong-arch"
+        type: choice
+        options:
+          - none
+          - wrong-arch
+        default: none
+  push:
+    branches: [main]
+    paths:
+      - "src-tauri/**"
+      - "mirror-host/**"
+      - "vendor/**"
+      - "scripts/**"
+      - "config/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/macos-arm64-test-bundle.yml"
+  pull_request:
+    paths:
+      - "src-tauri/**"
+      - "mirror-host/**"
+      - "vendor/**"
+      - "scripts/**"
+      - "config/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/macos-arm64-test-bundle.yml"
+
+concurrency:
+  group: macos-arm64-bundle-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 permissions:
   contents: read
@@ -66,10 +105,13 @@ jobs:
         run: npm run tauri:build:eval -- -- --locked
 
       - name: Check the bundle before it is signed or packed
+        env:
+          EXPECTED_ARCH: ${{ inputs.falsifier == 'wrong-arch' && 'x86_64' || 'arm64' }}
         run: |
           version=$(node -p "require('./package.json').version")
           echo "BUNDLE_VERSION=$version" >> "$GITHUB_ENV"
-          ./scripts/verify_macos_bundle.sh "src-tauri/target/release/bundle/macos/Nautilus for Mirror Eval.app" ai.mirrormind.nautilus "Nautilus Eval" "$version" arm64 darwin-arm64
+          echo "expected architecture: $EXPECTED_ARCH"
+          ./scripts/verify_macos_bundle.sh "src-tauri/target/release/bundle/macos/Nautilus for Mirror Eval.app" ai.mirrormind.nautilus "Nautilus Eval" "$version" "$EXPECTED_ARCH" darwin-arm64
 
       - name: Sign the bundle ad hoc and verify it
         run: |
@@ -82,6 +124,7 @@ jobs:
           codesign --verify --strict --verbose=2 "$app"
 
       - name: Pack the bundle with its checksum
+        if: github.event_name == 'workflow_dispatch'
         run: |
           app="src-tauri/target/release/bundle/macos/Nautilus for Mirror Eval.app"
           out="$RUNNER_TEMP/out"
@@ -101,6 +144,7 @@ jobs:
           echo "BUNDLE_OUT=$out" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: nautilus-eval-arm64-test-bundle
           path: ${{ env.BUNDLE_OUT }}
