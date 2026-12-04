@@ -94,4 +94,11 @@ a Windows-style path (red first), and expected command paths built with `resolve
 the whole suite on the result passes (441 files, 3759 passed, 10 skipped). Whether Windows is green is read from the CI run of the push that
 follows. The release branches of alpha.34 and alpha.35 were cut before the merge and did not carry the defect.
 
+**The second round (2026-12-04).** The push of `fdcab89b` left three tests red on Windows: two order checks looked for `manifests/macos-arm64` in commands
+that carry the platform's separator, and the archive listing, which `tar -t` ends with a carriage return on Windows, hid a stray `.DS_Store`
+(the carriage return is a hypothesis; the fix handles it and a test feeds it CRLF). This time the branch was pushed and `windows.yml` was dispatched
+on it before anything reached `main`: run `47444618126`, green. The fix was merged as `ea496d49` and the whole suite on the result passes (441 files,
+3760 passed, 10 skipped). Lesson kept: the Windows CI runs the whole suite, so a change that adds tests with paths, line ends or `tar` is
+dispatched on Windows from its branch before it is merged.
+
 CV-018 stays In progress: DS-004's US-1 and US-2 need a release that carries it and the tester, and DS-005 (the site) is not started.
