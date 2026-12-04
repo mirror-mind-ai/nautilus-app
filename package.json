@@ -18,6 +18,7 @@
     "tauri:build:dev": "node scripts/mirror_desktop_channel.mjs build-dev",
     "tauri:build:user": "node scripts/mirror_desktop_channel.mjs build-user",
     "tauri:build:user:unsigned": "node scripts/mirror_desktop_channel.mjs build-user-unsigned",
+    "tauri:build:user:arm64": "node scripts/mirror_desktop_channel.mjs build-user-arm64",
     "tauri:build:eval": "node scripts/mirror_desktop_channel.mjs build-eval",
     "install:eval": "node scripts/mirror_desktop_channel.mjs install-eval",
     "promote:production": "node scripts/promote_production.mjs",
