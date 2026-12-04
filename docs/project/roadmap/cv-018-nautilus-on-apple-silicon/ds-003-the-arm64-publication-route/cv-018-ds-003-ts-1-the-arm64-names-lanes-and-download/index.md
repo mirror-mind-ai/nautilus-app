@@ -2,7 +2,7 @@
 
 # CV-018.DS-003.TS-1 - The arm64 Names, Lanes and Download
 
-**Status:** 🟡 Candidate
+**Status:** 🟢 Built on the branch (`ec9cf4b9`); record in [the story](../index.md#what-was-built-2026-12-04)
 **Type:** Technical Story
 
 ---

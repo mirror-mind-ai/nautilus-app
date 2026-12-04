@@ -5,7 +5,7 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** proposal, written 2026-12-04; not approved.
+**Status:** approved by the Navigator on 2026-12-04 ("plano da DS-003 aprovado"), with its five decisions as proposed.
 
 ## Delivery Story
 
