@@ -2,7 +2,7 @@
 
 # CV-018.DS-001.TS-3 - A Publication That Knows the Lane
 
-**Status:** 🟢 Built on the branch (`50af6d59`); record in [the story](../index.md#what-was-built-ts-2-and-ts-3-2026-12-04)
+**Status:** ✅ Done (`50af6d59`); record in [the story](../index.md#what-was-built-ts-2-and-ts-3-2026-12-04)
 **Type:** Technical Story
 
 ---

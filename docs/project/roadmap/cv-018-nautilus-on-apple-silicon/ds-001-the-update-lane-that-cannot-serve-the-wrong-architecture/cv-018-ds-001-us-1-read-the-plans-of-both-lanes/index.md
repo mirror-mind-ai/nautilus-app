@@ -2,7 +2,7 @@
 
 # CV-018.DS-001.US-1 - Read the Plans of Both Lanes
 
-**Status:** 🟡 Candidate
+**Status:** ✅ Done (accepted 2026-12-04)
 **Type:** User Story
 
 ---

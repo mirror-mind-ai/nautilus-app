@@ -2,7 +2,7 @@
 
 # CV-018.DS-001.TS-1 - Stop Publishing the x64 Manifest as `darwin-aarch64`
 
-**Status:** 🟢 Built on the branch (`cf302804`), awaiting the Navigator
+**Status:** ✅ Done (`cf302804`), awaiting the Navigator
 **Type:** Technical Story
 
 ---
