@@ -35,6 +35,7 @@ The transfer record is [Nautilus Harness to Mirror Desktop Transfer](../history/
 | [CV-015](cv-015-personas-beside-journeys/index.md) | Personas Beside Journeys | A persona is a first-class place beside the Journeys: in Recent, Pinned, Tree and search, with its own image, created from "+", and opening a continuous conversation, specific conversations, a Field and a Canvas, as a Journey does | 🟡 Candidate |
 | [CV-016](cv-016-nautilus-on-linux/index.md) | Nautilus on Linux | A person on a common Linux desktop installs Nautilus for Mirror as one file, connects to their Mirror and works in their Journeys with updates, and is told plainly what the Linux build does not yet do | 🟡 Candidate |
 | [CV-017](cv-017-journeys-ready-to-work-in/index.md) | Journeys Ready to Work In | A person who creates a Journey and presses Start and set up finds it ready to work in: its own folder, the project, process and product files, a briefing around a working agreement in the Journey's language, and a canvas from the first day | 🔵 In progress |
+| [CV-018](cv-018-nautilus-on-apple-silicon/index.md) | Nautilus on Apple Silicon | A person with an Apple chip Mac downloads the build made for it from the site and updates it from the app with the archive of the same architecture, while Intel and Windows are served as before |
 
 ## Delivery Arc — Operable Agent Cockpit
 

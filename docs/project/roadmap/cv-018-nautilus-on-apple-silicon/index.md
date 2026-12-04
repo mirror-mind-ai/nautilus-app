@@ -1,0 +1,78 @@
+[< Roadmap](../index.md)
+
+# CV-018 - Nautilus on Apple Silicon
+
+**Status:** 🔵 In progress. Captured and approved on 2026-12-04 by the Navigator, after a native arm64 build
+(CR300) was opened by a tester on an Apple Silicon Mac and worked normally. DS-001 is the first story, and
+its first slice is being built on the branch `cv-018-nautilus-on-apple-silicon`
+(worktree `~/.cache/nautilus-cv018`).
+
+## Outcome
+
+A person with a Mac that has an Apple chip downloads, from the site, the build of Nautilus for Mirror made for
+their Mac, opens it as a native app, and later runs the app's own update, which brings the archive of the same
+architecture. Intel Macs and Windows are served exactly as they are today. The first arm64 build has no voice
+component, and says so.
+
+## Why (Navigator, 2026-12-04)
+
+The Navigator wants to say, honestly, that Nautilus works on a Mac, and not only on an Intel one. Today the only
+macOS build is Intel. On an Apple Silicon Mac it runs under Rosetta 2, and the first test person with an M3
+reported that this build froze on its first opening (CR299, the cause is a hypothesis: a cold translation of the
+Node runtime takes longer than the host's first-line wait). The native build, made on GitHub's arm64 runner and
+sent to the same person, worked normally (CR300).
+
+## What Is Known (read from the repository and from runs, 2026-12-04)
+
+- The native arm64 bundle builds on the `macos-latest` runner and passes the checks of
+  `scripts/verify_macos_bundle.sh`; the pin already carries an arm64 Node, and the Rust shell picks the runtime
+  by architecture (CR300).
+- The x64 runtime layer runs under Rosetta on an Apple Silicon runner, 8 of 8 real-host tests; its first Node
+  call took 18 to 24 s against a 10 s wait (CR299).
+- **The app does not poll `darwin-aarch64`.** The endpoint has `{{target}}` and no architecture; the updater
+  plugin resolves `{{target}}` to `darwin`, so every installed app, of either architecture, polls
+  `darwin/<version>/latest.json`, which names the one x64 archive. An arm64 app built from the user channel
+  would be offered the x64 archive, and the updater would install it (it checks the signature, not the
+  architecture).
+- The release scripts still publish the x64 manifest under `darwin-aarch64/`, a path nobody polls and that would
+  mislead whoever reads it.
+- The Windows release is the model for a second route: a tagged workflow builds without the updater signature,
+  and a script on the publisher's machine fetches, signs with the key that never enters CI, and publishes after
+  the macOS route.
+
+## Decisions (Navigator, 2026-12-04)
+
+| Decision | Reason |
+|----------|--------|
+| One download per architecture, not a universal build | A universal build would carry a Node runtime for each architecture in every download |
+| An arm64 app polls a path that only holds arm64, and no arm64 manifest ever shares a path with an x64 one | The updater does not check the architecture of the archive it installs; the path is the only guard |
+| The installed x64 apps and the Windows app keep their endpoint, untouched | The existing fleet is the risk; the arm64 build gets its own configuration |
+| The arm64 route runs after the macOS x64 route, in the mold of the Windows one | A failure on arm64 must neither block nor half-publish an x64 release |
+| The first arm64 build has no voice | The component exists only for macOS x64; [CR326](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr326-add-the-voice-component-to-the-arm64-build.md) adds it later |
+| An installed Intel app does not move to arm64 on its own | It updates as x64; whoever wants the native build downloads it once |
+
+## Not in This Capability
+
+Apple signing and notarization (CV-009, waiting on Apple, will replace the ad hoc seal on both architectures);
+the cold-start wait of the Intel build under Rosetta (CR299's follow-up, to be measured before it is changed);
+a hint in the Intel app that a native build exists; the pages of the site, which belong to another Journey and
+are the Navigator's hand-off.
+
+## Delivery Stories
+
+| Code | Story | Outcome | Status |
+|------|-------|---------|--------|
+| [CV-018.DS-001](ds-001-the-update-lane-that-cannot-serve-the-wrong-architecture/index.md) | The Update Lane That Cannot Serve the Wrong Architecture | An arm64 app polls a path of its own and no step of the release can put an x64 archive there | 🔵 In progress |
+| CV-018.DS-002 | The arm64 Release Bundle | A tagged workflow builds the arm64 user-channel app without the updater signature, sealed ad hoc, and hands the publisher the `.app`, the updater archive and the DMG | 🟡 Candidate |
+| CV-018.DS-003 | The arm64 Publication Route | A script on the publisher's machine fetches the bundle, checks its architecture, signs the archive with the local key, publishes it with its own manifest and download, and verifies it, after the x64 route | 🟡 Candidate |
+| CV-018.DS-004 | The Rehearsal on a Real Apple Silicon Mac | On a separate rehearsal path, a real arm64 Mac installs version N, is offered N+1, updates, reopens on N+1 with its data intact | 🟡 Candidate |
+| CV-018.DS-005 | The Site Offers Both | The site's downloads and install guides name both builds and drop "Intel only" (other Journey; the Navigator's hand-off) | 🟡 Candidate |
+
+DS-004 is the only gate that needs an arm64 Mac and a person, and nothing is published to the real channel before
+it passes.
+
+## Done Condition
+
+On a real Apple Silicon Mac, a person downloads the arm64 build from the site, opens it, is offered the next
+release through the app, updates, and finds the app on the new version with the data they had; an Intel Mac
+and a Windows PC, on the same day, update exactly as before.
