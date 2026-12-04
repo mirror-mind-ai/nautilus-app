@@ -27,7 +27,10 @@ export function deriveBaseUrlFromUpdaterConfig(config) {
 export const defaultBaseUrl = deriveBaseUrlFromUpdaterConfig(JSON.parse(readFileSync(channelUpdaterConfigPath, "utf8")));
 // The update host serves this folder at its root; a channel's base URL path is its folder inside.
 const updateHostRoot = "/var/www/mirror-desktop-updates";
-const defaultTargets = ["darwin", "darwin-x86_64", "darwin-aarch64"];
+// The lanes the x64 archive is offered on: `darwin` is the one every installed app polls (the updater resolves
+// {{target}} to it), `darwin-x86_64` the explicit one. The archive is x64 and the updater checks its signature, not
+// its architecture, so no lane an arm64 app may poll is listed here (CV-018.DS-001).
+export const defaultTargets = ["darwin", "darwin-x86_64"];
 
 function requireFile(path, label) {
   if (!existsSync(path)) throw new Error(`${label} is unavailable at ${path}`);

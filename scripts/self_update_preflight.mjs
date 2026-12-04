@@ -6,7 +6,7 @@ import process from "node:process";
 import { CURRENT_RELEASE_LINE } from "./release_line.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const REQUIRED_STATIC_TARGETS = ["darwin-x86_64", "darwin-aarch64"];
+const REQUIRED_STATIC_TARGETS = ["darwin", "darwin-x86_64"];
 
 function readJson(path) {
   return JSON.parse(readFileSync(path, "utf8"));

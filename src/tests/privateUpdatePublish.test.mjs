@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  defaultTargets,
   latestMacosDmgUrl,
   latestMacosDownloadManifestUrl,
   manifestFor,
@@ -57,6 +58,20 @@ describe("private update publication", () => {
       "darwin-x86_64/0.1.1-test.0/latest.json",
       "darwin-x86_64/0.1.1-test.1/latest.json",
     ]);
+  });
+
+  // CV-018.DS-001.TS-1: the archive is x64, so it is offered only on the lanes of x64 apps. The
+  // updater checks an archive's signature and not its architecture, so a lane that an arm64 app may
+  // poll must never hold this manifest. `darwin-aarch64` was published here until then, and nothing
+  // polls it; the arm64 lane gets a name no release ever wrote.
+  it("offers the x64 archive on the lanes of x64 apps only, and never as darwin-aarch64", () => {
+    expect(defaultTargets).toEqual(["darwin", "darwin-x86_64"]);
+    expect(manifestPaths({ currentVersions: ["0.4.0-alpha.1"] })).toEqual([
+      "darwin/0.4.0-alpha.1/latest.json",
+      "darwin-x86_64/0.4.0-alpha.1/latest.json",
+    ]);
+    const plan = planPrivateUpdatePublication({ version: "0.4.0-alpha.2", currentVersions: ["0.4.0-alpha.1"] });
+    expect(plan.manifestPaths.join("\n")).not.toContain("aarch64");
   });
 
   it("stages artifacts, release notes, index and manifests without publishing", async () => {

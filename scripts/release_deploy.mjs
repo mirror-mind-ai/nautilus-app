@@ -11,6 +11,7 @@ import { releaseReadingFromSource } from "./release_notes.mjs";
 import { assertReleaseLine, releaseLineFor } from "./release_line.mjs";
 import {
   defaultBaseUrl,
+  defaultTargets,
   manifestPaths,
   publishStagedPrivateUpdate,
   stagePrivateUpdatePublication,
@@ -18,7 +19,6 @@ import {
 } from "./private_update_publish.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const defaultTargets = ["darwin", "darwin-x86_64", "darwin-aarch64"];
 
 export function assertBaseUrlAgreement(derivedBaseUrl, explicitBaseUrl) {
   const normalize = (value) => String(value).replace(/\/+$/, "");

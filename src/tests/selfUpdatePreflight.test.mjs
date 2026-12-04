@@ -38,7 +38,7 @@ describe("self-update preflight", () => {
       },
     });
     expect(report.status).toBe("ready");
-    expect(report.expectedManifestTargets).toEqual(["darwin-x86_64", "darwin-aarch64"]);
+    expect(report.expectedManifestTargets).toEqual(["darwin", "darwin-x86_64"]);
     expect(report.boundaries).toMatchObject({ publishesRelease: false, touchesMemoryDatabase: false });
   });
 
