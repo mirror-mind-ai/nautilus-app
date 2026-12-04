@@ -128,3 +128,20 @@ translation check). Then the answer is compared with what Vinicius reports.
 ## Closing
 
 Closed on 2026-11-28 on the Navigator's report for CR295 to CR299, with CR298 excluded (see CR295). What stands behind the closing is that report and the three runs in Evaluation. They show that the runtime the app ships starts and serves under Rosetta on an arm64 runner, and that the two falsifiers turn the job red where they must. They do not answer the tester's report: the runner is a virtual M1, the tester's macOS version is not known, and nothing about the window or the interface was exercised. Not measured, and left as a hypothesis for its own CR: how long a first translated launch takes against the 10 second handshake. If the falsifier fails, this CR reopens.
+
+## Field Report
+
+On 2026-12-04 the Navigator relayed what Vinicius's Mac is and what he saw: a MacBook Pro with Apple Silicon (M3), 16 GB of
+unified memory, a 512 GB SSD, a recent macOS with Rosetta 2 installed, and **the Intel build did freeze on the first
+opening**. The native arm64 bundle of CR300 works normally for him.
+
+How it reads against the runs above. The first run of the x64 Node on a fresh arm64 runner took 24 s, 18 s and 23 s, and the
+host supervisor gives the host's first line 10 s (`handshake_timeout`, `mirror_host.rs`). A freeze on the very first opening
+of the Intel build, which stops being a problem later, is what that gap predicts, and the native build, which has no
+translation to wait for, does not show it. That is two observations that agree, not a measurement of the app: the runner is a
+virtual M1, Vinicius's M3 may be faster or slower to translate, and nobody has timed his first opening. What it does settle
+is the question the CR was opened for: the runtime layer runs under Rosetta, so the freeze is about the first start, not about
+a runtime that cannot run. Acting on the cold start (a longer first handshake, or a message that says the first opening is
+slower) is not this CR's work and would be its own CR, to be measured before anything is changed.
+
+Closing this CR waits for the Navigator's word.
