@@ -16,15 +16,17 @@ const node: DocumentationNode = {
 
 describe("Artifact context menu", () => {
   it.each([
-    [node, "Reveal File..."],
-    [{ ...node, relativePath: "guides", name: "guides", kind: "folder" as const }, "Reveal Folder..."],
-  ])("offers one exact-target %s reveal action", (target, expectedLabel) => {
+    [node, "Reveal File...", 3],
+    [{ ...node, relativePath: "guides", name: "guides", kind: "folder" as const }, "Reveal Folder...", 2],
+  ])("offers one exact-target %s reveal action among the item's entries (CR321 added the others)", (target, expectedLabel, entryCount) => {
     const html = renderToStaticMarkup(
       <ArtifactContextMenu
         node={target}
         x={24}
         y={48}
         returnFocusTo={null}
+        onOpen={vi.fn()}
+        onTakeToComposer={vi.fn()}
         onReveal={vi.fn()}
         onDismiss={vi.fn()}
       />,
@@ -32,10 +34,10 @@ describe("Artifact context menu", () => {
 
     expect(html).toContain('role="menu"');
     expect(html).toContain(`aria-label="${target.name} options"`);
-    expect(html.match(/role="menuitem"/g)).toHaveLength(1);
+    expect(html.match(/role="menuitem"/g)).toHaveLength(entryCount);
     expect(html).toContain(expectedLabel);
     expect(html).not.toContain("Reveal file/folder");
-    expect(menuSource).toContain("onReveal(node)");
+    expect(menuSource).toContain("reveal: onReveal");
   });
 
   it("dismisses outside and restores exact row focus on Escape", () => {

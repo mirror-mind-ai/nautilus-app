@@ -47,6 +47,7 @@ import { DEFAULT_FIELD_TREE_SHARE } from "../domain/fieldDivider";
 import { ArtifactTypeIcon, artifactIconKind } from "./ArtifactTypeIcon";
 import { ArtifactContextMenu } from "./ArtifactContextMenu";
 import { ArtifactMarkdown } from "./ArtifactMarkdown";
+import { parentFolderPath } from "../domain/fieldFileActions";
 import { foldersToReadForFieldView, type RememberedFieldView } from "../domain/journeyViewMemory";
 
 type JourneyDocumentationBrowserProps = {
@@ -71,6 +72,10 @@ type JourneyDocumentationBrowserProps = {
   storageChannel?: string;
   /** Reads the Journey's content from Mirror again. */
   onReloadBriefing?: () => void;
+  /** CR321: takes a file of the tree to the Composer; the field only says which file; the App does the rest. */
+  onTakeToComposer?: (relativePath: string) => void;
+  /** CR321: why the Composer cannot take a file now, when it cannot. */
+  composerRefusal?: string;
   /** CR320: where the person left this Journey's field, put back when its tree is first read. */
   rememberedView?: RememberedFieldView;
   /** CR320: tells the app where the field is, so that it can be put back after the person has been away. */
@@ -128,6 +133,8 @@ type JourneyDocumentationSurfaceProps = {
   onSelect: (node: DocumentationNode) => void;
   onOpen?: (node: DocumentationNode) => void;
   onOpenFolder?: (node: DocumentationNode) => void;
+  /** CR321: opens the folder a shown file lives in. */
+  onOpenContainingFolder?: (node: DocumentationNode) => void;
   onOpenContextMenu?: (
     node: DocumentationNode,
     x: number,
@@ -184,6 +191,8 @@ export function JourneyDocumentationBrowser({
   onReloadBriefing = () => undefined,
   rememberedView,
   onViewChange = () => undefined,
+  onTakeToComposer = () => undefined,
+  composerRefusal,
 }: JourneyDocumentationBrowserProps) {
   const [tree, setTree] = useState<DocumentationTreeViewState>({ status: "loading" });
   // CR156 iteration 3: the briefing is the ground of the field, so the surface opens on it.
@@ -574,6 +583,16 @@ export function JourneyDocumentationBrowser({
     }
   }
 
+  // CR321: the folder a file lives in, which the viewer's own folder button cannot name.
+  async function openContainingFolder(node: DocumentationNode) {
+    setOpenError(undefined);
+    try {
+      await openJourneyFolder(journeyId, parentFolderPath(node.relativePath));
+    } catch (error) {
+      setOpenError(error instanceof Error ? error.message : String(error));
+    }
+  }
+
   return (
     <>
       <JourneyDocumentationSurface
@@ -597,6 +616,7 @@ export function JourneyDocumentationBrowser({
         onSelect={selectNode}
         onOpen={(node) => void openSelectedNode(node)}
         onOpenFolder={(node) => void openSelectedFolder(node)}
+        onOpenContainingFolder={(node) => void openContainingFolder(node)}
         onOpenContextMenu={openArtifactContextMenu}
         routingError={routingError}
         openError={openError}
@@ -625,6 +645,9 @@ export function JourneyDocumentationBrowser({
           x={artifactMenu.x}
           y={artifactMenu.y}
           returnFocusTo={artifactMenu.returnFocusTo}
+          composerRefusal={composerRefusal}
+          onOpen={(node) => void (node.kind === "folder" ? openSelectedFolder(node) : openSelectedNode(node))}
+          onTakeToComposer={(node) => onTakeToComposer(node.relativePath)}
           onReveal={(node) => void revealArtifact(node)}
           onDismiss={() => setArtifactMenu(undefined)}
         />
@@ -650,6 +673,7 @@ export function JourneyDocumentationSurface({
   onSelect,
   onOpen = () => undefined,
   onOpenFolder = () => undefined,
+  onOpenContainingFolder = () => undefined,
   onOpenContextMenu = () => undefined,
   routingError,
   openError,
@@ -731,7 +755,12 @@ export function JourneyDocumentationSurface({
               <span className="journey-documentation-open-action">
                 {place.kind === "folder"
                   ? <button type="button" onClick={() => onOpenFolder(place)}>Open folder</button>
-                  : <button type="button" onClick={() => onOpen(place)}>Open file</button>}
+                  : (
+                    <>
+                      <button type="button" onClick={() => onOpen(place)}>Open file</button>
+                      <button type="button" onClick={() => onOpenContainingFolder(place)}>Open containing folder</button>
+                    </>
+                  )}
               </span>
             ) : null}
             <button
