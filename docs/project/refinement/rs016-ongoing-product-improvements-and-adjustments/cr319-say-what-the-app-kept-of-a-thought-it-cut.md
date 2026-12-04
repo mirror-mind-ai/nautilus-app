@@ -2,7 +2,7 @@
 
 # CR319: Say What the App Kept of a Thought It Cut
 
-**Status:** in_progress 2026-12-04; built on branch `cr319-say-what-the-app-kept-of-a-cut-thought` (`2245844f`), awaiting the Navigator's validation in the dev app
+**Status:** done 2026-12-04, on the Navigator's word after validating in the dev app; on branch `cr319-say-what-the-app-kept-of-a-cut-thought` (`2245844f`), merged into `main` on 2026-12-04 (`e1e2235b`)
 **Driver:** Navigator
 **Requested:** on 2026-12-01, in this Journey, reading a turn's reasoning: "What is this message that appears now and then in the reasoning? REASONING TRUNCATED AT THE 8 KB BLOCK LIMIT." Then, on the wording: "How do you think the label should read?" The next day the header came into the same decision: "Ok, fix the header too. Create the CR and document it, but do not implement it now."
 
@@ -55,6 +55,12 @@ Test first: `src/tests/cr319CutThoughtNotes.test.tsx` failed in four of its five
 ## Observed
 
 Nothing. Not seen in the running app. The falsifier below has not been run by anyone.
+
+## Closed
+
+On 2026-12-04 the Navigator wrote "CR Validada. Pode fechar." (the CR is validated, close it). The report does not say which of the four falsifier cases were run, so this record claims none beyond that word.
+
+Delivery: merged into `main` by a merge commit (`e1e2235b`) at the closing. `src/` on `main` is identical to the tested branch, `npm run build` passes, and the suite on `main` passes: 436 files, 3,669 tests, 10 skipped. Two tests of `privateAlphaPreflight.test.ts` failed there at first because the shared checkout's ignored `.mirror-host/runtime` was stale against the current `mirror-host/bin`; that is a generated folder, not tracked, and `node scripts/mirror_host_pin.mjs materialize --replace` there made them pass. It had nothing to do with this CR. Not pushed, and not in a release.
 
 ## Not Done
 
