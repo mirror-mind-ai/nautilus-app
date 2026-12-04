@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  assertArchiveMembers,
   assertArchiveShape,
   describeMacosArm64Release,
   macosArm64ArchiveName,
@@ -127,6 +128,16 @@ describe("verifying a downloaded arm64 bundle", () => {
     expect(() => assertArchiveShape(bundleFolder({ topName: "Nautilus for Mirror" }).archive)).toThrow(/\.app at its top/);
     expect(() => assertArchiveShape(bundleFolder({ extra: ".DS_Store" }).archive)).toThrow(/does not own/);
     expect(assertArchiveShape(bundleFolder().archive)).toBe("Nautilus for Mirror.app");
+  });
+
+  // `tar -t` on Windows ends each line with a carriage return, which must not hide a file the app does not own.
+  it("reads the members of an archive listing the same with LF or CRLF line ends", () => {
+    const listing = ["Nautilus for Mirror.app/", "Nautilus for Mirror.app/Contents/", "Nautilus for Mirror.app/Contents/MacOS/mirror_desktop"];
+    expect(assertArchiveMembers(listing.join("\n"))).toBe("Nautilus for Mirror.app");
+    expect(assertArchiveMembers(listing.join("\r\n"))).toBe("Nautilus for Mirror.app");
+    expect(() => assertArchiveMembers([...listing, "Nautilus for Mirror.app/.DS_Store"].join("\r\n"))).toThrow(/does not own/);
+    expect(() => assertArchiveMembers([...listing, "Nautilus for Mirror.app/Contents/._mirror_desktop"].join("\r\n"))).toThrow(/does not own/);
+    expect(() => assertArchiveMembers([...listing, "Other.app/x"].join("\r\n"))).toThrow(/one \.app at its top/);
   });
 
   it("is reachable from the command line and stops with a non-zero status on a mismatch", () => {
