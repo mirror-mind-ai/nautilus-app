@@ -84,4 +84,14 @@ DS-004.TS-1, twelve code commits and no conflict (the two sides shared no file).
 configuration. The merge implies no push and no release; `origin/main` is where it was, and the branch on the remote is at `8a38721b`, behind
 the local branch by the last two commits.
 
+### A defect found by the Windows CI, and its fix (2026-12-04)
+
+Pushing the merge started the CI of both systems. macOS passed; Windows failed with 15 tests of the arm64 work, all mine: the check
+for an app's executable looked for `/Contents/MacOS/` in a path that a Windows runner builds with backslashes ("holds no executable"),
+and two tests compared against hard-coded forward-slash paths. The suites had been run on macOS only, and the Windows CI runs the whole
+suite, so the failure was found only after the push. The fix is `isBundleExecutable`, which reads either separator, with a test that feeds it
+a Windows-style path (red first), and expected command paths built with `resolve`. It was merged as `fdcab89b` at the Navigator's word, and
+the whole suite on the result passes (441 files, 3759 passed, 10 skipped). Whether Windows is green is read from the CI run of the push that
+follows. The release branches of alpha.34 and alpha.35 were cut before the merge and did not carry the defect.
+
 CV-018 stays In progress: DS-004's US-1 and US-2 need a release that carries it and the tester, and DS-005 (the site) is not started.
