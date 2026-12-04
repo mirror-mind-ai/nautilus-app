@@ -2,7 +2,7 @@
 
 # CR321: Open and Attach From the Field Tree, and Open a File's Folder
 
-**Status:** planned 2026-12-04; read against the code, nothing built and nothing run
+**Status:** in_progress 2026-12-04; built on branch `cr321-open-and-attach-from-the-field-tree` (`b590889d`), awaiting the Navigator's validation in the dev app
 **Driver:** Navigator
 **Requested:** on 2026-12-04, in this Journey, as the third and fourth of six requests about the Agentic Field: "When I right-click the tree items I would like to have options to open the files and also to take them to the composer in the Conversation tab." And: "When I am viewing a file, I would like an additional button to open the file's folder."
 
@@ -29,6 +29,35 @@ Both add an action to the Agentic Field's existing chrome (the item's context me
 
 - **"Take to the Composer" means attach the file**, not type its path into the message. It is the route the app already has for a file, it works for an image, and it does not depend on the model reading a path. If the Navigator meant the path as text, this changes the plan and I should be told before the build.
 - **Refused moments are said, not silent.** When the Composer cannot take the file (a turn running, the thread not ready), the entry is shown disabled with the reason as its title, the way the menu entries elsewhere do.
+
+## Decisions taken
+
+On 2026-12-04 the Navigator accepted the recommendations: "take to the Composer" attaches the file (not its path as text), a folder is not offered it, and a refusal is said by a disabled entry with its reason as the title.
+
+## What was built
+
+Worktree `~/.cache/nautilus-cr321`, branch `cr321-open-and-attach-from-the-field-tree`, cut from local `main` after the CR320 merge (`2fcc1b22`), one commit (`b590889d`).
+
+- `src/domain/fieldFileActions.ts`: which entries an item's menu has, in what order, and which one is refused and why (`artifactMenuEntries`); the Composer's refusals (`composerRefusalFor`); the folder a file lives in (`parentFolderPath`).
+- `src/app/ArtifactContextMenu.tsx`: draws what that says. For a file: Open, Take to the Composer, Reveal File...; for a folder: Open, Reveal Folder.... The first focus goes to the first enabled entry.
+- `src/app/JourneyDocumentationBrowser.tsx`: a new button, **Open containing folder**, beside Open file for a shown file, calling the existing `openJourneyFolder` with the parent path. The empty parent path of a file at the Journey's root is the one the native side answers with the workspace folder (`resolve_journey_folder_at`, read in the code, not run).
+- `src/app/App.tsx`: `takeFieldFileToComposer` builds the whole path with `documentationLocation`, shows the Conversation and attaches the file through `attachDroppedFiles`, the route a dropped file takes. No Rust changed.
+
+**The button's label is not settled.** I wrote "Open containing folder" so that it is told apart from "Open folder", which a shown folder has and which opens that folder itself. The Navigator may change it when they see it.
+
+## Tested
+
+Suite in a clean environment and a throwaway `HOME`, with `/usr/sbin` on the `PATH`: 432 files, 3,651 tests passed, 10 skipped; `tsc --noEmit` clean.
+
+Test first, with a caveat in how it was done: the tests were written before the code but I ran them for the first time after it. I then put the changed `src/app` files aside and ran them again: seven failed, the menu and viewer cases and the App wiring guard (the pure domain cases still passed because the domain file stayed). One existing guard, `src/tests/journeyDocumentationBrowser.test.tsx`, forbids the word "attach" in the browser's source, to keep the field from owning an attachment path; a comment of mine broke it and I reworded the comment, leaving the guard as it is. The existing test of the menu, which asserted one entry, was changed on purpose to three for a file and two for a folder.
+
+## Observed
+
+Nothing. Not seen in the running app. That an attached file reaches the Composer, that a folder at the Journey's root opens, and that a disabled entry shows its reason have not been tried.
+
+## How to validate in the dev app
+
+Right-click a file in the tree: Open opens it in the system's program; Take to the Composer shows the Conversation with the file attached and nothing sent; Reveal File... as before. Right-click a folder: Open opens it; there is no Composer entry. Show a file and press Open containing folder: its folder opens, also for a file at the Journey's top. Start a turn, go to the Agentic Field and right-click a file: Take to the Composer is disabled and a hover says why. Attach a large or an image file this way and see that the Composer treats it as it does a dropped one.
 
 ## Not Done
 
