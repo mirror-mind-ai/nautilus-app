@@ -2,7 +2,7 @@
 
 # CR320: Remember Where the Person Was in Each Journey
 
-**Status:** done 2026-12-04, on the Navigator's word after validating in the dev app; on branch `cr320-remember-where-the-person-was` (`1b06bae1`, `09cdcc8b`), not yet merged into `main`
+**Status:** done 2026-12-04, on the Navigator's word after validating in the dev app; on branch `cr320-remember-where-the-person-was` (`1b06bae1`, `09cdcc8b`), merged into `main` on 2026-12-04 (`09e2dd8b`)
 **Driver:** Navigator
 **Requested:** on 2026-12-04, in this Journey, as the first and second of six requests about the Agentic Field: "When I am navigating the tree and click on any other part of the app (for example I go to another tab or to another Journey), when I come back the tree is all closed again and I have to navigate again to the file I was on. The app should keep the position where I left the tree and the file I was viewing when I come back." And: "When I navigate between Journeys, the app should remember which tab I was on the last time I opened it. Today the open tab stays fixed while I switch Journeys, but that does not feel fluid."
 
@@ -84,7 +84,7 @@ Nothing yet. The reading of the code says that a quit during the milliseconds be
 
 On 2026-12-04, after the second round, the Navigator wrote: "CR Validada. Pode fechar." (the CR is validated, close it). The report does not say which steps of the second round were run, so this record claims none of them beyond that word. The first round had already passed on the Navigator's report, and the second round's Windows case (closing by the window's X) was not tried by me.
 
-Delivery: the branch is not merged into `main` and not pushed; the Navigator has not asked for either, and a release is its own act.
+Delivery: merged into `main` by a merge commit (`09e2dd8b`) on the Navigator's word of 2026-12-04, which tied the merge of a CR to the act of closing it (`AGENTS.md`, `fc92da98`); this was its first application, done after the closing. `src/` on `main` is identical to the tested branch (no diff). Not pushed, and not in a release: those wait for the Navigator.
 
 ## Not Done
 
