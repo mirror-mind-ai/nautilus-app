@@ -15,7 +15,8 @@
 
 Set by the Navigator on 2026-11-30, after capability work was committed on `main` beside a production fix and a release had to be cut around it.
 
-- The shared checkout stays on `main` and takes only documentation records, staged by path (`git add <path>`, never `git add -A`).
+- The shared checkout stays on `main` and takes only documentation records, staged by path (`git add <path>`, never `git add -A`), with one exception: the merge of a Change Request's branch at the moment the Navigator closes it (below).
+- Closing a Change Request carries its merge (the Navigator, 2026-12-04). A CR of ongoing improvement lives on a branch `cr-NNN-name` in its own worktree and reaches `main` when the Navigator, having validated it, says to close it: the branch is merged with a merge commit (`git merge --no-ff`) whose English message says why the CR exists, and the CR is recorded `done` citing that commit. If the merge conflicts, or the suite fails on the merged result, the CR does not close and the Navigator is told. The merge implies no push, release or publication; each stays a separate word.
 - Capability work (a CV, a Delivery Story) lives on a branch `cv-NNN-name` in its own worktree under `~/.cache/`, cut from `origin/main`. It merges `main` in at each release and reaches `main` by unit of coherence, only when the Navigator validates it.
 - A production fix and every release come from a worktree cut from `origin/main` or from the production tag.
 - One `tauri:dev` at a time. Whoever rebinds the dev app to another home keeps the previous binding beside it (`runtime-home.v2.json.<name>`) and restores it.
