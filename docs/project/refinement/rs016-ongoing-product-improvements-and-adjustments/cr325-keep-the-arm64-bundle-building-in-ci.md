@@ -47,7 +47,18 @@ Cost: about 5 minutes a run, free on a public repository, and only for a change 
 
 ## What Changed
 
-Nothing yet.
+On the branch `cr325-arm64-bundle-in-ci` (worktree `~/.cache/nautilus-cr325`), commit `88165e66`, cut from `origin/main`
+at `2e883dc5`. Two files:
+
+- `.github/workflows/macos-arm64-test-bundle.yml`: the file name is kept, the display name is now `macOS arm64 bundle`. It also
+  runs on a push to `main` and on pull requests, both filtered to the eight paths of the plan; the manual dispatch stays. The
+  pack and the upload carry `if: github.event_name == 'workflow_dispatch'`; the build, the check and the seal do not. One
+  `concurrency` group per event and ref, cancelling a superseded run in CI but never a manual one. The `falsifier` input
+  (`none`, `wrong-arch`) feeds the architecture the check expects. The header now says both architectures poll
+  `darwin/<version>/latest.json`.
+- `src/tests/macosArm64TestBundleWorkflow.test.ts`: the old "by hand only" check became seven checks (triggers, the path
+  filters appearing in both the push and the pull request, the concurrency rule, the read-only token and no secret, upload only on
+  a dispatch, the falsifier, the corrected path). Written first and seen failing, 7 red against the CR300 workflow.
 
 ## Falsifier
 
@@ -56,7 +67,12 @@ path filter, the concurrency group and the rule that nothing is uploaded outside
 
 ## Evaluation
 
-To be written with the change.
+Locally, in a clean environment with a scratch `HOME`: the workflow's tests and CR299's pass, 22 of 22, and the file parses as
+YAML with the three triggers, the two identical path lists of 8 entries, the concurrency rule, and `if` only on the pack and
+the upload. Only the tests related to the change were run; the full suite is for before a deploy.
+
+Not shown, and only GitHub can: that a pull request under a listed path runs the job, that a docs-only one does not, and that
+the `wrong-arch` dispatch is red at the check. None of it runs until the branch is pushed, which waits for the Navigator's word.
 
 ## Validation Route
 
