@@ -11,14 +11,16 @@ import { releaseReadingFromSource } from "./release_notes.mjs";
 import { assertReleaseLine, releaseLineFor } from "./release_line.mjs";
 import {
   defaultBaseUrl,
+  defaultTargets,
   manifestPaths,
   publishStagedPrivateUpdate,
   stagePrivateUpdatePublication,
   latestMacosDmgUrl,
+  architectureLanes,
+  updaterArtifactUrl,
 } from "./private_update_publish.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const defaultTargets = ["darwin", "darwin-x86_64", "darwin-aarch64"];
 
 export function assertBaseUrlAgreement(derivedBaseUrl, explicitBaseUrl) {
   const normalize = (value) => String(value).replace(/\/+$/, "");
@@ -180,6 +182,35 @@ export async function verifyPublishedEndpoints({
     throw new Error(`Post-publication verification failed:\n${failures.join("\n")}`);
   }
   return { status: "verified", checks, downloadAlias };
+}
+
+/// The manifests of one architecture's lanes, read from the host. The path of a lane is the only guard an arm64 app
+/// has and the updater installs whatever a manifest points at, so each manifest must serve the release, carry a
+/// signature and name the archive of this architecture and no other.
+export async function verifyPublishedLane({ baseUrl, version, architecture, retainedVersions, expectedSignature, fetchJson = defaultFetchJson }) {
+  const lanes = architectureLanes[architecture];
+  if (!lanes) throw new Error(`Unknown architecture "${architecture}".`);
+  const releaseVersion = parseSemver(version);
+  const expectedArchive = updaterArtifactUrl(releaseVersion, baseUrl, architecture);
+  const checks = [];
+  const failures = [];
+  for (const lane of lanes) {
+    for (const currentVersion of retainedVersions) {
+      const url = `${baseUrl.replace(/\/$/, "")}/${lane}/${currentVersion}/latest.json`;
+      try {
+        const manifest = await fetchJson(url);
+        if (manifest?.version !== releaseVersion) failures.push(`${url} serves ${manifest?.version ?? "no version"} instead of ${releaseVersion}.`);
+        else if (typeof manifest.signature !== "string" || manifest.signature.trim().length === 0) failures.push(`${url} serves ${releaseVersion} without an updater signature.`);
+        else if (expectedSignature !== undefined && manifest.signature.trim() !== expectedSignature.trim()) failures.push(`${url} serves a signature other than the confirmed one.`);
+        else if (manifest.url !== expectedArchive) failures.push(`${url} names the archive ${manifest.url ?? "none"} instead of the ${architecture} archive ${expectedArchive}.`);
+        else checks.push({ url, version: manifest.version });
+      } catch (error) {
+        failures.push(`${url} is unreachable: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+  }
+  if (failures.length > 0) throw new Error(`Post-publication verification of the ${architecture} lane failed:\n${failures.join("\n")}`);
+  return { status: "verified", architecture, checks };
 }
 
 /// The stable address the site offers to someone who does not have the application yet. Its URL

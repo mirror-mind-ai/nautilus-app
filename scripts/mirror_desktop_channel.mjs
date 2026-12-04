@@ -67,6 +67,18 @@ channels["build-user-unsigned"] = {
   requiresUpdaterSigning: false,
 };
 
+// CV-018.DS-002: the arm64 release, the user channel as it is installed with the application's updater lane for
+// arm64 (CV-018.DS-001) and an ad hoc seal, which an arm64 executable needs in order to run at all and which asks for
+// no key. Like the unsigned build it makes no updater artifact: the release route packs the sealed app, signs the
+// archive on the publisher's machine and publishes it. It refuses to run anywhere but an arm64 Mac, because the
+// pinned runtime it bundles is chosen by the host that builds.
+channels["build-user-arm64"] = {
+  ...channels["build-user-unsigned"],
+  args: [...channels["build-user-unsigned"].args, "--config", "src-tauri/tauri.nautilus-arm64-update.conf.json", "--config", "src-tauri/tauri.macos-adhoc.conf.json"],
+  requiresUpdaterSigning: false,
+  requiresArm64: true,
+};
+
 function cleanLaunchEnvironment(extra = {}) {
   const environment = { ...process.env };
   for (const name of [...inheritedMirrorEnvironment, ...inheritedSigningEnvironment]) delete environment[name];
@@ -155,7 +167,11 @@ if (mode === "validate-desktop") {
 }
 const selected = channels[mode];
 if (!selected) {
-  console.error("Usage: node scripts/mirror_desktop_channel.mjs <user|dev|build-dev|build-user|build-user-unsigned|build-eval|install-eval|validate-desktop>");
+  console.error("Usage: node scripts/mirror_desktop_channel.mjs <user|dev|build-dev|build-user|build-user-unsigned|build-user-arm64|build-eval|install-eval|validate-desktop>");
+  process.exit(2);
+}
+if (selected.requiresArm64 && (process.platform !== "darwin" || process.arch !== "arm64")) {
+  console.error(`The arm64 release is built on an arm64 Mac, not on ${process.platform}/${process.arch}.`);
   process.exit(2);
 }
 // A user build without its signing key is refused first, before the runtime is copied for bundling.

@@ -493,7 +493,9 @@ describe("how the pieces are wired", () => {
 
   it("keeps the macOS route as it was", () => {
     const deploy = read("scripts/release_deploy.mjs");
-    expect(deploy).toContain('const defaultTargets = ["darwin", "darwin-x86_64", "darwin-aarch64"];');
+    // CV-018.DS-001.TS-1: the lanes are the publisher's (private_update_publish.mjs), read by the route, not a copy of it.
+    expect(deploy).not.toContain("const defaultTargets");
+    expect(deploy).not.toContain("darwin-aarch64");
     expect(deploy).not.toContain("windows_release");
     expect(CURRENT_RELEASE_LINE.downloadAlias).toBe("nautilus-latest.dmg");
     expect(CURRENT_RELEASE_LINE.windowsDownloadAlias).toBe("nautilus-latest-setup.exe");

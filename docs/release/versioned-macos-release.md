@@ -99,3 +99,18 @@ Rollback means pointing consumers to an earlier trusted version and checksum. It
 ## Boundaries
 
 This process does not implement in-app update discovery, automatic installation, public access widening, app-store distribution, Windows or Linux packaging. Signing and notarization remain explicit future decisions unless separately added to the release plan. When they are authorized, follow [macOS Publisher and Credential Custody](macos-publisher-and-credential-custody.md); updater signing does not replace Apple application signing or notarization.
+
+## The Apple Silicon build
+
+The route above publishes the Intel build. The native Apple Silicon build is a third route, run after the Intel route and the Windows route, by the same word: the Navigator's "publique a alpha.N" covers the release as a whole, and the arm64 route is its last step. Its guide is [macOS arm64 Release](macos-arm64-release.md).
+
+```bash
+npm run release:macos-arm64 -- plan        # reads tags and releases, writes nothing
+npm run release:macos-arm64 -- prepare     # fetch, verify, sign locally, stage; writes nothing to the host or GitHub
+npm run release:macos-arm64 -- publish --yes
+```
+
+- It needs the tag (the Intel route made it) and a successful run of `macos-arm64-release.yml` on the tag's revision.
+- `prepare` writes nothing to the host or to GitHub and may be run before the word; its confirmation is what the Navigator reads.
+- `publish --yes` is a release act: only on the word, and from a dedicated worktree, as the other routes, because it commits and pushes the evidence from where it runs.
+- A failure on arm64 neither blocks nor half-publishes the Intel or the Windows release; it is repaired and the route run again.

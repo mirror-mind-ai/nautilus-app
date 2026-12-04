@@ -1,0 +1,137 @@
+# macOS arm64 release: the native Apple Silicon bundle that people download and that installed arm64 applications update
+# to, built from a release tag on GitHub's arm64 runner (CV-018.DS-002). It is the user channel as it is installed, with
+# the updater lane for arm64 (macos-arm64, DS-001) and an ad hoc seal, built WITHOUT the updater signature: the updater key
+# never enters CI (CR243). The release route downloads this workflow's artifact on the publisher's machine, verifies it
+# against the tag, signs the archive there and publishes it (CV-018.DS-003).
+#
+# What leaves the job, in one artifact: the app packed as the updater archive, the DMG, and a descriptor that binds both
+# to this tag and revision. The job cannot open the app, so it says nothing about the window; DS-004 does that on a real
+# Apple Silicon Mac. The DMG is plain (the app and an Applications link), made after the seal so that it holds the sealed
+# app. The voice component has no arm64 build yet (CR326).
+#
+# The suites are not repeated here: macos.yml runs them on this same runner. The job only checks that a green run of it
+# exists for the tagged revision. The job token is read-only and every third-party action is pinned by commit, as in
+# macos.yml and windows-release.yml.
+name: macOS arm64 release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: macos-arm64-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  bundle:
+    name: native arm64 user-channel bundle, without the updater signature
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Record the runner and stop unless it is arm64
+        run: |
+          sw_vers
+          echo "uname -m: $(uname -m)"
+          test "$(uname -m)" = arm64
+
+      # A tag that does not name the version in the tree would publish one release under another's name.
+      - name: The tag names the version being built
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if [ "v$version" != "${{ github.ref_name }}" ]; then
+            echo "Tag ${{ github.ref_name }} does not name the version in the tree, v$version." >&2
+            exit 1
+          fi
+
+      # The suites ran in macos.yml. A tag whose revision has no green run of it is not built; dispatch macos.yml on the
+      # tag (gh workflow run macos.yml --ref <tag>) and run this again.
+      - name: The macOS suites were green for this revision
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusions=$(gh api "repos/${{ github.repository }}/actions/workflows/macos.yml/runs?head_sha=${{ github.sha }}" --jq '[.workflow_runs[].conclusion] | join(" ")')
+          echo "macos.yml runs for ${{ github.sha }}: ${conclusions:-none}"
+          case " $conclusions " in *" success "*) ;; *) echo "No successful macos.yml run for this revision." >&2; exit 1 ;; esac
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri
+          key: arm64-release-bundle
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Lay out the pinned Mirror host runtime for this runner
+        run: |
+          node scripts/mirror_host_pin.mjs materialize
+          echo "runtime: $(ls .mirror-host/runtime)"
+
+      - name: Build the arm64 user channel app without the updater signature
+        run: npm run tauri:build:user:arm64 -- --bundles app
+
+      - name: Check the app before it is sealed or packed
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          echo "BUNDLE_VERSION=$version" >> "$GITHUB_ENV"
+          app="src-tauri/target/release/bundle/macos/Nautilus for Mirror.app"
+          ./scripts/verify_macos_bundle.sh "$app" ai.mirrormind.nautilus "Nautilus" "$version" arm64 darwin-arm64
+          executable="$app/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
+          grep -aq 'macos-arm64/{{current_version}}/latest.json' "$executable" || { echo "STOP: the app does not poll the arm64 lane." >&2; exit 1; }
+          if grep -aq 'nautilus/{{target}}' "$executable"; then echo "STOP: the app also polls the shared lane." >&2; exit 1; fi
+          echo "the app polls the macos-arm64 lane and not the shared one"
+
+      - name: Seal the app ad hoc and verify the seal
+        run: |
+          app="src-tauri/target/release/bundle/macos/Nautilus for Mirror.app"
+          codesign --force --deep --sign - "$app"
+          codesign --verify --strict --verbose=2 "$app"
+          details=$(codesign -dvv "$app" 2>&1)
+          echo "$details"
+          case "$details" in *"Sealed Resources version"*) ;; *) echo "STOP: the seal does not cover the resources." >&2; exit 1 ;; esac
+
+      - name: Pack the updater archive and make the DMG from the sealed app
+        run: |
+          app_dir="src-tauri/target/release/bundle/macos"
+          out="$RUNNER_TEMP/bundle"
+          mkdir -p "$out" "$RUNNER_TEMP/dmg-root"
+          COPYFILE_DISABLE=1 tar -czf "$out/Nautilus for Mirror_${BUNDLE_VERSION}_arm64.app.tar.gz" -C "$app_dir" "Nautilus for Mirror.app"
+          ditto "$app_dir/Nautilus for Mirror.app" "$RUNNER_TEMP/dmg-root/Nautilus for Mirror.app"
+          ln -s /Applications "$RUNNER_TEMP/dmg-root/Applications"
+          hdiutil create -volname "Nautilus for Mirror" -srcfolder "$RUNNER_TEMP/dmg-root" -ov -format UDZO "$out/Nautilus for Mirror_${BUNDLE_VERSION}_arm64.dmg"
+          echo "BUNDLE_OUT=$out" >> "$GITHUB_ENV"
+          ls -l "$out"
+
+      # The descriptor binds these bytes to this version and revision; the release route refuses a bundle whose descriptor
+      # does not match the tag it is publishing.
+      - name: Describe the bundle
+        run: |
+          node scripts/macos_arm64_release.mjs describe --version "$BUNDLE_VERSION" --revision "${{ github.sha }}" --archive "$BUNDLE_OUT/Nautilus for Mirror_${BUNDLE_VERSION}_arm64.app.tar.gz" --dmg "$BUNDLE_OUT/Nautilus for Mirror_${BUNDLE_VERSION}_arm64.dmg" --out "$BUNDLE_OUT"
+
+      - name: Verify the bundle as the publisher will
+        run: node scripts/macos_arm64_release.mjs verify --version "$BUNDLE_VERSION" --revision "${{ github.sha }}" --dir "$BUNDLE_OUT"
+
+      - name: Keep the bundle and its descriptor
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nautilus-macos-arm64-bundle
+          path: ${{ env.BUNDLE_OUT }}
+          if-no-files-found: error
+          retention-days: 30

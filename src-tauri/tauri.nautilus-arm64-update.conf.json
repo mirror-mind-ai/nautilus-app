@@ -1,0 +1,9 @@
+{
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://updates.mirrormind.sh/nautilus/macos-arm64/{{current_version}}/latest.json"
+      ]
+    }
+  }
+}
