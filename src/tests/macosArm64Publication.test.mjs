@@ -147,11 +147,12 @@ describe("the arm64 names, lanes and download", () => {
 
     it("publishes the files before the manifests that point at them, and copies only what it staged", () => {
       const commands = macosArm64PublicationCommands({ stageDir: "/stage", sshHost: "host", webRoot: "/var/www/x", manifestPaths: ["macos-arm64/0.4.0-alpha.34/latest.json"] });
-      const text = commands.map(([command, args]) => `${command} ${args.join(" ")}`);
+      // A Windows runner writes its own separator into the paths; the order is read with one.
+      const text = commands.map(([command, args]) => `${command} ${args.join(" ")}`.replaceAll("\\", "/"));
       const manifestAt = text.findIndex((line) => line.includes("manifests/macos-arm64"));
       // The commands carry the platform's own paths, so the expectation is built the same way.
-      expect(text.findIndex((line) => line.includes(resolve("/stage", "artifacts")))).toBeLessThan(manifestAt);
-      expect(text.findIndex((line) => line.includes(resolve("/stage", "downloads", "macos")))).toBeLessThan(manifestAt);
+      expect(text.findIndex((line) => line.includes(resolve("/stage", "artifacts").replaceAll("\\", "/")))).toBeLessThan(manifestAt);
+      expect(text.findIndex((line) => line.includes(resolve("/stage", "downloads", "macos").replaceAll("\\", "/")))).toBeLessThan(manifestAt);
       expect(text.join("\n")).not.toMatch(/nautilus-latest\.dmg|downloads\/macos\/latest\.json|darwin|windows/);
       expect(text.at(-1)).toContain("chmod");
     });
@@ -387,7 +388,7 @@ describe("the arm64 publication route", () => {
       await prepareMacosArm64Release(w.ctx, w.deps);
       const start = w.calls.length;
       const result = await publishMacosArm64Release(w.ctx, w.deps, { yes: true });
-      const steps = w.calls.slice(start);
+      const steps = w.calls.slice(start).map((line) => line.replaceAll("\\", "/"));
       const at = (needle) => steps.findIndex((line) => line.includes(needle));
       expect(at("gh release upload")).toBeGreaterThanOrEqual(0);
       expect(at("gh release upload")).toBeLessThan(at("downloads/macos"));

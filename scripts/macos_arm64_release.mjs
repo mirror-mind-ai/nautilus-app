@@ -45,7 +45,13 @@ const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 export function assertArchiveShape(archivePath) {
   const listing = spawnSync("tar", ["-tzf", archivePath], { encoding: "utf8" });
   if (listing.status !== 0) throw new Error(`The archive ${basename(archivePath)} cannot be read: ${listing.stderr?.trim()}`);
-  const members = listing.stdout.split("\n").filter(Boolean).map((member) => member.replace(/^\.\//, ""));
+  return assertArchiveMembers(listing.stdout);
+}
+
+/// The listing is read with either line end: `tar -t` on Windows ends every line with a carriage return, which would
+/// otherwise stick to a name and hide a file the app does not own.
+export function assertArchiveMembers(listing) {
+  const members = listing.split(/\r?\n/).filter(Boolean).map((member) => member.replace(/^\.\//, ""));
   const tops = new Set(members.map((member) => member.split("/")[0]));
   if (tops.size !== 1 || ![...tops][0].endsWith(".app")) {
     throw new Error(`The archive must hold one .app at its top and nothing else, not ${[...tops].join(", ") || "nothing"}.`);
