@@ -2,7 +2,7 @@
 
 # CV-018.DS-002 - The arm64 Release Bundle
 
-**Status:** ✅ Done. Accepted by the Navigator on 2026-12-04 ("aceito a DS-002") after the first run and the checks from outside; the code is on the branch `cv-018-nautilus-on-apple-silicon` and enters `main` when the Navigator says so. See the [plan](plan.md) and the [test guide](test-guide.md).
+**Status:** ✅ Done. Accepted by the Navigator on 2026-12-04 ("aceito a DS-002") after the first run and the checks from outside; the code entered `main` with the CV-018 merge `2563f1d9` (no push, no release). See the [plan](plan.md) and the [test guide](test-guide.md).
 
 ## Outcome
 

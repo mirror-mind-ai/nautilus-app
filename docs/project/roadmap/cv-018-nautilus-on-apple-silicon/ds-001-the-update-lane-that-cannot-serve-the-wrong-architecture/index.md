@@ -2,7 +2,7 @@
 
 # CV-018.DS-001 - The Update Lane That Cannot Serve the Wrong Architecture
 
-**Status:** ✅ Done. Accepted by the Navigator on 2026-12-04 ("Aceito") after reading the two dry-run plans; the code is on the branch `cv-018-nautilus-on-apple-silicon` and enters `main` when the Navigator says so. See the [plan](plan.md) and the [test guide](test-guide.md).
+**Status:** ✅ Done. Accepted by the Navigator on 2026-12-04 ("Aceito") after reading the two dry-run plans; the code entered `main` with the CV-018 merge `2563f1d9` (no push, no release). See the [plan](plan.md) and the [test guide](test-guide.md).
 
 ## Outcome
 

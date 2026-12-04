@@ -3,7 +3,7 @@
 # CV-018 - Nautilus on Apple Silicon
 
 **Status:** 🔵 In progress. Captured and approved on 2026-12-04 by the Navigator, after a native arm64 build
-(CR300) was opened by a tester on an Apple Silicon Mac and worked normally. DS-001, DS-002 and DS-003 are Done (2026-12-04); DS-004 is pulled. The work is on the branch `cv-018-nautilus-on-apple-silicon`
+(CR300) was opened by a tester on an Apple Silicon Mac and worked normally. DS-001, DS-002 and DS-003 are Done (2026-12-04); DS-004 is pulled. The work was merged into `main` on 2026-12-04 (`2563f1d9`, the Navigator's word; no push, no release). It was on the branch `cv-018-nautilus-on-apple-silicon`
 (worktree `~/.cache/nautilus-cv018`).
 
 ## Outcome
@@ -75,3 +75,13 @@ only arm64 user and nothing is advertised, so the production channel is the benc
 On a real Apple Silicon Mac, a person downloads the arm64 build from the site, opens it, is offered the next
 release through the app, updates, and finds the app on the new version with the data they had; an Intel Mac
 and a Windows PC, on the same day, update exactly as before.
+
+## Merge (2026-12-04)
+
+The branch `cv-018-nautilus-on-apple-silicon` was merged into `main` with `git merge --no-ff` at the Navigator's word, as `2563f1d9`: DS-001 to DS-003 and
+DS-004.TS-1, twelve code commits and no conflict (the two sides shared no file). The whole suite ran on the merged result in a clean environment
+(`/usr/sbin` on the PATH): 441 files, 3758 passed, 10 skipped, 0 failed. The Rust crate was not run: no Rust file changed, only JSON
+configuration. The merge implies no push and no release; `origin/main` is where it was, and the branch on the remote is at `8a38721b`, behind
+the local branch by the last two commits.
+
+CV-018 stays In progress: DS-004's US-1 and US-2 need a release that carries it and the tester, and DS-005 (the site) is not started.
