@@ -28,9 +28,12 @@ A workflow that only a person starts, builds the bundle on the arm64 runner and 
 
 **Which channel, and why.** The evaluation channel (`npm run tauri:build:eval`), not the user channel.
 
-- The user channel enables the updater and polls `updates.mirrormind.sh` for `darwin-aarch64`. `manifestFor` writes one
-  manifest for every target, so that endpoint serves the x64 archive: an arm64 user-channel app would be offered an Intel
-  build at the next release, and the updater verifies a signature, not an architecture.
+- The user channel enables the updater, and the updater would offer an arm64 app the x64 archive at the next release; it
+  verifies a signature, not an architecture. (Corrected 2026-12-04: this bullet first said the app polls the
+  `darwin-aarch64` manifest. It does not. The endpoint in `tauri.nautilus-update.conf.json` has `{{target}}` and no
+  `{{arch}}`, `check()` passes no target, and on macOS the plugin resolves `{{target}}` to `darwin`, so an x64 and an
+  arm64 app poll the same `darwin/<version>/latest.json`, which names the one x64 archive. The conclusion stands and is
+  stronger: the two architectures cannot be told apart by that endpoint.)
 - The evaluation channel has no updater, its icon carries an amber dot so nobody takes it for the release, it builds only
   the `.app` and it asks for no updater key, so no secret reaches the runner.
 - What it costs: it uses the stable identifier `ai.mirrormind.nautilus`, so it **reads and writes the same app data and
@@ -103,3 +106,11 @@ about the window. Nobody has opened this bundle; Vinicius is the first.
 
 The Navigator dispatches the workflow, downloads the artifact with `gh run download`, checks the SHA-256, and sends the
 zip with the guide to Vinicius. The CR closes on what Vinicius reports, or on the Navigator's word.
+
+## Field Report
+
+On 2026-12-04 the Navigator relayed that Vinicius ran the bundle and that **the arm64 app works normally for him**. No
+more was said: not his macOS version, not how long the first start took, not whether the Intel build's problem had been
+the first launch. That settles what this CR was for, whether a native arm64 build opens and works on a real Apple Silicon
+Mac, for one person. It does not say what was wrong with the Intel build under Rosetta; the cold-start hypothesis of CR299
+is neither confirmed nor refuted. Closing the CR waits for the Navigator's word.
