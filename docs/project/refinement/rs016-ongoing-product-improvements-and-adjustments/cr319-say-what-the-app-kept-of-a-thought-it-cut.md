@@ -2,7 +2,7 @@
 
 # CR319: Say What the App Kept of a Thought It Cut
 
-**Status:** decided 2026-12-01; the wording and the scope are settled, the implementation waits for the Navigator's word
+**Status:** in_progress 2026-12-04; built on branch `cr319-say-what-the-app-kept-of-a-cut-thought` (`2245844f`), awaiting the Navigator's validation in the dev app
 **Driver:** Navigator
 **Requested:** on 2026-12-01, in this Journey, reading a turn's reasoning: "What is this message that appears now and then in the reasoning? REASONING TRUNCATED AT THE 8 KB BLOCK LIMIT." Then, on the wording: "How do you think the label should read?" The next day the header came into the same decision: "Ok, fix the header too. Create the CR and document it, but do not implement it now."
 
@@ -40,9 +40,25 @@ Not included: "The full thought is in the Pi session." It is true, the Pi sessio
 
 `src/tests/runtimeProjectionComponent.test.tsx:371` pins the old truncation sentence and will carry the new one; the `liveRuntimeActivity.test.ts` and `reasoningBounds.test.ts` cases about the 8 KB bound pass as they are, since they assert the bound and the flag, not the label. The header label has no test of its own today because `reasoningSizeLabel` is private to the module; the test goes through `LiveRuntimeActivity` rendered with `renderToStaticMarkup`, as the neighbouring cases already do, and pins both a common block and a cut one.
 
+## Built (2026-12-04)
+
+On the Navigator's word "let's implement CR319". Worktree `~/.cache/nautilus-cr319`, branch `cr319-say-what-the-app-kept-of-a-cut-thought`, cut from local `main`, one commit (`2245844f`), and no Rust.
+
+- `src/app/LiveRuntimeActivity.tsx`: the two notes read as decided, and `reasoningSizeLabel` returns `${(length / 1000).toFixed(1)}k characters`.
+- **A discrepancy in this record, settled by the code:** the Decision says the size shows "above the same 1000 character threshold the label already had". The code's threshold is 1024, not 1000. I kept 1024, the smaller change; a thought of 1000 to 1023 characters shows no size, as before. Say so if the threshold should be 1000.
+- The old sentence in `src/tests/runtimeProjectionComponent.test.tsx` now carries the new one.
+
+## Tested
+
+Test first: `src/tests/cr319CutThoughtNotes.test.tsx` failed in four of its five cases before the change (the one that passed is the short thought, which has no size and no note, true before and after). Suite in a clean environment and a throwaway `HOME`, with `/usr/sbin` on the `PATH`: 434 files, 3,665 tests passed, 12 skipped; `npm run build` passes (it caught two typing mistakes in my new test, which I fixed before committing).
+
+## Observed
+
+Nothing. Not seen in the running app. The falsifier below has not been run by anyone.
+
 ## Not Done
 
-- **Nothing is implemented.** No branch, no worktree, no commit of code. The Navigator asked for the record first.
+- ~~**Nothing is implemented.** No branch, no worktree, no commit of code. The Navigator asked for the record first.~~ Implemented on 2026-12-04, see Built above.
 - Not seen in the running app; when it is built, the falsifier is the proof.
 - The bound itself does not change: 8,192 characters per block and 65,536 per turn stay as CR076 decided. This CR changes what the app says, not what it keeps.
 - Whether the header should show a size at all, and whether "characters" should be spelled out or shortened to "chars", stay open. The Navigator chose the header to keep a measure, not to drop it.
