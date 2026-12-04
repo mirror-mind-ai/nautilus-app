@@ -2,7 +2,7 @@
 
 # CV-018.DS-004.TS-1 - The arm64 Steps in the Release Procedure
 
-**Status:** 🟡 Candidate
+**Status:** 🟢 Built on the branch (`05b66c4f`); record in [the story](../index.md#what-was-built-2026-12-04)
 **Type:** Technical Story
 
 ---

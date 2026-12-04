@@ -5,7 +5,7 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** proposal, re-written 2026-12-04 after the Navigator dropped the rehearsal; not approved. The first version of this plan (a rehearsal channel, a rehearsal build and a rehearsal route) is withdrawn and nothing of it was built.
+**Status:** approved by the Navigator on 2026-12-04 ("plano da DS-004 aprovado"), with its five decisions as proposed, after the Navigator dropped the rehearsal. The first version of this plan (a rehearsal channel, a rehearsal build and a rehearsal route) is withdrawn and nothing of it was built.
 
 ## Delivery Story
 
