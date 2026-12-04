@@ -95,7 +95,7 @@ describe("CR321: the Composer, reached through the App", () => {
 });
 
 describe("CR321: a right-click on a tree item does not select its text", () => {
-  const css = readFileSync(new URL("../styles/app.css", import.meta.url), "utf8");
+  const css: string = readFileSync(new URL("../styles/app.css", import.meta.url), "utf8");
   const ruleOf = (selector: string) => css.split("}").filter((block) => block.split("{")[0].split(",").some((part) => part.trim() === selector));
 
   it.each([".journey-documentation-select", ".journey-documentation-root"])("keeps %s from starting a text selection, as a file manager's rows do", (selector) => {

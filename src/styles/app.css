@@ -11537,3 +11537,13 @@ body.is-resizing-sidebar .app-shell { transition: none; }
 
 .journey-level-card h3 { margin: 0 0 0.5rem; }
 .journey-level-card ul { margin: 0 0 0.75rem; padding-left: 1.1rem; line-height: 1.55; font-size: 0.9rem; }
+
+/* CR322: an image fits the panel and keeps its proportions. */
+.journey-documentation-body.content-image img {
+  display: block;
+  height: auto;
+  margin: 0 auto;
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}

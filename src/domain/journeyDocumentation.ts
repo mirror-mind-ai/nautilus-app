@@ -1,7 +1,9 @@
 import { abbreviateHomePath } from "./journeyRegistry";
 
 export type DocumentationNodeKind = "folder" | "file";
-export type DocumentationPreviewKind = "markdown" | "text" | "unavailable";
+// `unavailable` on a tree node means the extension does not say what the file is, not that it cannot
+// be shown: the native read looks at the content of such a file (CR322).
+export type DocumentationPreviewKind = "markdown" | "text" | "image" | "unavailable";
 
 export type DocumentationNode = {
   relativePath: string;
@@ -29,7 +31,8 @@ export type DocumentationContent =
   | {
       status: "ready";
       relativePath: string;
-      previewKind: "markdown" | "text";
+      previewKind: "markdown" | "text" | "image";
+      /** The text, or for an image the data URL it is drawn from. */
       content: string;
       sizeBytes?: number;
       modifiedAt?: number;
@@ -78,7 +81,7 @@ function normalizeNode(value: unknown): DocumentationNode {
     || typeof value.name !== "string"
     || !value.name.trim()
     || !["folder", "file"].includes(String(value.kind))
-    || !["markdown", "text", "unavailable"].includes(String(value.previewKind))
+    || !["markdown", "text", "image", "unavailable"].includes(String(value.previewKind))
     || !Array.isArray(value.children)) {
     throw new Error("Journey documentation node is invalid.");
   }
@@ -124,6 +127,10 @@ export function normalizeDocumentationTree(value: unknown): DocumentationTree {
   };
 }
 
+// CR322: the only thing an image's content may be. The viewer puts it in an `img`, so a data URL of
+// an image the webview draws is allowed and nothing else is: not a link, not a page, not a script.
+const IMAGE_DATA_URL = /^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,/;
+
 export function normalizeDocumentationContent(value: unknown): DocumentationContent {
   if (!isRecord(value) || !isSafeRelativePath(value.relativePath)) {
     throw new Error("Journey document content is invalid.");
@@ -132,8 +139,9 @@ export function normalizeDocumentationContent(value: unknown): DocumentationCont
   const sizeBytes = optionalNonNegativeNumber(value.sizeBytes);
   const modifiedAt = optionalNonNegativeNumber(value.modifiedAt);
   if (value.status === "ready"
-    && (value.previewKind === "markdown" || value.previewKind === "text")
-    && typeof value.content === "string") {
+    && (value.previewKind === "markdown" || value.previewKind === "text" || value.previewKind === "image")
+    && typeof value.content === "string"
+    && (value.previewKind !== "image" || IMAGE_DATA_URL.test(value.content))) {
     return {
       status: "ready",
       relativePath: value.relativePath,
