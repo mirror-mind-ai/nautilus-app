@@ -2,7 +2,7 @@
 
 # CR324: Give the Anthropic Install Test Room to Run a Fresh Binary
 
-**Status:** planned 2026-12-04; investigated and measured, nothing built
+**Status:** in_progress 2026-12-04; built on branch `cr324-anthropic-install-test-timeout` (`39ee2c1a`), awaiting the Navigator's word to close
 **Driver:** Navigator
 **Requested:** on 2026-12-04, in this Journey, after a test of the Anthropic provider's installer timed out in two full runs of the suite on `main` while preparing a release: "investigate the Anthropic install test", and then "register and implement CR324".
 
@@ -24,9 +24,21 @@
 
 Give the three cases that run the stub for real a limit of 30 s, as a third argument to `it`, with a comment that says why. Nothing else changes: the test still runs the real default `checkVersion`, which is what the cases are for. Replacing it with a double was considered and left out, because the case "checks Claude Code starts" exists to see the real exec.
 
+## Built and tested
+
+Worktree `~/.cache/nautilus-cr324`, branch `cr324-anthropic-install-test-timeout`, cut from local `main`, one commit (`39ee2c1a`), one file: `src/tests/cr173AnthropicInstall.test.mjs`, where the three cases that run the stub for real take `FRESH_BINARY_TIMEOUT_MS`, 30 s, with a comment that says why. No production code changed.
+
+The red is artificial and I say so: with the limit at 300 ms, the three cases timed out ("Test timed out in 300ms"), which shows the limit is what decides them; at 30 s all nine pass. Three full runs of the suite in a clean environment and a throwaway `HOME`, with `/usr/sbin` on the `PATH`: 435 files, 3,675 tests passed, 10 skipped, every time; `npm run build` passes. Before the change, two of four full runs on `main` failed on this test.
+
+**A wider finding, not acted on:** with 24 busy loops on the 12 CPUs, a full run passed the Anthropic test but failed two cases of `src/tests/cv010DevTsHome.test.mjs`, which spawn the host; run alone they pass (5 of 5). The same class of problem, a default 5 s limit on tests that spawn processes, exists elsewhere and only shows under heavy load. A project-wide `testTimeout` is the alternative to giving each file its room; I did not take it because it would hide slowness in tests that should be fast, and it is the Navigator's call.
+
+## Observed
+
+Nothing beyond the runs above. The cause of the slow first run of a fresh script is still not established.
+
 ## Not Done
 
-- Nothing is implemented at the time of writing.
+- ~~Nothing is implemented at the time of writing.~~ Built, see above.
 - The cause of the slow first run of a fresh script is not established.
 
 ## Falsifier
