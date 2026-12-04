@@ -2,7 +2,7 @@
 
 # CR321: Open and Attach From the Field Tree, and Open a File's Folder
 
-**Status:** in_progress 2026-12-04; built on branch `cr321-open-and-attach-from-the-field-tree` (`b590889d`, and the selection fix after it), awaiting the Navigator's validation in the dev app
+**Status:** done 2026-12-04, on the Navigator's word after validating in the dev app; on branch `cr321-open-and-attach-from-the-field-tree` (`b590889d`, `d92fceed`), merged into `main` on 2026-12-04 (`30c68928`)
 **Driver:** Navigator
 **Requested:** on 2026-12-04, in this Journey, as the third and fourth of six requests about the Agentic Field: "When I right-click the tree items I would like to have options to open the files and also to take them to the composer in the Conversation tab." And: "When I am viewing a file, I would like an additional button to open the file's folder."
 
@@ -64,6 +64,12 @@ Right-click a file in the tree: Open opens it in the system's program; Take to t
 The Navigator reported "everything working" and one annoyance: "when I right-click, the text of the tree node is selected". It belongs to this CR because the menu made the right-click a normal gesture on the tree. Read from the code: the items are buttons (`journey-documentation-select`, and the root `journey-documentation-root`) whose label is plain text, with no `user-select` rule, so WebKit selects the word under the pointer before the menu opens. Not reproduced by me; the Navigator saw it.
 
 Fix, CSS only: both selectors get `user-select: none` and the prefixed `-webkit-user-select: none`, since the macOS floor's WebKit is 15. The text of a shown document is left selectable. Test first: the two cases failed before the rule and pass after. Commit `d92fceed` on the branch; suite 432 files, 3,654 tests passed, 10 skipped. Not yet seen in the app after the fix.
+
+## Closed
+
+On 2026-12-04 the Navigator, having used the dev app (their words: "everything working", with the text selection on a right-click the one annoyance, fixed after it), wrote "pode fechar" (close it). The report does not list which validation steps were run after the selection fix, so this record claims none of them beyond that word; the label "Open containing folder" was left as it is, the Navigator not having asked to change it.
+
+Delivery: merged into `main` by a merge commit (`30c68928`) at the closing, as `AGENTS.md` now says. `src/` on `main` is identical to the tested branch (no diff). Not pushed, and not in a release.
 
 ## Not Done
 
