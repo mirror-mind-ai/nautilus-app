@@ -382,6 +382,8 @@ import {
 } from "./OperationalWorkspaceSwitcher";
 import { defaultJourneyAltitude } from "./journeyAltitudePreview";
 import { normalizeJourneySurfaceSelection } from "./journeySurfaceAvailability";
+import { composerRefusalFor } from "../domain/fieldFileActions";
+import { documentationLocation } from "../domain/journeyDocumentation";
 import {
   EMPTY_JOURNEY_VIEW_MEMORY,
   recallJourneyView,
@@ -6801,6 +6803,16 @@ export function App({ model }: AppProps) {
     });
   }
 
+  // CR321: a file of the Agentic Field's tree, taken to where the message is written. It is attached
+  // as a dropped file is, by its whole path, and the Conversation is shown so the person sees it
+  // there. The tree's menu has already said when the Composer would refuse it.
+  function takeFieldFileToComposer(relativePath: string) {
+    const whole = documentationLocation(selectedJourneyItem?.projectPath, relativePath, homeDirectory).full;
+    if (!whole) return;
+    showConversation();
+    void attachDroppedFiles([whole]);
+  }
+
   function showConversation() {
     setSelectedAltitude("operational");
     setSelectedOperationalSurface("chat");
@@ -8301,6 +8313,12 @@ export function App({ model }: AppProps) {
             homeDirectory={homeDirectory}
             storageChannel={runtimeChannel?.channel ?? "checking"}
             onReloadBriefing={() => setJourneyBriefingReadNonce((nonce) => nonce + 1)}
+            onTakeToComposer={takeFieldFileToComposer}
+            composerRefusal={composerRefusalFor({
+              threadReady: journeyThreadState.kind === "ready",
+              busy: selectedRuntimeBusy,
+              reloading: isJourneyReloading,
+            })}
             rememberedView={recallJourneyView(journeyViewMemory, selectedJourneyItem.id)?.field}
             onViewChange={rememberFieldView}
             requestedRelativePath={artifactNavigationRequest?.journeyId === selectedJourneyItem.id

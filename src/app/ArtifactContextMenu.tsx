@@ -1,11 +1,16 @@
 import { useEffect, useRef } from "react";
 import type { DocumentationNode } from "../domain/journeyDocumentation";
+import { artifactMenuEntries, type ArtifactMenuEntry } from "../domain/fieldFileActions";
 
 type ArtifactContextMenuProps = {
   node: DocumentationNode;
   x: number;
   y: number;
   returnFocusTo: HTMLElement | null;
+  /** Why the Composer cannot take a file now, when it cannot; the entry is then shown disabled. */
+  composerRefusal?: string;
+  onOpen: (node: DocumentationNode) => void;
+  onTakeToComposer: (node: DocumentationNode) => void;
   onReveal: (node: DocumentationNode) => void;
   onDismiss: () => void;
 };
@@ -15,6 +20,9 @@ export function ArtifactContextMenu({
   x,
   y,
   returnFocusTo,
+  composerRefusal,
+  onOpen,
+  onTakeToComposer,
   onReveal,
   onDismiss,
 }: ArtifactContextMenuProps) {
@@ -26,7 +34,7 @@ export function ArtifactContextMenu({
 
   useEffect(() => {
     const focusTimer = window.setTimeout(() => {
-      menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
+      menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
     }, 0);
 
     function closeOnOutsidePointer(event: MouseEvent) {
@@ -49,8 +57,14 @@ export function ArtifactContextMenu({
     };
   }, []);
 
-  function revealExactNode() {
-    onReveal(node);
+  const actions: Record<ArtifactMenuEntry["id"], (target: DocumentationNode) => void> = {
+    open: onOpen,
+    compose: onTakeToComposer,
+    reveal: onReveal,
+  };
+
+  function choose(entry: ArtifactMenuEntry) {
+    actions[entry.id](node);
     returnFocusRef.current?.focus();
   }
 
@@ -62,9 +76,18 @@ export function ArtifactContextMenu({
       aria-label={`${node.name} options`}
       style={{ left: x, top: y }}
     >
-      <button type="button" role="menuitem" onClick={revealExactNode}>
-        {node.kind === "folder" ? "Reveal Folder..." : "Reveal File..."}
-      </button>
+      {artifactMenuEntries(node, composerRefusal).map((entry) => (
+        <button
+          key={entry.id}
+          type="button"
+          role="menuitem"
+          disabled={entry.disabledReason !== undefined}
+          title={entry.disabledReason}
+          onClick={() => choose(entry)}
+        >
+          {entry.label}
+        </button>
+      ))}
     </div>
   );
 }
