@@ -382,6 +382,13 @@ import {
 } from "./OperationalWorkspaceSwitcher";
 import { defaultJourneyAltitude } from "./journeyAltitudePreview";
 import { normalizeJourneySurfaceSelection } from "./journeySurfaceAvailability";
+import {
+  EMPTY_JOURNEY_VIEW_MEMORY,
+  recallJourneyView,
+  rememberJourneyView,
+  surfaceToPresentForJourney,
+  type RememberedFieldView,
+} from "./journeyViewMemory";
 import { loadJourneyProjections } from "./journeyProjectionStorage";
 import { readJourneyCanvas } from "./journeyCanvasStorage";
 import { readJourneyBriefing, rewriteWorkingAgreement, writeWorkingAgreement } from "./journeyBriefingStorage";
@@ -823,6 +830,27 @@ export function App({ model }: AppProps) {
   const presentedJourneySurface = normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, extensions);
   const presentedAltitude = presentedJourneySurface.altitude;
   const presentedOperationalSurface = presentedJourneySurface.operationalSurface;
+  // CR320: where the person was in each Journey, for the life of the app. Read when a Journey is
+  // opened, never to draw, so it needs no render of its own.
+  const journeyViewMemoryRef = useRef(EMPTY_JOURNEY_VIEW_MEMORY);
+  const previousJourneyRef = useRef<string | undefined>(undefined);
+  const rememberFieldView = useCallback((journeyId: string, field: RememberedFieldView) => {
+    journeyViewMemoryRef.current = rememberJourneyView(journeyViewMemoryRef.current, journeyId, { field });
+  }, []);
+  // Leaving a Journey keeps the tab it was on; arriving at one presents the tab it was left on. A
+  // layout effect, so that the other Journey's tab is never painted for the one just opened.
+  useLayoutEffect(() => {
+    const leaving = previousJourneyRef.current;
+    previousJourneyRef.current = selectedJourney;
+    if (!leaving || leaving === selectedJourney) return;
+    journeyViewMemoryRef.current = rememberJourneyView(journeyViewMemoryRef.current, leaving, {
+      altitude: presentedAltitude,
+      operationalSurface: presentedOperationalSurface,
+    });
+    const arriving = surfaceToPresentForJourney(journeyViewMemoryRef.current, selectedJourney);
+    setSelectedAltitude(arriving.altitude);
+    setSelectedOperationalSurface(arriving.operationalSurface);
+  }, [selectedJourney]);
   const [artifactNavigationRequest, setArtifactNavigationRequest] = useState<{
     journeyId: string;
     relativePath: string;
@@ -8260,6 +8288,8 @@ export function App({ model }: AppProps) {
             homeDirectory={homeDirectory}
             storageChannel={runtimeChannel?.channel ?? "checking"}
             onReloadBriefing={() => setJourneyBriefingReadNonce((nonce) => nonce + 1)}
+            rememberedView={recallJourneyView(journeyViewMemoryRef.current, selectedJourneyItem.id)?.field}
+            onViewChange={rememberFieldView}
             requestedRelativePath={artifactNavigationRequest?.journeyId === selectedJourneyItem.id
               ? artifactNavigationRequest.relativePath
               : undefined}

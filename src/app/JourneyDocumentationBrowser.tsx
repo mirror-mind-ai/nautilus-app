@@ -47,6 +47,7 @@ import { DEFAULT_FIELD_TREE_SHARE } from "../domain/fieldDivider";
 import { ArtifactTypeIcon, artifactIconKind } from "./ArtifactTypeIcon";
 import { ArtifactContextMenu } from "./ArtifactContextMenu";
 import { ArtifactMarkdown } from "./ArtifactMarkdown";
+import { foldersToReadForFieldView, type RememberedFieldView } from "./journeyViewMemory";
 
 type JourneyDocumentationBrowserProps = {
   journeyId: string;
@@ -70,6 +71,10 @@ type JourneyDocumentationBrowserProps = {
   storageChannel?: string;
   /** Reads the Journey's content from Mirror again. */
   onReloadBriefing?: () => void;
+  /** CR320: where the person left this Journey's field, put back when its tree is first read. */
+  rememberedView?: RememberedFieldView;
+  /** CR320: tells the app where the field is, so that it can be put back after the person has been away. */
+  onViewChange?: (journeyId: string, view: RememberedFieldView) => void;
 };
 
 export type ArtifactNavigationIntent = {
@@ -177,6 +182,8 @@ export function JourneyDocumentationBrowser({
   homeDirectory,
   storageChannel = "checking",
   onReloadBriefing = () => undefined,
+  rememberedView,
+  onViewChange = () => undefined,
 }: JourneyDocumentationBrowserProps) {
   const [tree, setTree] = useState<DocumentationTreeViewState>({ status: "loading" });
   // CR156 iteration 3: the briefing is the ground of the field, so the surface opens on it.
@@ -202,6 +209,9 @@ export function JourneyDocumentationBrowser({
   const folderRequestsRef = useRef<Map<string, number>>(new Map());
   const contentRequestRef = useRef(0);
   const artifactActionRequestRef = useRef(0);
+  // CR320: the Journey the state above belongs to. It is unset while the tree is read again, so the
+  // starting values of a Journey just opened are never taken for where the person was.
+  const viewOwnerRef = useRef<string | undefined>(undefined);
 
   async function loadTree(preserveView: boolean) {
     const request = ++treeRequestRef.current;
@@ -213,6 +223,7 @@ export function JourneyDocumentationBrowser({
     if (preserveView) {
       setTreeReloading(true);
     } else {
+      viewOwnerRef.current = undefined;
       setExpandedPaths(new Set());
       setSelectedNode(undefined);
       setBriefingSelected(true);
@@ -244,10 +255,36 @@ export function JourneyDocumentationBrowser({
           items = replaceDocumentationNodeChildren(items, path, children.items);
         }
       }
+      if (!preserveView && rememberedView) {
+        for (const path of foldersToReadForFieldView(rememberedView)) {
+          if (treeRequestRef.current !== request) return;
+          const match = findDocumentationNode(items, path);
+          if (!match || match.node.kind !== "folder") continue;
+          const children = await listJourneyDocumentation(journeyId, path);
+          if (treeRequestRef.current !== request) return;
+          items = replaceDocumentationNodeChildren(items, path, children.items);
+        }
+      }
       const nextTree = { ...root, items };
       setTree(nextTree);
       const availablePaths = loadedDocumentationPaths(items);
-      setExpandedPaths((current) => new Set([...current].filter((path) => availablePaths.has(path))));
+      if (!preserveView && rememberedView) {
+        setExpandedPaths(new Set(rememberedView.expandedPaths.filter((path) => availablePaths.has(path))));
+        if (rememberedView.place.kind === "node") {
+          const remembered = rememberedView.place.relativePath === ""
+            ? documentationRootNode(root.rootLabel, items)
+            : findDocumentationNode(items, rememberedView.place.relativePath)?.node;
+          if (remembered) {
+            setHistory((current) => visitFieldPlace(current, { kind: "node", relativePath: remembered.relativePath }));
+            showNode(remembered);
+          } else {
+            setTreeActionError("That place is no longer in the Journey workspace.");
+          }
+        }
+      } else {
+        setExpandedPaths((current) => new Set([...current].filter((path) => availablePaths.has(path))));
+      }
+      if (!preserveView) viewOwnerRef.current = journeyId;
       if (preserveView && selectedNode) {
         const refreshed = selectedNode.relativePath === ""
           ? documentationRootNode(root.rootLabel, items)
@@ -274,6 +311,15 @@ export function JourneyDocumentationBrowser({
   useEffect(() => {
     void loadTree(false);
   }, [journeyId, journeyName]);
+
+  // CR320: the field's place goes to the app each time it changes, once the tree is the Journey's own.
+  useEffect(() => {
+    if (tree.status !== "ready" || viewOwnerRef.current !== journeyId) return;
+    if (briefingSelected) onViewChange(journeyId, { expandedPaths: [...expandedPaths], place: BRIEFING_PLACE });
+    else if (selectedNode) {
+      onViewChange(journeyId, { expandedPaths: [...expandedPaths], place: { kind: "node", relativePath: selectedNode.relativePath } });
+    }
+  }, [expandedPaths, selectedNode, briefingSelected]);
 
   // CR260 iteration 5: one reload for both panels. The tree is read again and the place shown with
   // it; the briefing is not a workspace file, so Mirror is asked for it again (CR263).
