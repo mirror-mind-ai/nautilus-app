@@ -13,6 +13,12 @@ import { readPin, validateAnthropicPin } from "../../scripts/mirror_host_pin.mjs
 // are its own: the provider's source comes from the runtime the app carries, and of the Agent
 // SDK's per-platform Claude Code binaries only this machine's is installed.
 
+// CR324: three cases run the stub `claude` script for real, through the default `checkVersion`. A file
+// just written is slow to run under the full suite (measured at 1.8 to 4.2 s with other test files doing
+// the same), against a default limit of 5 s; alone the case takes under 1 s. The cases are right, so
+// they are given room rather than a double.
+const FRESH_BINARY_TIMEOUT_MS = 30_000;
+
 const SDK = "@anthropic-ai/claude-agent-sdk";
 const REGISTRY = "https://registry.npmjs.org/";
 
@@ -99,7 +105,7 @@ describe("installing the Desktop's Anthropic provider", () => {
 
     const again = await installAnthropic(base);
     expect(again.alreadyInstalled).toBe(true);
-  });
+  }, FRESH_BINARY_TIMEOUT_MS);
 
   it.skipIf(windows)("checks Claude Code starts with a throwaway home, and reports the pinned version", async () => {
     const { base } = world({ reports: "2.1.300" });
@@ -111,7 +117,7 @@ describe("installing the Desktop's Anthropic provider", () => {
     expect(seen.bin).toMatch(/claude-agent-sdk-darwin-x64\/claude$/);
     expect(seen.exists).toBe(true);
     expect(seen.home.startsWith(other.root)).toBe(true);
-  });
+  }, FRESH_BINARY_TIMEOUT_MS);
 
   it("refuses a machine the lockfile holds no Claude Code for", async () => {
     const { base } = world({ platform: "darwin", arch: "arm64" });
@@ -130,7 +136,7 @@ describe("installing the Desktop's Anthropic provider", () => {
     mkdirSync(join(base.root, "anthropic-aaaaaaaaaaaa-bbbbbbbbbbbb"), { recursive: true });
     await installAnthropic(base);
     expect(readdirSync(base.root)).toEqual([`anthropic-${base.sourceSha256.slice(0, 12)}-${base.lockSha256.slice(0, 12)}`]);
-  });
+  }, FRESH_BINARY_TIMEOUT_MS);
 });
 
 describe("a lockfile with per-platform packages", () => {
