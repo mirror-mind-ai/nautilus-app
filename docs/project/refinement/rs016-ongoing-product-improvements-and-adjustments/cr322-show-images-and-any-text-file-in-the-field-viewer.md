@@ -2,7 +2,7 @@
 
 # CR322: Show Images and Any Text File in the Field Viewer
 
-**Status:** in_progress 2026-12-04; built on branch `cr322-images-and-text-in-the-field-viewer` (`436261cf`), awaiting the Navigator's validation in the dev app
+**Status:** done 2026-12-04, on the Navigator's word after validating in the dev app; on branch `cr322-images-and-text-in-the-field-viewer` (`b0b0c39b`, `436261cf`), merged into `main` on 2026-12-04 (`7afeccb3`)
 **Driver:** Navigator
 **Requested:** on 2026-12-04, in this Journey, as the fifth and sixth of six requests about the Agentic Field: "I would like image files to be shown in the panel." And: "Use some way to know whether the selected file is text and, if it is, show it regardless of its type. We can show plain text only."
 
@@ -63,6 +63,12 @@ Nothing. Not seen in the running app. Whether the web view draws each format at 
 ## How to validate in the dev app
 
 In a Journey folder of the test home, put a few files: a PNG, a JPEG, an SVG, a `.json`, a `.yaml`, a `.log`, a file with no extension holding text, a `.zip` or other binary, and a text file larger than 1 MiB. Select each in the Agentic Field: the images are drawn fitted to the panel, the text files show as plain text, the binary says "Unsupported document type", the large text says it is too large. With a large photograph (several MiB), see that it opens and the app stays responsive. Check an `.md` still renders as Markdown.
+
+## Closed
+
+On 2026-12-04 the Navigator wrote "CR validada. Pode fechar" (the CR is validated, close it). The report does not list which steps of the validation script were run, so this record claims none of them beyond that word; in particular the large-photograph step, which was the one meant to measure the cost I had not measured, has no result recorded here.
+
+Delivery: merged into `main` by a merge commit (`7afeccb3`) at the closing. `src/` and `src-tauri/` on `main` are identical to the tested branch (no diff), and `npm run build` passes on `main` after the merge, which also carries the fix to CR321's test (`b0b0c39b`). Not pushed, and not in a release.
 
 ## Not Done
 
