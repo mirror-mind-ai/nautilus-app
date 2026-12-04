@@ -15,7 +15,7 @@ DS-003.
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| CV-018.DS-001.TS-1 | Stop Publishing the x64 Manifest as `darwin-aarch64` | Technical Story | The release scripts and the preflight no longer name `darwin-aarch64`; the manifests already on the host stay as they are and the path is never reused for arm64 | 🔵 In progress |
+| CV-018.DS-001.TS-1 | Stop Publishing the x64 Manifest as `darwin-aarch64` | Technical Story | The release scripts and the preflight no longer name `darwin-aarch64`; the manifests already on the host stay as they are and the path is never reused for arm64 | 🟢 Built on the branch (`cf302804`), awaiting the Navigator |
 | CV-018.DS-001.TS-2 | An arm64 Update Configuration | Technical Story | A configuration for the arm64 build sets an endpoint with a fixed arm64 lane and no `{{target}}`, which the preflight accepts for that build and still demands `{{target}}` of the user channel | 🟡 Candidate |
 | CV-018.DS-001.TS-3 | A Publication That Knows the Lane | Technical Story | The planner, the publisher and the verification take an architecture; verification fetches the arm64 lane and refuses an archive whose executable is not arm64 | 🟡 Candidate |
 
@@ -46,3 +46,15 @@ Test first, then the change, on the branch `cv-018-nautilus-on-apple-silicon`:
 
 TS-1 to TS-3 are built and tested; a plan of a publication for each architecture names only its own lane; a
 test shows that the x64 lane's and Windows' endpoints and manifests are unchanged.
+
+## What Was Built (TS-1, 2026-12-04)
+
+On the branch `cv-018-nautilus-on-apple-silicon` (worktree `~/.cache/nautilus-cv018`), commit `cf302804`, cut from
+`origin/main` at `2e883dc5`. `defaultTargets` is now one exported constant in `scripts/private_update_publish.mjs`,
+`["darwin", "darwin-x86_64"]`, which `scripts/release_deploy.mjs` imports in place of its own copy, and the expected
+targets of `scripts/self_update_preflight.mjs` follow. Tests first, three red before the change: the new one on the
+lanes and the plan, the preflight's expectation and the wiring check of the macOS route. After it, the four related
+files pass (58 passed, 8 skipped by their own condition); the full suite was not run, as is usual before a deploy.
+
+What this does not show: it changes what the next release writes to the host, and nobody has run a release with it.
+The next macOS release will publish two lanes where it published three, and its verification will fetch two.
