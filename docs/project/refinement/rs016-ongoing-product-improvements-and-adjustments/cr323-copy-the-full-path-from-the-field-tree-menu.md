@@ -2,7 +2,7 @@
 
 # CR323: Copy the Full Path From the Field Tree Menu
 
-**Status:** planned 2026-12-04; read against the code, nothing built and nothing run
+**Status:** in_progress 2026-12-04; built on branch `cr323-copy-the-full-path-from-the-field-menu` (`d29bb05b`), awaiting the Navigator's validation in the dev app
 **Driver:** Navigator
 **Requested:** on 2026-12-04, in this Journey: "Let's implement a new improvement so that the context menu of the field's folders and files has the option to copy the full path. This is very useful for the user who wants to point the agent at a specific file."
 
@@ -21,6 +21,27 @@
 3. **When the Journey's folder is not known** (`full` is undefined), the entry is shown disabled with the reason as its title, the way Take to the Composer shows its refusal, and nothing is copied.
 4. **A failed write says so**, in the banner the field already uses for an action that failed. A successful one is silent, as in a file manager: the menu closes and the clipboard holds the path. Whether it should also confirm is the Navigator's call.
 5. What is copied is the path alone, with no quotes and no trailing separator, so it can be pasted into a message or a terminal. A path with spaces is copied as it is, unquoted.
+
+## Built
+
+On the Navigator's request to implement it, the same day. Worktree `~/.cache/nautilus-cr323`, branch `cr323-copy-the-full-path-from-the-field-menu`, cut from local `main`, one commit (`d29bb05b`), no Rust.
+
+- `src/domain/fieldFileActions.ts`: the entry `copyPath`, "Copy full path", for a file (after the Composer, before Reveal), for a folder and for the root; `copyPathRefusalFor` says "The Journey's folder is not known." when there is no whole path.
+- `src/app/artifactPathCopy.ts`: `copyArtifactPath`, which writes the path alone through `writeText` and answers `copied` or `failed` without throwing.
+- `src/app/ArtifactContextMenu.tsx` and `src/app/JourneyDocumentationBrowser.tsx`: the menu draws it; the field copies `documentationLocation(workspaceRoot, relativePath, homeDirectory).full` and says "The path could not be copied." in its banner if the clipboard refuses. A success is silent.
+- Two tests of CR321 and one of the older menu test were changed on purpose: the menu has one more entry (four for a file, three for a folder).
+
+## Tested
+
+Test first, as a file that could not even load (the module it imports did not exist), which is a weaker red than a failing assertion; the behaviour cases then passed with the code. Suite in a clean environment and a throwaway `HOME`, with `/usr/sbin` on the `PATH`: 435 files, 3,675 tests passed, 10 skipped; `npm run build` passes. On the first full run one test, `src/tests/cr173AnthropicInstall.test.mjs` (it starts Claude Code with a throwaway home, 5.2 s), failed; run alone it passed 9 of 9 and the full suite passed on the next run. I read that as a timing flake under load and did not investigate it; it is not related to this change.
+
+## Observed
+
+Nothing. Not seen in the running app. That the path lands on the clipboard, that the home folder is written out rather than `~`, and that the root and a top-level file give the right path have not been tried.
+
+## How to validate in the dev app
+
+Right-click a file, a folder, a file at the Journey's top level and the tree's root, choose Copy full path each time, and paste in a text field after each: each gives its own absolute path. In a Journey under the home folder the path has the home folder written out. Paste into the Composer and see the agent can be pointed at it.
 
 ## Not Done
 
