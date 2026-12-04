@@ -2,7 +2,7 @@
 
 # CV-018.DS-001 - The Update Lane That Cannot Serve the Wrong Architecture
 
-**Status:** 🔵 In progress (pulled and approved by the Navigator on 2026-12-04)
+**Status:** 🔵 In progress. Pulled by the Navigator on 2026-12-04; the [plan](plan.md) is a proposal awaiting approval, and the [test guide](test-guide.md) holds the checks. TS-1 was built beforehand, as the first slice.
 
 ## Outcome
 
@@ -15,9 +15,10 @@ DS-003.
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| CV-018.DS-001.TS-1 | Stop Publishing the x64 Manifest as `darwin-aarch64` | Technical Story | The release scripts and the preflight no longer name `darwin-aarch64`; the manifests already on the host stay as they are and the path is never reused for arm64 | 🟢 Built on the branch (`cf302804`), awaiting the Navigator |
-| CV-018.DS-001.TS-2 | An arm64 Update Configuration | Technical Story | A configuration for the arm64 build sets an endpoint with a fixed arm64 lane and no `{{target}}`, which the preflight accepts for that build and still demands `{{target}}` of the user channel | 🟡 Candidate |
-| CV-018.DS-001.TS-3 | A Publication That Knows the Lane | Technical Story | The planner, the publisher and the verification take an architecture; verification fetches the arm64 lane and refuses an archive whose executable is not arm64 | 🟡 Candidate |
+| [CV-018.DS-001.TS-1](cv-018-ds-001-ts-1-stop-publishing-the-x64-manifest-as-darwin-aarch64/index.md) | Stop Publishing the x64 Manifest as `darwin-aarch64` | Technical Story | The release scripts and the preflight no longer name `darwin-aarch64`; the manifests already on the host stay as they are and the path is never reused for arm64 | 🟢 Built on the branch (`cf302804`), awaiting the Navigator |
+| [CV-018.DS-001.TS-2](cv-018-ds-001-ts-2-an-arm64-update-configuration/index.md) | An arm64 Update Configuration | Technical Story | A configuration for the arm64 build sets an endpoint with a fixed arm64 lane and no `{{target}}`, which the preflight accepts for that build and still demands `{{target}}` of the user channel | 🟡 Candidate |
+| [CV-018.DS-001.TS-3](cv-018-ds-001-ts-3-a-publication-that-knows-the-lane/index.md) | A Publication That Knows the Lane | Technical Story | The planner, the publisher and the verification take an architecture; verification fetches the arm64 lane and refuses an archive whose executable is not arm64 | 🟡 Candidate |
+| [CV-018.DS-001.US-1](cv-018-ds-001-us-1-read-the-plans-of-both-lanes/index.md) | Read the Plans of Both Lanes | User Story | The Navigator reads the dry-run plan of each lane and sees that they share no path | 🟡 Candidate |
 
 ## The Lane (decision, 2026-12-04)
 
