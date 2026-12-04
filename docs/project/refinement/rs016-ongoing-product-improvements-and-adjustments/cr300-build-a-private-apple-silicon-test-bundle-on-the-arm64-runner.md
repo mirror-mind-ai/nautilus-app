@@ -2,8 +2,8 @@
 
 # CR300: Build a Private Apple Silicon Test Bundle on the arm64 Runner
 
-**Status:** in_progress 2026-11-27. Opened and implemented in the same turn: the Navigator asked for the bundle after the
-cost was laid out ("vamos implementar o Bundle de teste para o Vinicius, aí eu mando pra ele").
+**Status:** done 2026-12-04, on the Navigator's word. Vinicius ran the bundle on an Apple Silicon Mac and reported that it
+works normally; the workflow landed on `main` at `2e46ee95` before the branch rule of 2026-12-04, so there is no merge commit.
 **Driver:** Navigator
 **Delivery:** `main`
 **Requested:** on 2026-11-27, so that Vinicius, who found the Intel build opening but not working well on a Mac that is
@@ -113,4 +113,5 @@ On 2026-12-04 the Navigator relayed that Vinicius ran the bundle and that **the 
 more was said: not his macOS version, not how long the first start took, not whether the Intel build's problem had been
 the first launch. That settles what this CR was for, whether a native arm64 build opens and works on a real Apple Silicon
 Mac, for one person. It does not say what was wrong with the Intel build under Rosetta; the cold-start hypothesis of CR299
-is neither confirmed nor refuted. Closing the CR waits for the Navigator's word.
+is neither confirmed nor refuted by this report alone; the same day he added the details recorded in CR299.
+The Navigator closed the CR the same day.
