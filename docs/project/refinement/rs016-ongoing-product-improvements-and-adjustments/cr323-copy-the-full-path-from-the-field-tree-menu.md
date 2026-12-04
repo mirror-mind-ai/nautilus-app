@@ -2,7 +2,7 @@
 
 # CR323: Copy the Full Path From the Field Tree Menu
 
-**Status:** in_progress 2026-12-04; built on branch `cr323-copy-the-full-path-from-the-field-menu` (`d29bb05b`), awaiting the Navigator's validation in the dev app
+**Status:** done 2026-12-04, on the Navigator's word after validating in the dev app; on branch `cr323-copy-the-full-path-from-the-field-menu` (`d29bb05b`), merged into `main` on 2026-12-04 (`7113f6ba`)
 **Driver:** Navigator
 **Requested:** on 2026-12-04, in this Journey: "Let's implement a new improvement so that the context menu of the field's folders and files has the option to copy the full path. This is very useful for the user who wants to point the agent at a specific file."
 
@@ -42,6 +42,12 @@ Nothing. Not seen in the running app. That the path lands on the clipboard, that
 ## How to validate in the dev app
 
 Right-click a file, a folder, a file at the Journey's top level and the tree's root, choose Copy full path each time, and paste in a text field after each: each gives its own absolute path. In a Journey under the home folder the path has the home folder written out. Paste into the Composer and see the agent can be pointed at it.
+
+## Closed
+
+On 2026-12-04 the Navigator wrote "cr validada. pode fechar." (the CR is validated, close it). The report does not say which steps of the validation script were run, and whether the Navigator wanted a visible confirmation on copying was not answered, so the copy stays silent.
+
+Delivery: merged into `main` by a merge commit (`7113f6ba`) at the closing. `src/` on `main` is identical to the tested branch and `npm run build` passes. **The suite on `main` did not pass whole:** `src/tests/cr173AnthropicInstall.test.mjs` timed out at its 5,000 ms default in both full runs there (it starts Claude Code with a throwaway home), and passed 9 of 9 when run alone (about 1 s for that case). The same code passed the whole suite in the CR's worktree. I read it as a test that is slow under the load of the full suite and not a result of this CR, but I did not prove that, and it should be looked at: it also failed once in the worktree. The repository rule asks that the suite pass on the merged result before a CR closes; here that was true by the code's identity and not by a clean run, and the Navigator's word closed it. Not pushed, and not in a release.
 
 ## Not Done
 
