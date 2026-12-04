@@ -61,6 +61,10 @@ node scripts/macos_arm64_release.mjs reset                # forget the prepared 
 Manifests are written for each arm64 version an installed app can be on: the releases of the line that carried an arm64 DMG, and
 the one being published. The first arm64 release has a single lane file.
 
+## Who is told
+
+While the first arm64 releases are settling with the one tester who has an Apple Silicon Mac, the arm64 build is not offered by the site and no release note announces it as a download: the stable arm64 download exists at its address, which no page links. The Navigator opens it to others, by the site's pages (another Journey), when the tester has used it through an update to a later release. The way back for the tester is the Intel download, which keeps his data.
+
 ## Not covered here
 
 Notarization and a Developer ID (CV-009), the voice component (CR326), a hint in the Intel app that a native build exists, and the

@@ -449,3 +449,33 @@ describe("the arm64 release guide", () => {
     expect(readFileSync("docs/release/versioned-macos-release.md", "utf8")).toContain("macos-arm64-release.md");
   });
 });
+
+// CV-018.DS-004.TS-1: a release has a written place for arm64, after the other two routes and under the same word.
+describe("the arm64 route in the release procedure", () => {
+  const macosGuide = readFileSync("docs/release/versioned-macos-release.md", "utf8");
+  const arm64Guide = readFileSync("docs/release/macos-arm64-release.md", "utf8");
+  const section = macosGuide.slice(macosGuide.indexOf("## The Apple Silicon build"));
+
+  it("has an npm script like the Windows route's", () => {
+    const scripts = JSON.parse(readFileSync("package.json", "utf8")).scripts;
+    expect(scripts["release:macos-arm64"]).toBe("node scripts/macos_arm64_release.mjs");
+    expect(scripts["release:windows"]).toBe("node scripts/windows_release.mjs");
+  });
+
+  it("is the third route: after the Intel one has published the tag and the Windows one has run", () => {
+    expect(section).toContain("macos-arm64-release.md");
+    expect(section).toMatch(/after the Intel route and the Windows route/);
+    expect(section).toContain("release:macos-arm64");
+    expect(section).toContain("publique");
+  });
+
+  it("says that prepare writes nothing and may be run before the word, and that publish needs it and a dedicated worktree", () => {
+    expect(section).toMatch(/prepare[\s\S]*writes nothing/);
+    expect(section).toMatch(/publish --yes[\s\S]*dedicated worktree/);
+  });
+
+  it("says the arm64 release is not offered on the site until the tester has settled it", () => {
+    expect(arm64Guide).toContain("Who is told");
+    expect(arm64Guide).toMatch(/not offered by the site/);
+  });
+});
