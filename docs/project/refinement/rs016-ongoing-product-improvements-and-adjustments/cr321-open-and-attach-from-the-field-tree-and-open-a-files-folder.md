@@ -2,7 +2,7 @@
 
 # CR321: Open and Attach From the Field Tree, and Open a File's Folder
 
-**Status:** in_progress 2026-12-04; built on branch `cr321-open-and-attach-from-the-field-tree` (`b590889d`), awaiting the Navigator's validation in the dev app
+**Status:** in_progress 2026-12-04; built on branch `cr321-open-and-attach-from-the-field-tree` (`b590889d`, and the selection fix after it), awaiting the Navigator's validation in the dev app
 **Driver:** Navigator
 **Requested:** on 2026-12-04, in this Journey, as the third and fourth of six requests about the Agentic Field: "When I right-click the tree items I would like to have options to open the files and also to take them to the composer in the Conversation tab." And: "When I am viewing a file, I would like an additional button to open the file's folder."
 
@@ -58,6 +58,12 @@ Nothing. Not seen in the running app. That an attached file reaches the Composer
 ## How to validate in the dev app
 
 Right-click a file in the tree: Open opens it in the system's program; Take to the Composer shows the Conversation with the file attached and nothing sent; Reveal File... as before. Right-click a folder: Open opens it; there is no Composer entry. Show a file and press Open containing folder: its folder opens, also for a file at the Journey's top. Start a turn, go to the Agentic Field and right-click a file: Take to the Composer is disabled and a hover says why. Attach a large or an image file this way and see that the Composer treats it as it does a dropped one.
+
+## Added after the first look in the dev app (2026-12-04)
+
+The Navigator reported "everything working" and one annoyance: "when I right-click, the text of the tree node is selected". It belongs to this CR because the menu made the right-click a normal gesture on the tree. Read from the code: the items are buttons (`journey-documentation-select`, and the root `journey-documentation-root`) whose label is plain text, with no `user-select` rule, so WebKit selects the word under the pointer before the menu opens. Not reproduced by me; the Navigator saw it.
+
+Fix, CSS only: both selectors get `user-select: none` and the prefixed `-webkit-user-select: none`, since the macOS floor's WebKit is 15. The text of a shown document is left selectable. Test first: the two cases failed before the rule and pass after. Commit `d92fceed` on the branch; suite 432 files, 3,654 tests passed, 10 skipped. Not yet seen in the app after the fix.
 
 ## Not Done
 
