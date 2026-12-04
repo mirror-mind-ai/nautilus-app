@@ -28,6 +28,11 @@ import {
 } from "./turnCompletionTone";
 import { parseWorkedConversations, sanitizeWorkedConversations, type WorkedConversation } from "./workedConversations";
 import {
+  parseJourneyViewMemory,
+  sanitizeJourneyViewMemory,
+  type JourneyViewMemory,
+} from "./journeyViewMemory";
+import {
   parseJourneyLanguageById,
   parseNewJourneyLanguage,
   sanitizeJourneyLanguageById,
@@ -95,6 +100,9 @@ export type PersistedJourneyPreferences = {
     // 2026-11-30) and never read back from the briefing. Beside the Journeys' images, and like them on
     // this device only.
     journeyLanguageById?: JourneyLanguageById;
+    // CR320: where the person was in each Journey (its tab, open folders, file and preview), kept so
+    // that closing the app does not cost them the way back.
+    journeyViewById?: JourneyViewMemory;
   };
   savedAt: string;
 };
@@ -213,6 +221,11 @@ export function parsePersistedJourneyPreferences(value: unknown): PersistedJourn
   const journeyLanguageById = preferences.journeyLanguageById === undefined
     ? undefined
     : parseJourneyLanguageById(preferences.journeyLanguageById) ?? {};
+  // CR320 takes the same departure: where the person was is navigation state, and a value that
+  // cannot be read degrades to no memory rather than costing them their pins or theme.
+  const journeyViewById = preferences.journeyViewById === undefined
+    ? undefined
+    : parseJourneyViewMemory(preferences.journeyViewById) ?? {};
   const voiceLanguage = preferences.voiceLanguage === undefined
     ? defaultVoiceLanguage
     : parseVoiceLanguage(preferences.voiceLanguage);
@@ -260,6 +273,7 @@ export function parsePersistedJourneyPreferences(value: unknown): PersistedJourn
       workedConversations,
       ...(newJourneyLanguage ? { newJourneyLanguage } : {}),
       ...(journeyLanguageById ? { journeyLanguageById } : {}),
+      ...(journeyViewById ? { journeyViewById } : {}),
     },
     savedAt: record.savedAt,
   };
@@ -304,6 +318,9 @@ export function sanitizeJourneyPreferenceState(
     ...(preferences.newJourneyLanguage ? { newJourneyLanguage: preferences.newJourneyLanguage } : {}),
     ...(preferences.journeyLanguageById
       ? { journeyLanguageById: sanitizeJourneyLanguageById(preferences.journeyLanguageById, (journeyId) => Boolean(findJourneyById(registry, journeyId))) }
+      : {}),
+    ...(preferences.journeyViewById
+      ? { journeyViewById: sanitizeJourneyViewMemory(preferences.journeyViewById, (journeyId) => Boolean(findJourneyById(registry, journeyId))) }
       : {}),
   };
 }

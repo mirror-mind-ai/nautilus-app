@@ -382,6 +382,13 @@ import {
 } from "./OperationalWorkspaceSwitcher";
 import { defaultJourneyAltitude } from "./journeyAltitudePreview";
 import { normalizeJourneySurfaceSelection } from "./journeySurfaceAvailability";
+import {
+  EMPTY_JOURNEY_VIEW_MEMORY,
+  recallJourneyView,
+  rememberJourneyView,
+  surfaceToPresentForJourney,
+  type RememberedFieldView,
+} from "../domain/journeyViewMemory";
 import { loadJourneyProjections } from "./journeyProjectionStorage";
 import { readJourneyCanvas } from "./journeyCanvasStorage";
 import { readJourneyBriefing, rewriteWorkingAgreement, writeWorkingAgreement } from "./journeyBriefingStorage";
@@ -823,6 +830,16 @@ export function App({ model }: AppProps) {
   const presentedJourneySurface = normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, extensions);
   const presentedAltitude = presentedJourneySurface.altitude;
   const presentedOperationalSurface = presentedJourneySurface.operationalSurface;
+  // CR320: where the person was in each Journey. It is kept in the preference file, so closing the
+  // app, on Windows usually by the window's X, does not cost the way back. The ref is for the layout
+  // effect below, which must read what it has just decided before the next render.
+  const [journeyViewMemory, setJourneyViewMemory] = useState(EMPTY_JOURNEY_VIEW_MEMORY);
+  const journeyViewMemoryRef = useRef(journeyViewMemory);
+  journeyViewMemoryRef.current = journeyViewMemory;
+  const previousJourneyRef = useRef<string | undefined>(undefined);
+  const rememberFieldView = useCallback((journeyId: string, field: RememberedFieldView) => {
+    setJourneyViewMemory((current) => rememberJourneyView(current, journeyId, { field }));
+  }, []);
   const [artifactNavigationRequest, setArtifactNavigationRequest] = useState<{
     journeyId: string;
     relativePath: string;
@@ -1366,6 +1383,28 @@ export function App({ model }: AppProps) {
   const [activeRecoveryRoute, setActiveRecoveryRoute] = useState<ConversationRecoveryRouteId>();
   const [registryLoaded, setRegistryLoaded] = useState(false);
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+
+  // Leaving a Journey keeps the tab it was on; arriving at one, as at launch, presents the tab it was
+  // left on. A layout effect, so that the other Journey's tab is never painted for the one just
+  // opened, and held until the preference file is read so that launch does not decide on an empty memory.
+  useLayoutEffect(() => {
+    if (!preferencesLoaded || !selectedJourney) return;
+    const leaving = previousJourneyRef.current;
+    if (leaving === selectedJourney) return;
+    previousJourneyRef.current = selectedJourney;
+    let memory = journeyViewMemoryRef.current;
+    if (leaving) {
+      memory = rememberJourneyView(memory, leaving, {
+        altitude: presentedAltitude,
+        operationalSurface: presentedOperationalSurface,
+      });
+      journeyViewMemoryRef.current = memory;
+      setJourneyViewMemory(memory);
+    }
+    const arriving = surfaceToPresentForJourney(memory, selectedJourney);
+    setSelectedAltitude(arriving.altitude);
+    setSelectedOperationalSurface(arriving.operationalSurface);
+  }, [selectedJourney, preferencesLoaded]);
   const [loadedJourneyRegistry, setLoadedJourneyRegistry] = useState<JourneyRegistry>(emptyJourneyRegistry);
   const [journeyProjections, setJourneyProjections] = useState<JourneyProjectionBundle | undefined>();
   const [projectionLoadStatus, setProjectionLoadStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
@@ -2522,6 +2561,7 @@ export function App({ model }: AppProps) {
       setPersonasSectionOpen(sanitizedPreferences.personasSectionOpen ?? false);
       setHiddenConversations(sanitizedPreferences.hiddenConversationIdsByJourneyId);
       setLastConversationSelection(sanitizedPreferences.lastConversationSelectionByJourneyId);
+      setJourneyViewMemory(sanitizedPreferences.journeyViewById ?? EMPTY_JOURNEY_VIEW_MEMORY);
       setWorkedConversations(sanitizedPreferences.workedConversations ?? []);
       setLastWorkedAtByJourneyId(sanitizedPreferences.lastWorkedAtByJourneyId);
       setApplicationTheme(sanitizedPreferences.applicationTheme);
@@ -3296,6 +3336,7 @@ export function App({ model }: AppProps) {
       expandedConversationJourneyIds: [...expandedConversationJourneyIds],
       hiddenConversationIdsByJourneyId: hiddenConversations,
       lastConversationSelectionByJourneyId: lastConversationSelection,
+      journeyViewById: journeyViewMemory,
       hideMirrorHistory,
       turnCompletionSound,
       turnCompletionToneId,
@@ -3308,7 +3349,7 @@ export function App({ model }: AppProps) {
       journeyLanguageById,
       ...(newJourneyLanguage ? { newJourneyLanguage } : {}),
     });
-  }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, journeyLanguageById, newJourneyLanguage, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, extensions, collapsedJourneyIds, hideInactiveJourneys, personasSectionOpen, workedConversations, registryLoaded, preferencesLoaded]);
+  }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, journeyLanguageById, newJourneyLanguage, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, journeyViewMemory, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, extensions, collapsedJourneyIds, hideInactiveJourneys, personasSectionOpen, workedConversations, registryLoaded, preferencesLoaded]);
 
   /**
    * CR202: the folder the selected Journey's next turn would run in. Re-read when the Journey
@@ -8260,6 +8301,8 @@ export function App({ model }: AppProps) {
             homeDirectory={homeDirectory}
             storageChannel={runtimeChannel?.channel ?? "checking"}
             onReloadBriefing={() => setJourneyBriefingReadNonce((nonce) => nonce + 1)}
+            rememberedView={recallJourneyView(journeyViewMemory, selectedJourneyItem.id)?.field}
+            onViewChange={rememberFieldView}
             requestedRelativePath={artifactNavigationRequest?.journeyId === selectedJourneyItem.id
               ? artifactNavigationRequest.relativePath
               : undefined}
