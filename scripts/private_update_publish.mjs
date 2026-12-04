@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, closeSync, readSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import process from "node:process";
@@ -31,6 +32,14 @@ const updateHostRoot = "/var/www/mirror-desktop-updates";
 // {{target}} to it), `darwin-x86_64` the explicit one. The archive is x64 and the updater checks its signature, not
 // its architecture, so no lane an arm64 app may poll is listed here (CV-018.DS-001).
 export const defaultTargets = ["darwin", "darwin-x86_64"];
+// The arm64 lane is a name no release ever wrote; `darwin-aarch64` holds x64 manifests of earlier releases.
+export const architectureLanes = { x64: defaultTargets, arm64: ["macos-arm64"] };
+
+function lanesFor(architecture) {
+  const lanes = architectureLanes[architecture];
+  if (!lanes) throw new Error(`Unknown architecture "${architecture}"; expected ${Object.keys(architectureLanes).join(" or ")}.`);
+  return lanes;
+}
 
 function requireFile(path, label) {
   if (!existsSync(path)) throw new Error(`${label} is unavailable at ${path}`);
@@ -50,12 +59,59 @@ function run(command, args, options = {}) {
   return result.stdout?.trim() ?? "";
 }
 
-export function updaterArtifactName(version) {
-  return `${CURRENT_RELEASE_LINE.artifactName}_${parseSemver(version)}.app.tar.gz`;
+// The x64 archive keeps the name it has always had; the arm64 one carries its architecture.
+export function updaterArtifactName(version, architecture = "x64") {
+  lanesFor(architecture);
+  return `${CURRENT_RELEASE_LINE.artifactName}_${parseSemver(version)}${architecture === "x64" ? "" : `_${architecture}`}.app.tar.gz`;
 }
 
-export function updaterArtifactUrl(version, baseUrl = defaultBaseUrl) {
-  return `${baseUrl.replace(/\/$/, "")}/artifacts/${encodeURIComponent(updaterArtifactName(version))}`;
+export function updaterArtifactUrl(version, baseUrl = defaultBaseUrl, architecture = "x64") {
+  return `${baseUrl.replace(/\/$/, "")}/artifacts/${encodeURIComponent(updaterArtifactName(version, architecture))}`;
+}
+
+// Mach-O cpu types, read from the executable's header without running it.
+const MACH_O_CPU = new Map([[0x01000007, "x64"], [0x0100000c, "arm64"]]);
+
+function executablesOf(directory) {
+  const found = [];
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = resolve(directory, entry.name);
+    if (entry.isDirectory()) found.push(...executablesOf(path));
+    else if (entry.isFile() && path.includes("/Contents/MacOS/")) found.push(path);
+  }
+  return found;
+}
+
+function architectureOfExecutable(path) {
+  const header = Buffer.alloc(8);
+  const descriptor = openSync(path, "r");
+  try {
+    if (readSync(descriptor, header, 0, 8, 0) < 8) return undefined;
+  } finally {
+    closeSync(descriptor);
+  }
+  return header.readUInt32LE(0) === 0xfeedfacf ? MACH_O_CPU.get(header.readUInt32LE(4)) : undefined;
+}
+
+/// The updater installs an archive after checking its signature, not what is in it, so a lane is only as safe as
+/// the archive put on it. This unpacks the archive in a throwaway folder, reads the header of every executable in
+/// the app's `Contents/MacOS` and runs none of them. Returns the architecture when it is the expected one.
+export function assertArchiveArchitecture(archivePath, expected) {
+  lanesFor(expected);
+  const scratch = mkdtempSync(resolve(tmpdir(), "nautilus-archive-"));
+  try {
+    run("tar", ["-xzf", resolve(archivePath), "-C", scratch]);
+    const executables = executablesOf(scratch);
+    if (executables.length === 0) throw new Error(`The archive ${basename(archivePath)} holds no executable under Contents/MacOS.`);
+    const found = executables.map((path) => ({ name: basename(path), architecture: architectureOfExecutable(path) }));
+    const unreadable = found.find((entry) => entry.architecture === undefined);
+    if (unreadable) throw new Error(`The executable ${unreadable.name} of ${basename(archivePath)} is not a Mach-O file of a known architecture.`);
+    const other = found.find((entry) => entry.architecture !== expected);
+    if (other) throw new Error(`The archive ${basename(archivePath)} holds ${other.architecture} code (${other.name}) but this publication is ${expected}.`);
+    return expected;
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
 }
 
 export function latestMacosDmgUrl(baseUrl = defaultBaseUrl) {
@@ -66,14 +122,14 @@ export function latestMacosDownloadManifestUrl(baseUrl = defaultBaseUrl) {
   return `${baseUrl.replace(/\/$/, "")}/downloads/macos/latest.json`;
 }
 
-export function manifestFor({ version, signature, baseUrl = defaultBaseUrl, pubDate = new Date().toISOString(), releaseReading }) {
+export function manifestFor({ version, signature, baseUrl = defaultBaseUrl, pubDate = new Date().toISOString(), releaseReading, architecture = "x64" }) {
   parseSemver(version);
   if (!signature?.trim()) throw new Error("Updater signature is required.");
   return {
     version,
     notes: releaseNotesUrl(`v${version}`, `${baseUrl.replace(/\/$/, "")}/releases`),
     pub_date: pubDate,
-    url: updaterArtifactUrl(version, baseUrl),
+    url: updaterArtifactUrl(version, baseUrl, architecture),
     signature: signature.trim(),
     ...(releaseReading ? { release_reading: releaseReading } : {}),
   };
@@ -95,16 +151,19 @@ export function webRootForBaseUrl(baseUrl = defaultBaseUrl, rootWebRoot = update
   return `${rootWebRoot.replace(/\/$/, "")}/${segments.join("/")}`;
 }
 
-export function planPrivateUpdatePublication({ version, currentVersions, targets = defaultTargets, baseUrl = defaultBaseUrl, webRoot }) {
+export function planPrivateUpdatePublication({ version, currentVersions, architecture = "x64", targets = lanesFor(architecture), baseUrl = defaultBaseUrl, webRoot }) {
   const releaseVersion = parseSemver(version);
+  const stray = targets.filter((target) => !lanesFor(architecture).includes(target));
+  if (stray.length > 0) throw new Error(`A ${architecture} publication cannot go to ${stray.join(", ")}; its lanes are ${lanesFor(architecture).join(", ")}.`);
   return {
     version: releaseVersion,
     baseUrl: baseUrl.replace(/\/$/, ""),
-    artifactName: updaterArtifactName(releaseVersion),
-    artifactUrl: updaterArtifactUrl(releaseVersion, baseUrl),
+    ...(architecture === "x64" ? {} : { architecture }),
+    artifactName: updaterArtifactName(releaseVersion, architecture),
+    artifactUrl: updaterArtifactUrl(releaseVersion, baseUrl, architecture),
     releaseNotesUrl: releaseNotesUrl(`v${releaseVersion}`, `${baseUrl.replace(/\/$/, "")}/releases`),
-    latestMacosDmgUrl: latestMacosDmgUrl(baseUrl),
-    latestMacosDownloadManifestUrl: latestMacosDownloadManifestUrl(baseUrl),
+    // The download alias is the x64 build's; an arm64 publication has none until it has an alias of its own.
+    ...(architecture === "x64" ? { latestMacosDmgUrl: latestMacosDmgUrl(baseUrl), latestMacosDownloadManifestUrl: latestMacosDownloadManifestUrl(baseUrl) } : {}),
     manifestPaths: manifestPaths({ targets, currentVersions }),
     webRoot: webRoot ?? webRootForBaseUrl(baseUrl),
     boundaries: {
@@ -121,7 +180,7 @@ function parseArguments(argv) {
   const args = {
     version: undefined,
     currentVersions: [],
-    targets: [...defaultTargets],
+    targets: undefined,
     baseUrl: defaultBaseUrl,
     stageDir: undefined,
     publish: false,
@@ -131,14 +190,14 @@ function parseArguments(argv) {
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--publish") args.publish = true;
+    else if (arg === "--plan") args.plan = true;
     else if (arg === "--json") args.json = true;
-    else if (["--version", "--artifact", "--signature", "--dmg", "--release-note", "--release-index", "--current-version", "--target", "--base-url", "--stage-dir", "--ssh-host", "--web-root"].includes(arg)) {
+    else if (["--version", "--artifact", "--signature", "--dmg", "--release-note", "--release-index", "--current-version", "--target", "--architecture", "--base-url", "--stage-dir", "--ssh-host", "--web-root"].includes(arg)) {
       const value = argv[index + 1];
       if (!value) throw new Error(`${arg} requires a value.`);
       if (arg === "--current-version") args.currentVersions.push(value);
       else if (arg === "--target") {
-        if (args.targets.join("\0") === defaultTargets.join("\0")) args.targets = [];
-        args.targets.push(value);
+        args.targets = [...(args.targets ?? []), value];
       } else args[arg.slice(2).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())] = value;
       index += 1;
     } else throw new Error(`Unsupported private update publication argument ${arg}.`);
@@ -148,6 +207,16 @@ function parseArguments(argv) {
 
 export function stagePrivateUpdatePublication(options) {
   const version = parseSemver(options.version);
+  // An architecture named outright is checked against the archive before anything is written. Left unnamed, the
+  // publication is the x64 one it has always been and is staged as before.
+  const architecture = options.architecture ?? "x64";
+  lanesFor(architecture);
+  if (options.architecture !== undefined) {
+    if (architecture !== "x64" && options.dmg) {
+      throw new Error(`A ${architecture} download is not staged yet: its alias would overwrite the x64 one. Stage the archive alone.`);
+    }
+    assertArchiveArchitecture(requireFile(resolve(repositoryRoot, options.artifact), "Updater artifact"), architecture);
+  }
   const stageDir = resolve(repositoryRoot, options.stageDir ?? `.tmp/private-update-publication/v${version}`);
   const signature = readFileSync(requireFile(resolve(repositoryRoot, options.signature), "Updater signature"), "utf8");
   const releaseNotePath = requireFile(resolve(repositoryRoot, options.releaseNote ?? `docs/releases/v${version}.md`), "Release note");
@@ -158,8 +227,8 @@ export function stagePrivateUpdatePublication(options) {
     source: releaseNoteSource,
     baseUrl: `${baseUrl.replace(/\/$/, "")}/releases`,
   });
-  const manifest = manifestFor({ version, signature, baseUrl, pubDate: options.pubDate, releaseReading });
-  const plan = planPrivateUpdatePublication({ version, currentVersions: options.currentVersions, targets: options.targets, baseUrl, webRoot: options.webRoot });
+  const manifest = manifestFor({ version, signature, baseUrl, pubDate: options.pubDate, releaseReading, architecture });
+  const plan = planPrivateUpdatePublication({ version, currentVersions: options.currentVersions, architecture, targets: options.targets, baseUrl, webRoot: options.webRoot });
 
   const artifactsDir = resolve(stageDir, "artifacts");
   const releasesDir = resolve(stageDir, "releases");
@@ -214,11 +283,11 @@ export function publishStagedPrivateUpdate({ stageDir, sshHost = "szen-vps", web
 function human(plan, published) {
   return [
     `Nautilus private update publication: ${published ? "PUBLISHED" : "STAGED"}`,
-    `Version: ${plan.version}`,
+    `Version: ${plan.version}${plan.architecture ? ` (${plan.architecture})` : ""}`,
     `Stage: ${plan.stageDir}`,
     `Artifact: ${plan.artifactUrl}`,
     `Release notes: ${plan.releaseNotesUrl}`,
-    `Latest macOS DMG: ${plan.latestMacosDmgUrl}`,
+    ...(plan.latestMacosDmgUrl ? [`Latest macOS DMG: ${plan.latestMacosDmgUrl}`] : []),
     `Manifest paths: ${plan.manifestPaths.join(", ")}`,
     `Web root: ${plan.webRoot}`,
     "Boundary: private endpoint only; no Git tag, GitHub Release, notarization, push, Mirror data or app data mutation is implied.",
@@ -229,6 +298,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const options = parseArguments(process.argv.slice(2));
     if (!options.version) throw new Error("--version is required.");
+    if (options.plan) {
+      // A dry run: the plan of one architecture's publication, read from the version alone. Nothing is staged.
+      if (options.currentVersions.length === 0) throw new Error("--current-version is required.");
+      const planned = planPrivateUpdatePublication({ version: options.version, currentVersions: options.currentVersions, architecture: options.architecture ?? "x64", targets: options.targets, baseUrl: options.baseUrl, webRoot: options.webRoot });
+      console.log(options.json ? JSON.stringify({ ...planned, planned: true }, null, 2) : human({ ...planned, stageDir: "(none, dry run)" }, false).replace("STAGED", "PLANNED"));
+      process.exit(0);
+    }
     const plan = stagePrivateUpdatePublication(options);
     if (options.publish) publishStagedPrivateUpdate({ ...plan, sshHost: options.sshHost, webRoot: options.webRoot ?? plan.webRoot });
     console.log(options.json ? JSON.stringify({ ...plan, published: options.publish }, null, 2) : human(plan, options.publish));

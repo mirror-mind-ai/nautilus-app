@@ -12,6 +12,7 @@ import {
   renderConfirmation,
   renderPublicationEvidence,
   verifyPublishedEndpoints,
+  verifyPublishedLane,
 } from "../../scripts/release_deploy.mjs";
 import { deriveBaseUrlFromUpdaterConfig } from "../../scripts/private_update_publish.mjs";
 
@@ -282,5 +283,47 @@ describe("publication evidence", () => {
     expect(evidence).toContain("c".repeat(64));
     expect(evidence).toContain("7231483");
     expect(evidence).toContain("releases/v0.2.0-alpha.16.md");
+  });
+});
+
+// CV-018.DS-001.TS-3: a lane is verified by what its manifests name, since the lane's path is the only guard an
+// arm64 app has and the updater installs whatever the manifest points at.
+describe("post-publication verification of an architecture's lane", () => {
+  const baseUrl = "https://updates.mirrormind.sh/nautilus";
+  const version = "0.4.0-alpha.36";
+  const retainedVersions = ["0.4.0-alpha.35", "0.4.0-alpha.36"];
+  const armUrl = `${baseUrl}/artifacts/Nautilus%20for%20Mirror_${version}_arm64.app.tar.gz`;
+  const x64Url = `${baseUrl}/artifacts/Nautilus%20for%20Mirror_${version}.app.tar.gz`;
+
+  it("passes when every arm64 manifest names the arm64 archive and nothing else is fetched", async () => {
+    const fetched = [];
+    const report = await verifyPublishedLane({
+      baseUrl, version, architecture: "arm64", retainedVersions,
+      fetchJson: async (url) => { fetched.push(url); return { version, signature: "sig", url: armUrl }; },
+    });
+    expect(report.status).toBe("verified");
+    expect(fetched).toEqual([`${baseUrl}/macos-arm64/0.4.0-alpha.35/latest.json`, `${baseUrl}/macos-arm64/0.4.0-alpha.36/latest.json`]);
+  });
+
+  it("fails closed when the arm64 lane names the x64 archive", async () => {
+    await expect(verifyPublishedLane({
+      baseUrl, version, architecture: "arm64", retainedVersions,
+      fetchJson: async () => ({ version, signature: "sig", url: x64Url }),
+    })).rejects.toThrow(/macos-arm64.*archive/s);
+  });
+
+  it("fails closed when the x64 lanes name the arm64 archive, or a lane is stale or unsigned", async () => {
+    await expect(verifyPublishedLane({
+      baseUrl, version, architecture: "x64", retainedVersions,
+      fetchJson: async () => ({ version, signature: "sig", url: armUrl }),
+    })).rejects.toThrow(/archive/);
+    await expect(verifyPublishedLane({
+      baseUrl, version, architecture: "arm64", retainedVersions,
+      fetchJson: async () => ({ version: "0.4.0-alpha.35", signature: "sig", url: armUrl }),
+    })).rejects.toThrow(/0\.4\.0-alpha\.35/);
+    await expect(verifyPublishedLane({
+      baseUrl, version, architecture: "arm64", retainedVersions,
+      fetchJson: async () => ({ version, signature: " ", url: armUrl }),
+    })).rejects.toThrow(/signature/);
   });
 });
