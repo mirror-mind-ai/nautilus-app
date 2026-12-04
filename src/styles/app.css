@@ -5982,6 +5982,8 @@ button.agentic-field-path:focus-visible {
 }
 
 .journey-documentation-root {
+  -webkit-user-select: none;
+  user-select: none;
   align-items: center;
   background: transparent;
   border: 0;
@@ -6059,6 +6061,8 @@ button.agentic-field-path:focus-visible {
 }
 
 .journey-documentation-select {
+  -webkit-user-select: none;
+  user-select: none;
   align-items: center;
   background: transparent;
   border: 0;
