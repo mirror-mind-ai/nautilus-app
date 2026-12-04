@@ -168,8 +168,8 @@ type ArtifactMenuState = {
 };
 
 const unavailableReasons: Record<string, string> = {
-  unsupported_type: "Unsupported document type",
-  oversized: "This document exceeds the 1 MiB preview limit.",
+  unsupported_type: "Unsupported document type: this file is neither text nor an image the viewer draws.",
+  oversized: "This file is larger than the viewer shows: 1 MiB for text, 20 MiB for an image.",
   invalid_utf8: "This document is not valid UTF-8 text.",
 };
 
@@ -437,18 +437,7 @@ export function JourneyDocumentationBrowser({
         });
       return;
     }
-    if (node.previewKind === "unavailable") {
-      setContent({
-        status: "unavailable",
-        relativePath: node.relativePath,
-        previewKind: "unavailable",
-        sizeBytes: node.sizeBytes,
-        modifiedAt: node.modifiedAt,
-        reason: "unsupported_type",
-      });
-      return;
-    }
-
+    // CR322: every file is read, because what it is is decided by looking at it, not by its extension.
     setContent({ status: "loading", relativePath: node.relativePath });
     void readJourneyDocument(journeyId, node.relativePath)
       .then((nextContent) => {
@@ -921,6 +910,11 @@ function renderTreeNode(
   );
 }
 
+// What the viewer calls a file: the kind its content turned out to be, when it has been read.
+function kindLabel(previewKind: DocumentationNode["previewKind"]): string {
+  return previewKind === "markdown" ? "Markdown" : previewKind === "text" ? "Text" : previewKind === "image" ? "Image" : "File";
+}
+
 function renderViewer(
   selectedNode: DocumentationNode | undefined,
   content: DocumentationContentViewState,
@@ -938,7 +932,7 @@ function renderViewer(
 
   const metadata = (
     <div className="journey-documentation-metadata" aria-label="Artifact metadata">
-      <span><strong>Kind</strong>{selectedNode.kind === "folder" ? "Folder" : selectedNode.previewKind === "markdown" ? "Markdown" : selectedNode.previewKind === "text" ? "Text" : "File"}</span>
+      <span><strong>Kind</strong>{selectedNode.kind === "folder" ? "Folder" : kindLabel(content.status === "ready" ? content.previewKind : selectedNode.previewKind)}</span>
       {content.sizeBytes !== undefined ? <span><strong>Size</strong>{formatBytes(content.sizeBytes)}</span> : null}
       {content.modifiedAt !== undefined ? <span><strong>Modified</strong>{new Date(content.modifiedAt).toLocaleString()}</span> : null}
     </div>
@@ -969,7 +963,11 @@ function renderViewer(
     <article className="journey-documentation-content">
       {metadata}
       <div className={`journey-documentation-body content-${content.previewKind}`}>
-        {content.previewKind === "markdown" ? <ArtifactMarkdown content={content.content} /> : <pre>{content.content}</pre>}
+        {content.previewKind === "markdown"
+          ? <ArtifactMarkdown content={content.content} />
+          : content.previewKind === "image"
+            ? <img src={content.content} alt={selectedNode?.name ?? "Image"} />
+            : <pre>{content.content}</pre>}
       </div>
     </article>
   );

@@ -2627,6 +2627,11 @@ fn inspect_runtime_channel(app: AppHandle) -> Result<RuntimeChannelDiagnostic, S
 }
 
 const DOCUMENT_PREVIEW_MAX_BYTES: u64 = 1024 * 1024;
+// CR322: an image is bigger than a document by nature. The bound is the one the Composer already puts
+// on a pasted image, so the viewer does not refuse what the Composer would take.
+const IMAGE_PREVIEW_MAX_BYTES: u64 = 20 * 1024 * 1024;
+// CR322: how much of a file of unknown type is read to tell text from binary.
+const DOCUMENT_SNIFF_BYTES: u64 = 8 * 1024;
 const FILE_ATTACHMENT_MAX_FILES: usize = 32;
 const FILE_ATTACHMENT_THUMBNAIL_EDGE: u32 = 256;
 const FILE_ATTACHMENT_THUMBNAIL_SOURCE_MAX_BYTES: u64 = 50 * 1024 * 1024;
@@ -2706,12 +2711,37 @@ fn documentation_modified_at(metadata: &fs::Metadata) -> Option<u64> {
         .map(|duration| duration.as_millis() as u64)
 }
 
+/// What the extension says a file is. `unavailable` here means "the extension does not say", not
+/// "cannot be shown": the read looks at the content of such a file (CR322).
 fn documentation_preview_kind(path: &Path) -> &'static str {
     match path.extension().and_then(|value| value.to_str()).map(|value| value.to_ascii_lowercase()) {
         Some(extension) if extension == "md" || extension == "markdown" => "markdown",
         Some(extension) if extension == "txt" => "text",
+        _ if documentation_image_media_type(path).is_some() => "image",
         _ => "unavailable",
     }
+}
+
+/// The images the viewer draws. The webview decides what it can decode; these are the formats the
+/// macOS floor's WebKit draws. An SVG is drawn as an image and never inlined, so its scripts do not run.
+fn documentation_image_media_type(path: &Path) -> Option<&'static str> {
+    match path.extension().and_then(|value| value.to_str()).map(|value| value.to_ascii_lowercase()).as_deref() {
+        Some("png") => Some("image/png"),
+        Some("jpg") | Some("jpeg") => Some("image/jpeg"),
+        Some("gif") => Some("image/gif"),
+        Some("webp") => Some("image/webp"),
+        Some("svg") => Some("image/svg+xml"),
+        _ => None,
+    }
+}
+
+/// Text has no NUL byte; a binary almost always has one early. Only the start is read, so a large
+/// binary is named for what it is before it is refused for its size.
+fn starts_like_text(path: &Path) -> std::io::Result<bool> {
+    use std::io::Read;
+    let mut head = Vec::new();
+    fs::File::open(path)?.take(DOCUMENT_SNIFF_BYTES).read_to_end(&mut head)?;
+    Ok(!head.contains(&0))
 }
 
 fn documentation_relative_path(root: &Path, path: &Path) -> Result<String, String> {
@@ -2896,9 +2926,32 @@ fn read_journey_document_at(journey_root: &Path, relative_path: &str) -> Result<
     if metadata.is_dir() {
         return Ok(unavailable_document_content(relative_path, &metadata, "folder"));
     }
-    let preview_kind = documentation_preview_kind(&canonical);
+    let mut preview_kind = documentation_preview_kind(&canonical);
+    if preview_kind == "image" {
+        if metadata.len() > IMAGE_PREVIEW_MAX_BYTES {
+            return Ok(unavailable_document_content(relative_path, &metadata, "oversized"));
+        }
+        let bytes = fs::read(&canonical)
+            .map_err(|_| "Could not read the selected Journey document.".to_string())?;
+        let media_type = documentation_image_media_type(&canonical).unwrap_or("application/octet-stream");
+        return Ok(JourneyDocumentContent {
+            status: "ready".to_string(),
+            relative_path: relative_path.to_string(),
+            preview_kind: "image".to_string(),
+            content: Some(format!("data:{media_type};base64,{}", BASE64_STANDARD.encode(bytes))),
+            size_bytes: Some(metadata.len()),
+            modified_at: documentation_modified_at(&metadata),
+            reason: None,
+        });
+    }
     if preview_kind == "unavailable" {
-        return Ok(unavailable_document_content(relative_path, &metadata, "unsupported_type"));
+        // The extension does not say. Look at the file: text is shown as plain text, whatever its name.
+        let text = starts_like_text(&canonical)
+            .map_err(|_| "Could not read the selected Journey document.".to_string())?;
+        if !text {
+            return Ok(unavailable_document_content(relative_path, &metadata, "unsupported_type"));
+        }
+        preview_kind = "text";
     }
     if metadata.len() > DOCUMENT_PREVIEW_MAX_BYTES {
         return Ok(unavailable_document_content(relative_path, &metadata, "oversized"));
@@ -11686,7 +11739,7 @@ mod tests {
         validate_projection_payload_authority, validate_run_authority_at, validate_turn_correlation,
         write_durable_projection_at, JourneyProjectionPersistenceState, PiSessionContextSnapshot,
         RegistryAuthorityInspection, RunAuthority, TerminalState, TurnCorrelation, JOURNEY_REGISTRY_FILE, FILE_ATTACHMENT_MAX_FILES,
-        DOCUMENT_PREVIEW_MAX_BYTES,
+        DOCUMENT_PREVIEW_MAX_BYTES, IMAGE_PREVIEW_MAX_BYTES, documentation_preview_kind,
         read_journey_canvas_at, CANVAS_FILE_NAME, CANVAS_INSTRUCTIONS_FILE_NAME,
     };
     use std::collections::HashSet;
@@ -16210,7 +16263,6 @@ mod tests {
         let directory = std::env::temp_dir().join(format!("nautilus-doc-content-{}-{}", std::process::id(), nonce));
         fs::create_dir_all(&directory).unwrap();
         fs::write(directory.join("readme.md"), "# Safe").unwrap();
-        fs::write(directory.join("image.png"), [0_u8, 1, 2]).unwrap();
         fs::write(directory.join("invalid.txt"), [0xff_u8, 0xfe]).unwrap();
         fs::write(directory.join("large.txt"), vec![b'x'; DOCUMENT_PREVIEW_MAX_BYTES as usize + 1]).unwrap();
 
@@ -16218,10 +16270,114 @@ mod tests {
         assert_eq!(ready.status, "ready");
         assert_eq!(ready.preview_kind, "markdown");
         assert_eq!(ready.content.as_deref(), Some("# Safe"));
-        assert_eq!(read_journey_document_at(&directory, "image.png").unwrap().reason.as_deref(), Some("unsupported_type"));
         assert_eq!(read_journey_document_at(&directory, "invalid.txt").unwrap().reason.as_deref(), Some("invalid_utf8"));
         assert_eq!(read_journey_document_at(&directory, "large.txt").unwrap().reason.as_deref(), Some("oversized"));
         fs::remove_dir_all(directory).unwrap();
+    }
+
+    // CR322: what the field viewer shows is decided by a look at the file, with the extension as a
+    // hint, so a text file is shown whatever it is called and an image is drawn.
+    fn cr322_directory(name: &str) -> PathBuf {
+        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let directory = std::env::temp_dir().join(format!("nautilus-cr322-{}-{}-{}", name, std::process::id(), nonce));
+        fs::create_dir_all(&directory).unwrap();
+        directory
+    }
+
+    #[test]
+    fn returns_an_image_as_a_data_url_with_its_own_media_type() {
+        let directory = cr322_directory("images");
+        for (file, media) in [
+            ("a.png", "image/png"),
+            ("b.JPG", "image/jpeg"),
+            ("c.jpeg", "image/jpeg"),
+            ("d.gif", "image/gif"),
+            ("e.webp", "image/webp"),
+            ("f.svg", "image/svg+xml"),
+        ] {
+            fs::write(directory.join(file), [1_u8, 2, 3]).unwrap();
+            let read = read_journey_document_at(&directory, file).unwrap();
+            assert_eq!(read.status, "ready", "{file}");
+            assert_eq!(read.preview_kind, "image", "{file}");
+            assert_eq!(
+                read.content.as_deref(),
+                Some(format!("data:{media};base64,AQID").as_str()),
+                "{file}"
+            );
+        }
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn refuses_an_image_over_its_own_bound_and_leaves_documents_to_theirs() {
+        let directory = cr322_directory("image-bound");
+        fs::write(directory.join("big.png"), vec![0_u8; IMAGE_PREVIEW_MAX_BYTES as usize + 1]).unwrap();
+        fs::write(directory.join("fits.png"), vec![0_u8; DOCUMENT_PREVIEW_MAX_BYTES as usize + 1]).unwrap();
+        assert_eq!(read_journey_document_at(&directory, "big.png").unwrap().reason.as_deref(), Some("oversized"));
+        // Over a document's bound, under an image's: the image is shown.
+        assert_eq!(read_journey_document_at(&directory, "fits.png").unwrap().status, "ready");
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn shows_a_text_file_whatever_it_is_called() {
+        let directory = cr322_directory("text");
+        for (file, body) in [
+            ("data.json", "{\"a\": 1}"),
+            ("run.log", "line one\nline two\n"),
+            ("Makefile", "all:\n\techo hi\n"),
+            ("notes.unknownext", "ação e reação"),
+            ("empty.dat", ""),
+        ] {
+            fs::write(directory.join(file), body).unwrap();
+            let read = read_journey_document_at(&directory, file).unwrap();
+            assert_eq!(read.status, "ready", "{file}");
+            assert_eq!(read.preview_kind, "text", "{file}");
+            assert_eq!(read.content.as_deref(), Some(body), "{file}");
+        }
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn does_not_show_a_binary_as_text_and_names_it_before_its_size() {
+        let directory = cr322_directory("binary");
+        fs::write(directory.join("archive.bin"), [0x50_u8, 0x4b, 0, 3, 4]).unwrap();
+        fs::write(directory.join("huge.bin"), vec![0_u8; DOCUMENT_PREVIEW_MAX_BYTES as usize + 1]).unwrap();
+        assert_eq!(read_journey_document_at(&directory, "archive.bin").unwrap().reason.as_deref(), Some("unsupported_type"));
+        assert_eq!(read_journey_document_at(&directory, "huge.bin").unwrap().reason.as_deref(), Some("unsupported_type"));
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn keeps_a_large_text_file_and_a_file_that_is_not_utf8_refused_as_before() {
+        let directory = cr322_directory("text-bounds");
+        fs::write(directory.join("large.log"), vec![b'x'; DOCUMENT_PREVIEW_MAX_BYTES as usize + 1]).unwrap();
+        fs::write(directory.join("latin.dat"), [0xe9_u8, b'a']).unwrap();
+        assert_eq!(read_journey_document_at(&directory, "large.log").unwrap().reason.as_deref(), Some("oversized"));
+        assert_eq!(read_journey_document_at(&directory, "latin.dat").unwrap().reason.as_deref(), Some("invalid_utf8"));
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn still_refuses_a_symbolic_link_to_an_image_outside_the_journey() {
+        let directory = cr322_directory("symlink");
+        let outside = cr322_directory("symlink-outside");
+        fs::write(outside.join("secret.png"), [1_u8, 2, 3]).unwrap();
+        std::os::unix::fs::symlink(outside.join("secret.png"), directory.join("link.png")).unwrap();
+        assert!(read_journey_document_at(&directory, "link.png").is_err());
+        fs::remove_dir_all(directory).unwrap();
+        fs::remove_dir_all(outside).unwrap();
+    }
+
+    #[test]
+    fn lists_an_image_as_one_and_leaves_the_rest_to_be_decided_by_its_content() {
+        assert_eq!(documentation_preview_kind(Path::new("a.PNG")), "image");
+        assert_eq!(documentation_preview_kind(Path::new("a.svg")), "image");
+        assert_eq!(documentation_preview_kind(Path::new("a.md")), "markdown");
+        assert_eq!(documentation_preview_kind(Path::new("a.txt")), "text");
+        assert_eq!(documentation_preview_kind(Path::new("a.json")), "unavailable");
+        assert_eq!(documentation_preview_kind(Path::new("Makefile")), "unavailable");
     }
 
     #[test]
