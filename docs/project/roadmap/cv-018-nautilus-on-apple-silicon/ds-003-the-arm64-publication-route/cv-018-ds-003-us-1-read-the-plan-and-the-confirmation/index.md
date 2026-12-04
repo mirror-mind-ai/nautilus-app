@@ -2,7 +2,7 @@
 
 # CV-018.DS-003.US-1 - Read the Plan and the Confirmation
 
-**Status:** 🟡 Ready for the Navigator's reading ([the plan and a confirmation](../index.md#for-us-1-the-plan-and-a-confirmation))
+**Status:** ✅ Done (accepted 2026-12-04)
 **Type:** User Story
 
 ---

@@ -2,7 +2,7 @@
 
 # CV-018.DS-003.TS-4 - The arm64 Release Guide
 
-**Status:** 🟢 Built on the branch (`ae820761`); record in [the story](../index.md#what-was-built-2026-12-04)
+**Status:** ✅ Done (accepted 2026-12-04)
 **Type:** Technical Story
 
 ---

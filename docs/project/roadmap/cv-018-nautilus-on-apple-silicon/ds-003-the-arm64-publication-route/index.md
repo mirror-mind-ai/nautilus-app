@@ -2,7 +2,7 @@
 
 # CV-018.DS-003 - The arm64 Publication Route
 
-**Status:** 🔵 In progress. Pulled by the Navigator on 2026-12-04, with the acceptance of DS-002; the [plan](plan.md) was approved the same day, and the [test guide](test-guide.md) holds the checks.
+**Status:** ✅ Done. Accepted by the Navigator on 2026-12-04 ("aceito a DS-003") after reading the plan and a confirmation; the code is on the branch `cv-018-nautilus-on-apple-silicon` and enters `main` when the Navigator says so. See the [plan](plan.md) and the [test guide](test-guide.md).
 
 ## Outcome
 
@@ -12,10 +12,10 @@ A second release route, run on the publisher's machine after the macOS x64 route
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| [CV-018.DS-003.TS-1](cv-018-ds-003-ts-1-the-arm64-names-lanes-and-download/index.md) | The arm64 Names, Lanes and Download | Technical Story | The arm64 download alias, its manifest, its checksums, its GitHub asset names and the lanes to write are one source, and none of them can collide with an x64 or Windows name | 🟢 Built on the branch (`ec9cf4b9`) |
-| [CV-018.DS-003.TS-2](cv-018-ds-003-ts-2-verify-what-the-host-serves/index.md) | Verify What the Host Serves | Technical Story | After publishing, every arm64 manifest, the download alias and the bytes behind them are fetched and compared with what was confirmed | 🟢 Built on the branch (`6350e673`) |
-| [CV-018.DS-003.TS-3](cv-018-ds-003-ts-3-the-route-prepare-and-publish/index.md) | The Route: Prepare and Publish | Technical Story | `plan`, `prepare`, `publish --yes` and `reset` fetch the CI bundle, verify it, sign it, stage it and publish it in stages that can be resumed, only after confirmation | 🟢 Built on the branch (`ae820761`) |
-| [CV-018.DS-003.TS-4](cv-018-ds-003-ts-4-the-arm64-release-guide/index.md) | The arm64 Release Guide | Technical Story | A guide says how the route is run, what it publishes and what it does not, beside the Windows one | 🟢 Built on the branch (`ae820761`) |
+| [CV-018.DS-003.TS-1](cv-018-ds-003-ts-1-the-arm64-names-lanes-and-download/index.md) | The arm64 Names, Lanes and Download | Technical Story | The arm64 download alias, its manifest, its checksums, its GitHub asset names and the lanes to write are one source, and none of them can collide with an x64 or Windows name | ✅ Done |
+| [CV-018.DS-003.TS-2](cv-018-ds-003-ts-2-verify-what-the-host-serves/index.md) | Verify What the Host Serves | Technical Story | After publishing, every arm64 manifest, the download alias and the bytes behind them are fetched and compared with what was confirmed | ✅ Done |
+| [CV-018.DS-003.TS-3](cv-018-ds-003-ts-3-the-route-prepare-and-publish/index.md) | The Route: Prepare and Publish | Technical Story | `plan`, `prepare`, `publish --yes` and `reset` fetch the CI bundle, verify it, sign it, stage it and publish it in stages that can be resumed, only after confirmation | ✅ Done |
+| [CV-018.DS-003.TS-4](cv-018-ds-003-ts-4-the-arm64-release-guide/index.md) | The arm64 Release Guide | Technical Story | A guide says how the route is run, what it publishes and what it does not, beside the Windows one | ✅ Done |
 | [CV-018.DS-003.US-1](cv-018-ds-003-us-1-read-the-plan-and-the-confirmation/index.md) | Read the Plan and the Confirmation | User Story | The Navigator reads the dry-run plan and the confirmation the route would ask for, and sees that x64 and Windows are not in it | 🟡 Candidate |
 
 ## Done Condition

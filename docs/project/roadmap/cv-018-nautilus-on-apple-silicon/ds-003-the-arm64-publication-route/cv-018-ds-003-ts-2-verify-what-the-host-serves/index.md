@@ -2,7 +2,7 @@
 
 # CV-018.DS-003.TS-2 - Verify What the Host Serves
 
-**Status:** 🟢 Built on the branch (`6350e673`); record in [the story](../index.md#what-was-built-2026-12-04)
+**Status:** ✅ Done (accepted 2026-12-04)
 **Type:** Technical Story
 
 ---

@@ -2,7 +2,7 @@
 
 # CV-018.DS-003.TS-3 - The Route: Prepare and Publish
 
-**Status:** 🟢 Built on the branch (`ae820761`); record in [the story](../index.md#what-was-built-2026-12-04)
+**Status:** ✅ Done (accepted 2026-12-04)
 **Type:** Technical Story
 
 ---
