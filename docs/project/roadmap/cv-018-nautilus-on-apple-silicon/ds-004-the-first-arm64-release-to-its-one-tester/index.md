@@ -61,3 +61,23 @@ State found: `alpha.35` was published on 2026-12-04 (tag `v0.4.0-alpha.35`, GitH
 - The tester's side: the Navigator gives him the arm64 DMG address after publication; he closes the Intel app, replaces it, opens it from the context menu the first time, and reports (US-1).
 
 **Not blocking:** CR325 (the arm64 watcher in CI) and CR326 (voice), both outside this release; the site (DS-005), which waits for the gate in its plan.
+
+## Prepared (2026-12-04)
+
+At the Navigator's word the release branch of alpha.35 was merged into `main` with `--no-ff` (`cd7807a2`; version now `0.4.0-alpha.35`; the whole suite on the
+result: 441 files, 3760 passed, 10 skipped) and **alpha.36 was prepared** on `release/v0.4.0-alpha.36`, worktree `~/.cache/nautilus-release-alpha36`, cut from the local
+`main` (not pushed): the version bump and the release note (`eb05931f`), then the generated preparation evidence. No push, tag, GitHub release or publication was made.
+
+- **What the release is.** Since alpha.35 no file of the app changed (`src`, `src-tauri/src`, `mirror-host`, `vendor`); only scripts, workflows and configuration did. So alpha.36
+  gives the Intel and Windows users an update that changes nothing but the version, and its note says so ("Nothing changes in the app you have"). Whether to wait for other work is
+  the Navigator's. The note's digest is what the app shows people who are offered the update.
+- **Gates, run for real** with a clean environment, a throwaway `HOME` (the shell of this session carries the production `MIRROR_*` and `PI_*` variables, so the route was not run with
+  it), the updater key through a read-only link and `CARGO_HOME` and `RUSTUP_HOME` pointing at the real toolchain: preflight ready, `npm test` passed, frontend build passed, `cargo test`
+  passed (676 passed, 15 ignored), `alpha:build` built. Artifacts: `Nautilus for Mirror_0.4.0-alpha.36_x64.dmg`
+  `7b8a16daa81d28bcc634220028966cbd5aa4961250d0061e478506a3ee09886c` and `Nautilus for Mirror.app.tar.gz` `c67368fe3b3eb12285dd0e0e475a68f9c94aa25236a3d5bf65efa2c044905193`.
+- **First real use of the two-lane change:** the derived manifest paths are 36 under `darwin/` and 36 under `darwin-x86_64/`, none under `darwin-aarch64/`.
+- **The arm64 bundle does not exist yet.** It is built by `macos-arm64-release.yml` from the tag, and the tag is made by `publish --yes`. A way to see it first: with `main` and the release branch pushed,
+  dispatch that workflow and `macos.yml` on the release branch head; the run's revision is the one the tag will have, so the route's `prepare` accepts it, and the artifact can be checked
+  from outside before anything is tagged. That needs two pushes, which are the Navigator's.
+- **What `publish --yes` of the x64 route will do**, as its confirmation lists: commit and push `main`, create and push the annotated tag, create the GitHub prerelease with the DMG,
+  stage and publish the updater artifacts and manifests, verify every polled URL, and emit and commit the evidence. Then the Windows route, then the arm64 route.
