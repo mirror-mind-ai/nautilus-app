@@ -2,7 +2,7 @@
 
 # CV-018.DS-002.TS-2 - A Descriptor That Binds the Bundle to Its Tag
 
-**Status:** 🟢 Built on the branch (`48e9b69b`); record in [the story](../index.md#what-was-built-2026-12-04)
+**Status:** ✅ Done (accepted 2026-12-04)
 **Type:** Technical Story
 
 ---

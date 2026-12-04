@@ -2,7 +2,7 @@
 
 # CV-018.DS-002.US-1 - Take the Bundle and Check It From Outside
 
-**Status:** 🟡 Checked by the agent from outside; awaiting the Navigator's reading ([the table](../index.md#first-run-and-checks-from-outside-2026-12-04))
+**Status:** ✅ Done (accepted 2026-12-04)
 **Type:** User Story
 
 ---

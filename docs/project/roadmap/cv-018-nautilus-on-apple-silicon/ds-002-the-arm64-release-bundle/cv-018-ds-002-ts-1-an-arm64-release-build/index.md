@@ -2,7 +2,7 @@
 
 # CV-018.DS-002.TS-1 - An arm64 Release Build
 
-**Status:** 🟢 Built on the branch (`ee4af50f`); record in [the story](../index.md#what-was-built-2026-12-04)
+**Status:** ✅ Done (accepted 2026-12-04)
 **Type:** Technical Story
 
 ---
