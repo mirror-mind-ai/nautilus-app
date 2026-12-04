@@ -47,7 +47,8 @@ import { DEFAULT_FIELD_TREE_SHARE } from "../domain/fieldDivider";
 import { ArtifactTypeIcon, artifactIconKind } from "./ArtifactTypeIcon";
 import { ArtifactContextMenu } from "./ArtifactContextMenu";
 import { ArtifactMarkdown } from "./ArtifactMarkdown";
-import { parentFolderPath } from "../domain/fieldFileActions";
+import { copyPathRefusalFor, parentFolderPath } from "../domain/fieldFileActions";
+import { copyArtifactPath } from "./artifactPathCopy";
 import { foldersToReadForFieldView, type RememberedFieldView } from "../domain/journeyViewMemory";
 
 type JourneyDocumentationBrowserProps = {
@@ -572,6 +573,15 @@ export function JourneyDocumentationBrowser({
     }
   }
 
+  // CR323: the item's whole path, for the person who wants to point the agent at it. A success is
+  // silent, as in a file manager; a clipboard that refuses is said.
+  async function copyFullPath(node: DocumentationNode) {
+    setArtifactMenu(undefined);
+    setArtifactActionError(undefined);
+    const result = await copyArtifactPath(documentationLocation(workspaceRoot, node.relativePath, homeDirectory).full);
+    if (result === "failed") setArtifactActionError("The path could not be copied.");
+  }
+
   // CR321: the folder a file lives in, which the viewer's own folder button cannot name.
   async function openContainingFolder(node: DocumentationNode) {
     setOpenError(undefined);
@@ -635,6 +645,8 @@ export function JourneyDocumentationBrowser({
           y={artifactMenu.y}
           returnFocusTo={artifactMenu.returnFocusTo}
           composerRefusal={composerRefusal}
+          pathRefusal={copyPathRefusalFor(documentationLocation(workspaceRoot, artifactMenu.node.relativePath, homeDirectory).full)}
+          onCopyPath={(node) => void copyFullPath(node)}
           onOpen={(node) => void (node.kind === "folder" ? openSelectedFolder(node) : openSelectedNode(node))}
           onTakeToComposer={(node) => onTakeToComposer(node.relativePath)}
           onReveal={(node) => void revealArtifact(node)}
