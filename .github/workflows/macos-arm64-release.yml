@@ -17,7 +17,6 @@ name: macOS arm64 release
 on:
   push:
     tags: ["v*"]
-    branches: ["cv-018-nautilus-on-apple-silicon"] # TEMPORARY: first run of the workflow, removed by the next commit
   workflow_dispatch:
 
 concurrency:

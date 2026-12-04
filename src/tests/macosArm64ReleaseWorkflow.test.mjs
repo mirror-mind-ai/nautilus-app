@@ -17,7 +17,7 @@ describe("the macOS arm64 release workflow", () => {
     expect(workflow).toMatch(/^ {2}push:\n {4}tags: \["v\*"\]/m);
     expect(workflow).toContain("workflow_dispatch:");
     expect(workflow).not.toMatch(/^\s+(schedule|pull_request):/m);
-    // TEMPORARY: one branch may trigger the first run; the next commit restores this check.
+    expect(workflow).not.toMatch(/branches:/);
   });
 
   it("never cancels a release build for a later push", () => {
