@@ -47,7 +47,7 @@ import { DEFAULT_FIELD_TREE_SHARE } from "../domain/fieldDivider";
 import { ArtifactTypeIcon, artifactIconKind } from "./ArtifactTypeIcon";
 import { ArtifactContextMenu } from "./ArtifactContextMenu";
 import { ArtifactMarkdown } from "./ArtifactMarkdown";
-import { foldersToReadForFieldView, type RememberedFieldView } from "./journeyViewMemory";
+import { foldersToReadForFieldView, type RememberedFieldView } from "../domain/journeyViewMemory";
 
 type JourneyDocumentationBrowserProps = {
   journeyId: string;
@@ -224,6 +224,7 @@ export function JourneyDocumentationBrowser({
       setTreeReloading(true);
     } else {
       viewOwnerRef.current = undefined;
+      setPreviewExpanded(rememberedView?.previewExpanded ?? false);
       setExpandedPaths(new Set());
       setSelectedNode(undefined);
       setBriefingSelected(true);
@@ -315,11 +316,15 @@ export function JourneyDocumentationBrowser({
   // CR320: the field's place goes to the app each time it changes, once the tree is the Journey's own.
   useEffect(() => {
     if (tree.status !== "ready" || viewOwnerRef.current !== journeyId) return;
-    if (briefingSelected) onViewChange(journeyId, { expandedPaths: [...expandedPaths], place: BRIEFING_PLACE });
+    if (briefingSelected) onViewChange(journeyId, { expandedPaths: [...expandedPaths], place: BRIEFING_PLACE, previewExpanded });
     else if (selectedNode) {
-      onViewChange(journeyId, { expandedPaths: [...expandedPaths], place: { kind: "node", relativePath: selectedNode.relativePath } });
+      onViewChange(journeyId, {
+        expandedPaths: [...expandedPaths],
+        place: { kind: "node", relativePath: selectedNode.relativePath },
+        previewExpanded,
+      });
     }
-  }, [expandedPaths, selectedNode, briefingSelected]);
+  }, [expandedPaths, selectedNode, briefingSelected, previewExpanded]);
 
   // CR260 iteration 5: one reload for both panels. The tree is read again and the place shown with
   // it; the briefing is not a workspace file, so Mirror is asked for it again (CR263).
