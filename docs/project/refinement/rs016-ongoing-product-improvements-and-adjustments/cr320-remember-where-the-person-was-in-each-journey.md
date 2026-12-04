@@ -2,7 +2,7 @@
 
 # CR320: Remember Where the Person Was in Each Journey
 
-**Status:** in_progress 2026-12-04; built on branch `cr320-remember-where-the-person-was` (`1b06bae1`, `09cdcc8b`); the first validation passed and the scope was widened, awaiting the second validation in the dev app
+**Status:** done 2026-12-04, on the Navigator's word after validating in the dev app; on branch `cr320-remember-where-the-person-was` (`1b06bae1`, `09cdcc8b`), not yet merged into `main`
 **Driver:** Navigator
 **Requested:** on 2026-12-04, in this Journey, as the first and second of six requests about the Agentic Field: "When I am navigating the tree and click on any other part of the app (for example I go to another tab or to another Journey), when I come back the tree is all closed again and I have to navigate again to the file I was on. The app should keep the position where I left the tree and the file I was viewing when I come back." And: "When I navigate between Journeys, the app should remember which tab I was on the last time I opened it. Today the open tab stays fixed while I switch Journeys, but that does not feel fluid."
 
@@ -79,6 +79,12 @@ Tests first again: `src/tests/cr320JourneyViewPersistence.test.ts` and the new c
 ### Observed, second round
 
 Nothing yet. The reading of the code says that a quit during the milliseconds between a click and the write is the only loss; that was not measured, and the Windows behaviour was not tried at all.
+
+## Closed
+
+On 2026-12-04, after the second round, the Navigator wrote: "CR Validada. Pode fechar." (the CR is validated, close it). The report does not say which steps of the second round were run, so this record claims none of them beyond that word. The first round had already passed on the Navigator's report, and the second round's Windows case (closing by the window's X) was not tried by me.
+
+Delivery: the branch is not merged into `main` and not pushed; the Navigator has not asked for either, and a release is its own act.
 
 ## Not Done
 
