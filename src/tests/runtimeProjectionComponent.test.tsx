@@ -368,7 +368,7 @@ describe("runtime projection component", () => {
     expect(html).toContain("Thinking · I need to figure out where these two files actually live");
     expect(html).toContain('class="runtime-reasoning-summary"');
     expect(html).toContain("ll need to search for them before comparing anything.");
-    expect(html).toContain("Reasoning truncated at the 8 KB block limit.");
+    expect(html).toContain("This thought is longer than the app keeps, so only its beginning is kept.");
     expect(html).toContain("Thinking · further reasoning elided at the turn limit");
     expect(html).toContain(">1 tool</span>");
     expect(cssSource).toContain(".runtime-reasoning-truncation");

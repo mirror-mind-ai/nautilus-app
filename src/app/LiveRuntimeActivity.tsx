@@ -80,7 +80,8 @@ export function LiveRuntimeActivity({
 
 function reasoningSizeLabel(text?: string): string | undefined {
   if (!text || text.length < 1024) return undefined;
-  return `${(text.length / 1024).toFixed(1)} KB`;
+  // Characters, because that is what the bound counts, and 1000 as the thousand (CR319).
+  return `${(text.length / 1000).toFixed(1)}k characters`;
 }
 
 function RuntimeAgentAction({
@@ -121,10 +122,10 @@ function RuntimeAgentAction({
         <div className="runtime-agent-action-body">
           {action.reasoningText ? <p className="runtime-reasoning-summary">{action.reasoningText}</p> : null}
           {action.truncated ? (
-            <p className="runtime-reasoning-truncation" role="note">Reasoning truncated at the 8 KB block limit.</p>
+            <p className="runtime-reasoning-truncation" role="note">This thought is longer than the app keeps, so only its beginning is kept.</p>
           ) : null}
           {action.elided ? (
-            <p className="runtime-reasoning-truncation" role="note">Reasoning elided at the 64 KB turn limit.</p>
+            <p className="runtime-reasoning-truncation" role="note">This turn's thinking already filled what the app keeps, so the rest was not kept.</p>
           ) : null}
           {action.operations.map((operation) => operation.kind === "compaction"
             ? <RuntimeCompaction key={operation.id} operation={operation} basePath={basePath} />
