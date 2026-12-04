@@ -14,9 +14,9 @@ import { spawnSync } from "node:child_process";
 import process from "node:process";
 import { parseSemver, releaseVersionAt } from "./release_candidate.mjs";
 import { CURRENT_RELEASE_LINE } from "./release_line.mjs";
-import { architectureLanes, assertArchiveArchitecture, defaultBaseUrl, manifestFor, manifestPaths, updaterArtifactName, webRootForBaseUrl } from "./private_update_publish.mjs";
+import { architectureLanes, assertArchiveArchitecture, defaultBaseUrl, manifestFor, manifestPaths, updaterArtifactName, updaterArtifactUrl, webRootForBaseUrl } from "./private_update_publish.mjs";
 import { releaseNotesUrl, releaseReadingFromSource } from "./release_notes.mjs";
-import { compareReleaseVersions, deriveRetainedVersions } from "./release_deploy.mjs";
+import { compareReleaseVersions, verifyPublishedLane } from "./release_deploy.mjs";
 import { releaseLineFor } from "./release_line.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -236,6 +236,72 @@ export function macosArm64PublicationCommands({ stageDir, sshHost = "szen-vps", 
     ...paths.map((path) => ["scp", [resolve(stageDir, "manifests", path), `${sshHost}:${webRoot}/${path}`]]),
     ["ssh", [sshHost, `set -e; sudo find ${shellQuote(webRoot)} -type d -exec chmod 755 {} +; sudo find ${shellQuote(webRoot)} -type f -exec chmod 644 {} +`]],
   ];
+}
+
+async function defaultFetchJson(url) {
+  const response = await fetch(url, { headers: { "cache-control": "no-cache" } });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+async function defaultFetchBinary(url) {
+  const response = await fetch(url, { headers: { "cache-control": "no-cache" } });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return Buffer.from(await response.arrayBuffer());
+}
+
+/// Blocking, like the other routes: every URL an arm64 app polls or a person downloads must serve this release, with the
+/// confirmed signature and the confirmed bytes. It fetches the arm64 lane and the arm64 download and nothing of x64.
+export async function verifyPublishedMacosArm64({
+  baseUrl, version, retainedVersions, expectedArchiveSha256, expectedDmgSha256, expectedSignature,
+  fetchJson = defaultFetchJson, fetchBinary = defaultFetchBinary,
+}) {
+  const releaseVersion = parseSemver(version);
+  for (const [label, digest] of [["archive", expectedArchiveSha256], ["DMG", expectedDmgSha256]]) {
+    if (!/^[0-9a-f]{64}$/.test(digest ?? "")) throw new Error(`Post-publication verification requires the confirmed ${label} digest.`);
+  }
+  if (!expectedSignature?.trim()) throw new Error("Post-publication verification requires the confirmed updater signature.");
+  const failures = [];
+  let checks = [];
+  try {
+    ({ checks } = await verifyPublishedLane({ baseUrl, version: releaseVersion, architecture: "arm64", retainedVersions, expectedSignature, fetchJson }));
+  } catch (error) {
+    failures.push(error instanceof Error ? error.message : String(error));
+  }
+  const served = async (url, expected) => {
+    try {
+      const bytes = await fetchBinary(url);
+      const digest = sha256(bytes);
+      if (digest !== expected) failures.push(`${url} serves ${digest} instead of the confirmed ${expected}.`);
+      return { url, sha256: digest, bytes: bytes.length };
+    } catch (error) {
+      failures.push(`${url} is unreachable: ${error instanceof Error ? error.message : String(error)}`);
+      return { url };
+    }
+  };
+  const archive = await served(updaterArtifactUrl(releaseVersion, baseUrl, "arm64"), expectedArchiveSha256);
+  const aliasUrl = latestMacosArm64DownloadManifestUrl(baseUrl);
+  let alias;
+  try {
+    alias = await fetchJson(aliasUrl);
+    if (alias?.version !== releaseVersion) failures.push(`${aliasUrl} announces ${alias?.version ?? "no version"} instead of ${releaseVersion}.`);
+    if (alias?.dmg !== latestMacosArm64DmgUrl(baseUrl)) failures.push(`${aliasUrl} points at ${alias?.dmg ?? "nothing"} instead of ${latestMacosArm64DmgUrl(baseUrl)}.`);
+    if (alias?.sha256 !== expectedDmgSha256) failures.push(`${aliasUrl} announces ${alias?.sha256 ?? "no digest"} instead of the confirmed ${expectedDmgSha256}.`);
+  } catch (error) {
+    failures.push(`${aliasUrl} is unreachable: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  const download = await served(latestMacosArm64DmgUrl(baseUrl), expectedDmgSha256);
+  const checksumsUrl = latestMacosArm64ChecksumsUrl(baseUrl);
+  const expectedChecksums = macosArm64Checksums({ name: CURRENT_RELEASE_LINE.macosArm64DownloadAlias, sha256: expectedDmgSha256 });
+  try {
+    if ((await fetchBinary(checksumsUrl)).toString("utf8").trim() !== expectedChecksums.trim()) {
+      failures.push(`${checksumsUrl} does not name ${CURRENT_RELEASE_LINE.macosArm64DownloadAlias} with the confirmed digest (checksums).`);
+    }
+  } catch (error) {
+    failures.push(`${checksumsUrl} is unreachable: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  if (failures.length > 0) throw new Error(`Post-publication verification of the arm64 publication failed:\n${failures.join("\n")}`);
+  return { status: "verified", checks, archive, download: { ...download, manifestUrl: aliasUrl, version: alias.version, checksumsUrl } };
 }
 
 function parseArguments(argv) {

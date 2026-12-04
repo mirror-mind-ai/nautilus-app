@@ -187,7 +187,7 @@ export async function verifyPublishedEndpoints({
 /// The manifests of one architecture's lanes, read from the host. The path of a lane is the only guard an arm64 app
 /// has and the updater installs whatever a manifest points at, so each manifest must serve the release, carry a
 /// signature and name the archive of this architecture and no other.
-export async function verifyPublishedLane({ baseUrl, version, architecture, retainedVersions, fetchJson = defaultFetchJson }) {
+export async function verifyPublishedLane({ baseUrl, version, architecture, retainedVersions, expectedSignature, fetchJson = defaultFetchJson }) {
   const lanes = architectureLanes[architecture];
   if (!lanes) throw new Error(`Unknown architecture "${architecture}".`);
   const releaseVersion = parseSemver(version);
@@ -201,6 +201,7 @@ export async function verifyPublishedLane({ baseUrl, version, architecture, reta
         const manifest = await fetchJson(url);
         if (manifest?.version !== releaseVersion) failures.push(`${url} serves ${manifest?.version ?? "no version"} instead of ${releaseVersion}.`);
         else if (typeof manifest.signature !== "string" || manifest.signature.trim().length === 0) failures.push(`${url} serves ${releaseVersion} without an updater signature.`);
+        else if (expectedSignature !== undefined && manifest.signature.trim() !== expectedSignature.trim()) failures.push(`${url} serves a signature other than the confirmed one.`);
         else if (manifest.url !== expectedArchive) failures.push(`${url} names the archive ${manifest.url ?? "none"} instead of the ${architecture} archive ${expectedArchive}.`);
         else checks.push({ url, version: manifest.version });
       } catch (error) {

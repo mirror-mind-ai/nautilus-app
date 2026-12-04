@@ -19,6 +19,7 @@ import {
   macosArm64PublicationCommands,
   retainedMacosArm64Versions,
   stageMacosArm64Publication,
+  verifyPublishedMacosArm64,
 } from "../../scripts/macos_arm64_release.mjs";
 
 const base = "https://updates.mirrormind.sh/nautilus";
@@ -144,5 +145,68 @@ describe("the arm64 names, lanes and download", () => {
       expect(text.join("\n")).not.toMatch(/nautilus-latest\.dmg|downloads\/macos\/latest\.json|darwin|windows/);
       expect(text.at(-1)).toContain("chmod");
     });
+  });
+});
+
+// CV-018.DS-003.TS-2: after publishing, every URL an arm64 app polls or a person downloads is read from the host and
+// compared with what was confirmed, because the updater installs whatever a manifest names.
+describe("verifying what the host serves for arm64", () => {
+  const archiveBytes = Buffer.from("archive bytes");
+  const dmgBytes = Buffer.from("dmg bytes");
+  const retainedVersions = ["0.4.0-alpha.35", VERSION];
+  const confirmed = { expectedArchiveSha256: sha(archiveBytes), expectedDmgSha256: sha(dmgBytes), expectedSignature: "SIG" };
+  const archiveUrl = updaterArtifactUrl(VERSION, base, "arm64");
+  const aliasManifest = (overrides = {}) => ({ version: VERSION, dmg: latestMacosArm64DmgUrl(base), sha256: sha(dmgBytes), ...overrides });
+
+  function host(overrides = {}) {
+    const files = {
+      [`${base}/macos-arm64/0.4.0-alpha.35/latest.json`]: { version: VERSION, signature: "SIG", url: archiveUrl },
+      [`${base}/macos-arm64/${VERSION}/latest.json`]: { version: VERSION, signature: "SIG", url: archiveUrl },
+      [latestMacosArm64DownloadManifestUrl(base)]: aliasManifest(),
+      [archiveUrl]: archiveBytes,
+      [latestMacosArm64DmgUrl(base)]: dmgBytes,
+      [latestMacosArm64ChecksumsUrl(base)]: Buffer.from(`${sha(dmgBytes)}  nautilus-latest-arm64.dmg\n`),
+      ...overrides,
+    };
+    const fetched = [];
+    return {
+      fetched,
+      fetchJson: async (url) => { fetched.push(url); if (!(url in files)) throw new Error("HTTP 404"); return files[url]; },
+      fetchBinary: async (url) => { fetched.push(url); if (!(url in files)) throw new Error("HTTP 404"); return files[url]; },
+    };
+  }
+  const verify = (h, extra = {}) => verifyPublishedMacosArm64({ baseUrl: base, version: VERSION, retainedVersions, ...confirmed, fetchJson: h.fetchJson, fetchBinary: h.fetchBinary, ...extra });
+
+  it("passes when every lane manifest, the archive, the download and its checksums are what was confirmed, reading nothing of x64", async () => {
+    const h = host();
+    const report = await verify(h);
+    expect(report.status).toBe("verified");
+    expect(report.checks).toHaveLength(2);
+    expect(report.archive).toMatchObject({ sha256: sha(archiveBytes), bytes: 13 });
+    expect(report.download).toMatchObject({ sha256: sha(dmgBytes), url: latestMacosArm64DmgUrl(base) });
+    expect(h.fetched.filter((url) => /darwin|windows|nautilus-latest\.dmg|downloads\/macos\/latest\.json/.test(url))).toEqual([]);
+  });
+
+  it("fails closed on a stale lane manifest or a signature other than the confirmed one", async () => {
+    await expect(verify(host({ [`${base}/macos-arm64/0.4.0-alpha.35/latest.json`]: { version: "0.4.0-alpha.35", signature: "SIG", url: archiveUrl } }))).rejects.toThrow(/0\.4\.0-alpha\.35\/latest\.json serves 0\.4\.0-alpha\.35/);
+    await expect(verify(host({ [`${base}/macos-arm64/${VERSION}/latest.json`]: { version: VERSION, signature: "OTHER", url: archiveUrl } }))).rejects.toThrow(/signature other than the confirmed/);
+  });
+
+  it("fails closed when a lane names the x64 archive", async () => {
+    const x64 = updaterArtifactUrl(VERSION, base);
+    await expect(verify(host({ [`${base}/macos-arm64/${VERSION}/latest.json`]: { version: VERSION, signature: "SIG", url: x64 } }))).rejects.toThrow(/macos-arm64.*archive/s);
+  });
+
+  it("fails closed on bytes that are not the confirmed ones, an unreachable file or a download manifest of another release", async () => {
+    await expect(verify(host({ [archiveUrl]: Buffer.from("tampered") }))).rejects.toThrow(/instead of the confirmed/);
+    await expect(verify(host({ [latestMacosArm64DmgUrl(base)]: Buffer.from("other") }))).rejects.toThrow(/instead of the confirmed/);
+    await expect(verify(host({ [latestMacosArm64ChecksumsUrl(base)]: Buffer.from(`${"0".repeat(64)}  nautilus-latest-arm64.dmg\n`) }))).rejects.toThrow(/checksums/i);
+    await expect(verify(host({ [latestMacosArm64DownloadManifestUrl(base)]: aliasManifest({ version: "0.4.0-alpha.35" }) }))).rejects.toThrow(/announces 0\.4\.0-alpha\.35/);
+    const missing = host(); await expect(verify({ ...missing, fetchBinary: async () => { throw new Error("HTTP 503"); } })).rejects.toThrow(/unreachable/);
+  });
+
+  it("refuses to run without the confirmed digests and signature", async () => {
+    await expect(verify(host(), { expectedArchiveSha256: "abc" })).rejects.toThrow(/digest/);
+    await expect(verify(host(), { expectedSignature: " " })).rejects.toThrow(/signature/);
   });
 });
