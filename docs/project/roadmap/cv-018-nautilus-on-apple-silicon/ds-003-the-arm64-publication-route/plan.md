@@ -13,7 +13,7 @@ The arm64 Publication Route
 
 ## Pull
 
-Pulled on 2026-12-04, with the acceptance of DS-002, whose bundle this route publishes. DS-004 rehearses it on a real Apple Silicon Mac.
+Pulled on 2026-12-04, with the acceptance of DS-002, whose bundle this route publishes. DS-004 uses it for the first arm64 release (the Navigator dropped the rehearsal on 2026-12-04).
 
 ## Objective
 
@@ -62,7 +62,7 @@ The publisher can take an arm64 bundle built from a tag to the host with one con
 - **TS-4** the guide, `docs/release/macos-arm64-release.md`, and a link from the release guides.
 - **US-1** the Navigator reads the `plan` output and the confirmation from a fake run.
 
-Out of scope: a real publication, the rehearsal path and the app that polls it (DS-004), the site (DS-005), the voice component (CR326), notarization.
+Out of scope: a real publication, the first release and the app that polls it (DS-004), the site (DS-005), the voice component (CR326), notarization.
 
 ## Order
 

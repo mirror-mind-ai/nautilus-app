@@ -20,7 +20,7 @@ A second release route, run on the publisher's machine after the macOS x64 route
 
 ## Done Condition
 
-The route's tests pass with fakes, a dry-run plan and a confirmation are accepted by the Navigator, and no real publication was made. The first real publication belongs to DS-004's rehearsal and then to a release.
+The route's tests pass with fakes, a dry-run plan and a confirmation are accepted by the Navigator, and no real publication was made. The first real publication is a release (DS-004; the Navigator dropped the rehearsal on 2026-12-04).
 
 ## What Was Built (2026-12-04)
 
@@ -43,7 +43,7 @@ with a fake world); TS-4's guide came with its test. All in `scripts/macos_arm64
 
 **What this does not show.** The route never touched the real key, the host or a release: every test uses fakes. `prepare` and `publish --yes` have not
 run for real; the real signer call (`tauri signer sign`, copied from the Windows route), `gh run download`, `gh release upload` and the `ssh`/`scp` commands are
-exactly as the other routes use them but are not exercised against the real thing until DS-004's rehearsal. The `plan` command did run for real
+exactly as the other routes use them but are not exercised against the real thing until the first arm64 release (DS-004, where `prepare` is run for real first). The `plan` command did run for real
 against this repository (it reads tags and GitHub releases, and writes nothing).
 
 ## For US-1: the Plan and a Confirmation

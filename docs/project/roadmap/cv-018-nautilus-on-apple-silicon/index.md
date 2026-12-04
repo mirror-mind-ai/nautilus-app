@@ -64,11 +64,11 @@ are the Navigator's hand-off.
 | [CV-018.DS-001](ds-001-the-update-lane-that-cannot-serve-the-wrong-architecture/index.md) | The Update Lane That Cannot Serve the Wrong Architecture | An arm64 app polls a path of its own and no step of the release can put an x64 archive there | ✅ Done |
 | [CV-018.DS-002](ds-002-the-arm64-release-bundle/index.md) | The arm64 Release Bundle | A tagged workflow builds the arm64 user-channel app without the updater signature, sealed ad hoc, and hands the publisher the `.app`, the updater archive and the DMG | ✅ Done |
 | [CV-018.DS-003](ds-003-the-arm64-publication-route/index.md) | The arm64 Publication Route | A script on the publisher's machine fetches the bundle, checks its architecture, signs the archive with the local key, publishes it with its own manifest and download, and verifies it, after the x64 route | ✅ Done |
-| [CV-018.DS-004](ds-004-the-rehearsal-on-a-real-apple-silicon-mac/index.md) | The Rehearsal on a Real Apple Silicon Mac | On a separate rehearsal path, a real arm64 Mac installs version N, is offered N+1, updates, reopens on N+1 with its data intact | 🔵 In progress |
+| [CV-018.DS-004](ds-004-the-first-arm64-release-to-its-one-tester/index.md) | The First arm64 Release, to Its One Tester | The first arm64 release goes out on the production channel and only the one tester with an Apple Silicon Mac uses it, replacing his Intel build; the proof that the app updates itself on arm64 is the next release | 🔵 In progress |
 | CV-018.DS-005 | The Site Offers Both | The site's downloads and install guides name both builds and drop "Intel only" (other Journey; the Navigator's hand-off) | 🟡 Candidate |
 
-DS-004 is the only gate that needs an arm64 Mac and a person, and nothing is published to the real channel before
-it passes.
+DS-004 is the only gate that needs an arm64 Mac and a person. The Navigator dropped the rehearsal (2026-12-04): the tester is the
+only arm64 user and nothing is advertised, so the production channel is the bench and the site waits until he is satisfied.
 
 ## Done Condition
 

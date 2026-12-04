@@ -13,7 +13,7 @@ The Update Lane That Cannot Serve the Wrong Architecture
 
 ## Pull
 
-The Navigator pulled DS-001 on 2026-12-04 ("puxe a DS-001"). It comes first in CV-018 because no arm64 build may be published, or even rehearsed, until an arm64 app has a path of its own that no x64 archive can reach.
+The Navigator pulled DS-001 on 2026-12-04 ("puxe a DS-001"). It comes first in CV-018 because no arm64 build may be published, or even tried, until an arm64 app has a path of its own that no x64 archive can reach.
 
 ## Objective
 
