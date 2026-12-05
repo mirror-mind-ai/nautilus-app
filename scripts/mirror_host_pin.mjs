@@ -517,7 +517,7 @@ async function main(argv) {
     console.log(`Mirror host bundle: ${result.outDir}`);
     return 0;
   }
-  console.error("Usage: mirror_host_pin.mjs verify | materialize | check | stage [--platform darwin-arm64|darwin-x64] [--replace]");
+  console.error("Usage: mirror_host_pin.mjs verify | materialize | check | stage [--platform darwin-arm64|darwin-x64|win-x64|linux-x64] [--replace]");
   return 2;
 }
 
