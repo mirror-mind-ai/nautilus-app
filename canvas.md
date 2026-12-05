@@ -18,8 +18,8 @@
 | **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🟡 Candidate · não selecionada |
-| ↳　DS-001 · The Bench and a Dev Run | 🔵 In progress · plano aprovado · TS-2 concluída · TS-1 a TS-4 e US-1 concluídas · falta a US-2, a leitura |
-| ↳↳　DS-001.US-2 · Read What Linux Costs | 🟡 Candidate · fecha a DS-001 |
+| ↳　DS-001 · The Bench and a Dev Run | 🔵 In progress · plano aprovado · TS-2 concluída · TS-1 a TS-4 e US-1 concluídas · US-2 escrita, aguarda a leitura do Navegador |
+| ↳↳　DS-001.US-2 · Read What Linux Costs | 🔵 In progress · escrita, falta a leitura do Navegador · fecha a DS-001 |
 | ↳　DS-002 · A Linux Host Runtime | 🟡 Candidate · depois da DS-001 |
 | ↳　DS-003 · A Shell That Behaves on Linux | 🟡 Candidate · depois da DS-001 |
 | ↳　DS-004 · A Linux Bundle and Its CI | 🟡 Candidate · depois da DS-002 |
