@@ -73,10 +73,17 @@ pub(crate) fn runtime_node_bin(runtime_dir: &Path) -> PathBuf {
 /// The Mirror host runtime's platform name, as `mirror-host/pin.json` and
 /// Node's own archives spell it (`win-x64`, not `win32-x64`).
 pub(crate) fn runtime_platform(arch: &str) -> Option<&'static str> {
-    match (std::env::consts::OS, arch) {
+    runtime_platform_for(std::env::consts::OS, arch)
+}
+
+/// `runtime_platform` for a given operating system, so every case is testable on any host. Linux is
+/// pinned for x86_64 only: ARM64 has no Node archive pinned and is refused by name.
+pub(crate) fn runtime_platform_for(os: &str, arch: &str) -> Option<&'static str> {
+    match (os, arch) {
         ("macos", "x86_64") => Some("darwin-x64"),
         ("macos", "aarch64") => Some("darwin-arm64"),
         ("windows", "x86_64") => Some("win-x64"),
+        ("linux", "x86_64") => Some("linux-x64"),
         _ => None,
     }
 }
@@ -482,5 +489,27 @@ mod tests {
             assert!(!executable_file(&file), "no execute bit, not executable on POSIX");
         }
         let _ = fs::remove_dir_all(&root);
+    }
+
+    // CV-016.DS-002.TS-4: the shell and the pin name the machine the same way. The function takes the
+    // operating system as an argument so each case runs on any host, the Linux one included.
+    #[test]
+    fn the_runtime_platform_names_each_machine_the_pin_names() {
+        assert_eq!(runtime_platform_for("macos", "x86_64"), Some("darwin-x64"));
+        assert_eq!(runtime_platform_for("macos", "aarch64"), Some("darwin-arm64"));
+        assert_eq!(runtime_platform_for("windows", "x86_64"), Some("win-x64"));
+        assert_eq!(runtime_platform_for("linux", "x86_64"), Some("linux-x64"));
+        // Linux on ARM64 is not pinned: it is refused by name, not guessed.
+        assert_eq!(runtime_platform_for("linux", "aarch64"), None);
+        assert_eq!(runtime_platform_for("freebsd", "x86_64"), None);
+        // Every name the shell gives is one `mirror-host/pin.json` pins a Node for.
+        let pin: serde_json::Value = serde_json::from_str(
+            &fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../mirror-host/pin.json")).unwrap(),
+        )
+        .unwrap();
+        for (os, arch) in [("macos", "x86_64"), ("macos", "aarch64"), ("windows", "x86_64"), ("linux", "x86_64")] {
+            let name = runtime_platform_for(os, arch).unwrap();
+            assert!(pin["node"]["platforms"][name].is_object(), "{name} is not pinned");
+        }
     }
 }
