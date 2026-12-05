@@ -81,3 +81,32 @@ result: 441 files, 3760 passed, 10 skipped) and **alpha.36 was prepared** on `re
   from outside before anything is tagged. That needs two pushes, which are the Navigator's.
 - **What `publish --yes` of the x64 route will do**, as its confirmation lists: commit and push `main`, create and push the annotated tag, create the GitHub prerelease with the DMG,
   stage and publish the updater artifacts and manifests, verify every polled URL, and emit and commit the evidence. Then the Windows route, then the arm64 route.
+
+## The arm64 Bundle of alpha.36, Built Before the Tag (2026-12-05)
+
+At the Navigator's word `main` (`c2523cdc`) and `release/v0.4.0-alpha.36` (`c9f11618`) were pushed, and `macos.yml` and `macos-arm64-release.yml` were dispatched on the
+release head. No tag, GitHub release or publication was made.
+
+| Run | Result |
+|-----|--------|
+| `macOS arm64 release` on the release head (`47515896152`) | green |
+| `macOS` on the release head (`47515893372`) | green |
+| `macOS` and `Windows` on the push of `main` (`47515877412`, `47515877404`) | green |
+
+The `macos.yml` run on the release head is the one the arm64 workflow looks for on a tag, so the tag run's check will find it. The tag guard and that check were skipped here (the ref is a branch)
+and have still not run.
+
+**The artifact, checked from outside** (empty folder `~/Downloads/nautilus-alpha36-arm64-check.zm2Y1C`, `python3 -I`, nothing executed, the DMG mounted read-only):
+
+- the digests and sizes of the archive (`90fec4c5…cdd578`) and the DMG (`13891177…07ef56`) match the descriptor, which names `v0.4.0-alpha.36` at revision `c9f11618abb162ffb67a1b3b82efbcb3ab644040`;
+- the archive holds one `Nautilus for Mirror.app` at its top and no stray file; identity `ai.mirrormind.nautilus`, name `Nautilus`, version `0.4.0-alpha.36`;
+- the main executable and the embedded Node are `Mach-O 64-bit executable arm64`; the runtime receipt says `darwin-arm64`;
+- the executable names only `https://updates.mirrormind.sh/nautilus/macos-arm64/{{current_version}}/latest.json`, and the shared lane appears 0 times;
+- the seal is ad hoc, `TeamIdentifier` not set, `Sealed Resources` version 2 with 808 files, and `codesign --verify --strict` says valid;
+- the DMG holds the app and an `Applications` link, and its app is the archive's app (`diff -r` clean, the same CDHash `98927edb`);
+- the route's own `verify` accepts the folder for this version and revision, and refuses it for another revision.
+
+The tag will point at the same commit, so a run on the tag rebuilds the same sources. The bytes differ between builds, as a comparison of this artifact with alpha.34's showed (another
+revision, other digests); the route signs whatever the run it selects produced.
+
+Still not seen: the app opening, the tag path of the workflow, `prepare` with the real `gh` and signer, and `publish --yes`.
