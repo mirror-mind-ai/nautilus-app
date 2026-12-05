@@ -2,7 +2,7 @@
 
 # CV-016.DS-001.TS-3 - The Source App Starts on the Bench
 
-**Status:** 🟡 Candidate
+**Status:** 🔵 In progress
 **Type:** Technical Story
 
 ---
@@ -56,3 +56,21 @@ These are predictions to be confirmed or refuted by the run, not findings.
 
 Another person can follow the record on a clean clone and meet the same first failure, or the same
 open window.
+
+## Record
+
+### Run 1, 2026-12-05, on the `Linux` VM, in `~/nautilus-app`
+
+Command: `node scripts/mirror_host_pin.mjs materialize`, the step the Mac note requires before the first
+`tauri:dev` of a new worktree.
+
+Stop, first failure:
+
+- Message: `Error: unsupported platform linux-x64`
+- Raised at: `scripts/mirror_host_pin.mjs:301` (`if (!PLATFORMS.includes(platform)) throw ...`), reached from
+  `materializeHost` and `main` (lines 500 and 525). Exit 1.
+- Owner: DS-002 (the pin knows only darwin-arm64, darwin-x64 and win-x64).
+
+Prediction 1 of the story ("the pin knows no `linux-x64`") is confirmed. Nothing was changed. The run
+stops here, as the plan asks: `tauri:dev` was not run, so the other two predictions (the `darwin`-only
+channel script and the window close behaviour) are still unobserved.
