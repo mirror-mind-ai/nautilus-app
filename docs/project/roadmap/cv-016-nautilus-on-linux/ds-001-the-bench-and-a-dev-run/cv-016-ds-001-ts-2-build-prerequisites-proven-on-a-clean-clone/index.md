@@ -2,7 +2,7 @@
 
 # CV-016.DS-001.TS-2 - Build Prerequisites Proven on a Clean Clone
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
 **Type:** Technical Story
 
 ---
@@ -94,3 +94,13 @@ unused `toml` dependency is not Linux's. None of this needs a change in TS-2.
 
 Round 1 is complete: the repository's dependencies install and the Rust shell passes a check on the bench.
 Round 2, on a fresh clone of `Linux 2`, follows the corrected guide and needs nothing added.
+
+### Round 2, 2026-12-05, on a clone of `Linux 2`
+
+The acceptance is met: the guide's Linux section, followed as written on a fresh clone, needed nothing added.
+The clone ran the five blocks of the section. Block 1 (`apt`) returned 0; the versions read node v24.23.0,
+npm 11.21.3, rustc and cargo 1.100.1, `pkg-config` webkit2gtk-4.1 2.52.6, git 2.43.0. `npm ls` shows the
+installed dependencies. `npm test` ended with the two failures the guide predicts (host pin zip and carry
+clone), and `npm run build` and `cargo check` passed. The cargo build downloaded 418 crates, so the cache was
+not reused. Disk on the guest after the round: 5.0 GiB free of 20 GiB (73% used). The Mac's free space after
+the round was not recorded.
