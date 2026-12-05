@@ -53,7 +53,7 @@ The suites of the pin pass on the Mac in a clean environment, and `node scripts/
 
 ## Record
 
-2026-12-05, by [CR328](../../../refinement/rs029-nautilus-on-linux/cr328-the-pin-names-linux-x64.md), commit `8754173c` on `cv-016-nautilus-on-linux`.
+2026-12-05, by [CR328](../../../../refinement/rs029-nautilus-on-linux/cr328-the-pin-names-linux-x64.md), commit `8754173c` on `cv-016-nautilus-on-linux`.
 
 - Tests first, red: three of the 17 failed for the right reasons (the platform list, the new linux-x64 pin test, the flipped `bundleConfig`). Green after the change: 17 passed; the 12 files that read the pin, 125 passed and 2 skipped; `verify` READY. All in a clean environment on the Mac.
 - **P1 confirmed:** `nodeArchiveName` needed no change; the name comes from the rule.
