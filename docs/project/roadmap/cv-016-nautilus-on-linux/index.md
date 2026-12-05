@@ -2,9 +2,9 @@
 
 # CV-016 - Nautilus on Linux
 
-**Status:** 🟡 Candidate. Captured from the Navigator on 2026-11-28 ("vamos atualizar o roadmap
+**Status:** 🔵 In progress. Captured from the Navigator on 2026-11-28 ("vamos atualizar o roadmap
 ariad para ele receber tudo o que vamos precisar fazer para portar o nautilus pra ele rodar em uma
-distribuição linux. Usarei o mint que acabamos de instalar como espaço de testes"); not selected. DS-001 was approved on 2026-11-29 as a measurement; no code of the app has been changed.
+distribuição linux. Usarei o mint que acabamos de instalar como espaço de testes"); selected by the Navigator on 2026-12-05, after the reading of DS-001.US-2 ("Seleciono a CV-016 e quero começar pela DS-002"). DS-001 was approved on 2026-11-29 as a measurement and is done; no code of the app has been changed yet.
 
 ## Outcome
 
@@ -75,6 +75,19 @@ default Mint, whether the frontend passes the
 WebKitGTK engine (the macOS 12 floor taught that an old WebKit rejects lookbehind, `.at()` and bare
 `color-mix()`), and how the embedded Node, Core and Pi behave under a home with accented characters. The bench carries WebKitGTK 2.50.3 and glibc 2.39, read on 2026-11-29 (TS-1).
 
+## The Bar: Basic Use on Linux (Navigator, 2026-12-05)
+
+The capability is done for its first release when, on the bench, a person can do all of this, in the Navigator's
+words: "fazer onboarding, configurar settings, trabalhar com jornadas e navegar nas conversas, enviar turnos, ler o
+conteúdo do chat, gerir o campo agêntico, ver o canvas, self update". What is not needed for that stays open.
+
+| Needed for basic use | Carried by |
+|----------------------|------------|
+| Onboarding, settings, Journeys, conversations, sending turns, reading the chat, the agentic field, the canvas | DS-002 (a host the app can start) and DS-003 (a shell that behaves) |
+| Self update | DS-004 (a bundle) and DS-005 (the updater route); this makes the artifact choice a blocker for DS-004 |
+
+Voice (DS-006) is outside the bar and may follow the first release.
+
 ## Open Before Planning
 
 - **Which artifact.** AppImage (one file, the updater can replace it) is the working proposal. A
@@ -87,7 +100,7 @@ WebKitGTK engine (the macOS 12 floor taught that an old WebKit rejects lookbehin
 - **FUSE.** AppImage needs `libfuse2`, which Ubuntu 24.04 no longer installs by default. Whether
   Nautilus asks the person to install it, extracts itself, or ships another way is a decision. On the bench the library is present (TS-1, 2026-11-29).
 - **Closing the window.** Quit, as on Windows, or stay in a tray, which Linux desktops do not
-  agree on. Proposed: quit.
+  agree on. **Decided 2026-12-05: quit**, the usual behaviour of Linux apps, following the Navigator's "vamos seguir ele".
 - **Voice.** Ship the first Linux build without it and say so, or build whisper.cpp for Linux first.
 - **Status of the first release.** Proposed: a preview, named as such in the app and on the site,
   until a second machine and a second desktop environment have run it.
@@ -103,8 +116,8 @@ refinement stream (RS029 is the next free number), as the Windows line was.
 
 | Code | Delivery Story | Outcome | Status |
 |------|----------------|---------|--------|
-| [CV-016.DS-001](ds-001-the-bench-and-a-dev-run/index.md) | The Bench and a Dev Run | The prerequisites for building on Mint are written down and the source app starts on the bench with `npm run tauri:dev`, with whatever it shows recorded, including the WebKitGTK version and the first visible breakages | 🔵 In progress |
-| CV-016.DS-002 | A Linux Host Runtime | The pin knows `linux-x64` and a checked Node for it, the host lays out its runtime, the lockfile filter takes glibc only, and the test that wanted the refusal now wants the layout | 🟡 Candidate |
+| [CV-016.DS-001](ds-001-the-bench-and-a-dev-run/index.md) | The Bench and a Dev Run | The prerequisites for building on Mint are written down and the source app starts on the bench with `npm run tauri:dev`, with whatever it shows recorded, including the WebKitGTK version and the first visible breakages | ✅ Done |
+| CV-016.DS-002 | A Linux Host Runtime | The pin knows `linux-x64` and a checked Node for it, the host lays out its runtime, the lockfile filter takes glibc only, and the test that wanted the refusal now wants the layout; the Rust shell names the platform (`runtime_platform`), so the first-run screen can make a home | 🟡 Planned, the first to begin |
 | CV-016.DS-003 | A Shell That Behaves on Linux | Window close, paths and XDG folders, opening links and revealing files, drag and drop of attachments and the first-run assistant work on the bench, each pinned by a test where the code can say so | 🟡 Candidate |
 | CV-016.DS-004 | A Linux Bundle and Its CI | `tauri.linux.conf.json` narrows the bundle to the chosen artifact, a workflow on `ubuntu-24.04` runs the suites and builds it, and starts the built app headless as the Windows CI starts the installer | 🟡 Candidate |
 | CV-016.DS-005 | Linux Updates and a Release Route | A tagged build is signed with the updater key outside CI, published at a Linux target of the updater endpoint, and an installed app updates and keeps its Journeys; the compatibility floor knows Linux; `docs/release/linux-release.md` exists | 🟡 Candidate |

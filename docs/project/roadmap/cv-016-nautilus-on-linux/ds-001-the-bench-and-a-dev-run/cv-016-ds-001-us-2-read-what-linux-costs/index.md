@@ -2,7 +2,7 @@
 
 # CV-016.DS-001.US-2 - Read What Linux Costs
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
 **Type:** User Story
 
 ---
@@ -120,3 +120,26 @@ refused.
 It does not select CV-016, open RS029 or create a CR. If the Navigator selects the capability, the work goes
 on a branch `cv-016-nautilus-on-linux` in a worktree under `~/.cache/`, cut from `origin/main`, as the working model
 of `AGENTS.md` asks, and each story is split into small CRs, test first.
+
+## The Navigator's Reading (2026-12-05)
+
+The Navigator read this file and said, in these words:
+
+> "Li a US-2. Seleciono a CV-016 e quero começar pela DS-002."
+
+On the order, the reading's proposal stands: DS-002 first. On the open decisions, the Navigator said:
+
+> "mantemos aberto o que não for bloqueante para termos o uso básico do app no linux (fazer onboarding, configurar settings, trabalhar com jornadas e navegar nas conversas, enviar turnos, ler o conteúdo do chat, gerir o campo agêntico, ver o canvas, self update)"
+
+On closing the window, after asking what is the most common behaviour in Linux apps: "Vamos seguir ele." The
+agent answered that the usual Linux desktop behaviour is to quit when the last window closes, with a tray icon being
+the exception that the desktops do not agree on, so the decision recorded is **quit**.
+
+What follows from those words, written by the agent:
+
+- CV-016 is selected. RS029 is not opened and no CR is created by these words; each is a separate word.
+- The bar of the capability is the list of basic use above (see the capability's file). Whatever is not needed for it
+  stays open: Wayland, ARM64, voice, the status of the first release, where the artifact is described.
+- **The artifact is not on the non-blocking side.** Self update is on the list, so the build has to be a file the
+  updater can replace, which makes the artifact choice (and with it FUSE) a blocker for DS-004 and DS-005. It is not
+  one for DS-002. The working proposal, an AppImage, stands until the Navigator says otherwise.

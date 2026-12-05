@@ -17,11 +17,9 @@
 | **CV-012 · A Canonical Core and Extensions** | 🟡 Candidate · extensões depois do lançamento |
 | **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
-| **CV-016 · Nautilus on Linux** | 🟡 Candidate · não selecionada |
-| ↳　DS-001 · The Bench and a Dev Run | 🔵 In progress · plano aprovado · TS-2 concluída · TS-1 a TS-4 e US-1 concluídas · US-2 escrita, aguarda a leitura do Navegador |
-| ↳↳　DS-001.US-2 · Read What Linux Costs | 🔵 In progress · escrita, falta a leitura do Navegador · fecha a DS-001 |
-| ↳　DS-002 · A Linux Host Runtime | 🟡 Candidate · depois da DS-001 |
-| ↳　DS-003 · A Shell That Behaves on Linux | 🟡 Candidate · depois da DS-001 |
+| **CV-016 · Nautilus on Linux** | 🔵 In progress · selecionada em 2026-12-05 · a DS-001 concluída · a meta é o uso básico no Linux, com self update · a DS-002 é a primeira |
+| ↳　DS-002 · A Linux Host Runtime | 🟡 Planned · a primeira a começar · nada construído |
+| ↳　DS-003 · A Shell That Behaves on Linux | 🟡 Candidate · depois da DS-002 · fechar a janela encerra o app |
 | ↳　DS-004 · A Linux Bundle and Its CI | 🟡 Candidate · depois da DS-002 |
 | ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate · depois da DS-004 |
 | ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |
