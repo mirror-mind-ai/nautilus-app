@@ -2,7 +2,7 @@
 
 # CR331: Name the Platform in the Rust Shell
 
-**Status:** in_progress 2026-12-05; built and tested on the Mac, the proof on the bench is still to run
+**Status:** in_progress 2026-12-05; built, tested on the Mac and proven on the bench, waiting for the Navigator's validation
 **Driver:** Navigator
 **Requested:** on 2026-12-05, in this Journey, approving the plan of CV-016.DS-002: "Abra a RS029 com uma CR por história (TS-1 a TS-4, US-1, US-2)". This CR carries the story CV-016.DS-002.TS-4.
 
@@ -23,9 +23,16 @@ On the branch, commit `6587ecbc` (`src-tauri/src/platform.rs`):
 - Green on the Mac, in a clean environment: the new test, the 22 tests of `mirror_host_bridge` and the 7 of `platform`. The bridge tests that panic on Linux (`this_platform` unwrapped `None`) resolve through this same function; that is only seen on the bench.
 - The worktree needs an empty `dist/index.html` for `cargo test` to compile (`generate_context!` demands the frontend folder); it is git-ignored and was made by hand.
 
+## On the bench, 2026-12-05
+
+The Navigator applied the three patches of TS-3 and TS-4 in the VM clone (`git am --3way`; on the VM the commits are `af2df175`, `6ef5e867` and `599e3f35`) and ran `cargo test` in `src-tauri`:
+
+**676 passed; 1 failed; 14 ignored**, in 36 s. The one failure is `journey_deletion::tests::a_project_folder_may_be_emptied_only_when_it_holds_nothing_it_must_not`, at `journey_deletion.rs:346`, the `/Volumes` assertion already recorded in DS-001 (it assumes a macOS path; DS-003 owns it). Before this change the bench gave 671 passed and 5 failed.
+
+**P5 is confirmed.** The four `mirror_host_bridge` tests that panicked on `None` now pass, and the one test added here passes too.
+
 ## Not Done
 
-- `cargo test` on the bench: the four bridge tests should pass, leaving the `/Volumes` test of the deletion guard as the one failure (DS-003).
 - Not validated by the Navigator, not merged into `main`, not pushed.
 
 ## Falsifier
