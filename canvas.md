@@ -18,7 +18,7 @@
 | **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🔵 In progress · selecionada em 2026-12-05 · a DS-001 concluída · a meta é o uso básico no Linux, com self update · a DS-002 é a primeira |
-| ↳　DS-002 · A Linux Host Runtime | 🟡 Planned · a primeira a começar · nada construído |
+| ↳　DS-002 · A Linux Host Runtime | 🟡 Planned · plano escrito, aguarda a aprovação do Navegador · 4 TS e 2 US · nada construído |
 | ↳　DS-003 · A Shell That Behaves on Linux | 🟡 Candidate · depois da DS-002 · fechar a janela encerra o app |
 | ↳　DS-004 · A Linux Bundle and Its CI | 🟡 Candidate · depois da DS-002 |
 | ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate · depois da DS-004 |
