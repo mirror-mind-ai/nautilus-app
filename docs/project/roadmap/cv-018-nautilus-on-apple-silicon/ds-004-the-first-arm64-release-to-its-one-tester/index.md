@@ -140,3 +140,7 @@ reports one verified URL where the lane has one manifest, which is right for a f
 **For the tester (the Navigator gives it to him).** Close the Intel Nautilus; download `https://updates.mirrormind.sh/nautilus/downloads/macos/nautilus-latest-arm64.dmg`; replace the app with the one in the DMG; open it from the
 context menu the first time (macOS refuses an unsigned app otherwise); and say: that it opens, the version it shows (0.4.0-alpha.36), that his Journeys and Conversations are as they were, how long the first
 opening took, and any prompt macOS showed. The way back is the Intel download from the site, which keeps his data.
+
+**Merged into `main` (2026-12-05).** `release/v0.4.0-alpha.36` was merged with `--no-ff` as `99ed9d36`; `main` now reads `0.4.0-alpha.36` and carries the release note, its index line and the four evidence files
+(preparation and the three publications). The whole suite on the result passes: 441 files, 3760 passed, 10 skipped.
+
