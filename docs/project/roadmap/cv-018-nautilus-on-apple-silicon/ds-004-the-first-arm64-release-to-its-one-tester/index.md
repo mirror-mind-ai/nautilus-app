@@ -17,7 +17,7 @@ A rehearsal would have meant a build on another channel, a second install and th
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
 | [CV-018.DS-004.TS-1](cv-018-ds-004-ts-1-the-arm64-steps-in-the-release-procedure/index.md) | The arm64 Steps in the Release Procedure | Technical Story | The release guide and the Journey's instruction say that the arm64 route follows the Intel and Windows ones, and under what word | 🟢 Built, on `main` since `2563f1d9` (`05b66c4f`) |
-| [CV-018.DS-004.US-1](cv-018-ds-004-us-1-the-release-and-the-install-on-a-real-mac/index.md) | The Release and the Install on a Real Mac | User Story | A release carries the arm64 bundle; the tester installs it from the DMG in place of the Intel app, opens it, and reports | 🟡 Candidate |
+| [CV-018.DS-004.US-1](cv-018-ds-004-us-1-the-release-and-the-install-on-a-real-mac/index.md) | The Release and the Install on a Real Mac | User Story | A release carries the arm64 bundle; the tester installs it from the DMG in place of the Intel app, opens it, and reports | 🟡 Reported working by the tester (2026-12-05); awaiting the Navigator's acceptance |
 | [CV-018.DS-004.US-2](cv-018-ds-004-us-2-the-update-to-the-next-release/index.md) | The Update to the Next Release | User Story | On the next release, the arm64 app offers the update, installs it and reopens on the new version with the tester's data | 🟡 Candidate |
 
 ## Done Condition
@@ -143,4 +143,16 @@ opening took, and any prompt macOS showed. The way back is the Intel download fr
 
 **Merged into `main` (2026-12-05).** `release/v0.4.0-alpha.36` was merged with `--no-ff` as `99ed9d36`; `main` now reads `0.4.0-alpha.36` and carries the release note, its index line and the four evidence files
 (preparation and the three publications). The whole suite on the result passes: 441 files, 3760 passed, 10 skipped.
+
+## Field Report: the Install (2026-12-05)
+
+The Navigator relayed the tester's words, in Portuguese: "instalei o dmg, rodei o app e funcionou direitinho. Já estou usando." In English: he installed the DMG, ran the app, it worked fine, and he is already using it.
+
+What that says, and what it does not:
+
+- **Said:** the arm64 build of alpha.36, published the day before through the route of DS-003, installs from the DMG on his Apple Silicon Mac, opens, works, and he is using it as his app now. It is the first real use of the published arm64 download.
+- **Not said, so not recorded as fact:** the version the app showed, whether his Journeys and Conversations were as before, how long the first opening took, whether macOS asked anything beyond the first-opening step, and whether the Intel app was removed or kept. The acceptance behavior of US-1 names the first two; the report implies them ("funcionou direitinho") without stating them. If the Navigator wants them settled, they are one message to him.
+- **It does not prove the update.** An app on 0.4.0-alpha.36 polls `macos-arm64/0.4.0-alpha.36/latest.json`, which serves 0.4.0-alpha.36 until a later release writes into it. The update to a later release (US-2) is still unseen, and the site (DS-005) still waits for it.
+
+The release the tester now runs is the one verified by the route and from outside; nothing in the report contradicts any of it.
 
