@@ -2,7 +2,7 @@
 
 # CV-016.DS-001.TS-4 - The Frontend Meets WebKitGTK
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
 **Type:** Technical Story
 
 ---
@@ -99,7 +99,7 @@ Only the last 30 lines were pasted. Result: **671 passed, 5 failed, 14 ignored**
 | `mirror_host_bridge::a_node_the_receipt_does_not_name_is_refused_in_its_own_words` | same | DS-002 |
 | `mirror_host_bridge::a_packaged_app_runs_the_runtime_it_carries_on_every_channel` | same | DS-002 |
 | `mirror_host_bridge::without_a_bundled_runtime_only_the_development_channel_falls_back_to_the_repository` | same | DS-002 |
-| `journey_deletion::a_project_folder_may_be_emptied_only_when_it_holds_nothing_it_must_not` | **cause not read**: the panic line was cut off the pasted tail | to be read |
+| `journey_deletion::a_project_folder_may_be_emptied_only_when_it_holds_nothing_it_must_not` | Panic at `journey_deletion.rs:346`: the assertion refuses `/Volumes` with "volume or system". On Linux `/Volumes` does not exist, so `project_folder_refusal` answers "does not exist" first (line 138). The folder is still refused; the test assumes a macOS path | The suite (DS-003 or a small CR) |
 
 The four bridge failures share one root: the Rust shell, like the pin script, has no name for `linux-x64`. That is
 the same gap as TS-3's `materialize` failure, seen from the native side, and it also bears on E7 (whether the app can
@@ -107,4 +107,30 @@ find a host at all).
 
 ### Still to observe
 
-E1 to E5 (the look of the first-run screen), E7 (`Create my Mirror`) and E8 (the surfaces behind a home).
+### The first-run screen (E1 to E5), reported by the Navigator
+
+The Navigator looked at fonts, colours, layout, the text fields, the menu and the keys and reported them all fine.
+That is his word in one line, with no per-item detail: E1 to E5 are **confirmed**, and what he saw is not described
+beyond "ok".
+
+### `Create my Mirror` (E7)
+
+The Navigator filled the form and clicked. The screen answered: "The Mirror host could not start: No Mirror host
+runtime is pinned for linux x86_64." **E7 is confirmed**: it does not finish, the screen names the missing runtime
+and nothing crashes. It is the same gap as the pin script and the four bridge tests, now seen by the person using
+the app. Owner: DS-002.
+
+### The surfaces behind a home (E8): not reached
+
+The four themes, the composer, a Markdown message with a link in bold and an attached image need a Mirror home, and a
+home needs the host. They were **not reached**, which is not a pass. They wait for DS-002, and then for a rerun of this
+check on the bench.
+
+### Summary
+
+| Result | Items |
+|--------|-------|
+| Confirmed | E1 to E5, E6, E7, E9 |
+| Not reached | E8 (blocked by the missing host) |
+| Failures with a cause | 4 Rust bridge tests and `materialize` and `Create my Mirror`: no name for `linux-x64` (DS-002); 1 Rust test and 1 `tar zip` test and 1 clone test: macOS assumptions in the suite |
+| Engine | WebKitGTK 2.52.6 passes the checks the macOS floor taught |
