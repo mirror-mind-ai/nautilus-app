@@ -69,4 +69,13 @@ The Navigator applied the two patches in the VM clone (`git am --3way`; on the V
 
 Not run yet: `stage`, and a second `materialize` that must refuse to overwrite. Side notes: the VM clone shows `package-lock.json` modified by its own `npm install`, which is not part of these changes; and the usage line of `mirror_host_pin.mjs` still lists only the two macOS platforms.
 
-- Still to run: `stage`, and the second `materialize` that must refuse.
+The Navigator then ran `stage` and a second `materialize`:
+
+| Command | Result |
+|---------|--------|
+| `node scripts/mirror_host_pin.mjs stage` | exit 0; `.mirror-host/bundle/linux-x64` holds `anthropic`, `bin`, `host.mjs`, `mirror-context.mjs`, `node`, `node_modules`, `pi`, `pi-auth.mjs`, `pi-install.mjs` and `pin-receipt.json`, the same list the Mac test expects; `node/bin` holds `node` only |
+| a second `materialize`, without `--replace` | exit 1, `Error: .../.mirror-host/runtime/linux-x64 already exists`, as the acceptance asks |
+
+All of the story's acceptance behavior has now been seen on the bench.
+
+Nothing is left to run; the story waits for the Navigator's validation of CR329.
