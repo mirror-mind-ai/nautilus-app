@@ -5,9 +5,8 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
-| **RS029 · Nautilus on Linux** | 🔄 ativa · 1 in_progress · 3 planned · uma CR por história da CV-016.DS-002 · a CR328 e a CR329 concluídas |
-| ↳　CR330 · Read libc in the Lockfile Filter | 🔵 in_progress · construída no branch (`35fa6231`) · falta a validação |
-| ↳　CR331 · Name the Platform in the Rust Shell | 🟡 planned · nada construído |
+| **RS029 · Nautilus on Linux** | 🔄 ativa · 1 in_progress · 2 planned · uma CR por história da CV-016.DS-002 · a CR328 a CR330 concluídas |
+| ↳　CR331 · Name the Platform in the Rust Shell | 🔵 in_progress · construída no branch (`6587ecbc`), o teste passa no Mac · falta o `cargo test` na bancada |
 | ↳　CR332 · Create My Mirror on the Linux Bench | 🟡 planned · nada construído |
 | ↳　CR333 · Connect a Provider and Send a Turn on Linux | 🟡 planned · nada construído |
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · a alpha.34, publicada em 2026-12-02, levou a CR314, a CR315, a CR316, a CR317 e a CR318, validadas em produção |
@@ -23,9 +22,8 @@
 | **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🔵 In progress · selecionada em 2026-12-05 · a DS-001 concluída · a meta é o uso básico no Linux, com self update · a DS-002 é a primeira |
-| ↳　DS-002 · A Linux Host Runtime | 🔵 In progress · plano aprovado em 2026-12-05 · TS-1 e TS-2 concluídas · TS-3 em curso · as outras 3 histórias não começaram |
-| ↳↳　DS-002.TS-3 · The Lockfile Filter Reads libc | 🔵 In progress · construída e testada no Mac (CR330) · falta a validação |
-| ↳↳　DS-002.TS-4 · The Shell Names the Platform | 🟡 Candidate |
+| ↳　DS-002 · A Linux Host Runtime | 🔵 In progress · plano aprovado em 2026-12-05 · TS-1 a TS-3 concluídas · TS-4 em curso · as outras 2 histórias não começaram |
+| ↳↳　DS-002.TS-4 · The Shell Names the Platform | 🔵 In progress · teste no Mac passa · falta o `cargo test` na bancada |
 | ↳↳　DS-002.US-1 · Create My Mirror on the Bench | 🟡 Candidate · depois da TS-4 |
 | ↳↳　DS-002.US-2 · Connect a Provider and Send a Turn | 🟡 Candidate · depois da US-1 |
 | ↳　DS-003 · A Shell That Behaves on Linux | 🟡 Candidate · depois da DS-002 · fechar a janela encerra o app |

@@ -14,8 +14,8 @@ Opened by the Navigator on 2026-12-05, after approving the plan of CV-016.DS-002
 |----|--------|--------|------|
 | 328 | [CR328](cr328-the-pin-names-linux-x64.md) | The Pin Names linux-x64 | done | validated 2026-12-05; on the branch, not merged |
 | 329 | [CR329](cr329-materialize-and-stage-a-linux-runtime.md) | Materialize and Stage a Linux Runtime | done | validated 2026-12-05 after the bench run; on the branch, not merged |
-| 330 | [CR330](cr330-read-libc-in-the-lockfile-filter.md) | Read libc in the Lockfile Filter | in_progress | built on the Mac, waiting for validation |
-| 331 | [CR331](cr331-name-the-platform-in-the-rust-shell.md) | Name the Platform in the Rust Shell | planned | planned, not built |
+| 330 | [CR330](cr330-read-libc-in-the-lockfile-filter.md) | Read libc in the Lockfile Filter | done | validated 2026-12-05; on the branch, not merged |
+| 331 | [CR331](cr331-name-the-platform-in-the-rust-shell.md) | Name the Platform in the Rust Shell | in_progress | built on the Mac, bench proof to run |
 | 332 | [CR332](cr332-create-my-mirror-on-the-linux-bench.md) | Create My Mirror on the Linux Bench | planned | planned, not built |
 | 333 | [CR333](cr333-connect-a-provider-and-send-a-turn-on-linux.md) | Connect a Provider and Send a Turn on Linux | planned | planned, not built |
 
