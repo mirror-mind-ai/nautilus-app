@@ -281,6 +281,33 @@ describe("the 0.3 runtime pin", { timeout: 30_000 }, () => {
     expect(BUNDLE_ENTRIES).not.toContain("node/include");
   });
 
+  // CV-016.DS-002.TS-2: Linux lays out, checks and stages as the other POSIX platforms do: the
+  // archive is a `tar.gz`, Node's binary is `node/bin/node`, and the receipt records no binary hash.
+  it.skipIf(windows)("lays out, checks and stages a Linux runtime, and refuses a Linux archive that is not the pinned one", async () => {
+    const work = mkdtempSync(join(tmpdir(), "mirror-host-linux-"));
+    const { pin: realPin, platform, outDir } = await fakeRuntime(work, "linux-x64");
+    expect(platform).toBe("linux-x64");
+    const receipt = JSON.parse(readFileSync(join(outDir, "pin-receipt.json"), "utf8"));
+    expect(receipt).toMatchObject({ platform: "linux-x64", node: { version: pin.node.version } });
+    expect(receipt.node).not.toHaveProperty("binarySha256");
+    expect(statSync(join(outDir, "node", "bin", "node")).mode & 0o111).toBe(0o111);
+    expect(checkRuntime({ root, pin: realPin, platform, dir: outDir })).toEqual([]);
+    const bundle = join(work, "bundle", platform);
+    stageBundle({ root, pin: realPin, platform, runtimeDir: outDir, outDir: bundle });
+    expect(readdirSync(join(bundle, "node", "bin"))).toEqual(["node"]);
+    expect(readdirSync(join(work, "bundle"))).toEqual(["linux-x64"]);
+
+    // The real pin's hash is not the fake archive's: nothing is laid out.
+    const other = mkdtempSync(join(tmpdir(), "mirror-host-linux-bad-"));
+    const archive = fakeNodeArchive(other, pin.node.version, "linux-x64");
+    mkdirSync(join(other, "runtime"));
+    await expect(materializeHost({
+      root, pin, platform: "linux-x64", outDir: join(other, "runtime", "linux-x64"), runVersionCheck: false,
+      fetchArchive: async (_url, destination) => writeFileSync(destination, readFileSync(archive)),
+    })).rejects.toThrow(/sha256 mismatch for node-v[\d.]+-linux-x64\.tar\.gz/);
+    expect(readdirSync(join(other, "runtime"))).toEqual([]);
+  });
+
   it.skipIf(windows)("refuses to stage a runtime the pin or the current host no longer describes, and keeps the old stage", async () => {
     const work = mkdtempSync(join(tmpdir(), "mirror-host-stage-"));
     const { pin: realPin, platform, outDir } = await fakeRuntime(work);
