@@ -72,4 +72,5 @@ Fourth reading, 2026-11-29, same guest:
 
 TS-1 is validated, and its facts are in its own file (2026-11-29).
 
-Open: TS-2, the Linux section of the setup guide, followed on a clone of `Linux 2`.
+TS-2, round 1 (2026-12-05): the Linux section was followed on `Linux`; frontend steps pass, the Rust check is
+still to run, and its record is in the story. Round 2 runs on a fresh clone of `Linux 2`.

@@ -124,5 +124,8 @@ fail conditions.
 
 ## Checkpoint
 
+Round 1 of TS-2 ran on `Linux` itself, not on a clone (proposed 2026-12-03, the Navigator ran it there);
+round 2 runs on a fresh clone of `Linux 2`. Everything else stands.
+
 Approved by the Navigator on 2026-11-29. Implementation follows the order above: TS-2 is next, on a
 clone of `Linux 2`.

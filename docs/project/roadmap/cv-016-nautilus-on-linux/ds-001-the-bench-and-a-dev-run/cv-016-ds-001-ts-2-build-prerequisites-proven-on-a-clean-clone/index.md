@@ -2,7 +2,7 @@
 
 # CV-016.DS-001.TS-2 - Build Prerequisites Proven on a Clean Clone
 
-**Status:** 🟡 Candidate
+**Status:** 🔵 In progress
 **Type:** Technical Story
 
 ---
@@ -49,3 +49,41 @@ Then the repository's dependencies install and the Rust shell passes a check,
 
 The Navigator, or an agent in the VM, runs the guide's Linux section on a clone the Navigator made, and
 the second run needs no correction. The clone is the Navigator's act in UTM.
+
+## Record
+
+### Round 1, 2026-12-05, on the `Linux` VM
+
+Run on `Linux`, not on a clone: the bench was clean of build tools, and it needs them for TS-3 anyway.
+`Linux 2` stays untouched for round 2. Mint 22.3 Xfce, X11, WebKitGTK 2.52.6 after the install.
+
+What the run needed that the guide, as first written, lacked or had wrong:
+
+| Finding | What happened | Change to the guide |
+|---------|---------------|---------------------|
+| Package list broken over lines | The multi-line `apt install` with `\` did not run past its first line; only `build-essential` was installed, `git` was missing | One line, `-y` |
+| `sqlite3` missing | `cv010Phase3AccountCheck` failed twice: `/usr/bin/sqlite3` not found. With the package installed, its four tests pass | `sqlite3` added to the list |
+| `apt install rustup` | The distribution packages `rustup`; it was run instead of the script, then removed. The guide's route (the official script) ran | Guide says not to use the distribution package, and loads `~/.cargo/env` |
+| Node 24 route | Left open in the draft. NodeSource (`setup_24.x`, then `apt install nodejs`) gave v24.23.0 and npm 11.21.3 | Route fixed in the guide |
+| WebKitGTK moved | `libwebkit2gtk-4.1-0` went from 2.50.3 (TS-1) to 2.52.6 when the packages were installed | None; TS-4 measures 2.52.6 |
+| `esbuild` warning | `npm install` warned that the postinstall of `esbuild@0.28.2` is not covered by `allowScripts`; `npm run build` passed regardless | None; a note, not a gap |
+
+What ran:
+
+| Step | Result |
+|------|--------|
+| `npm install` | 112 packages in 7 s; npm audit reports 6 vulnerabilities (1 moderate, 3 high, 2 critical), the same dependency tree as on macOS |
+| `npm test` | 3752 passed, 4 failed, 12 skipped; 3 of 439 files failed; 189 s |
+| `npm run build` | `tsc` and Vite passed; 420 modules; one chunk over 500 kB (a warning) |
+| The Rust check | **Not run yet** |
+
+The four failures, read in the source:
+
+| Test | Cause | Owner |
+|------|-------|-------|
+| `cv010Phase3AccountCheck` (2) | `sqlite3` not installed | The guide, fixed |
+| `cv010HostPin`, "records the Windows Node binary's own hash" | The test builds a zip with `tar --format zip`; GNU tar does not know it, the macOS bsdtar does | The suite; DS-004 or a small CR |
+| `cv013Ds003CarryState`, "copies the same when the disk cannot clone" | The test expects the first copy to be a clone; ext4 does not clone, APFS does | The suite; DS-003 or a small CR |
+
+Round 1 is not complete: the acceptance asks for a working Rust check, and `cargo check` has not run.
+Round 2, on a fresh clone of `Linux 2`, follows the corrected guide and needs nothing added.

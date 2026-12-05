@@ -56,36 +56,34 @@ pi --version
 
 **Draft.** Linux is not a supported platform yet (CV-016, a candidate). This section holds what the
 Tauri 2 documentation lists for Debian and Ubuntu, and it counts as true only after it has been
-followed, line by line, on a clean clone of the test VM (CV-016.DS-001.TS-2). Fedora, Arch, Debian
+followed, line by line, on a clean clone of the test VM (CV-016.DS-001.TS-2; round 1 ran on 2026-12-05, the Rust check and round 2 are still to run). Fedora, Arch, Debian
 itself and Wayland sessions are untested. Of the rest of this guide, only sections 2 and 3 apply on
 Linux: the others name macOS tools (Finder, the app bundle, `promote:production`).
 
-System packages, from the Tauri 2 prerequisites page for Debian, plus `git`, which the page does not
-list:
+System packages: the Debian list from the Tauri 2 prerequisites page, plus `git` and `sqlite3`, which
+the page does not list (the test suite calls `/usr/bin/sqlite3`). Paste it as the single line below;
+the same list broken over several lines with `\` did not survive pasting into a terminal on the bench.
 
 ```bash
-sudo apt update
-sudo apt install libwebkit2gtk-4.1-dev \
-  build-essential \
-  curl \
-  wget \
-  file \
-  libxdo-dev \
-  libssl-dev \
-  libayatana-appindicator3-dev \
-  librsvg2-dev \
-  git
+sudo apt update && sudo apt install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev git sqlite3
 ```
 
-Rust, with the installer Tauri's page names (read the script before running it, as the page advises):
+Rust, with the installer Tauri's page names (read the script before running it, as the page advises).
+Choose the default installation, then load it into the open terminal. Do not use the distribution's
+`rustup` package.
 
 ```bash
 curl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf | sh
+. "$HOME/.cargo/env"
 ```
 
-Node.js 24, the version the CI workflows use. The distribution's own `nodejs` package is older, so
-install Node 24 with a version manager or the NodeSource repository. The exact route is chosen when
-this section is proven.
+Node.js 24, the version the CI workflows use, from the NodeSource repository (the distribution's own
+`nodejs` package is older):
+
+```bash
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+sudo apt install -y nodejs
+```
 
 Verify:
 
@@ -95,7 +93,23 @@ npm --version
 rustc --version
 cargo --version
 pkg-config --modversion webkit2gtk-4.1
+git --version
 ```
+
+Get the code and run the frontend checks (section 2 below, with the clone it assumes):
+
+```bash
+git clone https://github.com/mirror-mind-ai/nautilus-app.git ~/nautilus-app
+cd ~/nautilus-app
+npm install
+npm test
+npm run build
+```
+
+`npm test` takes about three minutes on two CPUs. On Linux Mint 22.3 (ext4) two tests fail by design
+of the suite, not of the guide, and are recorded as findings of CV-016.DS-001: the host pin test that
+builds a zip with `tar --format zip` (GNU tar cannot), and the carry test that expects a copy-on-write
+clone (ext4 cannot). Any other failure is a gap in this section.
 
 ## 1. Prepare Mirror Dev
 
