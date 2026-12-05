@@ -74,3 +74,37 @@ Stop, first failure:
 Prediction 1 of the story ("the pin knows no `linux-x64`") is confirmed. Nothing was changed. The run
 stops here, as the plan asks: `tauri:dev` was not run, so the other two predictions (the `darwin`-only
 channel script and the window close behaviour) are still unobserved.
+
+### Run 2, 2026-12-05, 13:46 on the VM clock, same clone, host not materialized
+
+Command: `npm run tauri:dev` from a clean environment (`env -i`, a temporary `HOME`, the real `CARGO_HOME`
+and `RUSTUP_HOME`, `DISPLAY` and `XAUTHORITY` passed), after run 1 had failed. Source: a screenshot of the
+guest's desktop taken by the Navigator.
+
+Result: **a window opened.** The shell compiled (`Finished dev profile`, then `Running target/debug/mirror-desktop`)
+and the app showed its first-run screen.
+
+What the window shows:
+
+- Title bar `Nautilus for Mirror Dev`, with the native GTK menu `Edit`, `Window`, `Help` under it.
+- The nautilus icon, the label `NAUTILUS FOR MIRROR` and the heading `Create your Mirror`.
+- The text: "Your Mirror keeps your Journeys, Conversations and memory in one folder on this computer. Nothing outside it is written."
+- Two empty fields: `What should your Mirror call you?` and `Your Mirror name`.
+- The line `Your Mirror home will be ~/Mirror Homes/...`.
+- Two buttons, `Create my Mirror` and `Create it in another folder...`; and below, `Already have a Mirror home made by Nautilus?` with `Open an existing Mirror home...`.
+- Dark theme, text and icon render sharply; nothing visible is cut or missing.
+
+What the terminal shows besides the Rust warnings seen in TS-2: repeated `libEGL warning: DRI3 error: Could not get DRI3 device`,
+`egl: failed to create dri2 screen` and `DRI2: failed to create screen` (the VM has no GPU acceleration; the window still
+rendered), and a Babel note that it deoptimised `src/app/App.tsx` because it exceeds 500 kB (not Linux's).
+
+Against the predictions:
+
+- Prediction 1 (the pin has no `linux-x64`, the host may be missing): **partly confirmed.** `materialize` refuses
+  `linux-x64` (run 1), but the dev run opens the first-run screen without the host. Whether `Create my Mirror` can
+  work without it was not tried, and the screen was not clicked through.
+- Prediction 2 (`mirror_desktop_channel.mjs` refuses darwin-only actions, `tauri:dev` not among them): **consistent**:
+  `tauri:dev` ran. The script's refusals were not exercised.
+- Prediction 3 (closing the window does not quit): **not observed yet.**
+
+Still open in this story: closing the window and what the terminal does. The first-run screen was not submitted.
