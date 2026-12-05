@@ -18,9 +18,7 @@
 | **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🟡 Candidate · não selecionada |
-| ↳　DS-001 · The Bench and a Dev Run | 🔵 In progress · plano aprovado · TS-2 concluída · TS-3 com a janela aberta, falta observar o fechar |
-| ↳↳　DS-001.TS-3 · The Source App Starts on the Bench | 🔵 In progress · a janela abriu na tela de primeiro uso · falta observar o fechar da janela |
-| ↳↳　DS-001.TS-3 · The Source App Starts on the Bench | 🟡 Candidate · depois da TS-2 |
+| ↳　DS-001 · The Bench and a Dev Run | 🔵 In progress · plano aprovado · TS-2 concluída · TS-3 concluída · TS-4 e US-1 a seguir |
 | ↳↳　DS-001.TS-4 · The Frontend Meets WebKitGTK | 🟡 Candidate · depois da TS-3 |
 | ↳↳　DS-001.US-1 · See the App Open on the Bench | 🟡 Candidate · depois da TS-3 |
 | ↳↳　DS-001.US-2 · Read What Linux Costs | 🟡 Candidate · fecha a DS-001 |

@@ -2,7 +2,7 @@
 
 # CV-016.DS-001.TS-3 - The Source App Starts on the Bench
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
 **Type:** Technical Story
 
 ---
@@ -107,4 +107,15 @@ Against the predictions:
   `tauri:dev` ran. The script's refusals were not exercised.
 - Prediction 3 (closing the window does not quit): **not observed yet.**
 
-Still open in this story: closing the window and what the terminal does. The first-run screen was not submitted.
+### Run 2, closing the window
+
+The Navigator clicked the window's close button: the window closed and the process kept running; the terminal did
+not return to its prompt, and he ended it with Ctrl+C. Prediction 3 is **confirmed** (`close_quits_app` is true only
+for Windows in `src-tauri/src/main.rs`). Owner: DS-003.
+
+### Summary
+
+The dev run opens the first-run screen on Mint without a materialized host; `materialize` itself refuses `linux-x64`
+(DS-002). Closing the window leaves the process running (DS-003). The first-run screen was never submitted, so whether
+`Create my Mirror` works without a host is unobserved and goes to US-1 or DS-002. The acceptance is met: a window
+opened and what the first-run assistant asks for is recorded.
