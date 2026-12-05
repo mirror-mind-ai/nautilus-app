@@ -110,3 +110,33 @@ The tag will point at the same commit, so a run on the tag rebuilds the same sou
 revision, other digests); the route signs whatever the run it selects produced.
 
 Still not seen: the app opening, the tag path of the workflow, `prepare` with the real `gh` and signer, and `publish --yes`.
+
+## Published (2026-12-05)
+
+At the Navigator's word "publique a alpha.36" the three routes ran in order, each from the dedicated release worktree, each verified:
+
+| Route | Result |
+|-------|--------|
+| x64 (`release:deploy publish --yes`) | tag `v0.4.0-alpha.36` at `eb05931f`, GitHub prerelease, **72 polled URLs verified** (two lanes, 36 each; the first release with no `darwin-aarch64`) |
+| Windows (`release:windows prepare`, then `publish --yes`) | **72 URLs verified**, installer `32fc92b4…e6f0` |
+| arm64 (`release:macos-arm64 prepare`, then `publish --yes`) | run `47516860454` of the tag, archive `f38aeeae…b02a`, DMG `f6150cb5…42b2`, manifest `macos-arm64/0.4.0-alpha.36/latest.json`, **1 polled URL verified** |
+
+The route's own verification was then repeated from outside: the arm64 manifest serves 0.4.0-alpha.36 and names the arm64 archive, whose bytes match the confirmed digest; the download `nautilus-latest-arm64.dmg`,
+`SHA256SUMS-macos-arm64.txt` and `latest-arm64.json` agree with each other and with the DMG; a lane file for another version (`macos-arm64/0.4.0-alpha.35`) answers 404, as no arm64 app can be on it;
+`darwin/`, `darwin-x86_64/` and `windows/` still name the x64 archive and the Windows installer and no arm64 file (the word "arm64" appears in those manifests only in the note's text); the old
+`darwin-aarch64/` manifests remain on the host, unpolled.
+
+**What the tag path showed (first time it ran).** The tag guard passed. The check that `macos.yml` was green for the revision **stopped the run, as designed**, and for a reason the plan had wrong: the tag points
+at the version-bump commit (`eb05931f`), not at the head of the release branch (`c9f11618`, with the evidence commits on top), so the `macos.yml` run dispatched on the branch head did not count. The remedy
+that worked was to dispatch `macos.yml` on the tag and re-run the failed arm64 run (attempt 2, green); the guide says so now. The arm64 bundle checked from outside on the branch head (`c9f11618`) is therefore
+not the one that was published; the published one is the tag run's, which `prepare` verified (descriptor, shape, architecture) and signed.
+
+**Two things to fix, not blocking.** The arm64 route's evidence commit carries a message with the file name in it ("... Nautilus for Mirror v0.4.0-alpha.36-macos-arm64-publication-2026-12-05.md"); and the evidence
+reports one verified URL where the lane has one manifest, which is right for a first release but reads thin.
+
+**Not seen.** The app opening and updating on an Apple chip: that is the tester (US-1), and then a release after this one (US-2). The release branch `release/v0.4.0-alpha.36` carries the three evidence commits and is not yet merged into
+`main`, which says `0.4.0-alpha.35`.
+
+**For the tester (the Navigator gives it to him).** Close the Intel Nautilus; download `https://updates.mirrormind.sh/nautilus/downloads/macos/nautilus-latest-arm64.dmg`; replace the app with the one in the DMG; open it from the
+context menu the first time (macOS refuses an unsigned app otherwise); and say: that it opens, the version it shows (0.4.0-alpha.36), that his Journeys and Conversations are as they were, how long the first
+opening took, and any prompt macOS showed. The way back is the Intel download from the site, which keeps his data.

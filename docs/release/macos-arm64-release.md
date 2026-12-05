@@ -47,7 +47,9 @@ node scripts/macos_arm64_release.mjs reset                # forget the prepared 
 
 1. **The tag and its run.** The tag must exist (the x64 route made it). The workflow runs on the tag; if it did not, start it with
    `gh workflow run macos-arm64-release.yml --ref <tag>`. Before building, the workflow checks that `macos.yml` was green for the
-   revision; if it was not, dispatch `macos.yml` on the tag.
+   tag's revision. The tag points at the version-bump commit, not at the head of the release branch (the evidence commits
+   come after it), so a `macos.yml` run dispatched on the branch head does not count. Dispatch it on the tag
+   (`gh workflow run macos.yml --ref <tag>`), and when it is green re-run the failed arm64 run (`gh run rerun <id>`).
 2. **`prepare`** finds the successful run of the tag's revision, downloads its artifact, and checks it: the descriptor against the
    tag and revision, the digests, the archive's shape and the architecture of its executables.
 3. **Signing and staging.** The archive is signed, the signature is verified, and the publication is staged under `.tmp/`.
