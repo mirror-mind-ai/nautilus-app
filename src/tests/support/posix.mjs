@@ -3,6 +3,7 @@
 // Mode, lsof, /bin/sleep — and those are skipped there rather than failing for the wrong reason.
 // Everything else runs on both, including tar: Windows ships bsdtar in System32, and the Git Bash
 // tar that may sit first on a developer's PATH reads `C:\…` as a remote host.
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -13,6 +14,15 @@ export function systemTar() {
   if (!windows) return "/usr/bin/tar";
   const system = join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe");
   return existsSync(system) ? system : "tar";
+}
+
+/** Whether the system tar can write a zip: bsdtar (macOS, Windows) can, GNU tar (most Linux) cannot. */
+export function tarWritesZip() {
+  try {
+    return execFileSync(systemTar(), ["--version"], { encoding: "utf8" }).includes("bsdtar");
+  } catch {
+    return false;
+  }
 }
 
 /** Why a POSIX-only test is skipped on Windows; appended to the test name by `posixOnly`. */
