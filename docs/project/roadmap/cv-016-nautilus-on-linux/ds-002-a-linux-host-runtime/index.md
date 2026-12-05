@@ -2,7 +2,7 @@
 
 # CV-016.DS-002 - A Linux Host Runtime
 
-**Status:** 🟡 Planned. Selected by the Navigator on 2026-12-05; the [plan](plan.md) is written and waits for approval. Nothing is built.
+**Status:** 🔵 In progress. Selected by the Navigator on 2026-12-05; the [plan](plan.md) was approved the same day, with patches pasted on the VM and no push. Refinement stream [RS029](../../../refinement/rs029-nautilus-on-linux/index.md), one CR per story (CR328 to CR333). TS-1 is built on the branch.
 
 ## Outcome
 

@@ -2,8 +2,11 @@
 
 # Plan - CV-016.DS-002 A Linux Host Runtime
 
-**Status:** written 2026-12-05, **waiting for the Navigator's approval**. No branch, refinement stream or CR exists,
-and no code has changed.
+**Status:** approved by the Navigator on 2026-12-05, as written: the official glibc Node, the glibc filter in DS-002,
+the order scripts, then Rust, then the user stories, and the code reaching the VM as patches (`git format-patch`,
+`git am`), with no push. The same day the refinement stream [RS029](../../../refinement/rs029-nautilus-on-linux/index.md)
+was opened with one CR per story (CR328 to CR333), and the branch `cv-016-nautilus-on-linux` and its worktree
+`~/.cache/nautilus-cv016` were cut from `origin/main` (`43dbda95`).
 
 ## Pull
 

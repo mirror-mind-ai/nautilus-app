@@ -1,0 +1,22 @@
+[< Refinement Workbench](../index.md)
+
+# RS029 - Nautilus on Linux
+
+**Status:** active
+
+## Framing
+
+Opened by the Navigator on 2026-12-05, after approving the plan of CV-016.DS-002: "Abra a RS029 com uma CR por história". It carries the small, test-first changes of the capability [CV-016](../../roadmap/cv-016-nautilus-on-linux/index.md), one Change Request per story of [DS-002](../../roadmap/cv-016-nautilus-on-linux/ds-002-a-linux-host-runtime/index.md), as the Windows line did. The code lives on the branch `cv-016-nautilus-on-linux`, in a worktree under `~/.cache/`, and reaches the Linux bench as patches pasted by the Navigator; nothing is pushed.
+
+## Change Requests
+
+| CR | Change | Status | Note |
+|----|--------|--------|------|
+| 328 | [CR328](cr328-the-pin-names-linux-x64.md) | The Pin Names linux-x64 | in_progress | built on the Mac, waiting for validation |
+| 329 | [CR329](cr329-materialize-and-stage-a-linux-runtime.md) | Materialize and Stage a Linux Runtime | planned | planned, not built |
+| 330 | [CR330](cr330-read-libc-in-the-lockfile-filter.md) | Read libc in the Lockfile Filter | planned | planned, not built |
+| 331 | [CR331](cr331-name-the-platform-in-the-rust-shell.md) | Name the Platform in the Rust Shell | planned | planned, not built |
+| 332 | [CR332](cr332-create-my-mirror-on-the-linux-bench.md) | Create My Mirror on the Linux Bench | planned | planned, not built |
+| 333 | [CR333](cr333-connect-a-provider-and-send-a-turn-on-linux.md) | Connect a Provider and Send a Turn on Linux | planned | planned, not built |
+
+Each CR carries one story of DS-002, in the order of the plan: TS-1 to TS-4, then US-1 and US-2.

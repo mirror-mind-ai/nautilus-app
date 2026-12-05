@@ -2,7 +2,7 @@
 
 # CV-016.DS-002.TS-1 - The Pin Names linux-x64
 
-**Status:** 🟡 Candidate
+**Status:** 🔵 In progress
 **Type:** Technical Story
 
 ---
@@ -50,3 +50,16 @@ These are predictions written before the run, to be confirmed or refuted.
 ## Validation
 
 The suites of the pin pass on the Mac in a clean environment, and `node scripts/mirror_host_pin.mjs verify` accepts the pin.
+
+## Record
+
+2026-12-05, by [CR328](../../../refinement/rs029-nautilus-on-linux/cr328-the-pin-names-linux-x64.md), commit `8754173c` on `cv-016-nautilus-on-linux`.
+
+- Tests first, red: three of the 17 failed for the right reasons (the platform list, the new linux-x64 pin test, the flipped `bundleConfig`). Green after the change: 17 passed; the 12 files that read the pin, 125 passed and 2 skipped; `verify` READY. All in a clean environment on the Mac.
+- **P1 confirmed:** `nodeArchiveName` needed no change; the name comes from the rule.
+- **P2 confirmed:** the Anthropic lockfile validated for linux-x64 as it is, in `validatePin`.
+- The search for other files that list platforms found only `scripts/mirror_host_pin.mjs` among the scripts and the app's TypeScript; the Rust shell's own list is TS-4's.
+- The hash `361718c4...482a9` matches the bytes of the archive downloaded from nodejs.org (58,299,872 bytes), and the list there. Its PGP signature was **not** verified: this Mac has no `gpg`.
+- The Windows zip test now skips where the system `tar` is not bsdtar, which is the `tar --format zip` finding of DS-001.TS-2.
+
+Left: the Navigator's validation. The real archive is first extracted on the bench in TS-2.
