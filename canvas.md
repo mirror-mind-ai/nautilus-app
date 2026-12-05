@@ -19,7 +19,7 @@
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🟡 Candidate · não selecionada |
 | ↳　DS-001 · The Bench and a Dev Run | 🔵 In progress · plano aprovado · TS-2 em curso |
-| ↳↳　DS-001.TS-2 · Build Prerequisites Proven on a Clean Clone | 🔵 In progress · rodada 1 rodou na `Linux`, guia corrigido · falta o check do Rust e a rodada 2 num clone da `Linux 2` |
+| ↳↳　DS-001.TS-2 · Build Prerequisites Proven on a Clean Clone | 🔵 In progress · rodada 1 completa na `Linux`, guia corrigido · falta a rodada 2 num clone da `Linux 2` |
 | ↳↳　DS-001.TS-3 · The Source App Starts on the Bench | 🟡 Candidate · depois da TS-2 |
 | ↳↳　DS-001.TS-4 · The Frontend Meets WebKitGTK | 🟡 Candidate · depois da TS-3 |
 | ↳↳　DS-001.US-1 · See the App Open on the Bench | 🟡 Candidate · depois da TS-3 |

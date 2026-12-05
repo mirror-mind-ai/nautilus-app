@@ -56,7 +56,7 @@ pi --version
 
 **Draft.** Linux is not a supported platform yet (CV-016, a candidate). This section holds what the
 Tauri 2 documentation lists for Debian and Ubuntu, and it counts as true only after it has been
-followed, line by line, on a clean clone of the test VM (CV-016.DS-001.TS-2; round 1 ran on 2026-12-05, the Rust check and round 2 are still to run). Fedora, Arch, Debian
+followed, line by line, on a clean clone of the test VM (CV-016.DS-001.TS-2; round 1 ran on 2026-12-05; round 2 on a fresh clone is still to run). Fedora, Arch, Debian
 itself and Wayland sessions are untested. Of the rest of this guide, only sections 2 and 3 apply on
 Linux: the others name macOS tools (Finder, the app bundle, `promote:production`).
 
@@ -104,6 +104,7 @@ cd ~/nautilus-app
 npm install
 npm test
 npm run build
+(cd src-tauri && cargo check)
 ```
 
 `npm test` takes about three minutes on two CPUs. On Linux Mint 22.3 (ext4) two tests fail by design

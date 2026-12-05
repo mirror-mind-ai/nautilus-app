@@ -75,7 +75,7 @@ What ran:
 | `npm install` | 112 packages in 7 s; npm audit reports 6 vulnerabilities (1 moderate, 3 high, 2 critical), the same dependency tree as on macOS |
 | `npm test` | 3752 passed, 4 failed, 12 skipped; 3 of 439 files failed; 189 s |
 | `npm run build` | `tsc` and Vite passed; 420 modules; one chunk over 500 kB (a warning) |
-| The Rust check | **Not run yet** |
+| `cargo check` in `src-tauri` | Finished `dev` in 2 m 27 s, no error; 9 dead-code warnings and one unused dependency (`toml`). The paste began at "Compiling mirror-desktop", so the start of the dependency compile was not seen |
 
 The four failures, read in the source:
 
@@ -85,5 +85,12 @@ The four failures, read in the source:
 | `cv010HostPin`, "records the Windows Node binary's own hash" | The test builds a zip with `tar --format zip`; GNU tar does not know it, the macOS bsdtar does | The suite; DS-004 or a small CR |
 | `cv013Ds003CarryState`, "copies the same when the disk cannot clone" | The test expects the first copy to be a clone; ext4 does not clone, APFS does | The suite; DS-003 or a small CR |
 
-Round 1 is not complete: the acceptance asks for a working Rust check, and `cargo check` has not run.
+The warnings, read in the source: `KEYCHAIN_ACCOUNT` is used only by the macOS keychain code, and
+`desktop_lifecycle_reopen_action` and its enum only by the macOS reopen event, so those are platform-gated
+code seen from Linux. The others (`project_conversation_segment_manifest`, `inspect_pi_transcript_with_scope`,
+`forget_prepared`, `evaluation_conflicts_with_running_application`) are reached only from tests, which
+suggests the macOS check warns on them too; that was not run, so it is a reading, not a measure. The
+unused `toml` dependency is not Linux's. None of this needs a change in TS-2.
+
+Round 1 is complete: the repository's dependencies install and the Rust shell passes a check on the bench.
 Round 2, on a fresh clone of `Linux 2`, follows the corrected guide and needs nothing added.
