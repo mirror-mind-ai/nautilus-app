@@ -2,7 +2,7 @@
 
 # CV-016.DS-002.TS-2 - Materialize and Stage Work on the Bench
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
 **Type:** Technical Story
 
 ---
@@ -78,4 +78,4 @@ The Navigator then ran `stage` and a second `materialize`:
 
 All of the story's acceptance behavior has now been seen on the bench.
 
-Nothing is left to run; the story waits for the Navigator's validation of CR329.
+Validated by the Navigator on 2026-12-05.

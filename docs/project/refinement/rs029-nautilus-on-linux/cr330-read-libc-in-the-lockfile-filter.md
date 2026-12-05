@@ -2,7 +2,7 @@
 
 # CR330: Read libc in the Lockfile Filter
 
-**Status:** planned 2026-12-05; nothing built
+**Status:** in_progress 2026-12-05; built and tested on the Mac, waiting for the Navigator's validation
 **Driver:** Navigator
 **Requested:** on 2026-12-05, in this Journey, approving the plan of CV-016.DS-002: "Abra a RS029 com uma CR por história (TS-1 a TS-4, US-1, US-2)". This CR carries the story CV-016.DS-002.TS-3.
 
@@ -14,9 +14,19 @@ The story and its reasons are in [CV-016.DS-002.TS-3](../../roadmap/cv-016-nauti
 
 The story's acceptance behavior and its tests first, as written there. This document carries the status and the evidence; the story carries the intent.
 
+## What was built
+
+On the branch `cv-016-nautilus-on-linux`:
+
+- Tests first, in `src/tests/cr173AnthropicInstall.test.mjs`, red before the code (3 failed): a fixture lockfile with a glibc, a musl and a libc-less package; a package that names only musl and one that names both; and the **real Anthropic lockfile**, which before the change yielded **both** `claude-agent-sdk-linux-x64` and its `-musl` variant for linux x64. That confirms the premise of P4 on the real file.
+- Commit `35fa6231`: `readLockfile` in `mirror-host/pi-install.mjs` drops an optional package whose `libc` does not include `glibc`. Green after: 43 passed in the three installer and pin files, and 129 passed (2 skipped) across the 12 files that read the pin or the installer, in a clean environment; `verify` READY.
+- A side commit, `05f63e62`: the usage line of `mirror_host_pin.mjs` names all four platforms (the line that listed only the two macOS ones).
+
 ## Not Done
 
-Nothing is implemented: no test, no change in the branch.
+- The size of the musl package, which this saves, is measured on the bench when the install first runs (US-2).
+- Not run on Linux, and not needed there: the change is a pure function of the lockfile.
+- Not validated by the Navigator, not merged into `main`, not pushed.
 
 ## Falsifier
 

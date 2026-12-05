@@ -2,7 +2,7 @@
 
 # CV-016.DS-002.TS-3 - The Lockfile Filter Reads libc
 
-**Status:** 🟡 Candidate
+**Status:** 🔵 In progress
 **Type:** Technical Story
 
 ---
@@ -48,3 +48,11 @@ These are predictions written before the run, to be confirmed or refuted.
 ## Validation
 
 The suites of the installer pass on the Mac, and the real lockfile reads as above.
+
+## Record
+
+2026-12-05, by [CR330](../../../../refinement/rs029-nautilus-on-linux/cr330-read-libc-in-the-lockfile-filter.md), commit `35fa6231` on `cv-016-nautilus-on-linux`.
+
+- Test first, red: 3 failed, among them the real Anthropic lockfile, which gave **both** Linux x64 packages, the glibc one and the `-musl` one. **P4's premise is confirmed on the real file.**
+- Green after the change (43 passed in the installer and pin files; 129 passed, 2 skipped, across the 12 files that read the pin or the installer). The macOS and Windows results did not move.
+- The size of the musl package is still to be measured, on the bench, when the install first runs (US-2).

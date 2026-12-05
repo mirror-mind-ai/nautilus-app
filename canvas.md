@@ -5,9 +5,8 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
-| **RS029 · Nautilus on Linux** | 🔄 ativa · 1 in_progress · 4 planned · uma CR por história da CV-016.DS-002 · a CR328 concluída |
-| ↳　CR329 · Materialize and Stage a Linux Runtime | 🔵 in_progress · o teste passa no Mac (`5fac7abb`) · a bancada confirmou `materialize`, `check`, `stage` e a recusa de sobrescrever · falta a validação |
-| ↳　CR330 · Read libc in the Lockfile Filter | 🟡 planned · nada construído |
+| **RS029 · Nautilus on Linux** | 🔄 ativa · 1 in_progress · 3 planned · uma CR por história da CV-016.DS-002 · a CR328 e a CR329 concluídas |
+| ↳　CR330 · Read libc in the Lockfile Filter | 🔵 in_progress · construída no branch (`35fa6231`) · falta a validação |
 | ↳　CR331 · Name the Platform in the Rust Shell | 🟡 planned · nada construído |
 | ↳　CR332 · Create My Mirror on the Linux Bench | 🟡 planned · nada construído |
 | ↳　CR333 · Connect a Provider and Send a Turn on Linux | 🟡 planned · nada construído |
@@ -24,9 +23,8 @@
 | **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🔵 In progress · selecionada em 2026-12-05 · a DS-001 concluída · a meta é o uso básico no Linux, com self update · a DS-002 é a primeira |
-| ↳　DS-002 · A Linux Host Runtime | 🔵 In progress · plano aprovado em 2026-12-05 · TS-1 concluída · TS-2 em curso · as outras 4 histórias não começaram |
-| ↳↳　DS-002.TS-2 · Materialize and Stage Work on the Bench | 🔵 In progress · teste no Mac passa · a bancada confirmou tudo · falta a validação da CR329 |
-| ↳↳　DS-002.TS-3 · The Lockfile Filter Reads libc | 🟡 Candidate |
+| ↳　DS-002 · A Linux Host Runtime | 🔵 In progress · plano aprovado em 2026-12-05 · TS-1 e TS-2 concluídas · TS-3 em curso · as outras 3 histórias não começaram |
+| ↳↳　DS-002.TS-3 · The Lockfile Filter Reads libc | 🔵 In progress · construída e testada no Mac (CR330) · falta a validação |
 | ↳↳　DS-002.TS-4 · The Shell Names the Platform | 🟡 Candidate |
 | ↳↳　DS-002.US-1 · Create My Mirror on the Bench | 🟡 Candidate · depois da TS-4 |
 | ↳↳　DS-002.US-2 · Connect a Provider and Send a Turn | 🟡 Candidate · depois da US-1 |

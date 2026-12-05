@@ -2,7 +2,7 @@
 
 # CR329: Materialize and Stage a Linux Runtime
 
-**Status:** in_progress 2026-12-05; the test is written and passes on the Mac, the proof on the bench is still to run
+**Status:** done 2026-12-05, validated by the Navigator after the bench ran `materialize`, `check`, `stage` and the overwrite refusal. The code is on the branch `cv-016-nautilus-on-linux` and is not merged into `main`
 **Driver:** Navigator
 **Requested:** on 2026-12-05, in this Journey, approving the plan of CV-016.DS-002: "Abra a RS029 com uma CR por história (TS-1 a TS-4, US-1, US-2)". This CR carries the story CV-016.DS-002.TS-2.
 
@@ -44,7 +44,7 @@ All of the story's acceptance behavior has now been seen on the bench.
 
 ## Not Done
 
-- Not validated by the Navigator. It stays `in_progress` until the Navigator says so.
+- Not merged into `main`, not pushed.
 
 ## Falsifier
 
