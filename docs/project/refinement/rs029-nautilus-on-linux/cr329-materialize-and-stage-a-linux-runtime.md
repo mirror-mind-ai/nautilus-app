@@ -18,9 +18,24 @@ The story's acceptance behavior and its tests first, as written there. This docu
 
 On the branch, commit `5fac7abb`: a test written first, "lays out, checks and stages a Linux runtime, and refuses a Linux archive that is not the pinned one" (`src/tests/cv010HostPin.test.mjs`). It **passed at once** (18 passed in `cv010HostPin`, in a clean environment): `materializeHost`, `checkRuntime` and `stageBundle` were already POSIX-generic, as the plan predicted. No script changed. The test is a guard, not a fix.
 
+
+## On the bench, 2026-12-05
+
+The Navigator applied the two patches in the VM clone (`git am --3way`; on the VM the commits are `5491bce5` and `ff645ed1`, new hashes because `am` rewrites them) and ran, from a clean environment:
+
+| Command | Result |
+|---------|--------|
+| `node scripts/mirror_host_pin.mjs materialize` | exit 0; runtime laid out at `.mirror-host/runtime/linux-x64`; Node v24.22.2; Core mirror-mind@0.44.2 from 4ceb76d9 |
+| `node scripts/mirror_host_pin.mjs check` | `Mirror host runtime linux-x64: READY`, exit 0 |
+| `.mirror-host/runtime/linux-x64/node/bin/node --version` | `v24.22.2` |
+
+**P3 is confirmed on the bench:** the real archive downloaded, matched its pinned hash and was extracted by Mint's GNU `tar` the first time. The `.mirror-host/runtime/linux-x64` path is the one the Rust shell will look for once TS-4 names the platform.
+
+Not run yet: `stage`, and a second `materialize` that must refuse to overwrite. Side notes: the VM clone shows `package-lock.json` modified by its own `npm install`, which is not part of these changes; and the usage line of `mirror_host_pin.mjs` still lists only the two macOS platforms.
+
 ## Not Done
 
-- `materialize`, `check` and `stage` have not run on Linux: the extraction of the real archive by GNU `tar` is what only the bench shows.
+- `stage` and the refusal of a second `materialize` have not run on the bench.
 - Not validated by the Navigator.
 
 ## Falsifier

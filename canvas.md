@@ -6,7 +6,7 @@
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
 | **RS029 · Nautilus on Linux** | 🔄 ativa · 1 in_progress · 4 planned · uma CR por história da CV-016.DS-002 · a CR328 concluída |
-| ↳　CR329 · Materialize and Stage a Linux Runtime | 🔵 in_progress · o teste passa no Mac (`5fac7abb`) · falta a prova na bancada |
+| ↳　CR329 · Materialize and Stage a Linux Runtime | 🔵 in_progress · o teste passa no Mac (`5fac7abb`) · na bancada `materialize` e `check` passam · faltam o `stage` e a recusa de sobrescrever |
 | ↳　CR330 · Read libc in the Lockfile Filter | 🟡 planned · nada construído |
 | ↳　CR331 · Name the Platform in the Rust Shell | 🟡 planned · nada construído |
 | ↳　CR332 · Create My Mirror on the Linux Bench | 🟡 planned · nada construído |
@@ -25,7 +25,7 @@
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🔵 In progress · selecionada em 2026-12-05 · a DS-001 concluída · a meta é o uso básico no Linux, com self update · a DS-002 é a primeira |
 | ↳　DS-002 · A Linux Host Runtime | 🔵 In progress · plano aprovado em 2026-12-05 · TS-1 concluída · TS-2 em curso · as outras 4 histórias não começaram |
-| ↳↳　DS-002.TS-2 · Materialize and Stage Work on the Bench | 🔵 In progress · teste no Mac passa · falta rodar na bancada |
+| ↳↳　DS-002.TS-2 · Materialize and Stage Work on the Bench | 🔵 In progress · teste no Mac passa · `materialize` e `check` passam na bancada · falta o `stage` |
 | ↳↳　DS-002.TS-3 · The Lockfile Filter Reads libc | 🟡 Candidate |
 | ↳↳　DS-002.TS-4 · The Shell Names the Platform | 🟡 Candidate |
 | ↳↳　DS-002.US-1 · Create My Mirror on the Bench | 🟡 Candidate · depois da TS-4 |

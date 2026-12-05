@@ -54,4 +54,19 @@ The Navigator runs the three commands on the bench and pastes the output; the ag
 2026-12-05, by [CR329](../../../../refinement/rs029-nautilus-on-linux/cr329-materialize-and-stage-a-linux-runtime.md), commit `5fac7abb` on `cv-016-nautilus-on-linux`.
 
 - Test first: a linux-x64 case for `materializeHost`, `checkRuntime` and `stageBundle` (the receipt, `node/bin/node` executable, a clean check, the stage holding `node/bin/node` only, and a mismatching archive leaving nothing). It **passed at once**: 18 passed in `cv010HostPin`, on the Mac, in a clean environment. **P3's Mac half is confirmed:** the code is already POSIX-generic, and no script changed.
-- Still to run: the three commands on the bench, with the real archive and GNU `tar`.
+
+### On the bench, 2026-12-05
+
+The Navigator applied the two patches in the VM clone (`git am --3way`; on the VM the commits are `5491bce5` and `ff645ed1`, new hashes because `am` rewrites them) and ran, from a clean environment:
+
+| Command | Result |
+|---------|--------|
+| `node scripts/mirror_host_pin.mjs materialize` | exit 0; runtime laid out at `.mirror-host/runtime/linux-x64`; Node v24.22.2; Core mirror-mind@0.44.2 from 4ceb76d9 |
+| `node scripts/mirror_host_pin.mjs check` | `Mirror host runtime linux-x64: READY`, exit 0 |
+| `.mirror-host/runtime/linux-x64/node/bin/node --version` | `v24.22.2` |
+
+**P3 is confirmed on the bench:** the real archive downloaded, matched its pinned hash and was extracted by Mint's GNU `tar` the first time. The `.mirror-host/runtime/linux-x64` path is the one the Rust shell will look for once TS-4 names the platform.
+
+Not run yet: `stage`, and a second `materialize` that must refuse to overwrite. Side notes: the VM clone shows `package-lock.json` modified by its own `npm install`, which is not part of these changes; and the usage line of `mirror_host_pin.mjs` still lists only the two macOS platforms.
+
+- Still to run: `stage`, and the second `materialize` that must refuse.
