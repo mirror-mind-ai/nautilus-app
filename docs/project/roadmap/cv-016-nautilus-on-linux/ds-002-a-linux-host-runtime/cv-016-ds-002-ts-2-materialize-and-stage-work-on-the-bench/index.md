@@ -2,7 +2,7 @@
 
 # CV-016.DS-002.TS-2 - Materialize and Stage Work on the Bench
 
-**Status:** 🟡 Candidate
+**Status:** 🔵 In progress
 **Type:** Technical Story
 
 ---
@@ -48,3 +48,10 @@ These are predictions written before the run, to be confirmed or refuted.
 ## Validation
 
 The Navigator runs the three commands on the bench and pastes the output; the agent records the versions and the hashes.
+
+## Record
+
+2026-12-05, by [CR329](../../../../refinement/rs029-nautilus-on-linux/cr329-materialize-and-stage-a-linux-runtime.md), commit `5fac7abb` on `cv-016-nautilus-on-linux`.
+
+- Test first: a linux-x64 case for `materializeHost`, `checkRuntime` and `stageBundle` (the receipt, `node/bin/node` executable, a clean check, the stage holding `node/bin/node` only, and a mismatching archive leaving nothing). It **passed at once**: 18 passed in `cv010HostPin`, on the Mac, in a clean environment. **P3's Mac half is confirmed:** the code is already POSIX-generic, and no script changed.
+- Still to run: the three commands on the bench, with the real archive and GNU `tar`.

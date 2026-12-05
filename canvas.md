@@ -5,9 +5,8 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
-| **RS029 · Nautilus on Linux** | 🔄 ativa · 1 in_progress · 5 planned · uma CR por história da CV-016.DS-002 |
-| ↳　CR328 · The Pin Names linux-x64 | 🔵 in_progress · construída no branch `cv-016-nautilus-on-linux` (`8754173c`) · falta a validação |
-| ↳　CR329 · Materialize and Stage a Linux Runtime | 🟡 planned · nada construído |
+| **RS029 · Nautilus on Linux** | 🔄 ativa · 1 in_progress · 4 planned · uma CR por história da CV-016.DS-002 · a CR328 concluída |
+| ↳　CR329 · Materialize and Stage a Linux Runtime | 🔵 in_progress · o teste passa no Mac (`5fac7abb`) · falta a prova na bancada |
 | ↳　CR330 · Read libc in the Lockfile Filter | 🟡 planned · nada construído |
 | ↳　CR331 · Name the Platform in the Rust Shell | 🟡 planned · nada construído |
 | ↳　CR332 · Create My Mirror on the Linux Bench | 🟡 planned · nada construído |
@@ -25,9 +24,8 @@
 | **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🔵 In progress · selecionada em 2026-12-05 · a DS-001 concluída · a meta é o uso básico no Linux, com self update · a DS-002 é a primeira |
-| ↳　DS-002 · A Linux Host Runtime | 🔵 In progress · plano aprovado em 2026-12-05 · TS-1 construída no branch, falta a validação · as outras 5 histórias não começaram |
-| ↳↳　DS-002.TS-1 · The Pin Names linux-x64 | 🔵 In progress · construída e testada no Mac (CR328) · falta a validação |
-| ↳↳　DS-002.TS-2 · Materialize and Stage Work on the Bench | 🟡 Candidate · depois da TS-1 |
+| ↳　DS-002 · A Linux Host Runtime | 🔵 In progress · plano aprovado em 2026-12-05 · TS-1 concluída · TS-2 em curso · as outras 4 histórias não começaram |
+| ↳↳　DS-002.TS-2 · Materialize and Stage Work on the Bench | 🔵 In progress · teste no Mac passa · falta rodar na bancada |
 | ↳↳　DS-002.TS-3 · The Lockfile Filter Reads libc | 🟡 Candidate |
 | ↳↳　DS-002.TS-4 · The Shell Names the Platform | 🟡 Candidate |
 | ↳↳　DS-002.US-1 · Create My Mirror on the Bench | 🟡 Candidate · depois da TS-4 |

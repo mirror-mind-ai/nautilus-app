@@ -2,7 +2,7 @@
 
 # CR328: The Pin Names linux-x64
 
-**Status:** in_progress 2026-12-05; built and tested on the Mac, waiting for the Navigator's validation
+**Status:** done 2026-12-05, validated by the Navigator, who ran the checks below: `verify` read READY and the suite read 17 passed. The code is on the branch `cv-016-nautilus-on-linux` and is not merged into `main`: capability work reaches `main` by unit of coherence, as a separate act
 **Driver:** Navigator
 **Requested:** on 2026-12-05, in this Journey, approving the plan of CV-016.DS-002: "Abra a RS029 com uma CR por história (TS-1 a TS-4, US-1, US-2)". This CR carries the story CV-016.DS-002.TS-1.
 
@@ -26,7 +26,7 @@ On the branch `cv-016-nautilus-on-linux` (worktree `~/.cache/nautilus-cv016`, cu
 
 - The hash was checked against the bytes of the downloaded archive, and they match Node's list. **Its PGP signature was not verified**: this Mac has no `gpg`. The plan asked for the signature or a second fetch; the second fetch was done, the signature was not.
 - Not run on Linux: `materialize` is TS-2.
-- Not merged into `main`, not pushed. Not validated by the Navigator.
+- Not merged into `main`, not pushed.
 
 ## Falsifier
 

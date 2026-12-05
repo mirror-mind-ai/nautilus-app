@@ -2,7 +2,7 @@
 
 # CV-016.DS-002.TS-1 - The Pin Names linux-x64
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
 **Type:** Technical Story
 
 ---
@@ -62,4 +62,4 @@ The suites of the pin pass on the Mac in a clean environment, and `node scripts/
 - The hash `361718c4...482a9` matches the bytes of the archive downloaded from nodejs.org (58,299,872 bytes), and the list there. Its PGP signature was **not** verified: this Mac has no `gpg`.
 - The Windows zip test now skips where the system `tar` is not bsdtar, which is the `tar --format zip` finding of DS-001.TS-2.
 
-Left: the Navigator's validation. The real archive is first extracted on the bench in TS-2.
+Validated by the Navigator on 2026-12-05 (`verify` READY, 17 passed). The real archive is first extracted on the bench in TS-2.
