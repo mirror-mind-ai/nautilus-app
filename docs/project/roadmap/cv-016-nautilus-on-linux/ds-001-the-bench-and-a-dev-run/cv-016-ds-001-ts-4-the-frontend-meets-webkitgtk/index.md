@@ -70,3 +70,41 @@ host runtime, which TS-3 left unobserved. Each line below is a guess, to be conf
 | E8 | Themes, composer, Markdown link in bold, attached image | Reachable only after E7 finishes; if E7 stops, they are recorded as not reached, which is not a pass |
 | E9 | Rust tests | `cargo test` in `src-tauri` compiles on Linux; a few tests that assume macOS (paths, keychain, `/usr/bin`) fail, count unknown |
 | E10 | `npm test` | Already run in TS-2: 3754 passed, 2 failed, neither a rendering test (host pin zip, carry clone). It does not measure the engine: the lookbehind and `color-mix()` suites scan source, so E6 is the engine check |
+
+## Record
+
+### Engine checks (E6), 2026-12-05, 13:58 on the VM clock, web inspector console of the dev app
+
+Source: a screenshot of the console, read by the agent.
+
+| Check | Result |
+|-------|--------|
+| `/(?<=a)b/.test("ab")` | `true` |
+| `[1].at(0) === 1` | `true` |
+| `CSS.supports("color", "color-mix(in srgb, red, blue)")` | `true` |
+| `navigator.userAgent` | `Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15` |
+
+**E6 is confirmed.** The three features that WebKit 15 refused on the macOS floor all work on the bench, so the engine
+raises none of the floor's old failures. The user agent does not name the WebKitGTK version (605.1.15 is the frozen
+string WebKit reports); 2.52.6 comes from `pkg-config` (TS-1 and TS-2).
+
+### Rust tests (E9), same session, `cargo test` in `src-tauri`
+
+Only the last 30 lines were pasted. Result: **671 passed, 5 failed, 14 ignored**, in 34 s. **E9 is confirmed**
+(it expected a few failures, count unknown).
+
+| Test | Cause | Owner |
+|------|-------|-------|
+| `mirror_host_bridge::a_damaged_or_foreign_bundled_runtime_is_refused_not_replaced` | `this_platform()` (`mirror_host_bridge.rs:642`) calls `runtime_platform("x86_64").unwrap()`, and `platform::runtime_platform` (`platform.rs:75`) returns `None` for Linux | DS-002 |
+| `mirror_host_bridge::a_node_the_receipt_does_not_name_is_refused_in_its_own_words` | same | DS-002 |
+| `mirror_host_bridge::a_packaged_app_runs_the_runtime_it_carries_on_every_channel` | same | DS-002 |
+| `mirror_host_bridge::without_a_bundled_runtime_only_the_development_channel_falls_back_to_the_repository` | same | DS-002 |
+| `journey_deletion::a_project_folder_may_be_emptied_only_when_it_holds_nothing_it_must_not` | **cause not read**: the panic line was cut off the pasted tail | to be read |
+
+The four bridge failures share one root: the Rust shell, like the pin script, has no name for `linux-x64`. That is
+the same gap as TS-3's `materialize` failure, seen from the native side, and it also bears on E7 (whether the app can
+find a host at all).
+
+### Still to observe
+
+E1 to E5 (the look of the first-run screen), E7 (`Create my Mirror`) and E8 (the surfaces behind a home).
