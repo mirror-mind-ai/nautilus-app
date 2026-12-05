@@ -2,7 +2,7 @@
 
 # CR331: Name the Platform in the Rust Shell
 
-**Status:** in_progress 2026-12-05; built, tested on the Mac and proven on the bench, waiting for the Navigator's validation
+**Status:** done 2026-12-05, validated by the Navigator after the bench ran `cargo test` (676 passed, 1 failed, the failure DS-003's). The code is on the branch `cv-016-nautilus-on-linux` and is not merged into `main`
 **Driver:** Navigator
 **Requested:** on 2026-12-05, in this Journey, approving the plan of CV-016.DS-002: "Abra a RS029 com uma CR por história (TS-1 a TS-4, US-1, US-2)". This CR carries the story CV-016.DS-002.TS-4.
 

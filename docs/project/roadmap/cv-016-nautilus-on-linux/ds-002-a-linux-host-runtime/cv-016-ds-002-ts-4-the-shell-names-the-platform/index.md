@@ -2,7 +2,7 @@
 
 # CV-016.DS-002.TS-4 - The Shell Names the Platform
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
 **Type:** Technical Story
 
 ---
@@ -54,4 +54,4 @@ The Mac's `cargo test` passes in a clean environment; the Navigator runs `cargo 
 2026-12-05, by [CR331](../../../../refinement/rs029-nautilus-on-linux/cr331-name-the-platform-in-the-rust-shell.md), commit `6587ecbc` on `cv-016-nautilus-on-linux`.
 
 - Test first: it did not compile before the change. After it: the new test, the 22 `mirror_host_bridge` tests and the 7 `platform` tests pass on the Mac.
-- On the bench the Navigator ran `cargo test` after applying the patches: **676 passed, 1 failed, 14 ignored** (before: 671 passed, 5 failed). The failure is the `/Volumes` test, DS-003's. **P5 is confirmed.**
+- On the bench the Navigator ran `cargo test` after applying the patches: **676 passed, 1 failed, 14 ignored** (before: 671 passed, 5 failed). The failure is the `/Volumes` test, DS-003's. **P5 is confirmed.** Validated by the Navigator on 2026-12-05.

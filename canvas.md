@@ -5,9 +5,8 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
-| **RS029 · Nautilus on Linux** | 🔄 ativa · 1 in_progress · 2 planned · uma CR por história da CV-016.DS-002 · a CR328 a CR330 concluídas |
-| ↳　CR331 · Name the Platform in the Rust Shell | 🔵 in_progress · construída no branch (`6587ecbc`) · a bancada confirmou: `cargo test` com 1 falha, a da DS-003 · falta a validação |
-| ↳　CR332 · Create My Mirror on the Linux Bench | 🟡 planned · nada construído |
+| **RS029 · Nautilus on Linux** | 🔄 ativa · 1 in_progress · 1 planned · uma CR por história da CV-016.DS-002 · a CR328 a CR331 concluídas |
+| ↳　CR332 · Create My Mirror on the Linux Bench | 🔵 in_progress · expectativas escritas · falta a rodada do Navegador na bancada |
 | ↳　CR333 · Connect a Provider and Send a Turn on Linux | 🟡 planned · nada construído |
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · a alpha.34, publicada em 2026-12-02, levou a CR314, a CR315, a CR316, a CR317 e a CR318, validadas em produção |
 | ↳　CR300 · Build a Private Apple Silicon Test Bundle on the arm64 Runner | 🔵 in_progress · implementada · o Navigator envia o bundle ao Vinicius |
@@ -22,9 +21,8 @@
 | **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🔵 In progress · selecionada em 2026-12-05 · a DS-001 concluída · a meta é o uso básico no Linux, com self update · a DS-002 é a primeira |
-| ↳　DS-002 · A Linux Host Runtime | 🔵 In progress · plano aprovado em 2026-12-05 · TS-1 a TS-3 concluídas · TS-4 em curso · as outras 2 histórias não começaram |
-| ↳↳　DS-002.TS-4 · The Shell Names the Platform | 🔵 In progress · a bancada confirmou a P5 · falta a validação da CR331 |
-| ↳↳　DS-002.US-1 · Create My Mirror on the Bench | 🟡 Candidate · depois da TS-4 |
+| ↳　DS-002 · A Linux Host Runtime | 🔵 In progress · plano aprovado em 2026-12-05 · TS-1 a TS-4 concluídas · US-1 em curso · a US-2 não começou |
+| ↳↳　DS-002.US-1 · Create My Mirror on the Bench | 🔵 In progress · cobre o primeiro uso até o passo do provedor · a tela principal fica para a US-2 |
 | ↳↳　DS-002.US-2 · Connect a Provider and Send a Turn | 🟡 Candidate · depois da US-1 |
 | ↳　DS-003 · A Shell That Behaves on Linux | 🟡 Candidate · depois da DS-002 · fechar a janela encerra o app |
 | ↳　DS-004 · A Linux Bundle and Its CI | 🟡 Candidate · depois da DS-002 |

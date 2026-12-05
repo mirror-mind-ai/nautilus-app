@@ -2,7 +2,7 @@
 
 # CV-016.DS-002.US-1 - Create My Mirror on the Bench
 
-**Status:** 🟡 Candidate
+**Status:** 🔵 In progress
 **Type:** User Story
 
 ---
@@ -45,3 +45,19 @@ These are predictions written before the run, to be confirmed or refuted.
 ## Validation
 
 The Navigator's own look, and the list they dictate.
+
+## Expectations Written Before the Run (2026-12-05)
+
+**A change to the story, found by reading the code.** The setup gate runs in this order: create the home, install Pi, connect a model provider (`Continue` only once one is connected), an optional OpenRouter key, and then the main screen (`src/app/App.tsx:7228` to `7290`, `ProviderConnectStep.tsx:132`). The sidebar, the tree and the composer are therefore not reachable here without a connected provider, which is US-2. This story now covers the first run **up to the provider step**; the look at the main screen, and at the surfaces DS-001.TS-4 could not reach, moves to US-2.
+
+Bench: the clone of the Nautilus repository on the `Linux` VM with the three patches of TS-1 to TS-4 applied and the runtime materialized in `.mirror-host/runtime/linux-x64`. The dev app runs with its own `HOME` (`~/bench-home`), so the home it makes is the bench's and survives to US-2.
+
+| # | Step | Expected |
+|---|------|----------|
+| P6 | `Create my Mirror` | It no longer stops on "No Mirror host runtime is pinned". It makes a home under `~/bench-home/Mirror Homes/<name>` and moves on to the next step |
+| P6b | The Pi install step | It shows a way to install Pi; installing downloads Pi from the npm registry through the host, with its own Node, and ends with Pi's version check passing |
+| P6c | The provider step | The setup stops at `Connect a model provider`, listing the providers; nothing is connected in this story |
+| P7 | Where Linux may fail | The file chooser behind `Create it in another folder...` (it needs a desktop portal), and any link that opens the browser; if one fails, it is DS-003's |
+| P8 | The look | The same as in DS-001.TS-4: fonts, colours, layout and fields as on the Mac |
+
+The Navigator's words about the screens are written below as they are said.
