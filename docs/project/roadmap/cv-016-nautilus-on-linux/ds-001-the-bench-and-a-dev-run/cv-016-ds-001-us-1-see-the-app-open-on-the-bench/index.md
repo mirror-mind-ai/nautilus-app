@@ -2,7 +2,7 @@
 
 # CV-016.DS-001.US-1 - See the App Open on the Bench
 
-**Status:** 🟡 Candidate
+**Status:** ✅ Done
 **Type:** User Story
 
 ---
@@ -44,3 +44,17 @@ pointer to the failure. It is an answer, not a gap.
 ## Validation
 
 The Navigator's own look, on the bench, and the list they dictate.
+
+## Record
+
+2026-12-05. The Navigator looked at the window of the dev app on the bench, in UTM, and said, in these words:
+
+> "não achei nada de estranho."
+
+That is the whole of what the Navigator said about it.
+
+What the window was, stated by the agent and not by the Navigator: TS-3 opened the first-run screen (`Create your
+Mirror`), and `Create my Mirror` answered that no host runtime is pinned for `linux x86_64`. The sidebar, the Journey
+tree and the composer were therefore **not on screen**, and this story could not show them. As the story says, that
+is an answer, not a gap: it waits for DS-002, after which the look can be repeated. No screenshot is kept in the
+repository.
