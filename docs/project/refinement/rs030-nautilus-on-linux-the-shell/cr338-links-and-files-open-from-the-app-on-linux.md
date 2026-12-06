@@ -2,7 +2,7 @@
 
 # CR338: Links and Files Open from the App on Linux
 
-**Status:** in_progress 2026-12-06; the expectations are written, the Navigator's run on the bench is next
+**Status:** in_progress 2026-12-06; first bench run done (L1, L2, L4 to L7 confirmed, L3 found a gap that is not Linux's); L3b, L8 and L9 are next
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-003: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-003.US-2.
 
@@ -17,6 +17,10 @@ The story's acceptance behavior and its tests first, as written there. This docu
 ## What was built
 
 Nothing yet. The expectations L1 to L9 are in [CV-016.DS-003.US-2](../../roadmap/cv-016-nautilus-on-linux/ds-003-a-shell-that-behaves-on-linux/cv-016-ds-003-us-2-links-and-files-open-from-the-app/index.md). No code is expected to change unless the run finds a failure a test can pin.
+
+## What the first run showed
+
+See the record in [CV-016.DS-003.US-2](../../roadmap/cv-016-nautilus-on-linux/ds-003-a-shell-that-behaves-on-linux/cv-016-ds-003-us-2-links-and-files-open-from-the-app/index.md). Links (the bold one included), the documentation browser's open file, containing folder and open folder, and the folder chooser all worked on the Navigator's word. A bare path with a space in it was not clickable: the chat's detection stops at the first space, the same on every system, so it is a candidate small CR and not part of this one. No code changed here.
 
 ## Not Done
 

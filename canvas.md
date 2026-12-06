@@ -6,7 +6,7 @@
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
 | **RS030 · Nautilus on Linux: the Shell** | 🔄 ativa · 1 in_progress · 2 planned · a CR335 a CR337 concluídas · uma CR por história da CV-016.DS-003 |
-| ↳　CR338 · Links and Files Open from the App on Linux | 🔵 in_progress · expectativas L1 a L9 escritas · a rodada na bancada é a próxima |
+| ↳　CR338 · Links and Files Open from the App on Linux | 🔵 in_progress · 1ª rodada: L1, L2, L4 a L7 ok · L3 achou um caminho com espaço que não vira link (não é do Linux) · faltam L3b, L8 e L9 |
 | ↳　CR339 · Attach an Image and a File on Linux | 🟡 planned · DS-003.US-3 |
 | ↳　CR340 · Come Back to My Work on Linux | 🟡 planned · DS-003.US-4 |
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 2 captured · 3 planned |
@@ -31,7 +31,7 @@
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🔵 In progress · a DS-001 e a DS-002 concluídas · o app roda da fonte na bancada Linux · a meta é o uso básico, com self update |
 | ↳　DS-003 · A Shell That Behaves on Linux | 🔵 In progress · selecionada em 2026-12-06 · plano aprovado · TS-1, TS-2 e US-1 concluídas · US-2 em curso |
-| ↳↳　DS-003.US-2 · Links and Files Open from the App | 🔵 In progress · expectativas escritas · a rodada na bancada é a próxima |
+| ↳↳　DS-003.US-2 · Links and Files Open from the App | 🔵 In progress · a 1ª rodada rodou · faltam L3b, L8 e L9 |
 | ↳↳　DS-003.US-3 · Attach an Image and a File | 🟡 Planned |
 | ↳↳　DS-003.US-4 · Come Back to My Work | 🟡 Planned |
 | ↳　DS-004 · A Linux Bundle and Its CI | 🟡 Candidate |
