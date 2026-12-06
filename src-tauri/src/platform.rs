@@ -88,17 +88,44 @@ pub(crate) fn runtime_platform_for(os: &str, arch: &str) -> Option<&'static str>
     }
 }
 
-/// Where a built app keeps its bundled resources, from its executable: inside
-/// the `.app` on macOS (`Contents/MacOS/<exe>` -> `Contents/Resources`), and
-/// beside the executable on Windows, where Tauri lays resources next to it.
-pub(crate) fn bundled_resources_dir(exe: &Path) -> Option<PathBuf> {
-    #[cfg(target_os = "macos")]
-    {
-        exe.parent().and_then(Path::parent).map(|contents| contents.join("Resources"))
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        exe.parent().map(Path::to_path_buf)
+/// Where a built app keeps its bundled resources, from its executable: inside the `.app` on macOS,
+/// beside the executable on Windows, and on Linux where Tauri lays them (see
+/// `bundled_resources_dir_for`). `product_name` is the folder Linux names them after, the one the
+/// channel's Tauri config carries.
+pub(crate) fn bundled_resources_dir(exe: &Path, product_name: &str) -> Option<PathBuf> {
+    let appdir = std::env::var_os("APPDIR").filter(|value| !value.is_empty()).map(PathBuf::from);
+    bundled_resources_dir_for(std::env::consts::OS, exe, appdir.as_deref(), product_name, &|path| path.is_dir())
+}
+
+/// `bundled_resources_dir` for a given operating system, `APPDIR` and existence check, so every
+/// layout is testable on any host (CV-016.DS-004.TS-1). It is Tauri's own rule (`resource_dir_from`
+/// in `tauri-utils`) repeated, because the runtime is found without an `AppHandle`:
+///
+/// - macOS: `Contents/MacOS/<exe>` -> `Contents/Resources`.
+/// - Windows: beside the executable.
+/// - Linux: `<exe>/../lib/<product name>` for an installed package, which inside an AppImage is
+///   `$APPDIR/usr/lib/<product name>` because the executable is `$APPDIR/usr/bin/<exe>`; `APPDIR`
+///   decides when the executable is somewhere else. When neither folder exists nothing is
+///   bundled (a run from the cargo output folder) and the executable's folder is returned, as it was
+///   before, so the Development channel falls back to the repository.
+pub(crate) fn bundled_resources_dir_for(
+    os: &str,
+    exe: &Path,
+    appdir: Option<&Path>,
+    product_name: &str,
+    exists: &dyn Fn(&Path) -> bool,
+) -> Option<PathBuf> {
+    match os {
+        "macos" => exe.parent().and_then(Path::parent).map(|contents| contents.join("Resources")),
+        "linux" => {
+            let installed = exe.parent().and_then(Path::parent).map(|prefix| prefix.join("lib").join(product_name));
+            let in_appdir = appdir.map(|appdir| appdir.join("usr").join("lib").join(product_name));
+            installed
+                .filter(|path| exists(path))
+                .or_else(|| in_appdir.filter(|path| exists(path)))
+                .or_else(|| exe.parent().map(Path::to_path_buf))
+        }
+        _ => exe.parent().map(Path::to_path_buf),
     }
 }
 
@@ -511,5 +538,75 @@ mod tests {
             let name = runtime_platform_for(os, arch).unwrap();
             assert!(pin["node"]["platforms"][name].is_object(), "{name} is not pinned");
         }
+    }
+
+    // CV-016.DS-004.TS-1: where a built app keeps its bundled resources, for each layout it ships in.
+    // The operating system, the `APPDIR` variable and the existence check are arguments, so every
+    // layout runs on any host.
+    #[test]
+    fn the_bundled_resources_are_where_tauri_puts_them_in_each_layout() {
+        let name = "Nautilus for Mirror";
+        let nothing = |_: &Path| false;
+        let only = |wanted: &'static str| move |path: &Path| path == Path::new(wanted);
+
+        // macOS: `Contents/MacOS/<exe>` -> `Contents/Resources`.
+        assert_eq!(
+            bundled_resources_dir_for("macos", Path::new("/Applications/Nautilus.app/Contents/MacOS/nautilus"), None, name, &nothing),
+            Some(PathBuf::from("/Applications/Nautilus.app/Contents/Resources"))
+        );
+        // Windows: beside the executable.
+        assert_eq!(
+            bundled_resources_dir_for("windows", Path::new("/opt/Nautilus/nautilus.exe"), None, name, &nothing),
+            Some(PathBuf::from("/opt/Nautilus"))
+        );
+        // Linux, an installed package: `<exe>/../lib/<name>`, with the space in the name kept.
+        assert_eq!(
+            bundled_resources_dir_for("linux", Path::new("/usr/bin/nautilus"), None, name, &only("/usr/lib/Nautilus for Mirror")),
+            Some(PathBuf::from("/usr/lib/Nautilus for Mirror"))
+        );
+        // Linux, an AppImage: the executable is `$APPDIR/usr/bin/<exe>`, so the same rule lands in `$APPDIR/usr/lib`.
+        assert_eq!(
+            bundled_resources_dir_for(
+                "linux",
+                Path::new("/tmp/.mount_NautilXYZ/usr/bin/nautilus"),
+                Some(Path::new("/tmp/.mount_NautilXYZ")),
+                name,
+                &only("/tmp/.mount_NautilXYZ/usr/lib/Nautilus for Mirror"),
+            ),
+            Some(PathBuf::from("/tmp/.mount_NautilXYZ/usr/lib/Nautilus for Mirror"))
+        );
+        // Linux, an executable that is not under the AppDir's `usr/bin` but is run from one: `APPDIR` decides.
+        assert_eq!(
+            bundled_resources_dir_for(
+                "linux",
+                Path::new("/proc/self/exe-elsewhere/nautilus"),
+                Some(Path::new("/tmp/.mount_NautilXYZ")),
+                name,
+                &only("/tmp/.mount_NautilXYZ/usr/lib/Nautilus for Mirror"),
+            ),
+            Some(PathBuf::from("/tmp/.mount_NautilXYZ/usr/lib/Nautilus for Mirror"))
+        );
+        // Linux, a run from the repository (the cargo output folder): nothing is bundled, so the
+        // executable's folder is returned as before and the Development channel falls back to the repository.
+        assert_eq!(
+            bundled_resources_dir_for("linux", Path::new("/home/a/repo/src-tauri/target/debug/mirror-desktop"), None, name, &nothing),
+            Some(PathBuf::from("/home/a/repo/src-tauri/target/debug"))
+        );
+    }
+
+    // The folder Tauri names resources after is the product name, which differs per channel; the names the
+    // shell uses are the ones the Tauri configs carry, so the two cannot drift.
+    #[test]
+    fn each_channels_product_name_is_the_one_its_tauri_config_carries() {
+        let read = |file: &str| -> String {
+            let config: serde_json::Value = serde_json::from_str(
+                &fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(file)).unwrap(),
+            )
+            .unwrap();
+            config["productName"].as_str().unwrap().to_string()
+        };
+        assert_eq!(read("tauri.conf.json"), crate::runtime_channel::RuntimeChannel::User.product_name());
+        assert_eq!(read("tauri.dev.conf.json"), crate::runtime_channel::RuntimeChannel::Development.product_name());
+        assert_eq!(read("tauri.eval.conf.json"), crate::runtime_channel::RuntimeChannel::Evaluation.product_name());
     }
 }
