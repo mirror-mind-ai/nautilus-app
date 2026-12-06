@@ -7,7 +7,7 @@
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
 | **RS029 · Nautilus on Linux** | 🔄 ativa · 2 in_progress · uma CR por história da CV-016.DS-002, mais a CR334 achada na US-1 · a CR328 a CR332 concluídas |
 | ↳　CR333 · Connect a Provider and Send a Turn on Linux | 🔵 in_progress · expectativas escritas · falta a rodada do Navegador na bancada |
-| ↳　CR334 · Draw the Provider Dropdown Itself on WebKitGTK | 🔵 in_progress · construída no branch (`80949411`), o teste passa no Mac · falta a prova na bancada |
+| ↳　CR334 · Draw the Provider Dropdown Itself on WebKitGTK | 🔵 in_progress · construída no branch (`80949411`) · a bancada confirmou o dropdown legível · falta a validação |
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · a alpha.34, publicada em 2026-12-02, levou a CR314, a CR315, a CR316, a CR317 e a CR318, validadas em produção |
 | ↳　CR300 · Build a Private Apple Silicon Test Bundle on the arm64 Runner | 🔵 in_progress · implementada · o Navigator envia o bundle ao Vinicius |
 | ↳　CR319 · Say What the App Kept of a Thought It Cut | 🟡 decided · a nota do raciocínio cortado diz o nosso limite em KB e o cabeçalho chama caracteres de KB · texto e medida decididos, nada implementado |

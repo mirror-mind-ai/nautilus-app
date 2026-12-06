@@ -2,7 +2,7 @@
 
 # CR334: Draw the Provider Dropdown Itself on WebKitGTK
 
-**Status:** in_progress 2026-12-05; built and tested on the Mac, the proof on the bench is still to run
+**Status:** in_progress 2026-12-05; built, tested on the Mac and seen working on the bench, waiting for the Navigator's validation
 **Driver:** Navigator
 **Requested:** on 2026-12-05, in this Journey: "Abra a CR334 para o dropdown de provedores ilegível no Linux, com o teste primeiro". Found in [CV-016.DS-002.US-1](../../roadmap/cv-016-nautilus-on-linux/ds-002-a-linux-host-runtime/cv-016-ds-002-us-1-create-my-mirror-on-the-bench/index.md).
 
@@ -25,7 +25,7 @@ On the branch `cv-016-nautilus-on-linux`, commit `80949411`:
 
 ## Not Done
 
-- **Not proven in the engine.** The Mac's WebKit does not draw a select as WebKitGTK does, so only the bench shows whether the dropdown now reads, and whether the arrow shows in the four themes.
+- **Seen on the bench** (2026-12-05): the Navigator applied the patch and reported that the provider step worked (P9 of US-2). He did not describe the arrow, and the four themes were not looked at for this control.
 - The Mac was not looked at: `appearance: none` replaces the native arrow with the new one there too.
 - The other selects listed above.
 - Not validated by the Navigator, not merged into `main`, not pushed.

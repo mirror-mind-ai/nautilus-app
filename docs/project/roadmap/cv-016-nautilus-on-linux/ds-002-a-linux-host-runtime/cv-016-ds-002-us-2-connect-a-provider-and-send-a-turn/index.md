@@ -65,3 +65,13 @@ The credential is the Navigator's own and stays in the guest. The recommended pr
 | P14 | The four themes | Each is readable in the main screen as it was on the first-run screen |
 
 The Navigator's words about the screens are written below as they are said.
+
+## Record: the run on the bench, 2026-12-05 (evening)
+
+The Navigator applied the CR334 patch in the VM clone and ran the dev app again. Reported, in these words: "p9 e p10 funcionaram."
+
+| # | Result | Evidence |
+|---|--------|----------|
+| P9 | **Confirmed**, on the Navigator's word | The provider dropdown reads with CR334's change. This is the bench proof of [CR334](../../../../refinement/rs029-nautilus-on-linux/cr334-draw-the-provider-dropdown-itself-on-webkitgtk.md) |
+| P10 | **Confirmed**, on the Navigator's word | Connecting "Claude · through Claude Code" worked: the app installed its Claude Code and went on. What the screens said (the size, the version, the sign-in) was not reported in detail |
+| P4 | **Not measured yet** | The first command, `find -maxdepth 7`, returned nothing: the install sits at depth 8 under `~/bench-home` (`.local/share/<id>/anthropic/<folder>/node_modules/@anthropic-ai/<package>`), and the agent's limit was too low. The command is to be run again without a limit |
