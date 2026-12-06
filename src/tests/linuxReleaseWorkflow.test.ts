@@ -1,10 +1,12 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+// @ts-expect-error Vitest runs in Node; production code has no Node dependency.
+import { readFileSync } from "node:fs";
 
-const workflow = readFileSync(".github/workflows/linux-release.yml", "utf8");
-const steps = workflow.split(/\n {6}- /);
+const read = (path: string): string => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+const workflow = read(".github/workflows/linux-release.yml");
+const steps: string[] = workflow.split(/\n {6}- /);
 const step = (needle: string) => {
-  const found = steps.find((candidate) => candidate.includes(needle));
+  const found = steps.find((candidate: string) => candidate.includes(needle));
   expect(found, `a step containing ${needle}`).toBeDefined();
   return found as string;
 };
@@ -29,7 +31,7 @@ describe("the Linux release workflow", () => {
     expect(workflow).toMatch(/permissions:\n\s+contents: read\n/);
     expect(workflow).not.toContain("secrets.");
     expect(workflow).not.toMatch(/TAURI_SIGNING|updater\.key|MIRROR_DESKTOP_UPDATER/);
-    const others = [".github/workflows/macos.yml", ".github/workflows/windows-release.yml"].map((path) => readFileSync(path, "utf8")).join("\n");
+    const others = [".github/workflows/macos.yml", ".github/workflows/windows-release.yml"].map(read).join("\n");
     for (const use of workflow.match(/uses: [^\s]+@[0-9a-f]{40}/g) ?? []) expect(others).toContain(use);
     expect(workflow.match(/uses: /g)?.length).toBe(workflow.match(/uses: [^\s]+@[0-9a-f]{40}/g)?.length);
   });
@@ -66,7 +68,7 @@ describe("the Linux release workflow", () => {
   it("starts the built AppImage under a virtual display before it describes it", () => {
     const smoke = step("scripts/linux_appimage_smoke.sh");
     expect(smoke).toContain("_amd64.AppImage");
-    const script = readFileSync("scripts/linux_appimage_smoke.sh", "utf8");
+    const script = read("scripts/linux_appimage_smoke.sh");
     expect(script).toContain("Xvfb :99");
     expect(script).toContain("--appimage-extract-and-run");
     expect(script).toContain("squashfs-root/usr/lib/$product/mirror-host");
