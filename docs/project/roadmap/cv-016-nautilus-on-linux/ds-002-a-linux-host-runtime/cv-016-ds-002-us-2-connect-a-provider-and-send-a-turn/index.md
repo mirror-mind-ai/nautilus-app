@@ -2,7 +2,7 @@
 
 # CV-016.DS-002.US-2 - Connect a Provider and Send a Turn
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done. Validated by the Navigator on 2026-12-06 ("Valido a CR333 e a CR334: feche-as como done")
 **Type:** User Story
 
 ---

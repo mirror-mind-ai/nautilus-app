@@ -2,7 +2,7 @@
 
 # CR333: Connect a Provider and Send a Turn on Linux
 
-**Status:** in_progress 2026-12-05; run on the bench, waiting for the Navigator's validation
+**Status:** done 2026-12-06, validated by the Navigator ("Valido a CR333 e a CR334: feche-as como done"). On the branch `cv-016-nautilus-on-linux`, not merged into `main`, not pushed
 **Driver:** Navigator
 **Requested:** on 2026-12-05, in this Journey, approving the plan of CV-016.DS-002: "Abra a RS029 com uma CR por história (TS-1 a TS-4, US-1, US-2)". This CR carries the story CV-016.DS-002.US-2.
 
@@ -26,6 +26,6 @@ See the record in [CV-016.DS-002.US-2](../../roadmap/cv-016-nautilus-on-linux/ds
 
 ## Not Done
 
-- The cause of P7, and what it belongs to (DS-003, or the bench's environment).
+- The cause of P7 was found afterwards: the bench's `env -i` dropped the desktop's variables, so `xdg-open` found no browser; with `XDG_CURRENT_DESKTOP`, `DESKTOP_SESSION` and `XDG_CONFIG_DIRS` passed, it opened. It is the bench's environment, written in the setup guide; the app's own way of opening a link on a real desktop session is not proven apart (DS-003).
 - The bold link, the click on it and the image attachment were not reported apart.
 - Not validated by the Navigator, not merged into `main`, not pushed.

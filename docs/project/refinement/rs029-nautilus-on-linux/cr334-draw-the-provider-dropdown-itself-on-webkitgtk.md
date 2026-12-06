@@ -2,7 +2,7 @@
 
 # CR334: Draw the Provider Dropdown Itself on WebKitGTK
 
-**Status:** in_progress 2026-12-05; built, tested on the Mac and seen working on the bench, waiting for the Navigator's validation
+**Status:** done 2026-12-06, validated by the Navigator ("Valido a CR333 e a CR334: feche-as como done"), after the bench showed the dropdown readable. On the branch `cv-016-nautilus-on-linux` (`80949411`), not merged into `main`, not pushed
 **Driver:** Navigator
 **Requested:** on 2026-12-05, in this Journey: "Abra a CR334 para o dropdown de provedores ilegível no Linux, com o teste primeiro". Found in [CV-016.DS-002.US-1](../../roadmap/cv-016-nautilus-on-linux/ds-002-a-linux-host-runtime/cv-016-ds-002-us-1-create-my-mirror-on-the-bench/index.md).
 
