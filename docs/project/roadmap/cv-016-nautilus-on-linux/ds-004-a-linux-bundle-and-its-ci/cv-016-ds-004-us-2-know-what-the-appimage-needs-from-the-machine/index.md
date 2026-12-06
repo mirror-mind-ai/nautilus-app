@@ -109,3 +109,11 @@ F3 to F8 are still to run.
 **What F9 settles and what it does not.** It settles that the AppImage does not need **libfuse2**: its runtime carries the FUSE client code inside itself. What such a runtime still needs, to mount itself as a person who is not root, is a setuid helper, `fusermount3` (or `fusermount`), and the kernel's `fuse` module; here both are there. It does **not** settle what the AppImage prints when the helper is missing or unusable, which is what a person on a minimal system would see. F12 shows that without removing a package.
 
 F10 and F11 are still to run.
+
+## Record: F10, the normal start, 2026-12-06
+
+| # | Result | Evidence |
+|---|--------|----------|
+| F10 (normal start) | **Measured: 1.9 s** | Started in the background from `~/appimage-test` with `HOME=~/appimage-home`, with a loop that waited for a window named "Nautilus for Mirror": `janela apos 1.9 s`. **Caveat:** `xwininfo -root -tree` lists windows that exist even if they are not yet mapped, and the app creates its window hidden and shows it a moment later (`visible: false` in `tauri.conf.json`, shown at the `Ready` event), so 1.9 s is the time to the window's existence and a little less than the time it is seen. The size of that gap was not measured |
+
+The same measure in the extract-and-run mode, and F11 and F12, are still to run, one step at a time at the Navigator's request.
