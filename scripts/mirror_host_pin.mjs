@@ -40,7 +40,7 @@ import { fileURLToPath } from "node:url";
 import { CLAUDE_AGENT_SDK, readLockfile, treeSha256 } from "../mirror-host/pi-install.mjs";
 
 export const MIN_NODE_VERSION = "24.21.0";
-export const PLATFORMS = ["darwin-arm64", "darwin-x64", "win-x64"];
+export const PLATFORMS = ["darwin-arm64", "darwin-x64", "win-x64", "linux-x64"];
 export const PIN_PATH = "mirror-host/pin.json";
 export const HOST_SCRIPT_PATH = "mirror-host/host.mjs";
 export const PI_INSTALLER_PATH = "mirror-host/pi-install.mjs";
@@ -517,7 +517,7 @@ async function main(argv) {
     console.log(`Mirror host bundle: ${result.outDir}`);
     return 0;
   }
-  console.error("Usage: mirror_host_pin.mjs verify | materialize | check | stage [--platform darwin-arm64|darwin-x64] [--replace]");
+  console.error("Usage: mirror_host_pin.mjs verify | materialize | check | stage [--platform darwin-arm64|darwin-x64|win-x64|linux-x64] [--replace]");
   return 2;
 }
 

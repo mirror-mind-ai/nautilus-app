@@ -54,7 +54,8 @@ export class PiInstallError extends Error {
 /**
  * The packages to lay out for `platform`/`arch`, from a lockfile whose bytes hash to `lockSha256`,
  * or a refusal. An optional package is kept only when it names its platform and that platform is
- * this one; every package, kept or not, must come from the registry with a sha512.
+ * this one, and, when it names a libc, only when that is glibc; every package, kept or not, must come
+ * from the registry with a sha512.
  */
 export function readLockfile(bytes, lockSha256, { platform = process.platform, arch = process.arch } = {}) {
   if (createHash("sha256").update(bytes).digest("hex") !== lockSha256) {
@@ -79,6 +80,8 @@ export function readLockfile(bytes, lockSha256, { platform = process.platform, a
       throw new PiInstallError("lockfile_invalid", `${path} has no sha512 integrity`);
     }
     if (entry.optional && !(entry.os.includes(platform) && entry.cpu.includes(arch))) continue;
+    // The Node this runtime ships is the glibc build, so a package that names a libc is kept only for glibc.
+    if (entry.optional && Array.isArray(entry.libc) && !entry.libc.includes("glibc")) continue;
     packages.push({ path, resolved: entry.resolved, integrity: entry.integrity, version: entry.version, bin: entry.bin });
   }
   // Parents before the packages nested in them.

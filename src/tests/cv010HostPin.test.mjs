@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import { systemTar, windows } from "./support/posix.mjs";
+import { systemTar, tarWritesZip, windows } from "./support/posix.mjs";
 import {
   BUNDLE_ENTRIES,
   MIN_NODE_VERSION,
@@ -77,7 +77,7 @@ describe("the 0.3 runtime pin", { timeout: 30_000 }, () => {
   it("pins an official Node at or above the version that keeps the FTS5 refusal", () => {
     expect(validatePin(pin, root)).toEqual([]);
     expect(MIN_NODE_VERSION).toBe("24.21.0");
-    expect(PLATFORMS).toEqual(["darwin-arm64", "darwin-x64", "win-x64"]);
+    expect(PLATFORMS).toEqual(["darwin-arm64", "darwin-x64", "win-x64", "linux-x64"]);
     for (const platform of PLATFORMS) {
       expect(pin.node.platforms[platform].file).toBe(nodeArchiveName(pin.node.version, platform));
       expect(pin.node.platforms[platform].sha256).toMatch(/^[0-9a-f]{64}$/);
@@ -117,6 +117,21 @@ describe("the 0.3 runtime pin", { timeout: 30_000 }, () => {
     expect(validatePin({ ...pin, core: { ...pin.core, release: `v${pin.core.version}`, integrity: "sha512-x" } }, root).join(" ")).toMatch(/registry's/);
   });
 
+  // CV-016.DS-002.TS-1: Linux is a platform of the pin like the other three. Node publishes its glibc
+  // build as a `tar.gz`, so the archive's name comes from the same rule and needs no case of its own.
+  it("pins the official glibc Node for linux-x64, and refuses a pin that lacks it, misnames it or mis-hashes it", () => {
+    const entry = pin.node.platforms["linux-x64"];
+    expect(entry.file).toBe(`node-v${pin.node.version}-linux-x64.tar.gz`);
+    expect(entry.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(validatePin(pin, root)).toEqual([]);
+    const { "linux-x64": _dropped, ...withoutLinux } = pin.node.platforms;
+    expect(validatePin({ ...pin, node: { ...pin.node, platforms: withoutLinux } }, root).join(" ")).toMatch(/no archive pinned for linux-x64/);
+    const misnamed = { ...pin.node.platforms, "linux-x64": { ...entry, file: `node-v${pin.node.version}-linux-x64-musl.tar.gz` } };
+    expect(validatePin({ ...pin, node: { ...pin.node, platforms: misnamed } }, root).join(" ")).toMatch(/linux-x64 archive is misnamed/);
+    const malformed = { ...pin.node.platforms, "linux-x64": { ...entry, sha256: "abc" } };
+    expect(validatePin({ ...pin, node: { ...pin.node, platforms: malformed } }, root).join(" ")).toMatch(/linux-x64 sha256 is malformed/);
+  });
+
   it.skipIf(windows)("materializes Node and the core into one directory, all or nothing", async () => {
     const work = mkdtempSync(join(tmpdir(), "mirror-host-pin-"));
     const platform = "darwin-x64";
@@ -151,7 +166,7 @@ describe("the 0.3 runtime pin", { timeout: 30_000 }, () => {
   // An update's installer that cannot write node.exe leaves the previous version's under the new app,
   // and in the silent mode says nothing. The Windows receipt records the binary's own hash so the app
   // can tell (`check_bundled_runtime`), and so can this script.
-  it("records the Windows Node binary's own hash in the receipt, and holds the runtime to it", async () => {
+  it.skipIf(!tarWritesZip())("records the Windows Node binary's own hash in the receipt, and holds the runtime to it", async () => {
     const work = mkdtempSync(join(tmpdir(), "mirror-host-pin-win-"));
     const platform = "win-x64";
     const archive = fakeWindowsNodeArchive(work, pin.node.version, "the Node of this version");
@@ -266,6 +281,33 @@ describe("the 0.3 runtime pin", { timeout: 30_000 }, () => {
     expect(BUNDLE_ENTRIES).not.toContain("node/include");
   });
 
+  // CV-016.DS-002.TS-2: Linux lays out, checks and stages as the other POSIX platforms do: the
+  // archive is a `tar.gz`, Node's binary is `node/bin/node`, and the receipt records no binary hash.
+  it.skipIf(windows)("lays out, checks and stages a Linux runtime, and refuses a Linux archive that is not the pinned one", async () => {
+    const work = mkdtempSync(join(tmpdir(), "mirror-host-linux-"));
+    const { pin: realPin, platform, outDir } = await fakeRuntime(work, "linux-x64");
+    expect(platform).toBe("linux-x64");
+    const receipt = JSON.parse(readFileSync(join(outDir, "pin-receipt.json"), "utf8"));
+    expect(receipt).toMatchObject({ platform: "linux-x64", node: { version: pin.node.version } });
+    expect(receipt.node).not.toHaveProperty("binarySha256");
+    expect(statSync(join(outDir, "node", "bin", "node")).mode & 0o111).toBe(0o111);
+    expect(checkRuntime({ root, pin: realPin, platform, dir: outDir })).toEqual([]);
+    const bundle = join(work, "bundle", platform);
+    stageBundle({ root, pin: realPin, platform, runtimeDir: outDir, outDir: bundle });
+    expect(readdirSync(join(bundle, "node", "bin"))).toEqual(["node"]);
+    expect(readdirSync(join(work, "bundle"))).toEqual(["linux-x64"]);
+
+    // The real pin's hash is not the fake archive's: nothing is laid out.
+    const other = mkdtempSync(join(tmpdir(), "mirror-host-linux-bad-"));
+    const archive = fakeNodeArchive(other, pin.node.version, "linux-x64");
+    mkdirSync(join(other, "runtime"));
+    await expect(materializeHost({
+      root, pin, platform: "linux-x64", outDir: join(other, "runtime", "linux-x64"), runVersionCheck: false,
+      fetchArchive: async (_url, destination) => writeFileSync(destination, readFileSync(archive)),
+    })).rejects.toThrow(/sha256 mismatch for node-v[\d.]+-linux-x64\.tar\.gz/);
+    expect(readdirSync(join(other, "runtime"))).toEqual([]);
+  });
+
   it.skipIf(windows)("refuses to stage a runtime the pin or the current host no longer describes, and keeps the old stage", async () => {
     const work = mkdtempSync(join(tmpdir(), "mirror-host-stage-"));
     const { pin: realPin, platform, outDir } = await fakeRuntime(work);
@@ -312,7 +354,8 @@ describe("the 0.3 runtime pin", { timeout: 30_000 }, () => {
 
   it("ships the staged runtime as Resources/mirror-host in every packaged build, and never in dev", () => {
     expect(bundleConfig("darwin-arm64")).toEqual({ bundle: { resources: { "../.mirror-host/bundle/darwin-arm64/": "mirror-host/" } } });
-    expect(() => bundleConfig("linux-x64")).toThrow(/unsupported/);
+    expect(bundleConfig("linux-x64")).toEqual({ bundle: { resources: { "../.mirror-host/bundle/linux-x64/": "mirror-host/" } } });
+    expect(() => bundleConfig("linux-arm64")).toThrow(/unsupported/);
     const channel = readFileSync(join(root, "scripts", "mirror_desktop_channel.mjs"), "utf8");
     const alpha = readFileSync(join(root, "scripts", "alpha_build.mjs"), "utf8");
     expect(channel).toContain("bundledRuntime = prepareBundledBuild(");

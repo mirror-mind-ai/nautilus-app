@@ -153,6 +153,43 @@ describe("a lockfile with per-platform packages", () => {
   });
 });
 
+// CV-016.DS-002.TS-3: the Claude Code binary ships once per libc on Linux. The app's Node is the glibc
+// build, so a package that names a libc is kept only when that libc is glibc; one that names none is kept.
+describe("a lockfile whose Linux packages name their libc", () => {
+  const entry = (name, extra) => ({ version: "0.3.306", resolved: `${REGISTRY}${SDK}-${name}/-/claude-agent-sdk-${name}-0.3.306.tgz`, integrity: integrityOf(Buffer.from(name)), optional: true, ...extra });
+  const lockOf = (packages) => {
+    const bytes = Buffer.from(JSON.stringify({ name: "x", lockfileVersion: 3, packages: { "": {}, ...packages } }));
+    return { bytes, hash: createHash("sha256").update(bytes).digest("hex") };
+  };
+  const paths = (lock, platform, arch) => readLockfile(lock.bytes, lock.hash, { platform, arch }).packages.map((item) => item.path);
+
+  it("keeps the glibc package and drops the musl one for linux x64, and leaves the other platforms as they were", () => {
+    const lock = lockOf({
+      [`node_modules/${SDK}-linux-x64`]: entry("linux-x64", { os: ["linux"], cpu: ["x64"], libc: ["glibc"] }),
+      [`node_modules/${SDK}-linux-x64-musl`]: entry("linux-x64-musl", { os: ["linux"], cpu: ["x64"], libc: ["musl"] }),
+      [`node_modules/${SDK}-darwin-x64`]: entry("darwin-x64", { os: ["darwin"], cpu: ["x64"] }),
+    });
+    expect(paths(lock, "linux", "x64")).toEqual([`node_modules/${SDK}-linux-x64`]);
+    expect(paths(lock, "darwin", "x64")).toEqual([`node_modules/${SDK}-darwin-x64`]);
+    expect(paths(lock, "win32", "x64")).toEqual([]);
+  });
+
+  it("drops a package that names only musl, and keeps one that names both libcs", () => {
+    const lock = lockOf({
+      "node_modules/only-musl": entry("only-musl", { os: ["linux"], cpu: ["x64"], libc: ["musl"] }),
+      "node_modules/both": entry("both", { os: ["linux"], cpu: ["x64"], libc: ["glibc", "musl"] }),
+    });
+    expect(paths(lock, "linux", "x64")).toEqual(["node_modules/both"]);
+  });
+
+  it("reads the Anthropic provider's own lockfile as glibc only for linux x64", () => {
+    const bytes = readFileSync(join(import.meta.dirname, "..", "..", "mirror-host", "anthropic", "package-lock.json"));
+    const hash = createHash("sha256").update(bytes).digest("hex");
+    const found = readLockfile(bytes, hash, { platform: "linux", arch: "x64" }).packages.map((item) => item.path).filter((path) => path.includes("claude-agent-sdk-"));
+    expect(found).toEqual([`node_modules/${SDK}-linux-x64`]);
+  });
+});
+
 describe("the installer as the app runs it", () => {
   it("asks for the provider's source when installing the Anthropic provider", () => {
     let stdout = "";
