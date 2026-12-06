@@ -97,3 +97,14 @@ Reported, in these words: "A1 -> ok. A2 -> ok. A3 -> nao sei como tirar uma capt
 - **What the code does with such a paste.** A paste with no text and no files is left alone: `handleComposerPaste` returns at `if (!files.length) return;`, with no message. So an image the webview does not expose as a file makes nothing happen, which is what the Navigator saw, and `pasted/` is never made because `save_pasted_image` is never called.
 - **What is not known, and is the next measure:** whether the webview received the image at all. The screenshot tool may not have left an image on the clipboard (it only does when "copy to the clipboard" is the chosen action), or WebKitGTK may offer the image in the paste event as an item and not as an entry of `clipboardData.files`, which is where the Composer looks. Which of the two is a finding with different owners: the tool and the way it was used, or the Linux webview and the paste handling (a candidate CR in `src/domain/pastedImage.ts` and `App.tsx`, for Linux).
 - **The measure.** In the dev app's inspector, a listener on the page logs what a paste carries (the exact snippet is in the next step). Run it with the screenshot tool's image and again with an image copied from the browser ("Copy image").
+
+### A3's measure, 2026-12-06
+
+The Navigator put a listener on the page, in the dev app's inspector (the console answered `undefined`, which is the value of the statement that adds a listener, not an error), and pasted into the Composer twice. Reported, in these words:
+
+- Screenshot copied with the Mint screenshot tool: `{"types":[],"files":[],"items":[],"text":""}`
+- Image copied in the browser ("Copy image"): `{"types":["text/html"],"files":[],"items":["string:text/html"],"text":""}`
+
+**What it says.** The paste event of the screenshot carried **nothing at all**: no type, no file, no item. So the Composer had nothing to attach, and doing nothing is what the code does with that. The browser's image arrived only as `text/html` (the markup around the image, which holds the picture's address and not its bytes), with no file and no `image/*` item, so the Composer had no image to keep either. In both cases the webview was **not given the image bytes**.
+
+**What it does not say.** Whether the clipboard held an image that WebKitGTK did not offer to the page, or held no image at the moment of the paste. The second is a known property of X11: the data belongs to the program that copied it, and when that program exits (the screenshot tool does) the clipboard empties unless a clipboard manager keeps it. The empty paste of the screenshot fits that; the browser's case, which was still running, does not decide it, since it gave HTML only. The next measure separates them with an image that stays on the clipboard: `xclip` puts a file there and keeps running as its owner, and the paste event shows what the webview then sees.
