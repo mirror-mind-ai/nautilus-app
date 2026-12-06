@@ -2,7 +2,7 @@
 
 # CR339: Attach an Image and a File on Linux
 
-**Status:** in_progress 2026-12-06; A1, A2, A4, A5 confirmed; A6 and A7 measured and decided (the paste stays as it is); A3 refuted, cause found: the Linux webview gives the page no clipboard image (LibreOffice pastes the same image), so a pasted image attaches nothing; what to do about it is the Navigator's decision
+**Status:** done 2026-12-06, validated by the Navigator ("Valido a CR339: feche-a e a US-3, registrando o A3 como refutado com causa"). A1, A2, A4, A5 confirmed; A6 and A7 measured and decided (a copied file pastes as its path in text, by the Navigator's word); **A3 refuted, with its cause**: the Linux webview gives the page no clipboard image, so a pasted image attaches nothing; it goes to CR345, captured. No code changed
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-003: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-003.US-3.
 

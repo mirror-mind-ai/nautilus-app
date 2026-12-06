@@ -2,7 +2,7 @@
 
 # CR340: Come Back to My Work on Linux
 
-**Status:** planned 2026-12-06; nothing built
+**Status:** in_progress 2026-12-06; the expectations are written, the Navigator's run on the bench is next
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-003: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-003.US-4.
 
@@ -16,7 +16,7 @@ The story's acceptance behavior and its tests first, as written there. This docu
 
 ## What was built
 
-Nothing yet.
+Nothing yet. The expectations V1 to V8 are in [CV-016.DS-003.US-4](../../roadmap/cv-016-nautilus-on-linux/ds-003-a-shell-that-behaves-on-linux/cv-016-ds-003-us-4-come-back-to-my-work/index.md). No code is expected to change unless the run finds a failure a test can pin.
 
 ## Not Done
 

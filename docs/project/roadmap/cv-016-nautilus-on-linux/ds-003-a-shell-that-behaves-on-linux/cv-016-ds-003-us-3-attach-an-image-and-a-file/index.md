@@ -2,7 +2,7 @@
 
 # CV-016.DS-003.US-3 - Attach an Image and a File
 
-**Status:** 🔵 In progress. Expectations written, the bench run is next. Opened by [CR339](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr339-attach-an-image-and-a-file-on-linux.md) on 2026-12-06.
+**Status:** ✅ Done. Validated by the Navigator on 2026-12-06, with A3 recorded as refuted, with its cause. Opened by [CR339](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr339-attach-an-image-and-a-file-on-linux.md) on 2026-12-06.
 **Type:** User Story
 
 ---
@@ -124,3 +124,7 @@ The Navigator ran the separating measure. `xclip` put `teste.png` on the clipboa
 **What follows for the app, read from the code, not tried.** The Composer's image paste lives entirely in the page (`handleComposerPaste`, `filesInPaste`, `save_pasted_image` fed with bytes the page sends), so on Linux it has nothing to work from. The Windows paste of files works by asking the native side for the clipboard (`inspect_clipboard_files`), and the same shape could ask the native side for an image on Linux: a command that reads the clipboard's `image/png`, hands it to `save_pasted_image_at`, and a page that calls it when a paste carries no files and no text. That needs a library to read the clipboard from Rust on X11 (and, if Wayland is ever supported, on Wayland), which is new code and a new dependency, packaged in DS-004. It is **a candidate, not decided.**
 
 **Owner of the finding:** the Linux shell (this capability), not the Composer's logic and not the bench.
+
+### Closing, 2026-12-06
+
+The Navigator validated the story ("Valido a CR339: feche-a e a US-3, registrando o A3 como refutado com causa") and chose, for the pasted image on Linux, to open a captured CR: [CR345](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr345-paste-an-image-on-linux-through-the-native-clipboard.md). Summary of the steps: A1, A2, A4 and A5 confirmed; A6 and A7 measured (outcome (b)) and decided (the paste stays as it is); **A3 refuted, cause: the webview does not offer a clipboard image to the page**; the Portuguese title of the chooser ("Anexar arquivos") was read in the code and not reported seen, and stays a small note.

@@ -5,9 +5,9 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
-| **RS030 · Nautilus on Linux: the Shell** | 🔄 ativa · 1 in_progress · 1 planned · a CR335 a CR338 concluídas · uma CR por história da CV-016.DS-003 |
-| ↳　CR339 · Attach an Image and a File on Linux | 🔵 in_progress · A1, A2, A4, A5 ok · o colar de arquivo fica como está (decidido) · A3 refutado, causa achada: a webview do Linux não entrega imagem ao colar · falta a sua decisão |
-| ↳　CR340 · Come Back to My Work on Linux | 🟡 planned · DS-003.US-4 |
+| **RS030 · Nautilus on Linux: the Shell** | 🔄 ativa · 1 in_progress · 1 captured · a CR335 a CR339 concluídas · uma CR por história da CV-016.DS-003 |
+| ↳　CR340 · Come Back to My Work on Linux | 🔵 in_progress · expectativas V1 a V8 escritas · a rodada na bancada é a próxima |
+| ↳　CR345 · Paste an Image on Linux Through the Native Clipboard | 🟡 captured · a webview do Linux não entrega a imagem colada · nada construído |
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 3 captured · 3 planned |
 | ↳　CR325 · Keep the arm64 Bundle Building in CI | 🔵 in_progress · ramo `cr325-arm64-bundle-in-ci` (CV-018) |
 | ↳　CR326 · Add the Voice Component to the arm64 Build | 🟡 captured |
@@ -30,9 +30,8 @@
 | **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🔵 In progress · a DS-001 e a DS-002 concluídas · o app roda da fonte na bancada Linux · a meta é o uso básico, com self update |
-| ↳　DS-003 · A Shell That Behaves on Linux | 🔵 In progress · selecionada em 2026-12-06 · plano aprovado · TS-1, TS-2, US-1 e US-2 concluídas · US-3 em curso |
-| ↳↳　DS-003.US-3 · Attach an Image and a File | 🔵 In progress · a bancada rodou quase tudo · o colar de arquivo decidido · a causa do A3 achada · falta a sua decisão sobre o colar de imagem |
-| ↳↳　DS-003.US-4 · Come Back to My Work | 🟡 Planned |
+| ↳　DS-003 · A Shell That Behaves on Linux | 🔵 In progress · selecionada em 2026-12-06 · plano aprovado · TS-1, TS-2 e US-1 a US-3 concluídas · US-4 em curso |
+| ↳↳　DS-003.US-4 · Come Back to My Work | 🔵 In progress · expectativas escritas · a rodada na bancada é a próxima |
 | ↳　DS-004 · A Linux Bundle and Its CI | 🟡 Candidate |
 | ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate |
 | ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |
