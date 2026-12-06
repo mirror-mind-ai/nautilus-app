@@ -225,9 +225,10 @@ export function validateAnthropicPin(pin, root) {
   return problems;
 }
 
-export function hostPlatform() {
-  // In Node's archive naming, so it compares with PLATFORMS and the pin.
-  return `${process.platform === "win32" ? "win" : process.platform}-${process.arch}`;
+export function hostPlatform(platform = process.platform, arch = process.arch) {
+  // In Node's archive naming, so it compares with PLATFORMS and the pin. The arguments make each
+  // machine testable from any host.
+  return `${platform === "win32" ? "win" : platform}-${arch}`;
 }
 
 async function downloadArchive(url, destination) {
