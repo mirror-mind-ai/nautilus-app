@@ -16,6 +16,6 @@ Opened by the Navigator on 2026-12-06, after approving the plan of CV-016.DS-004
 | 348 | [CR348](cr348-name-the-appimage-in-the-bundle-config.md): Name the AppImage in the Bundle Config | done | TS-2 of DS-004; validated 2026-12-06 |
 | 349 | [CR349](cr349-build-the-appimage-and-run-it-on-the-bench.md): Build the AppImage and Run It on the Bench | done | US-1 of DS-004; validated 2026-12-06 |
 | 350 | [CR350](cr350-know-what-the-appimage-needs-from-the-machine.md): Know What the AppImage Needs from the Machine | done | US-2 of DS-004; validated 2026-12-06 after the bench run; no code; FUSE route chosen |
-| 351 | [CR351](cr351-build-the-linux-release-in-a-workflow.md): Build the Linux Release in a Workflow | in_progress | TS-3 of DS-004; the test comes first, then the workflow and its smoke script, then the bench run of the steps |
+| 351 | [CR351](cr351-build-the-linux-release-in-a-workflow.md): Build the Linux Release in a Workflow | in_progress | TS-3 of DS-004; test and workflow built on the branch, the bench run of the steps is next |
 
 Each CR carries one story of DS-004, in the order of the plan: TS-1, TS-2, US-1, US-2, TS-3.

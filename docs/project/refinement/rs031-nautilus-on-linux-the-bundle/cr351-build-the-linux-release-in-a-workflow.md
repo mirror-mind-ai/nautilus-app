@@ -2,7 +2,7 @@
 
 # CR351: Build the Linux Release in a Workflow
 
-**Status:** planned 2026-12-06; nothing built
+**Status:** in_progress 2026-12-06; test and workflow built on the branch (`5c8707f3`), the bench run of its steps is next
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-004: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-004.TS-3.
 
@@ -16,7 +16,7 @@ The story's acceptance behavior and its tests first, as written there. This docu
 
 ## What was built
 
-Nothing yet.
+The workflow `linux-release.yml`, the smoke script `linux_appimage_smoke.sh`, the descriptor command `linux_release.mjs describe`, and their two test files, test first. The carry clone test is skipped off macOS, which the Linux suite step needs. Details and what is not yet shown are in the story.
 
 ## Not Done
 

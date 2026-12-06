@@ -2,7 +2,7 @@
 
 # CV-016.DS-004.TS-3 - A Workflow Builds the Linux Release on a Runner
 
-**Status:** 🟡 Planned. Opened by [CR351](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr351-build-the-linux-release-in-a-workflow.md) on 2026-12-06.
+**Status:** 🔵 In progress. The test and the workflow are written on the branch (commit `5c8707f3`); the steps still have to be run by hand on the bench (P6), and the first run on GitHub is a separate, authorized act. Opened by [CR351](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr351-build-the-linux-release-in-a-workflow.md) on 2026-12-06.
 **Type:** Technical Story
 
 ---
@@ -47,3 +47,17 @@ These are predictions written before the run, to be confirmed or refuted.
 ## Validation
 
 The workflow's shape test passes on the Mac; its first real run is a separate, authorized act.
+
+## What Was Built (2026-12-06)
+
+- `.github/workflows/linux-release.yml`: on a `v*` tag and by hand, `ubuntu-22.04`, read-only token, actions pinned by the commits the Windows and macOS workflows use, no secret and no updater key; the tag check, the build libraries and `xvfb`, `npm ci`, the frontend build and suite, `cargo test --locked`, `materialize`, `npm run tauri:build:user:unsigned -- --bundles appimage`, the smoke start, the descriptor and the upload of both as `nautilus-linux-x64-appimage`.
+- `scripts/linux_appimage_smoke.sh`: lists the bundle's Mirror host (`host.mjs`, `node`, `pin-receipt.json`) after `--appimage-extract`, starts the AppImage under `Xvfb`, waits for a window named after the product, and checks it is still running ten seconds later; if the mount is refused it says so and starts again with `--appimage-extract-and-run`.
+- `scripts/linux_release.mjs`: `describe`, the descriptor of the AppImage (version, tag, revision, size, SHA-256, platform `linux-x86_64`, unsigned), as `windows_release.mjs` does for the installer. The verification and the signing are DS-005's.
+- Tests: `linuxRelease.test.mjs` (the descriptor and the command) and `linuxReleaseWorkflow.test.ts` (the workflow's shape), written first and seen failing, now passing on the Mac with the neighbours (`linuxAppImageOnly`, the carry suite).
+
+**A finding of the work.** The frontend suite is a step of the workflow, and on Linux (ext4) the carry test that expects a clone was one of the two failures the setup guide records. It now runs only on macOS, where `cp -c` clones; the zip test was already skipped where `tar` cannot write a zip. Whether the whole suite is green on Linux is not shown yet: it is one of the bench's steps.
+
+## Not Yet Shown
+
+- The steps run by hand on the bench in the workflow's order (the build libraries, the suite, `cargo test`, the smoke script on the AppImage of US-1, the descriptor).
+- That a GitHub runner starts the AppImage under `Xvfb` the way the bench's VM does. The smoke script sets `LIBGL_ALWAYS_SOFTWARE` and `WEBKIT_DISABLE_DMABUF_RENDERER` for a machine without a GPU; whether the runner needs them or more is the first run's to say.
