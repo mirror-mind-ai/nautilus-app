@@ -141,7 +141,8 @@ describe("CV-013.DS-003: carry the 0.3 state into Nautilus", () => {
       .toBe(readFileSync(join(f.source, "homes/home-1/journey-threads/atelier.json"), "utf8").replace(f.session(f.source), f.session(f.target)));
   });
 
-  it.skipIf(windows)("copies the same when the disk cannot clone", async () => {
+  // The carry is a macOS move from 0.3: `cp -c` clones on APFS only, and on ext4 the clone does not happen (CV-016.DS-001).
+  it.skipIf(process.platform !== "darwin")("copies the same when the disk cannot clone", async () => {
     const f = fixture();
     const cloned = await carry03State({ sourceRoot: f.source, targetRoot: f.target, runningApps: f.noProcesses });
     const plain = await carry03State({ sourceRoot: f.source, targetRoot: join(f.support, "plain"), runningApps: f.noProcesses, clone: false });
