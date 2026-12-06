@@ -2,7 +2,7 @@
 
 # Plan - CV-016.DS-004 A Linux Bundle and Its CI
 
-**Status:** proposed on 2026-12-06, waiting for the Navigator's approval. No refinement stream, no CR and no story folder exists yet: they are opened after the plan is approved.
+**Status:** approved by the Navigator on 2026-12-06, as written: the AppImage x86_64 as the artifact, the build on Ubuntu 22.04, the FUSE question measured on the bench before the route is chosen, and the `.deb` as the fallback. The refinement stream [RS031](../../../refinement/rs031-nautilus-on-linux-the-bundle/index.md) was opened the same day with one CR per story (CR347 to CR351; CR346 had been taken by RS016).
 
 ## Pull
 
@@ -73,7 +73,7 @@ DS-005 carries what happens after the artifact exists: signing it on the publish
 
 ## Order
 
-TS-1, TS-2, US-1, US-2, TS-3. US-1 is the first build on the bench; US-2 needs its AppImage; the workflow is written last because everything it does has been done by hand on the bench first. One CR per story, in a new stream (RS031, the next free number after the fetch and the listing), on the branch `cv-016-nautilus-on-linux` re-cut from `main` after the merge of DS-003.
+TS-1, TS-2, US-1, US-2, TS-3. US-1 is the first build on the bench; US-2 needs its AppImage; the workflow is written last because everything it does has been done by hand on the bench first. One CR per story, in a new stream (RS031, RS031), on the branch `cv-016-nautilus-on-linux` re-cut from `main` after the merge of DS-003.
 
 ## What the Bench Has to Prove
 
@@ -95,4 +95,4 @@ TS-1, TS-2, US-1, US-2, TS-3. US-1 is the first build on the bench; US-2 needs i
 
 ## Not Done
 
-Nothing is built. The plan waits for the Navigator.
+Nothing was built when the plan was approved. The VM's free disk was asked of the Navigator before US-1; his answer came as an empty placeholder, so it is still unknown.
