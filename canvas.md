@@ -6,16 +6,17 @@
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
 | **RS030 · Nautilus on Linux: the Shell** | 🔄 ativa · 1 in_progress · 2 planned · a CR335 a CR337 concluídas · uma CR por história da CV-016.DS-003 |
-| ↳　CR338 · Links and Files Open from the App on Linux | 🔵 in_progress · 1ª rodada: L1, L2, L4 a L7 ok · L3 achou um caminho com espaço que não vira link (não é do Linux) · faltam L3b, L8 e L9 |
+| ↳　CR338 · Links and Files Open from the App on Linux | 🔵 in_progress · L1 a L9 rodados e ok na bancada · o caminho com espaço foi para a CR344 · falta a validação |
 | ↳　CR339 · Attach an Image and a File on Linux | 🟡 planned · DS-003.US-3 |
 | ↳　CR340 · Come Back to My Work on Linux | 🟡 planned · DS-003.US-4 |
-| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 2 captured · 3 planned |
+| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 2 captured · 4 planned |
 | ↳　CR325 · Keep the arm64 Bundle Building in CI | 🔵 in_progress · ramo `cr325-arm64-bundle-in-ci` (CV-018) |
 | ↳　CR326 · Add the Voice Component to the arm64 Build | 🟡 captured |
 | ↳　CR327 · Open a File by Double-Clicking It in the Tree | 🟡 planned · nada construído |
 | ↳　CR341 · Keep the End and the Motion of a Turn on the Conversation's Line in Activity | 🟡 planned · nada construído · para construir com a CR343 e a CR342 |
 | ↳　CR342 · Make the Conversation's Title the Headline of the Active Journey | 🟡 planned · nada construído · visual, a ajustar na tela |
 | ↳　CR343 · Write the Canvas Prompts in the Journey's Language | 🟡 captured · o texto em português ainda precisa da aprovação do Navigator |
+| ↳　CR344 · Make a Bare Path with a Space in It a Link | 🟡 planned · nada construído · achada na bancada Linux, vale em todos os sistemas |
 
 ## Roadmap
 
@@ -31,7 +32,7 @@
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🔵 In progress · a DS-001 e a DS-002 concluídas · o app roda da fonte na bancada Linux · a meta é o uso básico, com self update |
 | ↳　DS-003 · A Shell That Behaves on Linux | 🔵 In progress · selecionada em 2026-12-06 · plano aprovado · TS-1, TS-2 e US-1 concluídas · US-2 em curso |
-| ↳↳　DS-003.US-2 · Links and Files Open from the App | 🔵 In progress · a 1ª rodada rodou · faltam L3b, L8 e L9 |
+| ↳↳　DS-003.US-2 · Links and Files Open from the App | 🔵 In progress · a bancada rodou tudo · falta a validação |
 | ↳↳　DS-003.US-3 · Attach an Image and a File | 🟡 Planned |
 | ↳↳　DS-003.US-4 · Come Back to My Work | 🟡 Planned |
 | ↳　DS-004 · A Linux Bundle and Its CI | 🟡 Candidate |

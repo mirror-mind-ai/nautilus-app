@@ -88,3 +88,17 @@ The Navigator ran the steps in the app started with the short command. Reported,
 - **L3b.** Ask the agent to reply with the path of `ola.md` inside backticks, and click it: the file opens in the default program, or the desktop shows its own dialog (to be recorded).
 - **L8.** Ask the agent: "Reply with exactly this Markdown, nothing else: [x](file:///etc/hosts) and [y](javascript:alert(1))". Expected: both stay as text (the label followed by its destination); nothing opens.
 - **L9.** The first-run screen on a throwaway `HOME`, and its "Create it in another folder…" button.
+
+## Record: the rest of the run, 2026-12-06
+
+Reported, in these words: "L3b -> ok. L8 -> ok. L9 -> ok", and "Abra a CR do L3 na RS de improvements".
+
+| # | Result |
+|---|--------|
+| L3b | **Confirmed**, on his word: with the path in backticks the file was clickable and opened |
+| L8 | **Confirmed**, on his word: the `file:` and `javascript:` links did not open anything |
+| L9 | **Confirmed**, on his word: on a throwaway `HOME`, "Create it in another folder…" opened the chooser |
+
+The step L3's finding, a bare path with a space that does not link, is [CR344](../../../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr344-make-a-bare-path-with-a-space-in-it-a-link.md) in RS016, opened by the Navigator, because it is the same on every system and is not Linux's. The program that opened the `.md` file at L3b was not said.
+
+**Every step of the story's plan has now been run on the bench.** Not validated: the Navigator has not said to close CR338 or this story, and the agent does not take "ok" on the steps as that word.
