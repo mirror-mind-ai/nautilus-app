@@ -2,7 +2,7 @@
 
 # CR349: Build the AppImage and Run It on the Bench
 
-**Status:** in_progress 2026-12-06; the expectations are written, the Navigator's run on the bench is next
+**Status:** in_progress 2026-12-06; B1 to B8 run on the bench and confirmed (a 127 MB AppImage, built in 15 minutes, runs and answers a turn), waiting for the Navigator's validation
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-004: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-004.US-1.
 

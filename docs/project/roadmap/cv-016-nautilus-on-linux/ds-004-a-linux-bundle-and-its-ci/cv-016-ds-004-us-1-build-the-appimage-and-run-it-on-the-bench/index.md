@@ -64,3 +64,24 @@ The Navigator's observation, step by step, with the size and the times he reads.
 | B8 | Afterwards: free space again, and the size of `~/appimage-home` | Recorded |
 
 For each step the Navigator says what happened and pastes the numbers; a step that is as expected can be a word. What fails is a finding with an owner, written, not fixed in this story.
+
+## Record: the bench run, 2026-12-06
+
+The Navigator applied the patch of CR347 and CR348 in the VM clone (`git am --3way`; on the VM the commits are `2d02463c` and `8145dc42`) and ran the steps. What he pasted, and the words he used:
+
+| # | Result | Evidence |
+|---|--------|----------|
+| B1 | **Recorded** | Before: `/dev/sda2` 29G, 16G used, **12G free**; `target` 2.9G, `node_modules` 125M, `~/.cargo` 340M, `~/.rustup` 1.5G |
+| B2 | **Confirmed** | `linuxAppImageOnly` 3 passed on the VM; `cargo test platform` 13 passed, 0 failed |
+| B3 | **Confirmed, with the numbers** | `npm run tauri:build:user:unsigned` finished the `release` profile in **11m 32s** and the whole command took **15m 10s** (user 23m 14s). The bundler patched the executable "with bundle type information: appimage", downloaded its tools from GitHub (AppRun, linuxdeploy, its GTK, GStreamer and AppImage plugins) without trouble, and made one bundle. **`NO_STRIP` was not needed**, so the failure predicted for `strip` did not happen. The build printed 9 dead-code warnings for code that only macOS uses (`DesktopLifecycleAction`, `desktop_lifecycle_reopen_action`, `KEYCHAIN_ACCOUNT`, `evaluation_conflicts_with_running_application` and five more) |
+| B4 | **Confirmed, with the numbers** | `Nautilus for Mirror_0.4.0-alpha.36_amd64.AppImage`, **127 MB**, and an `AppDir` beside it; no updater artifact (the build is unsigned, as planned). Extracted, `usr/lib/Nautilus for Mirror/mirror-host/` holds `anthropic`, `bin`, `host.mjs`, `mirror-context.mjs`, `node`, `node_modules`, `pi`, `pi-auth.mjs`, `pi-install.mjs`, `pin-receipt.json`: the runtime, where TS-1 looks for it |
+| B5 | **Confirmed**, on his word | "Abriu na tela de primeiro uso corretamente": the AppImage started on this Mint **without a FUSE refusal**, so the FUSE question of the plan did not appear on this machine (see below) |
+| B6 | **Confirmed**, on his word | "Tudo funcionou. Turno enviado": a Mirror, Pi, the provider and a turn, from the AppImage |
+| B7 | **Confirmed in part** | "Reiniciou corretamente exibindo a conversa iniciada": the second run found the conversation. The mount shown is `nautilus.AppImage on /tmp/.mount_nautilLNCoco type fuse.nautilus.AppImage (ro,nosuid,nodev,relatime,...)`, and `ps` shows the host running from it: `/tmp/.mount_nautilLNCoco/usr/lib/Nautilus for Mirror/mirror-host/node/bin/node ... mirror-host/host.mjs`. **The first run's mount path was not captured**, so that the path changed between runs is expected (a mount is made anew) and not observed |
+| B8 | **Recorded** | After: **8.8G free** of 29G (19G used, so the build and its outputs took about 3 GB), `~/appimage-home` 159M |
+
+**What the run proves.** TS-1 holds in a real AppImage: the shell found the bundled runtime at `usr/lib/Nautilus for Mirror/mirror-host` inside the mount, and the app made a Mirror and answered a turn from it. The AppImage is **127 MB**, and the whole path from a patched clone to a running AppImage is 15 minutes of build on two CPUs.
+
+**What it does not prove about FUSE.** The mount line shows the AppImage mounted through `fuse.nautilus.AppImage`, so FUSE 2 was there and worked. This VM is not a pristine stock install (it has the build tools of the setup guide and what they pulled in), so that stock Mint 22 has `libfuse2` is **not shown yet**: US-2 reads which package provides `libfuse.so.2` here and whether it came with the system or with something installed since, and then removes it to see the refusal.
+
+Not validated: the Navigator has not said to close CR349 or this story, and CR348 waits for his word as well.
