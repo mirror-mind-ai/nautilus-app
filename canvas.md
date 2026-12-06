@@ -5,8 +5,7 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
-| **RS030 · Nautilus on Linux: the Shell** | 🔄 ativa · 1 in_progress · 1 captured · a CR335 a CR339 concluídas · uma CR por história da CV-016.DS-003 |
-| ↳　CR340 · Come Back to My Work on Linux | 🔵 in_progress · V1 a V8 ok na bancada, sem achados · falta a validação |
+| **RS030 · Nautilus on Linux: the Shell** | 🔄 ativa · 1 captured · a CR335 a CR340 concluídas · uma CR por história da CV-016.DS-003 |
 | ↳　CR345 · Paste an Image on Linux Through the Native Clipboard | 🟡 captured · a webview do Linux não entrega a imagem colada · nada construído |
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 3 captured · 4 planned |
 | ↳　CR325 · Keep the arm64 Bundle Building in CI | 🔵 in_progress · ramo `cr325-arm64-bundle-in-ci` (CV-018) |
@@ -30,9 +29,7 @@
 | **CV-012 · A Canonical Core and Extensions** | 🟡 Candidate · extensões depois do lançamento |
 | **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
-| **CV-016 · Nautilus on Linux** | 🔵 In progress · a DS-001 e a DS-002 concluídas · o app roda da fonte na bancada Linux · a meta é o uso básico, com self update |
-| ↳　DS-003 · A Shell That Behaves on Linux | 🔵 In progress · selecionada em 2026-12-06 · plano aprovado · TS-1, TS-2 e US-1 a US-3 concluídas · US-4 em curso |
-| ↳↳　DS-003.US-4 · Come Back to My Work | 🔵 In progress · a bancada rodou V1 a V8 · falta a validação |
+| **CV-016 · Nautilus on Linux** | 🔵 In progress · a DS-001 a DS-003 concluídas e integradas na `main` (sem push) · o uso básico roda na bancada Linux · falta o artefato e o self update (DS-004, DS-005) |
 | ↳　DS-004 · A Linux Bundle and Its CI | 🟡 Candidate |
 | ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate |
 | ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |

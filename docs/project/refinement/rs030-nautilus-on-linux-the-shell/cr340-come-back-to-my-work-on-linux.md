@@ -2,7 +2,7 @@
 
 # CR340: Come Back to My Work on Linux
 
-**Status:** in_progress 2026-12-06; V1 to V8 run on the bench and confirmed on the Navigator's word, no finding; waiting for his validation
+**Status:** done 2026-12-06, validated by the Navigator ("Valido a CR340: feche-a e a US-4") after V1 to V8 ran on the bench with no finding. No code changed
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-003: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-003.US-4.
 
@@ -20,7 +20,7 @@ Nothing yet. The expectations V1 to V8 are in [CV-016.DS-003.US-4](../../roadmap
 
 ## Not Done
 
-- Not validated by the Navigator, not merged into `main`, not pushed.
+- Merged into `main` by `7e54b171` (2026-12-06), not pushed.
 
 ## Falsifier
 

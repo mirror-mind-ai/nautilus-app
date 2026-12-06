@@ -2,7 +2,7 @@
 
 # CR337: Close the Window and the App Ends on the Bench
 
-**Status:** done 2026-12-06, validated by the Navigator ("Valido a CR337: feche-a como done"). No code changed; the code it exercises is on the branch `cv-016-nautilus-on-linux`, not merged into `main`, not pushed
+**Status:** done 2026-12-06, validated by the Navigator ("Valido a CR337: feche-a como done"). No code changed; the code it exercises is on the branch `cv-016-nautilus-on-linux`, merged into `main` by `7e54b171` (2026-12-06), not pushed
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-003: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-003.US-1.
 
@@ -20,7 +20,7 @@ See the record in [CV-016.DS-003.US-1](../../roadmap/cv-016-nautilus-on-linux/ds
 
 ## Not Done
 
-- Not validated by the Navigator, not merged into `main`, not pushed.
+- Merged into `main` by `7e54b171` (2026-12-06), not pushed.
 
 ## Falsifier
 

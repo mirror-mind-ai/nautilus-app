@@ -2,7 +2,7 @@
 
 # CV-016.DS-003.US-4 - Come Back to My Work
 
-**Status:** 🔵 In progress. Expectations written, the bench run is next. Opened by [CR340](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr340-come-back-to-my-work-on-linux.md) on 2026-12-06.
+**Status:** ✅ Done. Validated by the Navigator on 2026-12-06. Opened by [CR340](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr340-come-back-to-my-work-on-linux.md) on 2026-12-06.
 **Type:** User Story
 
 ---
@@ -86,4 +86,4 @@ Reported, in these words: "V1, V2, V3, V4, V5, V6, V7, V8 -> ok".
 | V7 | **Confirmed**: the app returned to the second Journey |
 | V8 | **Confirmed**: after a hard exit the Journeys and conversations were intact; what the app showed, and whether the unsent draft was lost, were not said |
 
-All eight on one word each, as the story allowed for steps that go as expected. Nothing differed from macOS, so there is no finding. **No code changed in this story.** Not validated: the Navigator has not said to close CR340 or this story.
+All eight on one word each, as the story allowed for steps that go as expected. Nothing differed from macOS, so there is no finding. **No code changed in this story.** Validated by the Navigator on 2026-12-06 ("Valido a CR340: feche-a e a US-4").

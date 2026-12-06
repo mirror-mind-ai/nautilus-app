@@ -24,7 +24,7 @@ See the record in [CV-016.DS-003.US-2](../../roadmap/cv-016-nautilus-on-linux/ds
 
 ## Not Done
 
-- Not validated by the Navigator, not merged into `main`, not pushed.
+- Merged into `main` by `7e54b171` (2026-12-06), not pushed.
 
 ## Falsifier
 

@@ -20,7 +20,7 @@ Nothing yet. The expectations A1 to A7 are in [CV-016.DS-003.US-3](../../roadmap
 
 ## Not Done
 
-- Not validated by the Navigator, not merged into `main`, not pushed.
+- Merged into `main` by `7e54b171` (2026-12-06), not pushed.
 
 ## Falsifier
 

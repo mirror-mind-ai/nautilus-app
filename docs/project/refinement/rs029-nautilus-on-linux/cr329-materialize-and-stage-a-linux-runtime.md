@@ -2,7 +2,7 @@
 
 # CR329: Materialize and Stage a Linux Runtime
 
-**Status:** done 2026-12-05, validated by the Navigator after the bench ran `materialize`, `check`, `stage` and the overwrite refusal. The code is on the branch `cv-016-nautilus-on-linux` and is not merged into `main`
+**Status:** done 2026-12-05, validated by the Navigator after the bench ran `materialize`, `check`, `stage` and the overwrite refusal. The code is on the branch `cv-016-nautilus-on-linux` and was merged into `main` by `87ac008b` on 2026-12-06
 **Driver:** Navigator
 **Requested:** on 2026-12-05, in this Journey, approving the plan of CV-016.DS-002: "Abra a RS029 com uma CR por história (TS-1 a TS-4, US-1, US-2)". This CR carries the story CV-016.DS-002.TS-2.
 
