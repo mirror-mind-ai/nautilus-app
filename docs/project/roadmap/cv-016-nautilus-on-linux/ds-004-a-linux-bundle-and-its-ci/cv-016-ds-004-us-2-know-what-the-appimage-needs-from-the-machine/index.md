@@ -2,7 +2,7 @@
 
 # CV-016.DS-004.US-2 - Know What the AppImage Needs from the Machine
 
-**Status:** 🔵 In progress. Expectations written, the bench run is next. Opened by [CR350](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr350-know-what-the-appimage-needs-from-the-machine.md) on 2026-12-06.
+**Status:** ✅ Done 2026-12-06, validated by the Navigator after the bench run (F1 to F12). He chose the route: the AppImage alone, `fuse3` named in the release notes and the download page, `--appimage-extract-and-run` as the alternative, the `.deb` outside the first release. Opened by [CR350](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr350-know-what-the-appimage-needs-from-the-machine.md) on 2026-12-06.
 **Type:** User Story
 
 ---
@@ -206,3 +206,7 @@ The bit was put back in the same command (`-rwsr-xr-x` after), so the machine is
 - **Environment the updater reads:** `APPIMAGE` is the file's path and `APPDIR` a `/tmp/.mount_...` folder (normal mode), and `APPIMAGE` stays set in extract-and-run; the updater's two conditions (a writable folder, a temporary folder on the same filesystem) hold here.
 - **What the story leaves open:** machines other than the bench's (Ubuntu desktops, minimal installs), what a double click shows without the helper, and the first start after boot.
 - **The Navigator's choice of the route:** recommended and not yet decided.
+
+## Decision, 2026-12-06 (Navigator)
+
+"Aprovo a recomendação do FUSE: só o AppImage, fuse3 documentado, extract-and-run como alternativa, .deb fora da primeira release." The wording of the release notes and of the download page is DS-005's, with the open points of the summary above (other distributions, a double click without the helper, the first start after boot) stated as unmeasured. The GStreamer warning (F11) is carried to DS-006.
