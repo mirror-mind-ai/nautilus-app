@@ -127,3 +127,15 @@ The Navigator ran the same measure with `--appimage-extract-and-run` and got `ja
 The loop first waited for no window named "Nautilus for Mirror" to exist, then started the AppImage with `--appimage-extract-and-run`: `janela apos 0.7 s`.
 
 **How to read it.** The figure is valid as a measure of the window's existence (the loop waited for the old one to go), and it is **shorter than the normal start's 1.9 s**, which is the opposite of what the plan predicted (extraction before start). The likely reason is that the extraction folder was **already there**: the earlier runs of this mode left `/tmp/appimage_extracted_f5bf1effa3ccd578fa6e73dd527d24b3`, and the instance stopped with `pkill` here cannot have cleaned up after itself, so this run probably reused it, which makes it a **warm** start. The extraction's cost, the folder's size and the time of a **cold** start (nothing in `/tmp` yet) are not measured; that is the next single step. The 1.9 s of the normal start still carries the doubt written above.
+
+## Record: the cold start in the extract-and-run mode, 2026-12-06
+
+With every `/tmp/appimage_extracted_*` removed first (the `ls` confirmed none existed), the cold start printed `janela apos 3.0 s`, and `du -sh` of the folder it made read **406M** (`/tmp/appimage_extracted_f5bf1effa3ccd578fa6e73dd527d24b3`).
+
+| Mode | Time to the window's existence | Where it runs from | Disk used |
+|------|-------------------------------|--------------------|-----------|
+| Normal (mounted) | 1.9 s (not checked against an old window; to be repeated) | a read-only mount in `/tmp/.mount_...` | none beyond the 127 MB file |
+| Extract-and-run, **cold** | **3.0 s** | `/tmp/appimage_extracted_<hash>`, 406 MB | **406 MB in `/tmp`** |
+| Extract-and-run, **warm** (the folder already there) | 0.7 s | the same folder | the same 406 MB |
+
+So the extraction costs about **2 to 3 seconds and 406 MB of `/tmp`** on this VM, and a later start that finds the folder is faster than the mounted one. Whether the folder is removed when the app exits normally was not looked at (the earlier runs were stopped with `pkill` or closed, and left one behind). The figures are one machine, two CPUs and no GPU.
