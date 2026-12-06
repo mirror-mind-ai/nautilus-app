@@ -8,7 +8,7 @@
 | **RS030 · Nautilus on Linux: the Shell** | 🔄 ativa · 1 captured · a CR335 a CR340 concluídas · uma CR por história da CV-016.DS-003 |
 | ↳　CR345 · Paste an Image on Linux Through the Native Clipboard | 🟡 captured · a webview do Linux não entrega a imagem colada · nada construído |
 | **RS031 · Nautilus on Linux: the Bundle** | 🔄 ativa · 1 in_progress · 4 planned · uma CR por história da CV-016.DS-004 |
-| ↳　CR347 · Find the Bundled Resources on Linux | 🔵 in_progress · o teste vem primeiro |
+| ↳　CR347 · Find the Bundled Resources on Linux | 🔵 in_progress · construída no branch (`ca50e677`), verde no Mac · falta a validação |
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 3 captured · 4 planned |
 | ↳　CR325 · Keep the arm64 Bundle Building in CI | 🔵 in_progress · ramo `cr325-arm64-bundle-in-ci` (CV-018) |
 | ↳　CR326 · Add the Voice Component to the arm64 Build | 🟡 captured |
@@ -33,7 +33,7 @@
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🔵 In progress · a DS-001 a DS-003 concluídas e integradas na `main` (sem push) · o uso básico roda na bancada Linux · falta o artefato e o self update (DS-004, DS-005) |
 | ↳　DS-004 · A Linux Bundle and Its CI | 🔵 In progress · selecionada em 2026-12-06 · plano aprovado · TS-1 em curso · 5 histórias |
-| ↳↳　DS-004.TS-1 · The Shell Finds Its Resources on Linux | 🔵 In progress · o teste vem primeiro |
+| ↳↳　DS-004.TS-1 · The Shell Finds Its Resources on Linux | 🔵 In progress · construída · falta a validação |
 | ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate |
 | ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |
 | ↳　DS-007 · Say What Linux Is | 🟡 Candidate |

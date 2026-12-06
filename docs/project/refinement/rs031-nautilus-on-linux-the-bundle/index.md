@@ -12,7 +12,7 @@ Opened by the Navigator on 2026-12-06, after approving the plan of CV-016.DS-004
 
 | CR | Change | Status | Note |
 |----|--------|--------|------|
-| 347 | [CR347](cr347-find-the-bundled-resources-on-linux.md): Find the Bundled Resources on Linux | in_progress | TS-1 of DS-004 |
+| 347 | [CR347](cr347-find-the-bundled-resources-on-linux.md): Find the Bundled Resources on Linux | in_progress | TS-1 of DS-004; built, waiting for validation |
 | 348 | [CR348](cr348-name-the-appimage-in-the-bundle-config.md): Name the AppImage in the Bundle Config | planned | TS-2 of DS-004 |
 | 349 | [CR349](cr349-build-the-appimage-and-run-it-on-the-bench.md): Build the AppImage and Run It on the Bench | planned | US-1 of DS-004 |
 | 350 | [CR350](cr350-know-what-the-appimage-needs-from-the-machine.md): Know What the AppImage Needs from the Machine | planned | US-2 of DS-004 |
