@@ -6,7 +6,7 @@
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
 | **RS030 · Nautilus on Linux: the Shell** | 🔄 ativa · 1 in_progress · 1 planned · a CR335 a CR338 concluídas · uma CR por história da CV-016.DS-003 |
-| ↳　CR339 · Attach an Image and a File on Linux | 🔵 in_progress · A1, A2, A4, A5 ok · A6 e A7 medidos: o arquivo colado chega como texto · falta A3 e a decisão sobre o colar |
+| ↳　CR339 · Attach an Image and a File on Linux | 🔵 in_progress · A1, A2, A4, A5 ok · o colar de arquivo fica como está (decidido) · A3 refutado: a captura colada não anexa, a causa está sendo medida |
 | ↳　CR340 · Come Back to My Work on Linux | 🟡 planned · DS-003.US-4 |
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 3 captured · 3 planned |
 | ↳　CR325 · Keep the arm64 Bundle Building in CI | 🔵 in_progress · ramo `cr325-arm64-bundle-in-ci` (CV-018) |
@@ -31,7 +31,7 @@
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🔵 In progress · a DS-001 e a DS-002 concluídas · o app roda da fonte na bancada Linux · a meta é o uso básico, com self update |
 | ↳　DS-003 · A Shell That Behaves on Linux | 🔵 In progress · selecionada em 2026-12-06 · plano aprovado · TS-1, TS-2, US-1 e US-2 concluídas · US-3 em curso |
-| ↳↳　DS-003.US-3 · Attach an Image and a File | 🔵 In progress · a bancada rodou quase tudo · falta A3 (imagem colada) e a decisão sobre o colar |
+| ↳↳　DS-003.US-3 · Attach an Image and a File | 🔵 In progress · a bancada rodou quase tudo · o colar de arquivo decidido · falta achar por que a imagem colada não anexa |
 | ↳↳　DS-003.US-4 · Come Back to My Work | 🟡 Planned |
 | ↳　DS-004 · A Linux Bundle and Its CI | 🟡 Candidate |
 | ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate |

@@ -85,3 +85,15 @@ Reported, in these words: "A1 -> ok. A2 -> ok. A3 -> nao sei como tirar uma capt
 **What the measure says.** On Linux the webview does not expose a copied file as a file in the paste event: it carries the file's path as text, and the Composer, which leaves a paste with text to the input, inserts it. So `inspect_clipboard_files` is not reached, and the route that Windows has (attach by the file's own path) has no counterpart. What the person gets today is the path in the message, which the agent can read; it is not an attachment (no chip, no size and type check). The outcomes (c) and (d) did not happen. **No code was built.**
 
 **The decision is the Navigator's and is still open:** build the attachment of a pasted path (the text is already a path to a file the Journey can read), or leave arrastar and the button as the ways, with the pasted path as a convenience. The measure alone does not choose.
+
+## Record: the decision on the paste and A3, 2026-12-06
+
+**Decision (the Navigator):** "o colar pode ficar do jeito que está". A file copied in the file manager keeps arriving in the Composer as its path in text; no attachment by paste is built. Arrastar and the button are the ways to attach a file on Linux.
+
+**Why the path arrives as text, read in `src/domain/pastedImage.ts`:** `filesInPaste` returns no files when the paste carries any text (`text/plain`), "a paste that carries text is a paste of text, even when a picture of the same content comes along". The file manager's copy carries the path as text, so the paste is left to the input. That is the rule of every system, applied to what the Linux file manager puts on the clipboard.
+
+**A3, refuted, reported in these words:** "a imagem nao vira anexo no composer depois de copiada usando a ferramenta de screen capture do mint. A pasta pasted nao foi criada."
+
+- **What the code does with such a paste.** A paste with no text and no files is left alone: `handleComposerPaste` returns at `if (!files.length) return;`, with no message. So an image the webview does not expose as a file makes nothing happen, which is what the Navigator saw, and `pasted/` is never made because `save_pasted_image` is never called.
+- **What is not known, and is the next measure:** whether the webview received the image at all. The screenshot tool may not have left an image on the clipboard (it only does when "copy to the clipboard" is the chosen action), or WebKitGTK may offer the image in the paste event as an item and not as an entry of `clipboardData.files`, which is where the Composer looks. Which of the two is a finding with different owners: the tool and the way it was used, or the Linux webview and the paste handling (a candidate CR in `src/domain/pastedImage.ts` and `App.tsx`, for Linux).
+- **The measure.** In the dev app's inspector, a listener on the page logs what a paste carries (the exact snippet is in the next step). Run it with the screenshot tool's image and again with an image copied from the browser ("Copy image").
