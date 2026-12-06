@@ -139,3 +139,23 @@ With every `/tmp/appimage_extracted_*` removed first (the `ls` confirmed none ex
 | Extract-and-run, **warm** (the folder already there) | 0.7 s | the same folder | the same 406 MB |
 
 So the extraction costs about **2 to 3 seconds and 406 MB of `/tmp`** on this VM, and a later start that finds the folder is faster than the mounted one. Whether the folder is removed when the app exits normally was not looked at (the earlier runs were stopped with `pkill` or closed, and left one behind). The figures are one machine, two CPUs and no GPU.
+
+## Record: the normal start, measured clean, 2026-12-06
+
+After closing every instance and waiting for no window, the normal start printed `janela apos 1.1 s`, and the environment of the running app read:
+
+```
+ARGV0=./nautilus.AppImage
+APPDIR=/tmp/.mount_nautilncBGnD
+APPIMAGE=/home/alisson/appimage-test/nautilus.AppImage
+```
+
+**F7's environment half is confirmed:** in the normal mode `APPIMAGE` is the AppImage's own path (the file the updater replaces) and `APPDIR` is a `/tmp/.mount_...` folder, the layout `tauri-utils` expects; and the mount's name differs from the earlier run's (`.mount_nautilLNCoco` in US-1, `.mount_nautilncBGnD` here), so **a different mount path on each run is observed**, which closes B7's open point.
+
+| Mode | Time to the window's existence | Notes |
+|------|-------------------------------|-------|
+| Normal (mounted), clean | **1.1 s** | the file had been read several times already, so the system's cache is warm; a first start after boot was not measured |
+| Extract-and-run, cold | 3.0 s | 406 MB written to `/tmp` |
+| Extract-and-run, warm | 0.7 s | the extraction already there |
+
+The earlier 1.9 s of the normal start is replaced by 1.1 s. Every figure is the window's existence, on this VM.
