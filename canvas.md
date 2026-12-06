@@ -30,7 +30,7 @@
 | **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🔵 In progress · a DS-001 a DS-003 concluídas e integradas na `main` (sem push) · o uso básico roda na bancada Linux · falta o artefato e o self update (DS-004, DS-005) |
-| ↳　DS-004 · A Linux Bundle and Its CI | 🟡 Candidate |
+| ↳　DS-004 · A Linux Bundle and Its CI | 🔵 In progress · selecionada em 2026-12-06 · o plano proposto espera a sua aprovação · ainda sem RS nem CR |
 | ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate |
 | ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |
 | ↳　DS-007 · Say What Linux Is | 🟡 Candidate |
