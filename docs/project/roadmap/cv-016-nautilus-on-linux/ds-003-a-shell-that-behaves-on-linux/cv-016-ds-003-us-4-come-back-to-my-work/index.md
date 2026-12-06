@@ -70,3 +70,20 @@ The Navigator's observation, step by step.
 | V8 | Optional, a hard exit: with a draft written, run `pkill -9 -f mirror-desktop` in a terminal, then start the app again | The Journeys and their conversations are intact, with no repair message; the unsent draft may be lost (it is flushed on a normal close). Say what the app showed |
 
 For each step the Navigator says what happened, in a word where it is as expected and in his own words where it is not. A step that is as expected on macOS and differs here is a finding with an owner.
+
+## Record: the bench run, 2026-12-06
+
+Reported, in these words: "V1, V2, V3, V4, V5, V6, V7, V8 -> ok".
+
+| # | Result |
+|---|--------|
+| V1 | **Confirmed**, on his word |
+| V2 | **Confirmed**: the app returned on the Mirror and the same Journey |
+| V3 | **Confirmed**: the conversation, the draft, the tree and the window came back; he did not say whether the window's place, and not only its size, was kept |
+| V4 | **Confirmed**: the agent answered about the first message, so the session was resumed |
+| V5 | **Confirmed**: the canvas showed the file; the name of the control was not given |
+| V6 | **Confirmed**: a second Journey with its own folder and conversation, and the first one's place was kept |
+| V7 | **Confirmed**: the app returned to the second Journey |
+| V8 | **Confirmed**: after a hard exit the Journeys and conversations were intact; what the app showed, and whether the unsent draft was lost, were not said |
+
+All eight on one word each, as the story allowed for steps that go as expected. Nothing differed from macOS, so there is no finding. **No code changed in this story.** Not validated: the Navigator has not said to close CR340 or this story.

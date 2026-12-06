@@ -2,7 +2,7 @@
 
 # CR340: Come Back to My Work on Linux
 
-**Status:** in_progress 2026-12-06; the expectations are written, the Navigator's run on the bench is next
+**Status:** in_progress 2026-12-06; V1 to V8 run on the bench and confirmed on the Navigator's word, no finding; waiting for his validation
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-003: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-003.US-4.
 
