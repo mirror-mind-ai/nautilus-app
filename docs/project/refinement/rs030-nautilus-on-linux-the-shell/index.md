@@ -12,7 +12,7 @@ Opened by the Navigator on 2026-12-06, after approving the plan of CV-016.DS-003
 
 | CR | Change | Status | Note |
 |----|--------|--------|------|
-| 335 | [CR335](cr335-close-the-window-quits-on-linux.md): Close the Window Quits on Linux | in_progress | TS-1 of DS-003 |
+| 335 | [CR335](cr335-close-the-window-quits-on-linux.md): Close the Window Quits on Linux | in_progress | TS-1 of DS-003; built, waiting for validation |
 | 336 | [CR336](cr336-test-the-folder-refusal-with-a-path-that-exists-everywhere.md): Test the Folder Refusal with a Path That Exists Everywhere | planned | TS-2 of DS-003 |
 | 337 | [CR337](cr337-close-the-window-and-the-app-ends-on-the-bench.md): Close the Window and the App Ends on the Bench | planned | US-1 of DS-003 |
 | 338 | [CR338](cr338-links-and-files-open-from-the-app-on-linux.md): Links and Files Open from the App on Linux | planned | US-2 of DS-003 |
