@@ -67,3 +67,21 @@ The Navigator's observation, step by step.
 | A7 | The same with `teste.png` copied in the file manager | Prediction: either it attaches as a copy under `pasted/` (if the webview exposes the file) or the same as A6. Say which |
 
 For each step the Navigator says what happened, in his own words; A6 and A7 are measurements, and any outcome is an answer. **No code is built in this story.** The decision about reading the Linux clipboard's file list (it holds `text/uri-list` or `x-special/gnome-copied-files`) comes after A6 and A7, and it is the Navigator's.
+
+## Record: the first bench run, 2026-12-06
+
+Reported, in these words: "A1 -> ok. A2 -> ok. A3 -> nao sei como tirar uma captura com o xfce. A4 -> ok. A5 -> ok. A6 -> (b) ele incluiu o path do arquivo no composer: /home/alisson/bench-home/Mirror Journeys/teste-do-app-no-linux/ola.md. A7 -> mesma coisa de A6".
+
+| # | Result |
+|---|--------|
+| A1 | **Confirmed**, on his word: dragging a file attaches it |
+| A2 | **Confirmed**, on his word: the button's chooser attaches. The title in Portuguese was not said either way |
+| A3 | **Not run**: the Navigator did not know how to take a screenshot on Xfce; the way is given in the next step, with a second way that needs no screenshot tool |
+| A4 | **Confirmed**, on his word: the agent answered about what was attached |
+| A5 | **Confirmed**, on his word: what cannot be attached is refused |
+| A6 | **Measured: outcome (b).** Pasting a file copied in the file manager puts its **full path as text** in the Composer, `/home/alisson/bench-home/Mirror Journeys/teste-do-app-no-linux/ola.md`. Nothing is attached |
+| A7 | **Measured: the same as A6**, for the image file: its path as text, no attachment, no copy under `pasted/` |
+
+**What the measure says.** On Linux the webview does not expose a copied file as a file in the paste event: it carries the file's path as text, and the Composer, which leaves a paste with text to the input, inserts it. So `inspect_clipboard_files` is not reached, and the route that Windows has (attach by the file's own path) has no counterpart. What the person gets today is the path in the message, which the agent can read; it is not an attachment (no chip, no size and type check). The outcomes (c) and (d) did not happen. **No code was built.**
+
+**The decision is the Navigator's and is still open:** build the attachment of a pasted path (the text is already a path to a file the Journey can read), or leave arrastar and the button as the ways, with the pasted path as a convenience. The measure alone does not choose.

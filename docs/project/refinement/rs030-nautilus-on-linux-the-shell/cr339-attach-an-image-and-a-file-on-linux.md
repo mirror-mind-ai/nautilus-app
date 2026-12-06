@@ -2,7 +2,7 @@
 
 # CR339: Attach an Image and a File on Linux
 
-**Status:** in_progress 2026-12-06; the expectations are written, the Navigator's run on the bench is next
+**Status:** in_progress 2026-12-06; first bench run done (A1, A2, A4, A5 confirmed, A6 and A7 measured: a pasted file's path arrives as text); A3 is next; the decision on the paste is the Navigator's
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-003: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-003.US-3.
 
