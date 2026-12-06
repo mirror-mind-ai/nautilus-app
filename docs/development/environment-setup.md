@@ -131,6 +131,16 @@ env -i PATH="$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin" HOME="$HOME/bench-ho
   XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS:-/etc/xdg}" npm run tauri:dev
 ```
 
+To open the app again on the Mirror it already made, do not start it with your own `HOME`: it would show the first-run
+screen, because everything it keeps lives under the `HOME` it runs with. On a machine with no production home to
+protect, a shorter form keeps the rest of the environment as it is. Save the real `HOME` first: the shell expands the
+assignments in order, so a later `$HOME` already sees the new one and `rustup` finds no toolchain.
+
+```bash
+REAL_HOME="$HOME"; cd ~/nautilus-app && HOME="$REAL_HOME/bench-home" CARGO_HOME="$REAL_HOME/.cargo" \
+  RUSTUP_HOME="$REAL_HOME/.rustup" npm_config_cache="$REAL_HOME/.npm" npm run tauri:dev
+```
+
 The first start compiles the Rust shell, which takes a few minutes on two CPUs. The first-run screen then creates the
 Mirror, installs Pi and asks for a model provider; the main screen follows once one is connected.
 

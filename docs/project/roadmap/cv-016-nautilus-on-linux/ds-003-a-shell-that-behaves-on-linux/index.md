@@ -14,7 +14,7 @@ The window and the desktop behave on Linux as a person expects: closing the wind
 |------|-------|------|--------|
 | [CV-016.DS-003.TS-1](cv-016-ds-003-ts-1-closing-the-window-quits-on-linux/index.md) | Closing the window quits on Linux | Technical Story | ✅ Done |
 | [CV-016.DS-003.TS-2](cv-016-ds-003-ts-2-the-folder-refusal-is-tested-with-a-path-that-exists-everywhere/index.md) | The folder refusal is tested with a path that exists everywhere | Technical Story | 🔵 In progress |
-| [CV-016.DS-003.US-1](cv-016-ds-003-us-1-close-the-window-and-the-app-ends/index.md) | Close the window and the app ends | User Story | 🟡 Planned |
+| [CV-016.DS-003.US-1](cv-016-ds-003-us-1-close-the-window-and-the-app-ends/index.md) | Close the window and the app ends | User Story | 🔵 In progress |
 | [CV-016.DS-003.US-2](cv-016-ds-003-us-2-links-and-files-open-from-the-app/index.md) | Links and files open from the app | User Story | 🟡 Planned |
 | [CV-016.DS-003.US-3](cv-016-ds-003-us-3-attach-an-image-and-a-file/index.md) | Attach an image and a file | User Story | 🟡 Planned |
 | [CV-016.DS-003.US-4](cv-016-ds-003-us-4-come-back-to-my-work/index.md) | Come back to my work | User Story | 🟡 Planned |

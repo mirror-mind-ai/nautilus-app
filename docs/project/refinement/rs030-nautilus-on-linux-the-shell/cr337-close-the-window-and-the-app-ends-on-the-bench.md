@@ -2,7 +2,7 @@
 
 # CR337: Close the Window and the App Ends on the Bench
 
-**Status:** planned 2026-12-06; nothing built
+**Status:** in_progress 2026-12-06; run on the bench, waiting for the Navigator's validation
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-003: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-003.US-1.
 
@@ -14,9 +14,9 @@ The story and its reasons are in [CV-016.DS-003.US-1](../../roadmap/cv-016-nauti
 
 The story's acceptance behavior and its tests first, as written there. This document carries the status and the evidence; the story carries the intent.
 
-## What was built
+## What the run showed
 
-Nothing yet.
+See the record in [CV-016.DS-003.US-1](../../roadmap/cv-016-nautilus-on-linux/ds-003-a-shell-that-behaves-on-linux/cv-016-ds-003-us-1-close-the-window-and-the-app-ends/index.md): closing with no turn ended the process; with a turn running the dialog appeared, Cancel kept the work and Quit anyway ended it, with no Pi child left, all on the Navigator's word. No code changed in this CR.
 
 ## Not Done
 

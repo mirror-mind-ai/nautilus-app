@@ -5,8 +5,9 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
-| **RS030 · Nautilus on Linux: the Shell** | 🔄 ativa · 1 in_progress · 4 planned · a CR335 concluída · uma CR por história da CV-016.DS-003 |
-| ↳　CR336 · Test the Folder Refusal with a Path That Exists Everywhere | 🔵 in_progress · construída (`3d0aa877`), verde no Mac · a prova é o `cargo test` na bancada |
+| **RS030 · Nautilus on Linux: the Shell** | 🔄 ativa · 2 in_progress · 3 planned · a CR335 concluída · uma CR por história da CV-016.DS-003 |
+| ↳　CR336 · Test the Folder Refusal with a Path That Exists Everywhere | 🔵 in_progress · construída (`3d0aa877`) · o `cargo test` da bancada voltou sem a contagem de falhas · falta a linha `test result` |
+| ↳　CR337 · Close the Window and the App Ends on the Bench | 🔵 in_progress · rodou na bancada: fechar encerra e o diálogo funciona · falta a validação |
 | ↳　CR337 · Close the Window and the App Ends on the Bench | 🟡 planned · DS-003.US-1 |
 | ↳　CR338 · Links and Files Open from the App on Linux | 🟡 planned · DS-003.US-2 |
 | ↳　CR339 · Attach an Image and a File on Linux | 🟡 planned · DS-003.US-3 |
@@ -33,7 +34,8 @@
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🔵 In progress · a DS-001 e a DS-002 concluídas · o app roda da fonte na bancada Linux · a meta é o uso básico, com self update |
 | ↳　DS-003 · A Shell That Behaves on Linux | 🔵 In progress · selecionada em 2026-12-06 · plano aprovado · TS-1 concluída · 6 histórias |
-| ↳↳　DS-003.TS-2 · The Folder Refusal Is Tested with a Path That Exists Everywhere | 🔵 In progress · construída · falta a prova na bancada |
+| ↳↳　DS-003.TS-2 · The Folder Refusal Is Tested with a Path That Exists Everywhere | 🔵 In progress · construída · falta a linha `test result` da bancada |
+| ↳↳　DS-003.US-1 · Close the Window and the App Ends | 🔵 In progress · a bancada rodou · falta a validação |
 | ↳↳　DS-003.US-1 · Close the Window and the App Ends | 🟡 Planned |
 | ↳↳　DS-003.US-2 · Links and Files Open from the App | 🟡 Planned |
 | ↳↳　DS-003.US-3 · Attach an Image and a File | 🟡 Planned |
