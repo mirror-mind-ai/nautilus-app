@@ -61,3 +61,16 @@ The workflow's shape test passes on the Mac; its first real run is a separate, a
 
 - The steps run by hand on the bench in the workflow's order (the build libraries, the suite, `cargo test`, the smoke script on the AppImage of US-1, the descriptor).
 - That a GitHub runner starts the AppImage under `Xvfb` the way the bench's VM does. The smoke script sets `LIBGL_ALWAYS_SOFTWARE` and `WEBKIT_DISABLE_DMABUF_RENDERER` for a machine without a GPU; whether the runner needs them or more is the first run's to say.
+
+## Record: the steps run by hand on the bench, 2026-12-06 (P6, in progress)
+
+The patch applied on the bench's clone (`9e409003`). Then, one step at a time:
+
+| Step | Result |
+|------|--------|
+| Build libraries and virtual display | `patchelf` and `xvfb` installed; `Xvfb` and `xwininfo` on the PATH (`x11-utils` was there) |
+| `scripts/linux_appimage_smoke.sh` on the AppImage of US-1 | **passed**: `host.mjs`, `node` and `pin-receipt.json` in the bundle, a window named "Nautilus for Mirror" under `Xvfb`, still running ten seconds later, `exit: 0`. The GPU variables of the script were set; whether the runner needs them is not shown |
+| `linux_release.mjs describe` on a copy named as Tauri names it | **passed**: version `0.4.0-alpha.36`, tag, revision of the clone's head, 133016056 bytes, SHA-256, `platform: linux-x86_64`, unsigned; the AppImage copied beside `linux-release.json` |
+| Frontend suite (`npx vitest run`, clean environment) | **443 files passed, 3778 tests passed, 14 skipped, none failed** (198 s): the Linux suite is green, which the skip of the macOS-only clone test made possible |
+
+Still to run by hand: `cargo test --locked` and the type-check and build of the frontend, the same as the workflow runs. The Rust tests passed at the merge of DS-003 (677); this run repeats them with the TS-1 tests.
