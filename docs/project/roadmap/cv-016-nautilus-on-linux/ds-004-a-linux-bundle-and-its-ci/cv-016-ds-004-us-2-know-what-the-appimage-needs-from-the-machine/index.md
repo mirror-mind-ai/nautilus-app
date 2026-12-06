@@ -192,3 +192,17 @@ The bit was put back in the same command (`-rwsr-xr-x` after), so the machine is
 **The recommendation that follows, for the Navigator to decide:** ship the AppImage alone; say in the release notes and on the download page that it needs `fuse3` (`fusermount`) and that Mint 22 has it; give `--appimage-extract-and-run` as the fallback for machines without it; keep the `.deb` as an option for later and not part of the first release. The distribution's FUSE package is not a thing the app can install for the person.
 
 **Still to run:** F11, where the GStreamer element is on the machine, which is not about FUSE and is DS-006's to use.
+
+## Record: F11, the GStreamer element, 2026-12-06
+
+`gst-inspect-1.0 appsink` on the machine printed the element's details (`Long-name AppSink`), and `dpkg -l` shows `gstreamer1.0-plugins-base 1.24.2-1ubuntu0.3` installed. **The machine has the element; the AppImage said it did not find it** (`GStreamer element appsink not found. Please install it.` at every start). So the warning is not a missing system package: the web view inside the AppImage looks for its media plugins somewhere they are not. The usual cause is that the AppImage points the web view at a plugin folder of its own, which is empty because the media framework is not bundled (Tauri has a bundle option for it, `bundleMediaFramework`, off by default); that is **a clue, not shown here**, and it was not checked whether `tauri:dev`, which uses the system's plugins, prints the same warning.
+
+**Owner: DS-006 (voice on Linux) for what it affects, and DS-004 if the first release must play or record media.** The app worked in every step of US-1 and US-2 with the warning present, so it is not a blocker for the AppImage's first release; whether the web view can record from the microphone or play media in it is not measured.
+
+## Summary of the story's measures (for the Navigator's validation)
+
+- **FUSE:** the AppImage needs a setuid `fusermount` (the `fuse3` package), not `libfuse2`; Mint 22 has it; without it the runtime refuses with a clear message and exit 127; `--appimage-extract-and-run` is a fallback that keeps `APPIMAGE` set, costs about 3 s cold and 406 MB of `/tmp`.
+- **Start:** 1.1 s to the window mounted, 3.0 s cold and 0.7 s warm extracted, on this VM.
+- **Environment the updater reads:** `APPIMAGE` is the file's path and `APPDIR` a `/tmp/.mount_...` folder (normal mode), and `APPIMAGE` stays set in extract-and-run; the updater's two conditions (a writable folder, a temporary folder on the same filesystem) hold here.
+- **What the story leaves open:** machines other than the bench's (Ubuntu desktops, minimal installs), what a double click shows without the helper, and the first start after boot.
+- **The Navigator's choice of the route:** recommended and not yet decided.
