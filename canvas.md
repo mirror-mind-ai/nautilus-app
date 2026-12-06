@@ -8,7 +8,7 @@
 | **RS030 · Nautilus on Linux: the Shell** | 🔄 ativa · 1 captured · a CR335 a CR340 concluídas · uma CR por história da CV-016.DS-003 |
 | ↳　CR345 · Paste an Image on Linux Through the Native Clipboard | 🟡 captured · a webview do Linux não entrega a imagem colada · nada construído |
 | **RS031 · Nautilus on Linux: the Bundle** | 🔄 ativa · 1 in_progress · 1 planned · a CR347 a CR349 concluídas · uma CR por história da CV-016.DS-004 |
-| ↳　CR350 · Know What the AppImage Needs from the Machine | 🔵 in_progress · F1 e F2 rodados: o `libfuse2t64` veio com a imagem · faltam F3 a F8 |
+| ↳　CR350 · Know What the AppImage Needs from the Machine | 🔵 in_progress · F1 a F8 rodados: o AppImage abriu sem o `libfuse2t64`, a premissa do FUSE 2 caiu aqui · faltam F9 a F11 |
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 3 captured · 4 planned |
 | ↳　CR325 · Keep the arm64 Bundle Building in CI | 🔵 in_progress · ramo `cr325-arm64-bundle-in-ci` (CV-018) |
 | ↳　CR326 · Add the Voice Component to the arm64 Build | 🟡 captured |
