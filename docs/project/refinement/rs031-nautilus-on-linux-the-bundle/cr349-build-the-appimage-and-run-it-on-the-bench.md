@@ -2,7 +2,7 @@
 
 # CR349: Build the AppImage and Run It on the Bench
 
-**Status:** planned 2026-12-06; nothing built
+**Status:** in_progress 2026-12-06; the expectations are written, the Navigator's run on the bench is next
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-004: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-004.US-1.
 
@@ -16,7 +16,7 @@ The story's acceptance behavior and its tests first, as written there. This docu
 
 ## What was built
 
-Nothing yet.
+Nothing yet. The expectations B1 to B8 are in [CV-016.DS-004.US-1](../../roadmap/cv-016-nautilus-on-linux/ds-004-a-linux-bundle-and-its-ci/cv-016-ds-004-us-1-build-the-appimage-and-run-it-on-the-bench/index.md). No code is expected to change unless the run finds a failure a test can pin.
 
 ## Not Done
 

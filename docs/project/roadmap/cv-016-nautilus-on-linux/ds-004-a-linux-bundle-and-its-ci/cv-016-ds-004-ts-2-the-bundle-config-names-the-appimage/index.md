@@ -2,7 +2,7 @@
 
 # CV-016.DS-004.TS-2 - The Bundle Config Names the AppImage
 
-**Status:** 🟡 Planned. Opened by [CR348](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr348-name-the-appimage-in-the-bundle-config.md) on 2026-12-06.
+**Status:** 🔵 In progress. Built, waiting for the Navigator's validation. Opened by [CR348](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr348-name-the-appimage-in-the-bundle-config.md) on 2026-12-06.
 **Type:** Technical Story
 
 ---
@@ -48,3 +48,7 @@ These are predictions written before the run, to be confirmed or refuted.
 ## Validation
 
 The Mac's tests pass in a clean environment; the build itself is US-1's.
+
+## Record
+
+2026-12-06, by [CR348](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr348-name-the-appimage-in-the-bundle-config.md), commit `27573e3c` on `cv-016-nautilus-on-linux`. `src-tauri/tauri.linux.conf.json` narrows the targets to `["appimage"]` (Tauri merges it into every Linux build, as `tauri.windows.conf.json` on Windows), `hostPlatform` takes the platform and architecture as arguments, and `src/tests/linuxAppImageOnly.test.ts` pins both. Two of its three tests failed first (the platform naming and the bundle's resources, for the right reason: `hostPlatform` ignored its arguments), and the file's first run failed on the missing config. Green on the Mac with the neighbouring suites (53 passed, 8 skipped). What this story leaves unproven is that a build on Linux produces the AppImage: US-1.

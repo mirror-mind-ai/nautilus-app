@@ -2,7 +2,7 @@
 
 # CV-016.DS-004.US-1 - Build the AppImage and Run It on the Bench
 
-**Status:** 🟡 Planned. Opened by [CR349](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr349-build-the-appimage-and-run-it-on-the-bench.md) on 2026-12-06.
+**Status:** 🔵 In progress. Expectations written, the bench run is next. Opened by [CR349](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr349-build-the-appimage-and-run-it-on-the-bench.md) on 2026-12-06.
 **Type:** User Story
 
 ---
@@ -47,3 +47,20 @@ These are predictions written before the run, to be confirmed or refuted.
 ## Validation
 
 The Navigator's observation, step by step, with the size and the times he reads.
+
+## Expectations Written Before the Run (2026-12-06)
+
+**The bench.** The Linux Mint VM with the clone at `~/nautilus-app`, with the patches of DS-002, DS-003 and now TS-1 and TS-2 applied. The runtime is laid out (`check` reads READY). The build is the user channel without the updater signature, `npm run tauri:build:user:unsigned`, which stages the `linux-x64` runtime and builds the targets of `tauri.linux.conf.json`, the AppImage alone. The AppImage is run with a `HOME` of its own (`~/appimage-home`), so no Mirror of the development runs is touched.
+
+| # | Step | Expected |
+|---|------|----------|
+| B1 | Before anything: `df -h /` and the sizes of `~/nautilus-app/src-tauri/target`, `node_modules`, `~/.cargo` and `~/.rustup` | The free space is recorded. A release build needs several GB more than is there; if less than about 10 GB is free, the debug build in `target/debug` (rebuilt by `tauri:dev` when needed) is what is removed first |
+| B2 | Apply the patch and run the two checks of the story's tests on the VM (`vitest` on `linuxAppImageOnly` and `cargo test platform`) | Both green on Linux, as on the Mac |
+| B3 | Build: `npm run tauri:build:user:unsigned`, timed | Exit 0 after many minutes (the first release build compiles everything again in release mode, on two CPUs) and an `.AppImage` under `src-tauri/target/release/bundle/appimage/`. If it stops while stripping the binary (a known failure of the bundler's old `strip` on newer systems), the build is repeated with `NO_STRIP=true` and that is written down |
+| B4 | The file: its name, its size, and `--appimage-extract` into a scratch folder to list the resources | A name like `Nautilus for Mirror_0.4.0-alpha.36_amd64.AppImage`; a size in the low hundreds of MB (the runtime holds a Node of about 120 MB unpacked); `usr/lib/Nautilus for Mirror/mirror-host/` holds `host.mjs`, `node/`, `pin-receipt.json`, `pi/`, `anthropic/` and `bin/`, and no updater artifact is made |
+| B5 | Copy it to `~/appimage-test/`, make it executable and start it with `HOME=~/appimage-home` | The first-run screen. **If it refuses with a message about `libfuse.so.2`, that message is copied exactly** (it is US-2's finding) and the start is repeated with `--appimage-extract-and-run`, so the rest of the story can go on |
+| B6 | Create a Mirror, let Pi install, connect Claude Code (the login opens the browser from this session), create a Journey, send a turn | The turn is answered: the bundled runtime was found in the AppImage (TS-1) |
+| B7 | Close the app, start the AppImage again with the same `HOME` | The Mirror, the Journey and the conversation are there, and the mount path was different the second time (shown by `mount \| grep -i nautilus`, or `ps` of the running process) |
+| B8 | Afterwards: free space again, and the size of `~/appimage-home` | Recorded |
+
+For each step the Navigator says what happened and pastes the numbers; a step that is as expected can be a word. What fails is a finding with an owner, written, not fixed in this story.

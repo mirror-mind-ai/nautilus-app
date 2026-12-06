@@ -2,7 +2,7 @@
 
 # CV-016.DS-004.TS-1 - The Shell Finds Its Resources on Linux
 
-**Status:** 🔵 In progress. Opened by [CR347](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr347-find-the-bundled-resources-on-linux.md) on 2026-12-06.
+**Status:** ✅ Done. Validated by the Navigator on 2026-12-06. Opened by [CR347](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr347-find-the-bundled-resources-on-linux.md) on 2026-12-06.
 **Type:** Technical Story
 
 ---
@@ -48,3 +48,7 @@ These are predictions written before the run, to be confirmed or refuted.
 ## Validation
 
 The Mac's `cargo test` of the new tests passes in a clean environment, and nothing else in `platform` or `mirror_host_bridge` changes.
+
+## Record
+
+2026-12-06, by [CR347](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr347-find-the-bundled-resources-on-linux.md), commit `ca50e677` on `cv-016-nautilus-on-linux`. The test did not compile before the change; after it, the six layouts and the product-name check pass on the Mac (9 `platform`, 22 `mirror_host_bridge`, 18 `runtime_channel` tests). That a real AppImage's runtime is found is US-1's.
