@@ -159,3 +159,36 @@ APPIMAGE=/home/alisson/appimage-test/nautilus.AppImage
 | Extract-and-run, warm | 0.7 s | the extraction already there |
 
 The earlier 1.9 s of the normal start is replaced by 1.1 s. Every figure is the window's existence, on this VM.
+
+## Record: F12, a machine without the mount helper, 2026-12-06
+
+With the setuid bit taken off `/usr/bin/fusermount3` (`-rwxr-xr-x`), the AppImage did not start. Its whole output, pasted as it came:
+
+```
+Error: No suitable fusermount binary found on the $PATH
+Error: $FUSERMOUNT_PROG not set
+
+Cannot mount AppImage, please check your FUSE setup.
+You might still be able to extract the contents of this AppImage 
+if you run it with the --appimage-extract option. 
+See https://github.com/AppImage/AppImageKit/wiki/FUSE 
+for more information
+open dir error: No such file or directory
+exit: 127
+```
+
+The bit was put back in the same command (`-rwsr-xr-x` after), so the machine is as it was.
+
+**What F12 shows.** The refusal is **explicit, in the terminal, with a pointer to what to read, and exit code 127**. What the runtime lacks is "a suitable `fusermount` binary on the `$PATH`", with "suitable" meaning a setuid one: here it was present and unusable, and that was enough to refuse. The message names FUSE and not `libfuse2`. Two of its lines are not about the cause: it suggests `--appimage-extract` (which unpacks the files and does not run the app), and ends with `open dir error: No such file or directory`, a noise line of the runtime. A person who starts the AppImage from the file manager would not see this text (F4 was done with FUSE available and shows only that it opens, so what a double click shows on a machine **without** the helper is not observed).
+
+## What the measures say about the three routes of the plan
+
+| Route | What the bench shows |
+|---|---|
+| **A documented command** | What the AppImage needs is **a setuid `fusermount` on the `PATH`** (the `fuse3` package here; `fusermount` is a link to `fusermount3`), not `libfuse2`. Mint 22 Xfce carries it by default (`fuse3`, `libfuse3-3` and `gvfs-fuse` are in the image). The command for a machine without it would be `sudo apt install fuse3`, named by the runtime's own message. Ubuntu 22.04 and 24.04 desktops and minimal systems were **not measured**, so the sentence is written for Mint 22 and as a rule of the runtime, not as a claim about every distribution |
+| **`--appimage-extract-and-run`** | Works without a mount, **and keeps `APPIMAGE` set**, so a self update is not ruled out by it. It costs about 3 s on a cold start and **406 MB** of `/tmp` per extracted copy, and leaves the folder behind when the app is stopped abruptly. It is a fallback for machines where FUSE cannot be used, not the way to ship |
+| **A `.deb` beside the AppImage** | Not needed by anything measured: the AppImage starts on a stock Mint 22 with no package added, and the `.deb`'s cost (a password at every update) is the plan's reason against it as first artifact |
+
+**The recommendation that follows, for the Navigator to decide:** ship the AppImage alone; say in the release notes and on the download page that it needs `fuse3` (`fusermount`) and that Mint 22 has it; give `--appimage-extract-and-run` as the fallback for machines without it; keep the `.deb` as an option for later and not part of the first release. The distribution's FUSE package is not a thing the app can install for the person.
+
+**Still to run:** F11, where the GStreamer element is on the machine, which is not about FUSE and is DS-006's to use.

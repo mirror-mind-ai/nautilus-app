@@ -2,7 +2,7 @@
 
 # CR350: Know What the AppImage Needs from the Machine
 
-**Status:** in_progress 2026-12-06; F1 to F8 run: the AppImage started without `libfuse2t64`, so the plan's FUSE 2 premise is refuted on this machine; F9 showed why (a static runtime); F10 to F12 measure the normal start and what a machine without the mount helper sees
+**Status:** in_progress 2026-12-06; F1 to F8 run: the AppImage started without `libfuse2t64`, so the plan's FUSE 2 premise is refuted on this machine; F1 to F10 and F12 run: the AppImage needs a setuid `fusermount`, not `libfuse2`, and refuses explicitly without it; F11 (GStreamer) and the Navigator's choice of the route are left
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-004: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-004.US-2.
 
