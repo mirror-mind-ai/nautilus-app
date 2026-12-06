@@ -18,9 +18,15 @@ The story's acceptance behavior and its tests first, as written there. This docu
 
 Reading the setup gate in `src/app/App.tsx` (lines 7228 to 7290) shows the order of the first run: create the home, install Pi, **connect a model provider**, an optional OpenRouter key, and only then the main screen. The provider step offers `Continue` only once a provider is connected (`ProviderConnectStep.tsx:132`). So the sidebar, the Journey tree and the composer, which US-1 was to show, are **behind a connected provider**. US-1 can reach the provider step; the main screen waits for US-2. The expectations in the story say so.
 
+## What the run showed
+
+See the record in [CV-016.DS-002.US-1](../../roadmap/cv-016-nautilus-on-linux/ds-002-a-linux-host-runtime/cv-016-ds-002-us-1-create-my-mirror-on-the-bench/index.md): the Mirror was created (P6), Pi installed (P6b), the setup stopped at the provider step (P6c), and one rendering detail was found, the text of the provider dropdown, drawn nearly white on a light background. No code was changed.
+
 ## Not Done
 
-Nothing has run yet. No code is expected to change in this CR unless the run finds a failure that a test can pin.
+- The folder chooser behind "Create it in another folder..." was not tried.
+- The dropdown's cause is a hypothesis; it is not fixed.
+- Not validated by the Navigator.
 
 ## Falsifier
 
