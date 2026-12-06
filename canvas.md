@@ -7,9 +7,8 @@
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
 | **RS030 · Nautilus on Linux: the Shell** | 🔄 ativa · 1 captured · a CR335 a CR340 concluídas · uma CR por história da CV-016.DS-003 |
 | ↳　CR345 · Paste an Image on Linux Through the Native Clipboard | 🟡 captured · a webview do Linux não entrega a imagem colada · nada construído |
-| **RS031 · Nautilus on Linux: the Bundle** | 🔄 ativa · 2 in_progress · 2 planned · a CR347 concluída · uma CR por história da CV-016.DS-004 |
-| ↳　CR348 · Name the AppImage in the Bundle Config | 🔵 in_progress · construída (`27573e3c`), verde no Mac · falta a validação |
-| ↳　CR349 · Build the AppImage and Run It on the Bench | 🔵 in_progress · B1 a B8 rodados: AppImage de 127 MB, build de 15 min, roda e responde um turno · falta a validação |
+| **RS031 · Nautilus on Linux: the Bundle** | 🔄 ativa · 1 in_progress · 1 planned · a CR347 a CR349 concluídas · uma CR por história da CV-016.DS-004 |
+| ↳　CR350 · Know What the AppImage Needs from the Machine | 🔵 in_progress · expectativas F1 a F8 escritas · a rodada na bancada é a próxima |
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 3 captured · 4 planned |
 | ↳　CR325 · Keep the arm64 Bundle Building in CI | 🔵 in_progress · ramo `cr325-arm64-bundle-in-ci` (CV-018) |
 | ↳　CR326 · Add the Voice Component to the arm64 Build | 🟡 captured |
@@ -33,9 +32,8 @@
 | **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
 | **CV-016 · Nautilus on Linux** | 🔵 In progress · a DS-001 a DS-003 concluídas e integradas na `main` (sem push) · o uso básico roda na bancada Linux · falta o artefato e o self update (DS-004, DS-005) |
-| ↳　DS-004 · A Linux Bundle and Its CI | 🔵 In progress · selecionada em 2026-12-06 · plano aprovado · TS-1 concluída · TS-2 e US-1 em curso · 5 histórias |
-| ↳↳　DS-004.TS-2 · The Bundle Config Names the AppImage | 🔵 In progress · construída · falta a validação |
-| ↳↳　DS-004.US-1 · Build the AppImage and Run It on the Bench | 🔵 In progress · a bancada construiu e rodou o AppImage · falta a validação |
+| ↳　DS-004 · A Linux Bundle and Its CI | 🔵 In progress · selecionada em 2026-12-06 · plano aprovado · TS-1, TS-2 e US-1 concluídas · US-2 em curso · 5 histórias |
+| ↳↳　DS-004.US-2 · Know What the AppImage Needs from the Machine | 🔵 In progress · expectativas escritas · a rodada na bancada é a próxima |
 | ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate |
 | ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |
 | ↳　DS-007 · Say What Linux Is | 🟡 Candidate |
@@ -46,7 +44,6 @@
 | **CV-018 · Nautilus on Apple Silicon** | 🔵 In progress · aprovada em 2026-12-04 · a DS-001 a DS-003 concluídas · a DS-004 e a DS-005 em curso |
 | ↳　DS-004 · The First arm64 Release, to Its One Tester | 🔵 In progress |
 | ↳↳　DS-004.TS-1 · The arm64 Steps in the Release Procedure | 🟠 Implemented · na `main` desde `2563f1d9` |
-| ↳↳　DS-004.US-1 · The Release and the Install on a Real Mac | 🟡 o testador relatou que funciona (2026-12-05) · falta o aceite do Navigator |
 | ↳↳　DS-004.US-2 · The Update to the Next Release | 🟡 Candidate |
 | ↳　DS-005 · The Site Offers Both | 🔵 In progress |
 | ↳↳　DS-005.TS-1 · The Hand-off to the Website Journey | 🟡 Candidate |

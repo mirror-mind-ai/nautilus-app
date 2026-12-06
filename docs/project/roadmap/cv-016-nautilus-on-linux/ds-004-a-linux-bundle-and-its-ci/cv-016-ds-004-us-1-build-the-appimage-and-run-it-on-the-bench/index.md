@@ -2,7 +2,7 @@
 
 # CV-016.DS-004.US-1 - Build the AppImage and Run It on the Bench
 
-**Status:** 🔵 In progress. Expectations written, the bench run is next. Opened by [CR349](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr349-build-the-appimage-and-run-it-on-the-bench.md) on 2026-12-06.
+**Status:** ✅ Done. Run on the bench and validated by the Navigator on 2026-12-06. Opened by [CR349](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr349-build-the-appimage-and-run-it-on-the-bench.md) on 2026-12-06.
 **Type:** User Story
 
 ---
@@ -84,4 +84,4 @@ The Navigator applied the patch of CR347 and CR348 in the VM clone (`git am --3w
 
 **What it does not prove about FUSE.** The mount line shows the AppImage mounted through `fuse.nautilus.AppImage`, so FUSE 2 was there and worked. This VM is not a pristine stock install (it has the build tools of the setup guide and what they pulled in), so that stock Mint 22 has `libfuse2` is **not shown yet**: US-2 reads which package provides `libfuse.so.2` here and whether it came with the system or with something installed since, and then removes it to see the refusal.
 
-Not validated: the Navigator has not said to close CR349 or this story, and CR348 waits for his word as well.
+Validated by the Navigator on 2026-12-06 ("Valido a CR348 e a CR349: feche-as como done, e feche a US-1").

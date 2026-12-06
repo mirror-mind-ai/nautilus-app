@@ -2,7 +2,7 @@
 
 # CV-016.DS-004.TS-2 - The Bundle Config Names the AppImage
 
-**Status:** 🔵 In progress. Built, waiting for the Navigator's validation. Opened by [CR348](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr348-name-the-appimage-in-the-bundle-config.md) on 2026-12-06.
+**Status:** ✅ Done. Validated by the Navigator on 2026-12-06. Opened by [CR348](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr348-name-the-appimage-in-the-bundle-config.md) on 2026-12-06.
 **Type:** Technical Story
 
 ---

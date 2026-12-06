@@ -2,7 +2,7 @@
 
 # CR349: Build the AppImage and Run It on the Bench
 
-**Status:** in_progress 2026-12-06; B1 to B8 run on the bench and confirmed (a 127 MB AppImage, built in 15 minutes, runs and answers a turn), waiting for the Navigator's validation
+**Status:** done 2026-12-06, validated by the Navigator ("Valido a CR348 e a CR349: feche-as como done, e feche a US-1") after B1 to B8 ran on the bench: a 127 MB AppImage built in 15 minutes finds its runtime and answers a turn. No code changed
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-004: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-004.US-1.
 
@@ -20,7 +20,7 @@ Nothing yet. The expectations B1 to B8 are in [CV-016.DS-004.US-1](../../roadmap
 
 ## Not Done
 
-- Not validated by the Navigator, not merged into `main`, not pushed.
+- Not merged into `main`, not pushed.
 
 ## Falsifier
 
