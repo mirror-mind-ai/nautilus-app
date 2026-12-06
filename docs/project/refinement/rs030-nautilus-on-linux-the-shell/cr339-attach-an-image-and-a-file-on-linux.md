@@ -2,7 +2,7 @@
 
 # CR339: Attach an Image and a File on Linux
 
-**Status:** in_progress 2026-12-06; A1, A2, A4, A5 confirmed; A6 and A7 measured and decided (the paste stays as it is); A3 refuted: a screenshot pasted attaches nothing, cause being measured
+**Status:** in_progress 2026-12-06; A1, A2, A4, A5 confirmed; A6 and A7 measured and decided (the paste stays as it is); A3 refuted, cause found: the Linux webview gives the page no clipboard image (LibreOffice pastes the same image), so a pasted image attaches nothing; what to do about it is the Navigator's decision
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-003: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-003.US-3.
 
