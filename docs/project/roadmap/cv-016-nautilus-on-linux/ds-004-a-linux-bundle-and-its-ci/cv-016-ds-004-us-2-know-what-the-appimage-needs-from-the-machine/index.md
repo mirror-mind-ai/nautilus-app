@@ -117,3 +117,7 @@ F10 and F11 are still to run.
 | F10 (normal start) | **Measured: 1.9 s** | Started in the background from `~/appimage-test` with `HOME=~/appimage-home`, with a loop that waited for a window named "Nautilus for Mirror": `janela apos 1.9 s`. **Caveat:** `xwininfo -root -tree` lists windows that exist even if they are not yet mapped, and the app creates its window hidden and shows it a moment later (`visible: false` in `tauri.conf.json`, shown at the `Ready` event), so 1.9 s is the time to the window's existence and a little less than the time it is seen. The size of that gap was not measured |
 
 The same measure in the extract-and-run mode, and F11 and F12, are still to run, one step at a time at the Navigator's request.
+
+## Record: F10 in the extract-and-run mode, 2026-12-06 (not valid)
+
+The Navigator ran the same measure with `--appimage-extract-and-run` and got `janela apos 1.8 s`. The shell also printed `[1] Done` for the **earlier** instance, which was still open when the loop started. The loop waits for any window named "Nautilus for Mirror", so it most likely matched the old window, which was still there, and not the new one: **the figure is discarded**, and the normal start's 1.9 s is held with the same doubt (it ran after F7's app had been closed, but nothing checked that no window existed). The measure is repeated after the loop first waits for no window to exist.
