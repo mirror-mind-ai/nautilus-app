@@ -2,7 +2,7 @@
 
 # CR335: Close the Window Quits on Linux
 
-**Status:** in_progress 2026-12-06; built and green on the Mac, waiting for the Navigator's validation
+**Status:** done 2026-12-06, validated by the Navigator ("Valido a CR335: feche-a como done"). On the branch `cv-016-nautilus-on-linux` (`a0cad5c9`), not merged into `main`, not pushed
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-003: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-003.TS-1.
 
@@ -27,7 +27,8 @@ The process really ending on the bench is the next story ([US-1](../../roadmap/c
 
 ## Not Done
 
-- Not validated by the Navigator, not merged into `main`, not pushed.
+- The process really ending on the bench: US-1.
+- Not merged into `main`, not pushed.
 
 ## Falsifier
 

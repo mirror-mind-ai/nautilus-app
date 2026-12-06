@@ -2,7 +2,7 @@
 
 # CV-016.DS-003.TS-2 - The Folder Refusal Is Tested with a Path That Exists Everywhere
 
-**Status:** 🟡 Planned. Opened by [CR336](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr336-test-the-folder-refusal-with-a-path-that-exists-everywhere.md) on 2026-12-06.
+**Status:** 🔵 In progress. Opened by [CR336](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr336-test-the-folder-refusal-with-a-path-that-exists-everywhere.md) on 2026-12-06.
 **Type:** Technical Story
 
 ---
@@ -43,3 +43,7 @@ These are predictions written before the run, to be confirmed or refuted.
 ## Validation
 
 The Mac's `cargo test` of `journey_deletion` passes; the Navigator runs `cargo test` on the bench and pastes the end of the output: the 1 failure of DS-002 is gone.
+
+## Record
+
+2026-12-06, by [CR336](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr336-test-the-folder-refusal-with-a-path-that-exists-everywhere.md), commit `3d0aa877`. The assertion asks `/usr` and, where the folder exists, `/Volumes`; `project_folder_refusal` did not change. Green on the Mac (the 10 `journey_deletion` tests). The red of this story was observed on the bench in DS-002 (`journey_deletion.rs:346`); it cannot be shown on the Mac, where `/Volumes` exists. The bench's `cargo test` is the proof, and waits for the Navigator.

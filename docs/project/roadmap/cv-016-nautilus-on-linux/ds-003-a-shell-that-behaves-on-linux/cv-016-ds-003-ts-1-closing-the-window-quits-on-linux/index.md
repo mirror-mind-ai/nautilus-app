@@ -2,7 +2,7 @@
 
 # CV-016.DS-003.TS-1 - Closing the Window Quits on Linux
 
-**Status:** 🟡 Planned. Opened by [CR335](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr335-close-the-window-quits-on-linux.md) on 2026-12-06.
+**Status:** ✅ Done. Validated by the Navigator on 2026-12-06. Opened by [CR335](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr335-close-the-window-quits-on-linux.md) on 2026-12-06.
 **Type:** Technical Story
 
 ---
@@ -47,3 +47,7 @@ These are predictions written before the run, to be confirmed or refuted.
 ## Validation
 
 The Mac's `cargo test` of the changed test and the frontend tests that touch the quit flow pass in a clean environment.
+
+## Record
+
+2026-12-06, by [CR335](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr335-close-the-window-quits-on-linux.md), commit `a0cad5c9` on `cv-016-nautilus-on-linux`. Two tests failed first (the Rust assertion and the rule's source), then passed: 6 `close_` Rust tests and 5 of `windowsCloseQuitsApp`, on the Mac in a clean environment. The bench shows the process ending in US-1.
