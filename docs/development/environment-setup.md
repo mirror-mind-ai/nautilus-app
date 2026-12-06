@@ -112,6 +112,28 @@ of the suite, not of the guide, and are recorded as findings of CV-016.DS-001: t
 builds a zip with `tar --format zip` (GNU tar cannot), and the carry test that expects a copy-on-write
 clone (ext4 cannot). Any other failure is a gap in this section.
 
+To run the app from source on Linux (`npm run tauri:dev`), first lay out the runtime the app starts, then start it. The
+runtime is a copy of the repository's host files, so after a change to `mirror-host/` (or to the pin) run `materialize
+--replace` again, or `check` will say the runtime is stale. The desktop's variables (`XDG_CURRENT_DESKTOP`,
+`DESKTOP_SESSION`, `XDG_CONFIG_DIRS`) must be passed through when the environment is cleaned, or the app cannot open a
+link in the browser (`xdg-open` answers "Couldn't find a suitable web browser"). `HOME` is a folder of its own, so the
+Mirror the app makes lives there and not in your own home.
+
+```bash
+node scripts/mirror_host_pin.mjs materialize        # once; `--replace` after host changes
+node scripts/mirror_host_pin.mjs check
+mkdir -p ~/bench-home
+env -i PATH="$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin" HOME="$HOME/bench-home" \
+  CARGO_HOME="$HOME/.cargo" RUSTUP_HOME="$HOME/.rustup" \
+  DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
+  DBUS_SESSION_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS" XDG_DATA_DIRS="/usr/local/share:/usr/share" \
+  XDG_CURRENT_DESKTOP="$XDG_CURRENT_DESKTOP" DESKTOP_SESSION="$DESKTOP_SESSION" \
+  XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS:-/etc/xdg}" npm run tauri:dev
+```
+
+The first start compiles the Rust shell, which takes a few minutes on two CPUs. The first-run screen then creates the
+Mirror, installs Pi and asks for a model provider; the main screen follows once one is connected.
+
 ## 1. Prepare Mirror Dev
 
 Mirror Dev must live at the exact Journey-associated development root:
