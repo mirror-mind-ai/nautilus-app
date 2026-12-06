@@ -2,16 +2,16 @@
 
 # CV-016.DS-003 - A Shell That Behaves on Linux
 
-**Status:** 🔵 In progress. Selected by the Navigator on 2026-12-06 ("Seleciono a DS-003"). The [plan](plan.md) is proposed and waits for approval; no refinement stream, CR or story folder is opened yet.
+**Status:** 🔵 In progress. Selected by the Navigator on 2026-12-06 ("Seleciono a DS-003"). The [plan](plan.md) was approved on 2026-12-06 as written; the refinement stream [RS030](../../../refinement/rs030-nautilus-on-linux-the-shell/index.md) carries one CR per story (CR335 to CR340).
 
 ## Outcome
 
 The window and the desktop behave on Linux as a person expects: closing the window quits, links and files open, a file can be attached, and work is there after a restart. It is the second of the two stories that carry the bar of basic use (DS-002 was the first; self update is DS-004 and DS-005).
 
-## Stories (proposed in the plan)
+## Stories
 
-| Code | Story | Type |
-|------|-------|------|
+| Code | Story | Type | Status |
+|------|-------|------|--------|
 | TS-1 | Closing the window quits on Linux | Technical Story |
 | TS-2 | The folder refusal is tested with a path that exists everywhere | Technical Story |
 | US-1 | Close the window and the app ends | User Story |

@@ -2,8 +2,7 @@
 
 # Plan - CV-016.DS-003 A Shell That Behaves on Linux
 
-**Status:** proposed on 2026-12-06, waiting for the Navigator's approval. No refinement stream, no CR and no story
-folder exists yet: they are opened after the plan is approved.
+**Status:** approved by the Navigator on 2026-12-06, as written: the order TS-1, TS-2, US-1 to US-4, the paste of a copied file measured before it is decided, and the branch re-cut from `main`. The refinement stream [RS030](../../../refinement/rs030-nautilus-on-linux-the-shell/index.md) was opened the same day with one CR per story (CR335 to CR340).
 
 ## Pull
 
@@ -92,4 +91,4 @@ re-cut from `main` now that DS-002 is merged there.
 
 ## Not Done
 
-Nothing is built. The plan waits for the Navigator.
+Nothing was built when the plan was approved.
