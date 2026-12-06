@@ -17,6 +17,12 @@ describe("Windows: closing the window quits the app", () => {
     expect(quitStorageSource).toContain('invoke<boolean>("desktop_close_quits_app")');
   });
 
+  it("applies the same rule to Linux, which has no Dock or tray to bring a hidden window back", () => {
+    const rule = backendSource.slice(backendSource.indexOf("fn close_quits_app"), backendSource.indexOf("fn desktop_close_quits_app"));
+    expect(rule).toContain('"windows"');
+    expect(rule).toContain('"linux"');
+  });
+
   it("routes a close through the quit request where it quits, and hides elsewhere", () => {
     const closeHandler = appSource.slice(
       appSource.indexOf("appWindow.onCloseRequested"),

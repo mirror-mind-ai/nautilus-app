@@ -6607,11 +6607,12 @@ fn cancel_desktop_quit(state: State<'_, DesktopQuitState>) {
     state.confirmation_requested.store(false, Ordering::SeqCst);
 }
 
-// CR085 hides the window on close because macOS keeps the app reachable from the Dock. Windows has
-// no Dock and Nautilus keeps no tray icon, so a hidden window there is an app still running where
-// nobody can see it: closing quits instead, through the same confirmation File → Exit uses.
+// CR085 hides the window on close because macOS keeps the app reachable from the Dock. Windows and
+// Linux have no Dock and Nautilus keeps no tray icon, so a hidden window there is an app still
+// running where nobody can see it: closing quits instead, through the same confirmation File → Exit
+// uses (CR335 for Linux, the Navigator's choice of 2026-12-05).
 fn close_quits_app(target_os: &str) -> bool {
-    target_os == "windows"
+    matches!(target_os, "windows" | "linux")
 }
 
 #[tauri::command]
@@ -11635,8 +11636,8 @@ mod close_without_quitting_tests {
     #[test]
     fn closing_the_window_quits_only_where_a_hidden_window_cannot_be_found_again() {
         assert!(close_quits_app("windows"));
+        assert!(close_quits_app("linux"), "Linux has no Dock or tray to find a hidden window again");
         assert!(!close_quits_app("macos"));
-        assert!(!close_quits_app("linux"));
     }
 
     #[test]

@@ -343,7 +343,10 @@ mod tests {
         assert!(refusal(&home.join(".mirror-minds"), &[]).unwrap().contains("own data"));
         assert!(refusal(&home.join("Documents"), &[]).unwrap().contains("standard folders"));
         assert!(refusal(Path::new("/"), &[]).is_some());
-        assert!(project_folder_refusal("/Volumes", Path::new("/nonexistent-home"), &[], &[]).unwrap().contains("volume or system"));
+        // A folder of fewer than three components is a volume or system folder. `/usr` is one on macOS and on Linux; `/Volumes` only exists on macOS, so it is asked only where it does.
+        for system in ["/usr", "/Volumes"].into_iter().filter(|system| Path::new(system).is_dir()) {
+            assert!(project_folder_refusal(system, Path::new("/nonexistent-home"), &[], &[]).unwrap().contains("volume or system"), "{system}");
+        }
         assert!(refusal(Path::new("relative/path"), &[]).unwrap().contains("full path"));
         assert!(refusal(&home.join("missing"), &[]).unwrap().contains("does not exist"));
 
