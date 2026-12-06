@@ -2,7 +2,7 @@
 
 # CR338: Links and Files Open from the App on Linux
 
-**Status:** in_progress 2026-12-06; every step run on the bench and confirmed on the Navigator's word (L3's gap went to CR344 in RS016); waiting for his validation
+**Status:** done 2026-12-06, validated by the Navigator ("Valido a CR338: feche-a como done") after every step ran on the bench; L3's gap went to CR344 in RS016, captured. No code changed
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-003: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-003.US-2.
 

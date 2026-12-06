@@ -2,7 +2,7 @@
 
 # CV-016.DS-003.US-2 - Links and Files Open from the App
 
-**Status:** 🔵 In progress. Expectations written, the bench run is next. Opened by [CR338](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr338-links-and-files-open-from-the-app-on-linux.md) on 2026-12-06.
+**Status:** ✅ Done. Validated by the Navigator on 2026-12-06. Opened by [CR338](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr338-links-and-files-open-from-the-app-on-linux.md) on 2026-12-06.
 **Type:** User Story
 
 ---
@@ -101,4 +101,4 @@ Reported, in these words: "L3b -> ok. L8 -> ok. L9 -> ok", and "Abra a CR do L3 
 
 The step L3's finding, a bare path with a space that does not link, is [CR344](../../../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr344-make-a-bare-path-with-a-space-in-it-a-link.md) in RS016, opened by the Navigator, because it is the same on every system and is not Linux's. The program that opened the `.md` file at L3b was not said.
 
-**Every step of the story's plan has now been run on the bench.** Not validated: the Navigator has not said to close CR338 or this story, and the agent does not take "ok" on the steps as that word.
+**Every step of the story's plan has now been run on the bench.** Validated by the Navigator on 2026-12-06 ("Valido a CR338: feche-a como done, e feche a US-2"). L3's finding stays with CR344, captured.

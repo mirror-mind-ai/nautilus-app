@@ -2,7 +2,7 @@
 
 # CR344: Make a Bare Path with a Space in It a Link
 
-**Status:** planned 2026-12-06; seen on the Linux bench and read against the code, nothing built
+**Status:** captured 2026-12-06; seen on the Linux bench and read against the code, nothing built. The Navigator's word: it enters later, in a new release of improvements for every platform
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey: "Abra a CR do L3 na RS de improvements". Found by the Navigator in step L3 of [CV-016.DS-003.US-2](../../roadmap/cv-016-nautilus-on-linux/ds-003-a-shell-that-behaves-on-linux/cv-016-ds-003-us-2-links-and-files-open-from-the-app/index.md), on the Linux bench.
 
@@ -33,6 +33,7 @@
 
 ## Not Done
 
+- It is not scheduled: it waits for that release.
 - Nothing is implemented: no branch, no worktree, no test.
 - Not decided: a path with two spaces in a row or a trailing space in a folder name, and a path that continues over a line break.
 - The file manager's drag, the attachments and everything else in this Journey's links are other CRs.
