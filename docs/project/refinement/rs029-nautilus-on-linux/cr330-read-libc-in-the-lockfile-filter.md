@@ -24,7 +24,7 @@ On the branch `cv-016-nautilus-on-linux`:
 
 ## Not Done
 
-- The size of the musl package was measured on the bench in US-2: **272 MB** (the glibc package is 278 MB). On that run both were installed, because the runtime in use had been materialized before this change reached the VM; the run with a re-materialized runtime is still to be seen.
+- The size of the musl package was measured on the bench in US-2: **272 MB** (the glibc package is 278 MB). On that run both were installed, because the runtime in use had been materialized before this change reached the VM (`check` said so). With the runtime re-materialized, only the glibc package (278 MB) was installed: **the filter is proven on the bench**, and 272 MB are saved.
 - Not run on Linux, and not needed there: the change is a pure function of the lockfile.
 - Not merged into `main`, not pushed.
 

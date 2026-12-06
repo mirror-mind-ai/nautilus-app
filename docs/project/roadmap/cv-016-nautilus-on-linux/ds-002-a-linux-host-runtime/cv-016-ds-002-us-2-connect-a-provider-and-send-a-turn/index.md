@@ -79,3 +79,23 @@ The Navigator applied the CR334 patch in the VM clone and ran the dev app again.
 ### P4's cause, confirmed on the bench
 
 The Navigator ran `diff` and `check` in the VM clone: `mirror-host/pi-install.mjs` and `.mirror-host/runtime/linux-x64/pi-install.mjs` **differ**, and `check` answered `Mirror host runtime linux-x64: STALE`, "the runtime's Pi installer is not the current mirror-host/pi-install.mjs; rematerialize with --replace". So the Claude Code that installed both libc packages was run by the pre-TS-3 installer copy in a runtime materialized before the patch arrived. The hypothesis holds, and `check` is the guard that names it. The run with a re-materialized runtime is still to be seen.
+
+### The second run, with the runtime re-materialized (2026-12-05, about 21:45 on the VM clock)
+
+The Navigator ran `materialize --replace` (exit 0) and `check` (`READY`), deleted the app's `anthropic` install folder, started the dev app, connected Claude Code again and measured. Reported, in these words:
+
+> "o find mostra: 278M /home/alisson/bench-home/.local/share/ai.mirrormind.nautilus.dev/anthropic/anthropic-e519b37b3400-ea4895ef6832/node_modules/@anthropic-ai/claude-agent-sdk-linux-x64"
+> "P7 (login abriu o navegador): [não]. P11 (tela principal): [normal]. P12/P13 [normal]. P14 (temas): [normali]."
+
+| # | Result | Evidence |
+|---|--------|----------|
+| P4 | **Confirmed, and TS-3's filter proven on the bench** | After the re-materialized runtime, only `claude-agent-sdk-linux-x64` is installed (278 MB); no `-musl` package. The 272 MB of the first run are saved |
+| P7 | **Refuted** | The browser did not open. A dialog from the Xfce desktop, "Failed to execute default Web Browser. Input/output error.", appeared (a screenshot by the Navigator). Owner: DS-003, once its cause is known |
+| P11 | **Confirmed**, on the Navigator's word: "normal" | The main screen, with the sidebar, the tree and the composer |
+| P12 | **Confirmed**, on the Navigator's word: "normal" | A Journey was created and a turn sent and answered; no detail was given |
+| P13 | **Partly**, on the Navigator's word: "normal" | The Navigator did not separate the bold link, the click on it and the image attachment; the click on a link meets P7's failure |
+| P14 | **Confirmed**, on the Navigator's word: "normali" (read as "normal") | The four themes |
+
+**What P7's failure may be, a hypothesis to test.** The dev app ran with `env -i` and `HOME=~/bench-home`. Xfce keeps the "preferred web browser" in the user's own `~/.config/xfce4/helpers.rc`, and with another `HOME` that file is not found: `exo-open` would then report that it failed to execute the default browser. If so, the failure belongs to the bench's environment and not to the app. Two commands settle it in the guest: `xdg-open https://example.com` in an ordinary terminal (real `HOME`), and the same with `HOME=$HOME/bench-home` in front.
+
+The "normal" of P11 to P14 carries no per-item detail; it is recorded as given. What was not reported: the first-run provider choice at P10 (the sign-in), the click on a link, and the attached image.

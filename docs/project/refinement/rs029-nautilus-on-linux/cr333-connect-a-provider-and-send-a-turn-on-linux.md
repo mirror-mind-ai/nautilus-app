@@ -2,7 +2,7 @@
 
 # CR333: Connect a Provider and Send a Turn on Linux
 
-**Status:** in_progress 2026-12-05; the expectations are written, the Navigator's run on the bench is next
+**Status:** in_progress 2026-12-05; run on the bench, waiting for the Navigator's validation
 **Driver:** Navigator
 **Requested:** on 2026-12-05, in this Journey, approving the plan of CV-016.DS-002: "Abra a RS029 com uma CR por história (TS-1 a TS-4, US-1, US-2)". This CR carries the story CV-016.DS-002.US-2.
 
@@ -20,4 +20,12 @@ The main screen is behind a connected provider, so this CR also carries the look
 
 ## Not Done
 
-Nothing has run yet. No code is expected to change in this CR unless the run finds a failure that a test can pin.
+## What the run showed
+
+See the record in [CV-016.DS-002.US-2](../../roadmap/cv-016-nautilus-on-linux/ds-002-a-linux-host-runtime/cv-016-ds-002-us-2-connect-a-provider-and-send-a-turn/index.md): the provider dropdown reads (P9), Claude Code connects (P10), the main screen, a Journey, a turn and the four themes were "normal" on the Navigator's word (P11 to P14), TS-3's filter is proven (P4: 278 MB glibc only, 272 MB of musl saved), and **the browser did not open** (P7): "Failed to execute default Web Browser. Input/output error." Its cause is not known; the bench's `HOME` is a suspect. No code changed in this CR.
+
+## Not Done
+
+- The cause of P7, and what it belongs to (DS-003, or the bench's environment).
+- The bold link, the click on it and the image attachment were not reported apart.
+- Not validated by the Navigator, not merged into `main`, not pushed.
