@@ -121,3 +121,9 @@ The same measure in the extract-and-run mode, and F11 and F12, are still to run,
 ## Record: F10 in the extract-and-run mode, 2026-12-06 (not valid)
 
 The Navigator ran the same measure with `--appimage-extract-and-run` and got `janela apos 1.8 s`. The shell also printed `[1] Done` for the **earlier** instance, which was still open when the loop started. The loop waits for any window named "Nautilus for Mirror", so it most likely matched the old window, which was still there, and not the new one: **the figure is discarded**, and the normal start's 1.9 s is held with the same doubt (it ran after F7's app had been closed, but nothing checked that no window existed). The measure is repeated after the loop first waits for no window to exist.
+
+## Record: F10 in the extract-and-run mode, repeated with the window cleared first, 2026-12-06
+
+The loop first waited for no window named "Nautilus for Mirror" to exist, then started the AppImage with `--appimage-extract-and-run`: `janela apos 0.7 s`.
+
+**How to read it.** The figure is valid as a measure of the window's existence (the loop waited for the old one to go), and it is **shorter than the normal start's 1.9 s**, which is the opposite of what the plan predicted (extraction before start). The likely reason is that the extraction folder was **already there**: the earlier runs of this mode left `/tmp/appimage_extracted_f5bf1effa3ccd578fa6e73dd527d24b3`, and the instance stopped with `pkill` here cannot have cleaned up after itself, so this run probably reused it, which makes it a **warm** start. The extraction's cost, the folder's size and the time of a **cold** start (nothing in `/tmp` yet) are not measured; that is the next single step. The 1.9 s of the normal start still carries the doubt written above.
