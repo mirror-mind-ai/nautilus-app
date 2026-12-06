@@ -2,7 +2,7 @@
 
 # CV-016.DS-002.US-2 - Connect a Provider and Send a Turn
 
-**Status:** 🟡 Candidate
+**Status:** 🔵 In progress
 **Type:** User Story
 
 ---
@@ -46,3 +46,22 @@ These are predictions written before the run, to be confirmed or refuted.
 ## Validation
 
 The Navigator's own act and look; the agent records what was said and what the log shows.
+
+## Expectations Written Before the Run (2026-12-05)
+
+**The story now also carries the look at the main screen.** The setup gate puts the sidebar, the tree and the composer behind a connected provider, so the look that US-1 was to give, and the surfaces DS-001.TS-4 could not reach, are seen here (see US-1). The bench is the VM clone with TS-1 to TS-4 and the CR334 patch applied; the dev app runs with `HOME=~/bench-home`, so the Mirror made in US-1 is still there.
+
+The credential is the Navigator's own and stays in the guest. The recommended provider is **Claude through Claude Code**, because it exercises what is Linux-specific here: the glibc Claude Code binary that TS-3's filter selects. An API key is the fallback if the sign-in fails.
+
+| # | Step | Expected |
+|---|------|----------|
+| P9 | The provider dropdown, with the CR334 change | It reads: the chosen provider in a pale text on a dark box, with an arrow on the right |
+| P10 | `Connect` on "Claude · through Claude Code" | The app installs its own copy of Claude Code (the screen says about 135 MB), checks that it starts and reports 2.1.306, then asks to sign in |
+| P4 | What was installed | On disk, `claude-agent-sdk-linux-x64` is there and `claude-agent-sdk-linux-x64-musl` is not; the size of the glibc package is measured, and the size of the musl one is read from the lockfile's registry entry, so TS-3's saving is known |
+| P7 | The sign-in | It opens a page of the browser (`xdg-open`); if it does not, that is DS-003's |
+| P11 | After `Continue` | Possibly an OpenRouter key step, which can be declined; then the main screen with the sidebar, the Journey tree and the composer, and no Journey yet |
+| P12 | A Journey and a turn | A Journey can be created from the app, a turn can be sent, and its answer streams into the conversation |
+| P13 | Reading the chat | A Markdown reply with a link in bold renders, and the link opens the browser; an image can be attached with the composer's button and by pasting it |
+| P14 | The four themes | Each is readable in the main screen as it was on the first-run screen |
+
+The Navigator's words about the screens are written below as they are said.

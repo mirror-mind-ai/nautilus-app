@@ -2,7 +2,7 @@
 
 # CV-016.DS-002.US-1 - Create My Mirror on the Bench
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done
 **Type:** User Story
 
 ---
@@ -84,3 +84,5 @@ Against the expectations:
 **The finding, seen in a screenshot of the provider step.** The `Provider` dropdown is drawn with a light background (about `#f4f4f4`) and a nearly white text, "Claude · through Claude Code", so the chosen provider is almost unreadable. The label above it, the notes and the `Connect` button read well. The rest of the screen looks as on the Mac. What the code says: `.provider-field select` in `src/styles/app.css` (line 6573) sets a dark translucent background and a pale text, and the light themes override both. On the bench the background is not the author's, which suggests that WebKitGTK draws the closed select natively (the Mint theme is light) and keeps only the author's text colour. This is a **hypothesis**, not read in the engine: a computed style of the select, or `appearance: none` set in the inspector, would settle it. DS-001.TS-4 did not meet it because the first-run screen has text fields and no dropdown. Owner: the Linux rendering of form controls, a small CR of this stream or DS-003; not fixed here.
 
 The Navigator's wording stands as written above; the explanation of the cause is the agent's.
+
+**The cause, checked in the inspector the same evening.** The select's computed `backgroundColor` was the author's `rgba(7, 18, 22, 0.74)` and its `appearance` was `auto`, so the hypothesis holds: WebKitGTK draws the closed select with the system theme and keeps only the text colour. What the dropdown looked like after setting `appearance` to `none` in the inspector was not reported. The fix is CR334. Validated by the Navigator on 2026-12-05.

@@ -2,7 +2,7 @@
 
 # CR332: Create My Mirror on the Linux Bench
 
-**Status:** in_progress 2026-12-05; the expectations are written, the Navigator's run on the bench is next
+**Status:** done 2026-12-05, validated by the Navigator, who ran the first use on the bench: the Mirror was created and Pi installed, and the provider dropdown's text was found unreadable (CR334). No code changed in this CR
 **Driver:** Navigator
 **Requested:** on 2026-12-05, in this Journey, approving the plan of CV-016.DS-002: "Abra a RS029 com uma CR por história (TS-1 a TS-4, US-1, US-2)". This CR carries the story CV-016.DS-002.US-1.
 
@@ -26,7 +26,7 @@ See the record in [CV-016.DS-002.US-1](../../roadmap/cv-016-nautilus-on-linux/ds
 
 - The folder chooser behind "Create it in another folder..." was not tried.
 - The dropdown's cause is a hypothesis; it is not fixed.
-- Not validated by the Navigator.
+- Not merged into `main`, not pushed.
 
 ## Falsifier
 
