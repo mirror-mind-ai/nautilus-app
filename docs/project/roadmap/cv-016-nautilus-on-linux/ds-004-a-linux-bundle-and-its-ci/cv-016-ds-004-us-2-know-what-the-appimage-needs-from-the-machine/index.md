@@ -99,3 +99,13 @@ F3 to F8 are still to run.
 **What came with the run and is not FUSE's.** `GStreamer element appsink not found` is a media-framework warning of the web view. Whether the machine lacks the GStreamer plugin set or the AppImage does not carry it is not known (the bundler downloaded a GStreamer plugin script, so it tried); it concerns recording voice and media in the web view, DS-006's, and is noted here so it is not lost. The graphics warnings are the VM's.
 
 **Still to run, F9 to F11, asked next:** the type of the runtime and the program that mounts (F9), the normal start measured the way the plan wanted, with a window detector and the environment (F10), and where the GStreamer element is on the machine (F11).
+
+## Record: F9, 2026-12-06
+
+| # | Result | Evidence |
+|---|--------|----------|
+| F9 | **Confirmed in its first half** | `ldd nautilus.AppImage`: "not a dynamic executable". `file`: `ELF 64-bit LSB pie executable, x86-64, ... static-pie linked, ... stripped`. **The AppImage's runtime is a static program: it does not link `libfuse.so.2` or any shared library**, which is why removing `libfuse2t64` did not stop it. On the machine, `/usr/bin/fusermount3` is a setuid root program (`-rwsr-xr-x root root`, 39296 bytes) and `/usr/bin/fusermount` is a link to it. `dpkg -S /usr/bin/fusermount3` found no package, because the system is merged-usr and the package records the file under `/bin`; the owner is a command to run again with the name alone (`dpkg -S fusermount3`), and it is expected to be `fuse3` |
+
+**What F9 settles and what it does not.** It settles that the AppImage does not need **libfuse2**: its runtime carries the FUSE client code inside itself. What such a runtime still needs, to mount itself as a person who is not root, is a setuid helper, `fusermount3` (or `fusermount`), and the kernel's `fuse` module; here both are there. It does **not** settle what the AppImage prints when the helper is missing or unusable, which is what a person on a minimal system would see. F12 shows that without removing a package.
+
+F10 and F11 are still to run.
