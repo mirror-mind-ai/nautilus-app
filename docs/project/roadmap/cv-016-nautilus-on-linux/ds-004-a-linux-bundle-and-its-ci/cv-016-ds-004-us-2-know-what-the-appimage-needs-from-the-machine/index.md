@@ -73,3 +73,12 @@ The Navigator's observation, step by step.
 For each step the Navigator pastes what it printed and says what he saw. A step that is as expected can be a word; F3, F4, F5, F6 and F7 are measurements, and any outcome is an answer.
 
 **What the measures decide.** The route among the three of the plan is chosen after them, by the Navigator: a documented command, or `--appimage-extract-and-run`, or a `.deb` beside the AppImage. If F1 shows the library came with the image, the documented command is needed only for machines that are not Mint, and it is one line; F6 decides whether extract-and-run is an option at all for an app that must update itself.
+
+## Record: the first steps of the bench run, 2026-12-06
+
+| # | Result | Evidence |
+|---|--------|----------|
+| F1 | **Confirmed** | The search of `/var/log/apt/history.log*` (plain and compressed) found no mention of `libfuse2` (`exit: 1`). **`libfuse2t64` was not installed by anything done on this machine after the image**: it came with the Mint image, as the reading of `apt-mark showmanual` suggested. This is one machine and one image; it says Mint 22 Xfce has it, not that every distribution does |
+| F2 | **Refuted as written, harmlessly** | The simulation removes **two** packages: `libfuse2t64` **and `ifuse`** (the tool that mounts an iPhone's files, which depends on FUSE 2). The step said to stop if more than the library went; the Navigator pasted the list, and the agent judged `ifuse` irrelevant to the bench and let the story go on, with both packages put back at F7 (`sudo apt install -y libfuse2t64 ifuse`) |
+
+F3 to F8 are still to run.

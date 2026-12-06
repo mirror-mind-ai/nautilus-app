@@ -2,7 +2,7 @@
 
 # CR350: Know What the AppImage Needs from the Machine
 
-**Status:** in_progress 2026-12-06; the expectations are written, the Navigator's run on the bench is next
+**Status:** in_progress 2026-12-06; F1 and F2 run (the library came with the image; removing it also removes `ifuse`); F3 to F8 are next
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-004: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-004.US-2.
 
