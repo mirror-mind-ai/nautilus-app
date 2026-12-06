@@ -2,7 +2,7 @@
 
 # CV-016.DS-003.US-1 - Close the Window and the App Ends
 
-**Status:** 🔵 In progress. Run on the bench, waiting for the Navigator's validation. Opened by [CR337](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr337-close-the-window-and-the-app-ends-on-the-bench.md) on 2026-12-06.
+**Status:** ✅ Done. Run on the bench and validated by the Navigator on 2026-12-06. Opened by [CR337](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr337-close-the-window-and-the-app-ends-on-the-bench.md) on 2026-12-06.
 **Type:** User Story
 
 ---

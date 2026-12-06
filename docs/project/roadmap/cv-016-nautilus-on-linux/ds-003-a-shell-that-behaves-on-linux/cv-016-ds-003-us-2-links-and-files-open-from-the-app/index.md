@@ -2,7 +2,7 @@
 
 # CV-016.DS-003.US-2 - Links and Files Open from the App
 
-**Status:** 🟡 Planned. Opened by [CR338](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr338-links-and-files-open-from-the-app-on-linux.md) on 2026-12-06.
+**Status:** 🔵 In progress. Expectations written, the bench run is next. Opened by [CR338](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr338-links-and-files-open-from-the-app-on-linux.md) on 2026-12-06.
 **Type:** User Story
 
 ---
@@ -44,3 +44,23 @@ These are predictions written before the run, to be confirmed or refuted.
 ## Validation
 
 The Navigator's observation, step by step, with each step confirmed or refuted on its own.
+
+## Expectations Written Before the Run (2026-12-06)
+
+**What the code says, read on 2026-12-06.** A link in a reply (`LinkifiedText`) calls `open_external_url`, which accepts only `http` and `https` and runs `xdg-open`. A path in a reply calls `open_local_reference`, which resolves an existing file and runs `xdg-open` on it. "Open folder", "Open file" and "Open containing folder" in the Journey's documentation browser go the same way; on Linux "Open containing folder" opens the folder and **does not select the file** (`native_reveal_command`, the `linux` branch), where macOS and Windows select it. The folder chooser is `rfd` 0.15 with its default features, which on Linux is the desktop portal (`xdg-desktop-portal` and a backend such as the GTK one); with no portal it answers "nothing chosen", which looks like a cancel.
+
+**The bench.** The dev app runs from a normal session with the short command of the setup guide (`REAL_HOME`), which keeps the desktop's variables. The Mirror and Journey of the earlier stories are there.
+
+| # | Step | Expected |
+|---|------|----------|
+| L1 | Ask the agent: "Reply with exactly this, and nothing else: **[Nautilus](https://example.com)** and https://example.org". Click the bold link | The browser opens `example.com`; the app stays as it was. This is the bold link's click that DS-002 did not separate |
+| L2 | Click the plain link `https://example.org` | The browser opens it |
+| L3 | Ask the agent to create `ola.md` in the Journey's folder and to reply with its full path. Click the path | The file opens in the default program for `.md` (a text editor); if the Mint has none for it, the dialog the desktop shows is recorded, and it is not the app's |
+| L4 | In the Journey's documentation browser, select a file and press **Open file** | The same as L3 |
+| L5 | With a file selected, press **Open containing folder** | The file manager (Thunar) opens on the file's folder; **the file is not selected**. That is the known difference from macOS and Windows, recorded and not counted as a failure |
+| L6 | Select a folder and press **Open folder** | The file manager opens on it |
+| L7 | In the Journey's admin dialog, beside "Full path to project folder", press **Choose…** | A folder chooser titled "Choose Journey project directory" opens; choosing a folder fills the field. **If nothing opens**, the portal is missing: it is a finding (owner: the desktop's packages and, if the app is to need them, DS-004's list), not a fix here |
+| L8 | A `javascript:` or `file:` link in a reply (ask the agent to write `[x](file:///etc/hosts)`) | Nothing opens: the app refuses anything but `http` and `https` |
+| L9 | Optional: start a second instance on a throwaway `HOME` (`HOME=$(mktemp -d)` in the short command) and press **Create it in another folder…** on the first-run screen | The same chooser as L7 |
+
+For each step the Navigator says what happened, in a word or with the dialog's text; "normal" is not enough here, because DS-002 showed that a blanket word hides what P13 asked.

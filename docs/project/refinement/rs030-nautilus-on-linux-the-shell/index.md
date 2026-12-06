@@ -13,9 +13,9 @@ Opened by the Navigator on 2026-12-06, after approving the plan of CV-016.DS-003
 | CR | Change | Status | Note |
 |----|--------|--------|------|
 | 335 | [CR335](cr335-close-the-window-quits-on-linux.md): Close the Window Quits on Linux | done | TS-1 of DS-003; validated 2026-12-06 |
-| 336 | [CR336](cr336-test-the-folder-refusal-with-a-path-that-exists-everywhere.md): Test the Folder Refusal with a Path That Exists Everywhere | in_progress | TS-2 of DS-003; built, bench proof waits |
-| 337 | [CR337](cr337-close-the-window-and-the-app-ends-on-the-bench.md): Close the Window and the App Ends on the Bench | in_progress | US-1 of DS-003; run on the bench, waiting for validation |
-| 338 | [CR338](cr338-links-and-files-open-from-the-app-on-linux.md): Links and Files Open from the App on Linux | planned | US-2 of DS-003 |
+| 336 | [CR336](cr336-test-the-folder-refusal-with-a-path-that-exists-everywhere.md): Test the Folder Refusal with a Path That Exists Everywhere | done | TS-2 of DS-003; validated 2026-12-06, 677 passed on the bench |
+| 337 | [CR337](cr337-close-the-window-and-the-app-ends-on-the-bench.md): Close the Window and the App Ends on the Bench | done | US-1 of DS-003; validated 2026-12-06 |
+| 338 | [CR338](cr338-links-and-files-open-from-the-app-on-linux.md): Links and Files Open from the App on Linux | in_progress | US-2 of DS-003; expectations written, the bench run is next |
 | 339 | [CR339](cr339-attach-an-image-and-a-file-on-linux.md): Attach an Image and a File on Linux | planned | US-3 of DS-003 |
 | 340 | [CR340](cr340-come-back-to-my-work-on-linux.md): Come Back to My Work on Linux | planned | US-4 of DS-003 |
 

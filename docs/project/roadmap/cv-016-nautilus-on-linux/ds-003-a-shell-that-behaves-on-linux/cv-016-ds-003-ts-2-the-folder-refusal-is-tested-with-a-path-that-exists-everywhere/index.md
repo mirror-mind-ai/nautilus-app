@@ -2,7 +2,7 @@
 
 # CV-016.DS-003.TS-2 - The Folder Refusal Is Tested with a Path That Exists Everywhere
 
-**Status:** 🔵 In progress. Opened by [CR336](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr336-test-the-folder-refusal-with-a-path-that-exists-everywhere.md) on 2026-12-06.
+**Status:** ✅ Done. Validated by the Navigator on 2026-12-06. Opened by [CR336](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr336-test-the-folder-refusal-with-a-path-that-exists-everywhere.md) on 2026-12-06.
 **Type:** Technical Story
 
 ---
@@ -46,4 +46,4 @@ The Mac's `cargo test` of `journey_deletion` passes; the Navigator runs `cargo t
 
 ## Record
 
-2026-12-06, by [CR336](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr336-test-the-folder-refusal-with-a-path-that-exists-everywhere.md), commit `3d0aa877`. The assertion asks `/usr` and, where the folder exists, `/Volumes`; `project_folder_refusal` did not change. Green on the Mac (the 10 `journey_deletion` tests). The red of this story was observed on the bench in DS-002 (`journey_deletion.rs:346`); it cannot be shown on the Mac, where `/Volumes` exists. The bench's `cargo test` is the proof; the Navigator reported "676 passados", without the failure count, and it needs the full `test result` line (the bench had 676 passed and 1 failed before, so 677 passed is expected).
+2026-12-06, by [CR336](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr336-test-the-folder-refusal-with-a-path-that-exists-everywhere.md), commit `3d0aa877`. The assertion asks `/usr` and, where the folder exists, `/Volumes`; `project_folder_refusal` did not change. Green on the Mac (the 10 `journey_deletion` tests). The red of this story was observed on the bench in DS-002 (`journey_deletion.rs:346`); it cannot be shown on the Mac, where `/Volumes` exists. On the bench the Navigator's full `cargo test` reads `test result: ok. 677 passed; 0 failed; 14 ignored; 0 measured; 0 filtered out; finished in 34.71s`: the one failure of DS-002 is gone (676 passed and 1 failed before).
