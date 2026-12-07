@@ -109,20 +109,29 @@ export function stripMirrorSurfaceBlocks(content: string): string {
   return stripped.replace(/\n{3,}/g, "\n\n").trim();
 }
 
-const FENCE_OPENING_BEFORE = /(?:^|\n)[ \t]*```[\w-]*[ \t]*\n\s*$/;
-const FENCE_CLOSING_AFTER = /^\s*\n[ \t]*```[ \t]*(?=\n|$)/;
+// A fence is three or more backticks or tildes; it may carry an info string, an indent and a blockquote
+// prefix. The opener is on the line before the range or glued to its start, the closer on the line after
+// it or glued to its end. Only a short stretch around the range is looked at, never the whole message.
+const FENCE_LOOKAROUND = 300;
+const FENCE_OPENING_BEFORE = /\n[ \t>]*(`{3,}|~{3,})[^\n`]*(?:\r?\n[\s>]*)?$/;
+const FENCE_CLOSING_AFTER = /^(?:[ \t>]*\r?\n)*[ \t>]*(`{3,}|~{3,})[ \t]*(?=\r?\n|$)/;
 
 /**
- * CR312: an agent may hand a block back inside a code fence. Taking the block out of the fence left
- * an empty code box in the chat where the component belongs, so the range grows to the fence when
- * the block was all the fence held. A fence with anything else in it, or one that was empty, stays.
+ * CR312, CR359: an agent may hand a surface back inside a code fence. Taking the surface out of the
+ * fence left an empty code box in the chat where the component belongs, so the range grows to the
+ * fence when the surface was all the fence held. A fence with anything else in it, one that was empty,
+ * and one with no closer stay. The closer is a fence of the same character, at least as long as the opener.
  */
 function widenToEmptiedFence(text: string, start: number, end: number): { start: number; end: number } {
-  const opening = FENCE_OPENING_BEFORE.exec(text.slice(0, start));
-  const closing = FENCE_CLOSING_AFTER.exec(text.slice(end));
+  const before = text.slice(0, start);
+  const tail = before.length > FENCE_LOOKAROUND ? before.slice(-FENCE_LOOKAROUND) : `\n${before}`;
+  const opening = FENCE_OPENING_BEFORE.exec(tail);
+  const closing = FENCE_CLOSING_AFTER.exec(text.slice(end, end + FENCE_LOOKAROUND));
   if (!opening || !closing) return { start, end };
-  const fenceStart = start - opening[0].length + (opening[0].startsWith("\n") ? 1 : 0);
-  return { start: fenceStart, end: end + closing[0].length };
+  const opener = opening[1];
+  const closer = closing[1];
+  if (closer[0] !== opener[0] || closer.length < opener.length) return { start, end };
+  return { start: start - opening[0].length + 1, end: end + closing[0].length };
 }
 
 export function normalizeMirrorSurfaceContent(content: string): string {
