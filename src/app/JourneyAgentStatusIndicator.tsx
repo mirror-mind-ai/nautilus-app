@@ -11,6 +11,12 @@ type JourneyAgentStatusIndicatorProps = {
    */
   locus?: JourneyWorkLocus;
   /**
+   * CR341: a row that only reports what happened in a conversation inside it draws no end mark
+   * (finished, failed, interrupted) when the state is `inside`: the conversation's own line says it,
+   * and the Journey's row used to say it twice. The words still say it; only the glyph is quiet.
+   */
+  quietEnd?: boolean;
+  /**
    * CR134: present only when the owning work lives in a conversation and can be reached. The
    * Journey row is the one carrier no sidebar configuration can remove, so it has to lead
    * somewhere rather than only report.
@@ -114,13 +120,17 @@ export function JourneyAgentStatusIndicator({
   status,
   placement,
   locus,
+  quietEnd = false,
   onNavigateToOwner,
 }: JourneyAgentStatusIndicatorProps) {
   const copy = statusCopy[status];
   const label = journeyAgentStatusLabel(status);
   const nested = locusApplies(status, locus);
-  const className = `journey-agent-status ${status} placement-${placement}${nested ? " locus-inside" : ""}`;
-  const glyph = <StatusGlyph status={status} nested={nested} />;
+  // CR341: the end of a turn that happened inside a conversation is drawn as the quiet ring.
+  const endIsQuiet = quietEnd && locus === "inside" && (status === "finished" || status === "failed" || status === "interrupted");
+  const drawn: Status = endIsQuiet ? "idle" : status;
+  const className = `journey-agent-status ${drawn} placement-${placement}${nested ? " locus-inside" : ""}`;
+  const glyph = <StatusGlyph status={drawn} nested={nested} />;
   const text = placement === "header"
     ? <span className="journey-agent-status-label" aria-hidden="true">{label}</span>
     : null;
@@ -156,8 +166,8 @@ export function JourneyAgentStatusIndicator({
     <span
       className={className}
       role="status"
-      aria-label={`${journeyName} ${copy.label}${nested ? " in a conversation" : ""}`}
-      title={nested ? `${copy.title} in a conversation` : copy.title}
+      aria-label={`${journeyName} ${copy.label}${nested || endIsQuiet ? " in a conversation" : ""}`}
+      title={nested || endIsQuiet ? `${copy.title} in a conversation` : copy.title}
     >
       {glyph}
       {text}

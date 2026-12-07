@@ -7825,6 +7825,7 @@ export function App({ model }: AppProps) {
                 status={journey.status}
                 placement="sidebar"
                 locus={journey.inside ? "inside" : undefined}
+                quietEnd={journey.inside !== undefined}
               />
             )}
             renderConversationStatus={(line) => (
