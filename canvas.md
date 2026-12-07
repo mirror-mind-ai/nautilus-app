@@ -7,8 +7,8 @@
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
 | **RS030 · Nautilus on Linux: the Shell** | 🔄 ativa · 1 captured · a CR335 a CR340 concluídas · uma CR por história da CV-016.DS-003 |
 | ↳　CR345 · Paste an Image on Linux Through the Native Clipboard | 🟡 captured · a webview do Linux não entrega a imagem colada · nada construído |
-| **RS032 · Nautilus on Linux: Updates and a Release Route** | 🔄 ativa · 5 planned · uma CR por história da CV-016.DS-005 |
-| ↳　CR352 · Build the Pure Parts of the Linux Route | 🟡 planned · nada construído · a primeira da fila |
+| **RS032 · Nautilus on Linux: Updates and a Release Route** | 🔄 ativa · 1 in_progress · 4 planned · uma CR por história da CV-016.DS-005 |
+| ↳　CR352 · Build the Pure Parts of the Linux Route | 🔵 in_progress · construída e testada na Mac (`3e59c90e`) · falta a sua validação |
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 3 captured · 4 planned |
 | ↳　CR325 · Keep the arm64 Bundle Building in CI | 🔵 in_progress · ramo `cr325-arm64-bundle-in-ci` (CV-018) |
 | ↳　CR326 · Add the Voice Component to the arm64 Build | 🟡 captured |

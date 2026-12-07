@@ -2,7 +2,7 @@
 
 # CV-016.DS-005.TS-1 - The Pure Parts of the Linux Route
 
-**Status:** 🟡 Planned. Opened by [CR352](../../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr352-build-the-pure-parts-of-the-linux-route.md) on 2026-12-06.
+**Status:** 🔵 In progress. Built test first on the branch (`3e59c90e`) and checked on the Mac; waiting for the Navigator's validation. Opened by [CR352](../../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr352-build-the-pure-parts-of-the-linux-route.md) on 2026-12-06.
 **Type:** Technical Story
 
 ---

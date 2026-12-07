@@ -12,7 +12,7 @@ Opened by the Navigator on 2026-12-06, after approving the plan of [CV-016.DS-00
 
 | CR | Change | Status | Note |
 |----|--------|--------|------|
-| 352 | [CR352](cr352-build-the-pure-parts-of-the-linux-route.md): Build the Pure Parts of the Linux Route | planned | TS-1 of DS-005 |
+| 352 | [CR352](cr352-build-the-pure-parts-of-the-linux-route.md): Build the Pure Parts of the Linux Route | in_progress | TS-1 of DS-005; built and checked on the Mac, waiting for validation |
 | 353 | [CR353](cr353-run-the-linux-route-end-to-end-against-fixtures.md): Run the Linux Route End to End Against Fixtures | planned | TS-2 of DS-005 |
 | 354 | [CR354](cr354-update-the-appimage-in-place-on-the-bench.md): Update the AppImage in Place on the Bench | planned | US-1 of DS-005 |
 | 355 | [CR355](cr355-see-the-refusals-of-the-linux-update.md): See the Refusals of the Linux Update | planned | US-2 of DS-005 |
