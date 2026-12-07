@@ -2,7 +2,7 @@
 
 # CR354: Update the AppImage in Place on the Bench
 
-**Status:** in_progress 2026-12-06; the test of the rehearsal overlay comes first, then the bench run
+**Status:** in_progress 2026-12-06; the rehearsal build and its server are built test first on the branch (10 tests) and checked on the Mac; the bench run B1 to B11 is next
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-005: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-005.US-1.
 
