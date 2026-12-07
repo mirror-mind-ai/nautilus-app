@@ -2,7 +2,7 @@
 
 # CV-016.DS-005.TS-2 - The Route's Stages
 
-**Status:** 🔵 In progress. Built test first on the branch and checked on the Mac; waiting for the Navigator's validation. Not run against the real `gh`, the real host or a real workflow artifact: that needs a tag and a run on GitHub, which are separate, authorized acts. Opened by [CR353](../../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr353-run-the-linux-route-end-to-end-against-fixtures.md) on 2026-12-06.
+**Status:** ✅ Done 2026-12-06, validated by the Navigator. Built test first on the branch (`79ba2e6f`) and checked on the Mac. Not run against the real `gh`, the real host or a real workflow artifact: that needs a tag and a run on GitHub, which are separate, authorized acts. Opened by [CR353](../../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr353-run-the-linux-route-end-to-end-against-fixtures.md) on 2026-12-06.
 **Type:** Technical Story
 
 ---
