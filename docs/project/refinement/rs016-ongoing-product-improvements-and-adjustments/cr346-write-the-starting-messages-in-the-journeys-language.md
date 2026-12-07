@@ -2,7 +2,7 @@
 
 # CR346: Write the Starting Messages in the Journey's Language
 
-**Status:** planned 2026-12-06; read against the code, nothing built and nothing run
+**Status:** in_progress 2026-12-07; built on branch `cr-343-346-prompts-in-journey-language` in `~/.cache/nautilus-cr343` (`716a3ff2`), suite and build green, not yet seen in the app by the Navigator
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey: "A new CR for the other prompts the app sends to the composer, including the 4 buttons that appear after we start a Journey."
 
@@ -42,6 +42,10 @@ The app places text in the Composer from four places. Two already follow the Jou
 
 - The four messages in Portuguese are approved by the Navigator: "Resuma o estado atual desta Journey e aponte o próximo passo mais importante."; "Ajude-me a explorar a principal tensão desta Journey antes de eu decidir o que fazer."; "Revise o que já foi realizado e o que agora precisa de continuidade."; "Quero pensar em voz alta sobre esta Journey. Ajude-me a clarear o fio, sem correr para uma conclusão."
 - The labels of the buttons stay in English, with the rest of the interface.
+
+## Built
+
+The approved texts are pinned whole by tests written first and seen failing: `src/tests/cr346ConversationStarters.test.ts`. `src/domain/journeyConversationStarters.ts` is a function of the Journey's language, used by the arrival surface and by the empty conversation, which now receive `language` from `App.tsx`; labels in English, messages in Portuguese for `pt-BR`, English for English and for no kept language, English plus a sentence naming the language for any other. Not seen running: the proof is the Navigator's, in the dev app, and for CR343 includes how the block bars and state marks render.
 
 ## Not Done
 

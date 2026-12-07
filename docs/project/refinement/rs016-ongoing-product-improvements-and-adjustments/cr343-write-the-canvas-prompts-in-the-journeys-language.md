@@ -2,7 +2,7 @@
 
 # CR343: Write the Canvas Prompts in the Journey's Language
 
-**Status:** captured 2026-12-06; read against the code, nothing built and nothing run; waits for implementation with CR341 and CR342
+**Status:** in_progress 2026-12-07; built on branch `cr-343-346-prompts-in-journey-language` in `~/.cache/nautilus-cr343` (`2be75628`), suite and build green, not yet seen in the app by the Navigator
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey: "Create a new CR to fix the language of the prompt generated when the user clicks 'Teach the agent' to draw a canvas. We have to follow the same idea as setting up a Journey: use the language configured in the Journey to write the prompt, so we do not have to instruct the agent explicitly to use the language of the Journey's description."
 
