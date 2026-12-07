@@ -779,7 +779,7 @@ export function JourneyDocumentationSurface({
           <p className="operational-artifacts-section-label">Workspace structure</p>
           {treeActionError ? <p className="journey-documentation-routing-error" role="alert">{treeActionError}</p> : null}
           {treeReloading ? <p className="artifact-tree-reloading" role="status">Reloading workspace…</p> : null}
-          {renderTreeState(tree, expandedPaths, selectedNode, onToggle, onSelect, onOpenContextMenu, loadingPaths)}
+          {renderTreeState(tree, expandedPaths, selectedNode, onToggle, onSelect, onOpenContextMenu, loadingPaths, onOpen)}
         </div>
         {previewExpanded ? null : <AgenticFieldDivider share={treeShare} onChange={onTreeShareChange} onCollapse={() => onPreviewExpandedChange(true)} />}
         <div className="operational-artifact-document-viewer">
@@ -816,6 +816,7 @@ function renderTreeState(
   onSelect: (node: DocumentationNode) => void,
   onOpenContextMenu: JourneyDocumentationSurfaceProps["onOpenContextMenu"],
   loadingPaths: ReadonlySet<string>,
+  onOpen: (node: DocumentationNode) => void,
 ): ReactNode {
   if (tree.status === "loading") return <BrowserState title="Reading Journey workspace" detail="Loading the bounded Journey hierarchy…" />;
   if (tree.status === "error") return <BrowserState title="Workspace unavailable" detail={tree.message} />;
@@ -836,7 +837,7 @@ function renderTreeState(
         <ArtifactTypeIcon kind="folder" open /><strong>{tree.rootLabel}</strong>
       </button>
       <ul className="journey-documentation-tree" role="tree" aria-label="Journey workspace">
-        {tree.items.map((node) => renderTreeNode(node, 0, expandedPaths, selectedNode, onToggle, onSelect, onOpenContextMenu, loadingPaths))}
+        {tree.items.map((node) => renderTreeNode(node, 0, expandedPaths, selectedNode, onToggle, onSelect, onOpenContextMenu, loadingPaths, onOpen))}
       </ul>
     </div>
   );
@@ -861,6 +862,11 @@ function contextMenuOpeners(
   };
 }
 
+/** CR327: a double-click on a file opens it, as the Open file button does; a folder is left to its single click. */
+export function openOnDoubleClick(node: DocumentationNode, onOpen: (node: DocumentationNode) => void): void {
+  if (node.kind === "file") onOpen(node);
+}
+
 function renderTreeNode(
   node: DocumentationNode,
   depth: number,
@@ -870,6 +876,7 @@ function renderTreeNode(
   onSelect: (node: DocumentationNode) => void,
   onOpenContextMenu: JourneyDocumentationSurfaceProps["onOpenContextMenu"],
   loadingPaths: ReadonlySet<string>,
+  onOpen: (node: DocumentationNode) => void,
 ): ReactNode {
   const expanded = node.kind === "folder" && expandedPaths.has(node.relativePath);
   const selected = selectedNode?.relativePath === node.relativePath;
@@ -898,6 +905,7 @@ function renderTreeNode(
           type="button"
           className="journey-documentation-select"
           onClick={() => onSelect(node)}
+          onDoubleClick={() => openOnDoubleClick(node, onOpen)}
           onContextMenu={openFromPointer}
           onKeyDown={openFromKeyboard}
           aria-haspopup="menu"
@@ -915,7 +923,7 @@ function renderTreeNode(
       ) : null}
       {node.kind === "folder" && expanded && node.children.length > 0 ? (
         <ul role="group">
-          {node.children.map((child) => renderTreeNode(child, depth + 1, expandedPaths, selectedNode, onToggle, onSelect, onOpenContextMenu, loadingPaths))}
+          {node.children.map((child) => renderTreeNode(child, depth + 1, expandedPaths, selectedNode, onToggle, onSelect, onOpenContextMenu, loadingPaths, onOpen))}
         </ul>
       ) : null}
     </li>
