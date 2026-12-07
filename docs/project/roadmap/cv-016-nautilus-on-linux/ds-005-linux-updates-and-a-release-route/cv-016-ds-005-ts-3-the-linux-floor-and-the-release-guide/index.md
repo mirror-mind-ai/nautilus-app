@@ -37,6 +37,8 @@ These are predictions written before the run, to be confirmed or refuted.
 
 - `runtime-compatibility.json` is read by the macOS floor checks only; what reads it must be looked at before a field is added, so that no check starts to fail on Linux.
 
+- **Measured in US-2 (2026-12-07):** the alternative for a machine without the mount helper is the **variable** `APPIMAGE_EXTRACT_AND_RUN=1`, not the flag: the restart after an update inherits the variable and works, and does not inherit the flag and is refused. The guide and the release notes say so.
+
 ## Out Of Scope
 
 - The site's pages: another Journey; this delivery hands over the text.

@@ -2,7 +2,7 @@
 
 # CR355: See the Refusals of the Linux Update
 
-**Status:** in_progress 2026-12-06; the rehearsal learned to stage the refusals (two tests first, `946565f7`); the expectations R1 to R7 are written and the bench run is next
+**Status:** in_progress 2026-12-06; the rehearsal learned to stage the refusals (two tests first, `946565f7`); R1 to R7 ran on the bench: the refusals leave the AppImage intact, two messages are not actionable and a restart without the mount helper fails silently with the flag; waiting for the Navigator's validation
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-005: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-005.US-2.
 
