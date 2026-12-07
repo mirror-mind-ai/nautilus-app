@@ -8,7 +8,7 @@
 // guard can refuse them.
 //
 // bundleName is the menu name (CFBundleName); artifactName names the updater archive; downloadAlias
-// is the stable DMG link a site points at, and windowsDownloadAlias the stable Windows installer.
+// is the stable DMG link a site points at, and windowsDownloadAlias the stable Windows installer and linuxDownloadAlias the stable Linux AppImage.
 
 export const RELEASE_LINES = Object.freeze([
   Object.freeze({
@@ -36,6 +36,7 @@ export const RELEASE_LINES = Object.freeze([
     artifactName: "Nautilus for Mirror",
     downloadAlias: "nautilus-latest.dmg",
     windowsDownloadAlias: "nautilus-latest-setup.exe",
+    linuxDownloadAlias: "nautilus-latest-amd64.AppImage",
     macosArm64DownloadAlias: "nautilus-latest-arm64.dmg",
   }),
 ]);
