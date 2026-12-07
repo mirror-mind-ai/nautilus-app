@@ -29,6 +29,10 @@ The weights are the other way round from what the person is working in. The titl
 
 The exact sizes, whether the eyebrow "Active journey" still earns its line, and where the status indicator sits are visual decisions that are best made with the screen in front of the Navigator; the first version is built, shown in the dev app, and adjusted in iterations, as CR260 was.
 
+## Wireframe (2026-12-07)
+
+[cr342-wireframe.png](cr342-wireframe.png): the header as it is today, taken from the Navigator's screenshot of that day, and the proposal in four states (conversation idle, conversation working, a long title in a narrow window, and no conversation open, which stays as today). It is a sketch, not the app: the Journey's icon is drawn as a placeholder and the sizes are the first guess, to be adjusted on screen. What it shows: "ACTIVE JOURNEY" and "DESKTOP CONVERSATION" gone; one small line with the Journey's name and its folder; the conversation's title as the headline with the status beside it; icon, actions and tabs in their places.
+
 ## Not Done
 
 - Nothing is implemented: no branch, no worktree, no test.
