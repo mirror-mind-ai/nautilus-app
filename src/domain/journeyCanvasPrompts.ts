@@ -11,6 +11,7 @@
 
 import { CANVAS_FILE_NAME, CANVAS_INSTRUCTIONS_FILE_NAME } from "./journeyCanvas";
 import type { JourneyLanguage } from "./journeyLanguages";
+import { appTextLanguage } from "./journeyWorkingAgreement";
 
 /** A long description must not be able to push the prohibitions down the prompt. */
 export const CANVAS_BRIEFING_EXCERPT_MAX_CHARS = 600;
@@ -63,7 +64,7 @@ translate anything into English.`;
  * blockquotes and inline strong, emphasis and code. It renders no links at all, so link syntax
  * would survive as literal text on the surface.
  */
-const drawingRules = `How to draw:
+const drawingRulesEn = `How to draw:
 
 - Replace ${CANVAS_FILE_NAME} entirely each time. It is derived and disposable. Never let it be
 the only witness to a fact, and never record state by editing it. If something changed, the place
@@ -79,14 +80,70 @@ blockquotes, and inline bold, italic and code. Do not use links of any kind; the
 literal text.
 - Do not change anything else in this Journey.`;
 
+/**
+ * CR343: the form of the drawing. The Canvas tab renders no image, SVG, HTML or link, so a graphic
+ * drawing here is made of tables, bars of block characters in a fenced code block and state marks, and
+ * the prompt says so, or the agent would draw what the tab cannot show.
+ */
+const dashboardFormEn = `Form: a dashboard, not a document.
+
+- Draw to be seen at a glance. Start with what has a shape: numbers, proportions, states, dates, stages. Show them as short tables, as bars made of blocks (\`█████░░░░░\`) inside a fenced code block, and as state marks (🟢 🟡 🔴 ✅ ⏳) with a word beside each, never colour alone.
+- Group into panels: a short heading and, under it, the table or the bar. One idea per panel.
+- Prefer numbers and marks to sentences. Where there is a sentence, make it one line.
+- The text that matters and does not fit a mark or a number (decisions, risks, what depends on me) comes at the end, after the panels, short.
+- The tab shows only headings, lists, tables, fenced code, blockquotes, and inline bold, italic and code. Images, SVG, HTML and links do not appear: do not use them.`;
+
+const drawingRules = `${dashboardFormEn}
+
+${drawingRulesEn}`;
+
+/** CR343: the same prompts written by hand for a Journey whose language is Brazilian Portuguese. */
+const dashboardFormPt = `Forma: um painel, não um documento.
+
+- Desenhe para ser visto de relance. Comece pelo que tem forma: números, proporções, estados, prazos, etapas. Mostre-os em tabelas curtas, em barras feitas de blocos (\`█████░░░░░\`) dentro de um bloco de código, e em marcas de estado (🟢 🟡 🔴 ✅ ⏳) com uma palavra ao lado, nunca só a cor.
+- Agrupe em painéis: um título curto e, abaixo, a tabela ou a barra. Uma ideia por painel.
+- Prefira números e marcas a frases. Onde houver frase, que seja de uma linha.
+- O texto que importa e não cabe numa marca ou num número (decisões, riscos, o que depende de mim) vem no fim, depois dos painéis, curto.
+- A aba só mostra títulos, listas, tabelas, código em bloco, citações e negrito, itálico e código em linha. Imagens, SVG, HTML e links não aparecem: não os use.`;
+
+const drawingRulesPt = `Como desenhar:
+
+- Substitua o \`${CANVAS_FILE_NAME}\` por inteiro a cada vez. Ele é derivado e descartável. Nunca deixe que ele seja a única testemunha de um fato, e nunca registre estado editando-o. Se algo mudou, o lugar de mudar é o arquivo que o guarda.
+- Desenhe só a partir dos arquivos atuais desta Journey. Não desenhe a partir da nossa conversa, da sua memória de sessões anteriores nem de arquivos de transporte antigos.
+- Não infira nada pela forma da árvore de pastas. Nomes e contagens de pastas sugerem padrões que muitas vezes estão errados.
+- Um canvas errado é pior que nenhum canvas, porque eu vou confiar nele. Se você não sabe o que é verdade, diga isso em vez de desenhar.
+- Use apenas: títulos de nível um a três, listas com marcadores e numeradas, tabelas, código em bloco, citações, e negrito, itálico e código em linha. Não use links de nenhum tipo; eles aparecem como texto literal.
+- Não altere mais nada nesta Journey.`;
+
+function isPortuguese(language: JourneyLanguage | undefined): boolean {
+  return language !== undefined && appTextLanguage(language) === "pt-BR";
+}
+
 export function composeCanvasTeachingPrompt(journeyName: string, briefing?: string, language?: JourneyLanguage): string {
+  if (isPortuguese(language)) {
+    return `Quero que esta Journey, ${journeyName}, mantenha um desenho durável do que acontece nela, num arquivo chamado exatamente \`${CANVAS_FILE_NAME}\`, na raiz desta Journey. O Nautilus mostra esse arquivo numa aba Canvas. O app não dá sentido algum ao que você desenha ali: a forma é para nós dois decidirmos, não para o app.
+
+Antes de desenhar qualquer coisa, proponha-me o que deve entrar, dizendo o que você acha que cabe ali a partir do que esta Journey realmente guarda. Pense o desenho como um painel (dashboard): o que dá para ver de relance, em números, barras, marcas de estado e tabelas curtas. Pergunte-me o que mais deve entrar. Depois desenhe a primeira versão.
+
+A partir daí, mantenha a prática. Quando eu pedir o estado desta Journey, ou quando você acabar de mudar algo que o desenho mostra, redesenhe o \`${CANVAS_FILE_NAME}\` em vez de responder só na conversa.
+
+Registre essa prática num arquivo chamado exatamente \`${CANVAS_INSTRUCTIONS_FILE_NAME}\`, também na raiz desta Journey, para que ela sobreviva a esta sessão. Mantenha-o curto: o que desenhar e quando redesenhar. É uma nota permanente para você mesmo, não uma especificação de layout, e prefiro que continue com poucos parágrafos a que vire um documento.
+
+Nada carrega esse arquivo automaticamente. Ele é lido quando eu peço um redesenho pela aba Canvas, que o nomeia para você, ou quando eu o indico. Lembrar você de quando redesenhar é trabalho meu, não do app. Diga-me onde o escreveu, para eu saber onde editá-lo depois.
+
+${dashboardFormPt}
+
+${drawingRulesPt}`;
+  }
   return `I want this Journey, ${journeyName}, to keep a durable drawing of what is happening in
-it, in a file named exactly ${CANVAS_FILE_NAME} at the root of this Journey, beside JOURNEY.md.
+it, in a file named exactly ${CANVAS_FILE_NAME} at the root of this Journey.
 Nautilus renders that file in a Canvas tab. It assigns no meaning to what you draw there:
 the shape is for you and me to decide, not for the app.
 
-Before drawing anything, ask me what belongs on it, and tell me what you think belongs there based
-on what this Journey actually holds. Then draw the first version.
+Before drawing anything, propose to me what belongs on it, saying what you think belongs there based
+on what this Journey actually holds. Think of the drawing as a dashboard: what can be seen at a
+glance, in numbers, bars, state marks and short tables. Ask me what else belongs. Then draw the first
+version.
 
 From then on, keep the practice. When I ask for the state of this Journey, or when you have just
 changed something the drawing shows, redraw ${CANVAS_FILE_NAME} instead of answering only in the
@@ -107,6 +164,17 @@ ${languageRule(briefing, language)}`;
 }
 
 export function composeCanvasRedrawPrompt(journeyName: string, briefing?: string, language?: JourneyLanguage): string {
+  if (isPortuguese(language)) {
+    return `Redesenhe o canvas desta Journey, ${journeyName}.
+
+Leia o \`${CANVAS_INSTRUCTIONS_FILE_NAME}\` na raiz desta Journey e siga-o. Depois reescreva o \`${CANVAS_FILE_NAME}\` inteiro, a partir dos arquivos atuais desta Journey.
+
+Se o \`${CANVAS_INSTRUCTIONS_FILE_NAME}\` não existir, não adivinhe o que o desenho deve conter. Diga-me que ele falta, desenhe a partir do que o \`${CANVAS_FILE_NAME}\` já mostra, se ele existir, e pergunte-me o que deve entrar.
+
+${dashboardFormPt}
+
+${drawingRulesPt}`;
+  }
   return `Please redraw the canvas for this Journey, ${journeyName}.
 
 Read ${CANVAS_INSTRUCTIONS_FILE_NAME} at the root of this Journey and follow it. Then rewrite
