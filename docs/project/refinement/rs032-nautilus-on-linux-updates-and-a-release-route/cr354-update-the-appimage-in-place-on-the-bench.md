@@ -2,7 +2,7 @@
 
 # CR354: Update the AppImage in Place on the Bench
 
-**Status:** in_progress 2026-12-06; the rehearsal build and its server are built test first on the branch (10 tests) and checked on the Mac; B1 to B11 ran on the bench (the update works in the mounted and in the extract-and-run modes; two leftovers and one inference about a machine without FUSE are recorded); waiting for the Navigator's decision on B12 and his validation
+**Status:** done 2026-12-06; validated by the Navigator ("Valido a CR354: feche-a e a US-1") after B1 to B11 ran on the bench: the AppImage updates itself in place, in the mounted and in the extract-and-run modes, and comes back as the new version with its conversation; the rehearsal build and server are on the branch (`352fab39`-equivalent `1ffd4fcc`); B12 (no FUSE) moved to CR355; not merged into `main`, not pushed
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-005: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-005.US-1.
 

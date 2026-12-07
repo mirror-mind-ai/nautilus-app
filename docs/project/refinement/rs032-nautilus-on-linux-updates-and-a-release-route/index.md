@@ -14,8 +14,8 @@ Opened by the Navigator on 2026-12-06, after approving the plan of [CV-016.DS-00
 |----|--------|--------|------|
 | 352 | [CR352](cr352-build-the-pure-parts-of-the-linux-route.md): Build the Pure Parts of the Linux Route | done | TS-1 of DS-005; validated 2026-12-06 |
 | 353 | [CR353](cr353-run-the-linux-route-end-to-end-against-fixtures.md): Run the Linux Route End to End Against Fixtures | done | TS-2 of DS-005; validated 2026-12-06 |
-| 354 | [CR354](cr354-update-the-appimage-in-place-on-the-bench.md): Update the AppImage in Place on the Bench | in_progress | US-1 of DS-005 |
-| 355 | [CR355](cr355-see-the-refusals-of-the-linux-update.md): See the Refusals of the Linux Update | planned | US-2 of DS-005 |
+| 354 | [CR354](cr354-update-the-appimage-in-place-on-the-bench.md): Update the AppImage in Place on the Bench | done | US-1 of DS-005; validated 2026-12-06 after the bench run B1 to B11 |
+| 355 | [CR355](cr355-see-the-refusals-of-the-linux-update.md): See the Refusals of the Linux Update | in_progress | US-2 of DS-005 |
 | 356 | [CR356](cr356-write-the-linux-release-guide-and-record-the-floor.md): Write the Linux Release Guide and Record the Floor | planned | TS-3 of DS-005 |
 
 Each CR carries one story of DS-005, in the order of the plan: TS-1, TS-2, US-1, US-2, TS-3.
