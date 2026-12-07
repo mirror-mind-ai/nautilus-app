@@ -5557,26 +5557,9 @@ button.agentic-field-path:focus-visible {
   gap: 6px;
 }
 
-.artifact-preview-layout-toggle {
-  background: rgba(var(--ui-accent-rgb), 0.1);
-  border: 1px solid rgba(var(--ui-accent-rgb), 0.3);
-  border-radius: 8px;
-  color: #c9f3ed;
-  cursor: pointer;
-  font-size: 0.72rem;
-  font-weight: 700;
-  min-height: 28px;
-  padding: 4px 10px;
-}
-
-.artifact-preview-layout-toggle:hover {
-  background: rgba(var(--ui-accent-rgb), 0.16);
-  border-color: rgba(var(--ui-accent-rgb), 0.5);
-}
-
-.artifact-preview-layout-toggle:focus-visible {
-  outline: 3px solid var(--ui-accent);
-  outline-offset: 2px;
+/* CR358: the tree control is a nav button with a glyph; it shares their look and their pressed state. */
+.agentic-field-tree-toggle svg {
+  display: block;
 }
 
 /* CR260 iteration 5: the briefing as the field's home, an icon beside the navigation, held
@@ -8640,11 +8623,6 @@ dd {
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) .artifact-preview-layout-toggle,
-.app-shell:is(
-  [data-application-theme="daylight"],
-  [data-application-theme="mist"],
-  [data-application-theme="parchment"]
 ) .agentic-field-nav-button,
 .app-shell:is(
   [data-application-theme="daylight"],
@@ -8660,17 +8638,9 @@ dd {
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) :is(.artifact-preview-layout-toggle:hover, .agentic-field-nav-button[aria-pressed="true"]) {
+) :is(.agentic-field-nav-button[aria-pressed="true"]) {
   background: color-mix(in srgb, var(--ui-accent) 14%, var(--light-surface));
   border-color: var(--light-accent);
-}
-
-.app-shell:is(
-  [data-application-theme="daylight"],
-  [data-application-theme="mist"],
-  [data-application-theme="parchment"]
-) .artifact-preview-layout-toggle:focus-visible {
-  outline-color: var(--light-accent);
 }
 
 .app-shell:is(
@@ -8801,7 +8771,7 @@ dd {
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) :where(button:not(.secondary-button, .settings-button, .icon-button, .menu-button, .theme-choice, .persona-sidebar-heading, .persona-sidebar-row, .persona-sidebar-retry, .persona-rail-button, .persona-sidebar-create, .persona-sidebar-more, .persona-screen-delete, .journey-documentation-toggle, .journey-documentation-select, .journey-documentation-root, .journey-documentation-folder-entry, .agentic-field-briefing-button, .agentic-field-nav-button, .agentic-field-path, .artifact-preview-layout-toggle, .journey-tree-toggle, .journey-menu button, .journey-tree-context-menu button, .journey-item-context-menu button, .artifact-context-menu button, .settings-tab-list button, .agentic-map-territory button, .message-copy-action, .focused-conversation-entry, .focused-conversation-create, .focused-conversation-more, .active-journey-folder-path, .focused-conversation-kind-filter, .focused-conversation-hidden-toggle, .focused-conversation-reveal, .focused-conversation-reveal-all, .settings-sound-toggle, .settings-tone-choice, .speech-name-link, .journey-memory-link)) {
+) :where(button:not(.secondary-button, .settings-button, .icon-button, .menu-button, .theme-choice, .persona-sidebar-heading, .persona-sidebar-row, .persona-sidebar-retry, .persona-rail-button, .persona-sidebar-create, .persona-sidebar-more, .persona-screen-delete, .journey-documentation-toggle, .journey-documentation-select, .journey-documentation-root, .journey-documentation-folder-entry, .agentic-field-briefing-button, .agentic-field-nav-button, .agentic-field-path, .journey-tree-toggle, .journey-menu button, .journey-tree-context-menu button, .journey-item-context-menu button, .artifact-context-menu button, .settings-tab-list button, .agentic-map-territory button, .message-copy-action, .focused-conversation-entry, .focused-conversation-create, .focused-conversation-more, .active-journey-folder-path, .focused-conversation-kind-filter, .focused-conversation-hidden-toggle, .focused-conversation-reveal, .focused-conversation-reveal-all, .settings-sound-toggle, .settings-tone-choice, .speech-name-link, .journey-memory-link)) {
   /* White ink belongs to a filled button. A transparent text button that opts out of the fill
      must opt out here too, or it is painted white on a white surface — which is exactly how the
      CR105 territory names disappeared on Daylight while their counts stayed readable.
