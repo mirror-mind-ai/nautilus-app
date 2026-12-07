@@ -2,7 +2,7 @@
 
 # CR359: Leave No Empty Code Box Where an Ariad Block Was
 
-**Status:** in_progress 2026-12-07; built on branch `cr-359-fenced-surface-box` in `~/.cache/nautilus-cr359`, tests green and build ok, not yet seen in the app by the Navigator
+**Status:** done 2026-12-07, merged into `main` with `--no-ff` as `65309adc` (code `59905824`); no push, release or publication
 **Driver:** Navigator
 **Requested:** on 2026-12-07, in this Journey, with a screenshot: "Another CR: see in the image how there is a rendering problem with the agent's answers when we are talking in Explorer mode. I think it concerns the 'Story Thickened' surface."
 
@@ -39,6 +39,10 @@ Tests, written first and seen failing (5 of 8), in `src/tests/cr359FencedSurface
 - Not seen in the app. The proof is the Navigator's turn of 2026-12-07 at 11:16.
 - The stored message was read from a copy of the production database and the copy was deleted; nothing in the Mirror home was changed.
 - Why the agent fences its blocks is its behaviour, not the app's.
+
+## Validation
+
+The Navigator tested it in the dev app and reported, on 2026-12-07: "tested in dev and it worked", and asked to close it. The steps he took one by one were not reported, so none is claimed. The suite on the merged result: 449 files, 3839 tests passed, 10 skipped.
 
 ## Falsifier
 
