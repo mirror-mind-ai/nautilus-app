@@ -92,4 +92,15 @@ The updater config of the shipped build holds the real endpoint and the real pub
 
 **The finding's owner:** a small note, no CR yet. Whether to close the inherited descriptor when the app relaunches (a `FD_CLOEXEC` on descriptor 1023 cannot be set by the app, which does not own it, but a relaunch that closes the descriptors above 2 would) is a decision for the Navigator, since the cost is an idle process and a mount for one session.
 
-B11 (the same update from `--appimage-extract-and-run`) is still to run.
+
+## B11, the same update from `--appimage-extract-and-run` (2026-12-06)
+
+The file was put back as version 1 (`7aed9351...`), the extraction folders were removed, and version 1 was started with `--appimage-extract-and-run`. **Confirmed:** the panel offered `rehearsal.2`; "Downloading verified update" and "Installing update" ran with no error; the app closed and opened again by itself; the server saw the poll `-> 200` (01:21:41), the artifact `-> 200` (01:21:45) and then a poll from **`0.4.0-rehearsal.2` `-> 204`** (01:21:50). Afterwards the file at the same path has the SHA-256 of version 2 (`904186c2...`), the header reads `0.4.0-r2`, the conversation is there, and no `tauri_current_app*` folder is left.
+
+**What the second look found:**
+
+- **The restarted app is in the mounted mode.** Its process runs from a `/tmp/.mount_nautilLaAGfM` mount, with its Mirror host a child of it. The relaunch starts the AppImage's path (`APPIMAGE`) with no `--appimage-extract-and-run`, so the new version runs the normal way. On this machine that works because FUSE works. **On a machine without the mount helper, the update would install and the restart would be refused** with the runtime's FUSE message (CR350, F12), which a person who started the app from a menu would not see: the app would close and not reopen. This was **not run** without the helper, so it is an inference from the two measures, not an observation.
+- **The extraction folder stays.** `/tmp/appimage_extracted_04bd631eb67274923a32c31ff579652b` is 406 MB and was not removed when the old app was replaced; no process of the old app remains (unlike the mounted case, where the old mount was held for the session).
+- **What to say in the release notes (DS-005.TS-3).** The alternative for a machine without the mount helper should be named as the **variable `APPIMAGE_EXTRACT_AND_RUN=1`**, not the flag: a variable is inherited by the restarted app, so the restart extracts too, and the flag is not. That is a prediction from how processes inherit the environment, and a step (B12) would show it.
+
+**What is not yet shown:** B12, the update and the restart on a machine without a setuid `fusermount`, with the variable and with the flag.

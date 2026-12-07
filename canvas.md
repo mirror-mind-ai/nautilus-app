@@ -8,7 +8,7 @@
 | **RS030 · Nautilus on Linux: the Shell** | 🔄 ativa · 1 captured · a CR335 a CR340 concluídas · uma CR por história da CV-016.DS-003 |
 | ↳　CR345 · Paste an Image on Linux Through the Native Clipboard | 🟡 captured · a webview do Linux não entrega a imagem colada · nada construído |
 | **RS032 · Nautilus on Linux: Updates and a Release Route** | 🔄 ativa · 1 in_progress · 2 planned · a CR352 e a CR353 concluídas · uma CR por história da CV-016.DS-005 |
-| ↳　CR354 · Update the AppImage in Place on the Bench | 🔵 in_progress · B1 a B10 rodados: o AppImage se atualiza no lugar e volta com a conversa · falta B11 (extract-and-run) e a sua validação |
+| ↳　CR354 · Update the AppImage in Place on the Bench | 🔵 in_progress · B1 a B11 rodados: o AppImage se atualiza no lugar nos dois modos e volta com a conversa · falta decidir o B12 (sem FUSE) e a sua validação |
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 3 captured · 4 planned |
 | ↳　CR325 · Keep the arm64 Bundle Building in CI | 🔵 in_progress · ramo `cr325-arm64-bundle-in-ci` (CV-018) |
 | ↳　CR326 · Add the Voice Component to the arm64 Build | 🟡 captured |
