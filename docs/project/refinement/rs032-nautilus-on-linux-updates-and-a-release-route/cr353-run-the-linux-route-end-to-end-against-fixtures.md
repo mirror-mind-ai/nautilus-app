@@ -2,7 +2,7 @@
 
 # CR353: Run the Linux Route End to End Against Fixtures
 
-**Status:** in_progress 2026-12-06; the tests are being written first
+**Status:** in_progress 2026-12-06; built test first on the branch `cv-016-nautilus-on-linux` (the commit that adds the route), checked on the Mac; waiting for the Navigator's validation
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-005: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-005.TS-2.
 
@@ -16,7 +16,9 @@ The story's acceptance behavior and its tests first, as written there. This docu
 
 ## What was built
 
-Nothing yet.
+`scripts/linux_release.mjs` now has the route: `plan`, `prepare`, `publish [--yes]` and `reset` (`npm run release:linux`), and the pure parts that serve them: `selectLinuxReleaseRun`, `stageLinuxPublication`, `linuxPublicationCommands` (the AppImage and the stable download first, the manifests last), `verifyPublishedLinuxEndpoints` (blocking), `linuxConfirmationPayload`, `renderLinuxConfirmation` and `renderLinuxPublicationEvidence`. `prepareLinuxRelease` and `publishLinuxRelease` take what they touch outside (`git`, `gh`, the signer, the copy to the update host, the fetches, the clock) as dependencies, so the test runs the stages end to end: the workflow's artifact comes from a fixture, the key is a throwaway made by the Tauri CLI for the test, the update host is a folder, and the verification reads that folder as the host. 22 new tests in `src/tests/linuxReleaseRoute.test.mjs` were seen failing first; they cover the run selection, the staging, the order of the upload, the verification refusing every kind of stale or altered answer, the confirmation, the evidence, the whole route, the refusals (a descriptor of another revision, a signature of another key, a staged file that changed, publishing without `--yes` or before `prepare`) and the dry-run `plan`.
+
+Checked on the Mac with the neighbours (`linuxRelease`, `windowsRelease`, `macosArm64Publication`, `linuxReleaseWorkflow`): 94 passed, 8 skipped; `tsc` with no error. The Windows script only had four helpers exported (`defaultSigningKey`, `shellQuote`, `defaultFetchJson`, `defaultFetchBinary`); its behavior is unchanged and its tests pass.
 
 ## Not Done
 
