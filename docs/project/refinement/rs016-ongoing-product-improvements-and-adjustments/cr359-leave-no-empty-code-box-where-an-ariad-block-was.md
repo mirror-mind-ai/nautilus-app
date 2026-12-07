@@ -2,7 +2,7 @@
 
 # CR359: Leave No Empty Code Box Where an Ariad Block Was
 
-**Status:** planned 2026-12-07; cause found in the stored message and reproduced with a throwaway probe, nothing built
+**Status:** in_progress 2026-12-07; built on branch `cr-359-fenced-surface-box` in `~/.cache/nautilus-cr359`, tests green and build ok, not yet seen in the app by the Navigator
 **Driver:** Navigator
 **Requested:** on 2026-12-07, in this Journey, with a screenshot: "Another CR: see in the image how there is a rendering problem with the agent's answers when we are talking in Explorer mode. I think it concerns the 'Story Thickened' surface."
 
@@ -28,11 +28,17 @@
 2. **Then the five shapes** of the table above, each written first and seen failing, and handled by one rule for the fence in place of the two regexes: three or more backticks or tildes, any info string, any indent, a blockquote prefix, a closer of the same character and at least the length; line endings normalized first.
 3. CR312's own tests stay as they are. A fence that held more than the surface, or was empty before, stays. A fence with no pair is left, not guessed at.
 
+## What was built
+
+`widenToEmptiedFence` (`src/app/ImportedActivity.tsx`) is one rule now, in place of the two patterns: the opener is a fence of three or more backticks or tildes, with an info string, an indent or a blockquote prefix, on the line before the surface or glued to its start; the closer is a fence of the same character and at least as long, on the line after it or glued to its end, with or without the newline the range already took. Only 300 characters around the range are looked at. CR315 uses the same function for the mode banner and is covered by its own tests, which pass.
+
+Tests, written first and seen failing (5 of 8), in `src/tests/cr359FencedSurface.test.ts`: the boxed card in a fence first in the message, in the middle and with an info string; the card still found as a surface; four backticks and tildes, around a card and a block; a fence glued to the markers; Windows line endings; a blockquote; a fence that held more, an empty one and an unpaired one left alone. CR312 and CR315 tests unchanged and green. Full suite on the branch, clean environment: 447 files, 3837 tests passed, 10 skipped; `npm run build` ok.
+
 ## Not Done
 
-- Nothing is built: no branch, no worktree, no test in the suite.
+- Not seen in the app. The proof is the Navigator's turn of 2026-12-07 at 11:16.
 - The stored message was read from a copy of the production database and the copy was deleted; nothing in the Mirror home was changed.
-- Why the agent fences its blocks is its behaviour, from the context it receives; the app is made tolerant, as in CR312.
+- Why the agent fences its blocks is its behaviour, not the app's.
 
 ## Falsifier
 
