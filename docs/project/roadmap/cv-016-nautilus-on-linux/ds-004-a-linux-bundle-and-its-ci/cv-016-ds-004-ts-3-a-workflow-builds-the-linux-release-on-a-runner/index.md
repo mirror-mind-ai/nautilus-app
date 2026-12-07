@@ -2,7 +2,7 @@
 
 # CV-016.DS-004.TS-3 - A Workflow Builds the Linux Release on a Runner
 
-**Status:** 🔵 In progress. The test and the workflow are written on the branch (commit `5c8707f3`); the steps still have to be run by hand on the bench (P6), and the first run on GitHub is a separate, authorized act. Opened by [CR351](../../../../refinement/rs031-nautilus-on-linux-the-bundle/cr351-build-the-linux-release-in-a-workflow.md) on 2026-12-06.
+**Status:** ✅ Done 2026-12-06, validated by the Navigator after the steps were run by hand on the bench. The workflow's first run on GitHub is a separate, authorized act and has not happened.
 **Type:** Technical Story
 
 ---

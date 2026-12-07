@@ -2,7 +2,7 @@
 
 # CR351: Build the Linux Release in a Workflow
 
-**Status:** in_progress 2026-12-06; test and workflow built on the branch (`5c8707f3`, `d1af9ebd`), the steps run by hand on the bench; waiting for the Navigator's validation
+**Status:** done 2026-12-06; validated by the Navigator after the steps ran by hand on the bench (suite, `cargo test`, type-check and build, smoke start, descriptor); code on the branch (`5c8707f3`, `d1af9ebd`); the first run on GitHub has not happened
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-004: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-004.TS-3.
 

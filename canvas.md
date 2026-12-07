@@ -7,8 +7,6 @@
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
 | **RS030 · Nautilus on Linux: the Shell** | 🔄 ativa · 1 captured · a CR335 a CR340 concluídas · uma CR por história da CV-016.DS-003 |
 | ↳　CR345 · Paste an Image on Linux Through the Native Clipboard | 🟡 captured · a webview do Linux não entrega a imagem colada · nada construído |
-| **RS031 · Nautilus on Linux: the Bundle** | 🔄 ativa · 1 in_progress · a CR347 a CR350 concluídas · uma CR por história da CV-016.DS-004 |
-| ↳　CR351 · Build the Linux Release in a Workflow | 🔵 in_progress · teste e workflow no ramo, passos rodados na bancada · falta a sua validação |
 | **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 3 captured · 4 planned |
 | ↳　CR325 · Keep the arm64 Bundle Building in CI | 🔵 in_progress · ramo `cr325-arm64-bundle-in-ci` (CV-018) |
 | ↳　CR326 · Add the Voice Component to the arm64 Build | 🟡 captured |
@@ -31,9 +29,7 @@
 | **CV-012 · A Canonical Core and Extensions** | 🟡 Candidate · extensões depois do lançamento |
 | **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
 | **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
-| **CV-016 · Nautilus on Linux** | 🔵 In progress · a DS-001 a DS-003 concluídas e integradas na `main` (sem push) · o uso básico roda na bancada Linux · falta o artefato e o self update (DS-004, DS-005) |
-| ↳　DS-004 · A Linux Bundle and Its CI | 🔵 In progress · selecionada em 2026-12-06 · plano aprovado · TS-1, TS-2, US-1 e US-2 concluídas · TS-3 em curso · 5 histórias |
-| ↳↳　DS-004.TS-3 · A Workflow Builds the Linux Release on a Runner | 🔵 In progress · passos rodados na bancada · falta a sua validação |
+| **CV-016 · Nautilus on Linux** | 🔵 In progress · a DS-001 a DS-003 integradas na `main` (sem push) · a DS-004 concluída no ramo, sem merge · o AppImage roda na bancada; falta assinar, publicar e atualizar (DS-005) |
 | ↳　DS-005 · Linux Updates and a Release Route | 🟡 Candidate |
 | ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |
 | ↳　DS-007 · Say What Linux Is | 🟡 Candidate |
