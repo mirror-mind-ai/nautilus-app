@@ -74,3 +74,13 @@ The patch applied on the bench's clone (`9e409003`). Then, one step at a time:
 | Frontend suite (`npx vitest run`, clean environment) | **443 files passed, 3778 tests passed, 14 skipped, none failed** (198 s): the Linux suite is green, which the skip of the macOS-only clone test made possible |
 
 Still to run by hand: `cargo test --locked` and the type-check and build of the frontend, the same as the workflow runs. The Rust tests passed at the merge of DS-003 (677); this run repeats them with the TS-1 tests.
+
+## Record: the rest of the steps, 2026-12-06
+
+| Step | Result |
+|------|--------|
+| `cargo test --locked` (clean environment) | **679 passed, 0 failed, 14 ignored** (32 s) |
+| `npm run build` (the type-check and the frontend build) | **failed first, and the failure was the story's own**: `tsc` checks the tests and the frontend has no Node types, so `linuxReleaseWorkflow.test.ts` did not compile (`node:fs`, an implicit `any`); Vitest does not type-check, which is why its run was green. Fixed by reading the files the way the other workflow tests do (`d1af9ebd`), applied on the bench, and the build then ended `exit: 0` |
+| The AppImage build with `--bundles appimage` | **not repeated**: it is the command of US-1 (11 min 32 s) with a flag the channel script forwards (`process.argv.slice(3)`, as the Windows build forwards `--bundles nsis`) and a target the Linux config already names |
+
+**What a hand run on the bench cannot show, and the first run on GitHub will:** the bench is Ubuntu 24.04 based and the runner is Ubuntu 22.04, so the build libraries' names and versions there (`libwebkit2gtk-4.1-dev` on 22.04, `patchelf`) are read from the plan and not measured; whether `Xvfb` on the runner needs the GPU variables or more; whether the runner can mount the AppImage (the smoke script falls back and says so); and the build's time against the 90 minutes the job allows.
