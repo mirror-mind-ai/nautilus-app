@@ -2,7 +2,7 @@
 
 # CR342: Make the Conversation's Title the Headline of the Active Journey
 
-**Status:** planned 2026-12-06; read against the code, nothing built and nothing run
+**Status:** in_progress 2026-12-07; first version built on branch `cr-341-342-conversation-forward` in `~/.cache/nautilus-cr341` (`04acfa71`), suite and build green, to be tried and adjusted by the Navigator in the dev app
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, as the second of two requests: "Let's review the layout at the top of the active Journey. Today the conversation's title is very subtle; it should be what stands out most. Remove the label 'Desktop Conversation'."
 
@@ -32,6 +32,10 @@ The exact sizes, whether the eyebrow "Active journey" still earns its line, and 
 ## Wireframe (2026-12-07)
 
 [cr342-wireframe.png](cr342-wireframe.png): the header as it is today, taken from the Navigator's screenshot of that day, and the proposal in four states (conversation idle, conversation working, a long title in a narrow window, and no conversation open, which stays as today). It is a sketch, not the app: the Journey's icon is drawn as a placeholder and the sizes are the first guess, to be adjusted on screen. What it shows: "ACTIVE JOURNEY" and "DESKTOP CONVERSATION" gone; one small line with the Journey's name and its folder; the conversation's title as the headline with the status beside it; icon, actions and tabs in their places.
+
+## Built (first version)
+
+`ActiveJourneyHeading` (`src/app/ActiveJourneyHeading.tsx`) draws the header's heading: with a conversation open (either kind) its title is the `h1` (1.85rem, weight 650, full text colour) with the status beside it and the accessible name "Active Desktop Conversation: title" or "Active Mirror Conversation: title"; above it one small line with the Journey's name in the secondary colour (`--accent`, `--light-accent` in the light themes) and the folder quiet beside it, without the words Working in. The eyebrow Active journey and the label Desktop Conversation are gone then; with no conversation open the header is as it was. The compact layout puts the title first on its one line. Structure tests, written first and seen failing, in `src/tests/cr342ActiveJourneyHeading.test.tsx`; the looks are for the Navigator's eye in the dev app, and the first version is expected to be adjusted.
 
 ## Not Done
 

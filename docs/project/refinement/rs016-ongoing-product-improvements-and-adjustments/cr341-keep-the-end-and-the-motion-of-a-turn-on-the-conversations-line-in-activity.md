@@ -2,7 +2,7 @@
 
 # CR341: Keep the End and the Motion of a Turn on the Conversation's Line in Activity
 
-**Status:** planned 2026-12-06 (the animation added the same day); read against the code, nothing built and nothing run
+**Status:** in_progress 2026-12-07; first version built on branch `cr-341-342-conversation-forward` in `~/.cache/nautilus-cr341` (`eed41463`), suite and build green, to be tried and adjusted by the Navigator in the dev app
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, as the first of two requests (the animation, below, was added to this CR on the same day): "In the Activity tab, when I am in the scope of a conversation, seeing the turn-ended icon at the Journey level confuses me and makes me click the parent Journey when what really finished was a conversation. Keep the end signal only on the conversation."
 
@@ -36,6 +36,10 @@
 - **A Journey whose own conversation and another conversation both ended** keeps the Journey's glyph, because its own state is not `inside`.
 - **How subtle is subtle.** I plan the quieter glyph described above. Whether the row should carry no motion at all, or the bar a few times thinner, is a visual call best made with the screen in front of the Navigator, in the dev app.
 - **A Journey whose own conversation and a second conversation work at once:** the row keeps its own bar, since its own work is its own, and the second conversation gets a bar of its own on its line.
+
+## Built (first version)
+
+The Activity row's state glyph takes a `quietEnd` flag (`JourneyAgentStatusIndicator`): for an end state that is `inside` a conversation it draws the quiet ring and keeps the words ("finished in a conversation"). The Journey row's sliding bar is drawn only when the work is its own; the conversation's line has a bar of its own (`journey-activity-conversation-progress`), and the row's working glyph loses its glow and pulse while a conversation carries the motion. Reduced motion covers both bars. Tests, written first and seen failing, in `src/tests/cr341ActivityMotion.test.tsx`. Only the Activity row is touched, as the plan says; the open questions on how subtle the row should be remain for the screen.
 
 ## Not Done
 
