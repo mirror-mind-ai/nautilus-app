@@ -2,7 +2,7 @@
 
 # CV-016.DS-005.US-1 - The AppImage Updates Itself on the Bench
 
-**Status:** 🟡 Planned. Opened by [CR354](../../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr354-update-the-appimage-in-place-on-the-bench.md) on 2026-12-06.
+**Status:** 🔵 In progress. Opened by [CR354](../../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr354-update-the-appimage-in-place-on-the-bench.md) on 2026-12-06.
 **Type:** User Story
 
 ---
