@@ -1,6 +1,7 @@
 import type { ConversationCatalogEntry } from "../domain/conversationSpaces";
 import { ConversationDetailHeader } from "./ConversationDetailHeader";
-import { journeyConversationStarters } from "./JourneyArrivalSurface";
+import type { JourneyLanguage } from "../domain/journeyLanguages";
+import { conversationStarters } from "../domain/journeyConversationStarters";
 
 type DesktopEntry = Extract<ConversationCatalogEntry, { kind: "desktop_conversation" }>;
 
@@ -14,11 +15,12 @@ type HistoricalSegments = {
 type Props = {
   entry: DesktopEntry;
   journeyName: string;
+  language?: JourneyLanguage;
   historicalSegments?: HistoricalSegments;
   onChoose: (message: string) => void;
 };
 
-export function EmptyDesktopConversation({ entry, journeyName, historicalSegments, onChoose }: Props) {
+export function EmptyDesktopConversation({ entry, journeyName, language, historicalSegments, onChoose }: Props) {
   return <section className="mirror-history-action-surface empty-desktop-conversation" aria-label={`${entry.title} start`}>
     <div className="mirror-history-action-card">
       <div className="journey-arrival-status"><span aria-hidden="true" /> Conversation ready · Journey context is active</div>
@@ -27,7 +29,7 @@ export function EmptyDesktopConversation({ entry, journeyName, historicalSegment
         This conversation belongs to {journeyName}. Choose a starting point or write your own message below. Nothing is sent until you decide.
       </p>
       <div className="journey-arrival-suggestions conversation-start-actions" aria-label="First message suggestions">
-        {journeyConversationStarters.map((suggestion) => <button
+        {conversationStarters(language).map((suggestion) => <button
           key={suggestion.label}
           type="button"
           onClick={() => onChoose(suggestion.message)}
