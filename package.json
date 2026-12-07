@@ -27,6 +27,7 @@
     "release:private-update": "node scripts/private_update_publish.mjs",
     "release:deploy": "node scripts/release_deploy.mjs",
     "release:windows": "node scripts/windows_release.mjs",
+    "release:linux": "node scripts/linux_release.mjs",
     "release:macos-arm64": "node scripts/macos_arm64_release.mjs",
     "alpha:channel:check": "node scripts/self_update_preflight.mjs --config src-tauri/tauri.nautilus-update.conf.json",
     "alpha:build": "node scripts/alpha_build.mjs",
