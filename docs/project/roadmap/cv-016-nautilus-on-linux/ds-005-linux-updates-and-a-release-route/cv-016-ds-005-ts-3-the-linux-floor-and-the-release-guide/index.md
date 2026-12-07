@@ -2,7 +2,7 @@
 
 # CV-016.DS-005.TS-3 - The Linux Floor and the Release Guide
 
-**Status:** 🟡 Planned. Opened by [CR356](../../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr356-write-the-linux-release-guide-and-record-the-floor.md) on 2026-12-06.
+**Status:** 🔵 In progress. Opened by [CR356](../../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr356-write-the-linux-release-guide-and-record-the-floor.md) on 2026-12-06.
 **Type:** Technical Story
 
 ---
