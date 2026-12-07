@@ -2,7 +2,7 @@
 
 # CR358: Rethink the Expand Preview and Show Workspace Tree Buttons
 
-**Status:** in_progress 2026-12-07; first version built on branch `cr-327-358-tree-open-and-layout` in `~/.cache/nautilus-cr327` (`7c6b9a3c`), suite and build green, to be tried and adjusted by the Navigator in the dev app
+**Status:** done 2026-12-07, merged into `main` with `--no-ff` as `89557f97` (code `7c6b9a3c`), together with its associated CR; no push, release or publication
 **Driver:** Navigator
 **Requested:** on 2026-12-07, in this Journey, as a CR associated with CR327: "a review of the Expand Preview and Show Workspace Tree buttons. They are not intuitive, they are not in intuitive places, and they take up too much space in the bar."
 
@@ -42,3 +42,7 @@ The text button is gone from the file's actions. A glyph button (a panel with it
 ## Falsifier
 
 Open a Journey's Agentic Field. The bar holds no text button that is about the layout. The control that hides and shows the tree is next to the tree, tells with a tooltip what it will do, and the tree can be brought back after a drag that hid it. The choice is remembered per Journey as before. If a person must read a long label in the bar to change the layout, or cannot find the way back to the tree, this CR reopens.
+
+## Validation
+
+The Navigator tested it in the dev app and reported, on 2026-12-07: "tested and it worked", and asked to close it. The steps he took one by one were not reported, so none is claimed. The suite on the merged result: 451 files, 3846 tests passed, 10 skipped.

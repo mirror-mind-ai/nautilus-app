@@ -2,7 +2,7 @@
 
 # CR327: Open a File by Double-Clicking It in the Tree
 
-**Status:** in_progress 2026-12-07; built on branch `cr-327-358-tree-open-and-layout` in `~/.cache/nautilus-cr327` (`12058139`), suite and build green, not yet seen in the app by the Navigator
+**Status:** done 2026-12-07, merged into `main` with `--no-ff` as `89557f97` (code `12058139`), together with its associated CR; no push, release or publication
 **Driver:** Navigator
 **Requested:** on 2026-12-04, in this Journey: "Create a CR so that when I double-click a file in the tree, the app opens the file (equivalent to clicking the Open file button)."
 
@@ -38,3 +38,7 @@ Double-click a Markdown file in the tree: it opens in the system's program, the 
 ## Built
 
 `openOnDoubleClick` (`src/app/JourneyDocumentationBrowser.tsx`) opens a file through the same `openSelectedNode` as the Open file button and the tree menu; a folder is not opened. Tests, written first and seen failing, in `src/tests/cr327DoubleClickOpen.test.tsx`. Not seen running.
+
+## Validation
+
+The Navigator tested it in the dev app and reported, on 2026-12-07: "tested and it worked", and asked to close it. The steps he took one by one were not reported, so none is claimed. The suite on the merged result: 451 files, 3846 tests passed, 10 skipped.
