@@ -90,7 +90,7 @@ F3 to F8 are still to run.
 | F3 | **Refuted: the AppImage started with `libfuse2t64` removed** | `sudo apt remove -y libfuse2t64` removed it (and `ifuse`, as the simulation said). The AppImage started from the terminal and printed only the web view's graphics warnings (`libEGL warning: DRI3 error: Could not get DRI3 device`, `egl: failed to create dri2 screen`, a VM without 3D acceleration) and `GStreamer element appsink not found. Please install it.`. **No message about `libfuse.so.2`.** The pasted output has no `exit:` line, so the exit code of that run was not seen |
 | F4 | **Confirmed in what it shows, not as predicted** | "Abriu na tela de create your mirror": a double click in the file manager also starts the app, with no FUSE refusal. The first-run screen is the expected one, since a double click runs with the person's own `HOME`, not `~/appimage-home` |
 | F5 | **Measured, but not as a start time** | `./nautilus.AppImage --appimage-extract-and-run`, library removed: it started. `time` reported `real 0m24,367s` (`user 3.7s`, `sys 1.7s`), which is the whole life of the process up to the Navigator closing it, so it is **not** the time to the window. The size of `/tmp/appimage_extracted_*` was not given |
-| F6 | **Confirmed: `APPIMAGE` is set in the extract-and-run mode** | `ARGV0=./nautilus.AppImage`, `APPDIR=/tmp/appimage_extracted_f5bf1effa3ccd578fa6e73dd527d24b3`, `APPIMAGE=/home/alisson/appimage-test/nautilus.AppImage`. The updater's source reads `APPIMAGE` as the file to replace, so **that mode does hold the variable the self update needs**; that the update itself works is DS-005's to show |
+| F6 | **Confirmed: `APPIMAGE` is set in the extract-and-run mode** | `ARGV0=./nautilus.AppImage`, `APPDIR=/tmp/appimage_extracted_f5bf1effa3ccd578fa6e73dd527d24b3`, `APPIMAGE=/home/<user>/appimage-test/nautilus.AppImage`. The updater's source reads `APPIMAGE` as the file to replace, so **that mode does hold the variable the self update needs**; that the update itself works is DS-005's to show |
 | F7 | **Library back, but the step was run as F5** | `sudo apt install -y libfuse2t64` installed it. The Navigator then ran the **same** `--appimage-extract-and-run` command again (`real 0m16,933s`), and not a normal start, so the normal start's time and its environment (`APPIMAGE` with a `.mount_` `APPDIR`) are **not measured**. The two `time` figures (24.4 s and 16.9 s) are processes' whole lives, and compare nothing |
 | F8 | **Confirmed** | `~/appimage-test` is `drwxrwxr-x alisson alisson`, writable by the person, and `/tmp`, `~/.cache` and the AppImage's folder are all on `/dev/sda2`: both conditions of the in-place update hold here |
 
@@ -147,7 +147,7 @@ After closing every instance and waiting for no window, the normal start printed
 ```
 ARGV0=./nautilus.AppImage
 APPDIR=/tmp/.mount_nautilncBGnD
-APPIMAGE=/home/alisson/appimage-test/nautilus.AppImage
+APPIMAGE=/home/<user>/appimage-test/nautilus.AppImage
 ```
 
 **F7's environment half is confirmed:** in the normal mode `APPIMAGE` is the AppImage's own path (the file the updater replaces) and `APPDIR` is a `/tmp/.mount_...` folder, the layout `tauri-utils` expects; and the mount's name differs from the earlier run's (`.mount_nautilLNCoco` in US-1, `.mount_nautilncBGnD` here), so **a different mount path on each run is observed**, which closes B7's open point.

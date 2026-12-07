@@ -84,7 +84,7 @@ The Navigator ran `diff` and `check` in the VM clone: `mirror-host/pi-install.mj
 
 The Navigator ran `materialize --replace` (exit 0) and `check` (`READY`), deleted the app's `anthropic` install folder, started the dev app, connected Claude Code again and measured. Reported, in these words:
 
-> "o find mostra: 278M /home/alisson/bench-home/.local/share/ai.mirrormind.nautilus.dev/anthropic/anthropic-e519b37b3400-ea4895ef6832/node_modules/@anthropic-ai/claude-agent-sdk-linux-x64"
+> "o find mostra: 278M /home/<user>/bench-home/.local/share/ai.mirrormind.nautilus.dev/anthropic/anthropic-e519b37b3400-ea4895ef6832/node_modules/@anthropic-ai/claude-agent-sdk-linux-x64"
 > "P7 (login abriu o navegador): [não]. P11 (tela principal): [normal]. P12/P13 [normal]. P14 (temas): [normali]."
 
 | # | Result | Evidence |

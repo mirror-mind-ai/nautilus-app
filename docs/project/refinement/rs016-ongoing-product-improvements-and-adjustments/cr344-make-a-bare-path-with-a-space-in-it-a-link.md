@@ -8,11 +8,11 @@
 
 ## Friction
 
-**Seen:** the agent replied with the full path of a file it had just made in the Journey, written bare in the sentence: `/home/alisson/bench-home/Mirror Journeys/teste-do-app-no-linux/ola.md`. It did not come out clickable. The same path inside backticks did (the Navigator's L3b: "ok").
+**Seen:** the agent replied with the full path of a file it had just made in the Journey, written bare in the sentence: `/home/<user>/bench-home/Mirror Journeys/teste-do-app-no-linux/ola.md`. It did not come out clickable. The same path inside backticks did (the Navigator's L3b: "ok").
 
 **Read from the code, on 2026-12-06:**
 
-- A bare path is found by `linkPattern` (`src/app/LinkifiedText.tsx:12`). Its absolute-path branch is `\/[\w .@~+-][^\s<>()]*`: after the first character it accepts anything but whitespace, so the match ends at the first space. Here it is `/home/alisson/bench-home/Mirror`, which is not a file, and the native check (`inspect_local_references`) drops it, so it stays text.
+- A bare path is found by `linkPattern` (`src/app/LinkifiedText.tsx:12`). Its absolute-path branch is `\/[\w .@~+-][^\s<>()]*`: after the first character it accepts anything but whitespace, so the match ends at the first space. Here it is `/home/<user>/bench-home/Mirror`, which is not a file, and the native check (`inspect_local_references`) drops it, so it stays text.
 - Inside backticks the whole span is a candidate (`wholePathCandidate`, with a test in `codeSpanPaths.test.tsx`: "spaces, backslashes and any extension included"). A Markdown link with such a destination is handled by `MarkdownLink`. Only the bare form is cut.
 - The rule is not about Linux: the Journey folders are named with spaces in the app's own convention (`Mirror Journeys`, and `Mirror Homes`), on macOS and Windows too. It reaches every system.
 - What a bare path with a space can end with is not marked: a sentence goes on after the path (`... ola.md and then ...`), so the parser cannot tell where the name stops without asking the disk. The native side already answers "is this a file" for each candidate.

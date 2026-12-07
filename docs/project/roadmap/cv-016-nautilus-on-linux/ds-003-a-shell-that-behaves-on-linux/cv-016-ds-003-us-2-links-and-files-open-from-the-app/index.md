@@ -67,7 +67,7 @@ For each step the Navigator says what happened, in a word or with the dialog's t
 
 ## Record: the first bench run, 2026-12-06
 
-The Navigator ran the steps in the app started with the short command. Reported, in these words: "L1 -> ok. L2 -> ok. L3 -> o agente respondeu "/home/alisson/bench-home/Mirror Journeys/teste-do-app-no-linux/ola.md" mas nao veio clicavel. L4 -> ok. L5 -> ok. L6 -> ok. L7 -> ok. L8 -> nao entendi o que pedir. L9 -> me passe o comando certinho pra eu simular."
+The Navigator ran the steps in the app started with the short command. Reported, in these words: "L1 -> ok. L2 -> ok. L3 -> o agente respondeu "/home/<user>/bench-home/Mirror Journeys/teste-do-app-no-linux/ola.md" mas nao veio clicavel. L4 -> ok. L5 -> ok. L6 -> ok. L7 -> ok. L8 -> nao entendi o que pedir. L9 -> me passe o comando certinho pra eu simular."
 
 | # | Result | Note |
 |---|--------|------|
@@ -81,7 +81,7 @@ The Navigator ran the steps in the app started with the short command. Reported,
 | L8 | **Not run** | The Navigator did not know what to ask the agent; the exact text is given in the next step |
 | L9 | **Not run** | He asked for the exact command |
 
-**L3's cause, read in `src/app/LinkifiedText.tsx` on 2026-12-06.** A path written bare in a reply is found by `linkPattern`, whose absolute-path branch, `\/[\w .@~+-][^\s<>()]*`, stops at the first whitespace. The Journey's folder is `Mirror Journeys/...`, with a space, so the match was `/home/alisson/bench-home/Mirror`, which is not a file, and nothing became a link. The same path inside backticks is kept whole (`wholePathCandidate`: "the backticks bound it, so spaces and any extension are kept"), and a Markdown link whose destination is such a path is handled by `MarkdownLink`. The rule is the same on macOS and Windows, where homes and Journey folders also have spaces, so this is a gap of the chat's path detection and not of the Linux shell. **Owner: not DS-003.** It is a candidate small CR (a bare path with spaces); it is not opened without the Navigator's word. The click on a path is still to be seen on the bench, with the path in backticks (L3b below).
+**L3's cause, read in `src/app/LinkifiedText.tsx` on 2026-12-06.** A path written bare in a reply is found by `linkPattern`, whose absolute-path branch, `\/[\w .@~+-][^\s<>()]*`, stops at the first whitespace. The Journey's folder is `Mirror Journeys/...`, with a space, so the match was `/home/<user>/bench-home/Mirror`, which is not a file, and nothing became a link. The same path inside backticks is kept whole (`wholePathCandidate`: "the backticks bound it, so spaces and any extension are kept"), and a Markdown link whose destination is such a path is handled by `MarkdownLink`. The rule is the same on macOS and Windows, where homes and Journey folders also have spaces, so this is a gap of the chat's path detection and not of the Linux shell. **Owner: not DS-003.** It is a candidate small CR (a bare path with spaces); it is not opened without the Navigator's word. The click on a path is still to be seen on the bench, with the path in backticks (L3b below).
 
 **Still to run on the bench:**
 
