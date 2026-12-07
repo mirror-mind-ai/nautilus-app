@@ -2,7 +2,7 @@
 
 # CV-016.DS-005 - Linux Updates and a Release Route
 
-**Status:** ✅ Done 2026-12-07, every story validated by the Navigator; the code is on the branch `cv-016-nautilus-on-linux` (through `5cddc4a8`), not merged into `main`, not pushed. Selected by the Navigator on 2026-12-06 ("Seleciono a DS-005"). The [plan](plan.md) was approved on 2026-12-06 with its six decisions as proposed (the bare AppImage, a local rehearsal, a third route, the stable name and the Preview status without a `get.sh`, the text for the site, the same updater key); the refinement stream [RS032](../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/index.md) carries one CR per story (CR352 to CR356).
+**Status:** ✅ Done 2026-12-07, every story validated by the Navigator; merged into `main` on 2026-12-07 by `a567a853` (`--no-ff`, on the Navigator's word; on the merged result `tsc` 0 errors and the frontend suite 448 files, 3831 passed, 10 skipped; no Rust file changed since the last `cargo test`); nothing is pushed. Selected by the Navigator on 2026-12-06 ("Seleciono a DS-005"). The [plan](plan.md) was approved on 2026-12-06 with its six decisions as proposed (the bare AppImage, a local rehearsal, a third route, the stable name and the Preview status without a `get.sh`, the text for the site, the same updater key); the refinement stream [RS032](../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/index.md) carries one CR per story (CR352 to CR356).
 
 ## Outcome
 
@@ -39,4 +39,4 @@ Every story is done, the bench shows an installed AppImage offered an update by 
 | `GStreamer element appsink not found` at every start; voice | DS-006 |
 | The old mount and a 406 MB extraction left in `/tmp` after an update; a home copied by hand does not load; nine dead-code warnings for macOS-only code | Notes, no CR |
 
-**Merge and push.** The code of DS-005 is on the branch; merging it into `main` (`--no-ff`, suite on the merged result) and pushing are each the Navigator's word.
+**Merge and push.** Merged on 2026-12-07 (`a567a853`); pushing stays the Navigator's word. The text for the site is in [the hand-off](../../../explorations/linux-text-for-the-site/index.md), behind a gate.
