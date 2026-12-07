@@ -2,7 +2,7 @@
 
 # CR341: Keep the End and the Motion of a Turn on the Conversation's Line in Activity
 
-**Status:** in_progress 2026-12-07; first version built on branch `cr-341-342-conversation-forward` in `~/.cache/nautilus-cr341` (`eed41463`), suite and build green, to be tried and adjusted by the Navigator in the dev app
+**Status:** done 2026-12-07, merged into `main` with `--no-ff` as `795cffcf` (code `eed41463`), together with its associated CR; no push, release or publication
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, as the first of two requests (the animation, below, was added to this CR on the same day): "In the Activity tab, when I am in the scope of a conversation, seeing the turn-ended icon at the Journey level confuses me and makes me click the parent Journey when what really finished was a conversation. Keep the end signal only on the conversation."
 
@@ -49,3 +49,7 @@ The Activity row's state glyph takes a `quietEnd` flag (`JourneyAgentStatusIndic
 ## Falsifier
 
 Send a turn in a conversation of a Journey that is not the Journey's own, and let it end: in the Activity view the conversation's line shows the end glyph and says it finished, and the Journey's row above it shows none. Let a turn end in the Journey's own conversation: its row shows the end glyph, as before. Let a turn fail or be interrupted inside a conversation: the conversation's line shows it and the row does not. While a conversation is working, the Journey's row still shows its working mark. While a conversation is working, its line carries the sliding bar and the full working glyph, and the Journey's row carries neither the bar nor the glow. While the Journey's own conversation works, its row carries the bar as before. If the row still shows an end glyph for a conversation's turn, or loses the one for its own, or still carries the bar for a conversation's work, this CR reopens.
+
+## Validation
+
+The Navigator tried it in the dev app and reported, on 2026-12-07: "I validate CR341 and CR342: close them". No adjustment was asked for, and what he saw step by step was not reported, so none is claimed. The suite on the merged result: 455 files, 3875 tests passed, 10 skipped.

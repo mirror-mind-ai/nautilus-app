@@ -2,7 +2,7 @@
 
 # CR342: Make the Conversation's Title the Headline of the Active Journey
 
-**Status:** in_progress 2026-12-07; first version built on branch `cr-341-342-conversation-forward` in `~/.cache/nautilus-cr341` (`04acfa71`), suite and build green, to be tried and adjusted by the Navigator in the dev app
+**Status:** done 2026-12-07, merged into `main` with `--no-ff` as `795cffcf` (code `04acfa71`), together with its associated CR; no push, release or publication
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, as the second of two requests: "Let's review the layout at the top of the active Journey. Today the conversation's title is very subtle; it should be what stands out most. Remove the label 'Desktop Conversation'."
 
@@ -47,3 +47,7 @@ The exact sizes, whether the eyebrow "Active journey" still earns its line, and 
 ## Falsifier
 
 Open a conversation of the Desktop kind that has messages: its title is the largest, strongest text of the header, the words "Desktop Conversation" are nowhere on screen, and the Journey's name is still there and still readable as the place. Open the Journey's own conversation: the header is as before. A screen reader still announces the active conversation by its title. Resize the window narrow: the title is cut with an ellipsis and the actions on the right stay in reach. If the label is still visible, or the title is still the quietest line, this CR reopens.
+
+## Validation
+
+The Navigator tried it in the dev app and reported, on 2026-12-07: "I validate CR341 and CR342: close them". No adjustment was asked for, and what he saw step by step was not reported, so none is claimed. The suite on the merged result: 455 files, 3875 tests passed, 10 skipped.
