@@ -2,7 +2,7 @@
 
 # CR353: Run the Linux Route End to End Against Fixtures
 
-**Status:** planned 2026-12-06; nothing built
+**Status:** in_progress 2026-12-06; the tests are being written first
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-005: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-005.TS-2.
 

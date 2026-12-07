@@ -2,7 +2,7 @@
 
 # CR352: Build the Pure Parts of the Linux Route
 
-**Status:** in_progress 2026-12-06; built test first on the branch `cv-016-nautilus-on-linux` (`3e59c90e`), checked on the Mac; waiting for the Navigator's validation
+**Status:** done 2026-12-06; validated by the Navigator ("Valido a CR352: feche-a e a TS-1"); built test first on the branch `cv-016-nautilus-on-linux` (`3e59c90e`) and checked on the Mac; not merged into `main`, not pushed
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-005: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-005.TS-1.
 
