@@ -43,10 +43,10 @@ describe("CR260 iteration 5: dragging the divider to the left edge folds the tre
     expect(dividerSource).toContain("onCollapse()");
   });
 
-  it("folds into the same state Expand preview sets, so the button brings the tree back", () => {
+  it("folds into the same state the tree control sets, so the control brings the tree back", () => {
     expect(browserSource).toContain("onCollapse={() => onPreviewExpandedChange(true)}");
     const html = render({ previewExpanded: true });
-    expect(html).toContain("Show workspace tree");
+    expect(html).toContain("Show the tree");
     expect(html).not.toContain("agentic-field-divider");
   });
 });

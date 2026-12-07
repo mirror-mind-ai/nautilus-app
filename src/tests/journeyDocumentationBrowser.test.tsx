@@ -141,17 +141,17 @@ describe("JourneyDocumentationBrowser", () => {
       />,
     );
 
-    expect(collapsed).toContain('aria-pressed="false"');
+    expect(collapsed).toContain('aria-expanded="true"');
     expect(collapsed).toContain('aria-controls="journey-artifact-workspace-tree"');
-    expect(collapsed).toContain("Expand preview");
+    expect(collapsed).toContain('aria-label="Hide the tree"');
     expect(expanded).toContain('class="operational-artifacts-layout is-preview-expanded"');
-    expect(expanded).toContain('aria-pressed="true"');
-    expect(expanded).toContain("Show workspace tree");
+    expect(expanded).toContain('aria-expanded="false"');
+    expect(expanded).toContain('aria-label="Show the tree"');
     expect(expanded).toContain('id="journey-artifact-workspace-tree"');
     expect(expanded).toContain('aria-selected="true"');
     expect(cssSource).toContain("/* Artifact preview expansion contract. */");
     expect(cssSource).toContain(".operational-artifacts-layout.is-preview-expanded");
-    expect(cssSource).toContain(".artifact-preview-layout-toggle:focus-visible");
+    expect(cssSource).toContain(".agentic-field-nav-button:focus-visible");
   });
 
   it("offers reload without replacing the visible tree and reports lazy folder loading", () => {

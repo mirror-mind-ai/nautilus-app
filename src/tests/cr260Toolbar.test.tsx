@@ -65,9 +65,9 @@ describe("CR260 iteration 2: a toolbar across the Agentic Field", () => {
     expect(briefing).not.toContain("Open folder");
   });
 
-  it("carries Expand preview, so the viewer no longer spends a row on it", () => {
+  it("carries the tree control, so the viewer no longer spends a row on it", () => {
     const html = render({ selectedNode: plan, content: { status: "idle" } });
-    expect(toolbar(html)).toContain("Expand preview");
+    expect(toolbar(html)).toContain("Hide the tree");
     expect(html).not.toContain("artifact-preview-layout-toolbar");
   });
 

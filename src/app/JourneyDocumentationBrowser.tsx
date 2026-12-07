@@ -716,6 +716,23 @@ export function JourneyDocumentationSurface({
             where you are, and what you can do with it. */}
         <div className="agentic-field-toolbar" role="toolbar" aria-label="Agentic Field">
           <div className="agentic-field-nav">
+            {/* CR358: the tree's own control leads the bar, at the tree's side, the same in both states,
+                so the way back is where the way out was. It is a glyph: the bar's room is for the place. */}
+            <button
+              type="button"
+              className="agentic-field-nav-button agentic-field-tree-toggle"
+              aria-label={previewExpanded ? "Show the tree" : "Hide the tree"}
+              title={previewExpanded ? "Show the tree" : "Hide the tree"}
+              aria-controls="journey-artifact-workspace-tree"
+              aria-expanded={!previewExpanded}
+              onClick={() => onPreviewExpandedChange(!previewExpanded)}
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                <rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                <path d="M6 2.5v11" stroke="currentColor" strokeWidth="1.3" />
+                {previewExpanded ? null : <rect x="2.2" y="3.2" width="3.1" height="9.6" rx="1" fill="currentColor" opacity="0.55" />}
+              </svg>
+            </button>
             <button type="button" className="agentic-field-nav-button" aria-label="Back" title="Back" disabled={!canGoBack} onClick={onBack}>
               <span aria-hidden="true">‹</span>
             </button>
@@ -764,15 +781,6 @@ export function JourneyDocumentationSurface({
                   )}
               </span>
             ) : null}
-            <button
-              type="button"
-              className="artifact-preview-layout-toggle"
-              aria-controls="journey-artifact-workspace-tree"
-              aria-pressed={previewExpanded}
-              onClick={() => onPreviewExpandedChange(!previewExpanded)}
-            >
-              {previewExpanded ? "Show workspace tree" : "Expand preview"}
-            </button>
           </div>
         </div>
         <div id="journey-artifact-workspace-tree" className="operational-artifacts-browser">
