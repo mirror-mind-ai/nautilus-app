@@ -105,13 +105,13 @@ pub(crate) fn runtime_dir(channel: RuntimeChannel, resources: Option<&Path>, rep
     crate::platform::canonicalize(&directory).map_err(|error| format!("Could not resolve {}: {error}", directory.display()))
 }
 
-/// The runtime this process runs with. The resources folder is the one Tauri resolves on macOS,
-/// `Contents/Resources` beside the executable's `Contents/MacOS`, found without an `AppHandle` so
-/// the runtime channel's profile and the host supervisor read the same runtime.
+/// The runtime this process runs with. The resources folder is the one Tauri resolves on each system
+/// (`platform::bundled_resources_dir_for`), found without an `AppHandle` so the runtime channel's
+/// profile and the host supervisor read the same runtime.
 pub(crate) fn current_runtime_dir() -> Result<PathBuf, String> {
     let resources = std::env::current_exe()
         .ok()
-        .and_then(|exe| crate::platform::bundled_resources_dir(&exe));
+        .and_then(|exe| crate::platform::bundled_resources_dir(&exe, RuntimeChannel::active().product_name()));
     runtime_dir(
         RuntimeChannel::active(),
         resources.as_deref(),

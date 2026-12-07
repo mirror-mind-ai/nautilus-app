@@ -1,0 +1,102 @@
+# Linux release: the AppImage people download and installed applications update to, built from a
+# release tag. It is the user channel's AppImage with the application's updater endpoint and public
+# key, built WITHOUT the updater signature: the updater key never enters CI. The release route
+# (DS-005) downloads this workflow's artifact on the publisher's machine, checks it against the tag,
+# signs it there and publishes it.
+#
+# It runs on Ubuntu 22.04 and not on a moving label: an AppImage starts on systems whose glibc is at
+# least the one it was built on, so the oldest base the product serves is the one that builds it.
+#
+# The suites run here too, so the AppImage of a release never comes from a revision whose run was
+# cancelled by a later push to main.
+#
+# The job token is read-only and every third-party action is pinned by commit, the tag kept as a
+# comment, as in windows-release.yml and macos.yml (CR251).
+name: Linux release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: linux-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  appimage:
+    name: user-channel AppImage, without the updater signature
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri
+
+      # A tag that does not name the version in the tree would publish one release under another's name.
+      - name: The tag names the version being built
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if [ "v$version" != "${{ github.ref_name }}" ]; then
+            echo "Tag ${{ github.ref_name }} does not name the version in the tree, v$version."
+            exit 1
+          fi
+
+      - name: Install the build libraries and the virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf xvfb x11-utils
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Type-check and build the frontend
+        run: npm run build
+
+      - name: Frontend tests
+        run: npx vitest run
+
+      - name: Native tests
+        working-directory: src-tauri
+        run: cargo test --locked
+
+      - name: Lay out the Mirror host runtime for linux-x64
+        run: node scripts/mirror_host_pin.mjs materialize
+
+      - name: Bundle the user channel without the updater signature (AppImage)
+        run: npm run tauri:build:user:unsigned -- --bundles appimage
+
+      - name: Start the AppImage under a virtual display
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          ./scripts/linux_appimage_smoke.sh "src-tauri/target/release/bundle/appimage/Nautilus for Mirror_${version}_amd64.AppImage" "Nautilus for Mirror"
+
+      # The descriptor binds these bytes to this version and revision; the release route refuses an
+      # AppImage whose descriptor does not match the tag it is publishing.
+      - name: Describe the AppImage
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          node scripts/linux_release.mjs describe --appimage "src-tauri/target/release/bundle/appimage/Nautilus for Mirror_${version}_amd64.AppImage" --out linux-release --revision "${{ github.sha }}"
+
+      - name: Keep the AppImage and its descriptor
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nautilus-linux-x64-appimage
+          path: linux-release/
+          if-no-files-found: error
+          retention-days: 30
