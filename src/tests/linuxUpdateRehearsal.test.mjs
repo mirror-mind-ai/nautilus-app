@@ -14,6 +14,7 @@ import {
   rehearsalVersions,
   signRehearsalAppImage,
   stageRehearsal,
+  stageRehearsalSignedByAnotherKey,
 } from "../../scripts/linux_update_rehearsal.mjs";
 import { linuxAppImageName } from "../../scripts/linux_release.mjs";
 import { releaseLineFor } from "../../scripts/release_line.mjs";
@@ -158,5 +159,50 @@ describe("the server the rehearsal build polls", () => {
       expect(existsSync(join(s.dir, "www", "rehearsal.key"))).toBe(false);
       expect((await fetch(`${s.origin}/rehearsal.key`)).status).toBe(404);
     } finally { await s.close(); }
+  });
+});
+
+// CV-016.DS-005.US-2: the refusals are seen on the bench, so the rehearsal can stage them: an update signed by
+// a key the build does not trust, and a download that is cut short.
+describe("the rehearsal can stage the refusals", () => {
+  const next = linuxAppImageName(rehearsalVersions.next);
+
+  it("signs the next AppImage with another key, which the rehearsal build would refuse and its own key would not", () => {
+    const dir = temporaryPath();
+    const init = initRehearsal({ dir, port: 8099, tauriCli });
+    const appImage = join(dir, next);
+    writeFileSync(appImage, "next appimage bytes");
+    const staged = stageRehearsalSignedByAnotherKey({ dir, appImage, port: 8099, tauriCli });
+    const manifest = JSON.parse(readFileSync(join(dir, "www", "next.json"), "utf8"));
+    expect(manifest.signature).toBe(staged.signature.value);
+    expect(manifest.version).toBe(rehearsalVersions.next);
+    // Valid under the other key, refused under the one the rehearsal build trusts, naming both.
+    const otherPubkey = readFileSync(join(dir, "other.key.pub"), "utf8").trim();
+    expect(verifyUpdaterSignature({ data: readFileSync(appImage), signature: manifest.signature, pubkey: otherPubkey }).keyId).toBe(staged.signature.keyId);
+    expect(() => verifyUpdaterSignature({ data: readFileSync(appImage), signature: manifest.signature, pubkey: init.pubkey })).toThrow(/made by key [0-9A-F]{16}, not by [0-9A-F]{16}/);
+    expect(otherPubkey).not.toBe(init.pubkey);
+    // Nothing of the other key's private half is served.
+    expect(existsSync(join(dir, "www", "other.key"))).toBe(false);
+  });
+
+  it("cuts the download short when asked, after a number of bytes, announcing the whole length", async () => {
+    const dir = temporaryPath();
+    const init = initRehearsal({ dir, port: 8099, tauriCli });
+    const appImage = join(dir, next);
+    writeFileSync(appImage, Buffer.alloc(100_000, 7));
+    const signature = signRehearsalAppImage({ appImage, keyPath: join(dir, "rehearsal.key"), pubkey: init.pubkey, tauriCli });
+    stageRehearsal({ dir, appImage, signature: signature.value, port: 8099 });
+    const server = createRehearsalServer({ dir, interruptAfter: 20_000 });
+    await new Promise((done) => server.listen(0, "127.0.0.1", done));
+    try {
+      const url = `http://127.0.0.1:${server.address().port}/artifacts/${encodeURIComponent(next)}`;
+      const response = await fetch(url);
+      expect(response.headers.get("content-length")).toBe("100000");
+      await expect(response.arrayBuffer()).rejects.toThrow();
+      // The manifest is still offered whole: only the file is cut.
+      expect((await fetch(`http://127.0.0.1:${server.address().port}/linux/${rehearsalVersions.current}/latest.json`)).status).toBe(200);
+    } finally {
+      await new Promise((done) => server.close(done));
+    }
   });
 });

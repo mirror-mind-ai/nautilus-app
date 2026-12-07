@@ -6,7 +6,9 @@
 //
 //   init   --dir D --port P                 a key of its own and the two overlays (version 1 and version 2)
 //   stage  --dir D --appimage F --port P    signs the version 2 AppImage and lays it out for the server
+//          [--wrong-key]                    ... signed by another key, which the rehearsal build must refuse
 //   serve  --dir D --port P                 offers version 2 to version 1 and nothing to version 2
+//          [--interrupt BYTES]              ... and cuts the download short after that many bytes
 import { spawnSync } from "node:child_process";
 import { copyFileSync, createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -90,8 +92,20 @@ export function stageRehearsal({ dir, appImage, signature, port }) {
   return { name, manifest };
 }
 
-/// Offers the next version to a current one older than it, and `204 No Content` (no update) to the rest.
-export function createRehearsalServer({ dir, onRequest = () => {} }) {
+/// The same layout as `stageRehearsal`, but signed by a key the rehearsal build does not trust: a key made here,
+/// beside the rehearsal's, whose public half the build never sees. The refusal it must meet is the real one.
+export function stageRehearsalSignedByAnotherKey({ dir, appImage, port, tauriCli = join(repositoryRoot, "node_modules", "@tauri-apps", "cli", "tauri.js") }) {
+  const keyPath = join(dir, "other.key");
+  tauriSigner(tauriCli, ["generate", "-w", keyPath, "-p", "", "--ci", "-f"], {});
+  const pubkey = readFileSync(`${keyPath}.pub`, "utf8").trim();
+  const signature = signRehearsalAppImage({ appImage, keyPath, pubkey, tauriCli });
+  stageRehearsal({ dir, appImage, signature: signature.value, port });
+  return { signature, pubkey };
+}
+
+/// Offers the next version to a current one older than it, and `204 No Content` (no update) to the rest. With
+/// `interruptAfter`, the artifact is announced whole and the connection is cut after that many bytes.
+export function createRehearsalServer({ dir, onRequest = () => {}, interruptAfter }) {
   const www = join(dir, "www");
   return createServer((request, response) => {
     const send = (status, headers = {}, body) => {
@@ -110,9 +124,11 @@ export function createRehearsalServer({ dir, onRequest = () => {} }) {
     const artifact = path.match(/^\/artifacts\/([^/]+)$/);
     const file = artifact && join(www, "artifacts", artifact[1]);
     if (file && !artifact[1].includes("..") && existsSync(file) && readdirSync(join(www, "artifacts")).includes(artifact[1])) {
-      onRequest(`${request.method} ${request.url} -> 200`);
-      response.writeHead(200, { "content-type": "application/octet-stream", "content-length": statSync(file).size });
-      return createReadStream(file).pipe(response);
+      onRequest(`${request.method} ${request.url} -> 200${interruptAfter ? ` (cut after ${interruptAfter} bytes)` : ""}`);
+      const size = statSync(file).size;
+      response.writeHead(200, { "content-type": "application/octet-stream", "content-length": size });
+      if (!interruptAfter) return createReadStream(file).pipe(response);
+      return createReadStream(file, { start: 0, end: Math.min(interruptAfter, size) - 1 }).on("end", () => setTimeout(() => response.destroy(), 50)).pipe(response, { end: false });
     }
     return send(404);
   });
@@ -120,10 +136,13 @@ export function createRehearsalServer({ dir, onRequest = () => {} }) {
 
 function parseArguments(argv) {
   const options = { command: argv[0] };
-  for (let index = 1; index < argv.length; index += 2) {
+  for (let index = 1; index < argv.length; index += 1) {
     const flag = argv[index];
-    if (!["--dir", "--port", "--appimage"].includes(flag) || !argv[index + 1]) throw new Error(`Unsupported rehearsal argument ${flag}.`);
-    options[flag.slice(2)] = flag === "--port" ? Number(argv[index + 1]) : resolve(argv[index + 1]);
+    if (flag === "--wrong-key") options.wrongKey = true;
+    else if (["--dir", "--port", "--appimage", "--interrupt"].includes(flag) && argv[index + 1]) {
+      options[flag.slice(2)] = ["--port", "--interrupt"].includes(flag) ? Number(argv[index + 1]) : resolve(argv[index + 1]);
+      index += 1;
+    } else throw new Error(`Unsupported rehearsal argument ${flag}.`);
   }
   return options;
 }
@@ -137,15 +156,20 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       console.log(`Rehearsal key and overlays written to ${options.dir}\n  overlay-1.json  version ${rehearsalVersions.current}\n  overlay-2.json  version ${rehearsalVersions.next}\n  public key ${init.pubkey.slice(0, 24)}…`);
     } else if (options.command === "stage") {
       if (!options.appimage) throw new Error("stage requires --appimage.");
-      const pubkey = readFileSync(join(options.dir, "rehearsal.key.pub"), "utf8").trim();
-      const signature = signRehearsalAppImage({ appImage: options.appimage, keyPath: join(options.dir, "rehearsal.key"), pubkey });
-      stageRehearsal({ dir: options.dir, appImage: options.appimage, signature: signature.value, port: options.port });
-      console.log(`Staged ${basename(options.appimage)} for ${rehearsalVersions.next}, signed by key ${signature.keyId}`);
+      if (options.wrongKey) {
+        const { signature } = stageRehearsalSignedByAnotherKey({ dir: options.dir, appImage: options.appimage, port: options.port });
+        console.log(`Staged ${basename(options.appimage)} for ${rehearsalVersions.next}, signed by ANOTHER key ${signature.keyId}: the rehearsal build must refuse it`);
+      } else {
+        const pubkey = readFileSync(join(options.dir, "rehearsal.key.pub"), "utf8").trim();
+        const signature = signRehearsalAppImage({ appImage: options.appimage, keyPath: join(options.dir, "rehearsal.key"), pubkey });
+        stageRehearsal({ dir: options.dir, appImage: options.appimage, signature: signature.value, port: options.port });
+        console.log(`Staged ${basename(options.appimage)} for ${rehearsalVersions.next}, signed by key ${signature.keyId}`);
+      }
     } else if (options.command === "serve") {
       assertPort(options.port);
-      const server = createRehearsalServer({ dir: options.dir, onRequest: (line) => console.log(`${new Date().toISOString()} ${line}`) });
+      const server = createRehearsalServer({ dir: options.dir, interruptAfter: options.interrupt, onRequest: (line) => console.log(`${new Date().toISOString()} ${line}`) });
       server.listen(options.port, "127.0.0.1", () => console.log(`Serving the rehearsal on ${rehearsalBaseUrl(options.port)} (Ctrl+C to stop)`));
-    } else throw new Error("Usage: linux_update_rehearsal.mjs init|stage|serve --dir <dir> --port <port> [--appimage <file>]");
+    } else throw new Error("Usage: linux_update_rehearsal.mjs init|stage|serve --dir <dir> --port <port> [--appimage <file>] [--wrong-key] [--interrupt <bytes>]");
   } catch (error) {
     console.error(`Linux update rehearsal: BLOCKED\n${error.message}`);
     process.exit(1);
