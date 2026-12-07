@@ -1,0 +1,21 @@
+[< Refinement Workbench](../index.md)
+
+# RS032 - Nautilus on Linux: Updates and a Release Route
+
+**Status:** active
+
+## Framing
+
+Opened by the Navigator on 2026-12-06, after approving the plan of [CV-016.DS-005](../../roadmap/cv-016-nautilus-on-linux/ds-005-linux-updates-and-a-release-route/index.md) with its six decisions: "Abra a RS com uma CR por história". It carries the small, test-first changes of that story, one Change Request per story, built on the branch `cv-016-nautilus-on-linux` (which already holds the merge of DS-004 from `main`) and checked on the Linux bench. The numbers start at CR352: the refinement directories and every branch were listed first, and CR351 was the last taken.
+
+## Change Requests
+
+| CR | Change | Status | Note |
+|----|--------|--------|------|
+| 352 | [CR352](cr352-build-the-pure-parts-of-the-linux-route.md): Build the Pure Parts of the Linux Route | planned | TS-1 of DS-005 |
+| 353 | [CR353](cr353-run-the-linux-route-end-to-end-against-fixtures.md): Run the Linux Route End to End Against Fixtures | planned | TS-2 of DS-005 |
+| 354 | [CR354](cr354-update-the-appimage-in-place-on-the-bench.md): Update the AppImage in Place on the Bench | planned | US-1 of DS-005 |
+| 355 | [CR355](cr355-see-the-refusals-of-the-linux-update.md): See the Refusals of the Linux Update | planned | US-2 of DS-005 |
+| 356 | [CR356](cr356-write-the-linux-release-guide-and-record-the-floor.md): Write the Linux Release Guide and Record the Floor | planned | TS-3 of DS-005 |
+
+Each CR carries one story of DS-005, in the order of the plan: TS-1, TS-2, US-1, US-2, TS-3.

@@ -2,7 +2,7 @@
 
 # Plan - CV-016.DS-005 Linux Updates and a Release Route
 
-**Status:** written on 2026-12-06 after the Navigator selected the story; waiting for his approval. Nothing was built.
+**Status:** approved by the Navigator on 2026-12-06 with the six decisions as proposed: 1 the bare AppImage, 2 a local rehearsal, 3 a third route, 4 the stable name and the Preview status as proposed and no `get.sh`, 5 the text for the site as proposed, 6 the same updater key. RS032 was opened the same day with one CR per story (CR352 to CR356).
 
 ## Pull
 
@@ -90,4 +90,4 @@ TS-1, TS-2, US-1, US-2, TS-3. The route's parts come first because they run on t
 
 ## Not Done
 
-Nothing was built. The plan awaits the Navigator's approval and his answers to decisions 1 to 6.
+Nothing was built when the plan was approved.

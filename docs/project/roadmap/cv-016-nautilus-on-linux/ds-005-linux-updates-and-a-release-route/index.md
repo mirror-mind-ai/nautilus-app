@@ -2,7 +2,7 @@
 
 # CV-016.DS-005 - Linux Updates and a Release Route
 
-**Status:** 🔵 In progress. Selected by the Navigator on 2026-12-06 ("Seleciono a DS-005"). The [plan](plan.md) is written and waits for his approval; no refinement stream is open and no CR is numbered.
+**Status:** 🔵 In progress. Selected by the Navigator on 2026-12-06 ("Seleciono a DS-005"). The [plan](plan.md) was approved on 2026-12-06 with its six decisions as proposed (the bare AppImage, a local rehearsal, a third route, the stable name and the Preview status without a `get.sh`, the text for the site, the same updater key); the refinement stream [RS032](../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/index.md) carries one CR per story (CR352 to CR356).
 
 ## Outcome
 
@@ -10,7 +10,6 @@ A tagged build of the AppImage is signed with the updater key outside CI, publis
 
 ## Stories
 
-Proposed in the [plan](plan.md); they become CRs when the plan is approved.
 
 | Code | Story | Type | Status |
 |------|-------|------|--------|
