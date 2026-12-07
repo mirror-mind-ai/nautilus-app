@@ -40,3 +40,7 @@ Every story is done, the bench shows an installed AppImage offered an update by 
 | The old mount and a 406 MB extraction left in `/tmp` after an update; a home copied by hand does not load; nine dead-code warnings for macOS-only code | Notes, no CR |
 
 **Merge and push.** Merged on 2026-12-07 (`a567a853`); pushing stays the Navigator's word. The text for the site is in [the hand-off](../../../explorations/linux-text-for-the-site/index.md), behind a gate.
+
+## After the First Publication (2026-12-07)
+
+[v0.4.0-alpha.37](../../../releases/v0.4.0-alpha.37.md) went out on the four routes the same day (Intel, Windows, Apple chip and, for the first time, Linux), each verified; the release branch was merged into `main` by `6ae44fe8`, not pushed. The workflow ran on GitHub on `main` (run 47809063146) and on the tag, and the route's `prepare` and `publish` ran against the real `gh` and the real host. On the bench, the AppImage downloaded from the stable address matched the published `SHA256SUMS` (`f94ea21c...`), opened in about a second with its version `0.4.0-alpha.37` and the last conversation. Not yet seen: an update of an installed AppImage by the real endpoint, which needs a release after this one.
