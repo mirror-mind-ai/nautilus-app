@@ -2,7 +2,7 @@
 
 # CV-016.DS-005.TS-3 - The Linux Floor and the Release Guide
 
-**Status:** 🟡 Planned. Opened by [CR356](../../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr356-write-the-linux-release-guide-and-record-the-floor.md) on 2026-12-06.
+**Status:** 🔵 In progress. Opened by [CR356](../../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr356-write-the-linux-release-guide-and-record-the-floor.md) on 2026-12-06.
 **Type:** Technical Story
 
 ---
@@ -36,6 +36,8 @@ Then a test fails, and the guide's commands are the ones the route runs
 These are predictions written before the run, to be confirmed or refuted.
 
 - `runtime-compatibility.json` is read by the macOS floor checks only; what reads it must be looked at before a field is added, so that no check starts to fail on Linux.
+
+- **Measured in US-2 (2026-12-07):** the alternative for a machine without the mount helper is the **variable** `APPIMAGE_EXTRACT_AND_RUN=1`, not the flag: the restart after an update inherits the variable and works, and does not inherit the flag and is refused. The guide and the release notes say so.
 
 ## Out Of Scope
 

@@ -16,7 +16,7 @@ A tagged build of the AppImage is signed with the updater key outside CI, publis
 | TS-1 | The pure parts of the Linux route: names, addresses, manifests, the descriptor's check | Technical Story | ✅ Done |
 | TS-2 | The route's stages: `plan`, `prepare`, `publish`, proven against fixtures | Technical Story | ✅ Done |
 | US-1 | The AppImage updates itself on the bench | User Story | ✅ Done |
-| US-2 | What a person meets when the update cannot happen | User Story | 🟡 Planned |
+| US-2 | What a person meets when the update cannot happen | User Story | ✅ Done |
 | TS-3 | The Linux floor and the release guide | Technical Story | 🟡 Planned |
 
 ## Done Condition
