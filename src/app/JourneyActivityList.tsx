@@ -139,7 +139,8 @@ export const JourneyActivityList = memo(function JourneyActivityList({
                   {when ? <span className="journey-activity-when">{when}</span> : null}
                   <span className="journey-activity-status">{renderStatus(journey)}</span>
                   {line ? <span className="journey-activity-line">{line}</span> : null}
-                  {group.id === "working" ? <span className="journey-activity-progress" aria-hidden="true" /> : null}
+                  {/* CR341: the motion is where the work is: the bar is the Journey's only for its own work. */}
+                  {group.id === "working" && !journey.inside ? <span className="journey-activity-progress" aria-hidden="true" /> : null}
                 </div>
                 {journey.conversations?.map((conversation) => {
                   const lineGroup = conversationActivityGroupOf(conversation);
@@ -173,6 +174,7 @@ export const JourneyActivityList = memo(function JourneyActivityList({
                       <span className="journey-activity-conversation-title">{title}</span>
                       {lineWhen ? <span className="journey-activity-when">{lineWhen}</span> : null}
                       {said ? <span className="journey-activity-conversation-line">{said}</span> : null}
+                      {lineGroup === "working" ? <span className="journey-activity-conversation-progress" aria-hidden="true" /> : null}
                     </div>
                   );
                 })}

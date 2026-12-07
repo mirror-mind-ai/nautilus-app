@@ -41,8 +41,11 @@ describe("Journey agent status integration", () => {
     // CR134: the header reports locus but is not a route — inside a Journey the conversation
     // list is already one surface away.
     expect(appSource).toContain("locus={selectedJourneyWork?.locus}");
-    const heading = between('className="active-journey-name-row"', "{operationalChatSelected");
-    expect(heading).toContain("<h1>{selectedJourneyItem.name}</h1>");
+    // CR342: the heading is drawn by ActiveJourneyHeading, which puts the Journey's name or the open
+    // conversation's title in the h1 and the status beside it.
+    const heading = between("<ActiveJourneyHeading", "<div className=\"chat-header-actions\">");
+    expect(heading).toContain("journeyName={selectedJourneyItem.name}");
+    expect(heading).toContain("status={(");
     expect(heading).toContain('placement="header"');
     expect(cssSource).toContain(".journey-agent-status-label");
     expect(appSource).not.toContain("<JourneyRuntimeIndicator");

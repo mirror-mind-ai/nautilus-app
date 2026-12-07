@@ -666,6 +666,7 @@ import {
 import { JourneyTreeIcon } from "./JourneyTreeIcon";
 import { JourneySearchControl } from "./JourneySearchControl";
 import { JourneyItemCopy } from "./JourneyItemCopy";
+import { ActiveJourneyHeading } from "./ActiveJourneyHeading";
 import { JourneyAgentStatusIndicator } from "./JourneyAgentStatusIndicator";
 import { JourneyActivityList } from "./JourneyActivityList";
 import { deriveJourneyActivityInputs } from "./journeyActivityInputs";
@@ -7825,6 +7826,7 @@ export function App({ model }: AppProps) {
                 status={journey.status}
                 placement="sidebar"
                 locus={journey.inside ? "inside" : undefined}
+                quietEnd={journey.inside !== undefined}
               />
             )}
             renderConversationStatus={(line) => (
@@ -8138,18 +8140,20 @@ export function App({ model }: AppProps) {
             <div className="journey-title-row">
               <div className="active-journey-title">
                 <JourneyVisualMark journeyId={selectedJourneyItem.id} appearance={selectedJourneyAppearance} fallbackGlyph={selectedJourneyVisual.icon} className="active-journey-icon" />
-                <div className="active-journey-heading">
-                  <p className="eyebrow">Active journey</p>
-                  <div className="active-journey-name-row">
-                    <h1>{selectedJourneyItem.name}</h1>
+                <ActiveJourneyHeading
+                  journeyName={selectedJourneyItem.name}
+                  conversation={operationalChatSelected && messages.length > 0 && selectedConversationEntry
+                    ? { kind: selectedConversationEntry.kind, title: selectedConversationEntry.title }
+                    : undefined}
+                  status={(
                     <JourneyAgentStatusIndicator
                       journeyName={selectedJourneyItem.name}
                       status={selectedAgentStatus}
                       placement="header"
                       locus={selectedJourneyWork?.locus}
                     />
-                  </div>
-                  {workingFolder ? (
+                  )}
+                  folder={workingFolder ? (
                     <p className={`active-journey-folder ${workingFolder.kind}`}>
                       <span className="active-journey-folder-prefix">{workingFolder.prefix}</span>{" "}
                       <button
@@ -8162,14 +8166,8 @@ export function App({ model }: AppProps) {
                       </button>
                       {workingFolder.detail ? <span className="active-journey-folder-note"> · this Journey's folder is unavailable</span> : null}
                     </p>
-                  ) : null}
-                  {operationalChatSelected && messages.length > 0 && selectedConversationEntry?.kind === "desktop_conversation" ? (
-                    <div className="active-conversation-context" aria-label={`Active Desktop Conversation: ${selectedConversationEntry.title}`}>
-                      <span>Desktop Conversation</span>
-                      <strong title={selectedConversationEntry.title}>{selectedConversationEntry.title}</strong>
-                    </div>
-                  ) : null}
-                </div>
+                  ) : undefined}
+                />
               </div>
               <div className="chat-header-actions">
                 <button

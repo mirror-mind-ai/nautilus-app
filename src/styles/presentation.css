@@ -228,7 +228,8 @@
   display: grid;
   grid-template-areas:
     "status title when"
-    ". line line";
+    ". line line"
+    ". progress progress";
   grid-template-columns: 18px minmax(0, 1fr) auto;
   margin-left: 34px;
   padding: 3px 8px 3px 6px;
@@ -291,13 +292,36 @@
   color: var(--p-warn);
 }
 
+/* CR341: the motion belongs to the conversation that does the work. The Journey's row, which only
+   reports it, keeps its glyph without the glow and the pulse, so it does not look idle meanwhile. */
+.journey-activity-conversation-progress {
+  animation: journey-activity-slide 1.6s linear infinite;
+  background: linear-gradient(90deg, transparent, var(--ui-accent), transparent) no-repeat;
+  background-size: 40% 100%;
+  border-radius: 2px;
+  grid-area: progress;
+  height: 2px;
+  margin-top: 4px;
+  opacity: 0.75;
+}
+
+.journey-activity-row.has-conversation-state .journey-agent-status.working::after,
+.journey-activity-row.has-conversation-state .journey-agent-status.finishing {
+  animation: none;
+}
+
+.journey-activity-row.has-conversation-state .journey-agent-status.working .journey-agent-status-dot {
+  animation: none;
+}
+
 @keyframes journey-activity-slide {
   from { background-position: -40% 0; }
   to { background-position: 140% 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .journey-activity-progress {
+  .journey-activity-progress,
+  .journey-activity-conversation-progress {
     animation: none;
     background-size: 100% 100%;
     opacity: 0.3;
@@ -524,6 +548,21 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.app-shell[data-application-layout="compact"] .active-journey-heading.has-conversation .active-journey-name-row {
+  order: 1;
+}
+
+.app-shell[data-application-layout="compact"] .active-journey-heading.has-conversation .active-journey-name-row h1 {
+  font-size: 1.08rem;
+  max-width: none;
+}
+
+.app-shell[data-application-layout="compact"] .active-journey-heading.has-conversation .active-journey-place {
+  margin: 0;
+  min-width: 0;
+  order: 2;
 }
 
 .app-shell[data-application-layout="compact"] .active-journey-folder {
