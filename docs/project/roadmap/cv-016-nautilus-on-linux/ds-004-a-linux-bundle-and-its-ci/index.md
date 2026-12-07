@@ -2,7 +2,7 @@
 
 # CV-016.DS-004 - A Linux Bundle and Its CI
 
-**Status:** ✅ Done 2026-12-06. Selected by the Navigator on 2026-12-06 and its [plan](plan.md) approved the same day as written; the refinement stream [RS031](../../../refinement/rs031-nautilus-on-linux-the-bundle/index.md) carried one CR per story (CR347 to CR351), all `done`. The code is on the branch `cv-016-nautilus-on-linux`, not yet merged into `main`, and nothing is pushed.
+**Status:** ✅ Done 2026-12-06. Selected by the Navigator on 2026-12-06 and its [plan](plan.md) approved the same day as written; the refinement stream [RS031](../../../refinement/rs031-nautilus-on-linux-the-bundle/index.md) carried one CR per story (CR347 to CR351), all `done`. Merged into `main` on 2026-12-06 by `0fc52475` (`--no-ff`, on the Navigator's word); nothing is pushed.
 
 ## Outcome
 
@@ -45,4 +45,4 @@ Every story is done, the bench shows the AppImage built, started, making a Mirro
 - **The first run of the workflow on GitHub.** A tag push is a release act, and nothing was pushed. What a hand run cannot show: the build libraries on Ubuntu 22.04 (the bench is 24.04 based), whether the runner's `Xvfb` needs more than the script sets, whether the runner can mount the AppImage (the script falls back and says so), and the build's time against the 90 minutes the job allows.
 - **Not measured:** other distributions (Ubuntu desktops, minimal installs, Fedora), what a double click shows on a machine without the mount helper, the first start after boot, Wayland, ARM64.
 - **Not done and DS-005's:** the signature with the updater key on the publisher's machine, the `linux-x86_64` manifest, the update itself and `docs/release/linux-release.md`.
-- **Merge and push.** The DS-004 code (`ca50e677` TS-1, `27573e3c` TS-2, `5c8707f3` and `d1af9ebd` TS-3) is on the branch and reaches `main` only on the Navigator's word, with the suite run on the merged result; the push stays his word.
+- **Merge and push.** The DS-004 code (`ca50e677` TS-1, `27573e3c` TS-2, `5c8707f3` and `d1af9ebd` TS-3) was merged into `main` by `0fc52475` on the Navigator's word. On the merged result, in a clean environment on the Mac: `tsc` with no error, the frontend suite 445 files and 3784 tests passed (10 skipped), and `cargo test --locked` 679 passed twice. **A first run of `cargo test` failed two voice tests** (`voice_transcription::tests::runs_component_and_deletes_temporary_audio_on_success_and_timeout` and `a_transcription_that_fails_says_whether_the_program_could_start`, which expect the error code `voice_transcription_failed`); they passed alone and in the two full runs after, and the merge did not touch that file, so they read as a flake of tests that start a process under load, the class CR324 recorded, not as a fault of the merge; the cause was not found. The push stays the Navigator's word.
