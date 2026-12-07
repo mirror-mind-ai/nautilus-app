@@ -2,7 +2,7 @@
 
 # CV-016.DS-005 - Linux Updates and a Release Route
 
-**Status:** 🔵 In progress. Selected by the Navigator on 2026-12-06 ("Seleciono a DS-005"). The [plan](plan.md) was approved on 2026-12-06 with its six decisions as proposed (the bare AppImage, a local rehearsal, a third route, the stable name and the Preview status without a `get.sh`, the text for the site, the same updater key); the refinement stream [RS032](../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/index.md) carries one CR per story (CR352 to CR356).
+**Status:** ✅ Done 2026-12-07, every story validated by the Navigator; the code is on the branch `cv-016-nautilus-on-linux` (through `5cddc4a8`), not merged into `main`, not pushed. Selected by the Navigator on 2026-12-06 ("Seleciono a DS-005"). The [plan](plan.md) was approved on 2026-12-06 with its six decisions as proposed (the bare AppImage, a local rehearsal, a third route, the stable name and the Preview status without a `get.sh`, the text for the site, the same updater key); the refinement stream [RS032](../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/index.md) carries one CR per story (CR352 to CR356).
 
 ## Outcome
 
@@ -17,8 +17,26 @@ A tagged build of the AppImage is signed with the updater key outside CI, publis
 | TS-2 | The route's stages: `plan`, `prepare`, `publish`, proven against fixtures | Technical Story | ✅ Done |
 | US-1 | The AppImage updates itself on the bench | User Story | ✅ Done |
 | US-2 | What a person meets when the update cannot happen | User Story | ✅ Done |
-| TS-3 | The Linux floor and the release guide | Technical Story | 🟡 Planned |
+| TS-3 | The Linux floor and the release guide | Technical Story | ✅ Done |
 
 ## Done Condition
 
 Every story is done, the bench shows an installed AppImage offered an update by a local server, verifying its signature, replacing itself in place and restarting into the new version with its Journeys, the refusals are seen (a signature of another key, a folder the person cannot write), and the route is tested against fixtures. Pushing a tag, running the workflow on GitHub and publishing to `updates.mirrormind.sh` are separate, authorized acts and are not part of this delivery story.
+
+## Reading at Closing (2026-12-07)
+
+**What the delivery proves.** On the bench, an AppImage offered an update by a local server verified its signature, replaced itself in place, restarted into the new version and kept its conversation, from the mounted mode and from the extraction mode (US-1). A signature of another key, a folder that cannot be written and a cut download each left the AppImage intact and the app open (US-2). The route (`plan`, `prepare`, `publish`) is tested against fixtures, the floor is recorded in `config/linux-compatibility.json` beside the macOS one, and `docs/release/linux-release.md` exists, with a test that keeps it equal to the code (TS-1, TS-2, TS-3).
+
+**What stays open, with its owner.**
+
+| Open | Owner |
+|---|---|
+| The words of the refusals: the folder, the cut download and a restart without the mount helper | [CR357](../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr357-say-why-a-linux-update-could-not-be-installed.md), captured, to decide |
+| The workflow and the route have never run on GitHub, the real `gh`, the real host or a real workflow artifact; the build libraries on Ubuntu 22.04 are unmeasured | A tag or manual run is a separate authorized act |
+| Signing with the real updater key and publishing at `updates.mirrormind.sh` | The first release through this route, on the Navigator's word |
+| Release notes and the download page text (the `fuse3` requirement, the variable and not the flag, the Preview status) | The site Journey, by hand-off |
+| Other distributions, Wayland, ARM64, a double click without the mount helper, the first start after boot, a power cut during replacement, a full disk | Not measured |
+| `GStreamer element appsink not found` at every start; voice | DS-006 |
+| The old mount and a 406 MB extraction left in `/tmp` after an update; a home copied by hand does not load; nine dead-code warnings for macOS-only code | Notes, no CR |
+
+**Merge and push.** The code of DS-005 is on the branch; merging it into `main` (`--no-ff`, suite on the merged result) and pushing are each the Navigator's word.

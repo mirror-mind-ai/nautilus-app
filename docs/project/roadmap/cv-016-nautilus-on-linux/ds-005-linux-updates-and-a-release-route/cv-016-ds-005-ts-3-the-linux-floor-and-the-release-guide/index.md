@@ -2,7 +2,7 @@
 
 # CV-016.DS-005.TS-3 - The Linux Floor and the Release Guide
 
-**Status:** 🔵 In progress. Built test first on the branch (`5cddc4a8`) and checked on the Mac; waiting for the Navigator's validation. Opened by [CR356](../../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr356-write-the-linux-release-guide-and-record-the-floor.md) on 2026-12-06.
+**Status:** ✅ Done 2026-12-07. Built test first on the branch (`5cddc4a8`), checked on the Mac and validated by the Navigator. Opened by [CR356](../../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr356-write-the-linux-release-guide-and-record-the-floor.md) on 2026-12-06.
 **Type:** Technical Story
 
 ---

@@ -2,7 +2,7 @@
 
 # CR356: Write the Linux Release Guide and Record the Floor
 
-**Status:** in_progress 2026-12-07; built test first on the branch `cv-016-nautilus-on-linux` (`5cddc4a8`), checked on the Mac; waiting for the Navigator's validation
+**Status:** done 2026-12-07; validated by the Navigator ("Valido a CR356: feche-a e a TS-3"); the guide and the floor are on the branch `cv-016-nautilus-on-linux` (`5cddc4a8`), not merged into `main`, not pushed
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey, approving the plan of CV-016.DS-005: "Abra a RS com uma CR por história". This CR carries the story CV-016.DS-005.TS-3.
 
