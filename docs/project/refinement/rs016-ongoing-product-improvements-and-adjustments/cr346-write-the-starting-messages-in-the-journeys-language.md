@@ -2,7 +2,7 @@
 
 # CR346: Write the Starting Messages in the Journey's Language
 
-**Status:** in_progress 2026-12-07; built on branch `cr-343-346-prompts-in-journey-language` in `~/.cache/nautilus-cr343` (`716a3ff2`), suite and build green, not yet seen in the app by the Navigator
+**Status:** done 2026-12-07, merged into `main` with `--no-ff` as `defe42fa` (code `716a3ff2`), together with its associated CR; no push, release or publication
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey: "A new CR for the other prompts the app sends to the composer, including the 4 buttons that appear after we start a Journey."
 
@@ -55,3 +55,7 @@ The approved texts are pinned whole by tests written first and seen failing: `sr
 ## Falsifier
 
 In a Journey whose language is Brazilian Portuguese, start a conversation and press each of the four buttons: the message that lands in the Composer is in Portuguese and says what the English one says. Do it in the arrival surface and in an empty Desktop conversation: the same four messages. In an English Journey they are the English ones. In a Journey whose kept language is Spanish, each is the English message with a sentence that names Spanish. Nothing is sent by pressing a button. If a button in a Portuguese Journey still puts English in the Composer, or the two places differ, this CR reopens.
+
+## Validation
+
+The Navigator tested it in the dev app and reported, on 2026-12-07: "tested", and asked to close it. The steps he took one by one, and what he saw of the block bars and state marks, were not reported, so none is claimed. The suite on the merged result: 453 files, 3858 tests passed, 10 skipped.

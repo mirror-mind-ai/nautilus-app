@@ -2,7 +2,7 @@
 
 # CR343: Write the Canvas Prompts in the Journey's Language
 
-**Status:** in_progress 2026-12-07; built on branch `cr-343-346-prompts-in-journey-language` in `~/.cache/nautilus-cr343` (`2be75628`), suite and build green, not yet seen in the app by the Navigator
+**Status:** done 2026-12-07, merged into `main` with `--no-ff` as `defe42fa` (code `2be75628`), together with its associated CR; no push, release or publication
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey: "Create a new CR to fix the language of the prompt generated when the user clicks 'Teach the agent' to draw a canvas. We have to follow the same idea as setting up a Journey: use the language configured in the Journey to write the prompt, so we do not have to instruct the agent explicitly to use the language of the Journey's description."
 
@@ -46,3 +46,7 @@
 ## Falsifier
 
 In a Journey whose language is Brazilian Portuguese, open the Canvas tab and press "Teach the agent to draw on the canvas": the text that lands in the Composer is entirely in Portuguese, has no paragraph telling the agent which language to use, and names `canvas.md` and `canvas-instructions.md` exactly. Press the redraw button: the same. In an English Journey the prompt is the English one, as today. In a Journey whose kept language is Spanish, it is the English prompt naming Spanish. Send the Portuguese prompt to an agent: what it writes in `canvas.md` and `canvas-instructions.md` is in Portuguese. If the prompt is still English for a Portuguese Journey, or still has a language paragraph, this CR reopens.
+
+## Validation
+
+The Navigator tested it in the dev app and reported, on 2026-12-07: "tested", and asked to close it. The steps he took one by one, and what he saw of the block bars and state marks, were not reported, so none is claimed. The suite on the merged result: 453 files, 3858 tests passed, 10 skipped.
