@@ -2,7 +2,7 @@
 
 # CR358: Rethink the Expand Preview and Show Workspace Tree Buttons
 
-**Status:** planned 2026-12-07; read against the code, nothing built and nothing run
+**Status:** in_progress 2026-12-07; first version built on branch `cr-327-358-tree-open-and-layout` in `~/.cache/nautilus-cr327` (`7c6b9a3c`), suite and build green, to be tried and adjusted by the Navigator in the dev app
 **Driver:** Navigator
 **Requested:** on 2026-12-07, in this Journey, as a CR associated with CR327: "a review of the Expand Preview and Show Workspace Tree buttons. They are not intuitive, they are not in intuitive places, and they take up too much space in the bar."
 
@@ -24,6 +24,10 @@ Nothing is decided until the Navigator sees options on the screen; these are pro
 2. **At the tree's edge, not among the file's actions.** Recommended: the control lives with the tree (the head of its column, or on the divider), because it changes the tree. The file's actions stay on the right and the bar shrinks to them. When the tree is hidden, a thin handle stays at the left edge to bring it back, which gives the divider's drag a way home.
 3. **One name for the pair,** in the tooltip and the accessible name: "Hide the tree" / "Show the tree".
 4. **CR327 is unchanged** (double-click opens a file). The two are built in the same worktree because both change what the tree area and the bar offer, and validated in the same sitting; each keeps its commit and its record.
+
+## Built (first version, to be tried on screen)
+
+The text button is gone from the file's actions. A glyph button (a panel with its left side marked when the tree is shown) now **leads the navigation group** of the bar, left of Back, which is the tree's side of the bar; it is the same place in both states, so the way back is where the way out was and a drag that hid the tree has a way home. Its name and tooltip are "Hide the tree" and "Show the tree"; `aria-expanded` says whether the tree is shown. It uses the navigation buttons' look and their themes, and the old style is removed. Chosen over the tree's head or a handle on the divider because the bar is always there, with no extra element to place; the Navigator may still prefer one of those. The memory per Journey (`previewExpanded`) is untouched. Tests in `src/tests/cr358TreeControl.test.tsx`, written first and seen failing; three older tests that named the old text were updated. Not seen running; the glyph is an inline SVG because glyph characters are not measured on every WebKit and WebView2.
 
 ## Decisions for the Navigator
 
