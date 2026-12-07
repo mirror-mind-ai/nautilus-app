@@ -44,3 +44,19 @@ Every story is done, the bench shows an installed AppImage offered an update by 
 ## After the First Publication (2026-12-07)
 
 [v0.4.0-alpha.37](../../../../releases/v0.4.0-alpha.37.md) went out on the four routes the same day (Intel, Windows, Apple chip and, for the first time, Linux), each verified; the release branch was merged into `main` by `6ae44fe8`, not pushed. The workflow ran on GitHub on `main` (run 47809063146) and on the tag, and the route's `prepare` and `publish` ran against the real `gh` and the real host. On the bench, the AppImage downloaded from the stable address matched the published `SHA256SUMS` (`f94ea21c...`), opened in about a second with its version `0.4.0-alpha.37` and the last conversation. Not yet seen: an update of an installed AppImage by the real endpoint, which needs a release after this one.
+
+## A Clean Install From the Site (2026-12-07)
+
+The Navigator ran the published AppImage on a clean clone of the Mint VM (Linux Mint 22.3, x86_64, no build tools, no Mirror, no Nautilus data, a setuid `fusermount3` already there), following the site and not the bench's shortcuts.
+
+| Step | Measured |
+|---|---|
+| The site | The Linux button and the "Download and run on Linux (Preview)" text were there and matched the guide |
+| The file | A browser download put `nautilus-latest-amd64.AppImage` in `~/Downloads` with the published hash (`f94ea21c...`) and no `SHA256SUMS`: the button gives the AppImage alone |
+| A double click as downloaded | **Nothing happens**, and the file manager shows no dialog, because the file is not executable |
+| A double click after marking it executable (Properties, Permissions) | The app opens |
+| The site's five terminal lines, as written (`curl`, `sha256sum -c`, `chmod +x`, run) | The hash check said `OK` and the app opened, with no changed `HOME` |
+| First use to a turn | The Mirror was made, a provider connected and a turn ran without problems |
+| Terminal noise at every start | `libEGL`/`ZINK` (a virtual machine without a GPU), the missing `xapp-gtk3-module` theme module, and a `gvfs` module that needs a newer `g_task_set_static_name` than the glib the AppImage carries; none stopped anything |
+
+**Findings:** (1) the site says how to run it from a terminal and does not say how to make the file executable from the file manager (Properties, Permissions, "Allow this file to run as a program"), which is where a person who double clicks stops; the hand-off to the site Journey is the place to say it. (2) The button's download has no `SHA256SUMS` beside it. (3) The `gvfs` line is new and harmless; it is noted, not a CR.
