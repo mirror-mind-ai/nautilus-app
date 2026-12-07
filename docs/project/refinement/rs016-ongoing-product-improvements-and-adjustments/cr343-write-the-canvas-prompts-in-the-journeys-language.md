@@ -33,7 +33,12 @@
 - **The Portuguese text.** I would write it from the English one and show it; the registers of "Teach the agent" in the app and of the prompt should agree (the Navigator's wording in the Journey's language, not a literal translation).
 - **Other languages.** Left as English naming the language, as DS-003 decided. A third hand-written language is a separate request.
 
-## Not Done
+## Added on 2026-12-07 (the Navigator, on reading the proposed Portuguese text)
+
+1. **No reference to `JOURNEY.md` in the prompts.** The teaching prompt says the canvas goes "at the root of this Journey, beside JOURNEY.md"; the file is stale in many Journeys (the Core no longer writes it), so the prompt names the root only. Applies to the English text as well.
+2. **The drawing is a dashboard, not a document.** The prompts instruct the agent to propose and to draw something graphic and glanceable, with the text that matters last. **Read from the code:** the Canvas tab renders through `ArtifactMarkdown`, which draws headings of levels one to three, lists, tables, fenced code, blockquotes and inline strong, emphasis and code, and **no images, SVG, HTML or links**. So "graphic" here means tables as panels, bars made of block characters in a code fence, and state marks, and the prompts say so, so the agent does not draw what the tab cannot show. The rules block is shared by the teaching and the redraw prompt, so a Journey whose `canvas-instructions.md` was written earlier takes the new form on its next redraw too.
+3. **Not measured:** how the block characters and state marks render on WebKit 15 and WebView2 (the project does not measure glyph rendering there). To be looked at in the dev app, with a drawing the agent makes from the new prompt.
+
 
 - Nothing is implemented: no branch, no worktree, no test. By the Navigator's choice it is only captured, to be built together with CR341 and CR342.
 - Not seen in the running app, and I have not read the prompt as it reaches the Composer for a Portuguese Journey; I read the functions that make it.

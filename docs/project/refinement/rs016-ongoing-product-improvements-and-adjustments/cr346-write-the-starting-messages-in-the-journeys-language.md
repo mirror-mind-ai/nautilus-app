@@ -38,6 +38,11 @@ The app places text in the Composer from four places. Two already follow the Jou
 - **Prompts the app sends to the agent without the Composer** (the title suggestion, the learning step, the doorman) are not placed in the Composer and are not part of this CR. Whether they should follow the language is a different question.
 - **The held messages** (the fourth row) are the person's own words and are left alone.
 
+## Decided on 2026-12-07
+
+- The four messages in Portuguese are approved by the Navigator: "Resuma o estado atual desta Journey e aponte o próximo passo mais importante."; "Ajude-me a explorar a principal tensão desta Journey antes de eu decidir o que fazer."; "Revise o que já foi realizado e o que agora precisa de continuidade."; "Quero pensar em voz alta sobre esta Journey. Ajude-me a clarear o fio, sem correr para uma conclusão."
+- The labels of the buttons stay in English, with the rest of the interface.
+
 ## Not Done
 
 - Nothing is implemented: no branch, no worktree, no test.
