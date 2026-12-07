@@ -550,6 +550,21 @@
   white-space: nowrap;
 }
 
+.app-shell[data-application-layout="compact"] .active-journey-heading.has-conversation .active-journey-name-row {
+  order: 1;
+}
+
+.app-shell[data-application-layout="compact"] .active-journey-heading.has-conversation .active-journey-name-row h1 {
+  font-size: 1.08rem;
+  max-width: none;
+}
+
+.app-shell[data-application-layout="compact"] .active-journey-heading.has-conversation .active-journey-place {
+  margin: 0;
+  min-width: 0;
+  order: 2;
+}
+
 .app-shell[data-application-layout="compact"] .active-journey-folder {
   flex: 0 1 auto;
   margin: 0;

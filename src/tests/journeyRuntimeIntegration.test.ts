@@ -104,8 +104,9 @@ describe("Journey runtime integration guardrails", () => {
   it("keeps an active Desktop Conversation title visible while its transcript scrolls", () => {
     expect(appSource).toContain('<section className="chat-shell"');
     expect(appSource).not.toContain("has-conversation-detail");
-    expect(appSource).toContain('operationalChatSelected && messages.length > 0 && selectedConversationEntry?.kind === "desktop_conversation"');
-    expect(appSource).toContain('className="active-conversation-context"');
+    // CR342: the title is the headline of the header, drawn by ActiveJourneyHeading, for either kind of conversation.
+    expect(appSource).toContain("operationalChatSelected && messages.length > 0 && selectedConversationEntry");
+    expect(appSource).toContain("<ActiveJourneyHeading");
     expect(appSource).toContain("selectedConversationEntry.title");
     expect(appSource).toContain("<ConversationDetailHeader");
     expect(appSource).toContain("entry={selectedConversationEntry}");

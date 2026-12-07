@@ -2299,30 +2299,43 @@ button.journey-agent-status:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.active-conversation-context {
+/* CR342: with a conversation open its title is the headline; the Journey's name and folder are the one
+   small line above it, the name in the secondary colour, the folder quiet beside it. */
+.active-journey-place {
   align-items: baseline;
-  color: var(--text-muted);
   display: flex;
   gap: 8px;
-  margin-top: 8px;
-  max-width: min(58vw, 720px);
+  margin-bottom: 4px;
   min-width: 0;
 }
-.active-conversation-context span {
+.active-journey-place-name {
   color: var(--accent);
   flex: 0 0 auto;
-  font-size: 0.61rem;
+  font-size: 0.82rem;
   font-weight: 650;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
-.active-conversation-context strong {
-  color: var(--text);
-  font-size: 0.78rem;
-  font-weight: 540;
+.active-journey-place-separator {
+  color: var(--text-muted);
+  flex: 0 0 auto;
+  font-size: 0.82rem;
+}
+.active-journey-place .active-journey-folder {
+  flex: 0 1 auto;
+  margin: 0;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.active-journey-place .active-journey-folder-prefix {
+  display: none;
+}
+.active-journey-heading.has-conversation .active-journey-name-row h1 {
+  color: var(--text);
+  font-size: 1.85rem;
+  font-weight: 650;
+  max-width: min(58vw, 760px);
 }
 
 .active-journey-icon {
@@ -8313,7 +8326,7 @@ dd {
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) :where(.eyebrow, .message-role, .journey-documentation-root, .inline-link) {
+) :where(.eyebrow, .active-journey-place-name, .message-role, .journey-documentation-root, .inline-link) {
   color: var(--light-accent);
 }
 
