@@ -25,7 +25,7 @@ import { defaultBaseUrl, manifestFor, manifestPaths, webRootForBaseUrl } from ".
 import { assertBaseUrlAgreement, deriveRetainedVersions, evidenceSlug } from "./release_deploy.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const defaultSigningKey = `${process.env.HOME}/.mirror-desktop-updater/alpha/updater.key`;
+export const defaultSigningKey = `${process.env.HOME}/.mirror-desktop-updater/alpha/updater.key`;
 
 // `{{target}}` is the operating system alone unless the application sets another target; the
 // architecture-qualified path is published too, as it is for macOS.
@@ -210,7 +210,7 @@ export function stageWindowsPublication({ version, currentVersions, installer, s
   };
 }
 
-function shellQuote(value) {
+export function shellQuote(value) {
   return `'${String(value).replace(/'/g, `'"'"'`)}'`;
 }
 
@@ -287,13 +287,13 @@ export async function verifyPublishedWindowsEndpoints({
   return { status: "verified", checks, artifact, downloadAlias: { ...download, url: aliasUrl, version: alias.version, installerUrl: download.url, checksumsUrl } };
 }
 
-async function defaultFetchJson(url) {
+export async function defaultFetchJson(url) {
   const response = await fetch(url, { headers: { "cache-control": "no-cache" } });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
 }
 
-async function defaultFetchBinary(url) {
+export async function defaultFetchBinary(url) {
   const response = await fetch(url, { headers: { "cache-control": "no-cache" } });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return Buffer.from(await response.arrayBuffer());

@@ -37,6 +37,10 @@ Once installed, Nautilus updates itself: the version chip offers the update. Uni
 
 Both addresses exist from the first release published through the Windows route. A tagged release reaches Windows through that second route, described in the [Windows release guide](docs/release/windows-release.md): CI builds the installer from the tag without the updater key, and the publisher signs it locally, publishes it beside the macOS artifacts and verifies what installed Windows applications poll and what `get.ps1` reads.
 
+## Linux
+
+A Linux build exists as an x86_64 AppImage, a Preview proven on one Linux Mint 22 machine; no release has been published for Linux yet. It needs a setuid `fusermount` (the `fuse3` package) to mount itself and updates itself by replacing its own file, so it belongs in a folder you can write. How a tagged release reaches Linux, what it needs from the machine and what is not covered are in the [Linux release guide](docs/release/linux-release.md).
+
 ## Trusted self-update discovery
 
 The read-only self-update discovery contract lives in [docs/update/trusted-self-update.md](docs/update/trusted-self-update.md). It defines the update manifest, compatibility decision and no-mutation boundary before any download or installation work.

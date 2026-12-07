@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "architecture": "x86_64",
+  "buildRunner": "ubuntu-22.04",
+  "minimumGlibc": "2.35",
+  "webkit2gtk": "4.1",
+  "mountHelper": {
+    "command": "fusermount",
+    "package": "fuse3",
+    "setuid": true
+  }
+}
