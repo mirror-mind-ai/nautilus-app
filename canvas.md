@@ -14,7 +14,7 @@
 | ↳　CR326 · Add the Voice Component to the arm64 Build | 🟡 captured |
 | ↳　CR327 · Open a File by Double-Clicking It in the Tree | 🟡 planned · nada construído |
 | ↳　CR358 · Rethink the Expand Preview and Show Workspace Tree Buttons | 🟡 planned · nada construído · associada à CR327 |
-| ↳　CR359 · Leave No Empty Code Box Where an Ariad Block Was | 🟡 planned · nada construído · a forma exata da mensagem não foi vista |
+| ↳　CR359 · Leave No Empty Code Box Where an Ariad Block Was | 🟡 planned · nada construído · causa achada na mensagem gravada (card em caixa dentro de cerca) |
 | ↳　CR341 · Keep the End and the Motion of a Turn on the Conversation's Line in Activity | 🟡 planned · nada construído · para construir com a CR343 e a CR342 |
 | ↳　CR342 · Make the Conversation's Title the Headline of the Active Journey | 🟡 planned · nada construído · visual, a ajustar na tela |
 | ↳　CR343 · Write the Canvas Prompts in the Journey's Language | 🟡 captured · o texto em português ainda precisa da aprovação do Navigator |
