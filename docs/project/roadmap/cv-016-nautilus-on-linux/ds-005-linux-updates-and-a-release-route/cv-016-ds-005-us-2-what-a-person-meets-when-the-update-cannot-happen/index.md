@@ -2,7 +2,7 @@
 
 # CV-016.DS-005.US-2 - What a Person Meets When the Update Cannot Happen
 
-**Status:** 🟡 Planned. Opened by [CR355](../../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr355-see-the-refusals-of-the-linux-update.md) on 2026-12-06.
+**Status:** 🔵 In progress. Opened by [CR355](../../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr355-see-the-refusals-of-the-linux-update.md) on 2026-12-06.
 **Type:** User Story
 
 ---
