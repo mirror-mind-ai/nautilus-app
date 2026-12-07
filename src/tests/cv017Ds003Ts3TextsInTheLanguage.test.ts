@@ -155,17 +155,18 @@ describe("CV-017.DS-003.TS-3 the briefing check in either language", () => {
 });
 
 describe("CV-017.DS-003.TS-3 the canvas prompts name the Journey's language", () => {
-  const PT_RULE = "Language. This Journey's language is Brazilian Portuguese (`pt-BR`). Write everything in it,\n`canvas.md` and `canvas-instructions.md` included, whatever the language of this message. Do not\ntranslate anything into English.";
+  // CR343: a Brazilian Portuguese Journey no longer gets the rule: its prompts are written in Portuguese.
+  const ES_RULE = "Language. This Journey's language is Spanish (`es`). Write everything in it,\n`canvas.md` and `canvas-instructions.md` included, whatever the language of this message. Do not\ntranslate anything into English.";
 
-  it("end with the rule naming the language the app keeps", () => {
-    expect(composeCanvasTeachingPrompt("Diário de leitura", undefined, PORTUGUESE).endsWith(`\n\n${PT_RULE}`)).toBe(true);
-    expect(composeCanvasRedrawPrompt("Diário de leitura", undefined, PORTUGUESE).endsWith(`\n\n${PT_RULE}`)).toBe(true);
+  it("end with the rule naming the language the app keeps, when the app has no text in it", () => {
+    expect(composeCanvasTeachingPrompt("Diario", undefined, SPANISH).endsWith(`\n\n${ES_RULE}`)).toBe(true);
+    expect(composeCanvasRedrawPrompt("Diario", undefined, SPANISH).endsWith(`\n\n${ES_RULE}`)).toBe(true);
   });
 
   it("take the kept language over the description's excerpt", () => {
-    const prompt = composeCanvasTeachingPrompt("Diário de leitura", "Livros do curso.", PORTUGUESE);
-    expect(prompt).not.toContain("Livros do curso.");
-    expect(prompt.endsWith(PT_RULE)).toBe(true);
+    const prompt = composeCanvasTeachingPrompt("Diario", "Libros del curso.", SPANISH);
+    expect(prompt).not.toContain("Libros del curso.");
+    expect(prompt.endsWith(ES_RULE)).toBe(true);
   });
 
   it("leave out the sentence about English for an English Journey", () => {

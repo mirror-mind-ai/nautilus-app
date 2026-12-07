@@ -8476,6 +8476,7 @@ export function App({ model }: AppProps) {
               <EmptyDesktopConversation
                 entry={selectedConversationEntry}
                 journeyName={selectedJourneyItem.name}
+                language={selectedJourneyLanguage}
                 historicalSegments={{
                   count: historicalSegmentCount,
                   state: historicalSegmentState,
@@ -8489,6 +8490,7 @@ export function App({ model }: AppProps) {
               <JourneyArrivalSurface
                 journeyName={selectedJourneyItem.name}
                 stage={selectedJourneyItem.stage}
+                language={selectedJourneyLanguage}
                 onChoose={(text) => { setOpeningPlacement(undefined); setJourneyComposerDraft(selectedJourney, text); }}
               />
             ) : null}

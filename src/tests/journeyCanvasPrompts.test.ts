@@ -105,10 +105,12 @@ describe("both canvas prompts", () => {
 
 describe("canvas teaching prompt", () => {
   it("captures intent before drawing anything", () => {
-    expect(flat(teaching)).toMatch(/before drawing anything, ask me what belongs on it/i);
-    // It should also offer its own reading, since the vida-economica agent proved that an agent
-    // invited to propose proposes well.
-    expect(flat(teaching)).toMatch(/tell me what you think belongs there/i);
+    // CR343: the agent proposes first, as a dashboard, and then asks what else belongs.
+    expect(flat(teaching)).toMatch(/before drawing anything, propose to me what belongs on it/i);
+    // It offers its own reading, since the vida-economica agent proved that an agent invited to
+    // propose proposes well.
+    expect(flat(teaching)).toMatch(/saying what you think belongs there/i);
+    expect(flat(teaching)).toMatch(/ask me what else belongs/i);
   });
 
   it("asks for standing instructions and is honest about what reads them", () => {
@@ -129,14 +131,15 @@ describe("canvas teaching prompt", () => {
    * have had to invent one, and a Journey's root loader file would have been edited for nothing.
    */
   it("does not ask the agent to wire a pointer into context it supposedly loads", () => {
-    // Naming JOURNEY.md as a landmark for the root is fine and helps the agent find the place.
-    // Naming a loader file is not, because that is only ever a request to wire a pointer into it.
+    // Naming a loader file is not fine, because that is only ever a request to wire a pointer into it.
+    // CR343: JOURNEY.md is not named either, a stale file in many Journeys; the root is enough.
     for (const loader of ["AGENTS.md", "CLAUDE.md", "GEMINI.md"]) {
       expect(teaching).not.toContain(loader);
       expect(redraw).not.toContain(loader);
     }
     expect(flat(teaching)).not.toMatch(/point at|pointer|context you actually load|instructions you actually load/i);
-    expect(flat(teaching)).toContain("beside JOURNEY.md");
+    expect(teaching).not.toContain("JOURNEY.md");
+    expect(flat(teaching)).toContain("at the root of this Journey");
   });
 
   it("asks for short instructions about what and when, not a specification of form", () => {
