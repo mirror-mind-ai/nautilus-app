@@ -36,8 +36,23 @@ calendar's result.
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| [CV-020.DS-003.TS-1](cv-020-ds-003-ts-1-pis-mcp-warning-reaches-the-actions/index.md) | Pi's MCP Warning Reaches the Actions | Technical Story | The event mapping turns Pi's "MCP servers need attention" notice into a failed action in the turn's list, without the line that points at `/mcp`; other notices stay dropped | 🔵 In progress |
-| [CV-020.DS-003.TS-2](cv-020-ds-003-ts-2-the-nested-call-format-is-pinned/index.md) | The Nested Call Format Is Pinned | Technical Story | A test feeds the mapping the events of a `codemode` call that holds an MCP call, as Pi 1.4.0 sent them, and expects the two operations with their own ids and statuses | 🔵 In progress |
+| [CV-020.DS-003.TS-1](cv-020-ds-003-ts-1-pis-mcp-warning-reaches-the-actions/index.md) | Pi's MCP Warning Reaches the Actions | Technical Story | The event mapping turns Pi's "MCP servers need attention" notice into a failed action in the turn's list, without the line that points at `/mcp`; other notices stay dropped | 🟠 Implemented on the branch |
+| [CV-020.DS-003.TS-2](cv-020-ds-003-ts-2-the-nested-call-format-is-pinned/index.md) | The Nested Call Format Is Pinned | Technical Story | A test feeds the mapping the events of a `codemode` call that holds an MCP call, as Pi 1.4.0 sent them, and expects the two operations with their own ids and statuses | 🟠 Implemented on the branch |
+
+## What Was Built (2026-12-08)
+
+On the branch `cv-020-a-failed-server-is-said`, cut from `origin/main` and brought to `main`'s head (`be75b79c`). `mapMcpNotice`
+in `src/agent/piProcessStream.ts` maps an `extension_ui_request` that is a `notify`, of type `warning`, whose text begins
+`MCP `, to an `operation_update` named `MCP`, `failed`, `isError`, id `mcp-notice-<Pi's id>`, output the notice without
+its `Run /mcp to fix.` line. Everything else Pi sends in that family is dropped, as before.
+
+**Tests.** Three in `src/tests/piProcessStream.test.ts`. The notice test was seen failing first. The other two pass before
+and after, because they pin what already holds (other notices and requests stay dropped; a call nested in `codemode` is one
+more operation with its own id): they are contract tests, not red-first ones. Whole TypeScript suite 453 files, 3,876 passed,
+10 skipped; `npm run build` passes. No Rust file changed.
+
+**Not shown:** the action in the dev app with a server that cannot start. Whether the live view and the Activity draw a
+failed action named `MCP` well is read from how they draw any failed tool, not seen.
 
 ## Done Condition
 

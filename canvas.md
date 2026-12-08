@@ -46,8 +46,8 @@
 
 🔵 CV-020 · The Person's MCP Servers in a Turn · DS-001 e DS-002 concluídas
  ├─ 🔵 DS-003 · A Failed Server Is Said · reduzida pelo Navigator
- │   ├─ 🔵 TS-1 · Pi's MCP Warning Reaches the Actions · testes primeiro
- │   └─ 🔵 TS-2 · The Nested Call Format Is Pinned · testes primeiro
+ │   ├─ 🟠 TS-1 · Pi's MCP Warning Reaches the Actions · 🧪 no ramo, fora da main
+ │   └─ 🟠 TS-2 · The Nested Call Format Is Pinned · 🧪 no ramo, fora da main
  └─ 🟡 DS-004 · Say What Is Loaded
 ```
 

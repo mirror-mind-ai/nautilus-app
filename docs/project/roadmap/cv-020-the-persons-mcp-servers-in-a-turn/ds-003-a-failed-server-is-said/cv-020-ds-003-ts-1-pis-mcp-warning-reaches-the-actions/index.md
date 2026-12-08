@@ -2,7 +2,7 @@
 
 # CV-020.DS-003.TS-1 - Pi's MCP Warning Reaches the Actions
 
-**Status:** 🔵 In progress
+**Status:** 🟠 Implemented on the branch, not merged
 **Type:** Technical Story
 
 ---

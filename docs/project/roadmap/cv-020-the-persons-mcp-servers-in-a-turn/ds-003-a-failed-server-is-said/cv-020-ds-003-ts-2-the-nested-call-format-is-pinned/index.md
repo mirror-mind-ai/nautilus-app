@@ -2,7 +2,7 @@
 
 # CV-020.DS-003.TS-2 - The Nested Call Format Is Pinned
 
-**Status:** 🔵 In progress
+**Status:** 🟠 Implemented on the branch, not merged
 **Type:** Technical Story
 
 ---
