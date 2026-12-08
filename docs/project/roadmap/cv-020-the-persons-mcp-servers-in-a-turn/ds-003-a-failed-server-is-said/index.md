@@ -54,6 +54,22 @@ more operation with its own id): they are contract tests, not red-first ones. Wh
 **Not shown:** the action in the dev app with a server that cannot start. Whether the live view and the Activity draw a
 failed action named `MCP` well is read from how they draw any failed tool, not seen.
 
+## Run by the Navigator in the dev app (2026-12-08)
+
+Two screenshots and a server log; the test `~/.pi/agent/mcp.json` held a server `broken` (a command that does not exist) and, in the
+second run, also `good` (a small echo server).
+
+- **A failed server alone.** A turn that said only "oi" showed one action, `MCP`, FAILED, with the text `MCP servers need
+  attention:` and `broken: failed: spawn /nonexistent/cv020-broken-server ENOENT`. No `Run /mcp to fix.` line. The agent
+  answered normally.
+- **A failed and a good server together.** The turn that asked for the echo of `good` showed `MCP` FAILED and, below it, the
+  agent's own actions (`Thinking`, 4 tools), and the answer `echo: olá`. The server's log shows `initialize`, `tools/list`,
+  `tools/call echo` and the folder the server ran in: **the Journey's own folder**, which settles what DS-002's run left read
+  from CR176 and not observed.
+- **One thing the screenshot shows and I did not plan for:** in the second turn the `MCP` item is **collapsed**: its header
+  and FAILED are visible, its text is not until it is opened. In the first turn it was the only action and was open. Whether
+  that is the app's default for any failed tool beside other actions, or specific to this one, was not checked.
+
 ## Done Condition
 
 Both tests green in the whole suite, seen failing first; the Navigator sees the failed-server action in the dev app with a
