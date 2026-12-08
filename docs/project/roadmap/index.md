@@ -36,6 +36,7 @@ The transfer record is [Nautilus Harness to Mirror Desktop Transfer](../history/
 | [CV-016](cv-016-nautilus-on-linux/index.md) | Nautilus on Linux | A person on a common Linux desktop installs Nautilus for Mirror as one file, connects to their Mirror and works in their Journeys with updates, and is told plainly what the Linux build does not yet do | 🔵 In progress |
 | [CV-017](cv-017-journeys-ready-to-work-in/index.md) | Journeys Ready to Work In | A person who creates a Journey and presses Start and set up finds it ready to work in: its own folder, the project, process and product files, a briefing around a working agreement in the Journey's language, and a canvas from the first day | 🔵 In progress |
 | [CV-018](cv-018-nautilus-on-apple-silicon/index.md) | Nautilus on Apple Silicon | A person with an Apple chip Mac downloads the build made for it from the site and updates it from the app with the archive of the same architecture, while Intel and Windows are served as before |
+| [CV-019](cv-019-the-nautilus-manual/index.md) | The Nautilus Manual | One manual, read two ways: on GitHub by a person, and, in its essential part shipped with the app, by the agent inside it, which answers questions about the product and its technical side without access to the repository | 🟡 Candidate |
 
 ## Delivery Arc — Operable Agent Cockpit
 
