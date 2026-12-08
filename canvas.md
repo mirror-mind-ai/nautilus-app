@@ -45,7 +45,9 @@
      └─ 🟡 US-1 · Choose Your Mac on the Site
 
 🔵 CV-020 · The Person's MCP Servers in a Turn · DS-001 e DS-002 concluídas
- ├─ 🟡 DS-003 · What the Surface Shows
+ ├─ 🔵 DS-003 · A Failed Server Is Said · reduzida pelo Navigator
+ │   ├─ 🔵 TS-1 · Pi's MCP Warning Reaches the Actions · testes primeiro
+ │   └─ 🔵 TS-2 · The Nested Call Format Is Pinned · testes primeiro
  └─ 🟡 DS-004 · Say What Is Loaded
 ```
 
