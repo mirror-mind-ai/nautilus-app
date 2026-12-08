@@ -2,7 +2,7 @@
 
 # CV-020.DS-002.US-1 - A Test Server Called From the Dev App
 
-**Status:** 🔵 Steps 1 and 2 run by the Navigator on 2026-12-08; step 3 (the person's switch) not run
+**Status:** 🟠 Steps 1 to 3 run by the Navigator in the dev app on 2026-12-08; waiting for the Navigator's word to close
 **Type:** User Story
 
 ---
@@ -55,6 +55,12 @@ The same file is read by the person's own Pi in a terminal, which would start th
 - **Step 2, seen in a screenshot and a log.** With a `.pi/mcp.json` in the Journey's folder declaring `proj` (a server that
   writes to a log when it starts), a new turn answered that it reaches one server, `test`; `/tmp/cv020-us1.log` stayed empty.
   The file was removed afterwards and the folder listed.
-- **Step 3 not run:** it edits the person's `settings.json`; it waits for the Navigator's word.
+- **Step 3, seen in a screenshot.** With `"extensions": ["-builtin:mcp"]` added to the person's `~/.pi/agent/settings.json`
+  (a copy kept first), a new conversation asked for the echo tool. The agent said it did not have the tool bound in the
+  session. **It then worked around it:** it found the server in `mcp.json` and called `tools/call` over stdio by itself
+  (six actions, through a shell), and answered `Echo: olá`. So Pi's MCP was off, as the switch asks, and the agent still
+  reached the server by hand: a person's agent with a shell can start any server it can read. That is the shell's reach,
+  not a defect of this story, and it is why the check is "the tool is not bound", not "the server never runs". The file was
+  restored from the copy and its hash compared (equal) afterwards.
 - **Not shown:** that the turn's working folder was the Journey's folder (read from CR176, not observed here); the build in
   the screenshots is the one the Navigator opened, not checked by me.
