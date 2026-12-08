@@ -2,7 +2,7 @@
 
 # CR360: Carry Pi's MCP Servers into a Turn
 
-**Status:** captured 2026-12-08; evaluated against the code, nothing built, waiting for the Navigator's choice of scope
+**Status:** promoted 2026-12-08 to [CV-020](../../roadmap/cv-020-the-persons-mcp-servers-in-a-turn/index.md), at the Navigator's word: "Vamos fazer via CV, ao invés de CR. As decisões são: global, só turnos mediados, meça primeiro." The work continues there
 **Driver:** Navigator
 **Requested:** on 2026-12-08, in this Journey: "Evaluate this request and prepare a CR for us to implement", with a request written in another Journey (a draft, not yet sent): that a Nautilus turn load Pi's built-in MCP and read the servers from `~/.pi/agent/mcp.json`, so that a Journey can use external tools (the first is a calendar, reading and creating events).
 

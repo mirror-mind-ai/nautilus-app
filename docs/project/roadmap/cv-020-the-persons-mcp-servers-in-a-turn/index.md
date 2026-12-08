@@ -1,0 +1,65 @@
+[< Roadmap](../index.md)
+
+# CV-020 - The Person's MCP Servers in a Turn
+
+**Status:** 🔵 In progress. Captured on 2026-12-08 from [CR360](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr360-carry-pis-mcp-servers-into-a-turn.md),
+which the Navigator moved here ("Vamos fazer via CV, ao invés de CR"), with the three decisions below; DS-001, the
+measurement, is pulled. No branch yet: the first story that changes code cuts `cv-020-the-persons-mcp-servers-in-a-turn`
+from `origin/main`.
+
+## Outcome
+
+A person who has written MCP servers in their own Pi configuration (`~/.pi/agent/mcp.json`) finds those servers'
+tools in a Nautilus turn, as they are in Pi on its own, and a server that does not start never takes a turn down
+with it. Nothing a Journey's folder holds can add a server.
+
+## Why (Navigator, 2026-12-08)
+
+A request written in another Journey asks that a Journey be able to use external tools, the first being a calendar
+(reading and creating events). Pi 1.4.0, which the app embeds, has MCP built in; the app's mediated turn switches it
+off with `--no-extensions` and never names it back.
+
+## Decisions (Navigator, 2026-12-08)
+
+| Decision | Reason |
+|----------|--------|
+| Global: the servers of the person's own `~/.pi/agent/mcp.json` load in every mediated turn | It is the rule the app already follows for the person's global Pi extensions |
+| Mediated turns only; not compaction, titles or the other Pi runs | A server is a process and a start cost; those runs call no tools |
+| Measure first, in a sandbox, before anything is built | As CR176 did: changing what a turn loads changes what it may run |
+
+## What Is Known (read from the code and from Pi's own documentation, 2026-12-08)
+
+- `mediated_turn_flags` (`src-tauri/src/main.rs`) gives a mediated turn `--no-approve --no-extensions` and then one
+  `--extension` per global extension; nothing names a built-in.
+- Pi 1.4.0 has four built-in extensions (`dist/extensions/index.js`): `llama.cpp`, `codemode`, `tool-search` and
+  `mcp`. `--no-extensions` turns them all off, not only `mcp`.
+- Pi's `docs/mcp.md`: the user file is `~/.pi/agent/mcp.json`; a project's `.pi/mcp.json` is read **only after
+  project trust**. A server's default exposure is `codemode`: its tools are not declared to the model but called
+  from `codemode` scripts; `deferred` needs `tool_search`; only `direct` declares a tool like a built-in one. So
+  naming `builtin:mcp` alone may leave the tools unreachable.
+- An installed extension that registers `/mcp` replaces the built-in support. Pi writes `~/.pi/agent/mcp.log` and,
+  for OAuth servers, `~/.pi/agent/mcp-auth.json`.
+- A turn's `HOME` is the person's; its `PATH` is the app's own search list (`runtime_search_directories`), which
+  holds `/usr/local/bin`, `/opt/homebrew/bin` and the usual version managers' shims.
+
+## Not in This Capability
+
+A per-Journey switch or configuration; a server's own authorization (a browser sign-in is the server's and Pi's);
+any calendar server; a settings screen to edit `mcp.json`; MCP in compaction, titles or other Pi runs.
+
+## Delivery Stories
+
+| Code | Story | Outcome | Status |
+|------|-------|---------|--------|
+| [CV-020.DS-001](ds-001-measure-before-the-flag/index.md) | Measure Before the Flag | The app's own Pi, in a throwaway home, answers what each flag set loads, whether a project file can add a server under `--no-approve`, what a start costs and what a failing server does | 🔵 In progress |
+| CV-020.DS-002 | A Turn Loads the Person's Servers | The mediated turn names the built-ins the measurement says are needed, and only the mediated turn does, by test | 🟡 Candidate |
+| CV-020.DS-003 | What the Surface Shows | An MCP tool call reads well in the live view and the Activity, and a server that failed to start is said once on the turn | 🟡 Candidate |
+| CV-020.DS-004 | Say What Is Loaded | The guide for people who bring their own Pi setup says what is loaded, from where, and what is not | 🟡 Candidate |
+
+DS-002 to DS-004 are named, not planned: the measurement may change them.
+
+## Done Condition
+
+In the dev app, a test server written in a throwaway `~/.pi/agent/mcp.json` is called by a mediated turn; a server
+written in a Journey folder's `.pi/mcp.json` is not started; a server that exits at once leaves the turn running and
+says so; compaction and title runs start no server.
