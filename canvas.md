@@ -45,7 +45,7 @@
      └─ 🟡 US-1 · Choose Your Mac on the Site
 
 🔵 CV-020 · The Person's MCP Servers in a Turn · global, só turnos mediados
- ├─ 🔵 DS-001 · Measure Before the Flag · medição no sandbox em curso
+ ├─ 🔵 DS-001 · Measure Before the Flag · medida no macOS · espera a sua leitura
  ├─ 🟡 DS-002 · A Turn Loads the Person's Servers
  ├─ 🟡 DS-003 · What the Surface Shows
  └─ 🟡 DS-004 · Say What Is Loaded
