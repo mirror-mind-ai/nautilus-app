@@ -15,11 +15,11 @@ function render(conversation?: { kind: "desktop_conversation" | "mirror_history"
 }
 
 describe("CR342: with a conversation open, its title is the headline of the active Journey", () => {
-  const html = render({ kind: "desktop_conversation", title: "Melhorias Pontuais" });
+  const html = render({ kind: "desktop_conversation", title: "Release planning" });
 
   it("makes the conversation's title the h1, and nothing else a headline", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toMatch(/<h1[^>]*>Melhorias Pontuais<\/h1>/);
+    expect(html).toMatch(/<h1[^>]*>Release planning<\/h1>/);
   });
 
   it("shows neither the label Desktop Conversation nor the eyebrow Active journey", () => {
@@ -29,12 +29,12 @@ describe("CR342: with a conversation open, its title is the headline of the acti
   });
 
   it("keeps the accessible name that says what the headline is", () => {
-    expect(html).toMatch(/<h1[^>]*aria-label="Active Desktop Conversation: Melhorias Pontuais"/);
+    expect(html).toMatch(/<h1[^>]*aria-label="Active Desktop Conversation: Release planning"/);
     expect(render({ kind: "mirror_history", title: "Old talk" })).toMatch(/<h1[^>]*aria-label="Active Mirror Conversation: Old talk"/);
   });
 
   it("carries the full title as a tooltip, for when it is cut", () => {
-    expect(html).toMatch(/<h1[^>]*title="Melhorias Pontuais"/);
+    expect(html).toMatch(/<h1[^>]*title="Release planning"/);
   });
 
   it("puts the Journey's name, then its folder, on one line above the headline", () => {
