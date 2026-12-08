@@ -10,6 +10,7 @@ Release notes are local preparation artifacts. Creating or editing them does not
 
 ## Releases
 
+- [v0.4.0-alpha.38 · The conversation comes first](v0.4.0-alpha.38.md) · The open conversation's title is the headline of the header; in Activity the end and the motion of a turn sit on the conversation's line; a file opens with a double-click, prompts and starting messages follow the Journey's language, and an Ariad block leaves no empty code box.
 - [v0.4.0-alpha.37 · Nautilus for Mirror on Linux, as a Preview](v0.4.0-alpha.37.md) · A Linux build as an AppImage, tried on one Linux Mint 22 machine: it opens a Mirror, keeps your Journeys and updates itself in place; it needs `fuse3`. On macOS and Windows only the provider list changes (CV-016).
 - [v0.4.0-alpha.36 · A native Apple Silicon build begins, and nothing else changes](v0.4.0-alpha.36.md) · Nothing changes in the app you have; the release also carries a native Apple chip build, tried with one tester and not on the site yet, which updates through a lane of its own (CV-018).
 - [v0.4.0-alpha.35 · A field that remembers, and a viewer that shows more](v0.4.0-alpha.35.md) · The Agentic Field keeps the open folders, the file, the preview and each Journey's tab, also after the app is closed (CR320); its tree's menu opens an item, takes a file to the Composer and copies a full path, and a shown file has a button for its folder (CR321, CR323); the viewer draws images and shows any text file (CR322); a cut thought says what the app kept (CR319)
