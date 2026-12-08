@@ -835,4 +835,67 @@ describe("Pi process stream adapter", () => {
     expect(prompt).toContain("The selected Journey ID for this turn is exactly: nautilus-harness");
     expect(prompt).toContain("Explicit Navigator intent:\natualize as sínteses desta jornada");
   });
+  // CV-020.DS-003.TS-1: Pi tells the person that an MCP server failed with an RPC `notify`, once at
+  // the start of its process. The app dropped it, so a broken server read as an agent with no tool.
+  const mcpNotice = (message: string, id = "notice-1", notifyType = "warning") =>
+    JSON.stringify({ type: "extension_ui_request", id, method: "notify", message, notifyType });
+
+  it("turns Pi's MCP failure notice into a failed action, without the line that points at /mcp", () => {
+    const notice = [
+      "MCP servers need attention:",
+      "  missing: failed: spawn /nonexistent/mcp-server ENOENT",
+      "  quits: failed: MCP connection closed",
+      "Run /mcp to fix.",
+    ].join("\n");
+
+    expect(mapPiProcessEventToStreamEvents({ kind: "stdout", content: `${mcpNotice(notice)}\n` })).toEqual([
+      {
+        type: "operation_update",
+        operation: {
+          id: "mcp-notice-notice-1",
+          name: "MCP",
+          status: "failed",
+          output: [
+            "MCP servers need attention:",
+            "  missing: failed: spawn /nonexistent/mcp-server ENOENT",
+            "  quits: failed: MCP connection closed",
+          ].join("\n"),
+          isError: true,
+        },
+      },
+    ]);
+  });
+
+  it("drops every other Pi notice and every other extension request", () => {
+    const lines = [
+      mcpNotice("probe: connected, 1 tools (codemode)", "n-2", "info"),
+      mcpNotice("Some other extension warns", "n-3"),
+      JSON.stringify({ type: "extension_ui_request", id: "n-4", method: "setStatus", statusKey: "x", statusText: "y" }),
+    ].join("\n");
+
+    expect(mapPiProcessEventToStreamEvents({ kind: "stdout", content: `${lines}\n` })).toEqual([]);
+  });
+
+  // CV-020.DS-003.TS-2: the events Pi 1.4.0 sent (measured in DS-001) for a `codemode` call that holds
+  // an MCP call. The inner call has its own id, `<parent>/<n>`, and names its parent.
+  it("lists a call nested in codemode as its own operation, beside its parent", () => {
+    const lines = [
+      { type: "tool_execution_start", toolCallId: "call_1", toolName: "codemode", args: { code: "return await tools.mcp__test__echo({message:\"hi\"})" } },
+      { type: "tool_execution_start", toolCallId: "call_1/1", parentToolCallId: "call_1", toolName: "mcp__test__echo", args: { message: "hi" } },
+      { type: "tool_execution_end", toolCallId: "call_1/1", parentToolCallId: "call_1", toolName: "mcp__test__echo", result: { content: [{ type: "text", text: "Echo: hi" }] }, isError: false, durationMs: 3 },
+      { type: "tool_execution_end", toolCallId: "call_1", toolName: "codemode", result: { content: [{ type: "text", text: "Script completed" }] }, isError: false, durationMs: 90 },
+    ].map((event) => JSON.stringify(event)).join("\n");
+
+    const events = mapPiProcessEventToStreamEvents({ kind: "stdout", content: `${lines}\n` });
+    const operations = events.flatMap((event) => (event.type === "operation_update" ? [event.operation] : []));
+
+    expect(operations.map((operation) => [operation.id, operation.name, operation.status])).toEqual([
+      ["call_1", "codemode", "running"],
+      ["call_1/1", "mcp__test__echo", "running"],
+      ["call_1/1", "mcp__test__echo", "completed"],
+      ["call_1", "codemode", "completed"],
+    ]);
+    expect(operations[2]).toMatchObject({ output: "Echo: hi", isError: false });
+    expect(events).toHaveLength(4);
+  });
 });
