@@ -7,6 +7,46 @@ pub struct GlobalExtensionResolution {
     pub skipped: Vec<String>,
 }
 
+pub struct BuiltinResolution {
+    pub entries: Vec<String>,
+    pub skipped: Vec<String>,
+}
+
+/// CV-020.DS-002: the Pi built-ins that carry a person's MCP servers to a turn. `codemode` and
+/// `tool-search` are how the model reaches the servers' tools; `mcp` alone leaves them unreachable.
+const MCP_BUILTINS: [&str; 3] = ["mcp", "codemode", "tool-search"];
+
+/// CV-020.DS-002: `--no-extensions` turns Pi's built-ins off, so a turn names them back, except the
+/// ones the person switched off with `-builtin:<name>` in their user settings, which Pi on its own
+/// honours and an explicit `--extension` would override.
+pub fn resolve_mcp_builtins(pi_agent_dir: &Path) -> BuiltinResolution {
+    let mut resolution = BuiltinResolution { entries: Vec::new(), skipped: Vec::new() };
+    let settings_path = pi_agent_dir.join("settings.json");
+    let switched_off: Vec<String> = if settings_path.is_file() {
+        match fs::read(&settings_path).ok().and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok()) {
+            Some(settings) => settings
+                .get("extensions")
+                .and_then(Value::as_array)
+                .map(|entries| entries.iter().filter_map(Value::as_str).map(str::to_string).collect())
+                .unwrap_or_default(),
+            None => {
+                resolution.skipped.push(
+                    "Global Pi settings could not be read; MCP servers were not loaded.".to_string(),
+                );
+                return resolution;
+            }
+        }
+    } else {
+        Vec::new()
+    };
+    for name in MCP_BUILTINS {
+        if !switched_off.iter().any(|entry| entry == &format!("-builtin:{name}")) {
+            resolution.entries.push(format!("builtin:{name}"));
+        }
+    }
+    resolution
+}
+
 const CONVERSATION_WRITER_MARKER: &str = "mirror-logger";
 const MIRROR_PACKAGE: &str = "mirror-mind";
 const EXTENSION_FILE_SUFFIXES: [&str; 4] = [".ts", ".js", ".mjs", ".cjs"];
@@ -275,6 +315,44 @@ mod tests {
         let resolution = resolve_global_pi_extensions(&agent);
         assert!(resolution.entries.is_empty());
         assert!(resolution.skipped.is_empty());
+        fs::remove_dir_all(agent).unwrap();
+    }
+
+    fn builtins(resolution: &BuiltinResolution) -> Vec<&str> {
+        resolution.entries.iter().map(String::as_str).collect()
+    }
+
+    #[test]
+    fn without_settings_a_turn_gets_pis_three_mcp_built_ins() {
+        let agent = fixture_dir("builtins-none");
+        let resolution = resolve_mcp_builtins(&agent);
+        assert_eq!(builtins(&resolution), vec!["builtin:mcp", "builtin:codemode", "builtin:tool-search"]);
+        assert!(resolution.skipped.is_empty());
+        write(&agent.join("settings.json"), r#"{"packages":["npm:pi-gmail"],"extensions":["+builtin:mcp","./local.ts"]}"#);
+        assert_eq!(builtins(&resolve_mcp_builtins(&agent)), vec!["builtin:mcp", "builtin:codemode", "builtin:tool-search"]);
+        fs::remove_dir_all(agent).unwrap();
+    }
+
+    #[test]
+    fn a_built_in_the_person_switched_off_stays_off() {
+        // DS-001: Pi on its own honours `-builtin:mcp`; an explicit `--extension` would not.
+        let agent = fixture_dir("builtins-off");
+        write(&agent.join("settings.json"), r#"{"extensions":["-builtin:mcp"]}"#);
+        assert_eq!(builtins(&resolve_mcp_builtins(&agent)), vec!["builtin:codemode", "builtin:tool-search"]);
+        write(&agent.join("settings.json"), r#"{"extensions":["-builtin:codemode","-builtin:tool-search","-builtin:llama.cpp"]}"#);
+        assert_eq!(builtins(&resolve_mcp_builtins(&agent)), vec!["builtin:mcp"]);
+        fs::remove_dir_all(agent).unwrap();
+    }
+
+    #[test]
+    fn unreadable_settings_load_no_built_in_and_say_so() {
+        // The person's switch cannot be known, so nothing they may have switched off is switched on.
+        let agent = fixture_dir("builtins-unreadable");
+        write(&agent.join("settings.json"), "{ not json");
+        let resolution = resolve_mcp_builtins(&agent);
+        assert!(resolution.entries.is_empty());
+        assert_eq!(resolution.skipped.len(), 1);
+        assert!(resolution.skipped[0].contains("MCP"), "{}", resolution.skipped[0]);
         fs::remove_dir_all(agent).unwrap();
     }
 }

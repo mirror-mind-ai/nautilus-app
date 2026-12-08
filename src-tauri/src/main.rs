@@ -8681,13 +8681,19 @@ fn update_claude_before_turn(app: &AppHandle) -> Result<(), String> {
 
 /// The flags a Mirror-mediated turn adds: approval, no auto-discovered extensions, and the profile's
 /// extensions named explicitly (conversation writers and Mirror's package already refused; the
-/// app's own Anthropic provider first when installed, CR173).
-fn mediated_turn_flags(global_extensions: &[PathBuf]) -> Vec<String> {
+/// app's own Anthropic provider first when installed, CR173), then Pi's MCP built-ins the person
+/// keeps (CV-020.DS-002).
+fn mediated_turn_flags(global_extensions: &[PathBuf], mcp_builtins: &[String]) -> Vec<String> {
     // CR176: `--no-approve` declines project trust, so a Journey's project never loads its `.pi/`.
+    // CV-020.DS-001 measured that it also keeps a project's `.pi/mcp.json` out under a trusted parent.
     let mut flags = vec!["--no-approve".to_string(), "--no-extensions".to_string()];
     for entry in global_extensions {
         flags.push("--extension".to_string());
         flags.push(entry.to_string_lossy().into_owned());
+    }
+    for builtin in mcp_builtins {
+        flags.push("--extension".to_string());
+        flags.push(builtin.clone());
     }
     flags
 }
@@ -9102,10 +9108,20 @@ fn run_pi_process_unguarded(
                 Vec::new()
             }
         };
+        let mcp_builtins = match active_runtime_channel().map(|profile| profile.pi_mcp_builtins()) {
+            Ok(resolution) => {
+                for note in resolution.skipped {
+                    emit(&app, &authority, PiProcessEventKind::Stderr, note);
+                }
+                resolution.entries
+            }
+            // The profile's failure is already said with the global extensions above.
+            Err(_) => Vec::new(),
+        };
         // CV-010.DS-005 slice 2e: no Mirror skills. On the 0.2 line they came from the Python
         // checkout's `.pi/skills` and drove `uv run python -m memory`; a 0.3 home has neither, and
         // Mirror context returns through the host in phase 3.
-        args.extend(mediated_turn_flags(&global_extensions));
+        args.extend(mediated_turn_flags(&global_extensions, &mcp_builtins));
         start_timer.mark("extensions");
     }
     // CV-010.DS-005 slice 3d: Mirror's context before the model, never in place of the turn. The
@@ -15571,6 +15587,8 @@ mod tests {
         assert!(args.windows(2).any(|pair| pair[0] == "--extension"
             && pair[1] == "/home/.pi/agent/npm/node_modules/pi-claude-bridge"));
         assert!(args.contains(&"--no-extensions".to_string()));
+        // CV-020.DS-002: a compaction calls no tools and starts no MCP server.
+        assert!(!args.iter().any(|arg| arg.starts_with("builtin:")));
         assert!(args.windows(2).any(|pair| pair[0] == "--session" && pair[1] == "/sessions/one.jsonl"));
         // It is an RPC invocation that may act, and it never prints a turn.
         assert!(args.windows(2).any(|pair| pair[0] == "--mode" && pair[1] == "rpc"));
@@ -17663,9 +17681,37 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
 
     #[test]
     fn a_mediated_turn_loads_no_mirror_skill_and_names_its_extensions() {
-        let args = mediated_turn_flags(&[PathBuf::from("/x/ext/index.ts")]);
+        let args = mediated_turn_flags(&[PathBuf::from("/x/ext/index.ts")], &[]);
         // CR176: `--no-approve`, so a project's `.pi/` settings, skills and packages never load.
         assert_eq!(args, vec!["--no-approve", "--no-extensions", "--extension", "/x/ext/index.ts"]);
+    }
+
+    #[test]
+    fn a_mediated_turn_names_pis_mcp_built_ins_beside_no_approve() {
+        // CV-020.DS-002: `--no-extensions` turns Pi's built-ins off too; the turn names back the
+        // ones the person's settings keep. `--no-approve` stays: it is what keeps a Journey
+        // folder's `.pi/mcp.json` out, even under a parent folder the person trusted (DS-001).
+        let builtins = vec!["builtin:mcp".to_string(), "builtin:codemode".to_string(), "builtin:tool-search".to_string()];
+        let args = mediated_turn_flags(&[PathBuf::from("/x/ext/index.ts")], &builtins);
+        assert_eq!(
+            args,
+            vec![
+                "--no-approve", "--no-extensions", "--extension", "/x/ext/index.ts",
+                "--extension", "builtin:mcp", "--extension", "builtin:codemode", "--extension", "builtin:tool-search",
+            ]
+        );
+    }
+
+    #[test]
+    fn only_the_mediated_turn_resolves_pis_mcp_built_ins() {
+        // CV-020.DS-002: compaction, titles, session provisioning and the model catalog call no
+        // tools, so they start no MCP server.
+        // The turn is the one caller of `mediated_turn_flags` (`turn_start_timing` pins it there).
+        let source = production_source();
+        assert_eq!(source.matches("pi_mcp_builtins()").count(), 1, "one call site");
+        assert_eq!(source.matches("mediated_turn_flags(").count(), 2, "its declaration and the turn");
+        assert!(source.contains("mediated_turn_flags(&global_extensions, &mcp_builtins)"), "the turn passes them");
+        assert!(!source.contains("\"builtin:"), "no built-in is named by hand in production code");
     }
 
     #[test]
