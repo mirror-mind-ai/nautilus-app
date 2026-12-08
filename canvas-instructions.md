@@ -17,8 +17,8 @@ O Canvas tem três seções, nesta ordem (a terceira desde 2026-11-22, a pedido 
 3. `## Pendências`
 
 **O Canvas é só quadro.** Não escreva linhas de abertura, foco, `Próximo passo`, narrativa ou
-qualquer seção em prosa. Fora dos títulos de seção e dos cabeçalhos de tabela, **todo conteúdo vive
-dentro de tabelas**. Um parágrafo no Canvas é um defeito. As três tabelas usam `Item | Estado`.
+qualquer seção em prosa. Fora dos títulos de seção, **todo conteúdo vive dentro de tabelas, ou, no
+Roadmap, dentro da árvore**. Um parágrafo no Canvas é um defeito. Workbench e Pendências usam `Item | Estado`.
 
 ### Células
 
@@ -37,15 +37,22 @@ justificativa nem história.
 
 ### Roadmap
 
-- Uma linha por Capability Value que não esteja Done, e abaixo dela uma linha `↳` por Delivery Story
-  que não esteja Done.
-- CVs e DSs Done não aparecem, nem como contagem.
-- **Árvore de uma CV.** Só a Delivery Story em andamento abre os detalhes: abaixo dela, uma linha `↳↳`
-  por Technical Story (TS) ou User Story (US) já escrita, com o código da fonte (`DS-001.TS-1`) e o que
-  falta para ela. As demais Delivery Stories ficam colapsadas, numa linha só, sem TS nem US, mesmo que
-  existam. Em andamento é a DS em que o Navigator está trabalhando agora, planejando ou executando; quando
-  ele muda de DS, o Canvas muda de DS. O Canvas não cria TS nem US para preencher a árvore: a história
-  existe como pasta no roadmap antes de aparecer aqui.
+O Roadmap é a única seção que **não é tabela**: é uma árvore num bloco de código, porque o renderer do
+Canvas não tem listas aninhadas e uma tabela não mostra hierarquia (o Navigator, 2026-12-08: "tá uma
+tabela flat"). Um bloco de código guarda os espaços e os traços.
+
+- Uma linha raiz por Capability Value que não esteja Done: `emoji CV-0NN · Título · fato de estado`.
+  Uma CV sem Delivery Story aberta a mostrar fica numa linha só. CVs Done não aparecem, nem como contagem.
+- Abaixo da CV, uma linha por Delivery Story que não esteja Done, com `├─` e `└─` (o último ramo usa `└─`).
+- **Árvore de uma CV.** Só a Delivery Story em andamento abre os detalhes: abaixo dela, uma linha por
+  Technical Story (TS) ou User Story (US) já escrita, com o código curto da fonte (`TS-1`, `US-2`) e o que
+  falta para ela, recuada com `│   ` quando a DS tem irmãs depois dela e com cinco espaços quando é a última.
+  As demais Delivery Stories ficam colapsadas, numa linha só, sem TS nem US, mesmo que existam. Em andamento
+  é a DS em que o Navigator está trabalhando agora, planejando ou executando; quando ele muda de DS, o
+  Canvas muda de DS. O Canvas não cria TS nem US para preencher a árvore: a história existe como pasta no
+  roadmap antes de aparecer aqui.
+- Uma linha em branco separa uma CV da seguinte quando a anterior tem ramos. Mantenha as linhas curtas:
+  o estado é um fato, não evidência.
 
 ### Pendências
 

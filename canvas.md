@@ -16,30 +16,34 @@
 
 ## Roadmap
 
-| Item | Estado |
-| --- | --- |
-| **CV-009 · Trusted macOS Distribution** | 🟡 Planned · aguarda a Apple |
-| ↳　DS-001 · Software Zen Publisher and Credential Custody | 🟡 Planned |
-| ↳　DS-002 · Signed macOS Release Runner | 🟡 Planned |
-| ↳　DS-003 · Notarized Artifact Verification and Promotion | 🟡 Planned |
-| **CV-011 · Embedded Pi** | 🟡 Candidate · depois do lançamento, após a CV-009 |
-| **CV-012 · A Canonical Core and Extensions** | 🟡 Candidate · extensões depois do lançamento |
-| **CV-014 · A Demonstration Video** | 🟡 Candidate · 7 DS · DS-001 é um protótipo de poucos segundos de ponta a ponta |
-| **CV-015 · Personas Beside Journeys** | 🟡 Candidate · de volta ao design · DS-001 é o desenho no papel |
-| **CV-016 · Nautilus on Linux** | 🔵 In progress · a DS-001 a DS-004 integradas na `main` (sem push) · a DS-005 concluída e integrada (`a567a853`) · `main` enviada à GitHub, workflow Linux verde (run 47809063146) · alpha.37 publicada e verificada nas quatro rotas (macOS, Windows, arm64, Linux; tag em `adec960c`, ramo `release/v0.4.0-alpha.37` até `6c5665ba`), ramo mesclado na `main` (`6ae44fe8`, sem push) · o AppImage publicado baixou, conferiu o hash e abriu na bancada · instalação do zero pelo site provada numa VM limpa (do download ao turno) · o duplo clique só abre depois de marcar o arquivo como executável, e o site não diz isso · falta ver uma atualização real pelo endpoint · o AppImage roda e se atualiza na bancada; falta a primeira publicação e a voz (DS-006) |
-| ↳　DS-006 · Voice on Linux | 🟡 Candidate · pode seguir o primeiro lançamento |
-| ↳　DS-007 · Say What Linux Is | 🟡 Candidate |
-| **CV-017 · Journeys Ready to Work In** | 🔵 In progress · a DS-001 a DS-004 concluídas · as outras três não selecionadas |
-| ↳　DS-005 · What the Canvas Shows on Day One | 🟡 Candidate · a US-1 não depende de nada |
-| ↳　DS-006 · Existing Journeys Under the Same Agreement | 🟡 Candidate · depois da DS-004 |
-| ↳　DS-007 · A Journey Icon From an SVG | 🟡 Candidate · por último |
-| **CV-018 · Nautilus on Apple Silicon** | 🔵 In progress · aprovada em 2026-12-04 · a DS-001 a DS-003 concluídas · a DS-004 e a DS-005 em curso |
-| ↳　DS-004 · The First arm64 Release, to Its One Tester | 🔵 In progress |
-| ↳↳　DS-004.TS-1 · The arm64 Steps in the Release Procedure | 🟠 Implemented · na `main` desde `2563f1d9` |
-| ↳↳　DS-004.US-2 · The Update to the Next Release | 🟡 Candidate |
-| ↳　DS-005 · The Site Offers Both | 🔵 In progress |
-| ↳↳　DS-005.TS-1 · The Hand-off to the Website Journey | 🟡 Candidate |
-| ↳↳　DS-005.US-1 · Choose Your Mac on the Site | 🟡 Candidate |
+```
+🟡 CV-009 · Trusted macOS Distribution · aguarda a Apple
+ ├─ 🟡 DS-001 · Software Zen Publisher and Credential Custody
+ ├─ 🟡 DS-002 · Signed macOS Release Runner
+ └─ 🟡 DS-003 · Notarized Artifact Verification and Promotion
+
+🟡 CV-011 · Embedded Pi · depois do lançamento, após a CV-009
+🟡 CV-012 · A Canonical Core and Extensions · extensões depois do lançamento
+🟡 CV-014 · A Demonstration Video · 7 DS · DS-001 é um protótipo de poucos segundos
+🟡 CV-015 · Personas Beside Journeys · de volta ao design · DS-001 é o desenho no papel
+
+🔵 CV-016 · Nautilus on Linux · DS-001 a DS-005 concluídas e na main · alpha.37 e alpha.38 publicadas
+ ├─ 🟡 DS-006 · Voice on Linux
+ └─ 🟡 DS-007 · Say What Linux Is
+
+🔵 CV-017 · Journeys Ready to Work In · DS-001 a DS-004 concluídas
+ ├─ 🟡 DS-005 · What the Canvas Shows on Day One · a US-1 não depende de nada
+ ├─ 🟡 DS-006 · Existing Journeys Under the Same Agreement · depois da DS-004
+ └─ 🟡 DS-007 · A Journey Icon From an SVG · por último
+
+🔵 CV-018 · Nautilus on Apple Silicon · aprovada em 2026-12-04 · DS-001 a DS-003 concluídas
+ ├─ 🔵 DS-004 · The First arm64 Release, to Its One Tester
+ │   ├─ 🟠 TS-1 · The arm64 Steps in the Release Procedure · na main desde 2563f1d9
+ │   └─ 🟡 US-2 · The Update to the Next Release
+ └─ 🔵 DS-005 · The Site Offers Both
+     ├─ 🟡 TS-1 · The Hand-off to the Website Journey
+     └─ 🟡 US-1 · Choose Your Mac on the Site
+```
 
 ## Pendências
 
