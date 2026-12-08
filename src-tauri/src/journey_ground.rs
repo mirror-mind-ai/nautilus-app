@@ -115,17 +115,43 @@ fn level_state(path: &Path) -> Result<bool, String> {
 
 /// What is on the disk at the three levels a ground touches, read before anything is made.
 struct Checked {
-    base: PathBuf,
-    base_exists: bool,
+    /// The folders missing above the Journey's own, the shallowest first: its parent, and the
+    /// parent's when that is missing too inside `within`.
+    bases_missing: Vec<PathBuf>,
     folder_exists: bool,
     levels_missing: Vec<PathBuf>,
 }
 
+/// The folders that would have to be made above the Journey's, the shallowest first. One missing
+/// level is made anywhere, as it always was. More than one only inside `within`, the app's own folder
+/// for Journeys (`~/Mirror Journeys`), where a turn already makes `~/Mirror Journeys/<journey>` on
+/// first use; elsewhere a missing level above that is a path the person did not ask for, and stays
+/// refused (#42).
+fn bases_missing(base: &Path, within: Option<&Path>) -> Result<Vec<PathBuf>, String> {
+    if level_state(base)? {
+        return Ok(Vec::new());
+    }
+    let mut missing = vec![base.to_path_buf()];
+    loop {
+        let below = missing.last().expect("one folder at least").clone();
+        let above = below.parent().ok_or_else(|| format!("{} has no parent folder.", below.display()))?;
+        if level_state(above)? {
+            break;
+        }
+        if !within.is_some_and(|root| above.starts_with(root)) {
+            return Err(format!("{} does not exist, so {} cannot be made in it.", above.display(), below.display()));
+        }
+        missing.push(above.to_path_buf());
+    }
+    missing.reverse();
+    Ok(missing)
+}
+
 /// Every level is checked before the first is made, so a refusal leaves the disk as it was.
-fn check_ground(folder: &Path) -> Result<Checked, String> {
+fn check_ground(folder: &Path, within: Option<&Path>) -> Result<Checked, String> {
     let base = folder.parent().ok_or_else(|| format!("{} has no parent folder.", folder.display()))?.to_path_buf();
-    let base_exists = level_state(&base)?;
-    let folder_exists = base_exists && level_state(folder)?;
+    let bases_missing = bases_missing(&base, within)?;
+    let folder_exists = bases_missing.is_empty() && level_state(folder)?;
     let mut levels_missing = Vec::new();
     for level in LEVELS {
         let path = folder.join(level);
@@ -133,13 +159,7 @@ fn check_ground(folder: &Path) -> Result<Checked, String> {
             levels_missing.push(path);
         }
     }
-    if !base_exists {
-        let above = base.parent().ok_or_else(|| format!("{} has no parent folder.", base.display()))?;
-        if !level_state(above)? {
-            return Err(format!("{} does not exist, so {} cannot be made in it.", above.display(), base.display()));
-        }
-    }
-    Ok(Checked { base, base_exists, folder_exists, levels_missing })
+    Ok(Checked { bases_missing, folder_exists, levels_missing })
 }
 
 fn make_folder(path: &Path, made: &mut Vec<PathBuf>) -> Result<(), String> {
@@ -151,12 +171,19 @@ fn make_folder(path: &Path, made: &mut Vec<PathBuf>) -> Result<(), String> {
 /// The first step of a create: make the Journey's folder, and nothing in it. The Core registers only
 /// a folder that exists, so the folder has to be there first; the levels and the starting files wait
 /// until the Core has accepted the Journey, so that a refusal has only an empty folder to undo.
-/// Returns the folders this call made, the one above the Journey's first when that was missing too.
+/// Returns the folders this call made, the shallowest first: the ones above the Journey's that were
+/// missing, then the Journey's own.
 pub(crate) fn prepare_ground(folder: &Path) -> Result<Vec<PathBuf>, String> {
-    let checked = check_ground(folder)?;
+    prepare_ground_within(folder, None)
+}
+
+/// `prepare_ground`, allowed to make more than one missing level above the Journey's folder inside
+/// `within` (see `bases_missing`).
+pub(crate) fn prepare_ground_within(folder: &Path, within: Option<&Path>) -> Result<Vec<PathBuf>, String> {
+    let checked = check_ground(folder, within)?;
     let mut made = Vec::new();
-    if !checked.base_exists {
-        make_folder(&checked.base, &mut made)?;
+    for base in &checked.bases_missing {
+        make_folder(base, &mut made)?;
     }
     if !checked.folder_exists {
         make_folder(folder, &mut made)?;
@@ -167,10 +194,10 @@ pub(crate) fn prepare_ground(folder: &Path) -> Result<Vec<PathBuf>, String> {
 /// Make the levels and the files that are missing in `folder`. Never overwrites: a file that is
 /// there is left alone and said so.
 pub(crate) fn create_ground(folder: &Path, files: &[(&'static str, String)]) -> Result<GroundCreated, String> {
-    let checked = check_ground(folder)?;
+    let checked = check_ground(folder, None)?;
     let mut folders_created = Vec::new();
-    if !checked.base_exists {
-        make_folder(&checked.base, &mut folders_created)?;
+    for base in &checked.bases_missing {
+        make_folder(base, &mut folders_created)?;
     }
     if !checked.folder_exists {
         make_folder(folder, &mut folders_created)?;
@@ -402,7 +429,8 @@ pub(crate) fn prepare_from_input(input: &GroundInput<'_>) -> Result<Prepared, St
         Some(chosen) => journey_workspace::chosen_folder(chosen, input.mirror_home)?,
         None => planned_folder(input)?,
     };
-    let folders_created = prepare_ground(&folder)?;
+    let journeys_folder = input.user_home.join(journey_workspace::NEUTRAL_FOLDER);
+    let folders_created = prepare_ground_within(&folder, Some(&journeys_folder))?;
     remember_prepared(&folder, folders_created.clone());
     Ok(Prepared { folder, folders_created })
 }
@@ -802,6 +830,86 @@ mod tests {
         assert_eq!(made.folder, house.join("garden"));
         assert!(house.join("garden").is_dir(), "the folder exists, so the Core can register it");
         assert!(!house.join("garden/project").exists(), "the levels and the files wait for the registration");
+    }
+
+    /// #42: on a machine where `~/Mirror Journeys` does not exist yet, the parent the New Journey form opens
+    /// with is the home's first Journey, which has no folder of its own. Its folder is planned inside
+    /// `~/Mirror Journeys`, so two levels are missing above the new Journey's folder.
+    fn first_journey_under_the_default_parent(label: &str) -> (PathBuf, PathBuf, PathBuf, Value) {
+        let root = scratch(label);
+        let user_home = root.join("home");
+        let mirror_home = root.join("mirror-home");
+        fs::create_dir_all(&user_home).unwrap();
+        fs::create_dir_all(&mirror_home).unwrap();
+        let roots = json!([{ "id": "personal-growth", "children": [] }]);
+        (root, user_home, mirror_home, roots)
+    }
+
+    #[test]
+    fn the_first_journey_on_a_new_machine_is_made_under_the_parent_the_form_opens_with() {
+        let (_root, user_home, mirror_home, roots) = first_journey_under_the_default_parent("first-journey");
+        let input = GroundInput {
+            slug: "garden", name: "The Garden", description: "Vegetables.", parent_id: Some("personal-growth"),
+            folder: None, roots: roots.as_array().unwrap(), mirror_home: &mirror_home, user_home: &user_home, date: DATE,
+        };
+        let neutral = user_home.join("Mirror Journeys");
+        let parent = neutral.join("personal-growth");
+        let folder = parent.join("garden");
+
+        let made = prepare_from_input(&input).unwrap();
+
+        assert_eq!(made.folder, folder);
+        assert_eq!(made.folders_created, vec![neutral.clone(), parent.clone(), folder.clone()], "made from the shallowest, so a refusal removes from the deepest");
+        let settled = settle_ground(&folder, Outcome::Registered, &starting_files("The Garden", "Vegetables.", DATE)).unwrap();
+        assert_eq!(settled.created.len(), 5);
+        for relative in FIVE {
+            assert!(folder.join(relative).is_file(), "{relative}");
+        }
+    }
+
+    #[test]
+    fn a_refusal_of_the_first_journey_takes_back_every_folder_it_made() {
+        let (root, user_home, mirror_home, roots) = first_journey_under_the_default_parent("first-journey-refused");
+        let before = tree_of(&root);
+        let input = GroundInput {
+            slug: "garden", name: "The Garden", description: "", parent_id: Some("personal-growth"),
+            folder: None, roots: roots.as_array().unwrap(), mirror_home: &mirror_home, user_home: &user_home, date: DATE,
+        };
+        let made = prepare_from_input(&input).unwrap();
+
+        let settled = settle_ground(&made.folder, Outcome::Refused, &starting_files("The Garden", "", DATE)).unwrap();
+
+        assert!(settled.kept.is_empty(), "{:?}", settled.kept);
+        assert_eq!(tree_of(&root), before, "~/Mirror Journeys too goes back to not existing");
+    }
+
+    #[test]
+    fn missing_levels_outside_the_journeys_folder_are_still_refused() {
+        let root = scratch("outside-neutral");
+        let neutral = root.join("home").join("Mirror Journeys");
+        fs::create_dir_all(root.join("home")).unwrap();
+        let folder = root.join("Work").join("house").join("garden");
+        let before = tree_of(&root);
+
+        let refused = prepare_ground_within(&folder, Some(&neutral)).unwrap_err();
+
+        assert!(refused.contains(&root.join("Work").display().to_string()) && refused.contains("cannot be made"), "{refused}");
+        assert_eq!(tree_of(&root), before, "nothing is made where the person did not ask for a folder");
+    }
+
+    #[test]
+    fn inside_the_journeys_folder_a_link_on_the_way_is_still_refused() {
+        let root = scratch("neutral-file");
+        let user_home = root.join("home");
+        fs::create_dir_all(&user_home).unwrap();
+        fs::write(user_home.join("Mirror Journeys"), "a file where the folder would go").unwrap();
+        let neutral = user_home.join("Mirror Journeys");
+        let before = tree_of(&root);
+
+        let refused = prepare_ground_within(&neutral.join("personal-growth").join("garden"), Some(&neutral)).unwrap_err();
+
+        assert!(refused.contains("is not a folder"), "{refused}");
+        assert_eq!(tree_of(&root), before);
     }
 
     #[test]
