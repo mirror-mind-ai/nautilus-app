@@ -46,8 +46,8 @@
 
 🔵 CV-020 · The Person's MCP Servers in a Turn · DS-001 concluída
  ├─ 🔵 DS-002 · A Turn Loads the Person's Servers
- │   ├─ 🔵 TS-1 · The Mediated Turn Names Pi's MCP Built-ins · testes primeiro
- │   └─ 🟡 US-1 · A Test Server Called From the Dev App
+ │   ├─ 🟠 TS-1 · The Mediated Turn Names Pi's MCP Built-ins · 🧪 no ramo 66872bc5, fora da main
+ │   └─ 🟡 US-1 · A Test Server Called From the Dev App · roteiro pronto, falta o mcp.json de teste
  ├─ 🟡 DS-003 · What the Surface Shows
  └─ 🟡 DS-004 · Say What Is Loaded
 ```

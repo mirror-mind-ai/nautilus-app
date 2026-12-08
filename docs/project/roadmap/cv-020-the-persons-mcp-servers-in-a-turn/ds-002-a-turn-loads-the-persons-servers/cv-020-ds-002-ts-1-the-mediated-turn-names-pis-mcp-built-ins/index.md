@@ -2,7 +2,7 @@
 
 # CV-020.DS-002.TS-1 - The Mediated Turn Names Pi's MCP Built-ins
 
-**Status:** 🔵 In progress
+**Status:** 🟠 Implemented on the branch (`66872bc5`), not merged; record in [the story](../index.md#what-was-built-ts-1-2026-12-08)
 **Type:** Technical Story
 
 ---

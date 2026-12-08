@@ -17,7 +17,7 @@ without MCP.
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
 | [CV-020.DS-002.TS-1](cv-020-ds-002-ts-1-the-mediated-turn-names-pis-mcp-built-ins/index.md) | The Mediated Turn Names Pi's MCP Built-ins | Technical Story | `mediated_turn_flags` names `builtin:mcp`, `builtin:codemode` and `builtin:tool-search` beside `--no-approve`, minus those the person's user settings switch off, and no other Pi invocation names them | 🔵 In progress |
-| [CV-020.DS-002.US-1](cv-020-ds-002-us-1-a-test-server-called-from-the-dev-app/index.md) | A Test Server Called From the Dev App | User Story | The Navigator calls a test server from a dev-app turn, and sees a project file's server and a switched-off server stay out | 🟡 Candidate |
+| [CV-020.DS-002.US-1](cv-020-ds-002-us-1-a-test-server-called-from-the-dev-app/index.md) | A Test Server Called From the Dev App | User Story | The Navigator calls a test server from a dev-app turn, and sees a project file's server and a switched-off server stay out | 🟡 Candidate, script ready |
 
 ## Plan (from DS-001's measurement)
 
@@ -41,6 +41,28 @@ Compaction (`manual_compaction_args`), the title run, session provisioning and t
 **Not in this story:** Pi's notice of a failed server, still dropped by the app (DS-003); the look of a `codemode`
 call in the live view (DS-003); Windows and Linux runs (the CI runs the Rust suite on both; the behaviour of Pi there
 is not measured).
+
+## What Was Built (TS-1, 2026-12-08)
+
+On the branch `cv-020-the-persons-mcp-servers-in-a-turn`, commit `66872bc5`, cut from `origin/main` at `e46109c5`.
+
+- `resolve_mcp_builtins` (`src-tauri/src/pi_global_extensions.rs`) returns `builtin:mcp`, `builtin:codemode` and
+  `builtin:tool-search`, minus each one whose exact `-builtin:<name>` is in the user settings' `extensions`; settings
+  that exist and cannot be read give none and a note, said on the turn like the global extensions' notes.
+- `RuntimeChannelProfile::pi_mcp_builtins` reads them from the bound person's `.pi/agent`.
+- `mediated_turn_flags` takes them and names them after the global extensions, beside `--no-approve` and
+  `--no-extensions`; the turn is its one caller.
+
+**Tests first.** Five new or changed Rust tests, compiled against empty stubs and seen failing (five failed, the two
+already-passing guards passed), then green: the turn's exact flags; the person's switch; no settings; unreadable
+settings; one call site for the built-ins, none named by hand, and none in compaction's arguments. Two structural
+tests that quote the turn's call were updated (`turn_start_timing.rs`, `mirrorMediatedInvocation.test.ts`).
+
+**Suites, in a clean environment:** Rust 684 passed, 15 ignored, 0 failed; TypeScript 453 files, 3,873 passed,
+10 skipped; `npm run build` passes.
+
+**What this does not show:** that a real turn in the app reaches a server. That is US-1. Windows and Linux: the CI
+runs the Rust suite there; Pi's behaviour there is not measured.
 
 ## Done Condition
 
