@@ -134,10 +134,12 @@ import {
   type PiInvocationAuthorityInspection,
 } from "./piInvocationOccupancy";
 import {
+  conversationFollowBehavior,
   deriveConversationRecenterState,
   isConversationNearBottom,
   nextConversationAutoFollow,
 } from "./conversationAutoFollow";
+import { followConversationEnd } from "./conversationEndPin";
 import {
   conversationScrollAnchorCorrection,
   selectConversationScrollAnchor,
@@ -1442,11 +1444,21 @@ export function App({ model }: AppProps) {
     { journeyId: "", status: "loading", content: "" },
   );
   const chatStreamRef = useRef<HTMLElement | null>(null);
+  // The scroller as state too: the setup screens render instead of it, so it is mounted after App is.
+  const [chatStreamElement, setChatStreamElement] = useState<HTMLElement | null>(null);
+  const attachChatStream = useCallback((element: HTMLElement | null) => {
+    chatStreamRef.current = element;
+    setChatStreamElement(element);
+  }, []);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const composerInputRef = useRef<HTMLTextAreaElement | null>(null);
   // CR084: mirrors the scroll position reactively so the recenter control can react to it.
   const [conversationAwayFromEnd, setConversationAwayFromEnd] = useState(false);
   const chatAutoFollowRef = useRef(true);
+  // Where the conversation was at the last scroll, so a scroll toward the end is not read as the person
+  // leaving it; and whether the view is arriving at a Journey's conversation, which jumps to its end.
+  const chatLastScrollTopRef = useRef(0);
+  const chatArrivingRef = useRef(true);
   // CR125: where the reader was last known to be looking, so a settling turn cannot take it away.
   const chatAnchorRef = useRef<ConversationScrollAnchor | undefined>(undefined);
   const journeyMenuRef = useRef<HTMLDivElement | null>(null);
@@ -2606,6 +2618,7 @@ export function App({ model }: AppProps) {
       chatAutoFollowRef.current,
       { type: "journey_changed" },
     );
+    chatArrivingRef.current = true;
     if (composerDraftsLoaded) {
       setVisibleComposerDraft(composerDraftsRef.current[selectedJourney] ?? "");
     }
@@ -3704,11 +3717,19 @@ export function App({ model }: AppProps) {
 
     const frame = requestAnimationFrame(() => {
       if (chatAutoFollowRef.current) {
-        chatEnd.scrollIntoView({ block: "end", behavior: isStreaming ? "auto" : "smooth" });
+        chatEnd.scrollIntoView({ block: "end", behavior: conversationFollowBehavior({ arriving: chatArrivingRef.current, streaming: isStreaming }) });
+        if (messages.length > 0) chatArrivingRef.current = false;
       }
     });
     return () => cancelAnimationFrame(frame);
   }, [messages, isStreaming, runtimeProjection]);
+
+  // While the view follows the end, what grows without a new message (the second read of the history, a
+  // summary that unfolds, an answer laid out late) keeps the end in view too.
+  useEffect(() => {
+    if (!chatStreamElement) return;
+    return followConversationEnd(chatStreamElement, () => chatAutoFollowRef.current);
+  }, [chatStreamElement]);
 
   useEffect(() => {
     let disposed = false;
@@ -8417,7 +8438,7 @@ export function App({ model }: AppProps) {
             role="tabpanel"
             aria-label="Conversation"
             hidden={conversationSurfaceHidden}
-            ref={chatStreamRef}
+            ref={attachChatStream}
             onScroll={(event) => {
               const container = event.currentTarget;
               const metrics = {
@@ -8427,8 +8448,9 @@ export function App({ model }: AppProps) {
               };
               chatAutoFollowRef.current = nextConversationAutoFollow(
                 chatAutoFollowRef.current,
-                { type: "scroll", metrics },
+                { type: "scroll", metrics, previousScrollTop: chatLastScrollTopRef.current },
               );
+              chatLastScrollTopRef.current = container.scrollTop;
               // CR125: the reader has just said where they are, which replaces whatever the last
               // settlement recorded.
               chatAnchorRef.current = selectConversationScrollAnchor(measureChatAnchors(container));
