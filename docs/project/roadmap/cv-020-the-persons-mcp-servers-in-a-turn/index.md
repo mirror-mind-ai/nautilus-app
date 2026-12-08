@@ -4,7 +4,7 @@
 
 **Status:** 🔵 In progress. Captured on 2026-12-08 from [CR360](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr360-carry-pis-mcp-servers-into-a-turn.md),
 which the Navigator moved here ("Vamos fazer via CV, ao invés de CR"), with the three decisions below. DS-001, the
-measurement, is Done (accepted 2026-12-08); DS-002 is Done (merged into `main` as `83375fbb`, 2026-12-08); DS-003, reduced by the Navigator the same day, is pulled on the branch `cv-020-a-failed-server-is-said` (worktree `~/.cache/nautilus-cv020`).
+measurement, is Done (accepted 2026-12-08); DS-002 is Done (merged into `main` as `83375fbb`, 2026-12-08); DS-003, reduced by the Navigator the same day, is Done (merged as `8837644b`). DS-004 is next.
 
 ## Outcome
 
@@ -52,7 +52,7 @@ any calendar server; a special chat surface for MCP use (decided out on 2026-12-
 |------|-------|---------|--------|
 | [CV-020.DS-001](ds-001-measure-before-the-flag/index.md) | Measure Before the Flag | The app's own Pi, in a throwaway home, answers what each flag set loads, whether a project file can add a server under `--no-approve`, what a start costs and what a failing server does | ✅ Done |
 | [CV-020.DS-002](ds-002-a-turn-loads-the-persons-servers/index.md) | A Turn Loads the Person's Servers | The mediated turn names `builtin:mcp`, `builtin:codemode` and `builtin:tool-search` beside `--no-approve`, leaves out the ones the person switched off in their own settings, and only the mediated turn does, by test | ✅ Done |
-| [CV-020.DS-003](ds-003-a-failed-server-is-said/index.md) | A Failed Server Is Said | Pi's notice that an MCP server failed, which the app drops today, is said on the turn, and the format of a call nested in `codemode` is pinned by a test | 🔵 In progress |
+| [CV-020.DS-003](ds-003-a-failed-server-is-said/index.md) | A Failed Server Is Said | Pi's notice that an MCP server failed, which the app drops today, is said on the turn, and the format of a call nested in `codemode` is pinned by a test | ✅ Done |
 | CV-020.DS-004 | Say What Is Loaded | The guide for people who bring their own Pi setup says what is loaded, from where, and what is not | 🟡 Candidate |
 
 DS-004 is named, not planned. DS-001's measurement already changed DS-002 (three built-ins, the person's switch honoured) and DS-003 (the dropped notice).

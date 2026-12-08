@@ -9,10 +9,11 @@
 | ↳　CR345 · Paste an Image on Linux Through the Native Clipboard | 🟡 captured · a webview do Linux não entrega a imagem colada · nada construído |
 | **RS032 · Nautilus on Linux: Updates and a Release Route** | 🔄 ativa · 1 captured · a CR352 a CR356 concluídas · uma CR por história da CV-016.DS-005 |
 | ↳　CR357 · Say Why a Linux Update Could Not Be Installed | 🟡 captured · achado da US-2 · nada construído |
-| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 2 captured |
+| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 1 in_progress · 3 captured |
 | ↳　CR325 · Keep the arm64 Bundle Building in CI | 🔵 in_progress · ramo `cr325-arm64-bundle-in-ci` (CV-018) |
 | ↳　CR326 · Add the Voice Component to the arm64 Build | 🟡 captured |
 | ↳　CR344 · Make a Bare Path with a Space in It a Link | 🟡 captured · achada na bancada Linux, vale em todos os sistemas · entra numa release de melhorias para todas as plataformas |
+| ↳　CR361 · Show Why a Tool Failed in the Chat | 🟡 captured · lida contra o código · o tratamento visual é a sua escolha |
 
 ## Roadmap
 
@@ -44,10 +45,7 @@
      ├─ 🟡 TS-1 · The Hand-off to the Website Journey
      └─ 🟡 US-1 · Choose Your Mac on the Site
 
-🔵 CV-020 · The Person's MCP Servers in a Turn · DS-001 e DS-002 concluídas
- ├─ 🔵 DS-003 · A Failed Server Is Said · reduzida pelo Navigator
- │   ├─ 🟠 TS-1 · Pi's MCP Warning Reaches the Actions · 🧪 no ramo, fora da main
- │   └─ 🟠 TS-2 · The Nested Call Format Is Pinned · 🧪 no ramo, fora da main
+🔵 CV-020 · The Person's MCP Servers in a Turn · DS-001 a DS-003 concluídas
  └─ 🟡 DS-004 · Say What Is Loaded
 ```
 

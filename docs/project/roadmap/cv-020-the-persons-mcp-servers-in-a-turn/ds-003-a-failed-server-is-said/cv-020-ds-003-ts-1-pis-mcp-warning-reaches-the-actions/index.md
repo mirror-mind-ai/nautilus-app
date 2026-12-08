@@ -2,7 +2,7 @@
 
 # CV-020.DS-003.TS-1 - Pi's MCP Warning Reaches the Actions
 
-**Status:** 🟠 Implemented on the branch, not merged
+**Status:** ✅ Done, merged as `8837644b` (code `5e83f059`)
 **Type:** Technical Story
 
 ---

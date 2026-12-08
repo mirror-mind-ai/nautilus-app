@@ -2,7 +2,7 @@
 
 # CV-020.DS-003 - A Failed Server Is Said
 
-**Status:** 🔵 In progress. Reduced by the Navigator on 2026-12-08 ("reduza a DS-003 ao aviso de falha e ao teste do
+**Status:** ✅ Done 2026-12-08, accepted by the Navigator ("Aceito a DS-003, feche e mescle"); merged into `main` with `--no-ff` as `8837644b` (code `5e83f059`); no push, release or publication. Reduced by the Navigator on 2026-12-08 ("reduza a DS-003 ao aviso de falha e ao teste do
 formato"); it was "What the Surface Shows". Built on the branch `cv-020-a-failed-server-is-said`
 (worktree `~/.cache/nautilus-cv020`), cut from `origin/main`.
 
@@ -36,8 +36,8 @@ calendar's result.
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| [CV-020.DS-003.TS-1](cv-020-ds-003-ts-1-pis-mcp-warning-reaches-the-actions/index.md) | Pi's MCP Warning Reaches the Actions | Technical Story | The event mapping turns Pi's "MCP servers need attention" notice into a failed action in the turn's list, without the line that points at `/mcp`; other notices stay dropped | 🟠 Implemented on the branch |
-| [CV-020.DS-003.TS-2](cv-020-ds-003-ts-2-the-nested-call-format-is-pinned/index.md) | The Nested Call Format Is Pinned | Technical Story | A test feeds the mapping the events of a `codemode` call that holds an MCP call, as Pi 1.4.0 sent them, and expects the two operations with their own ids and statuses | 🟠 Implemented on the branch |
+| [CV-020.DS-003.TS-1](cv-020-ds-003-ts-1-pis-mcp-warning-reaches-the-actions/index.md) | Pi's MCP Warning Reaches the Actions | Technical Story | The event mapping turns Pi's "MCP servers need attention" notice into a failed action in the turn's list, without the line that points at `/mcp`; other notices stay dropped | ✅ Done |
+| [CV-020.DS-003.TS-2](cv-020-ds-003-ts-2-the-nested-call-format-is-pinned/index.md) | The Nested Call Format Is Pinned | Technical Story | A test feeds the mapping the events of a `codemode` call that holds an MCP call, as Pi 1.4.0 sent them, and expects the two operations with their own ids and statuses | ✅ Done |
 
 ## What Was Built (2026-12-08)
 
@@ -74,3 +74,7 @@ second run, also `good` (a small echo server).
 
 Both tests green in the whole suite, seen failing first; the Navigator sees the failed-server action in the dev app with a
 server that cannot start.
+
+## Merge and what was left out (2026-12-08)
+
+Merged as `8837644b`, no conflict. On the merged result, in a clean environment: TypeScript 455 files, 3,878 passed, 10 skipped; `npm run build` passes; the Rust suite was not rerun, since no Rust file changed after DS-002's run (684 passed). The worktree and branch were removed and the test `~/.pi/agent/mcp.json` was deleted. **Left out, as a Change Request of its own:** the visual treatment of a tool that fails in the chat (the `MCP` item showed closed beside other actions): [CR361](../../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr361-show-why-a-tool-failed-in-the-chat.md).
