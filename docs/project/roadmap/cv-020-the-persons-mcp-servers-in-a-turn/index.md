@@ -3,9 +3,9 @@
 # CV-020 - The Person's MCP Servers in a Turn
 
 **Status:** 🔵 In progress. Captured on 2026-12-08 from [CR360](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr360-carry-pis-mcp-servers-into-a-turn.md),
-which the Navigator moved here ("Vamos fazer via CV, ao invés de CR"), with the three decisions below; DS-001, the
-measurement, is pulled. No branch yet: the first story that changes code cuts `cv-020-the-persons-mcp-servers-in-a-turn`
-from `origin/main`.
+which the Navigator moved here ("Vamos fazer via CV, ao invés de CR"), with the three decisions below. DS-001, the
+measurement, is Done (accepted 2026-12-08); DS-002 is pulled, on the branch `cv-020-the-persons-mcp-servers-in-a-turn`
+(worktree `~/.cache/nautilus-cv020`), cut from `origin/main`.
 
 ## Outcome
 
@@ -51,8 +51,8 @@ any calendar server; a settings screen to edit `mcp.json`; MCP in compaction, ti
 
 | Code | Story | Outcome | Status |
 |------|-------|---------|--------|
-| [CV-020.DS-001](ds-001-measure-before-the-flag/index.md) | Measure Before the Flag | The app's own Pi, in a throwaway home, answers what each flag set loads, whether a project file can add a server under `--no-approve`, what a start costs and what a failing server does | 🔵 In progress |
-| CV-020.DS-002 | A Turn Loads the Person's Servers | The mediated turn names `builtin:mcp`, `builtin:codemode` and `builtin:tool-search` beside `--no-approve`, leaves out the ones the person switched off in their own settings, and only the mediated turn does, by test | 🟡 Candidate |
+| [CV-020.DS-001](ds-001-measure-before-the-flag/index.md) | Measure Before the Flag | The app's own Pi, in a throwaway home, answers what each flag set loads, whether a project file can add a server under `--no-approve`, what a start costs and what a failing server does | ✅ Done |
+| [CV-020.DS-002](ds-002-a-turn-loads-the-persons-servers/index.md) | A Turn Loads the Person's Servers | The mediated turn names `builtin:mcp`, `builtin:codemode` and `builtin:tool-search` beside `--no-approve`, leaves out the ones the person switched off in their own settings, and only the mediated turn does, by test | 🔵 In progress |
 | CV-020.DS-003 | What the Surface Shows | A `codemode` call and the MCP call inside it read well in the live view and the Activity, and Pi's notice that a server failed, which the app drops today, is said once on the turn | 🟡 Candidate |
 | CV-020.DS-004 | Say What Is Loaded | The guide for people who bring their own Pi setup says what is loaded, from where, and what is not | 🟡 Candidate |
 

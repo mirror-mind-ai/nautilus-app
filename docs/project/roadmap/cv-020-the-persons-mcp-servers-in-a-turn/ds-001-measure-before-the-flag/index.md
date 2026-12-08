@@ -2,8 +2,8 @@
 
 # CV-020.DS-001 - Measure Before the Flag
 
-**Status:** 🔵 In progress. Pulled on 2026-12-08 by the Navigator ("meça primeiro"). Measured the same day on macOS; the
-results are below and wait for the Navigator's reading. Questions 6 (the app's surface) and 7 (Windows, Linux) stay open.
+**Status:** ✅ Done. Measured on macOS on 2026-12-08 and accepted by the Navigator the same day ("aceito a DS-001").
+Questions 6 (the app's surface) and 7 (Windows, Linux) were left open and carried to DS-003 and DS-002.
 
 ## Outcome
 

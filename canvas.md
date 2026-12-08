@@ -44,9 +44,10 @@
      ├─ 🟡 TS-1 · The Hand-off to the Website Journey
      └─ 🟡 US-1 · Choose Your Mac on the Site
 
-🔵 CV-020 · The Person's MCP Servers in a Turn · global, só turnos mediados
- ├─ 🔵 DS-001 · Measure Before the Flag · medida no macOS · espera a sua leitura
- ├─ 🟡 DS-002 · A Turn Loads the Person's Servers
+🔵 CV-020 · The Person's MCP Servers in a Turn · DS-001 concluída
+ ├─ 🔵 DS-002 · A Turn Loads the Person's Servers
+ │   ├─ 🔵 TS-1 · The Mediated Turn Names Pi's MCP Built-ins · testes primeiro
+ │   └─ 🟡 US-1 · A Test Server Called From the Dev App
  ├─ 🟡 DS-003 · What the Surface Shows
  └─ 🟡 DS-004 · Say What Is Loaded
 ```
