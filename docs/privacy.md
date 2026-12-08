@@ -29,7 +29,7 @@ That traffic never passes through Software Zen.
 
 ## The one request of ours: updates
 
-The application asks our update host, `updates.mirrormind.ai`, whether a newer version
+The application asks our update host, `updates.mirrormind.sh`, whether a newer version
 exists. That request carries the application's version and platform, and, like every web
 request, the address it comes from, which the host keeps in its ordinary server logs.
 It carries nothing about your Mirror, your conversations or your work. An update is

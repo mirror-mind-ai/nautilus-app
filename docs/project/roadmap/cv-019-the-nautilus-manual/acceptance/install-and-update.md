@@ -21,9 +21,8 @@ Must say (read): an x86_64 AppImage, a Preview proven on one machine; glibc 2.35
 for a machine without it; it updates by replacing its own file, so keep it in a writable folder.
 
 **Q4. I have a Mac with an Apple chip. Which download is mine, and does it update to the right one?**
-Source: CV-018, `docs/release/macos-arm64-release.md`, alpha.36 notes.
-Must say (to confirm): the Apple Silicon build exists since alpha.36; the update lane serves each
-architecture its own archive; Intel and Windows are served as before.
+Source: `docs/release/macos-arm64-release.md`, `docs/releases/v0.4.0-alpha.36.md`, CV-018.
+Must say (read): since alpha.36 a native Apple Silicon build exists, with its own DMG (`nautilus-latest-arm64.dmg`); an arm64 app polls only the `macos-arm64` lane, which holds arm64 manifests alone, so an Intel archive cannot reach it; an installed Intel app does not become arm64 by itself, so whoever wants the native build downloads it once; Intel and Windows keep their lane. The first arm64 release has no voice component (CR326, captured, not yet built).
 
 **Q5. The app closed by itself in the middle of an update. Is something wrong?**
 Source: CR295, CR298, CR318.

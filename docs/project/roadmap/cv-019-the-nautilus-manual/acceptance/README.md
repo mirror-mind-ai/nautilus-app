@@ -2,7 +2,7 @@
 
 # Acceptance Questions
 
-**Status:** first draft by the assistant, 2026-12-08, for the Navigator to edit. Not yet run.
+**Status:** first draft by the assistant, 2026-12-08, for the Navigator to edit. The same day every "to confirm" was read against its source and the expected answers updated; the questions are unchanged. Nothing was run in the app: "read" means read in code, Change Requests or documents. What stays unread is named inside the entry (Q8 per-system paths, Q26 Settings steps).
 
 Thirty questions a person would put to the agent inside Nautilus when it cannot see the repository.
 They are the acceptance criterion of the shipped part of the manual (CV-019), written before the manual.

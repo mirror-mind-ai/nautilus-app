@@ -19,10 +19,9 @@ Must say (read): the criterion: every abnormal ending either names itself or off
 not force-quitting; a silent one is a bug to report.
 
 **Q24. I pressed Enter twice and the message was sent twice. Why not?**
-Source: CR313.
-Must say (to confirm): one Enter is admitted per send until its run is reserved.
+Source: CR313 (done 2026-11-30, alpha.32).
+Must say (read): since alpha.32 a send takes a gate (`createSendAdmissionGate`): one Enter is admitted per send until its run is reserved, so a second Enter in that window does nothing. Recorded limit: the guard was proven by tests on the gate and its wiring, and by the Navigator's use; the window itself was not driven in a running app by the assistant.
 
 **Q25. A code box appears empty in an answer. Is that a bug?**
 Source: CR312, CR314, CR315, CR359.
-Must say (to confirm): it was one, an Ariad block or a mode banner leaving its fence empty behind;
-fixed across CR312, CR315 and CR359; the agent must say which alpha carries each.
+Must say (read): it was a bug, with four paths, each fixed: CR312 (alpha.32) took the code fence out with the Ariad block it held; CR314 (alpha.34) took Ariad blocks out of the live comments of a run; CR315 (alpha.34) took a mode banner out with the fence it came in; CR359 (alpha.38) left no empty code box where an Ariad block was. A box drawn on an older version is expected; one on alpha.38 is worth reporting.

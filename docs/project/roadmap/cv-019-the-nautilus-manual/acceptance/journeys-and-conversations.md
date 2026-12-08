@@ -3,9 +3,8 @@
 # Journeys and Conversations
 
 **Q11. What is the difference between a Journey and a Conversation in Nautilus?**
-Source: `docs/product/app-principles.md`, `docs/product/pi-interaction-model.md`, CV-004, CV-008.
-Must say (to confirm): a Journey owns one dedicated conversation, and a Journey may hold other
-Conversations; the three altitudes (operational, tactical, strategic) look at the same territory.
+Source: `docs/project/roadmap/cv-008-conversation-spaces/index.md`, `docs/product/app-principles.md`, CV-004.
+Must say (read): Journey is the durable authority; every Journey has a dedicated conversation, and since CV-008 it can hold more Conversations, which the person chooses or creates inside it; a historical Conversation listed is not executable until resumed by an explicit, validated step. The three altitudes (operational, tactical, strategic) are projections over the same Journey. Whether the Conversation of a persona exists is CV-015, still a Candidate: the agent must not say it does.
 
 **Q12. In Activity, a Journey shows "turn ended" but I was working in a conversation. Which one finished?**
 Source: CR341.
@@ -13,10 +12,8 @@ Must say (read): the end signal and the motion belong to the conversation's own 
 carries only a subtle state, so the person is not led to click the parent.
 
 **Q13. Can I compact one conversation while another works?**
-Source: CR308, CR303, CR311.
-Must say (read): yes since CR308; the compaction notice shows in the Journey's own conversation
-(CR311) and the Activity view is shown when a manual compaction starts (CR303). The agent must name the
-alpha in which CR308 shipped: to confirm.
+Source: CR308, CR303, CR311, `docs/releases/v0.4.0-alpha.30.md`.
+Must say (read): yes; CR308 removed two refusals, one conversation waiting for its sibling's turn to settle and one compaction blocking any other, and it was validated in a dev build; the Activity view is shown when a manual compaction starts (CR303) and its notice shows in the Journey's own conversation (CR311). The alpha: CR308 is closed on 2026-11-29 and named in the notes of alpha.30 and alpha.32; read alpha.30's own note before the manual says "since alpha.30".
 
 **Q14. Why does the title of the conversation appear as the headline of the Journey?**
 Source: CR342, alpha.38 notes.
