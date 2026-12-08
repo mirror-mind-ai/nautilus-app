@@ -2,7 +2,7 @@
 
 # CV-020.DS-002 - A Turn Loads the Person's Servers
 
-**Status:** 🔵 In progress. Pulled on 2026-12-08 by the Navigator ("aceito a DS-001, comece a DS-002"). Built on the
+**Status:** ✅ Done 2026-12-08, accepted by the Navigator ("aceito a DS-002, feche e mescle"); merged into `main` with `--no-ff` as `83375fbb` (code `66872bc5`); no push, release or publication. Pulled on 2026-12-08 by the Navigator ("aceito a DS-001, comece a DS-002"). Built on the
 branch `cv-020-the-persons-mcp-servers-in-a-turn` (worktree `~/.cache/nautilus-cv020`), cut from `origin/main`.
 
 ## Outcome
@@ -17,7 +17,7 @@ without MCP.
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
 | [CV-020.DS-002.TS-1](cv-020-ds-002-ts-1-the-mediated-turn-names-pis-mcp-built-ins/index.md) | The Mediated Turn Names Pi's MCP Built-ins | Technical Story | `mediated_turn_flags` names `builtin:mcp`, `builtin:codemode` and `builtin:tool-search` beside `--no-approve`, minus those the person's user settings switch off, and no other Pi invocation names them | 🔵 In progress |
-| [CV-020.DS-002.US-1](cv-020-ds-002-us-1-a-test-server-called-from-the-dev-app/index.md) | A Test Server Called From the Dev App | User Story | The Navigator calls a test server from a dev-app turn, and sees a project file's server and a switched-off server stay out | 🟠 Run by the Navigator (steps 1 to 3) |
+| [CV-020.DS-002.US-1](cv-020-ds-002-us-1-a-test-server-called-from-the-dev-app/index.md) | A Test Server Called From the Dev App | User Story | The Navigator calls a test server from a dev-app turn, and sees a project file's server and a switched-off server stay out | ✅ Done (run by the Navigator, steps 1 to 3) |
 
 ## Plan (from DS-001's measurement)
 
@@ -67,3 +67,7 @@ runs the Rust suite there; Pi's behaviour there is not measured.
 ## Done Condition
 
 TS-1 built and its tests green in the whole Rust and TypeScript suites; US-1 run by the Navigator in the dev app.
+
+## Merge (2026-12-08)
+
+The branch was merged into `main` as `83375fbb`, no conflict. On the merged result, in a clean environment: TypeScript 455 files, 3,875 passed, 10 skipped; Rust 684 passed, 15 ignored, 0 failed; `npm run build` passes. The worktree `~/.cache/nautilus-cv020` and the branch were removed. The test `~/.pi/agent/mcp.json` the dev agent had written was removed at the Navigator's word. No push, release or publication.

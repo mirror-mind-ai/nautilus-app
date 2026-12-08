@@ -2,7 +2,7 @@
 
 # CV-020.DS-002.US-1 - A Test Server Called From the Dev App
 
-**Status:** 🟠 Steps 1 to 3 run by the Navigator in the dev app on 2026-12-08; waiting for the Navigator's word to close
+**Status:** ✅ Done. Steps 1 to 3 run by the Navigator in the dev app on 2026-12-08 and accepted with DS-002
 **Type:** User Story
 
 ---
