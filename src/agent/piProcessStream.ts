@@ -157,6 +157,10 @@ export function mapPiProcessEventToStreamEvents(
 
 type PiJsonEvent = {
   type?: string;
+  // CV-020.DS-003: an RPC `extension_ui_request`; only a `notify` is read.
+  id?: string;
+  method?: string;
+  notifyType?: string;
   message?: unknown;
   assistantMessageEvent?: {
     type?: string;
@@ -278,9 +282,30 @@ function mapPiJsonEventToStreamEvents(event: PiJsonEvent, options: PiProcessMapp
       return mapMirrorContextEvent(event, options.mappingState);
     case "mirror_commit":
       return mapMirrorCommitEvent(event);
+    case "extension_ui_request":
+      return mapMcpNotice(event);
     default:
       return [];
   }
+}
+
+/**
+ * CV-020.DS-003: Pi tells the person that an MCP server failed with a `notify`, once at the start of
+ * its process. It becomes a failed action in the turn's list, where the person already reads what the
+ * agent did. Other extensions share `notify`, so only a warning that begins `MCP ` is read; the rest
+ * is dropped as before. The last line, "Run /mcp to fix.", points at a command the app does not offer.
+ */
+function mapMcpNotice(event: PiJsonEvent): AgentStreamEvent[] {
+  if (event.method !== "notify" || event.notifyType !== "warning" || typeof event.message !== "string") return [];
+  if (!event.message.startsWith("MCP ")) return [];
+  const output = event.message
+    .split("\n")
+    .filter((line) => line.trim() !== "Run /mcp to fix.")
+    .join("\n");
+  return [{
+    type: "operation_update",
+    operation: { id: `mcp-notice-${event.id ?? "unknown"}`, name: "MCP", status: "failed", output, isError: true },
+  }];
 }
 
 function mapMirrorContextEvent(event: PiJsonEvent, mappingState?: PiProcessMappingState): AgentStreamEvent[] {
