@@ -2,7 +2,7 @@
 
 # CR362: Context Menus in the Activity View
 
-**Status:** captured 2026-12-09; read against the code, nothing built, the menus are a proposal for the Navigator to settle
+**Status:** in_progress 2026-12-09; the Navigator accepted the proposal; built on `cr-362-activity-context-menus` (worktree `~/.cache/nautilus-cr362`), awaiting validation in the dev app
 **Driver:** Navigator
 **Requested:** on 2026-12-09, in this Journey: "A aba de Activity está sem menu contextual (botão direito). Proponha que menus devem ser oferecidos para o usuário que clica com o botão direito em journey ou conversas."
 
@@ -40,9 +40,17 @@
 3. **Tests first:** the line opens its menu by right-click and by key; the items per state (idle, in motion); Delete disabled while in motion; the Journey of the line, not the selected one, is what is acted on; the Journey row's menu opens in the Activity.
 4. **Validate in the dev app:** right-click a line of the selected Journey, then one of another Journey, then one in motion; and the Journey row.
 
+## Decided (Navigator, 2026-12-09)
+
+Accepted: Open, Rename and Delete on a conversation line; **no Hide**; **New Conversation** on a Journey row (with Open Journey at the top). Open Journey and New Conversation also appear in the same menu when it is opened from the sidebar's Journey list, because it is one component.
+
+## Built (not yet validated by the Navigator)
+
+Suite 454 files / 3883 tests and the build pass in a clean environment. The test file is `src/tests/cr362ActivityContextMenus.test.tsx` (seen failing first). Delete now carries the Journey of the line and takes the line out of the worked record so it does not outlive the conversation; rename validates and updates the catalog of the line's Journey. Two older source-shape assertions (CR308, CR135) were updated to the new wording of the same rule. Not observed running.
+
 ## Not Done
 
-Nothing built. Out of scope: new acts that do not exist today (archive, pin a conversation), a menu on the Activity's group headings, and any change to the tree's or the sidebar's menus.
+Not validated in the dev app. Out of scope: new acts that do not exist today (archive, pin a conversation), a menu on the Activity's group headings, and any change to the tree's or the sidebar's menus.
 
 ## Falsifier
 
