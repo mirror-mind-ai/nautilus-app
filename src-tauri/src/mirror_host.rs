@@ -760,11 +760,18 @@ done"#
         }
         let home = marked_home(&parent);
         assert_eq!(host.request_for_home(&home, "inspectMigrationState", serde_json::json!({})).unwrap()["state"], "current");
+        // Core 0.45.0-next.1 files a Conversation only under a Journey that exists.
+        host.request_for_home(
+            &home,
+            "addJourney",
+            serde_json::json!({"request": {"slug": "jornada", "name": "Jornada", "description": "A place for the host test, with a description as long as a real one.", "parentId": null, "position": 0}}),
+        )
+        .unwrap();
         let ensured = host
             .request_for_home(
                 &home,
                 "ensureConversation",
-                serde_json::json!({"request": {"sessionId": "s", "journeyId": "j", "title": "t", "interface": "mirror-desktop-ts"}}),
+                serde_json::json!({"request": {"sessionId": "s", "journeyId": "jornada", "title": "t", "interface": "mirror-desktop-ts"}}),
             )
             .unwrap();
         assert!(ensured["conversationId"].is_string());

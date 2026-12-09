@@ -905,6 +905,8 @@ mod tests {
         let renamed = host.request_for_home(&home, "renameConversation",
             json!({"request": {"conversationId": conversation, "journeyId": journey, "title": "Renomeada"}})).unwrap();
         assert_eq!(rename_response(&journey, &conversation, &renamed).unwrap()["title"], "Renomeada");
+        // Core 0.45.0-next.1 moves a Conversation only to a Journey that exists.
+        host.request_for_home(&home, "addJourney", json!({"request": {"slug": "outra-journey", "name": "Outra", "description": "A place to move the conversation to, with a description as long as a real one.", "parentId": null, "position": 0}})).unwrap();
         let rebound = host.request_for_home(&home, "rebindConversationJourney",
             json!({"request": {"conversationId": conversation, "journeyId": "outra-journey"}})).unwrap();
         assert_eq!(rebind_response("outra-journey", &conversation, &rebound).unwrap()["previousJourneyId"], journey.as_str());
