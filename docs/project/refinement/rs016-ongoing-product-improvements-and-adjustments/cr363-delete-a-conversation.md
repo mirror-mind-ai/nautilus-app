@@ -2,7 +2,7 @@
 
 # CR363: Delete a Conversation
 
-**Status:** in_progress 2026-12-09; built on `cr-363-delete-a-conversation` (worktree `~/.cache/nautilus-cr363`) against the Core's unreleased call (Core CR234), awaiting the Navigator's validation in the dev app with a local, uncommitted pin. Closes only after a Core release carries the call and the app pins it
+**Status:** in_progress 2026-12-09; built on `cr-363-delete-a-conversation` (worktree `~/.cache/nautilus-cr363`) against the Core's unreleased call (Core CR234), validated by the Navigator in the dev app with a local, uncommitted pin. Closes only after a Core release carries the call and the app pins it
 **Driver:** Navigator
 **Requested:** on 2026-12-09, in this Journey, while validating CR362 in the dev app: deleting a conversation, confirmed in the dialog, answered "Deleting Conversations is not available in Nautilus yet." and the Navigator asked for a CR to implement it "as soon as we finish here".
 
@@ -24,7 +24,9 @@
 - One copy of the database per generation is accepted (no Core call for several conversations).
 - The pin moves inside this CR, as its own commit, after the Core's release and on the Navigator's word, reading the release's notes.
 
-## Built (not yet validated by the Navigator)
+## Built, and validated by the Navigator in the dev app (2026-12-09)
+
+The Navigator ran the whole script against the local, uncommitted pin and a rehearsal home, and reported that every step worked: the dialog's text, the notice naming the copy, only the open conversation moving the view, two copies for a conversation with two generations, the Activity route and Delete refused in motion. This was against the Core's local `main`, not a release; the CR stays open until a Core release carries the call and the app pins it.
 
 - `mirror-host/host.mjs`: `deleteConversation` passed to the Core as given; a Core without it answers `CoreCallMissingError` / `not_in_this_core` instead of an internal error.
 - `src-tauri/src/mirror_host_bridge.rs`: `delete_conversation` (and `delete_conversation_using`, with the transport injected) reads each answer: a confirmed receipt keeps its backup; `conversation_unavailable` counts as **already gone**; `backup_failed`, `unknown_journey`, `invalid_request`, a database not `current` and a Core without the call read as sentences that say nothing was deleted; a host that never got the request refuses, one that lost the answer "does not know". The catalog route `delete` is gone. `mirror_host.rs`: the call gets the 300 s deadline of a migration, since it copies the whole database first.
