@@ -172,6 +172,8 @@ import { MirrorHomeSetup } from "./MirrorHomeSetup";
 import { InstallationIncomplete } from "./InstallationIncomplete";
 import { installationProblemOf } from "../domain/installationProblem";
 import { MirrorHomeAdoption } from "./MirrorHomeAdoption";
+import { WslHomeCopyOffer } from "./WslHomeCopyOffer";
+import { wslHomeLocation, type WslHomeLocation } from "../domain/wslHome";
 import type { HomeAdoptionInspection } from "../domain/mirrorHomeAdoption";
 import { PiInstallStep, type PiInstallView } from "./PiInstallStep";
 import { ProviderConnectStep } from "./ProviderConnectStep";
@@ -660,7 +662,7 @@ import {
 } from "../domain/fileAttachments";
 import appIconUrl from "../../src-tauri/icons/icon.svg";
 import {
-  adoptMirrorHome, bindMirrorHome, chooseRuntimeDirectory, createMirrorHome, inspectHomeForAdoption, inspectRuntimeChannel, installAnthropicProvider, installPi, updateAnthropicProvider,
+  adoptMirrorHome, bindMirrorHome, chooseRuntimeDirectory, copyWslHomeToWindows, createMirrorHome, inspectHomeForAdoption, inspectRuntimeChannel, installAnthropicProvider, installPi, updateAnthropicProvider,
   type RuntimeChannelDiagnostic,
 } from "./runtimeChannelStorage";
 import { JourneyTreeIcon } from "./JourneyTreeIcon";
@@ -1314,6 +1316,8 @@ export function App({ model }: AppProps) {
   const [runtimeHomeChosen, setRuntimeHomeChosen] = useState(false);
   // CV-010.DS-005 slice 5a: a chosen home Mirror Desktop TS did not make, under review.
   const [homeAdoption, setHomeAdoption] = useState<Extract<HomeAdoptionInspection, { marked: false }>>();
+  // CR364: a chosen home inside WSL, offered as a copy before anything reads it.
+  const [wslHome, setWslHome] = useState<{ homePath: string; location: WslHomeLocation }>();
   const [runtimeBindingState, setRuntimeBindingState] = useState<"idle" | "validating" | "saving">("idle");
   const [piInstallView, setPiInstallView] = useState<PiInstallView>({ kind: "idle" });
   const [claudeCodeView, setClaudeCodeView] = useState<PiInstallView>({ kind: "idle" });
@@ -6939,6 +6943,7 @@ export function App({ model }: AppProps) {
     setRuntimeChannelError(undefined);
     setRuntimeHomeChosen(true);
     setHomeAdoption(undefined);
+    setWslHome(undefined);
     let homePath: string | undefined;
     try {
       homePath = await chooseRuntimeDirectory("mirrorHome");
@@ -6947,11 +6952,42 @@ export function App({ model }: AppProps) {
       return;
     }
     if (!homePath) return;
+    // CR364: a home inside WSL is not read across the bridge; the person is offered a copy first.
+    const wslLocation = wslHomeLocation(homePath);
+    if (wslLocation) {
+      setWslHome({ homePath, location: wslLocation });
+      return;
+    }
     setRuntimeBindingState("saving");
     try {
       const inspection = await inspectHomeForAdoption(homePath);
       if (inspection.marked) {
         await bindMirrorHome(homePath);
+        reloadForBoundHome();
+        return;
+      }
+      setHomeAdoption(inspection);
+      setRuntimeBindingState("idle");
+    } catch (error) {
+      setRuntimeChannelError(error instanceof Error ? error.message : String(error));
+      setRuntimeBindingState("idle");
+    }
+  }
+
+  /**
+   * CR364: copy the WSL home into the Windows user's Mirror Homes, checked, then review the copy as
+   * any chosen home: a copy carries no marker, so it is always reviewed before it opens.
+   */
+  async function copyWslHomeAndReview() {
+    if (!wslHome) return;
+    setRuntimeChannelError(undefined);
+    setRuntimeBindingState("saving");
+    try {
+      const copyPath = await copyWslHomeToWindows(wslHome.homePath);
+      const inspection = await inspectHomeForAdoption(copyPath);
+      setWslHome(undefined);
+      if (inspection.marked) {
+        await bindMirrorHome(copyPath);
         reloadForBoundHome();
         return;
       }
@@ -6977,7 +7013,16 @@ export function App({ model }: AppProps) {
     }
   }
 
-  const homeAdoptionReview = homeAdoption ? (
+  const homeAdoptionReview = wslHome ? (
+    <WslHomeCopyOffer
+      homePath={wslHome.homePath}
+      location={wslHome.location}
+      copying={runtimeBindingState !== "idle"}
+      error={runtimeChannelError}
+      onCopy={() => void copyWslHomeAndReview()}
+      onCancel={() => { setWslHome(undefined); setRuntimeChannelError(undefined); }}
+    />
+  ) : homeAdoption ? (
     <MirrorHomeAdoption
       inspection={homeAdoption}
       adopting={runtimeBindingState !== "idle"}

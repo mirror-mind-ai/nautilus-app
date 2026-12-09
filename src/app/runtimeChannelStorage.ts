@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { parseHomeAdoptionInspection, type HomeAdoptionInspection } from "../domain/mirrorHomeAdoption";
+import { homePathSeparator, parseHomeAdoptionInspection, type HomeAdoptionInspection } from "../domain/mirrorHomeAdoption";
 
 export type RuntimeChannelDiagnostic = {
   channel: "user" | "development" | "evaluation";
@@ -108,6 +108,16 @@ export async function inspectHomeForAdoption(homePath: string): Promise<HomeAdop
   const inspection = parseHomeAdoptionInspection(await invoke<unknown>("inspect_home_for_adoption", { homePath }));
   if (!inspection) throw new Error("Nautilus could not read what this home holds. Choose it again.");
   return inspection;
+}
+
+/**
+ * CR364: copy a home that lives inside WSL into the Windows user's Mirror Homes, checked file by
+ * file, and answer where the copy is. The home in WSL is only read.
+ */
+export async function copyWslHomeToWindows(homePath: string): Promise<string> {
+  const copyPath = await invoke<unknown>("copy_wsl_home_to_windows", { homePath });
+  if (typeof copyPath !== "string" || homePathSeparator(copyPath) !== "\\") throw new Error("Nautilus could not tell where the copy was made.");
+  return copyPath;
 }
 
 /** CV-010.DS-005 slice 5a: migrate exactly `expectedPending` behind a verified backup, mark the home, and bind it. */
