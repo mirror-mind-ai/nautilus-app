@@ -2,7 +2,7 @@
 
 # CR364: Adopt a Mirror Home That Lives in WSL
 
-**Status:** captured 2026-12-09; the failure was seen once on a friend's Windows machine and is not yet described in detail; read against the code, nothing built; a second machine in the same situation is available for validation
+**Status:** in_progress 2026-12-09; the Navigator chose A and B; built test first on branch `cr364-adopt-a-wsl-home` (commit `335e1b94`, worktree `~/.cache/nautilus-cr364`), suites green on macOS; not yet run on Windows; validation planned on a second friend's machine
 **Driver:** Navigator
 **Requested:** on 2026-12-09, in this Journey: "Abra a CR para o cenário WSL. Eu simulei no windows de um amigo e aconteceu exatamente o que vc previu. Vou ter uma outra reuniao com outro amigo na mesma situação daqui a pouco e podemos usar o computador dele pra validar."
 
@@ -22,7 +22,7 @@ A person who runs Mirror inside WSL (the Mirror is on Linux, and Linux runs insi
 
 ## Validation to Run (the second machine)
 
-Do these in order and write down the exact message and step for each. Choose a home with a copy first; never point the test at the only copy.
+With the dev installer of the branch (CI's `nautilus-dev-windows-x64-setup` artifact, installed beside the released app as *Nautilus for Mirror Dev*), do these in order and write down the exact message and step for each. Choose a home with a copy first; never point the test at the only copy.
 
 1. Windows with a Mirror home on a normal Windows folder (`C:\...`, no WSL): does the review appear? This settles the `startsWith("/")` question.
 2. The same home, chosen as the `\\wsl.localhost\...` path: what is refused and by which layer (the host's `invalid_home_path`, the empty answer, or the dialog).
@@ -38,6 +38,20 @@ Also record, from `wsl --status` and `wsl -l -v` on the machine, the WSL version
 - **C.** Support a WSL home in place. Not recommended: it opens a live SQLite file across the 9P bridge.
 
 The recommendation is A first, since step 1 may be a defect of every Windows adoption, then B if the validation shows that people with a WSL Mirror are real users and not a one-off.
+
+## The Navigator's Decision (2026-12-09)
+
+"opcao A e B. Ele explica o problema e oferece fazer a cópia." Nautilus explains why a home inside WSL is not opened there and offers to copy it to a Windows folder; C (opening it in place) is not taken.
+
+## What Was Built (2026-12-09, branch `cr364-adopt-a-wsl-home`, commit `335e1b94`)
+
+- **Windows paths in the adoption answer.** `parseHomeAdoptionInspection` takes the separator the home is written with (`homePathSeparator`: `/` for POSIX, `\` for `C:\...` and `\\server\share\...`), and the review names the backup folder the same way. Before this, on Windows, the answer to every inspection was dropped and the person read "Nautilus could not read what this home holds. Choose it again."
+- **A home inside WSL is recognised before anything reads it** (`src/domain/wslHome.ts`, and `wsl_location` in `src-tauri/src/wsl_home.rs`): `\\wsl.localhost\<distro>\...` and `\\wsl$\<distro>\...`, in any case and with either slash.
+- **The offer** (`src/app/WslHomeCopyOffer.tsx`): where the home is in WSL, why Nautilus does not open its database through the bridge, that the copy goes into the Windows user's `Mirror Homes`, that the home in WSL is not changed and its backups folder is not copied, to close the Mirror in WSL first, and that afterwards there are two homes that do not reach each other. Actions: *Copy to Windows and open* and *Choose another home*.
+- **The copy** (`copy_wsl_home_to_windows`, serialised and off the main thread; census 136 to 137): into `Mirror Homes\<name>`, or `<name>-wsl`, `<name>-wsl-2` up to `-9` when taken. It leaves out `backups` and `.mirror-desktop`, refuses a link or a special file, hashes every file as read and as written, reads `memory.db` and `memory.db-wal` again at the end and drops the copy if either changed, and renames a hidden staging folder into place, so the copy appears whole or not at all. The copy carries no marker, so it is then inspected and reviewed (migration behind the Core's backup) as any chosen home.
+- **Tests.** `src/tests/cr364WslHome.test.tsx` (9, seven seen failing before the code) and `wsl_home::tests` (8, written with the code, not seen failing first). Full suites in a clean environment on macOS: vitest 454 files, 3883 passed, 12 skipped; cargo 691 passed, 15 ignored; `tsc` clean.
+
+**Not established:** nothing ran on Windows. Whether `fs::read_dir` and `File::open` behave on the `\\wsl.localhost` share as on a local folder, how long a large home takes to copy there, and whether the folder picker returns the share in this form are for the validation below.
 
 ## Plan
 
