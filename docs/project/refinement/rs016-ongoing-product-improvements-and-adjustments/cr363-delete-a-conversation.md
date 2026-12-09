@@ -2,7 +2,7 @@
 
 # CR363: Delete a Conversation
 
-**Status:** in_progress 2026-12-09; measured by reading, nothing built; waits on the Navigator's decisions and on authorization for a Core change
+**Status:** in_progress 2026-12-09; the Core's call exists unreleased (Core CR234); planned and read against the app, nothing built; waits on the Navigator's decisions on the dialog's text, the restarted conversations and the Core pin. Closes only after a Core release carries the call and the app pins it
 **Driver:** Navigator
 **Requested:** on 2026-12-09, in this Journey, while validating CR362 in the dev app: deleting a conversation, confirmed in the dialog, answered "Deleting Conversations is not available in Nautilus yet." and the Navigator asked for a CR to implement it "as soon as we finish here".
 
@@ -18,7 +18,40 @@
 
 **What a person loses.** An offered act that always fails, after a confirmation that warns of permanence. Until it is built, either the menus should not offer it or the refusal should be said before the dialog, not after.
 
-## Measured (2026-12-09, by reading; nothing run, nothing changed)
+## The Navigator's request (2026-12-09, second word)
+
+The Core gained the missing call in its CR234, merged on the Core's local `main`, not pushed, no release; no release is to be asked now. What the app is to do: call `deleteConversation` through the host with the open conversation's ids; remove the Tauri refusal; rewrite the confirmation (permanent, no undo in Nautilus, a copy of the database stays in `backups/`, naming the receipt's path), decided with the Navigator before building; map each refusal to a clear sentence; decide what the app shows when the conversation on screen is deleted. Before building, answer by reading the app: how a window is bound to its session and what happens to the closed session; what else must go with the conversation; how the Core is pinned and what this CR does at a release. The CR may be planned and tested against a local Core checkout, and closes only after the release. The pin is changed only on the Navigator's word.
+
+## The Core's contract (read on the Core's `main` at `7977516f`, `ts/src/conversation/hostCalls.ts`)
+
+`deleteConversation(dbPath, { conversationId, journeyId })` in `mirror-mind/desktop` answers `{ conversationId, journeyId, backup: { path, sha256, sizeBytes } }`. It opens only a `current` database (`DatabaseNotCurrentError`). It refuses with `ConversationCallRejectedError` and changes nothing on `invalid_request`, `unknown_journey`, `conversation_unavailable` (missing, of another Journey, or already deleted) and `backup_failed`. Before deleting it copies the whole database to `backups/pre-conversation-deletion-<id>-<stamp>-<random>.db` (0600, never removed by the Core), then in one transaction deletes the messages and the embedding, keeps memories, provider calls and identity integrations unlinked, and closes the sessions bound to the conversation. **One conversation per call.**
+
+## Read in the app (2026-12-09), not run
+
+- **A conversation of the app is not one conversation of the Core.** A catalog entry (`desktop_conversation`) carries `authority.generations[]`; each generation has its own Pi session (`piSessionId`, `piSessionFile` under the home state's `pi-sessions/`) and its own Core conversation (`mirrorConversationId`). Restarting a conversation adds a generation. Deleting one conversation of the app therefore means one Core call **per generation**, each with its own full copy of the database. The `conversationId` the dialog holds (`desktop-conversation-…`) is the app's, not the Core's: the Core's ids are the generations' `mirrorConversationId`.
+- **The old deletion is still in `src-tauri/src/main.rs`, switched off.** `recover_pending_desktop_conversation_deletion` writes `pending-deletion.json` (`reserved`, then `mirror_deleted`), calls the Core for all generations, removes the catalog entry, then `remove_desktop_conversation_files` deletes each generation's Pi session file and the thread's `conversation-segments/` and `dedicated-journey-conversations/…/threads/` folders. It is reached on every catalog load as recovery. It called the Python catalog script with all ids at once and tolerated `alreadyMissingConversationIds`; that route now answers `not_carried` (`mirror_host_bridge.rs`, `"delete"`), and the command itself (`delete_desktop_conversation`) answers the refusal before reaching it.
+- **Window and session.** The Core's `sessionId` is the generation's Pi session file path (`ensure_conversation` in `mirror_host_bridge.rs`). The app calls `ensureConversation` only when a generation is created, restarted or recovered, never per turn; turns reach the Core by `appendConversationMessages` naming the generation's Core conversation. Pi runs with `--no-extensions`, and the person's `mirror-logger` is kept out (`pi_global_extensions.rs`). So the Core's "a later write in that window reopens a new conversation" has no path in the app as long as the app removes the entry and the Pi files in the same act: the closed session stays closed.
+- **What else goes with it.** In the shell: the catalog entry, the Pi session files, the chapters and the thread folders (above). In the frontend (`confirmDesktopConversationDeletion` in `App.tsx`, already written): the composer draft, the hidden-conversation choice, the last selection and the Activity line. **Not yet read:** the append outbox (`mirror-append-outbox.json`): an item still queued for a deleted generation would be retried against a conversation the Core no longer has.
+- **The conversation on screen.** After a deletion the frontend sends the Journey to its root conversation whenever the deleted conversation is of the selected Journey, even when another conversation of that Journey is open. Only the open one should move the view.
+- **The pin.** `mirror-host/pin.json` pins `mirror-mind` 0.44.2 (release `v0.44.2`, commit, a tarball vendored under `vendor/mirror-host/`, its sha256 and integrity, `desktopApiVersion` 1); `scripts/mirror_host_pin.mjs materialize` builds the runtime and refuses any byte whose hash differs. A new pin brings every Core change since 0.44.2, not only CR234.
+
+## Plan
+
+1. **Tests first, seen failing**, at each layer:
+   - Rust, with the host transport injected as the existing append and rename tests do: the command no longer refuses; one call per generation with the generation's `mirrorConversationId`; each receipt kept; a refusal on the first generation leaves everything whole; a crash between generations is finished by recovery, where `conversation_unavailable` for a generation already recorded as deleted counts as gone; each refusal maps to its sentence; outbox items of the deleted generations are dropped.
+   - `mirror-host/host.mjs`: `deleteConversation` dispatched; a Core without it answers a named refusal instead of a `TypeError`.
+   - Frontend: the dialog's agreed text; the notice with the backup path; only the open conversation moves the view.
+2. **Code:** rebuild the reserved/settled operation on the Core call, one generation at a time, recording each deleted generation and its receipt in `pending-deletion.json`; remove the refusal in the command and the catalog route.
+3. **Until the Core is released:** the suites run with the host mocked, and one contract test runs `host.mjs` against `lib/desktop.js` of a local Core checkout on a throwaway home, skipped when no checkout is named. For the dev app, a **local, uncommitted** pin to a tarball packed from the Core's local `main`, materialized only in this CR's worktree, against a throwaway home. That pin is never committed and the CR cannot close on it.
+4. **At the Core's release**, on the Navigator's word: vendor the released tarball, update `pin.json`, materialize, read the Core's notes for everything else the new pin brings, run the suites, validate again.
+
+## Decisions for the Navigator
+
+1. The dialog's text and the notice after deleting (proposal in the turn of 2026-12-09).
+2. Restarted conversations: one copy of the database per generation is accepted, or the Core is asked for a call that deletes several conversations behind one copy (another Core CR).
+3. The pin: inside this CR as its own commit, or a separate CR that moves the Core.
+
+## Measured before the Core's call (2026-12-09, by reading; superseded by the contract above)
 
 - **The Core knows how to delete a conversation, but does not offer it to the app.** In the pinned Core (`mirror-mind@0.44.2`, `ts/src/conversation/conversationDeletion.ts`) `deleteConversation(db, id)` deletes a conversation's own rows (`messages`, `conversation_embeddings`) and keeps what outlives it with its link cleared (`identity_integrations`, `llm_calls`, `memories`, `runtime_sessions`); a memory extracted from the conversation stays. It is used by `discard-current`, by the removal of imported Pi conversations and by Journey deletion. The library the app talks to (`lib/desktop.js`, dispatched by `mirror-host/host.mjs`) exports `ensureConversation`, `appendConversationMessages`, `renameConversation`, `rebindConversationJourney` and the reads, **and no delete**.
 - **Why the 0.3 line refused:** the CV-010 DS-005 record says it plainly: "Delete is destructive, so it needs its own story and decision", and lists it among the routes not carried; the Python-era catalog script had `delete`, the TypeScript library had no call for it.
