@@ -43,7 +43,7 @@ describe("CR135: hiding filters the render and never the catalog", () => {
 
   it("forgets a deleted conversation's visibility so a reused identifier cannot inherit it", () => {
     const deletion = bodyOf(appSource, "async function confirmDesktopConversationDeletion(");
-    expect(deletion).toContain("forgetConversationVisibility(current, selectedJourney, entry)");
+    expect(deletion).toContain("forgetConversationVisibility(current, journeyId, entry)");
   });
 });
 
