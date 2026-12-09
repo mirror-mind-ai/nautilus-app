@@ -53,11 +53,23 @@ function parseContents(value: unknown): HomeContents | null | undefined {
   return { journeys, conversations, memories, personas };
 }
 
+/**
+ * CR364: the separator the host writes a home with. On Windows the host answers in Windows paths
+ * (`C:\...` or a share `\\server\share\...`) and joins with a backslash; elsewhere a path is POSIX.
+ */
+export function homePathSeparator(homePath: string): "/" | "\\" | null {
+  if (homePath.startsWith("/") && !homePath.startsWith("//")) return "/";
+  if (/^[A-Za-z]:\\/.test(homePath) || /^\\\\[^\\]+\\[^\\]+/.test(homePath)) return "\\";
+  return null;
+}
+
 /** The host's answer, or null for anything that is not one. */
 export function parseHomeAdoptionInspection(value: unknown): HomeAdoptionInspection | null {
   if (!isRecord(value)) return null;
   const { homePath, dbPath, marked } = value;
-  if (typeof homePath !== "string" || !homePath.startsWith("/") || dbPath !== `${homePath}/memory.db`) return null;
+  if (typeof homePath !== "string") return null;
+  const separator = homePathSeparator(homePath);
+  if (!separator || dbPath !== `${homePath}${separator}memory.db`) return null;
   if (marked === true) return { homePath, dbPath, marked: true };
   if (marked !== false || !isRecord(value.report)) return null;
   const { state, coreVersion } = value.report;

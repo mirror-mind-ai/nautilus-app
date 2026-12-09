@@ -39,6 +39,7 @@ mod turn_start_timing;
 mod voice_transcription;
 mod whats_new_state;
 mod window_geometry;
+mod wsl_home;
 
 use agent_settings::{list_pi_models, load_agent_settings, save_agent_settings};
 use model_intents::{load_model_intents, save_model_intents};
@@ -2375,6 +2376,32 @@ fn adopt_mirror_home(app: AppHandle, home_path: String, expected_pending: Vec<St
     mirror_host_bridge::adopt_home(&app, &home_path, &expected_pending)
         .map_err(|error| mirror_host_bridge::describe_home_adoption(error, &home_path))?;
     bind_marked_home(&app, &app_data_root, &home_path)
+}
+
+/// CR364: copy a Mirror home that lives inside WSL into the Windows user's `Mirror Homes`, every file
+/// checked, and answer where the copy is. The home in WSL is only read; the copy is then inspected
+/// and reviewed as any chosen home, so nothing is migrated or bound here.
+#[tauri::command(async)]
+fn copy_wsl_home_to_windows(app: AppHandle, home_path: String) -> Result<String, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    let app_data_root = validated_app_data_root(&app)?;
+    if wsl_home::wsl_location(&home_path).is_none() {
+        return Err("Only a Mirror home inside WSL is copied this way.".to_string());
+    }
+    let current = mirror_home::bound_home_id_for_switch(&app_data_root);
+    if let Some(refusal) = home_switch_refusal(current.as_deref(), None, desktop_is_busy(&app)) {
+        return Err(refusal.to_string());
+    }
+    let user_home = app.path().home_dir().map_err(|error| error.to_string())?;
+    let homes = user_home.join(mirror_host_bridge::DEFAULT_HOMES_FOLDER);
+    if fs::symlink_metadata(&homes).is_err() {
+        fs::create_dir(&homes).map_err(|error| format!("Could not create {}: {error}", homes.display()))?;
+    }
+    let source = PathBuf::from(&home_path);
+    let target = wsl_home::copy_target(&homes, &source)
+        .ok_or_else(|| format!("{} already holds copies of this home. Remove one, then try again.", homes.display()))?;
+    wsl_home::copy_home(&source, &target)?;
+    Ok(target.to_string_lossy().into_owned())
 }
 
 fn validated_app_data_root(app: &AppHandle) -> Result<PathBuf, String> {
@@ -11655,6 +11682,7 @@ fn main() {
             bind_mirror_home,
             inspect_home_for_adoption,
             adopt_mirror_home,
+            copy_wsl_home_to_windows,
             create_mirror_home,
             pi_install::install_pi,
             pi_install::install_anthropic_provider,

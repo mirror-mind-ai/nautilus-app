@@ -218,7 +218,9 @@ mod tests {
         // CV-017.DS-002.TS-2 added `write_journey_briefing`, async like the installers: the embedded `mirror`
         // copies the whole database before it writes, so the command guard is taken only for its two reads
         // of the briefing, never while Mirror writes: 135 → 136.
-        assert_eq!(v.len(), 136, "the command census changed; update SOURCES or this count");
+        // CR364 added `copy_wsl_home_to_windows`, serialised and off the main thread, which copies a home
+        // that lives inside WSL into the Windows user's Mirror Homes: 136 → 137.
+        assert_eq!(v.len(), 137, "the command census changed; update SOURCES or this count");
         v
     }
 
