@@ -139,7 +139,7 @@ Four live Change Requests moved to [RS025 — Legible Endings for a Turn That En
 - [CR346: Write the Starting Messages in the Journey's Language](cr346-write-the-starting-messages-in-the-journeys-language.md): done; merged into `main` as `defe42fa`; validated by the Navigator in the dev app
 - [CR358: Rethink the Expand Preview and Show Workspace Tree Buttons](cr358-rethink-the-expand-preview-and-show-workspace-tree-buttons.md): done; merged into `main` as `89557f97`; validated by the Navigator in the dev app
 - [CR361: Show Why a Tool Failed in the Chat](cr361-show-why-a-tool-failed-in-the-chat.md): captured; read against the code, the treatment is the Navigator's choice
-- [CR362: Context Menus in the Activity View](cr362-context-menus-in-the-activity-view.md): in_progress; proposal accepted, built on a branch, awaiting the Navigator's validation
+- [CR362: Context Menus in the Activity View](cr362-context-menus-in-the-activity-view.md): done 2026-12-09; merged as `b99d1820`
 - [CR363: Delete a Conversation](cr363-delete-a-conversation.md): captured; the app offers the act and the 0.3 line refuses it
 - [CR360: Carry Pi's MCP Servers into a Turn](cr360-carry-pis-mcp-servers-into-a-turn.md): promoted to CV-020 (global, mediated turns only, measure first)
 - [CR359: Leave No Empty Code Box Where an Ariad Block Was](cr359-leave-no-empty-code-box-where-an-ariad-block-was.md): done; merged into `main` as `65309adc`; validated by the Navigator in the dev app

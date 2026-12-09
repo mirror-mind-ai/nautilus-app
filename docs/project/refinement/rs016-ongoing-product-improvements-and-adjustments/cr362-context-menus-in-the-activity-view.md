@@ -2,7 +2,7 @@
 
 # CR362: Context Menus in the Activity View
 
-**Status:** in_progress 2026-12-09; the Navigator accepted the proposal; built on `cr-362-activity-context-menus` (worktree `~/.cache/nautilus-cr362`), awaiting validation in the dev app
+**Status:** done 2026-12-09 (Navigator); merged into `main` as `b99d1820` (code `33678bf5`)
 **Driver:** Navigator
 **Requested:** on 2026-12-09, in this Journey: "A aba de Activity está sem menu contextual (botão direito). Proponha que menus devem ser oferecidos para o usuário que clica com o botão direito em journey ou conversas."
 
@@ -44,13 +44,13 @@
 
 Accepted: Open, Rename and Delete on a conversation line; **no Hide**; **New Conversation** on a Journey row (with Open Journey at the top). Open Journey and New Conversation also appear in the same menu when it is opened from the sidebar's Journey list, because it is one component.
 
-## Built (not yet validated by the Navigator)
+## Built and validated
 
-Suite 454 files / 3883 tests and the build pass in a clean environment. The test file is `src/tests/cr362ActivityContextMenus.test.tsx` (seen failing first). Delete now carries the Journey of the line and takes the line out of the worked record so it does not outlive the conversation; rename validates and updates the catalog of the line's Journey. Two older source-shape assertions (CR308, CR135) were updated to the new wording of the same rule. Not observed running.
+Suite 454 files / 3883 tests and the build pass in a clean environment. The test file is `src/tests/cr362ActivityContextMenus.test.tsx` (seen failing first). Delete now carries the Journey of the line and takes the line out of the worked record so it does not outlive the conversation; rename validates and updates the catalog of the line's Journey. Two older source-shape assertions (CR308, CR135) were updated to the new wording of the same rule. Validated by the Navigator in the dev app, step by step: the line's menu opens by right-click; Rename on a line of another Journey; Delete on a line of another Journey (the dialog opened, and the confirmation failed with the 0.3 line's refusal, see CR363, so the line leaving the Activity after a delete was not observed); Delete refused in motion; the Journey row with Open Journey and New Conversation…. Suite after the merge: 456 files / 3885 tests; build passes.
 
 ## Not Done
 
-Not validated in the dev app. Out of scope: new acts that do not exist today (archive, pin a conversation), a menu on the Activity's group headings, and any change to the tree's or the sidebar's menus.
+Deleting a conversation itself, which the 0.3 line refuses (CR363). The menus keep offering Delete, as the sidebar does, by the Navigator's decision. Out of scope: new acts that do not exist today (archive, pin a conversation), a menu on the Activity's group headings, and any change to the tree's or the sidebar's menus.
 
 ## Falsifier
 
