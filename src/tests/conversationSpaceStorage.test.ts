@@ -72,9 +72,12 @@ describe("native Desktop conversation lifecycle", () => {
   });
 
   it("deletes a Desktop child only through exact native Journey authority", async () => {
-    invoke.mockResolvedValue(undefined);
+    // CR363: the command now answers with what the Core kept; an answer without it is refused.
     const input = { journeyId: "mirror-desktop", conversationId: "conversation-1234567890" };
-    await expect(deleteDesktopConversation(input)).resolves.toBeUndefined();
+    invoke.mockResolvedValue(undefined);
+    await expect(deleteDesktopConversation(input)).rejects.toThrow();
+    invoke.mockResolvedValue({ ...input, backups: [], alreadyGone: 1 });
+    await expect(deleteDesktopConversation(input)).resolves.toEqual({ ...input, backups: [], alreadyGone: 1 });
     expect(invoke).toHaveBeenCalledWith("delete_desktop_conversation", input);
     expect(tauriSource).toContain("recover_pending_desktop_conversation_deletion");
     expect(tauriSource).toContain('"kind":"desktop_conversation_deletion"');

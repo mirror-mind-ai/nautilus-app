@@ -10785,7 +10785,7 @@ body.is-resizing-sidebar .app-shell { transition: none; }
   white-space: nowrap;
 }
 .focused-conversation-icon { color: color-mix(in srgb, var(--accent) 68%, var(--text-muted)); font-size: 0.66rem; padding-top: 2px; }
-.focused-conversation-status { font-size: 0.72rem; line-height: 1.4; margin: 0; padding: 7px 8px; color: var(--text-muted); }
+.focused-conversation-status { font-size: 0.72rem; line-height: 1.4; margin: 0; padding: 7px 8px; color: var(--text-muted); white-space: pre-line; overflow-wrap: anywhere; }
 .focused-conversation-status.error { color: color-mix(in srgb, #b88a55 65%, var(--text-muted)); }
 .focused-conversation-more {
   align-self: start;
