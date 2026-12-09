@@ -46,7 +46,7 @@ describe("journey binding defence wiring", () => {
   // the journey column alone and finds the Conversation by exact id without requiring the binding
   // it exists to restore (Core's CV24.DS2 tests pin both). The bridge keeps the script's answer.
   it("restores only the Journey column through the Mirror host", () => {
-    const rebind = bridgeSource.slice(bridgeSource.indexOf('"rebind-journey" => {'), bridgeSource.indexOf('"delete" =>'));
+    const rebind = bridgeSource.slice(bridgeSource.indexOf('"rebind-journey" => {'), bridgeSource.indexOf("_ => Err(CATALOG_REJECTED", bridgeSource.indexOf('"rebind-journey" => {')));
     expect(rebind).toContain('"rebindConversationJourney"');
     expect(rebind).toContain("rebind_response(journey_id, conversation_id, &result)");
     expect(rebind).not.toMatch(/title|persona/);

@@ -14,7 +14,9 @@ describe("Mirror conversation catalog on the 0.3 line", () => {
     }
     expect(bridgeSource).toContain('found.get("journeyId").and_then(Value::as_str) != Some(journey_id)');
     expect(bridgeSource).toContain("filter(|id| is_mirror_identifier(id))");
-    expect(bridgeSource).toContain('"delete" => Err(not_carried("Deleting Conversations"))');
+    // CR363: deletion is no longer a catalog route; it goes to the Core's own `deleteConversation`.
+    expect(bridgeSource).not.toContain('"delete" =>');
+    expect(bridgeSource).toContain('request_for(app, &home, "deleteConversation", params)');
   });
 
   it("is no longer packaged, and runs no Python", () => {

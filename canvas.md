@@ -14,7 +14,7 @@
 | ↳　CR326 · Add the Voice Component to the arm64 Build | 🟡 captured |
 | ↳　CR344 · Make a Bare Path with a Space in It a Link | 🟡 captured · achada na bancada Linux, vale em todos os sistemas · entra numa release de melhorias para todas as plataformas |
 | ↳　CR361 · Show Why a Tool Failed in the Chat | 🟡 captured · lida contra o código · o tratamento visual é a sua escolha |
-| ↳　CR363 · Apagar uma conversa | 🔄 in_progress · o Core já tem a chamada, sem release · plano pronto · aguarda o texto do diálogo e a decisão do pin |
+| ↳　CR363 · Apagar uma conversa | 🔄 in_progress · construída contra a chamada do Core ainda sem release · aguarda a sua validação no dev · fecha depois da release do Core |
 | ↳　CR364 · Adopt a Mirror Home That Lives in WSL | 🔵 in_progress · ramo `cr364-adopt-a-wsl-home` · explica e oferece a cópia · falta rodar no Windows |
 
 ## Roadmap

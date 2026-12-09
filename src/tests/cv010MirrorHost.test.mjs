@@ -68,7 +68,7 @@ describe("the Mirror host", () => {
     });
     expect(HOST_METHODS).toEqual([
       "inspectMigrationState", "migrateHome", "createMarkedHome", "inspectHomeForAdoption", "adoptHome", "ensureConversation",
-      "appendConversationMessages", "renameConversation", "rebindConversationJourney",
+      "appendConversationMessages", "renameConversation", "rebindConversationJourney", "deleteConversation",
       "readJourneyTree", "listJourneyConversations", "inspectConversation",
       "deliverMirrorContext", "forgetMirrorContext", "learnFromConversations",
       "addJourney", "updateJourney", "setJourneyProjectPath", "moveJourney", "deleteJourney",
@@ -325,7 +325,8 @@ describe("the Mirror host", () => {
   it("refuses anything that is not a request for an allowlisted method, and keeps serving", async () => {
     const host = startHost();
     await host.next();
-    for (const method of ["DESKTOP_API_VERSION", "DatabaseNotCurrentError", "constructor", "__proto__", "toString", "deleteConversation"]) {
+    // CR363 made `deleteConversation` a method on purpose; `deleteConversations` stays outside.
+    for (const method of ["DESKTOP_API_VERSION", "DatabaseNotCurrentError", "constructor", "__proto__", "toString", "deleteConversations"]) {
       expect(await host.send({ id: 1, method, params: {} })).toEqual({
         id: 1, ok: false, error: { name: "HostProtocolError", reason: "unknown_method", message: `unknown method: ${method}` },
       });
