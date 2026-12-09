@@ -89,18 +89,22 @@ describe("the Mirror host", () => {
     expect(created).toMatchObject({ id: 1, ok: true, result: { homePath: join(parent, "ana") } });
     const dbPath = created.result.dbPath;
     expect(await host.send({ id: 2, method: "inspectMigrationState", params: { dbPath } })).toMatchObject({ id: 2, ok: true, result: { state: "current" } });
-    const ensured = await host.send({ id: 3, method: "ensureConversation", params: { dbPath, request: { sessionId: "s1", journeyId: "j1", title: "Primeira", interface: "mirror-desktop-ts" } } });
+    // Core 0.45.0-next.1 files a Conversation only under a Journey that exists (CV9.DS11.US2).
+    for (const [id, slug] of [[31, "uno"], [32, "dos"]]) {
+      expect(await host.send({ id, method: "addJourney", params: { dbPath, request: { slug, name: `Journey ${slug}`, description: "A place for the host test, with a description as long as a real one.", parentId: null, position: id - 31 } } })).toMatchObject({ ok: true });
+    }
+    const ensured = await host.send({ id: 3, method: "ensureConversation", params: { dbPath, request: { sessionId: "s1", journeyId: "uno", title: "Primeira", interface: "mirror-desktop-ts" } } });
     expect(ensured.ok).toBe(true);
     const conversationId = ensured.result.conversationId;
     const appended = await host.send({
       id: 4, method: "appendConversationMessages",
-      params: { dbPath, request: { schemaVersion: "1.0.0", conversationId, journeyId: "j1", sourceInterface: "mirror-desktop-ts", messages: [{ id: "m-1", role: "user", content: "olá", createdAt: "2026-10-29T12:00:00Z" }] } },
+      params: { dbPath, request: { schemaVersion: "1.0.0", conversationId, journeyId: "uno", sourceInterface: "mirror-desktop-ts", messages: [{ id: "m-1", role: "user", content: "olá", createdAt: "2026-10-29T12:00:00Z" }] } },
     });
     expect(appended).toMatchObject({ id: 4, ok: true, result: { status: "accepted", insertedCount: 1 } });
-    expect(await host.send({ id: 5, method: "renameConversation", params: { dbPath, request: { conversationId, journeyId: "j1", title: "Renomeada" } } })).toMatchObject({ ok: true, result: { title: "Renomeada" } });
-    expect(await host.send({ id: 6, method: "rebindConversationJourney", params: { dbPath, request: { conversationId, journeyId: "j2" } } })).toMatchObject({ ok: true, result: { rebound: true } });
-    expect(await host.send({ id: 7, method: "listJourneyConversations", params: { dbPath, request: { journeyId: "j2", limit: 10 } } })).toMatchObject({ ok: true, result: [{ conversationId, messageCount: 1 }] });
-    expect(await host.send({ id: 8, method: "inspectConversation", params: { dbPath, request: { conversationId } } })).toMatchObject({ ok: true, result: { journeyId: "j2" } });
+    expect(await host.send({ id: 5, method: "renameConversation", params: { dbPath, request: { conversationId, journeyId: "uno", title: "Renomeada" } } })).toMatchObject({ ok: true, result: { title: "Renomeada" } });
+    expect(await host.send({ id: 6, method: "rebindConversationJourney", params: { dbPath, request: { conversationId, journeyId: "dos" } } })).toMatchObject({ ok: true, result: { rebound: true } });
+    expect(await host.send({ id: 7, method: "listJourneyConversations", params: { dbPath, request: { journeyId: "dos", limit: 10 } } })).toMatchObject({ ok: true, result: [{ conversationId, messageCount: 1 }] });
+    expect(await host.send({ id: 8, method: "inspectConversation", params: { dbPath, request: { conversationId } } })).toMatchObject({ ok: true, result: { journeyId: "dos" } });
     expect(await host.send({ id: 9, method: "readJourneyTree", params: { dbPath } })).toMatchObject({ ok: true, result: { findings: [] } });
     // CR263: Core CR217's read of one Journey's content, whole, and its refusal of an unknown one.
     const description = "A place to write the book, with its chapters and its pace.";

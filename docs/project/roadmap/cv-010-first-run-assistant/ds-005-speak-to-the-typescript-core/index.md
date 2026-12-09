@@ -4165,3 +4165,19 @@ The pin names `release: v0.44.2` and that commit, and carries the tarball npm se
 `Ta2dQje1…`, checked on download). The 0.44.1 tarball is removed. Node stays `v24.22.2`.
 `desktopApiVersion` stays 1. No migration: the home stays at `018_drop_hook_injected`. The host
 gains `readJourney`.
+
+### The Pin on `mirror-mind@0.45.0-next.1` (2026-12-09, CR363)
+
+The Core's CR234 (a host deletes a Conversation, behind a named backup) is released as the preview
+`v0.45.0-next.1`, commit `e0cf10c67c026638c481a816662cafc107b03fa7`, published under npm's `next` dist-tag
+and a GitHub prerelease; `stable` and `latest` stay `0.44.2`. The pin names that release and commit and
+carries the tarball npm serves, `vendor/mirror-host/mirror-mind-0.45.0-next.1.tgz` (sha256 `3c7fb83c...`,
+the registry's sha512 `Lr/nWONw...`, equal to the integrity the registry reports). The 0.44.2 tarball is
+removed. Node stays `v24.22.2`, `yaml` stays `2.9.0`, `desktopApiVersion` stays 1, and there is no migration.
+
+The preview is cut from the Core's `main`, so it carries more than CR234. Read from its notes, not exercised
+by the app yet: Journey administration from the terminal (`mirror journey create`, `move`, `delete`,
+`rename`); CR233's changes to when a home is copied and archived, which its Navigator has not closed; and
+Conversation calls that now refuse a Journey the Core does not know. That last one was seen: the host test
+that filed a Conversation under unregistered Journeys answered `unknown_journey`, and now registers them first.
+
