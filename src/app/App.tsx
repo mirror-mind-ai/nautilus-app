@@ -671,6 +671,7 @@ import { JourneyAgentStatusIndicator } from "./JourneyAgentStatusIndicator";
 import { JourneyActivityList } from "./JourneyActivityList";
 import { ActivityConversationContextMenu } from "./ActivityConversationContextMenu";
 import { conversationActivityGroupOf, type JourneyActivityConversationLine } from "../domain/journeyActivity";
+import { conversationDeletionNotice, conversationDeletionPrompt, deletionMovesTheView } from "../domain/conversationDeletion";
 import { deriveJourneyActivityInputs } from "./journeyActivityInputs";
 import {
   loadApplicationLayout,
@@ -5926,7 +5927,7 @@ export function App({ model }: AppProps) {
     setConversationDeleteError(undefined);
     setConversationActionMessage("Deleting Desktop Conversation…");
     try {
-      await deleteDesktopConversation({ journeyId, conversationId: entry.conversationId });
+      const receipt = await deleteDesktopConversation({ journeyId, conversationId: entry.conversationId });
       updateConversationCatalogFor(journeyId, (current) => current.filter((candidate) => candidate.conversationId !== entry.conversationId));
       updateComposerDrafts((current) => {
         const next = { ...current };
@@ -5942,8 +5943,11 @@ export function App({ model }: AppProps) {
       setLastConversationSelection((current) => forgetConversationSelection(current, journeyId, entry));
       // A line of the Activity must not outlive the conversation it points at.
       setWorkedConversations((current) => current.filter((worked) => !(worked.journeyId === journeyId && worked.threadId === entry.threadId)));
-      if (journeyId === selectedJourney) dispatchConversationSelection({ type: "select_root", journeyId });
-      setConversationActionMessage("Desktop Conversation deleted.");
+      // CR363: only the conversation on screen moves the view; deleting another one leaves it be.
+      if (deletionMovesTheView(conversationSelectionRef.current, journeyId, entry.conversationId)) {
+        dispatchConversationSelection({ type: "select_root", journeyId });
+      }
+      setConversationActionMessage(conversationDeletionNotice(receipt));
       setConversationDeleteTarget(undefined);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -9276,7 +9280,7 @@ export function App({ model }: AppProps) {
               <button type="button" onClick={() => setConversationDeleteTarget(undefined)} disabled={conversationActionBusy}>×</button>
             </div>
             <div className="journey-admin-summary">
-              Permanently delete “{conversationDeleteTarget.entry.title}”? Its local history, drafts, sessions, chapters and generated Mirror Core records will be removed. This cannot be undone.
+              {conversationDeletionPrompt(conversationDeleteTarget.entry.title)}
             </div>
             {conversationDeleteError ? <p className="settings-error" role="alert">{conversationDeleteError}</p> : null}
             <div className="settings-actions">

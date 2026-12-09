@@ -69,6 +69,8 @@ impl MirrorHostDeadlines {
             "appendConversationMessages" => self.append,
             // Slice 5a: adoption migrates through the core's `migrateHome`, behind the same backup.
             "migrateHome" | "adoptHome" => self.migrate,
+            // CR363: a conversation's deletion copies the whole database first, as a migration does.
+            "deleteConversation" => self.migrate,
             "createMarkedHome" => self.create_home,
             "deliverMirrorContext" => self.context,
             "learnFromConversations" => self.learn,
@@ -726,6 +728,8 @@ done"#
         assert_eq!(deadlines.for_method("appendConversationMessages"), Duration::from_secs(30));
         assert_eq!(deadlines.for_method("migrateHome"), Duration::from_secs(300));
         assert_eq!(deadlines.for_method("adoptHome"), Duration::from_secs(300));
+        // CR363: a conversation's deletion copies the whole database first, as a migration does.
+        assert_eq!(deadlines.for_method("deleteConversation"), Duration::from_secs(300));
         assert_eq!(deadlines.for_method("inspectHomeForAdoption"), Duration::from_secs(15));
         assert_eq!(deadlines.for_method("createMarkedHome"), Duration::from_secs(60));
         assert_eq!(deadlines.for_method("deliverMirrorContext"), Duration::from_secs(30));

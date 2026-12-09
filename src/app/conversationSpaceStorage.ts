@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { parseConversationCatalog, type ConversationCatalogEntry } from "../domain/conversationSpaces";
 import type { AgentProviderConfig } from "../agent/providerConfig";
+import { parseConversationDeletionReceipt, type ConversationDeletionReceipt } from "../domain/conversationDeletion";
 
 const NATIVE_ROOT_SENTINEL = "journey-root-thread-authority";
 
@@ -14,8 +15,10 @@ export async function loadDesktopConversationCatalog(journeyId: string): Promise
 export async function deleteDesktopConversation(input: {
   journeyId: string;
   conversationId: string;
-}): Promise<void> {
-  await invoke<void>("delete_desktop_conversation", input);
+}): Promise<ConversationDeletionReceipt> {
+  const receipt = parseConversationDeletionReceipt(await invoke<unknown>("delete_desktop_conversation", input), input);
+  if (!receipt) throw new Error("Nautilus could not read what Mirror kept after deleting this conversation.");
+  return receipt;
 }
 
 export async function suggestDesktopConversationTitle(input: {

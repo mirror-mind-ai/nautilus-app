@@ -2,7 +2,7 @@
 
 # CR363: Delete a Conversation
 
-**Status:** in_progress 2026-12-09; the Core's call exists unreleased (Core CR234); planned and read against the app, nothing built; waits on the Navigator's decisions on the dialog's text, the restarted conversations and the Core pin. Closes only after a Core release carries the call and the app pins it
+**Status:** in_progress 2026-12-09; built on `cr-363-delete-a-conversation` (worktree `~/.cache/nautilus-cr363`) against the Core's unreleased call (Core CR234), validated by the Navigator in the dev app with a local, uncommitted pin. Closes only after a Core release carries the call and the app pins it
 **Driver:** Navigator
 **Requested:** on 2026-12-09, in this Journey, while validating CR362 in the dev app: deleting a conversation, confirmed in the dialog, answered "Deleting Conversations is not available in Nautilus yet." and the Navigator asked for a CR to implement it "as soon as we finish here".
 
@@ -17,6 +17,25 @@
 - What deleting would have to remove is not read yet: the Desktop conversation record, its Pi session files, the Mirror Core's records of that conversation, the drafts, the worked-conversations line and the saved selections. Which of these the TypeScript Core can remove, and whether it has a command for it, is the first thing to measure.
 
 **What a person loses.** An offered act that always fails, after a confirmation that warns of permanence. Until it is built, either the menus should not offer it or the refusal should be said before the dialog, not after.
+
+## Decided (the Navigator, 2026-12-09: "Implemente seguindo suas recomendações")
+
+- The dialog's text and the notice as proposed; the refusals mapped as proposed.
+- One copy of the database per generation is accepted (no Core call for several conversations).
+- The pin moves inside this CR, as its own commit, after the Core's release and on the Navigator's word, reading the release's notes.
+
+## Built, and validated by the Navigator in the dev app (2026-12-09)
+
+The Navigator ran the whole script against the local, uncommitted pin and a rehearsal home, and reported that every step worked: the dialog's text, the notice naming the copy, only the open conversation moving the view, two copies for a conversation with two generations, the Activity route and Delete refused in motion. This was against the Core's local `main`, not a release; the CR stays open until a Core release carries the call and the app pins it.
+
+- `mirror-host/host.mjs`: `deleteConversation` passed to the Core as given; a Core without it answers `CoreCallMissingError` / `not_in_this_core` instead of an internal error.
+- `src-tauri/src/mirror_host_bridge.rs`: `delete_conversation` (and `delete_conversation_using`, with the transport injected) reads each answer: a confirmed receipt keeps its backup; `conversation_unavailable` counts as **already gone**; `backup_failed`, `unknown_journey`, `invalid_request`, a database not `current` and a Core without the call read as sentences that say nothing was deleted; a host that never got the request refuses, one that lost the answer "does not know". The catalog route `delete` is gone. `mirror_host.rs`: the call gets the 300 s deadline of a migration, since it copies the whole database first.
+- `src-tauri/src/main.rs`: `delete_desktop_conversation` no longer refuses; it reserves the 0.2 line's two-phase operation again and answers with a summary (`conversationId`, `journeyId`, `backups`, `alreadyGone`). `settle_desktop_conversation_deletion_in_mirror` asks the Core one generation at a time and writes each answer to `pending-deletion.json` (`receipts`) before the next. A refusal before anything was deleted abandons the reservation; a stop after a generation was deleted, or an unknown outcome, keeps it, and the next load of the Journey's conversations finishes it. After the catalog entry and the files, the append outbox forgets the deleted thread's items.
+- Frontend: `src/domain/conversationDeletion.ts` (the dialog's text, the notice naming each copy, and which deletion moves the view); `deleteDesktopConversation` returns and checks the summary; only the conversation on screen sends the view to the Journey's root; the status line keeps one path per line and wraps a long one.
+
+**One departure from the proposal, by reading:** `conversation_unavailable` is not shown as a refusal. An interrupted deletion that resumes meets it for every generation already deleted, and the 0.2 line counted such ids as already missing; a conversation the Core no longer has is removed from the app, and the notice says no copy was needed.
+
+**Tests (seen failing first):** `src/tests/cr363HostDeleteConversation.test.mjs`, `src/tests/cr363ConversationDeletion.test.ts`, the module `cr363_conversation_deletion_tests` in `main.rs`, and three tests in `mirror_host_bridge.rs`; older shape tests that named the refusal were updated. Suites in a clean environment: frontend 456 files / 3894 tests (11 skipped), cargo 695 passed; build passes. The contract test, run against the Core's local `main` (`7977516f`) on a scratch home with `MIRROR_CORE_CHECKOUT` set, passed: deleted behind an owner-only backup, refused a second time and for an unknown Journey. Not observed running in the app.
 
 ## The Navigator's request (2026-12-09, second word)
 
