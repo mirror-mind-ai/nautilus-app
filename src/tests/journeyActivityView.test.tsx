@@ -40,7 +40,7 @@ function render(journeys: JourneyActivityInput[], selected = ""): string {
       renderConversationStatus={() => null}
       onSelect={vi.fn()}
       onSelectConversation={vi.fn()}
-      onOpenMenu={vi.fn()}
+      onOpenMenu={vi.fn()} onOpenConversationMenu={vi.fn()}
       emptyTitle="No Journeys yet"
       emptyHint="Create a Journey from the Tree view."
     />,
