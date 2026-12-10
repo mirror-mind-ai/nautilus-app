@@ -10,6 +10,7 @@ Release notes are local preparation artifacts. Creating or editing them does not
 
 ## Releases
 
+- [v0.4.0-alpha.41 · A sidebar of three tabs](v0.4.0-alpha.41.md) · Activity, Journeys and Personas, with pinned Journeys at the top of Activity, one search, and the Journeys as a list or a tree.
 - [v0.4.0-alpha.40 · Delete a conversation, and a Mirror home from WSL](v0.4.0-alpha.40.md) · A conversation can be deleted behind a copy of the database, a Windows home can be adopted and a home inside WSL is offered as a copy, and the conversations in Activity answer a right click.
 - [v0.4.0-alpha.39 · Your MCP servers reach the turn](v0.4.0-alpha.39.md) · The servers of your own Pi configuration are loaded in a turn, a server that fails to start is said in the turn's actions, and a Journey's folder cannot add one.
 - [v0.4.0-alpha.38 · The conversation comes first](v0.4.0-alpha.38.md) · The open conversation's title is the headline of the header; in Activity the end and the motion of a turn sit on the conversation's line; a file opens with a double-click, prompts and starting messages follow the Journey's language, and an Ariad block leaves no empty code box.
