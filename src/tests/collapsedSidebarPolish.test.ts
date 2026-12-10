@@ -19,7 +19,7 @@ describe("collapsed sidebar polish", () => {
     expect(cssSource).toContain(".sidebar-compact .journey-conversation-toggle,");
     expect(cssSource).toContain(".sidebar-compact .focused-conversation-sidebar {");
     expect(cssSource).toContain("display: none;");
-    expect(appSource).toContain("conversationsExpanded ? (");
+    expect(appSource).toContain("conversationsExpanded ? renderJourneyConversations(");
     expect(appSource).toContain("<FocusedConversationSidebar");
     // Compacting is presentation only: the reducer action that semantically collapses a focused
     // Conversation remains tied to the explicit per-Journey toggle, not to sidebar compaction.

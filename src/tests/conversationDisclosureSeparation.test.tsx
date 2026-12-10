@@ -129,7 +129,7 @@ describe("CR133: selection and visibility are separately operable", () => {
 
   it("selects a Journey and a conversation in one act when the entry is clicked", () => {
     expect(appSource).toContain("if (!journeyIsSelected) selectJourney(journey.id, \"pointer\");");
-    expect(appSource).toContain("dispatchConversationSelection({\n                      type: entry.kind === \"desktop_conversation\" ? \"select_desktop\" : \"select_mirror\",");
+    expect(appSource).toContain("dispatchConversationSelection({\n            type: entry.kind === \"desktop_conversation\" ? \"select_desktop\" : \"select_mirror\",");
   });
 
   // Equivalence: the navigation presentation must receive the same thread coordinate it did

@@ -40,6 +40,11 @@ type JourneyActivityListProps = {
   onOpenConversationMenu: (line: JourneyActivityConversationLine, trigger: HTMLElement, x: number, y: number) => void;
   menuThreadId?: string;
   menuJourneyId?: string;
+  /** CR365: the Journeys whose conversations are open, the same set the Journeys view keeps. */
+  expandedConversationJourneyIds: ReadonlySet<string>;
+  onToggleConversations: (journeyId: string) => void;
+  /** CR365: every conversation of an open row, drawn as the Journeys view draws it. */
+  renderConversations: (journeyId: string) => ReactNode;
   emptyTitle: string;
   emptyHint: string;
 };
@@ -67,7 +72,8 @@ const selectionIntentOf = (key: string): SelectionIntent | undefined => (
  */
 export const JourneyActivityList = memo(function JourneyActivityList({
   journeys, selectedJourneyId, selectedThreadId, relativeTimeNow, renderVisual, accentOf, renderStatus, renderConversationStatus,
-  onSelect, onSelectConversation, onOpenMenu, onOpenConversationMenu, menuThreadId, menuJourneyId, emptyTitle, emptyHint,
+  onSelect, onSelectConversation, onOpenMenu, onOpenConversationMenu, menuThreadId, menuJourneyId,
+  expandedConversationJourneyIds, onToggleConversations, renderConversations, emptyTitle, emptyHint,
 }: JourneyActivityListProps) {
   const current = groupJourneyActivity(journeys);
   const now = useSecondsClock(current.some((group) => group.id === "working"
@@ -102,10 +108,11 @@ export const JourneyActivityList = memo(function JourneyActivityList({
               ? journey.inside ? undefined : activityElapsedLabel(journey.startedAt, now)
               : activityAgoLabel(journey.lastWorkedAt, relativeTimeNow);
             const selected = journey.id === selectedJourneyId;
+            const conversationsExpanded = expandedConversationJourneyIds.has(journey.id);
             return (
               <Fragment key={journey.id}>
                 <div
-                  className={`journey-activity-row is-${group.id} accent-${accentOf(journey.id)} ${selected ? "selected" : ""} ${journey.pinned ? "is-pinned" : ""}${journey.inside ? " has-conversation-state" : ""}`}
+                  className={`journey-activity-row is-${group.id} accent-${accentOf(journey.id)} ${selected ? "selected" : ""} ${journey.pinned ? "is-pinned" : ""}${journey.inside ? " has-conversation-state" : ""}${conversationsExpanded ? " conversations-expanded" : ""}`}
                   role="button"
                   tabIndex={0}
                   data-journey-id={journey.id}
@@ -141,11 +148,29 @@ export const JourneyActivityList = memo(function JourneyActivityList({
                   ) : null}
                   {when ? <span className="journey-activity-when">{when}</span> : null}
                   <span className="journey-activity-status">{renderStatus(journey)}</span>
+                  <button
+                    className="journey-conversation-toggle"
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onToggleConversations(journey.id);
+                    }}
+                    onKeyDown={(event) => {
+                      // The row handles Enter and Space itself; the disclosure must not also choose the Journey.
+                      if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+                    }}
+                    aria-label={`${conversationsExpanded ? "Collapse" : "Expand"} conversations for ${journey.name}`}
+                    aria-expanded={conversationsExpanded}
+                    title={`${conversationsExpanded ? "Collapse" : "Expand"} conversations`}
+                  >
+                    <span aria-hidden="true">{conversationsExpanded ? "⌃" : "⌄"}</span>
+                  </button>
                   {line ? <span className="journey-activity-line">{line}</span> : null}
                   {/* CR341: the motion is where the work is: the bar is the Journey's only for its own work. */}
                   {group.id === "working" && !journey.inside ? <span className="journey-activity-progress" aria-hidden="true" /> : null}
                 </div>
-                {journey.conversations?.map((conversation) => {
+                {/* CR365: an open row lists every conversation, those in motion marked there, in place of CR301's lines. */}
+                {conversationsExpanded ? renderConversations(journey.id) : journey.conversations?.map((conversation) => {
                   const lineGroup = conversationActivityGroupOf(conversation);
                   const said = conversationActivityLine(conversation);
                   const title = conversation.title ?? "A conversation";

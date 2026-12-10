@@ -34,7 +34,7 @@ describe("CR220: New Journey in the Tree tools", () => {
   it("is the first Tree tool, with the footer's default parent and its refusal", () => {
     const tools = between(appSource, 'aria-label="Journey tree tools"', "onClick={collapseAllJourneys}");
     expect(tools).toContain('aria-label="Create new Journey"');
-    expect(tools).toContain("openCreateJourney(defaultNewJourneyParentId(journeyListOrder, pinnedOnly, selectedJourney))");
+    expect(tools).toContain("openCreateJourney(defaultNewJourneyParentId(sidebarView, selectedJourney))");
     expect(tools).toContain('disabled={!treeOperation("create").allowed}');
     expect(tools).toContain("New Journey");
   });

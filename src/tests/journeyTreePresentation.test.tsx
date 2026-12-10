@@ -27,12 +27,10 @@ describe("Journey tree presentation", () => {
 
   it("replaces A-Z with an exclusive Pinned-only view", () => {
     expect(appSource).not.toContain('["name", "A–Z"]');
-    expect(appSource).toMatch(/setPinnedOnly\(true\);\s+setJourneyListOrder\("recent"\)/);
+    expect(appSource).toContain('chooseSidebarView("pinned");');
     expect(appSource).toContain("onClick={showJourneyTree}");
-    expect(appSource).toContain("const next = activateJourneyTree()");
     expect(appSource).toContain('aria-pressed={!activityShown && pinnedOnly}');
-    expect(appSource).toContain('aria-pressed={!activityShown && !pinnedOnly && journeyListOrder === "recent"}');
-    expect(appSource).toContain('aria-pressed={!activityShown && !pinnedOnly && journeyListOrder === "tree"}');
+    expect(appSource).toContain('aria-pressed={!activityShown && sidebarView === "journeys"}');
     expect(appSource).toContain('pinnedOnly ? orderPinnedJourneys(orderedJourneys, journeyPreferences.pinnedJourneyIds) : orderedJourneys');
     // CR220 moved the empty sidebar's words into `journeyEmptyState`, which cr220SidebarActions.test.ts
     // reads for every view.

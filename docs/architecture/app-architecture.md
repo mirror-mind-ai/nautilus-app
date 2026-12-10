@@ -173,14 +173,19 @@ project-path editing belongs to Edit Journey rather than a duplicate menu action
 Outside pointer interaction dismisses the menu, while Escape dismisses it and
 restores focus to the invoking row. Menu availability follows the existing
 aggregate runtime administration guard and never changes Journey selection or
-execution authority. Recent rows retain the persisted recent order and Pinned
-rows retain explicit pin order; changing the selected Journey affects row state
-but never reorders either open view. Successful exact live native admission is
-the sole event that marks a Journey newly worked, moves that exact Journey to the
-top of bounded persisted Recent order, and asks an already-open Recent viewport
-to follow the movement. Rejected submission does none of these. The viewport
-scroll is presentation-only, respects reduced motion, does not run in Pinned or
-Tree, and never changes keyboard focus, selection, or execution authority.
+execution authority. The full sidebar has no Recent view since CR365: Activity
+lists every Journey, the idle ones by their last work, and each Activity row opens
+to its conversations with the same remembered disclosure a Journeys row has. The
+persisted recent order remains the compact sidebar's, and Pinned rows retain
+explicit pin order; changing the selected Journey affects row state but never
+reorders either list. Successful exact live native admission is the sole event
+that marks a Journey newly worked, moves that exact Journey to the top of bounded
+persisted recent order, and asks an already-open recent viewport to follow the
+movement. Rejected submission does none of these. The viewport scroll is
+presentation-only, respects reduced motion, and never changes keyboard focus,
+selection, or execution authority. The view the full sidebar shows is kept per
+runtime channel in the renderer's own storage, never in the Journey preferences
+file.
 
 Journey appearance is deliberately split from canonical Mirror metadata. A
 bounded channel-local preference overlay keyed by immutable Journey ID stores

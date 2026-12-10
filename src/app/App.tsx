@@ -436,7 +436,6 @@ import {
 } from "./journeyRuntimeState";
 import {
   deriveJourneyAgentStatus,
-  journeyAgentStatusLabel,
   journeyFinishedAttentionReducer,
   nextFinishedAttentionDeadline,
   type JourneyTurnOutcome,
@@ -677,30 +676,29 @@ import { conversationDeletionNotice, conversationDeletionPrompt, deletionMovesTh
 import { deriveJourneyActivityInputs } from "./journeyActivityInputs";
 import {
   loadApplicationLayout,
-  loadJourneyActivityView,
+  loadSidebarView,
   saveApplicationLayout,
-  saveJourneyActivityView,
+  saveSidebarView,
   type ApplicationLayout,
   loadPromptCacheNotices,
   savePromptCacheNotices,
 } from "./sidebarPresentationStorage";
+import type { SidebarView } from "./sidebarView";
 import { JourneyItemContextMenu } from "./JourneyItemContextMenu";
 import { cacheJourneyCustomImage, JourneyVisualMark } from "./JourneyVisualMark";
 import {
   importJourneyCustomImage,
   removeJourneyCustomImage,
 } from "./journeyAppearanceStorage";
-import { recordJourneyLastWorked, relativeLastWorkedLabel } from "./journeyLastWorked";
+import { recordJourneyLastWorked } from "./journeyLastWorked";
 import { followRecentJourneyAdmission } from "./recentJourneyAdmissionFollower";
 import {
-  activateJourneyTree,
   defaultNewJourneyParentId,
   keyboardPlatformFrom,
   matchesSidebarToggleShortcut,
   sidebarToggleKeyshortcuts,
   sidebarToggleLabel,
   sidebarToggleTooltip,
-  toggleJourneySidebar,
 } from "./journeySidebarPresentation";
 import { SettingsTabList, type SettingsTab } from "./SettingsTabList";
 import { ModelIntentsPanel } from "./ModelIntentsPanel";
@@ -862,8 +860,12 @@ export function App({ model }: AppProps) {
     recentJourneyIds: defaultJourneyPreferenceState.recentJourneyIds,
   });
   const [journeySearch, dispatchJourneySearch] = useReducer(journeySearchReducer, "");
-  const [journeyListOrder, setJourneyListOrder] = useState<JourneyListOrder>(defaultJourneyPreferenceState.journeyListOrder);
+  // CR365: the view the full sidebar shows, kept per runtime channel outside the preferences file.
+  const [sidebarView, setSidebarView] = useState<SidebarView>("activity");
   const [sidebarCompact, setSidebarCompact] = useState(defaultJourneyPreferenceState.sidebarCompact);
+  // CR365: the recent order is the compact sidebar's (icons) and the Pinned view's cards; the
+  // Journeys view is the tree. The saved order is written for older builds and never read back.
+  const journeyListOrder: JourneyListOrder = !sidebarCompact && sidebarView === "journeys" ? "tree" : "recent";
   // CR153: global, like `sidebarCompact` beside it, because the Mirror history it excludes is a
   // kind rather than a property of any one Journey.
   const [hideMirrorHistory, setHideMirrorHistory] = useState(defaultJourneyPreferenceState.hideMirrorHistory);
@@ -918,7 +920,7 @@ export function App({ model }: AppProps) {
   const [journeyWorkspaceReading, setJourneyWorkspaceReading] = useState<JourneyWorkspaceReading | undefined>(undefined);
   const journeyWorkspaceReadingRef = useRef(journeyWorkspaceReading);
   journeyWorkspaceReadingRef.current = journeyWorkspaceReading;
-  const [pinnedOnly, setPinnedOnly] = useState(false);
+  const pinnedOnly = sidebarView === "pinned";
   const [journeyTreeMenuOpen, setJourneyTreeMenuOpen] = useState(false);
   const [journeyRegistryRefreshState, setJourneyRegistryRefreshState] = useState<"idle" | "refreshing" | "succeeded" | "failed">("idle");
   const [journeyRegistryRefreshMessage, setJourneyRegistryRefreshMessage] = useState<string | undefined>();
@@ -1225,12 +1227,11 @@ export function App({ model }: AppProps) {
   // The Activity view and the layout are the renderer's own choices, kept per runtime channel and
   // outside the Journey preferences file (see sidebarPresentationStorage).
   const presentationChannel = runtimeChannel?.channel ?? "checking";
-  const [activityView, setActivityView] = useState(false);
   const [applicationLayout, setApplicationLayout] = useState<ApplicationLayout>("classic");
   // Prompt cache notices: an advanced reading, off by default (Navigator, 2026-11-24).
   const [promptCacheNotices, setPromptCacheNotices] = useState(false);
   useEffect(() => {
-    setActivityView(loadJourneyActivityView(presentationChannel));
+    setSidebarView(loadSidebarView(presentationChannel));
     setApplicationLayout(loadApplicationLayout(presentationChannel));
     setPromptCacheNotices(loadPromptCacheNotices(presentationChannel));
   }, [presentationChannel]);
@@ -1242,9 +1243,9 @@ export function App({ model }: AppProps) {
   // call reported; and the notice the person put aside, until the next turn ends.
   const [promptCacheReceipts, setPromptCacheReceipts] = useState<Record<string, PromptCacheReceipt | undefined>>({});
   const [promptCacheNoticeDismissed, setPromptCacheNoticeDismissed] = useState<string | undefined>(undefined);
-  const chooseActivityView = (shown: boolean) => {
-    setActivityView(shown);
-    saveJourneyActivityView(presentationChannel, shown);
+  const chooseSidebarView = (view: SidebarView) => {
+    setSidebarView(view);
+    saveSidebarView(presentationChannel, view);
   };
   const chooseApplicationLayout = (layout: ApplicationLayout) => {
     setApplicationLayout(layout);
@@ -1513,7 +1514,7 @@ export function App({ model }: AppProps) {
     [journeyListOrder, selectedJourney, sidebarJourneys],
   );
   // The compact sidebar is icons only, so it keeps the list it already had.
-  const activityShown = activityView && !sidebarCompact;
+  const activityShown = sidebarView === "activity" && !sidebarCompact;
   const treeToolsVisible = journeyListOrder === "tree" && !pinnedOnly && !journeySearch.trim() && !activityShown;
   // Recent says where its recent cards end and the ones only kept visible (pinned, selected) begin.
   const recentDividers = useMemo(
@@ -2561,7 +2562,6 @@ export function App({ model }: AppProps) {
         activeJourneyId: nextActiveJourney,
         recentJourneyIds: sanitizedPreferences.recentJourneyIds,
       });
-      setJourneyListOrder(sanitizedPreferences.journeyListOrder);
       setSidebarCompact(sanitizedPreferences.sidebarCompact);
       setHideMirrorHistory(sanitizedPreferences.hideMirrorHistory);
       setTurnCompletionSound(sanitizedPreferences.turnCompletionSound);
@@ -4257,7 +4257,7 @@ export function App({ model }: AppProps) {
     };
     const run = startAgentRun({ content, mode });
     // CR290: sending a turn shows where it will be followed. The saved choice of view is left as it is.
-    if (mode === "live" && !queued) setActivityView(true);
+    if (mode === "live" && !queued) setSidebarView("activity");
     const correlation: TurnCorrelation | undefined = mode === "live" && run.id && journeyThreadState.kind === "ready"
       ? createDedicatedTurnAuthority(
           journeyThreadState.thread,
@@ -6358,22 +6358,84 @@ export function App({ model }: AppProps) {
     });
   }
 
+  /**
+   * The conversations of one Journey, as its open disclosure lists them: under a row of the Journeys
+   * view and, since CR365, under a row of Activity.
+   */
+  function renderJourneyConversations(journey: { id: string; name: string }, depth: number) {
+    const visual = journeyVisual(journey.id);
+    const journeyCatalog = journeyCatalogState(conversationCatalogs, journey.id);
+    const journeyIsSelected = journey.id === selectedJourney;
+    return (
+      <FocusedConversationSidebar
+        journeyId={journey.id}
+        journeyName={journey.name}
+        depth={depth}
+        accent={visual.accent}
+        selected={journeyIsSelected ? selectedConversationSpace : undefined}
+        entries={journeyCatalog.entries}
+        status={journeyCatalog.status === "idle" ? "loading" : journeyCatalog.status}
+        error={journeyCatalog.error}
+        busy={journeyIsSelected && (conversationActionBusy || selectedRuntimeBusy || Boolean(runStartReservation))}
+        // CR143: derived from *this group's* Journey, never from the selected one, so a
+        // mark cannot land on the wrong group when several disclosures are open (CR133).
+        // Called directly rather than memoised: this is drawn inside a list of Journeys,
+        // where a hook cannot run, and the scan is bounded by the registry's limit of four
+        // live leases.
+        work={deriveConversationWork(piInvocationOccupancy, journey.id)}
+        actionMessage={journeyIsSelected ? conversationActionMessage : undefined}
+        onCreateConversation={() => requestBlankDesktopConversation(journey.id)}
+        onSelectEntry={(entry) => {
+          // CR133: clicking a conversation is navigation by design, and is the one
+          // list gesture that may select a Journey. The disclosure no longer does.
+          if (!journeyIsSelected) selectJourney(journey.id, "pointer");
+          dispatchConversationSelection({
+            type: entry.kind === "desktop_conversation" ? "select_desktop" : "select_mirror",
+            journeyId: journey.id,
+            conversationId: entry.conversationId,
+          });
+        }}
+        onContinueMirror={(entry) => void createConversationFromMirrorHistory(entry)}
+        onOpenMirrorTerminal={(entry) => void openSelectedMirrorHistoryInTerminal(entry)}
+        onRenameConversation={requestConversationRename}
+        onDeleteDesktop={requestDesktopConversationDeletion}
+        hiddenConversations={hiddenConversations}
+        onHideConversation={(entry) => hideConversationFromList(journey.id, entry)}
+        onRevealConversation={(entry) => revealConversationInList(journey.id, entry)}
+        onRevealAllConversations={() => revealAllConversationsInList(journey.id)}
+        // CR152: bound to *this group's* Journey, like the three above and for the same
+        // reason — several disclosures can be open at once (CR133).
+        onHideEveryOtherConversation={(entry) => hideEveryOtherConversationInList(journey.id, entry)}
+        // CR153: one global state, so every open group shows the same toggle in the same
+        // position. A deliberate consequence of the grain, not an oversight: the
+        // measurement that chose global found the Mirror noise in every Journey.
+        hideMirrorHistory={hideMirrorHistory}
+        offerMirrorHistoryFilter={MIRROR_HISTORY_SUPPORTED}
+        onToggleMirrorHistoryFilter={() => setHideMirrorHistory((current) => !current)}
+      />
+    );
+  }
+
+  function toggleJourneyConversations(journeyId: string) {
+    if (expandedConversationJourneyIds.has(journeyId)) {
+      dispatchConversationExpansion({ type: "collapse", journeyId });
+      setConversationActionMessage(undefined);
+    } else {
+      void expandJourneyConversations(journeyId);
+    }
+  }
+
   function toggleSidebarPresentation() {
-    const next = toggleJourneySidebar({ sidebarCompact, journeyListOrder, pinnedOnly });
-    setSidebarCompact(next.sidebarCompact);
-    setJourneyListOrder(next.journeyListOrder);
-    setPinnedOnly(next.pinnedOnly);
+    // CR365: the compact sidebar keeps its own list, so the view comes back as it was left.
+    setSidebarCompact(!sidebarCompact);
     setJourneyTreeMenuOpen(false);
   }
   // CR258: the keyboard listener reads the latest toggle through this ref.
   toggleSidebarPresentationRef.current = toggleSidebarPresentation;
 
   function showJourneyTree() {
-    const next = activateJourneyTree();
-    chooseActivityView(false);
-    setSidebarCompact(next.sidebarCompact);
-    setJourneyListOrder(next.journeyListOrder);
-    setPinnedOnly(next.pinnedOnly);
+    chooseSidebarView("journeys");
+    setSidebarCompact(false);
     setJourneyTreeMenuOpen(false);
   }
 
@@ -7439,7 +7501,7 @@ export function App({ model }: AppProps) {
     dispatchJourneyFinishedAttention({ type: "run_started", journeyId: authority.journeyId });
     // CR303: closing a chapter is followed where a turn is, and, as with a turn (CR290), the saved
     // choice of view is left as it is.
-    setActivityView(true);
+    setSidebarView("activity");
     setCompactionNotices((current) => putCompactionNotice(current, {
       journeyId: authority.journeyId,
       threadId: authority.threadId,
@@ -7701,7 +7763,7 @@ export function App({ model }: AppProps) {
             className={activityShown ? "selected" : ""}
             type="button"
             onClick={() => {
-              chooseActivityView(true);
+              chooseSidebarView("activity");
               setSidebarCompact(false);
               setJourneyTreeMenuOpen(false);
             }}
@@ -7713,28 +7775,10 @@ export function App({ model }: AppProps) {
             <span className="journey-order-label">Activity</span>
           </button>
           <button
-            className={!activityShown && !pinnedOnly && journeyListOrder === "recent" ? "selected" : ""}
-            type="button"
-            onClick={() => {
-              chooseActivityView(false);
-              setPinnedOnly(false);
-              setJourneyListOrder("recent");
-              setJourneyTreeMenuOpen(false);
-            }}
-            aria-pressed={!activityShown && !pinnedOnly && journeyListOrder === "recent"}
-            aria-label="Show Recent Journeys"
-            title="Recent"
-          >
-            <span className="journey-order-icon" aria-hidden="true">◷</span>
-            <span className="journey-order-label">Recent</span>
-          </button>
-          <button
             className={!activityShown && pinnedOnly ? "selected" : ""}
             type="button"
             onClick={() => {
-              chooseActivityView(false);
-              setPinnedOnly(true);
-              setJourneyListOrder("recent");
+              chooseSidebarView("pinned");
               setJourneyTreeMenuOpen(false);
             }}
             aria-pressed={!activityShown && pinnedOnly}
@@ -7746,7 +7790,7 @@ export function App({ model }: AppProps) {
           </button>
           <button
             ref={journeyTreeButtonRef}
-            className={!activityShown && !pinnedOnly && journeyListOrder === "tree" ? "selected" : ""}
+            className={!activityShown && sidebarView === "journeys" ? "selected" : ""}
             type="button"
             onClick={showJourneyTree}
             onContextMenu={(event) => openJourneyTreeMenu(event.currentTarget, event)}
@@ -7755,7 +7799,7 @@ export function App({ model }: AppProps) {
                 openJourneyTreeMenu(event.currentTarget, event);
               }
             }}
-            aria-pressed={!activityShown && !pinnedOnly && journeyListOrder === "tree"}
+            aria-pressed={!activityShown && sidebarView === "journeys"}
             aria-haspopup="menu"
             aria-expanded={journeyTreeMenuOpen}
             aria-label="Show Journey tree"
@@ -7789,7 +7833,7 @@ export function App({ model }: AppProps) {
             <button
               className="journey-tree-create"
               type="button"
-              onClick={() => openCreateJourney(defaultNewJourneyParentId(journeyListOrder, pinnedOnly, selectedJourney))}
+              onClick={() => openCreateJourney(defaultNewJourneyParentId(sidebarView, selectedJourney))}
               disabled={!treeOperation("create").allowed}
               aria-label="Create new Journey"
               title="New Journey"
@@ -7916,8 +7960,13 @@ export function App({ model }: AppProps) {
             }}
             menuThreadId={activityConversationMenu?.line.threadId}
             menuJourneyId={journeyItemMenu?.journeyId}
+            expandedConversationJourneyIds={expandedConversationJourneyIds}
+            onToggleConversations={toggleJourneyConversations}
+            renderConversations={(journeyId) => renderJourneyConversations(
+              { id: journeyId, name: findJourneyById(journeyRegistry, journeyId)?.name ?? journeyId }, 0,
+            )}
             emptyTitle={journeySearch.trim() ? "No Journey matches" : "No Journeys yet"}
-            emptyHint={journeySearch.trim() ? "Clear the search to see every Journey's activity." : "Create a Journey from the Tree view."}
+            emptyHint={journeySearch.trim() ? "Clear the search to see every Journey's activity." : "Create a Journey from the Journeys view."}
           />
         ) : null}
         <div ref={journeyListRef} className={`journey-list ${journeyListOrder === "tree" ? "tree-mode" : "card-mode"} ${activityShown ? "is-replaced-by-activity" : ""}`}>
@@ -7979,7 +8028,6 @@ export function App({ model }: AppProps) {
             ].filter(Boolean).join(", ");
             const conversationsExpanded = expandedConversationJourneyIds.has(journey.id);
             const journeyCatalog = journeyCatalogState(conversationCatalogs, journey.id);
-            const journeyIsSelected = journey.id === selectedJourney;
             return (
               <Fragment key={journey.id}>
               {recentDividers[journey.id] ? (
@@ -8059,12 +8107,6 @@ export function App({ model }: AppProps) {
                   layout={journeyListOrder === "tree" ? "tree" : "card"}
                   journeyName={journey.name}
                   description={sidebarDescription(journey)}
-                  lastWorkedLabel={!pinnedOnly && journeyListOrder === "recent" && !sidebarCompact && agentStatus === "idle"
-                    ? relativeLastWorkedLabel(lastWorkedAtByJourneyId[journey.id], relativeTimeNow)
-                    : undefined}
-                  agentStatusLabel={!pinnedOnly && journeyListOrder === "recent" && !sidebarCompact && agentStatus !== "idle"
-                    ? journeyAgentStatusLabel(agentStatus)
-                    : undefined}
                   agentStatusKind={agentStatus}
                   pinned={journey.pinned}
                   waitingCount={waitingCount}
@@ -8083,12 +8125,7 @@ export function App({ model }: AppProps) {
                   type="button"
                   onClick={(event) => {
                     event.stopPropagation();
-                    if (conversationsExpanded) {
-                      dispatchConversationExpansion({ type: "collapse", journeyId: journey.id });
-                      setConversationActionMessage(undefined);
-                    } else {
-                      void expandJourneyConversations(journey.id);
-                    }
+                    toggleJourneyConversations(journey.id);
                   }}
                   onKeyDown={(event) => {
                     // CR133: the row above handles Enter and Space and calls preventDefault,
@@ -8105,54 +8142,7 @@ export function App({ model }: AppProps) {
                   <span aria-hidden="true">{conversationsExpanded ? "⌃" : "⌄"}</span>
                 </button>
               </div>
-              {conversationsExpanded ? (
-                <FocusedConversationSidebar
-                  journeyId={journey.id}
-                  journeyName={journey.name}
-                  depth={journeyListOrder === "tree" ? journey.depth : 0}
-                  accent={visual.accent}
-                  selected={journeyIsSelected ? selectedConversationSpace : undefined}
-                  entries={journeyCatalog.entries}
-                  status={journeyCatalog.status === "idle" ? "loading" : journeyCatalog.status}
-                  error={journeyCatalog.error}
-                  busy={journeyIsSelected && (conversationActionBusy || selectedRuntimeBusy || Boolean(runStartReservation))}
-                  // CR143: derived from *this group's* Journey, never from the selected one, so a
-                  // mark cannot land on the wrong group when several disclosures are open (CR133).
-                  // Called directly rather than memoised, like `deriveJourneyWorkLocus` eleven
-                  // lines above: this is inside the Journey map, where a hook cannot run, and the
-                  // scan is bounded by the registry's limit of four live leases.
-                  work={deriveConversationWork(piInvocationOccupancy, journey.id)}
-                  actionMessage={journeyIsSelected ? conversationActionMessage : undefined}
-                  onCreateConversation={() => requestBlankDesktopConversation(journey.id)}
-                  onSelectEntry={(entry) => {
-                    // CR133: clicking a conversation is navigation by design, and is the one
-                    // list gesture that may select a Journey. The disclosure no longer does.
-                    if (!journeyIsSelected) selectJourney(journey.id, "pointer");
-                    dispatchConversationSelection({
-                      type: entry.kind === "desktop_conversation" ? "select_desktop" : "select_mirror",
-                      journeyId: journey.id,
-                      conversationId: entry.conversationId,
-                    });
-                  }}
-                  onContinueMirror={(entry) => void createConversationFromMirrorHistory(entry)}
-                  onOpenMirrorTerminal={(entry) => void openSelectedMirrorHistoryInTerminal(entry)}
-                  onRenameConversation={requestConversationRename}
-                  onDeleteDesktop={requestDesktopConversationDeletion}
-                  hiddenConversations={hiddenConversations}
-                  onHideConversation={(entry) => hideConversationFromList(journey.id, entry)}
-                  onRevealConversation={(entry) => revealConversationInList(journey.id, entry)}
-                  onRevealAllConversations={() => revealAllConversationsInList(journey.id)}
-                  // CR152: bound to *this group's* Journey, like the three above and for the same
-                  // reason — several disclosures can be open at once (CR133).
-                  onHideEveryOtherConversation={(entry) => hideEveryOtherConversationInList(journey.id, entry)}
-                  // CR153: one global state, so every open group shows the same toggle in the same
-                  // position. A deliberate consequence of the grain, not an oversight: the
-                  // measurement that chose global found the Mirror noise in every Journey.
-                  hideMirrorHistory={hideMirrorHistory}
-                  offerMirrorHistoryFilter={MIRROR_HISTORY_SUPPORTED}
-                  onToggleMirrorHistoryFilter={() => setHideMirrorHistory((current) => !current)}
-                />
-              ) : null}
+              {conversationsExpanded ? renderJourneyConversations(journey, journeyListOrder === "tree" ? journey.depth : 0) : null}
               </Fragment>
             );
           })}

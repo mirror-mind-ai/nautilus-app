@@ -232,7 +232,7 @@ describe("the lines, drawn", () => {
       renderConversationStatus={(line) => <i data-conversation-status={line.status} />}
       onSelect={vi.fn()}
       onSelectConversation={vi.fn()}
-      onOpenMenu={vi.fn()} onOpenConversationMenu={vi.fn()}
+      onOpenMenu={vi.fn()} onOpenConversationMenu={vi.fn()} expandedConversationJourneyIds={new Set<string>()} onToggleConversations={vi.fn()} renderConversations={() => null}
       emptyTitle="No Journeys yet"
       emptyHint="Create a Journey from the Tree view."
     />,

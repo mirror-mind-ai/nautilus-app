@@ -98,12 +98,19 @@
   cursor: pointer;
   display: grid;
   grid-template-areas:
-    "visual name waiting when status"
-    "visual line line line line"
-    "visual progress progress progress progress";
-  grid-template-columns: 30px minmax(0, 1fr) auto auto 24px;
+    "visual name waiting when status toggle"
+    "visual line line line line line"
+    "visual progress progress progress progress progress";
+  grid-template-columns: 30px minmax(0, 1fr) auto auto 24px 22px;
   padding: 8px 8px 8px 9px;
   position: relative;
+}
+
+/* CR365: the row's disclosure of its conversations, the one a Journey row has in the Journeys view. */
+.journey-activity-row .journey-conversation-toggle {
+  align-self: center;
+  height: 22px;
+  width: 22px;
 }
 
 .journey-activity-row:hover {
@@ -477,7 +484,7 @@
 .app-shell[data-application-layout="compact"] .journey-activity-row {
   border-radius: 9px;
   column-gap: 9px;
-  grid-template-columns: 22px minmax(0, 1fr) auto auto 22px;
+  grid-template-columns: 22px minmax(0, 1fr) auto auto 22px 20px;
   padding: 6px 6px 6px 9px;
 }
 
@@ -778,7 +785,7 @@
 
 .app-shell[data-application-layout="compact"] .journey-activity-row {
   column-gap: 7px;
-  grid-template-columns: 20px minmax(0, 1fr) auto auto 20px;
+  grid-template-columns: 20px minmax(0, 1fr) auto auto 20px 18px;
   padding: 5px 4px 5px 8px;
 }
 
