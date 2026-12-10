@@ -769,6 +769,13 @@ textarea {
   outline: none;
 }
 
+/* CR368: the first item takes focus when the menu opens, for the keyboard. While the pointer is in
+   the menu only the item under it is lit, so the focused one does not stay selected. */
+.journey-tree-context-menu:hover button:focus-visible:not(:hover) {
+  background: transparent;
+  color: #d7e8eb;
+}
+
 .journey-item-context-menu,
 .artifact-context-menu {
   position: fixed;
@@ -8665,6 +8672,24 @@ dd {
 ) {
   background: color-mix(in srgb, var(--ui-accent) 10%, var(--light-surface));
   border-color: color-mix(in srgb, var(--ui-accent) 45%, var(--light-border));
+  color: var(--light-text);
+}
+
+:is(
+  .app-shell[data-application-theme="daylight"],
+  .app-shell[data-application-theme="mist"],
+  .app-shell[data-application-theme="parchment"]
+) .journey-tree-context-menu button:is(:hover, :focus-visible):not(:disabled) {
+  background: color-mix(in srgb, var(--ui-accent) 10%, var(--light-surface));
+  color: var(--light-text);
+}
+
+:is(
+  .app-shell[data-application-theme="daylight"],
+  .app-shell[data-application-theme="mist"],
+  .app-shell[data-application-theme="parchment"]
+) .journey-tree-context-menu:hover button:focus-visible:not(:hover) {
+  background: transparent;
   color: var(--light-text);
 }
 

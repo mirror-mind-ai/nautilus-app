@@ -146,6 +146,14 @@ describe("CR368: the Journeys tab's tools", () => {
     expect(appCss).toMatch(/\.journey-tree-context-menu button > span\[aria-hidden="true"\] \{[^}]*flex: 0 0 16px;[^}]*text-align: center;/);
   });
 
+  it("keeps the hovered item readable in the light themes, and only the hovered one lit", () => {
+    // The dark hover rule is more specific than the themes' `:where`, so its pale ink stayed on the light fill.
+    expect(appCss).toMatch(/\) \.journey-tree-context-menu button:is\(:hover, :focus-visible\):not\(:disabled\) \{[^}]*color: var\(--light-text\);/);
+    // The first item is focused when the menu opens, for the keyboard; while the pointer is in the
+    // menu, that focus must not keep it lit beside the item the pointer is on.
+    expect(appCss).toMatch(/\.journey-tree-context-menu:hover button:focus-visible:not\(:hover\) \{[^}]*background: transparent;/);
+  });
+
   it("draw the list with the Activity list, and keep the tree mounted under it", () => {
     expect(appSource).toContain("const journeyCardsShown = journeysShown && journeysLayout === \"list\";");
     expect(appSource).toContain("{...(journeyCardsShown ? { listSort: journeyListSort } : {})}");
