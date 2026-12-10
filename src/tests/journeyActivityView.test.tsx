@@ -275,7 +275,7 @@ describe("how the app is wired to them", () => {
 
   it("keeps the Journey list mounted and only replaces it on screen", () => {
     expect(appSource).toContain('${activityShown ? "is-replaced-by-activity" : ""}');
-    expect(css).toMatch(/\.journey-list\.is-replaced-by-activity \{\s+display: none;/);
+    expect(css).toMatch(/\.journey-list\.is-replaced-by-activity,\s+\.journey-list\.is-replaced-by-personas \{\s+display: none;/);
   });
 
   it("puts the layout on the shell and offers it in Settings, under Appearance", () => {

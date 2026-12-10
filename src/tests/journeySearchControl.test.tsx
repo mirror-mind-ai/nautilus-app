@@ -21,7 +21,7 @@ describe("Journey search control", () => {
 
     expect(html).toContain('data-search-active="true"');
     expect(html).toContain("3 Journeys for “mirror”");
-    expect(html).toContain('aria-label="Clear Journey search"');
+    expect(html).toContain('aria-label="Clear search"');
   });
 
   it("uses an honest singular result label", () => {
@@ -32,7 +32,7 @@ describe("Journey search control", () => {
     const html = renderSearch("", 9);
 
     expect(html).toContain('data-search-active="false"');
-    expect(html).not.toContain("Clear Journey search");
+    expect(html).not.toContain("Clear search");
     expect(html).not.toContain("Journeys for");
   });
 });

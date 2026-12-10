@@ -180,7 +180,10 @@ persisted recent order remains the compact sidebar's. Since CR366 there is no
 Pinned view either: the pinned Journeys hold the top of Activity in explicit pin
 order, each listed once whatever its state, which its own row still says, and the
 pin order is dragged there; changing the selected Journey affects row state but
-never reorders either list. Successful exact live native admission is the sole event
+never reorders either list. Since CR367 the tree view is called Journeys and the
+personas Mirror keeps are a third view beside it, taking the list's place as
+Activity does; one search field at the top of the sidebar filters whatever view
+is shown. Successful exact live native admission is the sole event
 that marks a Journey newly worked, moves that exact Journey to the top of bounded
 persisted recent order, and asks an already-open recent viewport to follow the
 movement. Rejected submission does none of these. The viewport scroll is
@@ -233,7 +236,7 @@ channel theme; teal and green Journey chrome are normalized to that Daylight blu
 Mist applies the same normalization to its cool blue-gray accent, and Parchment to
 its warm brown accent, so neither inherits stray green/teal selection, runtime, or
 mode chrome. Other Journey identity colors and exact runtime authority remain intact.
-Recent, Pinned and Tree controls use explicit primary/muted text, bounded hover and
+Activity, Journeys and Personas controls use explicit primary/muted text, bounded hover and
 disabled states, plus an accent border and inset selected edge rather than inheriting
 the generic light-button foreground.
 Those tokens cover shell and sidebar, Journey navigation, conversation and

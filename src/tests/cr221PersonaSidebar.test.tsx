@@ -83,13 +83,10 @@ describe("CR221: the personas the Core lists", () => {
 function section(overrides: Partial<Parameters<typeof PersonaSidebarSection>[0]> = {}) {
   return renderToStaticMarkup(
     <PersonaSidebarSection
-      open={false}
-      compact={false}
       reading={{ state: "ready", personas: [coach, medica, unnamed] }}
       images={{}}
-      onToggle={() => undefined}
+      query=""
       onOpenPersona={() => undefined}
-      onExpand={() => undefined}
       onRetry={() => undefined}
       onCreatePersona={() => undefined}
       onDeletePersona={() => undefined}
@@ -99,21 +96,11 @@ function section(overrides: Partial<Parameters<typeof PersonaSidebarSection>[0]>
 }
 
 describe("CR221: the Personas section", () => {
-  it("is one line when closed: its name, its count, and nothing that creates", () => {
-    const html = section();
-    expect(html).toContain("Personas");
-    expect(html).toContain('aria-expanded="false"');
+  // CR367 made the section a view of its own, always open, filtered by the sidebar's search
+  // (cr367SidebarTabs.test.tsx).
+  it("lists every persona, with its image or its colour, its name and its description", () => {
+    const html = section({ images: { medica: "data:image/png;base64,AAAA" }, openPersonaId: "coach" });
     expect(html).toContain(">3<");
-    expect(html).not.toContain("persona-sidebar-row");
-    expect(html).not.toContain("Filter personas");
-    expect(html).not.toContain("＋");
-    expect(html).not.toContain("New persona");
-  });
-
-  it("lists every persona when open, with its image or its colour, its name and its description", () => {
-    const html = section({ open: true, images: { medica: "data:image/png;base64,AAAA" }, openPersonaId: "coach" });
-    expect(html).toContain('aria-expanded="true"');
-    expect(html).toContain('placeholder="Filter personas"');
     expect(html.match(/class="persona-sidebar-row/g)).toHaveLength(3);
     expect(html).toContain("<small>Goals and habits</small>");
     expect(html).toContain('src="data:image/png;base64,AAAA"');
@@ -121,27 +108,19 @@ describe("CR221: the Personas section", () => {
     expect(html).toContain(">zeta<");
     // The row of the persona whose screen is open stays marked.
     expect(html).toMatch(/class="persona-sidebar-row is-open"[^>]*aria-current="true"[^>]*>(?:(?!<\/button>).)*Coach/);
-    // CR222 brought the ＋, shown only while the section is open (cr222cr223PersonaLifecycle.test.tsx).
+    // CR222 brought the ＋ (cr222cr223PersonaLifecycle.test.tsx).
     expect(html).toContain('aria-label="New persona"');
   });
 
   it("says why it is empty, and lets a failed reading be tried again", () => {
-    expect(section({ open: true, reading: { state: "loading", personas: [] } })).toContain("Reading the personas from Mirror");
-    const failed = section({ open: true, reading: { state: "error", personas: [], message: "Mirror is busy." } });
+    expect(section({ reading: { state: "loading", personas: [] } })).toContain("Reading the personas from Mirror");
+    const failed = section({ reading: { state: "error", personas: [], message: "Mirror is busy." } });
     expect(failed).toContain("Mirror is busy.");
     expect(failed).toContain("Try again");
-    expect(section({ open: true, reading: { state: "ready", personas: [] } })).toContain("Mirror keeps no personas yet");
+    expect(section({ reading: { state: "ready", personas: [] } })).toContain("Mirror keeps no personas yet");
   });
 
-  it("is one ◇ with the count in the compact sidebar, which expands the sidebar on the section", () => {
-    const html = section({ compact: true });
-    expect(html).toContain('aria-label="Show the 3 personas"');
-    expect(html).toContain("◇");
-    expect(html).not.toContain("persona-sidebar-row");
-  });
-
-  it("sits under the Journeys and reads its list from the Core through the host", () => {
-    expect(appSource.indexOf("<PersonaSidebarSection")).toBeGreaterThan(appSource.indexOf('className={`journey-list'));
+  it("reads its list from the Core through the host", () => {
     expect(appSource).toContain("loadPersonaList()");
     // A saved persona renames its row at once.
     expect(appSource).toContain("personaListAfterSave(");

@@ -33,8 +33,8 @@ describe("CR235: medals are chosen, never inferred from an id", () => {
   });
   it("shows only saved images in the sidebar and speech, returning to the diamond after removal", () => {
     const sidebar = (images: Record<string, string>) => renderToStaticMarkup(<PersonaSidebarSection
-      open compact={false} reading={{ state: "ready", personas: [persona] }} images={images}
-      onToggle={() => {}} onOpenPersona={() => {}} onExpand={() => {}} onRetry={() => {}}
+      reading={{ state: "ready", personas: [persona] }} images={images} query=""
+      onOpenPersona={() => {}} onRetry={() => {}}
       onCreatePersona={() => {}} onDeletePersona={() => {}} />);
     const speaker = personaSpeaker({ role: "assistant", content: "Hello" }, "engineer", { engineer: "Engineer" });
     const speech = (images: Record<string, string>) => renderToStaticMarkup(<PersonaImagesContext.Provider value={images}>

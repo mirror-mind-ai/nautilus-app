@@ -722,7 +722,7 @@ import { NewPersonaScreen, PersonaScreen } from "./PersonaScreen";
 import { PersonaDeletionDialog } from "./PersonaDeletionDialog";
 import { PersonaSidebarSection, type PersonaListReading } from "./PersonaSidebarSection";
 import { loadPersonaList } from "./personaListStorage";
-import { personaListAfterSave, personaListLabel } from "../domain/personaList";
+import { filterPersonaList, personaListAfterSave, personaListLabel } from "../domain/personaList";
 import { personaListAfterCreate, personaListAfterDelete } from "../domain/personaLifecycle";
 import { journeyEmptyState } from "../domain/journeyEmptyState";
 import { openRouterSetupNeeded, providerSetupNeeded } from "../domain/launchSetupGate";
@@ -909,7 +909,6 @@ export function App({ model }: AppProps) {
   // CR199: the tree leaves out completed, paused and planned Journeys unless the Navigator asks.
   const [hideInactiveJourneys, setHideInactiveJourneys] = useState(defaultJourneyPreferenceState.hideInactiveJourneys ?? true);
   // CR221: the sidebar's Personas section, and the personas the Core lists for it.
-  const [personasSectionOpen, setPersonasSectionOpen] = useState(defaultJourneyPreferenceState.personasSectionOpen ?? false);
   const [personaListReading, setPersonaListReading] = useState<PersonaListReading>({ state: "loading", personas: [] });
   // CR201: the home, to abbreviate a Journey's folder in its tooltip. Unknown until read; the
   // tooltip shows the full path meanwhile.
@@ -1513,6 +1512,8 @@ export function App({ model }: AppProps) {
   );
   // The compact sidebar is icons only, so it keeps the list it already had.
   const activityShown = sidebarView === "activity" && !sidebarCompact;
+  // CR367: the personas take the list's place as Activity does; the icons keep the Journeys.
+  const personasShown = sidebarView === "personas" && !sidebarCompact;
   const treeToolsVisible = journeyListOrder === "tree" && !journeySearch.trim() && !activityShown;
   // Recent says where its recent cards end and the ones only kept visible (pinned, selected) begin.
   const recentDividers = useMemo(
@@ -2569,7 +2570,6 @@ export function App({ model }: AppProps) {
       dispatchConversationExpansion({ type: "restore", journeyIds: sanitizedPreferences.expandedConversationJourneyIds });
       setCollapsedJourneyIds(new Set(sanitizedPreferences.collapsedJourneyIds ?? []));
       setHideInactiveJourneys(sanitizedPreferences.hideInactiveJourneys ?? true);
-      setPersonasSectionOpen(sanitizedPreferences.personasSectionOpen ?? false);
       setHiddenConversations(sanitizedPreferences.hiddenConversationIdsByJourneyId);
       setLastConversationSelection(sanitizedPreferences.lastConversationSelectionByJourneyId);
       setJourneyViewMemory(sanitizedPreferences.journeyViewById ?? EMPTY_JOURNEY_VIEW_MEMORY);
@@ -3355,12 +3355,11 @@ export function App({ model }: AppProps) {
       extensions,
       collapsedJourneyIds: [...collapsedJourneyIds],
       hideInactiveJourneys,
-      personasSectionOpen,
       workedConversations: [...workedConversations],
       journeyLanguageById,
       ...(newJourneyLanguage ? { newJourneyLanguage } : {}),
     });
-  }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, journeyLanguageById, newJourneyLanguage, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, journeyViewMemory, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, extensions, collapsedJourneyIds, hideInactiveJourneys, personasSectionOpen, workedConversations, registryLoaded, preferencesLoaded]);
+  }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, journeyLanguageById, newJourneyLanguage, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, journeyViewMemory, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, extensions, collapsedJourneyIds, hideInactiveJourneys, workedConversations, registryLoaded, preferencesLoaded]);
 
   /**
    * CR202: the folder the selected Journey's next turn would run in. Re-read when the Journey
@@ -7758,14 +7757,16 @@ export function App({ model }: AppProps) {
           </div>
         </div>
 
+        {/* CR367: the sidebar's one search filters what the view shows. */}
         <JourneySearchControl
           query={journeySearch}
-          resultCount={visibleSidebarJourneys.length}
+          resultCount={personasShown ? filterPersonaList(personaListReading.personas, journeySearch).length : visibleSidebarJourneys.length}
+          {...(personasShown ? { noun: { one: "persona", many: "personas" } } : {})}
           onQueryChange={(query) => dispatchJourneySearch({ type: "query_changed", query })}
           onClear={() => dispatchJourneySearch({ type: "clear_requested" })}
         />
 
-        <div className="journey-order-control has-activity" aria-label="Journey list view">
+        <div className="journey-order-control has-activity" aria-label="Sidebar view">
           <button
             className={activityShown ? "selected" : ""}
             type="button"
@@ -7795,11 +7796,26 @@ export function App({ model }: AppProps) {
             aria-pressed={!activityShown && sidebarView === "journeys"}
             aria-haspopup="menu"
             aria-expanded={journeyTreeMenuOpen}
-            aria-label="Show Journey tree"
-            title="Tree"
+            aria-label="Show Journeys"
+            title="Journeys: the tree of your Journeys"
           >
             <span className="journey-order-icon" aria-hidden="true">⌘</span>
-            <span className="journey-order-label">Tree</span>
+            <span className="journey-order-label">Journeys</span>
+          </button>
+          <button
+            className={personasShown ? "selected" : ""}
+            type="button"
+            onClick={() => {
+              chooseSidebarView("personas");
+              setSidebarCompact(false);
+              setJourneyTreeMenuOpen(false);
+            }}
+            aria-pressed={personasShown}
+            aria-label="Show personas"
+            title="Personas: the voices Mirror keeps"
+          >
+            <span className="journey-order-icon" aria-hidden="true">◇</span>
+            <span className="journey-order-label">Personas</span>
           </button>
           {journeyTreeMenuOpen ? (
             <div className="journey-tree-context-menu" role="menu" ref={journeyTreeMenuRef} aria-label="Journey tree options">
@@ -7973,7 +7989,20 @@ export function App({ model }: AppProps) {
             emptyHint={journeySearch.trim() ? "Clear the search to see every Journey's activity." : "Create a Journey from the Journeys view."}
           />
         ) : null}
-        <div ref={journeyListRef} className={`journey-list ${journeyListOrder === "tree" ? "tree-mode" : "card-mode"} ${activityShown ? "is-replaced-by-activity" : ""}`}>
+        {personasShown ? (
+          <PersonaSidebarSection
+            reading={personaListReading}
+            images={personaImages}
+            openPersonaId={openPersonaId}
+            query={journeySearch}
+            onOpenPersona={openPersona}
+            onRetry={readPersonaList}
+            onCreatePersona={() => setCreatingPersona(true)}
+            onDeletePersona={setPersonaDeletionTarget}
+            {...(personaNotice ? { notice: personaNotice } : {})}
+          />
+        ) : null}
+        <div ref={journeyListRef} className={`journey-list ${journeyListOrder === "tree" ? "tree-mode" : "card-mode"} ${activityShown ? "is-replaced-by-activity" : ""} ${personasShown ? "is-replaced-by-personas" : ""}`}>
           {visibleSidebarJourneys.length === 0 ? (
             <div className="journey-empty-state">
               {(() => {
@@ -8206,23 +8235,6 @@ export function App({ model }: AppProps) {
             />
           );
         })() : null}
-        <PersonaSidebarSection
-          open={personasSectionOpen}
-          compact={sidebarCompact}
-          reading={personaListReading}
-          images={personaImages}
-          openPersonaId={openPersonaId}
-          onToggle={() => setPersonasSectionOpen((current) => !current)}
-          onOpenPersona={openPersona}
-          onExpand={() => {
-            setSidebarCompact(false);
-            setPersonasSectionOpen(true);
-          }}
-          onRetry={readPersonaList}
-          onCreatePersona={() => setCreatingPersona(true)}
-          onDeletePersona={setPersonaDeletionTarget}
-          {...(personaNotice ? { notice: personaNotice } : {})}
-        />
       </aside>
 
       <section className="chat-shell" aria-label={`${selectedJourneyItem.name} agent chat`}>

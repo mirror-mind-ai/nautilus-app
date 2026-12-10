@@ -34,9 +34,9 @@
 
 /* ---------------------------------------------------------------- Activity view (any layout) */
 
-/* Four views side by side; the icon-only sidebar keeps its own column of icons. */
+/* Three views side by side (CR367); the icon-only sidebar keeps its own column of icons. */
 .app-shell:not(.sidebar-compact) .journey-order-control.has-activity {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .app-shell:not(.sidebar-compact) .journey-order-control.has-activity button {
@@ -44,7 +44,8 @@
   padding-right: 4px;
 }
 
-.journey-list.is-replaced-by-activity {
+.journey-list.is-replaced-by-activity,
+.journey-list.is-replaced-by-personas {
   display: none;
 }
 
