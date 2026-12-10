@@ -79,9 +79,22 @@ export function nodeBinaryEntry(platform) {
   return isWindowsPlatform(platform) ? "node/node.exe" : "node/bin/node";
 }
 
+/**
+ * npm and npx as the Windows zip ships them beside `node.exe`: plain files, each `.cmd` running the
+ * `node.exe` of its own folder. The POSIX archives hold them as symlinks, which staging refuses.
+ */
+export const WINDOWS_NPM_ENTRIES = ["node/npm.cmd", "node/npx.cmd", "node/node_modules/npm"];
+
+/**
+ * npm's built-in configuration on Windows, as the Node.js installer writes it. Without it npm's
+ * global folder is the one `node.exe` is in: the app's install folder, which its installer rewrites.
+ */
+export const WINDOWS_NPMRC = { entry: "node/node_modules/npm/npmrc", content: "prefix=${APPDATA}\\npm\n" };
+
 /** The entries the bundle carries from a runtime for `platform`. */
 export function bundleEntries(platform) {
-  return BUNDLE_ENTRIES.map((entry) => (entry === "node/bin/node" ? nodeBinaryEntry(platform) : entry));
+  const entries = BUNDLE_ENTRIES.map((entry) => (entry === "node/bin/node" ? nodeBinaryEntry(platform) : entry));
+  return isWindowsPlatform(platform) ? [...entries, ...WINDOWS_NPM_ENTRIES] : entries;
 }
 
 /**
@@ -428,7 +441,10 @@ export function checkRuntime({ root, pin, platform, dir }) {
   return problems;
 }
 
-/** What the app carries from a runtime: npm, corepack and Node's headers stay behind. */
+/**
+ * What the app carries from a runtime on every platform: corepack and Node's headers stay behind,
+ * and so does npm, except on Windows (`WINDOWS_NPM_ENTRIES`).
+ */
 export const BUNDLE_ENTRIES = ["host.mjs", "pin-receipt.json", "node/bin/node", "node/LICENSE", "node_modules", "pi-install.mjs", "pi-auth.mjs", "mirror-context.mjs", "pi", "anthropic", "bin"];
 
 /**
@@ -452,7 +468,9 @@ export function stageBundle({ root, pin, platform, runtimeDir, outDir }) {
         },
       });
     }
-    if (!isWindowsPlatform(platform)) {
+    if (isWindowsPlatform(platform)) {
+      writeFileSync(join(staging, WINDOWS_NPMRC.entry), WINDOWS_NPMRC.content);
+    } else {
       chmodSync(join(staging, "node", "bin", "node"), 0o755);
       chmodSync(join(staging, "bin", "mirror"), 0o755);
     }

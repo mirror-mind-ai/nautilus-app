@@ -1677,6 +1677,13 @@ needs into `.mirror-host/bundle/<platform>/` (gitignored):
 - `host.mjs` and `pin-receipt.json`;
 - `node_modules` (the core and `yaml`).
 
+Since 2026-12-10 the Windows bundle also carries `node/npm.cmd`, `node/npx.cmd` and `node/node_modules/npm`, as the
+Windows zip ships them beside `node.exe`. A person's MCP server is most often started with `npx` (CV-020), a turn's
+`PATH` already begins with the embedded Node's folder, and a Windows machine with Mirror often has no Node of its
+own. Staging writes npm's built-in `prefix=${APPDATA}\npm`, as the Node.js installer does; without it npm's global
+folder is the one `node.exe` is in, which is the app's install folder. The POSIX bundles are as above: their archives
+hold npm and npx as symlinks, which staging refuses.
+
 It first runs `checkRuntime`, which refuses a runtime that:
 
 - is for another platform;
