@@ -18,7 +18,7 @@ function render(journey: JourneyActivityInput): string {
       renderVisual={() => null} accentOf={() => "teal"}
       renderStatus={(item) => <JourneyAgentStatusIndicator journeyName={item.name} status={item.status} placement="sidebar" locus={item.inside ? "inside" : undefined} quietEnd={item.inside !== undefined} />}
       renderConversationStatus={() => null}
-      onSelect={vi.fn()} onSelectConversation={vi.fn()} onOpenMenu={vi.fn()} emptyTitle="" emptyHint=""
+      onSelect={vi.fn()} onSelectConversation={vi.fn()} onOpenMenu={vi.fn()} onOpenConversationMenu={vi.fn()} emptyTitle="" emptyHint=""
     />,
   );
 }

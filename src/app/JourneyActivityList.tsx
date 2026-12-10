@@ -36,6 +36,9 @@ type JourneyActivityListProps = {
   /** A conversation's line leads to that conversation (CR301). */
   onSelectConversation: (line: JourneyActivityConversationLine, intent: SelectionIntent) => void;
   onOpenMenu: (journeyId: string, trigger: HTMLElement, x: number, y: number) => void;
+  /** CR362: the menu of a conversation line. */
+  onOpenConversationMenu: (line: JourneyActivityConversationLine, trigger: HTMLElement, x: number, y: number) => void;
+  menuThreadId?: string;
   menuJourneyId?: string;
   emptyTitle: string;
   emptyHint: string;
@@ -64,7 +67,7 @@ const selectionIntentOf = (key: string): SelectionIntent | undefined => (
  */
 export const JourneyActivityList = memo(function JourneyActivityList({
   journeys, selectedJourneyId, selectedThreadId, relativeTimeNow, renderVisual, accentOf, renderStatus, renderConversationStatus,
-  onSelect, onSelectConversation, onOpenMenu, menuJourneyId, emptyTitle, emptyHint,
+  onSelect, onSelectConversation, onOpenMenu, onOpenConversationMenu, menuThreadId, menuJourneyId, emptyTitle, emptyHint,
 }: JourneyActivityListProps) {
   const current = groupJourneyActivity(journeys);
   const now = useSecondsClock(current.some((group) => group.id === "working"
@@ -162,8 +165,20 @@ export const JourneyActivityList = memo(function JourneyActivityList({
                       aria-current={lineSelected ? "true" : undefined}
                       aria-label={[title, `in ${journey.name}`, said, lineWhen].filter(Boolean).join(", ")}
                       title={[title, said].filter(Boolean).join(": ")}
+                      aria-haspopup="menu"
+                      aria-expanded={menuThreadId === conversation.threadId}
                       onClick={() => choose("pointer")}
+                      onContextMenu={(event) => {
+                        event.preventDefault(); event.stopPropagation();
+                        onOpenConversationMenu(conversation, event.currentTarget, event.clientX, event.clientY);
+                      }}
                       onKeyDown={(event) => {
+                        if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+                          event.preventDefault(); event.stopPropagation();
+                          const rect = event.currentTarget.getBoundingClientRect();
+                          onOpenConversationMenu(conversation, event.currentTarget, rect.left + 24, rect.top + 24);
+                          return;
+                        }
                         const intent = selectionIntentOf(event.key);
                         if (!intent) return;
                         event.preventDefault();

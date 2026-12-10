@@ -40,7 +40,7 @@ describe("Mirror-mediated Pi invocation", () => {
     // skills from a Python checkout (Mirror context returns through the host in phase 3).
     expect(tauriMainSource).toContain("pi_turn_command(&command, args, &profile, &workspace)");
     expect(tauriMainSource).toContain("run_authority.pi_session_file");
-    expect(tauriMainSource).toContain("args.extend(mediated_turn_flags(&global_extensions))");
+    expect(tauriMainSource).toContain("args.extend(mediated_turn_flags(&global_extensions, &mcp_builtins))");
     expect(tauriMainSource).not.toContain("mirror_runtime_skill_paths");
     expect(tauriMainSource).not.toContain('join("extensions.json")');
     expect(tauriMainSource).not.toContain('log_mirror_message(&session_id, &journey_id, "user", &prompt)');

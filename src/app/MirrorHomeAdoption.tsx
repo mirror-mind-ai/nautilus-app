@@ -1,4 +1,4 @@
-import { adoptionView, type HomeAdoptionInspection } from "../domain/mirrorHomeAdoption";
+import { adoptionView, homePathSeparator, type HomeAdoptionInspection } from "../domain/mirrorHomeAdoption";
 
 /**
  * CV-010.DS-005 phase 5, slice 5a: the review of a Mirror home that Mirror Desktop TS did not
@@ -32,7 +32,7 @@ export function MirrorHomeAdoption({ inspection, adopting, error, onAdopt, onCan
           <p>Nautilus updates this home before opening it. These changes are applied:</p>
           <ul>{view.expectedPending.map((id) => <li key={id}><code>{id}</code></li>)}</ul>
           <p>
-            A copy of the home is taken first, checked, and kept in <code>{`${inspection.homePath}/backups`}</code>.
+            A copy of the home is taken first, checked, and kept in <code>{`${inspection.homePath}${homePathSeparator(inspection.homePath) ?? "/"}backups`}</code>.
           </p>
           <p>
             Afterwards the 0.2 desktop app and the terminal's Python Mirror can no longer open it. Going back to them

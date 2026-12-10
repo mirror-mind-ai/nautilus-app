@@ -20,4 +20,5 @@ Set by the Navigator on 2026-11-30, after capability work was committed on `main
 - Capability work (a CV, a Delivery Story) lives on a branch `cv-NNN-name` in its own worktree under `~/.cache/`, cut from `origin/main`. It merges `main` in at each release and reaches `main` by unit of coherence, only when the Navigator validates it.
 - A production fix and every release come from a worktree cut from `origin/main` or from the production tag.
 - One `tauri:dev` at a time. Whoever rebinds the dev app to another home keeps the previous binding beside it (`runtime-home.v2.json.<name>`) and restores it.
+- Whenever the Navigator is to look at or validate something in the dev app, the turn gives the exact command that opens it from the worktree that holds the work, even when the agent has already started it (the Navigator, 2026-12-08: "sempre me passe o comando para abrir o dev").
 - Fetch and list the refinement directory before numbering a CR.

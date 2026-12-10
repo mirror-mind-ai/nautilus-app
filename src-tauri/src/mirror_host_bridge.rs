@@ -246,6 +246,72 @@ pub(crate) fn ensure_conversation(app: &AppHandle, session_id: &str, journey_id:
         .ok_or_else(|| "Mirror did not return native conversation authority.".to_string())
 }
 
+/// CR363: what deleting one Core conversation came to.
+#[derive(Debug, PartialEq)]
+pub(crate) enum ConversationDeletion {
+    /// Deleted, behind the Core's copy of the whole database: `{path, sha256, sizeBytes}`.
+    Deleted(Value),
+    /// The Core no longer has it in this Journey: missing, moved, or deleted by an earlier attempt.
+    AlreadyGone,
+}
+
+/// CR363: why a deletion stopped. `Refused` changed nothing; after `Unknown` the Core may have deleted.
+#[derive(Debug, PartialEq)]
+pub(crate) enum ConversationDeletionFailure {
+    Refused(String),
+    Unknown(String),
+}
+
+/// Core CR234's `deleteConversation`, for one Core conversation of `journey_id`.
+pub(crate) fn delete_conversation(app: &AppHandle, journey_id: &str, conversation_id: &str) -> Result<ConversationDeletion, ConversationDeletionFailure> {
+    let home = active_home(app).map_err(ConversationDeletionFailure::Refused)?;
+    delete_conversation_using(journey_id, conversation_id, |params| request_for(app, &home, "deleteConversation", params))
+}
+
+pub(crate) fn delete_conversation_using(
+    journey_id: &str,
+    conversation_id: &str,
+    request: impl FnOnce(Value) -> Result<Value, MirrorHostError>,
+) -> Result<ConversationDeletion, ConversationDeletionFailure> {
+    use ConversationDeletionFailure::{Refused, Unknown};
+    let answer = request(json!({"request": {"conversationId": conversation_id, "journeyId": journey_id}}));
+    match answer {
+        Ok(result) => {
+            let backup = result.get("backup").cloned().unwrap_or(Value::Null);
+            if result.get("conversationId").and_then(Value::as_str) != Some(conversation_id)
+                || result.get("journeyId").and_then(Value::as_str) != Some(journey_id)
+                || backup.get("path").and_then(Value::as_str).is_none_or(str::is_empty)
+                || backup.get("sha256").and_then(Value::as_str).is_none()
+                || backup.get("sizeBytes").and_then(Value::as_u64).is_none()
+            {
+                return Err(Unknown("Mirror did not confirm that this conversation was deleted.".to_string()));
+            }
+            Ok(ConversationDeletion::Deleted(json!({
+                "path": backup["path"], "sha256": backup["sha256"], "sizeBytes": backup["sizeBytes"],
+            })))
+        }
+        Err(MirrorHostError::Rejected { name, reason, message }) => {
+            let sentence = match (name.as_str(), reason.as_str()) {
+                ("ConversationCallRejectedError", "conversation_unavailable") => return Ok(ConversationDeletion::AlreadyGone),
+                ("ConversationCallRejectedError", "backup_failed") => {
+                    "Mirror could not take and check a copy of your home, so nothing was deleted. Make room on the disk and try again."
+                }
+                ("ConversationCallRejectedError", "unknown_journey") => "This Journey no longer exists in Mirror. Nothing was deleted.",
+                ("ConversationCallRejectedError", "invalid_request") => "Nautilus could not name this conversation to Mirror. Nothing was deleted.",
+                ("DatabaseNotCurrentError", _) => "Your Mirror home needs an update before a conversation can be deleted. Nothing was deleted.",
+                ("CoreCallMissingError", _) => "This version of Nautilus cannot delete conversations yet.",
+                _ => return Err(Refused(describe(MirrorHostError::Rejected { name, reason, message }))),
+            };
+            Err(Refused(sentence.to_string()))
+        }
+        // The request never reached the Core.
+        Err(error @ (MirrorHostError::Unavailable { .. } | MirrorHostError::SpawnFailed(_)
+            | MirrorHostError::HandshakeRefused(_) | MirrorHostError::HomeNotMarked(_))) => Err(Refused(describe(error))),
+        // It may have, and the answer was lost.
+        Err(error) => Err(Unknown(describe(error))),
+    }
+}
+
 pub(crate) fn describe(error: MirrorHostError) -> String {
     match error {
         MirrorHostError::Rejected { name, reason, .. } => format!("Mirror refused the request ({name}: {reason})."),
@@ -534,7 +600,6 @@ pub(crate) fn conversation_catalog(app: &AppHandle, operation: &str, journey_id:
                 .map_err(|_| CATALOG_REJECTED.to_string())?;
             rebind_response(journey_id, conversation_id, &result)
         }
-        "delete" => Err(not_carried("Deleting Conversations")),
         _ => Err(CATALOG_REJECTED.to_string()),
     }
 }
@@ -840,6 +905,8 @@ mod tests {
         let renamed = host.request_for_home(&home, "renameConversation",
             json!({"request": {"conversationId": conversation, "journeyId": journey, "title": "Renomeada"}})).unwrap();
         assert_eq!(rename_response(&journey, &conversation, &renamed).unwrap()["title"], "Renomeada");
+        // Core 0.45.0-next.1 moves a Conversation only to a Journey that exists.
+        host.request_for_home(&home, "addJourney", json!({"request": {"slug": "outra-journey", "name": "Outra", "description": "A place to move the conversation to, with a description as long as a real one.", "parentId": null, "position": 0}})).unwrap();
         let rebound = host.request_for_home(&home, "rebindConversationJourney",
             json!({"request": {"conversationId": conversation, "journeyId": "outra-journey"}})).unwrap();
         assert_eq!(rebind_response("outra-journey", &conversation, &rebound).unwrap()["previousJourneyId"], journey.as_str());
@@ -1029,7 +1096,7 @@ mod tests {
 
     #[test]
     fn what_0_3_does_not_carry_says_so() {
-        for what in ["Deleting Conversations", "Journey administration", "Terminal recall", "The Canvas"] {
+        for what in ["Journey administration", "Terminal recall", "The Canvas"] {
             assert_eq!(not_carried(what), format!("{what} is not available in Nautilus yet."));
         }
     }
@@ -1043,4 +1110,57 @@ mod tests {
         assert!(describe(MirrorHostError::HomeNotMarked("x is not a marked 0.3 home.".into())).contains("not a marked 0.3 home"));
         assert!(describe(MirrorHostError::Unavailable { failures: 3 }).contains("unavailable"));
     }
+    // CR363: each answer of the Core's `deleteConversation`, in the person's words.
+    fn deleting(answer: Result<Value, MirrorHostError>) -> Result<ConversationDeletion, ConversationDeletionFailure> {
+        let mut sent = Value::Null;
+        let result = delete_conversation_using("journey-one", "mirror-conversation-1", |params| { sent = params; answer });
+        assert_eq!(sent, json!({"request": {"conversationId": "mirror-conversation-1", "journeyId": "journey-one"}}));
+        result
+    }
+
+    fn refused(name: &str, reason: &str) -> Result<Value, MirrorHostError> {
+        Err(MirrorHostError::Rejected { name: name.into(), reason: reason.into(), message: reason.into() })
+    }
+
+    #[test]
+    fn a_core_deletion_keeps_its_backup_receipt() {
+        let backup = json!({"path": "/h/backups/pre-conversation-deletion-x.db", "sha256": "ab", "sizeBytes": 10});
+        assert_eq!(
+            deleting(Ok(json!({"conversationId": "mirror-conversation-1", "journeyId": "journey-one", "backup": backup}))),
+            Ok(ConversationDeletion::Deleted(backup.clone()))
+        );
+        // An answer about another conversation, or without its backup, is not a confirmation.
+        for answer in [
+            json!({"conversationId": "mirror-conversation-2", "journeyId": "journey-one", "backup": backup}),
+            json!({"conversationId": "mirror-conversation-1", "journeyId": "journey-one"}),
+        ] {
+            assert!(matches!(deleting(Ok(answer)), Err(ConversationDeletionFailure::Unknown(_))));
+        }
+    }
+
+    #[test]
+    fn each_core_refusal_reads_as_a_sentence_that_says_nothing_was_deleted() {
+        assert_eq!(deleting(refused("ConversationCallRejectedError", "conversation_unavailable")), Ok(ConversationDeletion::AlreadyGone));
+        for (name, reason, sentence) in [
+            ("ConversationCallRejectedError", "backup_failed", "Mirror could not take and check a copy of your home, so nothing was deleted. Make room on the disk and try again."),
+            ("ConversationCallRejectedError", "unknown_journey", "This Journey no longer exists in Mirror. Nothing was deleted."),
+            ("ConversationCallRejectedError", "invalid_request", "Nautilus could not name this conversation to Mirror. Nothing was deleted."),
+            ("DatabaseNotCurrentError", "pending", "Your Mirror home needs an update before a conversation can be deleted. Nothing was deleted."),
+            ("CoreCallMissingError", "not_in_this_core", "This version of Nautilus cannot delete conversations yet."),
+        ] {
+            assert_eq!(deleting(refused(name, reason)), Err(ConversationDeletionFailure::Refused(sentence.into())), "{reason}");
+        }
+    }
+
+    #[test]
+    fn a_host_that_never_got_the_request_refuses_and_one_that_lost_it_does_not_know() {
+        assert!(matches!(deleting(Err(MirrorHostError::Unavailable { failures: 3 })), Err(ConversationDeletionFailure::Refused(_))));
+        assert!(matches!(deleting(Err(MirrorHostError::HomeNotMarked("x".into()))), Err(ConversationDeletionFailure::Refused(_))));
+        assert!(matches!(
+            deleting(Err(MirrorHostError::TimedOut { method: "deleteConversation".into(), stderr_tail: String::new() })),
+            Err(ConversationDeletionFailure::Unknown(_))
+        ));
+        assert!(matches!(deleting(Err(MirrorHostError::HostExited { stderr_tail: String::new() })), Err(ConversationDeletionFailure::Unknown(_))));
+    }
 }
+

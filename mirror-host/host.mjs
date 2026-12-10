@@ -67,6 +67,11 @@ const CALLS = {
   appendConversationMessages: (d, p) => d.appendConversationMessages(p.dbPath, p.request),
   renameConversation: (d, p) => d.renameConversation(p.dbPath, p.request),
   rebindConversationJourney: (d, p) => d.rebindConversationJourney(p.dbPath, p.request),
+  // CR363: Core CR234's deletion, behind its own backup. A Core older than the call says so by name.
+  deleteConversation: (d, p) => {
+    if (typeof d.deleteConversation !== "function") throw new CoreCallMissingError("not_in_this_core", "deleteConversation");
+    return d.deleteConversation(p.dbPath, p.request);
+  },
   readJourneyTree: (d, p) => d.readJourneyTree(p.dbPath),
   listJourneyConversations: (d, p) => d.listJourneyConversations(p.dbPath, p.request),
   inspectConversation: (d, p) => d.inspectConversation(p.dbPath, p.request),
@@ -103,6 +108,14 @@ export const HOME_LINE = "0.3";
 const MARKER_KEYS = ["createdAt", "homeId", "line"];
 const HOME_ID = /^[A-Za-z0-9][A-Za-z0-9-]{7,63}$/;
 const MAX_MARKER_BYTES = 4_096;
+
+/** A call this host knows that the embedded Core does not have yet. */
+class CoreCallMissingError extends Error {
+  constructor(reason, message) {
+    super(message);
+    this.reason = reason;
+  }
+}
 
 class HomeNotMarkedError extends Error {
   constructor(reason, message) {
@@ -385,6 +398,7 @@ const REFUSALS = [
   // The message, not the reason: `journey_not_empty:<classes>` names what still holds records.
   ["JourneyCallRejectedError", (error) => error.message],
   ["PersonaCallRejectedError", (error) => error.reason],
+  ["CoreCallMissingError", (error) => error.reason, CoreCallMissingError],
 ];
 
 function failure(id, name, reason, message) {

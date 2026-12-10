@@ -39,6 +39,7 @@ mod turn_start_timing;
 mod voice_transcription;
 mod whats_new_state;
 mod window_geometry;
+mod wsl_home;
 
 use agent_settings::{list_pi_models, load_agent_settings, save_agent_settings};
 use model_intents::{load_model_intents, save_model_intents};
@@ -1343,7 +1344,91 @@ fn validate_desktop_conversation_deletion(value: &Value, journey_id: &str) -> Re
         }) {
         return Err("Pending Desktop Conversation deletion generations are invalid.".to_string());
     }
+    // CR363: the generations the Core has settled so far, each once, each with its backup or none.
+    if let Some(receipts) = value.get("receipts") {
+        let receipts = receipts.as_array()
+            .ok_or_else(|| "Pending Desktop Conversation deletion receipts are invalid.".to_string())?;
+        let named = receipts.iter().filter_map(|receipt| receipt.get("mirrorConversationId").and_then(Value::as_str)).collect::<HashSet<_>>();
+        if receipts.len() > generations.len() || named.len() != receipts.len()
+            || named.iter().any(|id| !unique_mirror_ids.contains(id))
+            || receipts.iter().any(|receipt| match receipt.get("backup") {
+                Some(Value::Null) => false,
+                Some(backup) => backup.get("path").and_then(Value::as_str).is_none_or(str::is_empty),
+                None => true,
+            })
+        {
+            return Err("Pending Desktop Conversation deletion receipts are invalid.".to_string());
+        }
+    }
     Ok(())
+}
+
+/// CR363: why the Core's side of a deletion stopped. `Abandon`: nothing was deleted, so the
+/// reservation goes and the person's next attempt starts over. `Resume`: something may have been,
+/// so the reservation stays and the next load of the Journey's conversations finishes it.
+#[derive(Debug, PartialEq)]
+enum DesktopConversationDeletionStop {
+    Abandon(String),
+    Resume(String),
+}
+
+/// CR363: the Core deletes one conversation per call, and an entry holds one per generation. Each
+/// generation's answer is written back before the next is asked, so an interrupted deletion
+/// resumes where it stopped instead of asking again for what the Core already removed.
+fn settle_desktop_conversation_deletion_in_mirror(
+    operation: &mut Value,
+    mut delete: impl FnMut(&str) -> Result<mirror_host_bridge::ConversationDeletion, mirror_host_bridge::ConversationDeletionFailure>,
+    mut persist: impl FnMut(&Value) -> Result<(), String>,
+) -> Result<(), DesktopConversationDeletionStop> {
+    use mirror_host_bridge::{ConversationDeletion, ConversationDeletionFailure};
+    use DesktopConversationDeletionStop::{Abandon, Resume};
+    let mirror_ids = operation.pointer("/entry/authority/generations").and_then(Value::as_array)
+        .map(|generations| generations.iter().filter_map(|generation| generation.get("mirrorConversationId").and_then(Value::as_str))
+            .map(str::to_string).collect::<Vec<_>>())
+        .unwrap_or_default();
+    if !operation.get("receipts").is_some_and(Value::is_array) {
+        operation["receipts"] = json!([]);
+    }
+    for mirror_id in mirror_ids {
+        let receipts = operation["receipts"].as_array().cloned().unwrap_or_default();
+        if receipts.iter().any(|receipt| receipt.get("mirrorConversationId").and_then(Value::as_str) == Some(mirror_id.as_str())) {
+            continue;
+        }
+        let backup = match delete(&mirror_id) {
+            Ok(ConversationDeletion::Deleted(backup)) => backup,
+            Ok(ConversationDeletion::AlreadyGone) => Value::Null,
+            Err(ConversationDeletionFailure::Refused(message)) if receipts.is_empty() => return Err(Abandon(message)),
+            Err(ConversationDeletionFailure::Refused(message) | ConversationDeletionFailure::Unknown(message)) => return Err(Resume(message)),
+        };
+        if let Some(receipts) = operation["receipts"].as_array_mut() {
+            receipts.push(json!({"mirrorConversationId": mirror_id, "backup": backup}));
+        }
+        persist(operation).map_err(Resume)?;
+    }
+    operation["phase"] = json!("mirror_deleted");
+    persist(operation).map_err(Resume)
+}
+
+/// CR363: what the frontend tells the person once a deletion settled.
+fn desktop_conversation_deletion_summary(operation: &Value) -> Value {
+    let receipts = operation.get("receipts").and_then(Value::as_array).cloned().unwrap_or_default();
+    let backups = receipts.iter().filter_map(|receipt| receipt.get("backup")).filter(|backup| !backup.is_null()).cloned().collect::<Vec<_>>();
+    json!({
+        "conversationId": operation.pointer("/entry/conversationId").cloned().unwrap_or(Value::Null),
+        "journeyId": operation.get("journeyId").cloned().unwrap_or(Value::Null),
+        "backups": backups,
+        "alreadyGone": receipts.len() - backups.len(),
+    })
+}
+
+/// CR363: turns still queued for a deleted conversation would be offered to a Core that no longer
+/// has it, and to a thread whose authority is gone. Returns how many were dropped.
+fn forget_outbox_thread(outbox: &mut Value, journey_id: &str, thread_id: &str) -> usize {
+    let Some(items) = outbox.get_mut("items").and_then(Value::as_array_mut) else { return 0 };
+    let before = items.len();
+    items.retain(|item| !(item.get("journeyId").and_then(Value::as_str) == Some(journey_id)
+        && item.get("threadId").and_then(Value::as_str) == Some(thread_id)));
+    before - items.len()
 }
 
 fn write_desktop_conversation_deletion(
@@ -1422,7 +1507,7 @@ fn recover_pending_desktop_conversation_deletion(
     app: &AppHandle,
     persistence: &JourneyProjectionPersistenceState,
     journey_id: &str,
-) -> Result<Option<String>, String> {
+) -> Result<Option<Value>, String> {
     let operation_path = desktop_conversation_deletion_path(app, journey_id)?;
     let Some(mut operation) = read_desktop_conversation_deletion(&operation_path, journey_id)? else { return Ok(None); };
     let entry = operation.get("entry").cloned().ok_or_else(|| "Pending Desktop Conversation deletion has no entry.".to_string())?;
@@ -1443,42 +1528,62 @@ fn recover_pending_desktop_conversation_deletion(
         if candidate.get("threadId") != entry.get("threadId") || candidate.get("authority") != entry.get("authority") {
             return Err("Reserved Desktop Conversation deletion authority diverged from its catalog.".to_string());
         }
-        let mirror_ids_json = serde_json::to_string(&mirror_ids)
-            .map_err(|_| "Could not serialize Desktop Conversation deletion authority.".to_string())?;
-        let response = run_mirror_conversation_catalog(app, "delete", journey_id, &["--conversation-ids-json", &mirror_ids_json])?;
-        let deleted = response.get("deletedConversationIds").and_then(Value::as_array)
-            .into_iter().flatten().filter_map(Value::as_str).collect::<HashSet<_>>();
-        let missing = response.get("alreadyMissingConversationIds").and_then(Value::as_array)
-            .into_iter().flatten().filter_map(Value::as_str).collect::<HashSet<_>>();
-        if mirror_ids.iter().any(|id| !deleted.contains(id) && !missing.contains(id)) {
-            return Err("Mirror did not settle exact Desktop Conversation deletion authority.".to_string());
+        let settled = settle_desktop_conversation_deletion_in_mirror(
+            &mut operation,
+            |mirror_id| mirror_host_bridge::delete_conversation(app, journey_id, mirror_id),
+            |value| write_desktop_conversation_deletion(&operation_path, value, journey_id, persistence),
+        );
+        match settled {
+            Ok(()) => {}
+            Err(DesktopConversationDeletionStop::Abandon(message)) => {
+                fs::remove_file(&operation_path)
+                    .map_err(|_| format!("{message} Nautilus could not set aside the stopped deletion."))?;
+                return Err(message);
+            }
+            Err(DesktopConversationDeletionStop::Resume(message)) => {
+                return Err(format!("{message} Nautilus will finish deleting this conversation the next time it loads this Journey's conversations."));
+            }
         }
-        operation["phase"] = json!("mirror_deleted");
-        write_desktop_conversation_deletion(&operation_path, &operation, journey_id, persistence)?;
     }
-    let stripe = persistence.stripe(journey_id, 0);
-    let _catalog_guard = persistence.stripes[stripe].lock()
-        .map_err(|_| "Desktop Conversation catalog mutation is unavailable.".to_string())?;
-    let catalog_path = desktop_conversation_catalog_path(app, journey_id)?;
-    let mut catalog = load_desktop_conversation_catalog_at(&catalog_path, journey_id)?;
-    let entries = catalog.get_mut("entries").and_then(Value::as_array_mut)
-        .ok_or_else(|| "Desktop Conversation catalog entries are invalid.".to_string())?;
-    if let Some(index) = entries.iter().position(|candidate| candidate.get("conversationId").and_then(Value::as_str) == Some(conversation_id)) {
-        let candidate = &entries[index];
-        if candidate.get("threadId") != entry.get("threadId") || candidate.get("authority") != entry.get("authority") {
-            return Err("Desktop Conversation deletion target became stale.".to_string());
+    {
+        let stripe = persistence.stripe(journey_id, 0);
+        let _catalog_guard = persistence.stripes[stripe].lock()
+            .map_err(|_| "Desktop Conversation catalog mutation is unavailable.".to_string())?;
+        let catalog_path = desktop_conversation_catalog_path(app, journey_id)?;
+        let mut catalog = load_desktop_conversation_catalog_at(&catalog_path, journey_id)?;
+        let entries = catalog.get_mut("entries").and_then(Value::as_array_mut)
+            .ok_or_else(|| "Desktop Conversation catalog entries are invalid.".to_string())?;
+        if let Some(index) = entries.iter().position(|candidate| candidate.get("conversationId").and_then(Value::as_str) == Some(conversation_id)) {
+            let candidate = &entries[index];
+            if candidate.get("threadId") != entry.get("threadId") || candidate.get("authority") != entry.get("authority") {
+                return Err("Desktop Conversation deletion target became stale.".to_string());
+            }
+            entries.remove(index);
+            let nonce = persistence.staged_sequence.fetch_add(1, Ordering::Relaxed);
+            write_durable_projection_at(
+                &catalog_path,
+                &serde_json::to_vec_pretty(&catalog).map_err(|_| "Could not serialize Desktop Conversation catalog deletion.".to_string())?,
+                nonce,
+            ).map_err(|_| "Could not durably publish Desktop Conversation deletion.".to_string())?;
         }
-        entries.remove(index);
-        let nonce = persistence.staged_sequence.fetch_add(1, Ordering::Relaxed);
-        write_durable_projection_at(
-            &catalog_path,
-            &serde_json::to_vec_pretty(&catalog).map_err(|_| "Could not serialize Desktop Conversation catalog deletion.".to_string())?,
-            nonce,
-        ).map_err(|_| "Could not durably publish Desktop Conversation deletion.".to_string())?;
     }
     remove_desktop_conversation_files(app, journey_id, &entry)?;
-    fs::remove_file(operation_path).map_err(|_| "Could not settle Desktop Conversation deletion.".to_string())?;
-    Ok(Some(conversation_id.to_string()))
+    // CR363: best effort, after the catalog guard is released. An item left behind is refused by
+    // its missing thread authority anyway; this only keeps it from being offered again and again.
+    if let Some(thread_id) = entry.get("threadId").and_then(Value::as_str) {
+        let outbox_state = app.state::<MirrorAppendOutboxState>();
+        let outbox_guard = outbox_state.lock.lock();
+        if let (Ok(_), Ok(outbox_path)) = (&outbox_guard, mirror_append_outbox_path(app)) {
+            if let Ok(mut outbox) = read_mirror_append_outbox(&outbox_path) {
+                if forget_outbox_thread(&mut outbox, journey_id, thread_id) > 0 {
+                    let _ = write_mirror_append_outbox(&outbox_path, outbox);
+                }
+            }
+        }
+        drop(outbox_guard);
+    }
+    fs::remove_file(&operation_path).map_err(|_| "Could not settle Desktop Conversation deletion.".to_string())?;
+    Ok(Some(desktop_conversation_deletion_summary(&operation)))
 }
 
 #[tauri::command(async)]
@@ -1510,11 +1615,50 @@ fn delete_desktop_conversation(
     persistence: State<'_, JourneyProjectionPersistenceState>,
     journey_id: String,
     conversation_id: String,
-) -> Result<(), String> {
+) -> Result<Value, String> {
     let _serialized = crate::native_command_serialization::acquire();
-    // CV-010.DS-005 decision 3 of phase 2: refused before any Desktop state is reserved.
-    let _ = (app, lifecycle, process, persistence, journey_id, conversation_id);
-    Err(mirror_host_bridge::not_carried("Deleting Conversations"))
+    // CR363: the 0.3 line refused this (CV-010.DS-005, decision 3 of phase 2) until the Core had a
+    // call for it. Core CR234 is that call; the reservation and its recovery are the 0.2 line's.
+    sanitize_journey_id(&journey_id)?;
+    sanitize_session_id(&conversation_id)?;
+    if process.registry.lock().map_err(|_| "Pi process registry is unavailable.".to_string())?
+        .inspect().entries.iter().any(|entry| {
+            entry.authority.journey_id == journey_id && entry.is_active_execution()
+        })
+    {
+        return Err("A Conversation cannot be deleted while its Journey is working.".to_string());
+    }
+    {
+        let mut active = lifecycle.active.lock()
+            .map_err(|_| "Could not inspect active Journey lifecycle operation.".to_string())?;
+        if !active.insert(journey_id.clone()) {
+            return Err("This Journey already has an active lifecycle operation.".to_string());
+        }
+    }
+    let _lease = JourneyProvisioningLease { active: lifecycle.active.clone(), journey_id: journey_id.clone() };
+    if let Some(settled) = recover_pending_desktop_conversation_deletion(&app, &persistence, &journey_id)? {
+        if settled.get("conversationId").and_then(Value::as_str) == Some(conversation_id.as_str()) {
+            return Ok(settled);
+        }
+    }
+    let catalog = load_desktop_conversation_catalog_at(&desktop_conversation_catalog_path(&app, &journey_id)?, &journey_id)?;
+    let entry = catalog.get("entries").and_then(Value::as_array).and_then(|entries| entries.iter().find(|entry| {
+        entry.get("conversationId").and_then(Value::as_str) == Some(&conversation_id)
+            && entry.get("journeyId").and_then(Value::as_str) == Some(&journey_id)
+            && entry.get("kind").and_then(Value::as_str) == Some("desktop_conversation")
+    })).cloned().ok_or_else(|| "Desktop Conversation deletion target is unavailable.".to_string())?;
+    let operation = json!({
+        "schemaVersion":"1.0.0", "kind":"desktop_conversation_deletion", "phase":"reserved",
+        "journeyId":journey_id, "entry":entry,
+    });
+    let operation_path = desktop_conversation_deletion_path(&app, &journey_id)?;
+    write_desktop_conversation_deletion(&operation_path, &operation, &journey_id, &persistence)?;
+    let settled = recover_pending_desktop_conversation_deletion(&app, &persistence, &journey_id)?
+        .ok_or_else(|| "Desktop Conversation deletion did not settle exact authority.".to_string())?;
+    if settled.get("conversationId").and_then(Value::as_str) != Some(conversation_id.as_str()) {
+        return Err("Desktop Conversation deletion did not settle exact authority.".to_string());
+    }
+    Ok(settled)
 }
 
 #[tauri::command]
@@ -2232,6 +2376,32 @@ fn adopt_mirror_home(app: AppHandle, home_path: String, expected_pending: Vec<St
     mirror_host_bridge::adopt_home(&app, &home_path, &expected_pending)
         .map_err(|error| mirror_host_bridge::describe_home_adoption(error, &home_path))?;
     bind_marked_home(&app, &app_data_root, &home_path)
+}
+
+/// CR364: copy a Mirror home that lives inside WSL into the Windows user's `Mirror Homes`, every file
+/// checked, and answer where the copy is. The home in WSL is only read; the copy is then inspected
+/// and reviewed as any chosen home, so nothing is migrated or bound here.
+#[tauri::command(async)]
+fn copy_wsl_home_to_windows(app: AppHandle, home_path: String) -> Result<String, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    let app_data_root = validated_app_data_root(&app)?;
+    if wsl_home::wsl_location(&home_path).is_none() {
+        return Err("Only a Mirror home inside WSL is copied this way.".to_string());
+    }
+    let current = mirror_home::bound_home_id_for_switch(&app_data_root);
+    if let Some(refusal) = home_switch_refusal(current.as_deref(), None, desktop_is_busy(&app)) {
+        return Err(refusal.to_string());
+    }
+    let user_home = app.path().home_dir().map_err(|error| error.to_string())?;
+    let homes = user_home.join(mirror_host_bridge::DEFAULT_HOMES_FOLDER);
+    if fs::symlink_metadata(&homes).is_err() {
+        fs::create_dir(&homes).map_err(|error| format!("Could not create {}: {error}", homes.display()))?;
+    }
+    let source = PathBuf::from(&home_path);
+    let target = wsl_home::copy_target(&homes, &source)
+        .ok_or_else(|| format!("{} already holds copies of this home. Remove one, then try again.", homes.display()))?;
+    wsl_home::copy_home(&source, &target)?;
+    Ok(target.to_string_lossy().into_owned())
 }
 
 fn validated_app_data_root(app: &AppHandle) -> Result<PathBuf, String> {
@@ -8681,13 +8851,19 @@ fn update_claude_before_turn(app: &AppHandle) -> Result<(), String> {
 
 /// The flags a Mirror-mediated turn adds: approval, no auto-discovered extensions, and the profile's
 /// extensions named explicitly (conversation writers and Mirror's package already refused; the
-/// app's own Anthropic provider first when installed, CR173).
-fn mediated_turn_flags(global_extensions: &[PathBuf]) -> Vec<String> {
+/// app's own Anthropic provider first when installed, CR173), then Pi's MCP built-ins the person
+/// keeps (CV-020.DS-002).
+fn mediated_turn_flags(global_extensions: &[PathBuf], mcp_builtins: &[String]) -> Vec<String> {
     // CR176: `--no-approve` declines project trust, so a Journey's project never loads its `.pi/`.
+    // CV-020.DS-001 measured that it also keeps a project's `.pi/mcp.json` out under a trusted parent.
     let mut flags = vec!["--no-approve".to_string(), "--no-extensions".to_string()];
     for entry in global_extensions {
         flags.push("--extension".to_string());
         flags.push(entry.to_string_lossy().into_owned());
+    }
+    for builtin in mcp_builtins {
+        flags.push("--extension".to_string());
+        flags.push(builtin.clone());
     }
     flags
 }
@@ -9102,10 +9278,20 @@ fn run_pi_process_unguarded(
                 Vec::new()
             }
         };
+        let mcp_builtins = match active_runtime_channel().map(|profile| profile.pi_mcp_builtins()) {
+            Ok(resolution) => {
+                for note in resolution.skipped {
+                    emit(&app, &authority, PiProcessEventKind::Stderr, note);
+                }
+                resolution.entries
+            }
+            // The profile's failure is already said with the global extensions above.
+            Err(_) => Vec::new(),
+        };
         // CV-010.DS-005 slice 2e: no Mirror skills. On the 0.2 line they came from the Python
         // checkout's `.pi/skills` and drove `uv run python -m memory`; a 0.3 home has neither, and
         // Mirror context returns through the host in phase 3.
-        args.extend(mediated_turn_flags(&global_extensions));
+        args.extend(mediated_turn_flags(&global_extensions, &mcp_builtins));
         start_timer.mark("extensions");
     }
     // CV-010.DS-005 slice 3d: Mirror's context before the model, never in place of the turn. The
@@ -11496,6 +11682,7 @@ fn main() {
             bind_mirror_home,
             inspect_home_for_adoption,
             adopt_mirror_home,
+            copy_wsl_home_to_windows,
             create_mirror_home,
             pi_install::install_pi,
             pi_install::install_anthropic_provider,
@@ -15571,6 +15758,8 @@ mod tests {
         assert!(args.windows(2).any(|pair| pair[0] == "--extension"
             && pair[1] == "/home/.pi/agent/npm/node_modules/pi-claude-bridge"));
         assert!(args.contains(&"--no-extensions".to_string()));
+        // CV-020.DS-002: a compaction calls no tools and starts no MCP server.
+        assert!(!args.iter().any(|arg| arg.starts_with("builtin:")));
         assert!(args.windows(2).any(|pair| pair[0] == "--session" && pair[1] == "/sessions/one.jsonl"));
         // It is an RPC invocation that may act, and it never prints a turn.
         assert!(args.windows(2).any(|pair| pair[0] == "--mode" && pair[1] == "rpc"));
@@ -17663,9 +17852,37 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
 
     #[test]
     fn a_mediated_turn_loads_no_mirror_skill_and_names_its_extensions() {
-        let args = mediated_turn_flags(&[PathBuf::from("/x/ext/index.ts")]);
+        let args = mediated_turn_flags(&[PathBuf::from("/x/ext/index.ts")], &[]);
         // CR176: `--no-approve`, so a project's `.pi/` settings, skills and packages never load.
         assert_eq!(args, vec!["--no-approve", "--no-extensions", "--extension", "/x/ext/index.ts"]);
+    }
+
+    #[test]
+    fn a_mediated_turn_names_pis_mcp_built_ins_beside_no_approve() {
+        // CV-020.DS-002: `--no-extensions` turns Pi's built-ins off too; the turn names back the
+        // ones the person's settings keep. `--no-approve` stays: it is what keeps a Journey
+        // folder's `.pi/mcp.json` out, even under a parent folder the person trusted (DS-001).
+        let builtins = vec!["builtin:mcp".to_string(), "builtin:codemode".to_string(), "builtin:tool-search".to_string()];
+        let args = mediated_turn_flags(&[PathBuf::from("/x/ext/index.ts")], &builtins);
+        assert_eq!(
+            args,
+            vec![
+                "--no-approve", "--no-extensions", "--extension", "/x/ext/index.ts",
+                "--extension", "builtin:mcp", "--extension", "builtin:codemode", "--extension", "builtin:tool-search",
+            ]
+        );
+    }
+
+    #[test]
+    fn only_the_mediated_turn_resolves_pis_mcp_built_ins() {
+        // CV-020.DS-002: compaction, titles, session provisioning and the model catalog call no
+        // tools, so they start no MCP server.
+        // The turn is the one caller of `mediated_turn_flags` (`turn_start_timing` pins it there).
+        let source = production_source();
+        assert_eq!(source.matches("pi_mcp_builtins()").count(), 1, "one call site");
+        assert_eq!(source.matches("mediated_turn_flags(").count(), 2, "its declaration and the turn");
+        assert!(source.contains("mediated_turn_flags(&global_extensions, &mcp_builtins)"), "the turn passes them");
+        assert!(!source.contains("\"builtin:"), "no built-in is named by hand in production code");
     }
 
     #[test]
@@ -17701,7 +17918,6 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
             assert!(!source.contains(forbidden), "{forbidden} is back on the 0.3 line");
         }
         for (signature, what) in [
-            ("fn delete_desktop_conversation(", "Deleting Conversations"),
             ("fn open_mirror_conversation_in_terminal(", "Terminal recall"),
             ("fn inspect_published_projection(", "The Canvas"),
         ] {
@@ -17886,5 +18102,151 @@ mod cr157_session_read_tests {
         rewrite_keeping_the_stamp(&path);
         assert!(verify_pi_backed_item_text(&file, &item).is_err());
         assert!(verify_pi_backed_item_text(&file, &wrong).is_ok());
+    }
+}
+
+#[cfg(test)]
+mod cr363_conversation_deletion_tests {
+    use super::*;
+    use crate::mirror_host_bridge::{ConversationDeletion, ConversationDeletionFailure};
+
+    fn operation(generations: usize) -> Value {
+        let generations = (1..=generations).map(|n| json!({
+            "generation": n, "piSessionId": format!("desktop-session-{n}"),
+            "piSessionFile": format!("/app/pi-sessions/desktop-session-{n}.jsonl"),
+            "mirrorConversationId": format!("mirror-conversation-{n}"),
+        })).collect::<Vec<_>>();
+        json!({
+            "schemaVersion":"1.0.0", "kind":"desktop_conversation_deletion", "phase":"reserved",
+            "journeyId":"journey-one", "entry":{
+                "kind":"desktop_conversation", "journeyId":"journey-one",
+                "conversationId":"desktop-conversation-one", "threadId":"desktop-thread-one",
+                "authority":{"runtimeChannel":"development", "generations": generations}
+            }
+        })
+    }
+
+    fn backup(n: u32) -> Value {
+        json!({"path": format!("/h/backups/pre-conversation-deletion-{n}.db"), "sha256": "ab", "sizeBytes": 10})
+    }
+
+    #[test]
+    fn each_generation_is_deleted_in_the_core_and_recorded_before_the_next() {
+        let mut op = operation(2);
+        let mut asked = Vec::new();
+        let mut persisted = Vec::new();
+        let settled = settle_desktop_conversation_deletion_in_mirror(
+            &mut op,
+            |id| { asked.push(id.to_string()); Ok(ConversationDeletion::Deleted(backup(asked.len() as u32))) },
+            |value| { persisted.push(value.clone()); Ok(()) },
+        );
+        assert!(settled.is_ok());
+        assert_eq!(asked, ["mirror-conversation-1", "mirror-conversation-2"]);
+        assert_eq!(persisted.len(), 3);
+        assert_eq!(persisted[0]["receipts"].as_array().unwrap().len(), 1);
+        assert_eq!(op["phase"], "mirror_deleted");
+        assert_eq!(op["receipts"][1], json!({"mirrorConversationId": "mirror-conversation-2", "backup": backup(2)}));
+        assert!(validate_desktop_conversation_deletion(&op, "journey-one").is_ok());
+    }
+
+    #[test]
+    fn a_refusal_before_anything_was_deleted_abandons_the_deletion() {
+        let mut op = operation(2);
+        let mut persisted = 0;
+        let stop = settle_desktop_conversation_deletion_in_mirror(
+            &mut op,
+            |_| Err(ConversationDeletionFailure::Refused("no copy".into())),
+            |_| { persisted += 1; Ok(()) },
+        ).unwrap_err();
+        assert_eq!(stop, DesktopConversationDeletionStop::Abandon("no copy".into()));
+        assert_eq!(persisted, 0);
+        assert_eq!(op["phase"], "reserved");
+    }
+
+    #[test]
+    fn a_stop_after_a_generation_was_deleted_is_resumed_later_from_where_it_stopped() {
+        let mut op = operation(3);
+        let mut calls = 0;
+        let stop = settle_desktop_conversation_deletion_in_mirror(
+            &mut op,
+            |_| { calls += 1; if calls == 1 { Ok(ConversationDeletion::Deleted(backup(1))) } else { Err(ConversationDeletionFailure::Refused("no copy".into())) } },
+            |_| Ok(()),
+        ).unwrap_err();
+        assert_eq!(stop, DesktopConversationDeletionStop::Resume("no copy".into()));
+        assert!(validate_desktop_conversation_deletion(&op, "journey-one").is_ok());
+
+        let mut asked = Vec::new();
+        settle_desktop_conversation_deletion_in_mirror(
+            &mut op,
+            |id| { asked.push(id.to_string()); Ok(ConversationDeletion::Deleted(backup(9))) },
+            |_| Ok(()),
+        ).unwrap();
+        assert_eq!(asked, ["mirror-conversation-2", "mirror-conversation-3"]);
+        assert_eq!(op["receipts"].as_array().unwrap().len(), 3);
+    }
+
+    #[test]
+    fn an_unknown_outcome_is_resumed_even_before_anything_was_recorded() {
+        let mut op = operation(1);
+        let stop = settle_desktop_conversation_deletion_in_mirror(
+            &mut op, |_| Err(ConversationDeletionFailure::Unknown("timed out".into())), |_| Ok(()),
+        ).unwrap_err();
+        assert_eq!(stop, DesktopConversationDeletionStop::Resume("timed out".into()));
+    }
+
+    #[test]
+    fn a_generation_the_core_no_longer_has_counts_as_gone_without_a_copy() {
+        let mut op = operation(2);
+        settle_desktop_conversation_deletion_in_mirror(
+            &mut op,
+            |id| if id.ends_with('1') { Ok(ConversationDeletion::AlreadyGone) } else { Ok(ConversationDeletion::Deleted(backup(2))) },
+            |_| Ok(()),
+        ).unwrap();
+        assert_eq!(desktop_conversation_deletion_summary(&op), json!({
+            "conversationId": "desktop-conversation-one", "journeyId": "journey-one",
+            "backups": [backup(2)], "alreadyGone": 1,
+        }));
+    }
+
+    #[test]
+    fn a_receipt_must_name_a_generation_of_the_entry_once() {
+        let mut op = operation(1);
+        op["receipts"] = json!([{"mirrorConversationId": "mirror-conversation-9", "backup": null}]);
+        assert!(validate_desktop_conversation_deletion(&op, "journey-one").is_err());
+        op["receipts"] = json!([
+            {"mirrorConversationId": "mirror-conversation-1", "backup": null},
+            {"mirrorConversationId": "mirror-conversation-1", "backup": null},
+        ]);
+        assert!(validate_desktop_conversation_deletion(&op, "journey-one").is_err());
+        op["receipts"] = json!([{"mirrorConversationId": "mirror-conversation-1", "backup": {"path": ""}}]);
+        assert!(validate_desktop_conversation_deletion(&op, "journey-one").is_err());
+        op["receipts"] = json!([{"mirrorConversationId": "mirror-conversation-1", "backup": backup(1)}]);
+        assert!(validate_desktop_conversation_deletion(&op, "journey-one").is_ok());
+    }
+
+    #[test]
+    fn the_append_outbox_forgets_only_the_deleted_thread() {
+        let item = |journey: &str, thread: &str| json!({"journeyId": journey, "threadId": thread, "itemId": format!("{journey}-{thread}")});
+        let mut outbox = json!({"schemaVersion": "1.0.0", "items": [
+            item("journey-one", "desktop-thread-one"), item("journey-one", "desktop-thread-two"),
+            item("journey-two", "desktop-thread-one"), item("journey-one", "desktop-thread-one"),
+        ]});
+        assert_eq!(forget_outbox_thread(&mut outbox, "journey-one", "desktop-thread-one"), 2);
+        let left = outbox["items"].as_array().unwrap().iter().map(|item| item["itemId"].as_str().unwrap()).collect::<Vec<_>>();
+        assert_eq!(left, ["journey-one-desktop-thread-two", "journey-two-desktop-thread-one"]);
+    }
+
+    #[test]
+    fn deleting_a_conversation_goes_through_the_core_and_no_longer_refuses() {
+        let source = include_str!("main.rs");
+        let production = &source[..source.find("#[cfg(test)]\nmod close_without_quitting_tests").unwrap()];
+        let start = production.find("fn delete_desktop_conversation(").unwrap();
+        let body = &production[start..start + production[start..].find("\n}\n").unwrap()];
+        assert!(!body.contains("not_carried"), "{body}");
+        assert!(body.contains("recover_pending_desktop_conversation_deletion("));
+        let start = production.find("fn recover_pending_desktop_conversation_deletion(").unwrap();
+        let recover = &production[start..start + production[start..].find("\n}\n").unwrap()];
+        assert!(recover.contains("mirror_host_bridge::delete_conversation("));
+        assert!(!recover.contains("run_mirror_conversation_catalog("));
     }
 }

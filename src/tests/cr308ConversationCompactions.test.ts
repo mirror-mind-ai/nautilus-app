@@ -141,7 +141,7 @@ describe("CR308: the App asks about the conversation, and about the Journey only
     expect(appSource).toContain("compacting: journeyIsCompacting(compactingConversations, journey.id),");
     expect(appSource).toContain("compactingJourneyIds: compactingJourneyIds(compactingConversations),");
     const deletion = appSource.slice(appSource.indexOf("function requestDesktopConversationDeletion("));
-    expect(deletion.slice(0, 400)).toContain("if (selectedJourneyCompacting ||");
+    expect(deletion.slice(0, 400)).toContain("journeyIsCompacting(compactingConversations, journeyId)");
   });
 
   it("shows a conversation its own notice, and a failure holds its own queue", () => {

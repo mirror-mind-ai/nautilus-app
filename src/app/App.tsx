@@ -172,6 +172,8 @@ import { MirrorHomeSetup } from "./MirrorHomeSetup";
 import { InstallationIncomplete } from "./InstallationIncomplete";
 import { installationProblemOf } from "../domain/installationProblem";
 import { MirrorHomeAdoption } from "./MirrorHomeAdoption";
+import { WslHomeCopyOffer } from "./WslHomeCopyOffer";
+import { wslHomeLocation, type WslHomeLocation } from "../domain/wslHome";
 import type { HomeAdoptionInspection } from "../domain/mirrorHomeAdoption";
 import { PiInstallStep, type PiInstallView } from "./PiInstallStep";
 import { ProviderConnectStep } from "./ProviderConnectStep";
@@ -660,7 +662,7 @@ import {
 } from "../domain/fileAttachments";
 import appIconUrl from "../../src-tauri/icons/icon.svg";
 import {
-  adoptMirrorHome, bindMirrorHome, chooseRuntimeDirectory, createMirrorHome, inspectHomeForAdoption, inspectRuntimeChannel, installAnthropicProvider, installPi, updateAnthropicProvider,
+  adoptMirrorHome, bindMirrorHome, chooseRuntimeDirectory, copyWslHomeToWindows, createMirrorHome, inspectHomeForAdoption, inspectRuntimeChannel, installAnthropicProvider, installPi, updateAnthropicProvider,
   type RuntimeChannelDiagnostic,
 } from "./runtimeChannelStorage";
 import { JourneyTreeIcon } from "./JourneyTreeIcon";
@@ -669,6 +671,9 @@ import { JourneyItemCopy } from "./JourneyItemCopy";
 import { ActiveJourneyHeading } from "./ActiveJourneyHeading";
 import { JourneyAgentStatusIndicator } from "./JourneyAgentStatusIndicator";
 import { JourneyActivityList } from "./JourneyActivityList";
+import { ActivityConversationContextMenu } from "./ActivityConversationContextMenu";
+import { conversationActivityGroupOf, type JourneyActivityConversationLine } from "../domain/journeyActivity";
+import { conversationDeletionNotice, conversationDeletionPrompt, deletionMovesTheView } from "../domain/conversationDeletion";
 import { deriveJourneyActivityInputs } from "./journeyActivityInputs";
 import {
   loadApplicationLayout,
@@ -1210,7 +1215,10 @@ export function App({ model }: AppProps) {
   }>();
   const [mirrorRenameDraft, setMirrorRenameDraft] = useState("");
   const [mirrorRenameError, setMirrorRenameError] = useState<string>();
-  const [conversationDeleteTarget, setConversationDeleteTarget] = useState<Extract<ConversationCatalogEntry, { kind: "desktop_conversation" }>>();
+  const [conversationDeleteTarget, setConversationDeleteTarget] = useState<{ journeyId: string; entry: Extract<ConversationCatalogEntry, { kind: "desktop_conversation" }> }>();
+  // CR362: the conversation line whose menu is open in the Activity view.
+  const [activityConversationMenu, setActivityConversationMenu] = useState<{ line: JourneyActivityConversationLine; x: number; y: number } | null>(null);
+  const activityConversationTriggerRef = useRef<HTMLElement | null>(null);
   const [conversationDeleteError, setConversationDeleteError] = useState<string>();
   const [focusedSidebarWidth, setFocusedSidebarWidth] = useState(DEFAULT_FOCUSED_SIDEBAR_WIDTH);
   const [runtimeChannel, setRuntimeChannel] = useState<RuntimeChannelDiagnostic>();
@@ -1314,6 +1322,8 @@ export function App({ model }: AppProps) {
   const [runtimeHomeChosen, setRuntimeHomeChosen] = useState(false);
   // CV-010.DS-005 slice 5a: a chosen home Mirror Desktop TS did not make, under review.
   const [homeAdoption, setHomeAdoption] = useState<Extract<HomeAdoptionInspection, { marked: false }>>();
+  // CR364: a chosen home inside WSL, offered as a copy before anything reads it.
+  const [wslHome, setWslHome] = useState<{ homePath: string; location: WslHomeLocation }>();
   const [runtimeBindingState, setRuntimeBindingState] = useState<"idle" | "validating" | "saving">("idle");
   const [piInstallView, setPiInstallView] = useState<PiInstallView>({ kind: "idle" });
   const [claudeCodeView, setClaudeCodeView] = useState<PiInstallView>({ kind: "idle" });
@@ -5897,36 +5907,51 @@ export function App({ model }: AppProps) {
         : `Hid ${result.hiddenCount} conversations. Nothing was deleted.`);
   }
 
-  function requestDesktopConversationDeletion(entry: Extract<ConversationCatalogEntry, { kind: "desktop_conversation" }>) {
+  // CR362: whether a Journey's runtime is at work, for the Journey a conversation line belongs to.
+  function journeyRuntimeBusyFor(journeyId: string) {
+    return isJourneyRuntimeActiveOrFinalizing(selectJourneyRuntime(journeyRuntimeState, journeyWorkspace(journeyId, null)));
+  }
+
+  function requestDesktopConversationDeletion(
+    entry: Extract<ConversationCatalogEntry, { kind: "desktop_conversation" }>,
+    journeyId: string = selectedJourney,
+  ) {
     // CR308: deleting is not about one session, so any compaction in the Journey keeps it.
-    if (selectedJourneyCompacting || selectedRuntimeBusy || runStartReservation || conversationActionBusy) return;
+    if (journeyIsCompacting(compactingConversations, journeyId) || journeyRuntimeBusyFor(journeyId) || runStartReservation || conversationActionBusy) return;
     setConversationDeleteError(undefined);
-    setConversationDeleteTarget(entry);
+    setConversationDeleteTarget({ journeyId, entry });
   }
 
   async function confirmDesktopConversationDeletion() {
-    const entry = conversationDeleteTarget;
-    if (!entry || selectedJourneyCompacting || selectedRuntimeBusy || runStartReservation || conversationActionBusy) return;
+    if (!conversationDeleteTarget) return;
+    const journeyId = conversationDeleteTarget.journeyId;
+    const entry = conversationDeleteTarget.entry;
+    if (journeyIsCompacting(compactingConversations, journeyId) || journeyRuntimeBusyFor(journeyId) || runStartReservation || conversationActionBusy) return;
     setConversationActionBusy(true);
     setConversationDeleteError(undefined);
     setConversationActionMessage("Deleting Desktop Conversation…");
     try {
-      await deleteDesktopConversation({ journeyId: selectedJourney, conversationId: entry.conversationId });
-      setConversationCatalog((current) => current.filter((candidate) => candidate.conversationId !== entry.conversationId));
+      const receipt = await deleteDesktopConversation({ journeyId, conversationId: entry.conversationId });
+      updateConversationCatalogFor(journeyId, (current) => current.filter((candidate) => candidate.conversationId !== entry.conversationId));
       updateComposerDrafts((current) => {
         const next = { ...current };
-        delete next[conversationDraftKey(selectedJourney, entry.conversationId)];
+        delete next[conversationDraftKey(journeyId, entry.conversationId)];
         return next;
       }, true);
       // CR135: a deleted conversation must not leave its visibility choice behind, or a later
       // conversation could inherit it through a reused identifier.
-      setHiddenConversations((current) => forgetConversationVisibility(current, selectedJourney, entry));
+      setHiddenConversations((current) => forgetConversationVisibility(current, journeyId, entry));
       // CR137, the same hygiene for the same reason. This is not the correctness barrier — a
       // coordinate naming a conversation the catalog no longer holds is refused as
       // `conversation_missing` on restore — it is about not accumulating dead coordinates on disk.
-      setLastConversationSelection((current) => forgetConversationSelection(current, selectedJourney, entry));
-      dispatchConversationSelection({ type: "select_root", journeyId: selectedJourney });
-      setConversationActionMessage("Desktop Conversation deleted.");
+      setLastConversationSelection((current) => forgetConversationSelection(current, journeyId, entry));
+      // A line of the Activity must not outlive the conversation it points at.
+      setWorkedConversations((current) => current.filter((worked) => !(worked.journeyId === journeyId && worked.threadId === entry.threadId)));
+      // CR363: only the conversation on screen moves the view; deleting another one leaves it be.
+      if (deletionMovesTheView(conversationSelectionRef.current, journeyId, entry.conversationId)) {
+        dispatchConversationSelection({ type: "select_root", journeyId });
+      }
+      setConversationActionMessage(conversationDeletionNotice(receipt));
       setConversationDeleteTarget(undefined);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -5937,9 +5962,9 @@ export function App({ model }: AppProps) {
     }
   }
 
-  function requestConversationRename(entry: ConversationCatalogEntry) {
+  function requestConversationRename(entry: ConversationCatalogEntry, journeyId: string = selectedJourney) {
     if (entry.kind === "mirror_history" && !availableConversationActions(entry).includes("rename_in_mirror")) return;
-    setMirrorRenameTarget({ journeyId: selectedJourney, entry });
+    setMirrorRenameTarget({ journeyId, entry });
     setMirrorRenameDraft(entry.title);
     setMirrorRenameError(undefined);
   }
@@ -5980,7 +6005,7 @@ export function App({ model }: AppProps) {
     const target = mirrorRenameTarget;
     if (!target || conversationActionBusy) return;
     const title = normalizeConversationTitle(mirrorRenameDraft);
-    const validationError = validateConversationTitle(conversationCatalog, title, {
+    const validationError = validateConversationTitle(journeyCatalogState(conversationCatalogs, target.journeyId).entries, title, {
       kind: target.entry.kind,
       conversationId: target.entry.conversationId,
     });
@@ -5996,13 +6021,11 @@ export function App({ model }: AppProps) {
       const renamed = target.entry.kind === "mirror_history"
         ? await renameMirrorConversation({ journeyId: target.journeyId, conversationId: target.entry.conversationId, title })
         : await renameDesktopConversation({ journeyId: target.journeyId, conversationId: target.entry.conversationId, title });
-      if (selectedJourney === target.journeyId) {
-        setConversationCatalog((current) => current.map((candidate) => (
-          candidate.kind === target.entry.kind && candidate.conversationId === target.entry.conversationId
-            ? { ...candidate, title: renamed.title }
-            : candidate
-        )));
-      }
+      updateConversationCatalogFor(target.journeyId, (current) => current.map((candidate) => (
+        candidate.kind === target.entry.kind && candidate.conversationId === target.entry.conversationId
+          ? { ...candidate, title: renamed.title }
+          : candidate
+      )));
       setConversationActionMessage(target.entry.kind === "mirror_history"
         ? "Canonical Mirror title updated."
         : "Desktop Conversation title updated.");
@@ -6374,6 +6397,7 @@ export function App({ model }: AppProps) {
 
   function openJourneyItemMenu(journeyId: string, trigger: HTMLElement, x: number, y: number) {
     journeyItemMenuTriggerRef.current = trigger;
+    setActivityConversationMenu(null);
     setJourneyTreeMenuOpen(false);
     setJourneyItemMenu({ journeyId, x, y });
   }
@@ -6939,6 +6963,7 @@ export function App({ model }: AppProps) {
     setRuntimeChannelError(undefined);
     setRuntimeHomeChosen(true);
     setHomeAdoption(undefined);
+    setWslHome(undefined);
     let homePath: string | undefined;
     try {
       homePath = await chooseRuntimeDirectory("mirrorHome");
@@ -6947,11 +6972,42 @@ export function App({ model }: AppProps) {
       return;
     }
     if (!homePath) return;
+    // CR364: a home inside WSL is not read across the bridge; the person is offered a copy first.
+    const wslLocation = wslHomeLocation(homePath);
+    if (wslLocation) {
+      setWslHome({ homePath, location: wslLocation });
+      return;
+    }
     setRuntimeBindingState("saving");
     try {
       const inspection = await inspectHomeForAdoption(homePath);
       if (inspection.marked) {
         await bindMirrorHome(homePath);
+        reloadForBoundHome();
+        return;
+      }
+      setHomeAdoption(inspection);
+      setRuntimeBindingState("idle");
+    } catch (error) {
+      setRuntimeChannelError(error instanceof Error ? error.message : String(error));
+      setRuntimeBindingState("idle");
+    }
+  }
+
+  /**
+   * CR364: copy the WSL home into the Windows user's Mirror Homes, checked, then review the copy as
+   * any chosen home: a copy carries no marker, so it is always reviewed before it opens.
+   */
+  async function copyWslHomeAndReview() {
+    if (!wslHome) return;
+    setRuntimeChannelError(undefined);
+    setRuntimeBindingState("saving");
+    try {
+      const copyPath = await copyWslHomeToWindows(wslHome.homePath);
+      const inspection = await inspectHomeForAdoption(copyPath);
+      setWslHome(undefined);
+      if (inspection.marked) {
+        await bindMirrorHome(copyPath);
         reloadForBoundHome();
         return;
       }
@@ -6977,7 +7033,16 @@ export function App({ model }: AppProps) {
     }
   }
 
-  const homeAdoptionReview = homeAdoption ? (
+  const homeAdoptionReview = wslHome ? (
+    <WslHomeCopyOffer
+      homePath={wslHome.homePath}
+      location={wslHome.location}
+      copying={runtimeBindingState !== "idle"}
+      error={runtimeChannelError}
+      onCopy={() => void copyWslHomeAndReview()}
+      onCancel={() => { setWslHome(undefined); setRuntimeChannelError(undefined); }}
+    />
+  ) : homeAdoption ? (
     <MirrorHomeAdoption
       inspection={homeAdoption}
       adopting={runtimeBindingState !== "idle"}
@@ -7844,6 +7909,12 @@ export function App({ model }: AppProps) {
               dispatchJourneySearch({ type: "journey_selected", intent });
             }}
             onOpenMenu={openJourneyItemMenu}
+            onOpenConversationMenu={(line, trigger, x, y) => {
+              activityConversationTriggerRef.current = trigger;
+              setJourneyItemMenu(null);
+              setActivityConversationMenu({ line, x, y });
+            }}
+            menuThreadId={activityConversationMenu?.line.threadId}
             menuJourneyId={journeyItemMenu?.journeyId}
             emptyTitle={journeySearch.trim() ? "No Journey matches" : "No Journeys yet"}
             emptyHint={journeySearch.trim() ? "Clear the search to see every Journey's activity." : "Create a Journey from the Tree view."}
@@ -8107,6 +8178,8 @@ export function App({ model }: AppProps) {
             deleteTitle={childJourneysRefusal((findJourneyById(journeyRegistry, journeyItemMenu.journeyId)?.children ?? []).map((child) => child.name))
               ?? treeOperation("delete", journeyItemMenu.journeyId).reason ?? "Delete this Journey and everything that belongs to it, after a list of what will go."}
             returnFocusTo={journeyItemMenuTriggerRef.current}
+            onOpen={(journeyId) => { dispatchConversationSelection({ type: "select_root", journeyId }); selectJourney(journeyId, "pointer"); }}
+            onNewConversation={(journeyId) => { setJourneyItemMenu(null); requestBlankDesktopConversation(journeyId); }}
             onTogglePin={togglePinnedJourney}
             onEdit={openEditJourney}
             onCreate={openCreateJourney}
@@ -8115,6 +8188,30 @@ export function App({ model }: AppProps) {
             onDismiss={() => setJourneyItemMenu(null)}
           />
         ) : null}
+        {activityConversationMenu ? (() => {
+          const { line } = activityConversationMenu;
+          const entry = journeyCatalogState(conversationCatalogs, line.journeyId).entries
+            .find((candidate): candidate is Extract<ConversationCatalogEntry, { kind: "desktop_conversation" }> => (
+              candidate.kind === "desktop_conversation" && candidate.threadId === line.threadId
+            ));
+          return (
+            <ActivityConversationContextMenu
+              journeyId={line.journeyId}
+              threadId={line.threadId}
+              title={line.title ?? "A conversation"}
+              x={activityConversationMenu.x}
+              y={activityConversationMenu.y}
+              inMotion={conversationActivityGroupOf(line) === "working"}
+              renameDisabled={!entry}
+              unavailableReason="This conversation is not in the Journey's loaded list yet. Open the Journey once."
+              returnFocusTo={activityConversationTriggerRef.current}
+              onOpen={() => { void navigateToJourneyWorkOwner(line); }}
+              onRename={() => { if (entry) requestConversationRename(entry, line.journeyId); }}
+              onDelete={() => { if (entry) requestDesktopConversationDeletion(entry, line.journeyId); }}
+              onDismiss={() => setActivityConversationMenu(null)}
+            />
+          );
+        })() : null}
         <PersonaSidebarSection
           open={personasSectionOpen}
           compact={sidebarCompact}
@@ -9228,12 +9325,12 @@ export function App({ model }: AppProps) {
               <button type="button" onClick={() => setConversationDeleteTarget(undefined)} disabled={conversationActionBusy}>×</button>
             </div>
             <div className="journey-admin-summary">
-              Permanently delete “{conversationDeleteTarget.title}”? Its local history, drafts, sessions, chapters and generated Mirror Core records will be removed. This cannot be undone.
+              {conversationDeletionPrompt(conversationDeleteTarget.entry.title)}
             </div>
             {conversationDeleteError ? <p className="settings-error" role="alert">{conversationDeleteError}</p> : null}
             <div className="settings-actions">
               <button type="button" onClick={() => setConversationDeleteTarget(undefined)} disabled={conversationActionBusy}>Cancel</button>
-              <button className="danger-button" type="submit" disabled={conversationActionBusy || selectedRuntimeBusy || Boolean(runStartReservation)}>
+              <button className="danger-button" type="submit" disabled={conversationActionBusy || journeyRuntimeBusyFor(conversationDeleteTarget.journeyId) || Boolean(runStartReservation)}>
                 {conversationActionBusy ? "Deleting…" : "Delete Conversation"}
               </button>
             </div>

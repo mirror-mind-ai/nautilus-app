@@ -189,7 +189,7 @@ mod tests {
             "fn run_pi_process_unguarded(",
             "transition_running_journal(&app, &authority)",
             "start_timer.mark(\"journal_running\")",
-            "mediated_turn_flags(&global_extensions)",
+            "mediated_turn_flags(&global_extensions, &mcp_builtins)",
             "start_timer.mark(\"extensions\")",
             "mirror_context::prepare_turn(",
             "start_timer.mark(\"mirror_context\")",

@@ -417,6 +417,11 @@ impl RuntimeChannelProfile {
         }
     }
 
+    /// CV-020.DS-002: Pi's MCP built-ins for a mediated turn, from the person's own `.pi/agent`.
+    pub fn pi_mcp_builtins(&self) -> crate::pi_global_extensions::BuiltinResolution {
+        crate::pi_global_extensions::resolve_mcp_builtins(&self.home.join(".pi").join("agent"))
+    }
+
     /// CR275: with no provider of the app's, whether the person's own bridge is what turns on
     /// Claude load.
     fn borrows_claude_bridge(&self) -> bool {

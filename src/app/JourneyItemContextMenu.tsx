@@ -12,6 +12,8 @@ type JourneyItemContextMenuProps = {
   deleteDisabled: boolean;
   deleteTitle: string;
   returnFocusTo: HTMLElement | null;
+  onOpen?: (journeyId: string) => void;
+  onNewConversation?: (journeyId: string) => void;
   onTogglePin: (journeyId: string) => void;
   onEdit: (journeyId: string) => void;
   onCreate: (journeyId: string) => void;
@@ -30,6 +32,8 @@ export function JourneyItemContextMenu({
   deleteDisabled,
   deleteTitle,
   returnFocusTo,
+  onOpen,
+  onNewConversation,
   onTogglePin,
   onEdit,
   onCreate,
@@ -76,6 +80,8 @@ export function JourneyItemContextMenu({
       aria-label="Journey options"
       style={{ left: x, top: y }}
     >
+      {onOpen ? <button type="button" role="menuitem" onClick={() => { onOpen(journeyId); onDismiss(); }}>Open Journey</button> : null}
+      {onNewConversation ? <button type="button" role="menuitem" onClick={() => onNewConversation(journeyId)}>New Conversation…</button> : null}
       <button
         type="button"
         role="menuitemcheckbox"

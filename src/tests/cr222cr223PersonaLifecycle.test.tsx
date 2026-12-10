@@ -45,9 +45,9 @@ const preview = (overrides: Partial<PersonaDeletionPreview> = {}): PersonaDeleti
 
 describe("CR222: the Core that creates and deletes a persona", () => {
   it("embeds a Core from 0.44.0 on, the release of Core CR207", () => {
-    const [major, minor, patch] = pin.core.version.split(".").map(Number);
-    expect([major, minor]).toEqual([0, 44]);
-    expect(patch).toBeGreaterThanOrEqual(0);
+    const [major, minor] = pin.core.version.split(".").map(Number);
+    expect(major).toBe(0);
+    expect(minor).toBeGreaterThanOrEqual(44);
     expect(pin.core.release).toBe(`v${pin.core.version}`);
     expect(pin.core.tarball).toBe(`vendor/mirror-host/mirror-mind-${pin.core.version}.tgz`);
   });
