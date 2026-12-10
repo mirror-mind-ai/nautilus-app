@@ -183,7 +183,11 @@ pin order is dragged there; changing the selected Journey affects row state but
 never reorders either list. Since CR367 the tree view is called Journeys and the
 personas Mirror keeps are a third view beside it, taking the list's place as
 Activity does; one search field at the top of the sidebar filters whatever view
-is shown. Successful exact live native admission is the sole event
+is shown. Since CR368 the Journeys view draws them as a list or as the tree:
+the list is the Activity list without its groups (`listJourneyActivity`),
+ordered by Recent or A–Z; the tree keeps its own rows, and Collapse and
+Expand live in a Journey's menu and, for all, in the tab's menu. Both choices
+are kept per runtime channel beside the sidebar's view. Successful exact live native admission is the sole event
 that marks a Journey newly worked, moves that exact Journey to the top of bounded
 persisted recent order, and asks an already-open recent viewport to follow the
 movement. Rejected submission does none of these. The viewport scroll is

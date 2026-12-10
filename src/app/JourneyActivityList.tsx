@@ -10,10 +10,12 @@ import {
   conversationActivityLine,
   groupJourneyActivity,
   holdActivityLayout,
+  listJourneyActivity,
   layoutOfActivity,
   type ActivityLayout,
   type JourneyActivityConversationLine,
   type JourneyActivityInput,
+  type JourneyListSort,
 } from "../domain/journeyActivity";
 
 type SelectionIntent = "pointer" | "keyboard-enter" | "keyboard-space";
@@ -22,6 +24,8 @@ type JourneyActivityListProps = {
   journeys: readonly JourneyActivityInput[];
   /** CR366: the person's pin order; these rows hold the top of the list. */
   pinnedJourneyIds?: readonly string[];
+  /** CR368: the Journeys tab's list: one block in this order, instead of Activity's groups. */
+  listSort?: JourneyListSort;
   selectedJourneyId: string;
   /** The thread of the conversation the person is in, so its line is marked. */
   selectedThreadId?: string;
@@ -83,13 +87,13 @@ const selectionIntentOf = (key: string): SelectionIntent | undefined => (
  * own line, which leads there. Everything it shows is state the sidebar already had.
  */
 export const JourneyActivityList = memo(function JourneyActivityList({
-  journeys, pinnedJourneyIds = [], selectedJourneyId, selectedThreadId, relativeTimeNow, renderVisual, accentOf, renderStatus, renderConversationStatus,
+  journeys, pinnedJourneyIds = [], listSort, selectedJourneyId, selectedThreadId, relativeTimeNow, renderVisual, accentOf, renderStatus, renderConversationStatus,
   onSelect, onSelectConversation, onOpenMenu, onOpenConversationMenu, menuThreadId, menuJourneyId,
   expandedConversationJourneyIds, onToggleConversations, renderConversations,
   onPinnedPointerDown, onPinnedPointerMove, onPinnedPointerUp, onPinnedPointerCancel, onPinnedLostPointerCapture,
   pinnedDropClassOf, draggedJourneyId, emptyTitle, emptyHint,
 }: JourneyActivityListProps) {
-  const current = groupJourneyActivity(journeys, pinnedJourneyIds);
+  const current = listSort ? listJourneyActivity(journeys, listSort) : groupJourneyActivity(journeys, pinnedJourneyIds);
   // A pinned row at work ticks too: its state is its own, not its group's (CR366).
   const now = useSecondsClock(current.some((group) => group.rows.some((row) => activityGroupOf(row) === "working"
     || row.conversations?.some((line) => conversationActivityGroupOf(line) === "working"))));
@@ -115,8 +119,8 @@ export const JourneyActivityList = memo(function JourneyActivityList({
     <div className="journey-activity" aria-label="Journey activity">
       {groups.map((group) => (
         <section key={group.id} className={`journey-activity-group is-${group.id}`} aria-label={`${group.label}, ${group.rows.length}`}>
-          {/* CR366: the pinned block has no heading; each of its rows carries the mark. */}
-          {group.id === "pinned" ? null : (
+          {/* CR366: the pinned block has no heading; each of its rows carries the mark. CR368: nor has the list. */}
+          {group.id === "pinned" || group.id === "list" ? null : (
             <h3 className="journey-activity-heading"><span>{group.label}</span><span className="journey-activity-count">{group.rows.length}</span></h3>
           )}
           {group.rows.map((journey) => {
@@ -173,7 +177,7 @@ export const JourneyActivityList = memo(function JourneyActivityList({
                   <span className="journey-activity-visual" aria-hidden="true">{renderVisual(journey.id)}</span>
                   <span className="journey-activity-name">
                     {journey.name}
-                    {pinnedRow ? <span className="journey-pinned-marker" aria-hidden="true">◆</span> : null}
+                    {pinnedRow || (group.id === "list" && journey.pinned) ? <span className="journey-pinned-marker" aria-hidden="true">◆</span> : null}
                   </span>
                   {journey.waitingCount > 0 ? (
                     <span className="journey-activity-waiting" aria-hidden="true">{journey.waitingCount}</span>

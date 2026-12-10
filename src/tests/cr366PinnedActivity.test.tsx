@@ -118,7 +118,8 @@ describe("CR366: the Pinned view is gone", () => {
 
   it("drags the pin order in Activity's pinned block, only when the list is unfiltered", () => {
     expect(appSource).toContain("const pinnedView = pinnedRow && !journeySearch.trim();");
-    expect(appSource).toContain("pinnedJourneyIds={journeyPreferences.pinnedJourneyIds}");
+    // CR368: the Journeys tab's list has no pinned block.
+    expect(appSource).toContain("pinnedJourneyIds={journeyCardsShown ? [] : journeyPreferences.pinnedJourneyIds}");
     expect(appSource).toContain("onPinnedPointerDown={(event, journeyId) => beginJourneyDrag(event, journeyId, true)}");
     expect(appSource).toContain('querySelectorAll<HTMLElement>(".journey-activity [data-pinned-journey-id]")');
     // The click that ends a drag does not also choose the Journey.

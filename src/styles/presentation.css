@@ -45,7 +45,8 @@
 }
 
 .journey-list.is-replaced-by-activity,
-.journey-list.is-replaced-by-personas {
+.journey-list.is-replaced-by-personas,
+.journey-list.is-replaced-by-list {
   display: none;
 }
 

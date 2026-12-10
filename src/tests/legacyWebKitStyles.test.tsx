@@ -50,7 +50,6 @@ describe("CR293: a container query has the answer the narrow form gives where th
   it("finds the container queries the app has, so that the check below is never empty", () => {
     const found = stylesheets.flatMap((sheet) => bodiesOf(sheet.source, CONTAINER).flatMap(rulesIn));
     expect(found.map((rule) => rule.selector)).toEqual(expect.arrayContaining([
-      ".journey-tree-tool-label",
       '.app-shell[data-application-layout="compact"]:not(.sidebar-compact) .journey-item.card-node .journey-last-worked',
     ]));
   });
@@ -67,10 +66,9 @@ describe("CR293: a container query has the answer the narrow form gives where th
     expect(missing).toEqual([]);
   });
 
-  it("keeps the container query itself, so a current engine still shows the words above the threshold", () => {
+  it("keeps the tools' slot a container (CR368 retired the Collapse and Expand labels it measured)", () => {
     const app = stylesheets[0].source;
     expect(app).toMatch(/\.journey-tree-tools-slot \{[^}]*container-type: inline-size/);
-    expect(app).toMatch(/@container \(max-width: 232px\) \{\s*\.journey-tree-tool-label \{\s*display: none;/);
   });
 });
 

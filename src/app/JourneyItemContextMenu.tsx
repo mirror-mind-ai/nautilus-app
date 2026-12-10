@@ -9,6 +9,9 @@ type JourneyItemContextMenuProps = {
   /** Present for a pinned Journey: which moves within Pinned its place allows. */
   pinnedMoves?: Record<PinnedMove, boolean>;
   onMovePinned?: (journeyId: string, move: PinnedMove) => void;
+  /** CR368: in the tree, a Journey with children folds from here; what the click will do. */
+  treeDisclosure?: "collapse" | "expand";
+  onToggleTreeDisclosure?: (journeyId: string) => void;
   deleteDisabled: boolean;
   deleteTitle: string;
   returnFocusTo: HTMLElement | null;
@@ -29,6 +32,8 @@ export function JourneyItemContextMenu({
   pinned,
   pinnedMoves,
   onMovePinned,
+  treeDisclosure,
+  onToggleTreeDisclosure,
   deleteDisabled,
   deleteTitle,
   returnFocusTo,
@@ -102,6 +107,11 @@ export function JourneyItemContextMenu({
             Move to Top of Pinned
           </button>
         </>
+      ) : null}
+      {treeDisclosure && onToggleTreeDisclosure ? (
+        <button type="button" role="menuitem" onClick={() => { onToggleTreeDisclosure(journeyId); onDismiss(); }}>
+          {treeDisclosure === "collapse" ? "Collapse" : "Expand"}
+        </button>
       ) : null}
       <button type="button" role="menuitem" onClick={() => onEdit(journeyId)}>Edit Journey…</button>
       <button type="button" role="menuitem" onClick={() => onCreate(journeyId)}>Create Journey…</button>

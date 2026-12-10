@@ -1228,22 +1228,6 @@ body.is-moving-journey * {
   position: relative;
 }
 
-/* CR220: at the narrowest sidebar the three tools fit on one line only with Collapse and Expand as
-   icons; their names stay in the title. Measured: 229 px with the words, 211 available. */
-@container (max-width: 232px) {
-  .journey-tree-tool-label {
-    display: none;
-  }
-}
-
-/* CR293: an engine that does not know container queries (WebKit before 16.0) drops the rule above,
-   so there the narrow form is the one used at every width: it is the one that always fits. */
-@supports not (container-type: inline-size) {
-  .journey-tree-tool-label {
-    display: none;
-  }
-}
-
 .journey-tree-tools-slot .journey-root-drop-zone {
   align-items: center;
   background: #142026;
@@ -1310,6 +1294,17 @@ body.is-moving-journey * {
 .journey-tree-tools .journey-tree-create { border-color: rgba(var(--ui-accent-rgb), 0.38); color: var(--ui-accent); }
 .journey-tree-tools .journey-tree-create:disabled { opacity: 0.42; }
 .journey-tree-tools .journey-tree-inactive-toggle { margin-left: auto; }
+/* CR368: List or Tree, and the list's order: two small segmented switches among the tools. */
+.journey-tree-tools .journey-tool-switch { display: inline-flex; gap: 0; }
+.journey-tree-tools .journey-tool-switch button { border-radius: 0; margin-left: -1px; }
+.journey-tree-tools .journey-tool-switch button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+.journey-tree-tools .journey-tool-switch button:last-child { border-radius: 0 8px 8px 0; }
+.journey-tree-tools .journey-tool-switch button[aria-pressed="true"] {
+  background: rgba(var(--ui-accent-rgb), 0.12);
+  border-color: rgba(var(--ui-accent-rgb), 0.38);
+  color: var(--ui-accent);
+  position: relative;
+}
 .journey-tree-tools .journey-tree-inactive-toggle[aria-pressed="true"] { color: #d5e3e7; }
 
 /* CR199: an inactive Journey shown in the tree, to hold an active child or because it is selected. */
