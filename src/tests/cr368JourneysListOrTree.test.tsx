@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { JourneyActivityList } from "../app/JourneyActivityList";
 import { JourneyItemContextMenu } from "../app/JourneyItemContextMenu";
+import { JOURNEY_TOOL_LABELS, JourneyToolIcon } from "../app/JourneyToolIcon";
 import { loadJourneyListSort, loadJourneysLayout } from "../app/sidebarPresentationStorage";
 import { parseJourneyListSort, parseJourneysLayout } from "../app/sidebarView";
 import { listJourneyActivity, type JourneyActivityInput } from "../domain/journeyActivity";
@@ -108,11 +109,21 @@ describe("CR368: the Journeys tab's tools", () => {
   it("offer New Journey, the List or Tree switch, and the order only in List", () => {
     expect(tools).toContain("New Journey");
     expect(tools).toContain('aria-label="Show the Journeys as"');
-    expect(tools).toContain(">List<");
-    expect(tools).toContain(">Tree<");
     expect(tools).toMatch(/journeysLayout === "list" \? \(\s+<div className="journey-tool-switch" role="group" aria-label="Order the list by"/);
-    expect(tools).toContain(">Recent<");
-    expect(tools).toContain(">A–Z<");
+  });
+
+  it("draw each choice as a small icon, its word only in the hint and the accessible name", () => {
+    expect(tools).toContain("<JourneyToolIcon name={layout} />");
+    expect(tools).toContain("<JourneyToolIcon name={sort} />");
+    expect(tools).toContain("title={JOURNEY_TOOL_LABELS[layout]}");
+    expect(tools).toContain("aria-label={JOURNEY_TOOL_LABELS[sort]}");
+    expect(tools).not.toMatch(/<>(List|Tree|Recent|A–Z)<\/>/);
+    expect(JOURNEY_TOOL_LABELS).toEqual({ list: "List", tree: "Tree", recent: "Recent", name: "A–Z" });
+    for (const name of ["list", "tree", "recent", "name"] as const) {
+      const icon = renderToStaticMarkup(<JourneyToolIcon name={name} />);
+      expect(icon).toMatch(/^<svg[^>]*aria-hidden="true"/);
+      expect(icon).toContain('stroke="currentColor"');
+    }
   });
 
   it("no longer carry Collapse and Expand: the tab's menu does, for all", () => {

@@ -1299,6 +1299,8 @@ body.is-moving-journey * {
 .journey-tree-tools .journey-tool-switch button { border-radius: 0; margin-left: -1px; }
 .journey-tree-tools .journey-tool-switch button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
 .journey-tree-tools .journey-tool-switch button:last-child { border-radius: 0 8px 8px 0; }
+.journey-tree-tools .journey-tool-switch button { align-items: center; display: inline-flex; justify-content: center; padding: 3px 6px; }
+.journey-tool-icon { display: block; }
 .journey-tree-tools .journey-tool-switch button[aria-pressed="true"] {
   background: rgba(var(--ui-accent-rgb), 0.12);
   border-color: rgba(var(--ui-accent-rgb), 0.38);

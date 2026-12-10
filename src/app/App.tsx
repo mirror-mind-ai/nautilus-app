@@ -687,6 +687,7 @@ import {
   savePromptCacheNotices,
 } from "./sidebarPresentationStorage";
 import type { JourneysLayout, SidebarView } from "./sidebarView";
+import { JOURNEY_TOOL_LABELS, JourneyToolIcon } from "./JourneyToolIcon";
 import { JourneyItemContextMenu } from "./JourneyItemContextMenu";
 import { cacheJourneyCustomImage, JourneyVisualMark } from "./JourneyVisualMark";
 import {
@@ -7897,16 +7898,30 @@ export function App({ model }: AppProps) {
             {/* CR368: the Journeys as a list or a tree; Collapse and Expand moved to the menus. */}
             <div className="journey-tool-switch" role="group" aria-label="Show the Journeys as">
               {(["list", "tree"] as const).map((layout) => (
-                <button key={layout} type="button" aria-pressed={journeysLayout === layout} onClick={() => chooseJourneysLayout(layout)}>
-                  {layout === "list" ? <>List</> : <>Tree</>}
+                <button
+                  key={layout}
+                  type="button"
+                  aria-pressed={journeysLayout === layout}
+                  aria-label={JOURNEY_TOOL_LABELS[layout]}
+                  title={JOURNEY_TOOL_LABELS[layout]}
+                  onClick={() => chooseJourneysLayout(layout)}
+                >
+                  <JourneyToolIcon name={layout} />
                 </button>
               ))}
             </div>
             {journeysLayout === "list" ? (
               <div className="journey-tool-switch" role="group" aria-label="Order the list by">
                 {(["recent", "name"] as const).map((sort) => (
-                  <button key={sort} type="button" aria-pressed={journeyListSort === sort} onClick={() => chooseJourneyListSort(sort)}>
-                    {sort === "recent" ? <>Recent</> : <>A–Z</>}
+                  <button
+                    key={sort}
+                    type="button"
+                    aria-pressed={journeyListSort === sort}
+                    aria-label={JOURNEY_TOOL_LABELS[sort]}
+                    title={JOURNEY_TOOL_LABELS[sort]}
+                    onClick={() => chooseJourneyListSort(sort)}
+                  >
+                    <JourneyToolIcon name={sort} />
                   </button>
                 ))}
               </div>
