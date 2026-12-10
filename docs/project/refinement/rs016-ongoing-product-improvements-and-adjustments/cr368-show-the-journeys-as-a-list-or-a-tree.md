@@ -35,8 +35,13 @@
 - `src/app/App.tsx`: the tools carry `List | Tree` and, in List, `Recent | A–Z`; the list takes the tree's place on screen (`is-replaced-by-list`) while the tree stays mounted; the inactive toggle filters the list too. `treeDisclosureOf` gives a Journey's menu `Collapse` or `Expand` only in the tree and only when it shows children; the tab's menu has `Collapse all` and `Expand all`, disabled in List.
 - `src/app/JourneyItemContextMenu.tsx`: the `Collapse` or `Expand` item, before Edit.
 - The narrow-width rule that hid the Collapse and Expand labels (CR220, CR293) went with them.
-- Tests: `src/tests/cr368JourneysListOrTree.test.tsx`, written first and seen failing; CR220, CR293, CR366 and Activity tests that named the old tools rewritten. Frontend suite: 461 files, 3939 passed, 11 skipped; `npm run build` ok. Rust untouched, not run.
+- Tests: `src/tests/cr368JourneysListOrTree.test.tsx`, written first and seen failing; CR220, CR293, CR366 and Activity tests that named the old tools rewritten. Frontend suite at `288e64c2`: 461 files, 3941 passed, 11 skipped; `npm run build` ok. Rust untouched, not run.
+
+## Adjusted after the Navigator's first look (2026-12-10)
+
+- List, Tree, Recent and A–Z are small line icons (`src/app/JourneyToolIcon.tsx`); each word is the button's hint and accessible name (`e6556660`). The tree icon was chosen among three drawn and rendered outside the app.
+- The Journeys tab's right-click menu had its items centred. It lives inside the tabs' control, so every `.journey-order-control button` rule reached its items (centring, the tabs' padding, the light-theme looks). Those rules now name only the tabs (`> button`); the items start at the left, each glyph in a fixed column (`288e64c2`). Read from the code, not reproduced before the fix.
 
 ## Not Done
 
-The Navigator's validation in the dev app, and the order of the list (`Recent | A–Z`) confirmed or changed. With four tools the row can wrap at the narrowest sidebar; not measured.
+The Navigator's validation in the dev app, and the order of the list (`Recent | A–Z`) confirmed or changed. 
