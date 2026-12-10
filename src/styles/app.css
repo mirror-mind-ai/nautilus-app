@@ -743,6 +743,8 @@ textarea {
 
 .journey-tree-context-menu button {
   align-items: center;
+  background: transparent;
+  border: 0;
   border-radius: 7px;
   color: #d7e8eb;
   display: flex;

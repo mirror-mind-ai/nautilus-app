@@ -141,6 +141,8 @@ describe("CR368: the Journeys tab's tools", () => {
     // The menu lives inside the tabs' control; a rule for its descendant buttons centred the items.
     for (const css of [appCss, presentationCss]) expect(css).not.toMatch(/\.journey-order-control(\.has-activity)? button/);
     expect(appCss).toMatch(/\.journey-tree-context-menu button \{[^}]*justify-content: flex-start;/);
+    // ...and then the menu owns its own look: no fill and no border until hovered, in every theme.
+    expect(appCss).toMatch(/\.journey-tree-context-menu button \{[^}]*background: transparent;[^}]*border: 0;/);
     expect(appCss).toMatch(/\.journey-tree-context-menu button > span\[aria-hidden="true"\] \{[^}]*flex: 0 0 16px;[^}]*text-align: center;/);
   });
 
