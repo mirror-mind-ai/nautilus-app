@@ -100,7 +100,6 @@ describe("CR221: the Personas section", () => {
   // (cr367SidebarTabs.test.tsx).
   it("lists every persona, with its image or its colour, its name and its description", () => {
     const html = section({ images: { medica: "data:image/png;base64,AAAA" }, openPersonaId: "coach" });
-    expect(html).toContain(">3<");
     expect(html.match(/class="persona-sidebar-row/g)).toHaveLength(3);
     expect(html).toContain("<small>Goals and habits</small>");
     expect(html).toContain('src="data:image/png;base64,AAAA"');

@@ -7800,7 +7800,7 @@ export function App({ model }: AppProps) {
             title="Journeys: the tree of your Journeys"
           >
             <span className="journey-order-icon" aria-hidden="true">⌘</span>
-            <span className="journey-order-label">Journeys</span>
+            <span className="journey-order-label">Journeys <span className="journey-activity-count">{sidebarJourneys.length}</span></span>
           </button>
           <button
             className={personasShown ? "selected" : ""}
@@ -7815,7 +7815,7 @@ export function App({ model }: AppProps) {
             title="Personas: the voices Mirror keeps"
           >
             <span className="journey-order-icon" aria-hidden="true">◇</span>
-            <span className="journey-order-label">Personas</span>
+            <span className="journey-order-label">Personas{personaListReading.state === "ready" ? <> <span className="journey-activity-count">{personaListReading.personas.length}</span></> : null}</span>
           </button>
           {journeyTreeMenuOpen ? (
             <div className="journey-tree-context-menu" role="menu" ref={journeyTreeMenuRef} aria-label="Journey tree options">

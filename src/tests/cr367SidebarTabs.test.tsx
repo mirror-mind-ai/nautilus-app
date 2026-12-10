@@ -27,8 +27,8 @@ describe("CR367: three views, Activity, Journeys and Personas", () => {
   it("names them in that order", () => {
     expect(SIDEBAR_VIEWS).toEqual(["activity", "journeys", "personas"]);
     const control = appSource.slice(appSource.indexOf('aria-label="Sidebar view"'));
-    const labels = [...control.slice(0, control.indexOf("</div>")).matchAll(/journey-order-label">([^<]+)</g)].map((match) => match[1]);
-    expect(labels).toEqual(["Activity", "Journeys", "Personas"]);
+    const labels = [...control.slice(0, control.indexOf("</div>")).matchAll(/journey-order-label">([A-Za-z]+)[ <{]/g)].map((match) => match[1]);
+    expect(labels.map((label) => label.trim())).toEqual(["Activity", "Journeys", "Personas"]);
   });
 
   it("calls the tree Journeys, and keeps its menu and tools", () => {
@@ -47,11 +47,13 @@ describe("CR367: three views, Activity, Journeys and Personas", () => {
 });
 
 describe("CR367: the personas as a view of their own", () => {
-  it("is always open: its heading, its count, its ＋ and every persona", () => {
+  it("is always open: New persona, as New Journey's twin, and every persona; the tab names and counts it", () => {
     const html = personas();
-    expect(html).toContain("Personas");
-    expect(html).toContain(">2<");
-    expect(html).toContain('aria-label="New persona"');
+    expect(html).not.toContain("persona-sidebar-heading");
+    expect(html).toContain('class="journey-tree-create persona-sidebar-create"');
+    expect(html).toContain("New persona</button>");
+    expect(appSource).toContain('journey-order-label">Journeys <span className="journey-activity-count">{sidebarJourneys.length}');
+    expect(appSource).toContain("personaListReading.personas.length}</span>");
     expect(html.match(/class="persona-sidebar-row/g)).toHaveLength(2);
     // Nothing folds it: no chevron, no heading that is a button.
     expect(html).not.toContain("▸");

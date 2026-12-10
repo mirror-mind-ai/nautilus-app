@@ -47,16 +47,14 @@ export function PersonaSidebarSection({
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, [menuFor]);
-  const count = reading.state === "ready" ? reading.personas.length : undefined;
   const shown = filterPersonaList(reading.personas, query);
   return (
     <section className="persona-sidebar-section" aria-label="Personas">
-      <div className="persona-sidebar-header">
-        <h3 className="persona-sidebar-heading">
-          <span className="persona-sidebar-title">Personas</span>
-          {count === undefined ? null : <span className="persona-sidebar-count">{count}</span>}
-        </h3>
-        <button className="persona-sidebar-create" type="button" onClick={onCreatePersona} aria-label="New persona" title="New persona">＋</button>
+      {/* The tab already names the view and counts it; the tool row is New Journey's twin. */}
+      <div className="journey-tree-tools" role="group" aria-label="Persona tools">
+        <button className="journey-tree-create persona-sidebar-create" type="button" onClick={onCreatePersona} aria-label="New persona" title="New persona">
+          <span aria-hidden="true">＋</span> New persona
+        </button>
       </div>
       {notice ? <p className="persona-sidebar-status" role="status">{notice}</p> : null}
       {reading.state === "loading" ? <p className="persona-sidebar-status" role="status">Reading the personas from Mirror…</p> : null}

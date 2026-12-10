@@ -1366,61 +1366,12 @@ body.is-moving-journey * {
 }
 
 /* CR222: the section's ＋ sits beside its heading, only while it is open. */
-.persona-sidebar-header {
-  align-items: center;
-  display: flex;
-  gap: 4px;
-}
-
-.persona-sidebar-header .persona-sidebar-heading {
-  flex: 1 1 auto;
-}
-
-.persona-sidebar-create {
-  background: transparent;
-  border: 1px solid rgba(var(--ui-accent-rgb), 0.32);
-  border-radius: 7px;
-  color: var(--ui-accent);
-  cursor: pointer;
-  font-size: 0.78rem;
-  line-height: 1;
-  padding: 4px 7px;
-}
-
-.persona-sidebar-create:hover,
-.persona-sidebar-create:focus-visible {
-  background: rgba(var(--ui-accent-rgb), 0.1);
-}
-
-.persona-sidebar-heading {
-  align-items: center;
-  color: var(--text-muted);
-  display: flex;
-  gap: 6px;
-  margin: 0;
-  padding: 6px 4px;
-}
-
-.persona-sidebar-title {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.68rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.persona-sidebar-count {
-  color: var(--persona-sidebar-quiet);
-  font-size: 0.7rem;
-}
-
 .persona-sidebar-status {
   color: var(--persona-sidebar-quiet);
   font-size: 0.72rem;
   line-height: 1.4;
   margin: 2px 6px 6px;
 }
-
 .persona-sidebar-retry {
   background: transparent;
   border: 0;
@@ -1434,7 +1385,7 @@ body.is-moving-journey * {
 .persona-sidebar-list {
   display: grid;
   align-content: start;
-  gap: 1px;
+  gap: 2px;
   min-height: 0;
   overflow-y: auto;
   padding-right: 3px;
@@ -1478,16 +1429,17 @@ body.is-moving-journey * {
   box-shadow: none;
 }
 
+/* The Activity card's measure: the same radius, padding and gap, a 30px visual, a 0.86rem name. */
 .persona-sidebar-row {
   align-items: center;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 12px;
   color: var(--text);
   cursor: pointer;
   display: flex;
-  gap: 9px;
-  padding: 5px 6px;
+  gap: 10px;
+  padding: 8px 8px 8px 9px;
   text-align: left;
 }
 
@@ -1505,15 +1457,15 @@ body.is-moving-journey * {
   align-items: center;
   background: hsl(var(--persona-hue, 265) 40% 18%);
   border: 1px solid hsl(var(--persona-hue, 265) 45% 42%);
-  border-radius: 999px;
+  border-radius: 10px;
   color: hsl(var(--persona-hue, 265) 75% 80%);
   display: inline-flex;
-  flex: 0 0 24px;
-  font-size: 0.72rem;
-  height: 24px;
+  flex: 0 0 30px;
+  font-size: 0.95rem;
+  height: 30px;
   justify-content: center;
   overflow: hidden;
-  width: 24px;
+  width: 30px;
 }
 
 .persona-sidebar-avatar img {
@@ -1540,8 +1492,9 @@ body.is-moving-journey * {
 }
 
 .persona-sidebar-name {
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   font-weight: 560;
+  letter-spacing: -0.005em;
 }
 
 .persona-sidebar-copy small {
@@ -9626,14 +9579,6 @@ dd {
   .app-shell[data-application-theme="daylight"],
   .app-shell[data-application-theme="mist"],
   .app-shell[data-application-theme="parchment"]
-) .persona-sidebar-heading {
-  color: var(--persona-sidebar-quiet, var(--light-text));
-}
-
-:is(
-  .app-shell[data-application-theme="daylight"],
-  .app-shell[data-application-theme="mist"],
-  .app-shell[data-application-theme="parchment"]
 ) .persona-sidebar-row:is(:hover, :focus-visible) {
   background: var(--light-raised);
 }
@@ -9667,15 +9612,6 @@ dd {
 }
 
 /* CR222 and CR223: the ＋, the ⋯ and the screen's Delete in the light themes. */
-:is(
-  .app-shell[data-application-theme="daylight"],
-  .app-shell[data-application-theme="mist"],
-  .app-shell[data-application-theme="parchment"]
-) .persona-sidebar-create {
-  border-color: color-mix(in srgb, var(--light-accent) 40%, var(--light-border));
-  color: var(--light-accent);
-}
-
 :is(
   .app-shell[data-application-theme="daylight"],
   .app-shell[data-application-theme="mist"],
