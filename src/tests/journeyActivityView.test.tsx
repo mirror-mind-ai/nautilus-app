@@ -327,7 +327,8 @@ describe("CR289: the Activity list holds its order after a click", () => {
   });
 
   it("reads the elapsed clock from the row's own state, not from the group it is held in", () => {
-    expect(listSource).toContain('activityGroupOf(journey) === "working"');
+    expect(listSource).toContain("const state = activityGroupOf(journey);");
+    expect(listSource).toContain('const when = state === "working"');
   });
 });
 

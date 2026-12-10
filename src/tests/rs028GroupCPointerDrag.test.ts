@@ -130,7 +130,7 @@ describe("CR203: the surface drives the gesture with pointer events", () => {
     expect(appSource).toContain("onPointerCancel={cancelJourneyDrag}");
     // The four answers `shouldBeginJourneyDrag` needs are read from the event, not assumed.
     expect(appSource).toContain("button: event.button,");
-    expect(appSource).toContain('treeView: journeyListOrder === "tree",');
+    expect(appSource).toContain('treeView: !pinnedRow && journeyListOrder === "tree",');
     expect(appSource).toContain('dragAllowed: treeOperation("drag", journeyId).allowed,');
     expect(appSource).toContain('onControl: (event.target as HTMLElement).closest("button") !== null,');
     expect(appSource).toContain("moveInFlight: journeyMoveInFlightRef.current,");

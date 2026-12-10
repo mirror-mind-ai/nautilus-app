@@ -575,7 +575,6 @@ import {
   isInactiveJourney,
   flattenJourneyRegistry,
   markJourneyRecent,
-  orderPinnedJourneys,
   orderSearchResults,
   journeyItemTitle,
   reconcileReloadedJourneyState,
@@ -920,7 +919,6 @@ export function App({ model }: AppProps) {
   const [journeyWorkspaceReading, setJourneyWorkspaceReading] = useState<JourneyWorkspaceReading | undefined>(undefined);
   const journeyWorkspaceReadingRef = useRef(journeyWorkspaceReading);
   journeyWorkspaceReadingRef.current = journeyWorkspaceReading;
-  const pinnedOnly = sidebarView === "pinned";
   const [journeyTreeMenuOpen, setJourneyTreeMenuOpen] = useState(false);
   const [journeyRegistryRefreshState, setJourneyRegistryRefreshState] = useState<"idle" | "refreshing" | "succeeded" | "failed">("idle");
   const [journeyRegistryRefreshMessage, setJourneyRegistryRefreshMessage] = useState<string | undefined>();
@@ -1465,7 +1463,7 @@ export function App({ model }: AppProps) {
   const journeyTreeMenuRef = useRef<HTMLDivElement | null>(null);
   const journeyItemMenuTriggerRef = useRef<HTMLElement | null>(null);
   const journeyListRef = useRef<HTMLDivElement | null>(null);
-  const journeyListPresentationRef = useRef({ order: journeyListOrder, pinnedOnly });
+  const journeyListPresentationRef = useRef({ order: journeyListOrder });
   const checkedMirrorTurnRef = useRef<Set<string>>(new Set());
   const artifactNavigationSequenceRef = useRef(0);
   const conversationRef = useRef<JourneyConversation>(conversation);
@@ -1487,7 +1485,7 @@ export function App({ model }: AppProps) {
   selectedJourneyRef.current = selectedJourney;
   expandedConversationJourneyIdsRef.current = expandedConversationJourneyIds;
   journeyRuntimeStateRef.current = journeyRuntimeState;
-  journeyListPresentationRef.current = { order: journeyListOrder, pinnedOnly };
+  journeyListPresentationRef.current = { order: journeyListOrder };
 
   const currentState = useMemo(() => grammarStateFromViewModel(model), [model]);
   const journeyRegistry = loadedJourneyRegistry;
@@ -1515,13 +1513,13 @@ export function App({ model }: AppProps) {
   );
   // The compact sidebar is icons only, so it keeps the list it already had.
   const activityShown = sidebarView === "activity" && !sidebarCompact;
-  const treeToolsVisible = journeyListOrder === "tree" && !pinnedOnly && !journeySearch.trim() && !activityShown;
+  const treeToolsVisible = journeyListOrder === "tree" && !journeySearch.trim() && !activityShown;
   // Recent says where its recent cards end and the ones only kept visible (pinned, selected) begin.
   const recentDividers = useMemo(
-    () => (!pinnedOnly && journeyListOrder === "recent" && !journeySearch.trim()
+    () => (journeyListOrder === "recent" && !journeySearch.trim()
       ? recentSidebarDividers(sidebarJourneys, journeyPreferences.recentJourneyIds)
       : {}),
-    [journeyListOrder, journeyPreferences.recentJourneyIds, journeySearch, pinnedOnly, sidebarJourneys],
+    [journeyListOrder, journeyPreferences.recentJourneyIds, journeySearch, sidebarJourneys],
   );
   const visibleSidebarJourneys = useMemo(() => {
     const orderedJourneys = journeySearch.trim()
@@ -1529,8 +1527,8 @@ export function App({ model }: AppProps) {
       : journeyListOrder === "tree"
         ? filterCollapsedJourneyTree(hideInactiveJourneys && activeJourneyTree ? activeJourneyTree : sidebarJourneys, collapsedJourneyIds)
         : sidebarJourneys;
-    return pinnedOnly ? orderPinnedJourneys(orderedJourneys, journeyPreferences.pinnedJourneyIds) : orderedJourneys;
-  }, [activeJourneyTree, collapsedJourneyIds, hideInactiveJourneys, journeyListOrder, journeyPreferences.pinnedJourneyIds, journeySearch, pinnedOnly, searchResults, sidebarJourneys]);
+    return orderedJourneys;
+  }, [activeJourneyTree, collapsedJourneyIds, hideInactiveJourneys, journeyListOrder, journeySearch, searchResults, sidebarJourneys]);
   /**
    * CR102: interruption and failure for the Journeys the sidebar is actually showing. The journal
    * is read rather than mirrored into new state, so the signal cannot drift from the authority that
@@ -6162,11 +6160,20 @@ export function App({ model }: AppProps) {
     });
   }
 
-  function beginJourneyDrag(event: ReactPointerEvent<HTMLElement>, journeyId: string) {
-    const pinnedView = pinnedOnly && !journeySearch.trim();
+  /** CR366: the pinned block of Activity, where the pin order is dragged. */
+  function measurePinnedActivityRows(): JourneyRowGeometry[] {
+    return [...document.querySelectorAll<HTMLElement>(".journey-activity [data-pinned-journey-id]")].map((element) => {
+      const rect = element.getBoundingClientRect();
+      return { journeyId: element.dataset.pinnedJourneyId ?? "", top: rect.top, height: rect.height };
+    });
+  }
+
+  function beginJourneyDrag(event: ReactPointerEvent<HTMLElement>, journeyId: string, pinnedRow = false) {
+    // CR366: the pin order is dragged in Activity's pinned block, the tree in the Journeys view.
+    const pinnedView = pinnedRow && !journeySearch.trim();
     const begin = shouldBeginJourneyDrag({
       button: event.button,
-      treeView: journeyListOrder === "tree",
+      treeView: !pinnedRow && journeyListOrder === "tree",
       dragAllowed: treeOperation("drag", journeyId).allowed,
       pinnedView,
       onControl: (event.target as HTMLElement).closest("button") !== null,
@@ -6210,7 +6217,7 @@ export function App({ model }: AppProps) {
       ghost.style.top = `${point.y + 10}px`;
     }
     if (drag.mode === "pinned") {
-      const row = measureJourneyRows().find((candidate) => point.y >= candidate.top && point.y < candidate.top + candidate.height);
+      const row = measurePinnedActivityRows().find((candidate) => point.y >= candidate.top && point.y < candidate.top + candidate.height);
       setPinnedDropTarget((current) => {
         if (!row) return undefined;
         const position = pinnedDropPosition(point.y - row.top, row.height);
@@ -6237,7 +6244,7 @@ export function App({ model }: AppProps) {
     if (drag.mode === "pinned") {
       const point = { x: event.clientX, y: event.clientY };
       const row = dropping
-        ? measureJourneyRows().find((candidate) => point.y >= candidate.top && point.y < candidate.top + candidate.height)
+        ? measurePinnedActivityRows().find((candidate) => point.y >= candidate.top && point.y < candidate.top + candidate.height)
         : undefined;
       releaseJourneyDrag();
       if (!row) return;
@@ -7775,20 +7782,6 @@ export function App({ model }: AppProps) {
             <span className="journey-order-label">Activity</span>
           </button>
           <button
-            className={!activityShown && pinnedOnly ? "selected" : ""}
-            type="button"
-            onClick={() => {
-              chooseSidebarView("pinned");
-              setJourneyTreeMenuOpen(false);
-            }}
-            aria-pressed={!activityShown && pinnedOnly}
-            aria-label="Show Pinned Journeys"
-            title="Pinned"
-          >
-            <span className="journey-order-icon" aria-hidden="true">◆</span>
-            <span className="journey-order-label">Pinned</span>
-          </button>
-          <button
             ref={journeyTreeButtonRef}
             className={!activityShown && sidebarView === "journeys" ? "selected" : ""}
             type="button"
@@ -7944,6 +7937,7 @@ export function App({ model }: AppProps) {
             // CR301: a row leads to its Journey's own conversation, whatever its conversations do; each
             // conversation drawn under it has its own line, which leads there through CR134's route.
             onSelect={(journey, intent) => {
+              if (consumeJourneyDragClick()) return;
               dispatchConversationSelection({ type: "select_root", journeyId: journey.id });
               selectJourney(journey.id, intent);
               dispatchJourneySearch({ type: "journey_selected", intent });
@@ -7960,6 +7954,16 @@ export function App({ model }: AppProps) {
             }}
             menuThreadId={activityConversationMenu?.line.threadId}
             menuJourneyId={journeyItemMenu?.journeyId}
+            pinnedJourneyIds={journeyPreferences.pinnedJourneyIds}
+            onPinnedPointerDown={(event, journeyId) => beginJourneyDrag(event, journeyId, true)}
+            onPinnedPointerMove={continueJourneyDrag}
+            onPinnedPointerUp={finishJourneyDrag}
+            onPinnedPointerCancel={cancelJourneyDrag}
+            onPinnedLostPointerCapture={(event) => {
+              if (journeyDragRef.current?.pointerId === event.pointerId) releaseJourneyDrag();
+            }}
+            pinnedDropClassOf={journeyDropClass}
+            draggedJourneyId={draggedJourneyId ?? undefined}
             expandedConversationJourneyIds={expandedConversationJourneyIds}
             onToggleConversations={toggleJourneyConversations}
             renderConversations={(journeyId) => renderJourneyConversations(
@@ -7973,7 +7977,7 @@ export function App({ model }: AppProps) {
           {visibleSidebarJourneys.length === 0 ? (
             <div className="journey-empty-state">
               {(() => {
-                const empty = journeyEmptyState({ hasJourneys: journeyRegistry.roots.length > 0, pinnedOnly, search: journeySearch });
+                const empty = journeyEmptyState({ hasJourneys: journeyRegistry.roots.length > 0, search: journeySearch });
                 return (
                   <>
                     <strong>{empty.title}</strong>

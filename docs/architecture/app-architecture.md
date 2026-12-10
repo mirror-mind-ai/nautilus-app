@@ -166,8 +166,8 @@ cascade. When the empty leaf is active, Harness binds publication and selection
 to its parent or the first remaining canonical Journey before accepting the
 replacement registry. Project files and repositories are never deletion targets.
 
-The same exact-target Journey administration menu is available from Recent,
-Pinned and Tree rows through pointer context-menu interaction and keyboard
+The same exact-target Journey administration menu is available from Activity
+and Journeys rows through pointer context-menu interaction and keyboard
 Context Menu / Shift+F10. It contains Edit, Create, Move and guarded Delete;
 project-path editing belongs to Edit Journey rather than a duplicate menu action.
 Outside pointer interaction dismisses the menu, while Escape dismisses it and
@@ -176,9 +176,11 @@ aggregate runtime administration guard and never changes Journey selection or
 execution authority. The full sidebar has no Recent view since CR365: Activity
 lists every Journey, the idle ones by their last work, and each Activity row opens
 to its conversations with the same remembered disclosure a Journeys row has. The
-persisted recent order remains the compact sidebar's, and Pinned rows retain
-explicit pin order; changing the selected Journey affects row state but never
-reorders either list. Successful exact live native admission is the sole event
+persisted recent order remains the compact sidebar's. Since CR366 there is no
+Pinned view either: the pinned Journeys hold the top of Activity in explicit pin
+order, each listed once whatever its state, which its own row still says, and the
+pin order is dragged there; changing the selected Journey affects row state but
+never reorders either list. Successful exact live native admission is the sole event
 that marks a Journey newly worked, moves that exact Journey to the top of bounded
 persisted recent order, and asks an already-open recent viewport to follow the
 movement. Rejected submission does none of these. The viewport scroll is
