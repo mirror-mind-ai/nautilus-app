@@ -670,19 +670,24 @@ import { ActiveJourneyHeading } from "./ActiveJourneyHeading";
 import { JourneyAgentStatusIndicator } from "./JourneyAgentStatusIndicator";
 import { JourneyActivityList } from "./JourneyActivityList";
 import { ActivityConversationContextMenu } from "./ActivityConversationContextMenu";
-import { conversationActivityGroupOf, type JourneyActivityConversationLine } from "../domain/journeyActivity";
+import { conversationActivityGroupOf, type JourneyActivityConversationLine, type JourneyListSort } from "../domain/journeyActivity";
 import { conversationDeletionNotice, conversationDeletionPrompt, deletionMovesTheView } from "../domain/conversationDeletion";
 import { deriveJourneyActivityInputs } from "./journeyActivityInputs";
 import {
   loadApplicationLayout,
+  loadJourneyListSort,
+  loadJourneysLayout,
   loadSidebarView,
   saveApplicationLayout,
+  saveJourneyListSort,
+  saveJourneysLayout,
   saveSidebarView,
   type ApplicationLayout,
   loadPromptCacheNotices,
   savePromptCacheNotices,
 } from "./sidebarPresentationStorage";
-import type { SidebarView } from "./sidebarView";
+import type { JourneysLayout, SidebarView } from "./sidebarView";
+import { JOURNEY_TOOL_LABELS, JourneyToolIcon } from "./JourneyToolIcon";
 import { JourneyItemContextMenu } from "./JourneyItemContextMenu";
 import { cacheJourneyCustomImage, JourneyVisualMark } from "./JourneyVisualMark";
 import {
@@ -861,6 +866,9 @@ export function App({ model }: AppProps) {
   const [journeySearch, dispatchJourneySearch] = useReducer(journeySearchReducer, "");
   // CR365: the view the full sidebar shows, kept per runtime channel outside the preferences file.
   const [sidebarView, setSidebarView] = useState<SidebarView>("activity");
+  // CR368: the Journeys tab as Activity's cards in one list, or as the tree; and the list's order.
+  const [journeysLayout, setJourneysLayout] = useState<JourneysLayout>("tree");
+  const [journeyListSort, setJourneyListSort] = useState<JourneyListSort>("recent");
   const [sidebarCompact, setSidebarCompact] = useState(defaultJourneyPreferenceState.sidebarCompact);
   // CR365: the recent order is the compact sidebar's (icons) and the Pinned view's cards; the
   // Journeys view is the tree. The saved order is written for older builds and never read back.
@@ -1229,6 +1237,8 @@ export function App({ model }: AppProps) {
   const [promptCacheNotices, setPromptCacheNotices] = useState(false);
   useEffect(() => {
     setSidebarView(loadSidebarView(presentationChannel));
+    setJourneysLayout(loadJourneysLayout(presentationChannel));
+    setJourneyListSort(loadJourneyListSort(presentationChannel));
     setApplicationLayout(loadApplicationLayout(presentationChannel));
     setPromptCacheNotices(loadPromptCacheNotices(presentationChannel));
   }, [presentationChannel]);
@@ -1243,6 +1253,14 @@ export function App({ model }: AppProps) {
   const chooseSidebarView = (view: SidebarView) => {
     setSidebarView(view);
     saveSidebarView(presentationChannel, view);
+  };
+  const chooseJourneysLayout = (layout: JourneysLayout) => {
+    setJourneysLayout(layout);
+    saveJourneysLayout(presentationChannel, layout);
+  };
+  const chooseJourneyListSort = (sort: JourneyListSort) => {
+    setJourneyListSort(sort);
+    saveJourneyListSort(presentationChannel, sort);
   };
   const chooseApplicationLayout = (layout: ApplicationLayout) => {
     setApplicationLayout(layout);
@@ -1515,6 +1533,9 @@ export function App({ model }: AppProps) {
   const activityShown = sidebarView === "activity" && !sidebarCompact;
   // CR367: the personas take the list's place as Activity does; the icons keep the Journeys.
   const personasShown = sidebarView === "personas" && !sidebarCompact;
+  // CR368: the Journeys tab drawn as a list takes the tree's place as Activity does; the tree stays mounted.
+  const journeysShown = sidebarView === "journeys" && !sidebarCompact;
+  const journeyCardsShown = journeysShown && journeysLayout === "list";
   const treeToolsVisible = journeyListOrder === "tree" && !journeySearch.trim() && !activityShown;
   // Recent says where its recent cards end and the ones only kept visible (pinned, selected) begin.
   const recentDividers = useMemo(
@@ -6132,6 +6153,21 @@ export function App({ model }: AppProps) {
   }
 
   /**
+   * CR368: what a Journey's menu offers to fold, only in the tree and only for a Journey whose
+   * children the tree shows (CR199 hides the inactive ones).
+   */
+  function treeDisclosureOf(journeyId: string): "collapse" | "expand" | undefined {
+    if (journeyListOrder !== "tree" || journeyCardsShown || journeySearch.trim()) return undefined;
+    const journey = visibleSidebarJourneys.find((candidate) => candidate.id === journeyId);
+    if (!journey) return undefined;
+    const hasChildren = "hasVisibleChildren" in journey
+      ? (journey as { hasVisibleChildren: boolean }).hasVisibleChildren
+      : (journey.children?.length ?? 0) > 0;
+    if (!hasChildren) return undefined;
+    return collapsedJourneyIds.has(journeyId) ? "expand" : "collapse";
+  }
+
+  /**
    * CR202, after the Navigator: open the folder the line names. A folder that does not exist yet,
    * which `~/Mirror Journeys/<id>` is until a turn runs there, comes back as a sentence rather than
    * as a click that appears to do nothing.
@@ -7798,7 +7834,7 @@ export function App({ model }: AppProps) {
             aria-haspopup="menu"
             aria-expanded={journeyTreeMenuOpen}
             aria-label="Show Journeys"
-            title="Journeys: the tree of your Journeys"
+            title="Journeys: every Journey, as a list or a tree"
           >
             <span className="journey-order-icon" aria-hidden="true">⌘</span>
             <span className="journey-order-label">Journeys <span className="journey-activity-count">{totalJourneyCount}</span></span>
@@ -7833,6 +7869,15 @@ export function App({ model }: AppProps) {
                 <span aria-hidden="true">↻</span>
                 {journeyRegistryRefreshState === "refreshing" ? "Reloading…" : "Reload Journey tree"}
               </button>
+              {/* CR368: the tree's bulk folding, out of the tools. */}
+              <button type="button" role="menuitem" disabled={journeyCardsShown} onClick={() => { collapseAllJourneys(); setJourneyTreeMenuOpen(false); }}>
+                <span aria-hidden="true">⊟</span>
+                Collapse all
+              </button>
+              <button type="button" role="menuitem" disabled={journeyCardsShown} onClick={() => { expandAllJourneys(); setJourneyTreeMenuOpen(false); }}>
+                <span aria-hidden="true">⊞</span>
+                Expand all
+              </button>
             </div>
           ) : null}
         </div>
@@ -7850,12 +7895,37 @@ export function App({ model }: AppProps) {
             >
               <span aria-hidden="true">＋</span> New Journey
             </button>
-            <button type="button" onClick={collapseAllJourneys} title="Collapse all" aria-label="Collapse all">
-              <span aria-hidden="true">⊟</span> <span className="journey-tree-tool-label">Collapse</span>
-            </button>
-            <button type="button" onClick={expandAllJourneys} title="Expand all" aria-label="Expand all">
-              <span aria-hidden="true">⊞</span> <span className="journey-tree-tool-label">Expand</span>
-            </button>
+            {/* CR368: the Journeys as a list or a tree; Collapse and Expand moved to the menus. */}
+            <div className="journey-tool-switch" role="group" aria-label="Show the Journeys as">
+              {(["list", "tree"] as const).map((layout) => (
+                <button
+                  key={layout}
+                  type="button"
+                  aria-pressed={journeysLayout === layout}
+                  aria-label={JOURNEY_TOOL_LABELS[layout]}
+                  title={JOURNEY_TOOL_LABELS[layout]}
+                  onClick={() => chooseJourneysLayout(layout)}
+                >
+                  <JourneyToolIcon name={layout} />
+                </button>
+              ))}
+            </div>
+            {journeysLayout === "list" ? (
+              <div className="journey-tool-switch" role="group" aria-label="Order the list by">
+                {(["recent", "name"] as const).map((sort) => (
+                  <button
+                    key={sort}
+                    type="button"
+                    aria-pressed={journeyListSort === sort}
+                    aria-label={JOURNEY_TOOL_LABELS[sort]}
+                    title={JOURNEY_TOOL_LABELS[sort]}
+                    onClick={() => chooseJourneyListSort(sort)}
+                  >
+                    <JourneyToolIcon name={sort} />
+                  </button>
+                ))}
+              </div>
+            ) : null}
             {(activeJourneyTree?.hiddenCount ?? 0) > 0 || !hideInactiveJourneys ? (
               <button
                 type="button"
@@ -7910,10 +7980,15 @@ export function App({ model }: AppProps) {
           </div>
         ) : null}
 
-        {activityShown ? (
+        {activityShown || journeyCardsShown ? (
           <JourneyActivityList
+            {...(journeyCardsShown ? { listSort: journeyListSort } : {})}
             journeys={deriveJourneyActivityInputs({
-              journeys: journeySearch.trim() ? searchResults : flattenJourneyRegistry(journeyRegistry),
+              journeys: journeySearch.trim()
+                ? searchResults
+                : journeyCardsShown && hideInactiveJourneys
+                  ? flattenJourneyRegistry(journeyRegistry).filter((journey) => !isInactiveJourney(journey))
+                  : flattenJourneyRegistry(journeyRegistry),
               runtimeState: journeyRuntimeState,
               occupancy: piInvocationOccupancy,
               rootThreadIdOf: (journeyId) => resolveJourneyRootThreadId(
@@ -7971,7 +8046,7 @@ export function App({ model }: AppProps) {
             }}
             menuThreadId={activityConversationMenu?.line.threadId}
             menuJourneyId={journeyItemMenu?.journeyId}
-            pinnedJourneyIds={journeyPreferences.pinnedJourneyIds}
+            pinnedJourneyIds={journeyCardsShown ? [] : journeyPreferences.pinnedJourneyIds}
             onPinnedPointerDown={(event, journeyId) => beginJourneyDrag(event, journeyId, true)}
             onPinnedPointerMove={continueJourneyDrag}
             onPinnedPointerUp={finishJourneyDrag}
@@ -7987,7 +8062,7 @@ export function App({ model }: AppProps) {
               { id: journeyId, name: findJourneyById(journeyRegistry, journeyId)?.name ?? journeyId }, 0,
             )}
             emptyTitle={journeySearch.trim() ? "No Journey matches" : "No Journeys yet"}
-            emptyHint={journeySearch.trim() ? "Clear the search to see every Journey's activity." : "Create a Journey from the Journeys view."}
+            emptyHint={journeySearch.trim() ? "Clear the search to see every Journey." : journeyCardsShown ? "Create one with New Journey." : "Create a Journey from the Journeys view."}
           />
         ) : null}
         {personasShown ? (
@@ -8003,7 +8078,7 @@ export function App({ model }: AppProps) {
             {...(personaNotice ? { notice: personaNotice } : {})}
           />
         ) : null}
-        <div ref={journeyListRef} className={`journey-list ${journeyListOrder === "tree" ? "tree-mode" : "card-mode"} ${activityShown ? "is-replaced-by-activity" : ""} ${personasShown ? "is-replaced-by-personas" : ""}`}>
+        <div ref={journeyListRef} className={`journey-list ${journeyListOrder === "tree" ? "tree-mode" : "card-mode"} ${activityShown ? "is-replaced-by-activity" : ""} ${personasShown ? "is-replaced-by-personas" : ""} ${journeyCardsShown ? "is-replaced-by-list" : ""}`}>
           {visibleSidebarJourneys.length === 0 ? (
             <div className="journey-empty-state">
               {(() => {
@@ -8198,6 +8273,8 @@ export function App({ model }: AppProps) {
             pinned={journeyPreferences.pinnedJourneyIds.includes(journeyItemMenu.journeyId)}
             pinnedMoves={pinnedMoveAvailability(journeyPreferences.pinnedJourneyIds, journeyItemMenu.journeyId)}
             onMovePinned={movePinnedJourneyInOrder}
+            treeDisclosure={treeDisclosureOf(journeyItemMenu.journeyId)}
+            onToggleTreeDisclosure={toggleCollapsedJourney}
             deleteDisabled={(findJourneyById(journeyRegistry, journeyItemMenu.journeyId)?.children?.length ?? 0) > 0 || !treeOperation("delete", journeyItemMenu.journeyId).allowed}
             deleteTitle={childJourneysRefusal((findJourneyById(journeyRegistry, journeyItemMenu.journeyId)?.children ?? []).map((child) => child.name))
               ?? treeOperation("delete", journeyItemMenu.journeyId).reason ?? "Delete this Journey and everything that belongs to it, after a list of what will go."}

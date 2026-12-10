@@ -6,11 +6,14 @@
  * them. Here an older build simply never looks.
  */
 
-import { parseSidebarView, type SidebarView } from "./sidebarView";
+import type { JourneyListSort } from "../domain/journeyActivity";
+import { parseJourneyListSort, parseJourneysLayout, parseSidebarView, type JourneysLayout, type SidebarView } from "./sidebarView";
 
 export type ApplicationLayout = "classic" | "compact";
 
 const SIDEBAR_VIEW_KEY = "mirror-desktop:sidebar-view:v1";
+const JOURNEYS_LAYOUT_KEY = "mirror-desktop:journeys-layout:v1";
+const JOURNEY_LIST_SORT_KEY = "mirror-desktop:journey-list-sort:v1";
 const LAYOUT_KEY = "mirror-desktop:application-layout:v1";
 const PROMPT_CACHE_KEY = "mirror-desktop:prompt-cache-notices:v1";
 
@@ -29,6 +32,40 @@ export function loadSidebarView(channel: string): SidebarView {
 export function saveSidebarView(channel: string, view: SidebarView): void {
   try {
     window.localStorage.setItem(`${SIDEBAR_VIEW_KEY}:${channel}`, view);
+  } catch {
+    // The choice in memory remains usable when persistence is unavailable.
+  }
+}
+
+/** CR368: the Journeys tab as a list or a tree. The tree until another is chosen, as it was before. */
+export function loadJourneysLayout(channel: string): JourneysLayout {
+  try {
+    return parseJourneysLayout(window.localStorage.getItem(`${JOURNEYS_LAYOUT_KEY}:${channel}`)) ?? "tree";
+  } catch {
+    return "tree";
+  }
+}
+
+export function saveJourneysLayout(channel: string, layout: JourneysLayout): void {
+  try {
+    window.localStorage.setItem(`${JOURNEYS_LAYOUT_KEY}:${channel}`, layout);
+  } catch {
+    // The choice in memory remains usable when persistence is unavailable.
+  }
+}
+
+/** CR368: the list's order, Recent until another is chosen. */
+export function loadJourneyListSort(channel: string): JourneyListSort {
+  try {
+    return parseJourneyListSort(window.localStorage.getItem(`${JOURNEY_LIST_SORT_KEY}:${channel}`)) ?? "recent";
+  } catch {
+    return "recent";
+  }
+}
+
+export function saveJourneyListSort(channel: string, sort: JourneyListSort): void {
+  try {
+    window.localStorage.setItem(`${JOURNEY_LIST_SORT_KEY}:${channel}`, sort);
   } catch {
     // The choice in memory remains usable when persistence is unavailable.
   }

@@ -39,13 +39,14 @@
   grid-template-columns: repeat(3, 1fr);
 }
 
-.app-shell:not(.sidebar-compact) .journey-order-control.has-activity button {
+.app-shell:not(.sidebar-compact) .journey-order-control.has-activity > button {
   padding-left: 4px;
   padding-right: 4px;
 }
 
 .journey-list.is-replaced-by-activity,
-.journey-list.is-replaced-by-personas {
+.journey-list.is-replaced-by-personas,
+.journey-list.is-replaced-by-list {
   display: none;
 }
 
@@ -882,7 +883,7 @@
   padding: 3px;
 }
 
-.app-shell[data-application-layout="compact"]:not(.sidebar-compact) .journey-order-control button {
+.app-shell[data-application-layout="compact"]:not(.sidebar-compact) .journey-order-control > button {
   border-radius: 7px;
   font-size: 0.76rem;
   padding-block: 5px;

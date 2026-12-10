@@ -8,7 +8,11 @@
 export type JourneyActivityStatus = "idle" | "working" | "finishing" | "finished" | "interrupted" | "failed";
 
 /** CR366: `pinned` is the person's own block at the top; the other three are states. */
-export type JourneyActivityGroupId = "pinned" | "needs_you" | "working" | "idle";
+/** CR368: `list` is the Journeys tab's list, one ungrouped block; Activity never makes it. */
+export type JourneyActivityGroupId = "pinned" | "needs_you" | "working" | "idle" | "list";
+
+/** CR368: how the Journeys tab's list is ordered. */
+export type JourneyListSort = "recent" | "name";
 
 export type JourneyActivityInput = {
   id: string;
@@ -58,8 +62,8 @@ export type JourneyActivityConversationLine = {
 
 export type JourneyActivityGroup = { id: JourneyActivityGroupId; label: string; rows: JourneyActivityInput[] };
 
-const GROUP_LABELS: Record<JourneyActivityGroupId, string> = { pinned: "Pinned", needs_you: "Need you", working: "Working", idle: "Idle" };
-const GROUP_ORDER: JourneyActivityGroupId[] = ["pinned", "needs_you", "working", "idle"];
+const GROUP_LABELS: Record<JourneyActivityGroupId, string> = { pinned: "Pinned", needs_you: "Need you", working: "Working", idle: "Idle", list: "Journeys" };
+const GROUP_ORDER: JourneyActivityGroupId[] = ["pinned", "needs_you", "working", "idle", "list"];
 
 export function activityGroupLabel(id: JourneyActivityGroupId): string {
   return GROUP_LABELS[id];
@@ -70,18 +74,18 @@ export function activityGroupLabel(id: JourneyActivityGroupId): string {
  * failed or was interrupted, an answer not opened yet, a message held. A queue on a Journey at
  * work is not: it is sent when the turn ends.
  */
-export function activityGroupOf(journey: JourneyActivityInput): Exclude<JourneyActivityGroupId, "pinned"> {
+export function activityGroupOf(journey: JourneyActivityInput): Exclude<JourneyActivityGroupId, "pinned" | "list"> {
   if (journey.status === "working" || journey.status === "finishing") return "working";
   if (journey.waitingCount > 0) return "needs_you";
   return statusGroupOf(journey.status, journey.answerSeen);
 }
 
 /** A conversation's line reads its state as a row does; a queue belongs to the Journey, not to it. */
-export function conversationActivityGroupOf(line: JourneyActivityConversationLine): Exclude<JourneyActivityGroupId, "pinned"> {
+export function conversationActivityGroupOf(line: JourneyActivityConversationLine): Exclude<JourneyActivityGroupId, "pinned" | "list"> {
   return statusGroupOf(line.status, line.answerSeen);
 }
 
-function statusGroupOf(status: JourneyActivityStatus, answerSeen: boolean | undefined): Exclude<JourneyActivityGroupId, "pinned"> {
+function statusGroupOf(status: JourneyActivityStatus, answerSeen: boolean | undefined): Exclude<JourneyActivityGroupId, "pinned" | "list"> {
   if (status === "working" || status === "finishing") return "working";
   if (status === "idle" || (status === "finished" && answerSeen)) return "idle";
   return "needs_you";
@@ -113,7 +117,7 @@ const recentFirst = (left: JourneyActivityInput, right: JourneyActivityInput): n
  * is said on its own row. The others follow the three groups' rules.
  */
 export function groupJourneyActivity(journeys: readonly JourneyActivityInput[], pinnedJourneyIds: readonly string[] = []): JourneyActivityGroup[] {
-  const byGroup: Record<JourneyActivityGroupId, JourneyActivityInput[]> = { pinned: [], needs_you: [], working: [], idle: [] };
+  const byGroup: Record<JourneyActivityGroupId, JourneyActivityInput[]> = { pinned: [], needs_you: [], working: [], idle: [], list: [] };
   const pinOrder = new Map(pinnedJourneyIds.map((id, index) => [id, index]));
   for (const journey of journeys) byGroup[pinOrder.has(journey.id) ? "pinned" : activityGroupOf(journey)].push(journey);
   byGroup.pinned.sort((left, right) => pinOrder.get(left.id)! - pinOrder.get(right.id)!);
@@ -128,6 +132,18 @@ export function groupJourneyActivity(journeys: readonly JourneyActivityInput[], 
   });
   byGroup.idle.sort(recentFirst);
   return GROUP_ORDER.filter((id) => byGroup[id].length > 0).map((id) => ({ id, label: GROUP_LABELS[id], rows: byGroup[id] }));
+}
+
+/**
+ * CR368: every Journey as one list, for the Journeys tab: no groups and no pinned block, each row
+ * still drawn by its own state. Recent puts the last worked first and the never worked last, by
+ * name; A–Z orders by name alone.
+ */
+export function listJourneyActivity(journeys: readonly JourneyActivityInput[], sort: JourneyListSort): JourneyActivityGroup[] {
+  if (journeys.length === 0) return [];
+  const byName = (left: JourneyActivityInput, right: JourneyActivityInput) => left.name.localeCompare(right.name, undefined, { sensitivity: "base" });
+  const rows = [...journeys].sort(sort === "name" ? byName : recentFirst);
+  return [{ id: "list", label: GROUP_LABELS.list, rows }];
 }
 
 /** How long the list keeps its order after a row was chosen, so the row does not leave the click. */
@@ -149,7 +165,7 @@ export function layoutOfActivity(groups: readonly JourneyActivityGroup[]): Activ
 export function holdActivityLayout(groups: readonly JourneyActivityGroup[], layout: ActivityLayout): JourneyActivityGroup[] {
   const current = new Map<string, { row: JourneyActivityInput; group: JourneyActivityGroupId }>();
   for (const group of groups) for (const row of group.rows) current.set(row.id, { row, group: group.id });
-  const rowsOf: Record<JourneyActivityGroupId, JourneyActivityInput[]> = { pinned: [], needs_you: [], working: [], idle: [] };
+  const rowsOf: Record<JourneyActivityGroupId, JourneyActivityInput[]> = { pinned: [], needs_you: [], working: [], idle: [], list: [] };
   const placed = new Set<string>();
   for (const held of layout) {
     for (const id of held.rowIds) {

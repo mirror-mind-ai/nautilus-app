@@ -104,10 +104,10 @@ describe("application themes", () => {
     expect(cssSource).toContain('[data-application-theme="mist"] :where(.accent-teal, .accent-green)');
     expect(cssSource).toContain('[data-application-theme="parchment"] :where(.accent-teal, .accent-green)');
     expect(cssSource).toContain("/* Light Journey ordering contrast contract. */");
-    expect(cssSource).toContain(".journey-order-control button:not(.selected):hover");
-    expect(cssSource).toContain(".journey-order-control button.selected");
+    expect(cssSource).toContain(".journey-order-control > button:not(.selected):hover");
+    expect(cssSource).toContain(".journey-order-control > button.selected");
     expect(cssSource).toContain("inset 0 -3px 0 var(--light-accent)");
-    expect(cssSource).toContain(".journey-order-control button:focus-visible");
+    expect(cssSource).toContain(".journey-order-control > button:focus-visible");
     expect(cssSource).toContain(".composer-active-mode span");
   });
 
