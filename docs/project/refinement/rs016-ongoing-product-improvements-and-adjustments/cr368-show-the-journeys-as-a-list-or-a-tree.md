@@ -2,7 +2,7 @@
 
 # CR368: Show the Journeys as a List or a Tree
 
-**Status:** in_progress 2026-12-10; built test first on `cr-368-journeys-list-or-tree` (commit `b4e6af37`), waiting for the Navigator's validation in the dev app
+**Status:** done 2026-12-10 (Navigator); merged into `main` as `cc6aee43` (code `b4e6af37` to `99715a78`)
 **Driver:** Navigator
 **Requested:** on 2026-12-10, in this Journey, after validating CR365 to CR367: "Swap the Collapse/Expand buttons for List/Tree. The person could see the list of Journeys as a list or as a tree. As a list, the cards share one layout with Activity and Personas. Tree would be a special view with the layout it has now. Collapse and Expand would move to the right-click of an item with children (sensitive to its state, open or closed). An open question is how to order the list: another button, alphabetical or most recently used?"
 
@@ -27,7 +27,7 @@
 - The Navigator asked for the capture and the build in the same word ("capture a CR368 e implemente"). The order question was left open; the Driver proposes `Recent | A–Z`, shown only in List, for the Navigator to confirm or change in the dev app.
 - The branch is cut from the local `main` (with the merge of CR365 to CR367, `84bb72ee`), not from `origin/main`, which does not hold them yet: this CR is built on them.
 
-## Built (tested, not yet observed by the Navigator)
+## Built
 
 - `src/domain/journeyActivity.ts`: `listJourneyActivity(journeys, sort)` gives one `list` block, Recent or A–Z (by name, ignoring case).
 - `src/app/JourneyActivityList.tsx`: with `listSort`, the list instead of Activity's groups: no heading, no pinned block, ◆ on a pinned row, no pin drag.
@@ -44,6 +44,6 @@
 - That fix left the menu's items with the bare button's accent fill, in the dark and the light themes (the Navigator's two screenshots): the tabs' rules had also given them a transparent background and no border. The menu now states both itself (`.journey-tree-context-menu button`), the commit after `288e64c2`.
 - In a light theme (the Navigator's screenshot) the hovered item had pale ink on a light fill, since the dark hover rule is more specific than the themes' `:where` rule; and Create Journey stayed lit, since the menu focuses its first item on opening and the focus fill stayed while the pointer lit another. The themes now state the hover ink; while the pointer is in the menu only the item under it is lit, and with the keyboard the focused one still is. Read from the rules, not reproduced before the fix.
 
-## Not Done
+## Closed
 
-The Navigator's validation in the dev app, and the order of the list (`Recent | A–Z`) confirmed or changed. 
+Validated by the Navigator in the dev app on 2026-12-10, after the three adjustments above, and closed on their word ("pode fechar a CR368"). The order of the list stayed `Recent | A–Z`. Merged into `main` with `git merge --no-ff` as `cc6aee43`. On the merged result the frontend suite passed in a clean environment (461 files, 3942 passed, 11 skipped), with `tsc` and `npm run build` clean; the Rust suite was not run, as no Rust file changed. Not pushed, not released.
