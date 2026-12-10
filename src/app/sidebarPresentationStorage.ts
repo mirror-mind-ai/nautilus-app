@@ -6,23 +6,29 @@
  * them. Here an older build simply never looks.
  */
 
+import { parseSidebarView, type SidebarView } from "./sidebarView";
+
 export type ApplicationLayout = "classic" | "compact";
 
-const ACTIVITY_KEY = "mirror-desktop:journey-activity-view:v1";
+const SIDEBAR_VIEW_KEY = "mirror-desktop:sidebar-view:v1";
 const LAYOUT_KEY = "mirror-desktop:application-layout:v1";
 const PROMPT_CACHE_KEY = "mirror-desktop:prompt-cache-notices:v1";
 
-export function loadJourneyActivityView(channel: string): boolean {
+/**
+ * CR365: the view the full sidebar shows. Activity until another is chosen: the choice the earlier
+ * builds kept (Activity on or off) is not read, because "off" could have meant Recent, which is gone.
+ */
+export function loadSidebarView(channel: string): SidebarView {
   try {
-    return window.localStorage.getItem(`${ACTIVITY_KEY}:${channel}`) === "on";
+    return parseSidebarView(window.localStorage.getItem(`${SIDEBAR_VIEW_KEY}:${channel}`)) ?? "activity";
   } catch {
-    return false;
+    return "activity";
   }
 }
 
-export function saveJourneyActivityView(channel: string, shown: boolean): void {
+export function saveSidebarView(channel: string, view: SidebarView): void {
   try {
-    window.localStorage.setItem(`${ACTIVITY_KEY}:${channel}`, shown ? "on" : "off");
+    window.localStorage.setItem(`${SIDEBAR_VIEW_KEY}:${channel}`, view);
   } catch {
     // The choice in memory remains usable when persistence is unavailable.
   }

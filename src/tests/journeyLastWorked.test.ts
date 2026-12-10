@@ -23,7 +23,8 @@ describe("Journey last-worked presentation", () => {
     expect(appSource).toContain("recordJourneyLastWorked(current, ownerJourneyId, admittedAt)");
     expect(appSource).toContain("markJourneyRecent(preferences, ownerJourneyId)");
     expect(appSource).not.toContain("setFileAttachmentError(undefined);\n    setJourneyPreferences((preferences) => markJourneyRecent(preferences, ownerJourneyId));");
-    expect(appSource).toContain('!pinnedOnly && journeyListOrder === "recent" && !sidebarCompact');
+    // CR365: the time a Journey was last worked is said in Activity, which took Recent's place.
+    expect(appSource).not.toContain('!pinnedOnly && journeyListOrder === "recent" && !sidebarCompact');
   });
 
   it("records exact admitted work without mutating sibling Journeys", () => {

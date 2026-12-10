@@ -72,7 +72,7 @@ describe("CR208: a nested Journey's conversations sit under it", () => {
       onHideEveryOtherConversation={vi.fn()}
     />);
     expect(html).toContain("--journey-depth:2");
-    expect(appSource).toContain("depth={journeyListOrder === \"tree\" ? journey.depth : 0}");
+    expect(appSource).toContain("renderJourneyConversations(journey, journeyListOrder === \"tree\" ? journey.depth : 0)");
   });
 
   it("indents the group by the same 16px per level the tree rows use", () => {

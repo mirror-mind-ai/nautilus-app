@@ -34,9 +34,9 @@
 
 /* ---------------------------------------------------------------- Activity view (any layout) */
 
-/* Four views side by side; the icon-only sidebar keeps its own column of icons. */
+/* Three views side by side (CR367); the icon-only sidebar keeps its own column of icons. */
 .app-shell:not(.sidebar-compact) .journey-order-control.has-activity {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .app-shell:not(.sidebar-compact) .journey-order-control.has-activity button {
@@ -44,7 +44,8 @@
   padding-right: 4px;
 }
 
-.journey-list.is-replaced-by-activity {
+.journey-list.is-replaced-by-activity,
+.journey-list.is-replaced-by-personas {
   display: none;
 }
 
@@ -63,6 +64,21 @@
   gap: 2px;
   margin-bottom: 12px;
 }
+
+/* CR366: the pinned block has no heading; a rule under it says where the stable part ends. */
+.journey-activity-group.is-pinned {
+  border-bottom: 1px solid var(--p-line);
+  padding-bottom: 8px;
+}
+
+.journey-activity-name .journey-pinned-marker {
+  margin-left: 5px;
+  opacity: 0.7;
+}
+
+.journey-activity-row.is-dragging { opacity: 0.45; }
+.journey-activity-row.drop-before { box-shadow: 0 -3px 0 0 #76bdc7; }
+.journey-activity-row.drop-after { box-shadow: 0 3px 0 0 #76bdc7; }
 
 .journey-activity-heading {
   align-items: center;
@@ -98,12 +114,19 @@
   cursor: pointer;
   display: grid;
   grid-template-areas:
-    "visual name waiting when status"
-    "visual line line line line"
-    "visual progress progress progress progress";
-  grid-template-columns: 30px minmax(0, 1fr) auto auto 24px;
+    "visual name waiting when status toggle"
+    "visual line line line line line"
+    "visual progress progress progress progress progress";
+  grid-template-columns: 30px minmax(0, 1fr) auto auto 24px 22px;
   padding: 8px 8px 8px 9px;
   position: relative;
+}
+
+/* CR365: the row's disclosure of its conversations, the one a Journey row has in the Journeys view. */
+.journey-activity-row .journey-conversation-toggle {
+  align-self: center;
+  height: 22px;
+  width: 22px;
 }
 
 .journey-activity-row:hover {
@@ -477,7 +500,7 @@
 .app-shell[data-application-layout="compact"] .journey-activity-row {
   border-radius: 9px;
   column-gap: 9px;
-  grid-template-columns: 22px minmax(0, 1fr) auto auto 22px;
+  grid-template-columns: 22px minmax(0, 1fr) auto auto 22px 20px;
   padding: 6px 6px 6px 9px;
 }
 
@@ -778,7 +801,7 @@
 
 .app-shell[data-application-layout="compact"] .journey-activity-row {
   column-gap: 7px;
-  grid-template-columns: 20px minmax(0, 1fr) auto auto 20px;
+  grid-template-columns: 20px minmax(0, 1fr) auto auto 20px 18px;
   padding: 5px 4px 5px 8px;
 }
 

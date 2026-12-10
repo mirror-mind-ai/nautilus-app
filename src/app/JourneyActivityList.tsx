@@ -1,6 +1,7 @@
-import { Fragment, memo, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, memo, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import {
   activityAgoLabel,
+  activityGroupLabel,
   ACTIVITY_HOLD_MS,
   activityElapsedLabel,
   activityGroupOf,
@@ -19,6 +20,8 @@ type SelectionIntent = "pointer" | "keyboard-enter" | "keyboard-space";
 
 type JourneyActivityListProps = {
   journeys: readonly JourneyActivityInput[];
+  /** CR366: the person's pin order; these rows hold the top of the list. */
+  pinnedJourneyIds?: readonly string[];
   selectedJourneyId: string;
   /** The thread of the conversation the person is in, so its line is marked. */
   selectedThreadId?: string;
@@ -40,6 +43,20 @@ type JourneyActivityListProps = {
   onOpenConversationMenu: (line: JourneyActivityConversationLine, trigger: HTMLElement, x: number, y: number) => void;
   menuThreadId?: string;
   menuJourneyId?: string;
+  /** CR365: the Journeys whose conversations are open, the same set the Journeys view keeps. */
+  expandedConversationJourneyIds: ReadonlySet<string>;
+  onToggleConversations: (journeyId: string) => void;
+  /** CR365: every conversation of an open row, drawn as the Journeys view draws it. */
+  renderConversations: (journeyId: string) => ReactNode;
+  /** CR366: a pinned row can be dragged within the pin order, as the Pinned view's cards were. */
+  onPinnedPointerDown?: (event: PointerEvent<HTMLElement>, journeyId: string) => void;
+  onPinnedPointerMove?: (event: PointerEvent<HTMLElement>) => void;
+  onPinnedPointerUp?: (event: PointerEvent<HTMLElement>) => void;
+  onPinnedPointerCancel?: (event: PointerEvent<HTMLElement>) => void;
+  onPinnedLostPointerCapture?: (event: PointerEvent<HTMLElement>) => void;
+  /** The class a pinned row paints while a drag aims at it. */
+  pinnedDropClassOf?: (journeyId: string) => string;
+  draggedJourneyId?: string;
   emptyTitle: string;
   emptyHint: string;
 };
@@ -66,12 +83,16 @@ const selectionIntentOf = (key: string): SelectionIntent | undefined => (
  * own line, which leads there. Everything it shows is state the sidebar already had.
  */
 export const JourneyActivityList = memo(function JourneyActivityList({
-  journeys, selectedJourneyId, selectedThreadId, relativeTimeNow, renderVisual, accentOf, renderStatus, renderConversationStatus,
-  onSelect, onSelectConversation, onOpenMenu, onOpenConversationMenu, menuThreadId, menuJourneyId, emptyTitle, emptyHint,
+  journeys, pinnedJourneyIds = [], selectedJourneyId, selectedThreadId, relativeTimeNow, renderVisual, accentOf, renderStatus, renderConversationStatus,
+  onSelect, onSelectConversation, onOpenMenu, onOpenConversationMenu, menuThreadId, menuJourneyId,
+  expandedConversationJourneyIds, onToggleConversations, renderConversations,
+  onPinnedPointerDown, onPinnedPointerMove, onPinnedPointerUp, onPinnedPointerCancel, onPinnedLostPointerCapture,
+  pinnedDropClassOf, draggedJourneyId, emptyTitle, emptyHint,
 }: JourneyActivityListProps) {
-  const current = groupJourneyActivity(journeys);
-  const now = useSecondsClock(current.some((group) => group.id === "working"
-    || group.rows.some((row) => row.conversations?.some((line) => conversationActivityGroupOf(line) === "working"))));
+  const current = groupJourneyActivity(journeys, pinnedJourneyIds);
+  // A pinned row at work ticks too: its state is its own, not its group's (CR366).
+  const now = useSecondsClock(current.some((group) => group.rows.some((row) => activityGroupOf(row) === "working"
+    || row.conversations?.some((line) => conversationActivityGroupOf(line) === "working"))));
   // CR289: choosing a row changes its state, and the list used to follow at once, so the row left the
   // click. The order the person saw is kept for a few seconds, renewed by every choice.
   const [heldLayout, setHeldLayout] = useState<ActivityLayout>();
@@ -94,27 +115,42 @@ export const JourneyActivityList = memo(function JourneyActivityList({
     <div className="journey-activity" aria-label="Journey activity">
       {groups.map((group) => (
         <section key={group.id} className={`journey-activity-group is-${group.id}`} aria-label={`${group.label}, ${group.rows.length}`}>
-          <h3 className="journey-activity-heading"><span>{group.label}</span><span className="journey-activity-count">{group.rows.length}</span></h3>
+          {/* CR366: the pinned block has no heading; each of its rows carries the mark. */}
+          {group.id === "pinned" ? null : (
+            <h3 className="journey-activity-heading"><span>{group.label}</span><span className="journey-activity-count">{group.rows.length}</span></h3>
+          )}
           {group.rows.map((journey) => {
             const line = activityLine(journey);
+            // A pinned row is drawn by its own state, as it would be in that state's group.
+            const state = activityGroupOf(journey);
+            const pinnedRow = group.id === "pinned";
             // The clock of work in a conversation is on that conversation's line.
-            const when = activityGroupOf(journey) === "working"
+            const when = state === "working"
               ? journey.inside ? undefined : activityElapsedLabel(journey.startedAt, now)
               : activityAgoLabel(journey.lastWorkedAt, relativeTimeNow);
             const selected = journey.id === selectedJourneyId;
+            const conversationsExpanded = expandedConversationJourneyIds.has(journey.id);
             return (
               <Fragment key={journey.id}>
                 <div
-                  className={`journey-activity-row is-${group.id} accent-${accentOf(journey.id)} ${selected ? "selected" : ""} ${journey.pinned ? "is-pinned" : ""}${journey.inside ? " has-conversation-state" : ""}`}
+                  className={`journey-activity-row is-${state} accent-${accentOf(journey.id)} ${selected ? "selected" : ""} ${journey.pinned ? "is-pinned" : ""}${journey.inside ? " has-conversation-state" : ""}${conversationsExpanded ? " conversations-expanded" : ""}${pinnedRow ? ` ${pinnedDropClassOf?.(journey.id) ?? ""}${draggedJourneyId === journey.id ? " is-dragging" : ""}` : ""}`}
                   role="button"
                   tabIndex={0}
                   data-journey-id={journey.id}
+                  data-pinned-journey-id={pinnedRow ? journey.id : undefined}
                   data-activity-group={group.id}
                   aria-current={selected ? "true" : undefined}
                   aria-haspopup="menu"
                   aria-expanded={menuJourneyId === journey.id}
-                  aria-label={[journey.name, group.label, line, when].filter(Boolean).join(", ")}
+                  aria-label={[journey.name, pinnedRow ? group.label : undefined, activityGroupLabel(state), line, when].filter(Boolean).join(", ")}
                   title={[journey.name, line].filter(Boolean).join(" — ")}
+                  {...(pinnedRow ? {
+                    onPointerDown: (event: PointerEvent<HTMLElement>) => onPinnedPointerDown?.(event, journey.id),
+                    onPointerMove: onPinnedPointerMove,
+                    onPointerUp: onPinnedPointerUp,
+                    onPointerCancel: onPinnedPointerCancel,
+                    onLostPointerCapture: onPinnedLostPointerCapture,
+                  } : {})}
                   onClick={() => { hold(); onSelect(journey, "pointer"); }}
                   onContextMenu={(event) => {
                     event.preventDefault(); event.stopPropagation();
@@ -135,17 +171,38 @@ export const JourneyActivityList = memo(function JourneyActivityList({
                   }}
                 >
                   <span className="journey-activity-visual" aria-hidden="true">{renderVisual(journey.id)}</span>
-                  <span className="journey-activity-name">{journey.name}</span>
+                  <span className="journey-activity-name">
+                    {journey.name}
+                    {pinnedRow ? <span className="journey-pinned-marker" aria-hidden="true">◆</span> : null}
+                  </span>
                   {journey.waitingCount > 0 ? (
                     <span className="journey-activity-waiting" aria-hidden="true">{journey.waitingCount}</span>
                   ) : null}
                   {when ? <span className="journey-activity-when">{when}</span> : null}
                   <span className="journey-activity-status">{renderStatus(journey)}</span>
+                  <button
+                    className="journey-conversation-toggle"
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onToggleConversations(journey.id);
+                    }}
+                    onKeyDown={(event) => {
+                      // The row handles Enter and Space itself; the disclosure must not also choose the Journey.
+                      if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+                    }}
+                    aria-label={`${conversationsExpanded ? "Collapse" : "Expand"} conversations for ${journey.name}`}
+                    aria-expanded={conversationsExpanded}
+                    title={`${conversationsExpanded ? "Collapse" : "Expand"} conversations`}
+                  >
+                    <span aria-hidden="true">{conversationsExpanded ? "⌃" : "⌄"}</span>
+                  </button>
                   {line ? <span className="journey-activity-line">{line}</span> : null}
                   {/* CR341: the motion is where the work is: the bar is the Journey's only for its own work. */}
-                  {group.id === "working" && !journey.inside ? <span className="journey-activity-progress" aria-hidden="true" /> : null}
+                  {state === "working" && !journey.inside ? <span className="journey-activity-progress" aria-hidden="true" /> : null}
                 </div>
-                {journey.conversations?.map((conversation) => {
+                {/* CR365: an open row lists every conversation, those in motion marked there, in place of CR301's lines. */}
+                {conversationsExpanded ? renderConversations(journey.id) : journey.conversations?.map((conversation) => {
                   const lineGroup = conversationActivityGroupOf(conversation);
                   const said = conversationActivityLine(conversation);
                   const title = conversation.title ?? "A conversation";

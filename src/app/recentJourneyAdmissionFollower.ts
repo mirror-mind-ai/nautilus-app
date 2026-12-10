@@ -2,7 +2,6 @@ import type { JourneyListOrder } from "../domain/journeyRegistry";
 
 export type RecentJourneyListPresentation = {
   order: JourneyListOrder;
-  pinnedOnly: boolean;
 };
 
 type ScrollableRecentJourneyViewport = {
@@ -12,7 +11,7 @@ type ScrollableRecentJourneyViewport = {
 export function shouldFollowRecentJourneyAdmission(
   presentation: RecentJourneyListPresentation,
 ): boolean {
-  return presentation.order === "recent" && !presentation.pinnedOnly;
+  return presentation.order === "recent";
 }
 
 export function followRecentJourneyAdmission(

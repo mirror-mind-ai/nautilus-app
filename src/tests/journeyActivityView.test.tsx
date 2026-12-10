@@ -8,10 +8,10 @@ import { createInitialJourneyRuntimeState } from "../app/journeyRuntimeState";
 import { createUnknownPiInvocationOccupancy, type PiInvocationLeaseInspection, type PiInvocationOccupancyState } from "../app/piInvocationOccupancy";
 import {
   loadApplicationLayout,
-  loadJourneyActivityView,
+  loadSidebarView,
   parseApplicationLayout,
   saveApplicationLayout,
-  saveJourneyActivityView,
+  saveSidebarView,
 } from "../app/sidebarPresentationStorage";
 import type { JourneyActivityInput } from "../domain/journeyActivity";
 import type { FlattenedJourney } from "../domain/journeyRegistry";
@@ -40,9 +40,9 @@ function render(journeys: JourneyActivityInput[], selected = ""): string {
       renderConversationStatus={() => null}
       onSelect={vi.fn()}
       onSelectConversation={vi.fn()}
-      onOpenMenu={vi.fn()} onOpenConversationMenu={vi.fn()}
+      onOpenMenu={vi.fn()} onOpenConversationMenu={vi.fn()} expandedConversationJourneyIds={new Set<string>()} onToggleConversations={vi.fn()} renderConversations={() => null}
       emptyTitle="No Journeys yet"
-      emptyHint="Create a Journey from the Tree view."
+      emptyHint="Create a Journey from the Journeys view."
     />,
   );
 }
@@ -202,9 +202,10 @@ describe("where the two choices are kept", () => {
     return store;
   };
 
-  it("defaults to the app as it was: the list views and the Classic layout", () => {
+  // CR365: Activity is where the sidebar opens; the Classic layout is kept as it was.
+  it("defaults to Activity and the Classic layout", () => {
     stubStorage();
-    expect(loadJourneyActivityView("user")).toBe(false);
+    expect(loadSidebarView("user")).toBe("activity");
     expect(loadApplicationLayout("user")).toBe("classic");
     expect(parseApplicationLayout("something else")).toBe("classic");
     expect(parseApplicationLayout(null)).toBe("classic");
@@ -212,20 +213,20 @@ describe("where the two choices are kept", () => {
 
   it("remembers each choice per runtime channel", () => {
     const store = stubStorage();
-    saveJourneyActivityView("development", true);
+    saveSidebarView("development", "journeys");
     saveApplicationLayout("development", "compact");
-    expect(loadJourneyActivityView("development")).toBe(true);
+    expect(loadSidebarView("development")).toBe("journeys");
     expect(loadApplicationLayout("development")).toBe("compact");
-    expect(loadJourneyActivityView("user")).toBe(false);
+    expect(loadSidebarView("user")).toBe("activity");
     expect(loadApplicationLayout("user")).toBe("classic");
-    expect([...store.keys()].sort()).toEqual(["mirror-desktop:application-layout:v1:development", "mirror-desktop:journey-activity-view:v1:development"]);
+    expect([...store.keys()].sort()).toEqual(["mirror-desktop:application-layout:v1:development", "mirror-desktop:sidebar-view:v1:development"]);
   });
 
   it("stays usable when the storage is not there", () => {
     vi.stubGlobal("window", { get localStorage(): never { throw new Error("denied"); } });
-    expect(loadJourneyActivityView("user")).toBe(false);
+    expect(loadSidebarView("user")).toBe("activity");
     expect(loadApplicationLayout("user")).toBe("classic");
-    expect(() => { saveJourneyActivityView("user", true); saveApplicationLayout("user", "compact"); }).not.toThrow();
+    expect(() => { saveSidebarView("user", "journeys"); saveApplicationLayout("user", "compact"); }).not.toThrow();
   });
 
   // The Journey preferences file is discarded whole when a field it knows holds a value it does
@@ -233,20 +234,18 @@ describe("where the two choices are kept", () => {
   // Navigator's pins, recents, theme and Journey icons.
   it("never puts them in the Journey preferences file, nor widens the list order it validates", () => {
     expect(storageSource).not.toMatch(/journeyPreference|invoke\(/);
-    expect(preferencesSource).not.toMatch(/applicationLayout|activityView/);
+    expect(preferencesSource).not.toMatch(/applicationLayout|activityView|sidebarView/);
     expect(registrySource).toContain('export type JourneyListOrder = "recent" | "tree";');
     expect(appSource).not.toMatch(/setJourneyListOrder\("activity"\)/);
   });
 });
 
 describe("how the app is wired to them", () => {
-  it("offers Activity beside Recent, Pinned and Tree, and leaving it is choosing one of those", () => {
+  it("offers Activity beside the other views, and leaving it is choosing one of those", () => {
     expect(appSource).toContain('aria-label="Show Journey activity"');
-    expect(appSource).toContain("const activityShown = activityView && !sidebarCompact;");
-    for (const view of ["setPinnedOnly(false);", "setPinnedOnly(true);"]) {
-      expect(appSource).toContain(`chooseActivityView(false);\n              ${view}`);
-    }
-    expect(appSource).toMatch(/const next = activateJourneyTree\(\);\s+chooseActivityView\(false\);/);
+    expect(appSource).toContain('const activityShown = sidebarView === "activity" && !sidebarCompact;');
+    expect(appSource).toContain('chooseSidebarView("activity");');
+    expect(appSource).toContain('chooseSidebarView("journeys");');
   });
 
   // CR301 changed CR284's route: the row leads to the Journey's own conversation, and the
@@ -276,7 +275,7 @@ describe("how the app is wired to them", () => {
 
   it("keeps the Journey list mounted and only replaces it on screen", () => {
     expect(appSource).toContain('${activityShown ? "is-replaced-by-activity" : ""}');
-    expect(css).toMatch(/\.journey-list\.is-replaced-by-activity \{\s+display: none;/);
+    expect(css).toMatch(/\.journey-list\.is-replaced-by-activity,\s+\.journey-list\.is-replaced-by-personas \{\s+display: none;/);
   });
 
   it("puts the layout on the shell and offers it in Settings, under Appearance", () => {
@@ -328,7 +327,8 @@ describe("CR289: the Activity list holds its order after a click", () => {
   });
 
   it("reads the elapsed clock from the row's own state, not from the group it is held in", () => {
-    expect(listSource).toContain('activityGroupOf(journey) === "working"');
+    expect(listSource).toContain("const state = activityGroupOf(journey);");
+    expect(listSource).toContain('const when = state === "working"');
   });
 });
 
@@ -337,15 +337,15 @@ describe("CR290: sending a turn shows the Activity view", () => {
     const start = appSource.indexOf("const run = startAgentRun({ content, mode });");
     expect(start).toBeGreaterThan(-1);
     const after = appSource.slice(start, start + 600);
-    expect(after).toContain('if (mode === "live" && !queued) setActivityView(true);');
-    expect(after).not.toContain("chooseActivityView(true)");
+    expect(after).toContain('if (mode === "live" && !queued) setSidebarView("activity");');
+    expect(after).not.toContain("chooseSidebarView(");
   });
 });
 
 describe("CR303: a manual compaction shows the Activity view as sending a turn does", () => {
   const start = appSource.indexOf("async function compactSelectedConversationNow()");
   const body = appSource.slice(start, appSource.indexOf("async function loadCompleteSegmentHistory()", start));
-  const call = "setActivityView(true);";
+  const call = 'setSidebarView("activity");';
 
   it("switches once, after the guards and before the compaction is awaited", () => {
     expect(start).toBeGreaterThan(-1);
@@ -356,7 +356,7 @@ describe("CR303: a manual compaction shows the Activity view as sending a turn d
   });
 
   it("does not save the choice, as CR290 does not", () => {
-    expect(body).not.toContain("chooseActivityView(");
-    expect(body).not.toContain("saveJourneyActivityView");
+    expect(body).not.toContain("chooseSidebarView(");
+    expect(body).not.toContain("saveSidebarView");
   });
 });

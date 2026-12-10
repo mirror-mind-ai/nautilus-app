@@ -1355,105 +1355,23 @@ body.is-moving-journey * {
   margin-top: 4px;
 }
 
-/* CR221: the personas the Mirror keeps, under the Journeys, where the footer was. Closed, one line;
-   open, about half the sidebar with its own scroll. */
+/* CR221: the personas the Mirror keeps. CR367: a view of the sidebar, taking the list's place and
+   height, with its own scroll. */
 .persona-sidebar-section {
   --persona-sidebar-quiet: var(--text-muted);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
-  flex: 0 0 auto;
+  flex: 1 1 auto;
   flex-direction: column;
-  margin-top: 10px;
   min-height: 0;
-  padding-top: 6px;
-}
-
-.persona-sidebar-section.is-open {
-  flex: 0 1 52%;
 }
 
 /* CR222: the section's ＋ sits beside its heading, only while it is open. */
-.persona-sidebar-header {
-  align-items: center;
-  display: flex;
-  gap: 4px;
-}
-
-.persona-sidebar-header .persona-sidebar-heading {
-  flex: 1 1 auto;
-}
-
-.persona-sidebar-create {
-  background: transparent;
-  border: 1px solid rgba(var(--ui-accent-rgb), 0.32);
-  border-radius: 7px;
-  color: var(--ui-accent);
-  cursor: pointer;
-  font-size: 0.78rem;
-  line-height: 1;
-  padding: 4px 7px;
-}
-
-.persona-sidebar-create:hover,
-.persona-sidebar-create:focus-visible {
-  background: rgba(var(--ui-accent-rgb), 0.1);
-}
-
-.persona-sidebar-heading {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  color: var(--text-muted);
-  cursor: pointer;
-  display: flex;
-  gap: 6px;
-  padding: 6px 4px;
-  text-align: left;
-}
-
-.persona-sidebar-heading:hover,
-.persona-sidebar-heading:focus-visible {
-  color: var(--text);
-}
-
-.persona-sidebar-chevron {
-  font-size: 0.62rem;
-  text-align: center;
-  width: 12px;
-}
-
-.persona-sidebar-title {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.68rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.persona-sidebar-count {
-  color: var(--persona-sidebar-quiet);
-  font-size: 0.7rem;
-}
-
-.persona-sidebar-filter {
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 9px;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.76rem;
-  margin: 4px 2px 6px;
-  padding: 6px 10px;
-}
-
 .persona-sidebar-status {
   color: var(--persona-sidebar-quiet);
   font-size: 0.72rem;
   line-height: 1.4;
   margin: 2px 6px 6px;
 }
-
 .persona-sidebar-retry {
   background: transparent;
   border: 0;
@@ -1467,7 +1385,7 @@ body.is-moving-journey * {
 .persona-sidebar-list {
   display: grid;
   align-content: start;
-  gap: 1px;
+  gap: 2px;
   min-height: 0;
   overflow-y: auto;
   padding-right: 3px;
@@ -1511,16 +1429,17 @@ body.is-moving-journey * {
   box-shadow: none;
 }
 
+/* The Activity card's measure: the same radius, padding and gap, a 30px visual, a 0.86rem name. */
 .persona-sidebar-row {
   align-items: center;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 12px;
   color: var(--text);
   cursor: pointer;
   display: flex;
-  gap: 9px;
-  padding: 5px 6px;
+  gap: 10px;
+  padding: 8px 8px 8px 9px;
   text-align: left;
 }
 
@@ -1538,15 +1457,15 @@ body.is-moving-journey * {
   align-items: center;
   background: hsl(var(--persona-hue, 265) 40% 18%);
   border: 1px solid hsl(var(--persona-hue, 265) 45% 42%);
-  border-radius: 999px;
+  border-radius: 10px;
   color: hsl(var(--persona-hue, 265) 75% 80%);
   display: inline-flex;
-  flex: 0 0 24px;
-  font-size: 0.72rem;
-  height: 24px;
+  flex: 0 0 30px;
+  font-size: 0.95rem;
+  height: 30px;
   justify-content: center;
   overflow: hidden;
-  width: 24px;
+  width: 30px;
 }
 
 .persona-sidebar-avatar img {
@@ -1573,40 +1492,14 @@ body.is-moving-journey * {
 }
 
 .persona-sidebar-name {
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   font-weight: 560;
+  letter-spacing: -0.005em;
 }
 
 .persona-sidebar-copy small {
   color: var(--persona-sidebar-quiet);
   font-size: 0.68rem;
-}
-
-/* The compact sidebar: one ◇ with the count, at its foot. */
-.persona-rail-button {
-  align-items: center;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 13px;
-  color: var(--text-muted);
-  cursor: pointer;
-  display: grid;
-  gap: 2px;
-  justify-items: center;
-  margin: 10px auto 0;
-  padding: 6px 0;
-  width: 48px;
-}
-
-.persona-rail-button:hover,
-.persona-rail-button:focus-visible {
-  border-color: rgba(var(--ui-accent-rgb), 0.28);
-  color: var(--text);
-}
-
-.persona-rail-button small {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.6rem;
 }
 
 .journey-item {
@@ -8784,7 +8677,7 @@ dd {
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) :where(button:not(.secondary-button, .settings-button, .icon-button, .menu-button, .theme-choice, .persona-sidebar-heading, .persona-sidebar-row, .persona-sidebar-retry, .persona-rail-button, .persona-sidebar-create, .persona-sidebar-more, .persona-screen-delete, .journey-documentation-toggle, .journey-documentation-select, .journey-documentation-root, .journey-documentation-folder-entry, .agentic-field-briefing-button, .agentic-field-nav-button, .agentic-field-path, .journey-tree-toggle, .journey-menu button, .journey-tree-context-menu button, .journey-item-context-menu button, .artifact-context-menu button, .settings-tab-list button, .agentic-map-territory button, .message-copy-action, .focused-conversation-entry, .focused-conversation-create, .focused-conversation-more, .active-journey-folder-path, .focused-conversation-kind-filter, .focused-conversation-hidden-toggle, .focused-conversation-reveal, .focused-conversation-reveal-all, .settings-sound-toggle, .settings-tone-choice, .speech-name-link, .journey-memory-link)) {
+) :where(button:not(.secondary-button, .settings-button, .icon-button, .menu-button, .theme-choice, .persona-sidebar-row, .persona-sidebar-retry, .persona-sidebar-create, .persona-sidebar-more, .persona-screen-delete, .journey-documentation-toggle, .journey-documentation-select, .journey-documentation-root, .journey-documentation-folder-entry, .agentic-field-briefing-button, .agentic-field-nav-button, .agentic-field-path, .journey-tree-toggle, .journey-menu button, .journey-tree-context-menu button, .journey-item-context-menu button, .artifact-context-menu button, .settings-tab-list button, .agentic-map-territory button, .message-copy-action, .focused-conversation-entry, .focused-conversation-create, .focused-conversation-more, .active-journey-folder-path, .focused-conversation-kind-filter, .focused-conversation-hidden-toggle, .focused-conversation-reveal, .focused-conversation-reveal-all, .settings-sound-toggle, .settings-tone-choice, .speech-name-link, .journey-memory-link)) {
   /* White ink belongs to a filled button. A transparent text button that opts out of the fill
      must opt out here too, or it is painted white on a white surface — which is exactly how the
      CR105 territory names disappeared on Daylight while their counts stayed readable.
@@ -9680,15 +9573,6 @@ dd {
   .app-shell[data-application-theme="parchment"]
 ) .persona-sidebar-section {
   --persona-sidebar-quiet: color-mix(in srgb, var(--light-text) 25%, var(--light-muted));
-  border-top-color: var(--light-soft-border);
-}
-
-:is(
-  .app-shell[data-application-theme="daylight"],
-  .app-shell[data-application-theme="mist"],
-  .app-shell[data-application-theme="parchment"]
-) :is(.persona-sidebar-heading, .persona-rail-button) {
-  color: var(--persona-sidebar-quiet, var(--light-text));
 }
 
 :is(
@@ -9722,31 +9606,12 @@ dd {
   .app-shell[data-application-theme="daylight"],
   .app-shell[data-application-theme="mist"],
   .app-shell[data-application-theme="parchment"]
-) .persona-sidebar-filter {
-  background: var(--light-surface);
-  border-color: var(--light-border);
-  color: var(--light-text);
-}
-
-:is(
-  .app-shell[data-application-theme="daylight"],
-  .app-shell[data-application-theme="mist"],
-  .app-shell[data-application-theme="parchment"]
 ) .journey-tree-tools .journey-tree-create {
   border-color: color-mix(in srgb, var(--light-accent) 40%, var(--light-border));
   color: var(--light-accent);
 }
 
 /* CR222 and CR223: the ＋, the ⋯ and the screen's Delete in the light themes. */
-:is(
-  .app-shell[data-application-theme="daylight"],
-  .app-shell[data-application-theme="mist"],
-  .app-shell[data-application-theme="parchment"]
-) .persona-sidebar-create {
-  border-color: color-mix(in srgb, var(--light-accent) 40%, var(--light-border));
-  color: var(--light-accent);
-}
-
 :is(
   .app-shell[data-application-theme="daylight"],
   .app-shell[data-application-theme="mist"],

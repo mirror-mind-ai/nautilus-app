@@ -25,18 +25,15 @@ describe("Journey tree presentation", () => {
     expect(html).toContain('height="18"');
   });
 
-  it("replaces A-Z with an exclusive Pinned-only view", () => {
+  // CR366 took the Pinned view away: the pinned Journeys hold the top of Activity.
+  it("offers no A-Z and no Pinned view", () => {
     expect(appSource).not.toContain('["name", "A–Z"]');
-    expect(appSource).toMatch(/setPinnedOnly\(true\);\s+setJourneyListOrder\("recent"\)/);
+    expect(appSource).not.toContain('chooseSidebarView("pinned");');
     expect(appSource).toContain("onClick={showJourneyTree}");
-    expect(appSource).toContain("const next = activateJourneyTree()");
-    expect(appSource).toContain('aria-pressed={!activityShown && pinnedOnly}');
-    expect(appSource).toContain('aria-pressed={!activityShown && !pinnedOnly && journeyListOrder === "recent"}');
-    expect(appSource).toContain('aria-pressed={!activityShown && !pinnedOnly && journeyListOrder === "tree"}');
-    expect(appSource).toContain('pinnedOnly ? orderPinnedJourneys(orderedJourneys, journeyPreferences.pinnedJourneyIds) : orderedJourneys');
+    expect(appSource).toContain('aria-pressed={!activityShown && sidebarView === "journeys"}');
     // CR220 moved the empty sidebar's words into `journeyEmptyState`, which cr220SidebarActions.test.ts
     // reads for every view.
-    expect(appSource).toContain("journeyEmptyState({ hasJourneys: journeyRegistry.roots.length > 0, pinnedOnly, search: journeySearch })");
+    expect(appSource).toContain("journeyEmptyState({ hasJourneys: journeyRegistry.roots.length > 0, search: journeySearch })");
   });
 
   it("keeps the dense hierarchy treatment confined to Tree mode", () => {

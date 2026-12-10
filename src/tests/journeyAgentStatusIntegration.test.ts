@@ -26,10 +26,10 @@ describe("Journey agent status integration", () => {
     expect(appSource).toContain('type: "time_elapsed", at: Date.now()');
   });
 
-  it("replaces recent last-worked time with state until the Journey returns to Idle", () => {
-    expect(appSource).toContain('agentStatus === "idle"\n                    ? relativeLastWorkedLabel');
-    expect(appSource).toContain('agentStatus !== "idle"\n                    ? journeyAgentStatusLabel(agentStatus)');
-    expect(cssSource).toContain(".journey-last-worked.agent-status");
+  // CR365: Recent, the one view whose card said the time or the state in words, is gone; Activity says both.
+  it("leaves the time and the state in words to Activity", () => {
+    expect(appSource).not.toContain("? relativeLastWorkedLabel");
+    expect(appSource).not.toContain("? journeyAgentStatusLabel(agentStatus)");
   });
 
   it("uses one shared status in the sidebar and beside the active Journey name", () => {

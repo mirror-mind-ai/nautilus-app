@@ -34,7 +34,7 @@ describe("CR220: New Journey in the Tree tools", () => {
   it("is the first Tree tool, with the footer's default parent and its refusal", () => {
     const tools = between(appSource, 'aria-label="Journey tree tools"', "onClick={collapseAllJourneys}");
     expect(tools).toContain('aria-label="Create new Journey"');
-    expect(tools).toContain("openCreateJourney(defaultNewJourneyParentId(journeyListOrder, pinnedOnly, selectedJourney))");
+    expect(tools).toContain("openCreateJourney(defaultNewJourneyParentId(sidebarView, selectedJourney))");
     expect(tools).toContain('disabled={!treeOperation("create").allowed}');
     expect(tools).toContain("New Journey");
   });
@@ -59,40 +59,28 @@ describe("CR220: New Journey in the Tree tools", () => {
 });
 
 describe("CR220: an empty tree offers creation", () => {
-  it("offers to create a Journey in every view when there is none, and keeps the filters' own words", () => {
-    for (const pinnedOnly of [false, true]) {
-      expect(journeyEmptyState({ hasJourneys: false, pinnedOnly, search: "" })).toEqual({
-        title: "No Journeys yet",
-        hint: "Create a Journey to begin.",
-        offersCreation: true,
-      });
-    }
-    expect(journeyEmptyState({ hasJourneys: true, pinnedOnly: true, search: "" })).toEqual({
-      title: "No pinned Journeys",
-      hint: "Pin a Journey to make it available in this filter.",
-      offersCreation: false,
+  it("offers to create a Journey when there is none, and says what a search or the tree left out", () => {
+    expect(journeyEmptyState({ hasJourneys: false, search: "" })).toEqual({
+      title: "No Journeys yet",
+      hint: "Create a Journey to begin.",
+      offersCreation: true,
     });
-    expect(journeyEmptyState({ hasJourneys: true, pinnedOnly: true, search: "atlas" })).toEqual({
-      title: "No pinned Journeys found for “atlas”",
-      hint: "Try another search or clear the Pinned filter.",
-      offersCreation: false,
-    });
-    expect(journeyEmptyState({ hasJourneys: true, pinnedOnly: false, search: " atlas " })).toEqual({
+    expect(journeyEmptyState({ hasJourneys: true, search: " atlas " })).toEqual({
       title: "No Journeys found for “atlas”",
-      hint: "Try another search or switch the Journey list order.",
+      hint: "Try another search.",
       offersCreation: false,
     });
     // Journeys exist, and the tree leaves every one out as inactive.
-    expect(journeyEmptyState({ hasJourneys: true, pinnedOnly: false, search: "" })).toEqual({
+    expect(journeyEmptyState({ hasJourneys: true, search: "" })).toEqual({
       title: "No active Journeys",
-      hint: "Show the inactive ones from the Tree tools.",
+      hint: "Show the inactive ones from the tree tools.",
       offersCreation: false,
     });
   });
 
   it("asks the registry whether any Journey exists", () => {
     const empty = between(appSource, '<div className="journey-empty-state">', "</div>");
-    expect(empty).toContain("journeyEmptyState({ hasJourneys: journeyRegistry.roots.length > 0, pinnedOnly, search: journeySearch })");
+    expect(empty).toContain("journeyEmptyState({ hasJourneys: journeyRegistry.roots.length > 0, search: journeySearch })");
     expect(empty).toContain("offersCreation ?");
     expect(appSource).not.toContain("Reload the Journey tree after adding a Journey in Mirror.");
   });

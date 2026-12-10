@@ -86,14 +86,15 @@ describe("Dragging inside Pinned", () => {
 });
 
 describe("The sidebar uses these decisions", () => {
-  it("pins first, and moves within Pinned from the card's menu", () => {
+  it("pins first, and moves within the pin order from the Journey's menu", () => {
     expect(appSource).toContain("togglePinnedJourneyFirst(preferences.pinnedJourneyIds, journeyId)");
     expect(appSource).toContain("movePinnedJourney(preferences.pinnedJourneyIds, journeyId, move)");
     expect(appSource).toContain("onMovePinned={movePinnedJourneyInOrder}");
   });
 
-  it("drags within Pinned only when the list is unfiltered, and writes only the local pin order", () => {
-    expect(appSource).toContain('const pinnedView = pinnedOnly && !journeySearch.trim();');
+  // CR366: the pin order is dragged in Activity's pinned block (cr366PinnedActivity.test.tsx).
+  it("drags the pin order only when the list is unfiltered, and writes only the local pin order", () => {
+    expect(appSource).toContain('const pinnedView = pinnedRow && !journeySearch.trim();');
     expect(appSource).toContain('mode: pinnedView ? "pinned" : "tree"');
     const pinnedDrop = appSource.slice(
       appSource.indexOf('if (drag.mode === "pinned") {\n      const point'),
@@ -103,9 +104,9 @@ describe("The sidebar uses these decisions", () => {
     expect(pinnedDrop).not.toContain("executeJourneyMutation");
   });
 
-  it("draws Recent's dividers only in unfiltered Recent", () => {
+  it("draws the recent order's dividers only in the unfiltered compact list", () => {
     expect(appSource).toContain("recentSidebarDividers(sidebarJourneys, journeyPreferences.recentJourneyIds)");
-    expect(appSource).toContain('!pinnedOnly && journeyListOrder === "recent" && !journeySearch.trim()');
+    expect(appSource).toContain('() => (journeyListOrder === "recent" && !journeySearch.trim()');
     expect(appSource).toContain('className="journey-list-divider" role="separator"');
   });
 });

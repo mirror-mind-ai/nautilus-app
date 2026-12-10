@@ -149,30 +149,25 @@ describe("CR222: the screen for a new persona", () => {
 
 describe("CR222 and CR223: the Personas section", () => {
   const reading = { state: "ready" as const, personas: [coach, writer] };
-  const section = (open: boolean, compact = false) =>
+  const section = () =>
     renderToStaticMarkup(
       <PersonaSidebarSection
-        open={open}
-        compact={compact}
         reading={reading}
         images={{}}
-        onToggle={() => {}}
+        query=""
         onOpenPersona={() => {}}
-        onExpand={() => {}}
         onRetry={() => {}}
         onCreatePersona={() => {}}
         onDeletePersona={() => {}}
       />,
     );
 
-  it("offers ＋ New persona only while the section is open", () => {
-    expect(section(true)).toContain('aria-label="New persona"');
-    expect(section(false)).not.toContain('aria-label="New persona"');
-    expect(section(false, true)).not.toContain('aria-label="New persona"');
+  it("offers ＋ New persona beside the heading", () => {
+    expect(section()).toContain('aria-label="New persona"');
   });
 
   it("gives each row a ⋯ beside it, not inside it", () => {
-    const html = section(true);
+    const html = section();
     expect(html).toContain('aria-label="More for Coach"');
     expect(html).not.toMatch(/<button[^>]*persona-sidebar-row[^>]*>(?:(?!<\/button>).)*<button/s);
   });

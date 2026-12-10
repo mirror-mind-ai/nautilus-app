@@ -6,7 +6,7 @@ describe("Journey conversation-space integration", () => {
     expect(appSource).toContain("expandJourneyConversations");
     expect(appSource).toContain("journey-conversation-toggle");
     expect(appSource).toContain("<FocusedConversationSidebar");
-    expect(appSource).toContain("conversationsExpanded ? (");
+    expect(appSource).toContain("conversationsExpanded ? renderJourneyConversations(");
     expect(appSource).not.toContain("Browse conversations");
     expect(appSource).toContain('type: "collapse"');
     expect(appSource).toContain("await waitForCatalogLoadingFeedbackPaint()");

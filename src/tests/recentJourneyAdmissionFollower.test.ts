@@ -49,12 +49,12 @@ describe("Recent Journey admission follower", () => {
   it("follows only the Recent viewport without taking focus authority", () => {
     const scrollTo = vi.fn();
     const viewport = { scrollTo };
-    expect(shouldFollowRecentJourneyAdmission({ order: "recent", pinnedOnly: false })).toBe(true);
-    expect(followRecentJourneyAdmission(viewport, { order: "recent", pinnedOnly: false }, false)).toBe(true);
+    expect(shouldFollowRecentJourneyAdmission({ order: "recent" })).toBe(true);
+    expect(followRecentJourneyAdmission(viewport, { order: "recent" }, false)).toBe(true);
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
 
     scrollTo.mockClear();
-    expect(followRecentJourneyAdmission(viewport, { order: "recent", pinnedOnly: false }, true)).toBe(true);
+    expect(followRecentJourneyAdmission(viewport, { order: "recent" }, true)).toBe(true);
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "auto" });
     expect("focus" in viewport).toBe(false);
   });
@@ -68,11 +68,10 @@ describe("Recent Journey admission follower", () => {
     expect(appSource).not.toContain("journeyListRef.current?.focus");
   });
 
-  it("does not move Pinned, Tree, or a missing viewport", () => {
+  it("does not move the tree or a missing viewport", () => {
     const scrollTo = vi.fn();
-    expect(followRecentJourneyAdmission({ scrollTo }, { order: "recent", pinnedOnly: true }, false)).toBe(false);
-    expect(followRecentJourneyAdmission({ scrollTo }, { order: "tree", pinnedOnly: false }, false)).toBe(false);
-    expect(followRecentJourneyAdmission(null, { order: "recent", pinnedOnly: false }, false)).toBe(false);
+    expect(followRecentJourneyAdmission({ scrollTo }, { order: "tree" }, false)).toBe(false);
+    expect(followRecentJourneyAdmission(null, { order: "recent" }, false)).toBe(false);
     expect(scrollTo).not.toHaveBeenCalled();
   });
 });

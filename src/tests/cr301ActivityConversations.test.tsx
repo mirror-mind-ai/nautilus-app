@@ -232,7 +232,7 @@ describe("the lines, drawn", () => {
       renderConversationStatus={(line) => <i data-conversation-status={line.status} />}
       onSelect={vi.fn()}
       onSelectConversation={vi.fn()}
-      onOpenMenu={vi.fn()} onOpenConversationMenu={vi.fn()}
+      onOpenMenu={vi.fn()} onOpenConversationMenu={vi.fn()} expandedConversationJourneyIds={new Set<string>()} onToggleConversations={vi.fn()} renderConversations={() => null}
       emptyTitle="No Journeys yet"
       emptyHint="Create a Journey from the Tree view."
     />,
@@ -266,7 +266,7 @@ describe("the lines, drawn", () => {
 describe("how the app is wired to them", () => {
   it("leads a Journey's row to the Journey's own conversation and a conversation's line to that conversation", () => {
     expect(appSource).not.toMatch(/if \(journey\.inside\) \{\s+void navigateToJourneyWorkOwner/);
-    expect(appSource).toMatch(/onSelect=\{\(journey, intent\) => \{\s+dispatchConversationSelection\(\{ type: "select_root", journeyId: journey\.id \}\);\s+selectJourney\(journey\.id, intent\);/);
+    expect(appSource).toMatch(/onSelect=\{\(journey, intent\) => \{\s+if \(consumeJourneyDragClick\(\)\) return;\s+dispatchConversationSelection\(\{ type: "select_root", journeyId: journey\.id \}\);\s+selectJourney\(journey\.id, intent\);/);
     expect(appSource).toMatch(/onSelectConversation=\{\(line, intent\) => \{\s+void navigateToJourneyWorkOwner\(line\);/);
     expect(appSource).toContain("async function navigateToJourneyWorkOwner(owner: Pick<JourneyWorkOwner, \"journeyId\" | \"threadId\">)");
   });

@@ -449,7 +449,7 @@ describe("CR137: the restore is wired where it cannot disagree with the transcri
     for (const caller of [
       "await expandJourneyConversations(journeyId);",
       "await expandJourneyConversations(owner.journeyId);",
-      "void expandJourneyConversations(journey.id);",
+      "void expandJourneyConversations(journeyId);",
     ]) {
       expect(source).toContain(caller);
     }

@@ -8,7 +8,7 @@ describe("global sidebar actions", () => {
     expect(appSource).toContain('onClick={() => setSettingsOpen(true)}');
     expect(appSource).toContain('aria-label="Open settings"');
     expect(appSource).toContain('aria-label="Create new Journey"');
-    expect(appSource).toContain("defaultNewJourneyParentId(journeyListOrder, pinnedOnly, selectedJourney)");
+    expect(appSource).toContain("defaultNewJourneyParentId(sidebarView, selectedJourney)");
   });
 
   it("exposes a persistent compact rail toggle", () => {
