@@ -9,16 +9,16 @@
 | ↳　CR345 · Paste an Image on Linux Through the Native Clipboard | 🟡 captured · a webview do Linux não entrega a imagem colada · nada construído |
 | **RS032 · Nautilus on Linux: Updates and a Release Route** | 🔄 ativa · 1 captured · a CR352 a CR356 concluídas · uma CR por história da CV-016.DS-005 |
 | ↳　CR357 · Say Why a Linux Update Could Not Be Installed | 🟡 captured · achado da US-2 · nada construído |
-| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 3 in_progress · 6 captured |
+| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 6 in_progress · 3 captured |
 | ↳　CR325 · Keep the arm64 Bundle Building in CI | 🔵 in_progress · ramo `cr325-arm64-bundle-in-ci` (CV-018) |
 | ↳　CR326 · Add the Voice Component to the arm64 Build | 🟡 captured |
 | ↳　CR344 · Make a Bare Path with a Space in It a Link | 🟡 captured · achada na bancada Linux, vale em todos os sistemas · entra numa release de melhorias para todas as plataformas |
 | ↳　CR361 · Show Why a Tool Failed in the Chat | 🟡 captured · lida contra o código · o tratamento visual é a sua escolha |
 | ↳　CR363 · Apagar uma conversa | 🔄 in_progress · construída contra a chamada do Core ainda sem release · validada por você no dev · fecha depois da release do Core e do novo pin |
 | ↳　CR364 · Adopt a Mirror Home That Lives in WSL | 🔵 in_progress · ramo `cr364-adopt-a-wsl-home` · explica e oferece a cópia · falta rodar no Windows |
-| ↳　CR365 · Let Activity Replace Recent, and Open a Journey's Conversations There | 🟡 captured · reorganização da barra lateral · decisões em aberto |
-| ↳　CR366 · Pin Journeys to the Top of Activity | 🟡 captured · reorganização da barra lateral · decisões em aberto |
-| ↳　CR367 · Name the Tree "Journeys", Search the Sidebar, and Give Personas Their Own Tab | 🟡 captured · reorganização da barra lateral · decisões em aberto |
+| ↳　CR365 · Let Activity Replace Recent, and Open a Journey's Conversations There | 🔵 in_progress · ramo `cr-365-367-sidebar` · falta sua validação no dev |
+| ↳　CR366 · Pin Journeys to the Top of Activity | 🔵 in_progress · ramo `cr-365-367-sidebar` · falta sua validação no dev |
+| ↳　CR367 · Name the Tree "Journeys", Search the Sidebar, and Give Personas Their Own Tab | 🔵 in_progress · ramo `cr-365-367-sidebar` · falta sua validação no dev |
 
 ## Roadmap
 
