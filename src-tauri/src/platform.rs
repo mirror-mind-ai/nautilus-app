@@ -160,8 +160,9 @@ pub(crate) fn strip_verbatim_prefix(path: PathBuf) -> PathBuf {
 
 /// Where people's own command-line tools are installed on Windows, for a PATH the app builds
 /// itself: the Mirror installer's `~/.mirror/bin` (the `mirror` the `mm-*` skills run), npm's
-/// global commands, and Git for Windows' `git`. The POSIX list names `~/.local/bin` and the rest
-/// outright; empty there.
+/// global commands, Git for Windows' `git`, the Node.js installer's `npx` (how most MCP servers
+/// are started) and the commands winget links (`uvx`). The POSIX list names `~/.local/bin`,
+/// `/usr/local/bin` and the rest outright; empty there.
 pub(crate) fn user_tool_directories(home: &Path) -> Vec<PathBuf> {
     #[cfg(windows)]
     {
@@ -175,6 +176,12 @@ pub(crate) fn user_tool_directories(home: &Path) -> Vec<PathBuf> {
                 let git = if root.ends_with("Local") { root.join("Programs").join("Git") } else { root.join("Git") };
                 directories.push(git.join("cmd"));
             }
+        }
+        if let Some(program_files) = std::env::var_os("ProgramFiles") {
+            directories.push(PathBuf::from(program_files).join("nodejs"));
+        }
+        if let Some(local_app_data) = std::env::var_os("LOCALAPPDATA") {
+            directories.push(PathBuf::from(local_app_data).join("Microsoft").join("WinGet").join("Links"));
         }
         directories
     }
