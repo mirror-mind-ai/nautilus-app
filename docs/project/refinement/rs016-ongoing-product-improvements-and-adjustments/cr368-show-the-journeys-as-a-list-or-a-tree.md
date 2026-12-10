@@ -2,7 +2,7 @@
 
 # CR368: Show the Journeys as a List or a Tree
 
-**Status:** captured 2026-12-10; read against the code
+**Status:** in_progress 2026-12-10; built test first on `cr-368-journeys-list-or-tree` (commit `b4e6af37`), waiting for the Navigator's validation in the dev app
 **Driver:** Navigator
 **Requested:** on 2026-12-10, in this Journey, after validating CR365 to CR367: "Swap the Collapse/Expand buttons for List/Tree. The person could see the list of Journeys as a list or as a tree. As a list, the cards share one layout with Activity and Personas. Tree would be a special view with the layout it has now. Collapse and Expand would move to the right-click of an item with children (sensitive to its state, open or closed). An open question is how to order the list: another button, alphabetical or most recently used?"
 
@@ -27,6 +27,16 @@
 - The Navigator asked for the capture and the build in the same word ("capture a CR368 e implemente"). The order question was left open; the Driver proposes `Recent | A–Z`, shown only in List, for the Navigator to confirm or change in the dev app.
 - The branch is cut from the local `main` (with the merge of CR365 to CR367, `84bb72ee`), not from `origin/main`, which does not hold them yet: this CR is built on them.
 
+## Built (tested, not yet observed by the Navigator)
+
+- `src/domain/journeyActivity.ts`: `listJourneyActivity(journeys, sort)` gives one `list` block, Recent or A–Z (by name, ignoring case).
+- `src/app/JourneyActivityList.tsx`: with `listSort`, the list instead of Activity's groups: no heading, no pinned block, ◆ on a pinned row, no pin drag.
+- `src/app/sidebarView.ts`, `src/app/sidebarPresentationStorage.ts`: `JourneysLayout` (`list`, `tree`) and `JourneyListSort` (`recent`, `name`), kept per runtime channel; the tree and Recent until chosen.
+- `src/app/App.tsx`: the tools carry `List | Tree` and, in List, `Recent | A–Z`; the list takes the tree's place on screen (`is-replaced-by-list`) while the tree stays mounted; the inactive toggle filters the list too. `treeDisclosureOf` gives a Journey's menu `Collapse` or `Expand` only in the tree and only when it shows children; the tab's menu has `Collapse all` and `Expand all`, disabled in List.
+- `src/app/JourneyItemContextMenu.tsx`: the `Collapse` or `Expand` item, before Edit.
+- The narrow-width rule that hid the Collapse and Expand labels (CR220, CR293) went with them.
+- Tests: `src/tests/cr368JourneysListOrTree.test.tsx`, written first and seen failing; CR220, CR293, CR366 and Activity tests that named the old tools rewritten. Frontend suite: 461 files, 3939 passed, 11 skipped; `npm run build` ok. Rust untouched, not run.
+
 ## Not Done
 
-Nothing built.
+The Navigator's validation in the dev app, and the order of the list (`Recent | A–Z`) confirmed or changed. With four tools the row can wrap at the narrowest sidebar; not measured.

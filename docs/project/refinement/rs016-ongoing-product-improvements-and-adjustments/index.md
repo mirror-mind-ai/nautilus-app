@@ -145,7 +145,7 @@ Four live Change Requests moved to [RS025 — Legible Endings for a Turn That En
 - [CR365: Let Activity Replace Recent, and Open a Journey's Conversations There](cr365-let-activity-replace-recent-and-open-a-journeys-conversations.md): done 2026-12-10; merged as `84bb72ee`
 - [CR366: Pin Journeys to the Top of Activity](cr366-pin-journeys-to-the-top-of-activity.md): done 2026-12-10; merged as `84bb72ee`
 - [CR367: Name the Tree "Journeys", Search the Sidebar, and Give Personas Their Own Tab](cr367-name-the-tree-journeys-and-give-personas-their-own-tab.md): done 2026-12-10; merged as `84bb72ee`
-- [CR368: Show the Journeys as a List or a Tree](cr368-show-the-journeys-as-a-list-or-a-tree.md): captured 2026-12-10; read against the code
+- [CR368: Show the Journeys as a List or a Tree](cr368-show-the-journeys-as-a-list-or-a-tree.md): in_progress; built on `cr-368-journeys-list-or-tree`, Navigator's validation pending
 - [CR360: Carry Pi's MCP Servers into a Turn](cr360-carry-pis-mcp-servers-into-a-turn.md): promoted to CV-020 (global, mediated turns only, measure first)
 - [CR359: Leave No Empty Code Box Where an Ariad Block Was](cr359-leave-no-empty-code-box-where-an-ariad-block-was.md): done; merged into `main` as `65309adc`; validated by the Navigator in the dev app
 - [CR260: Bring the Agentic Field Closer to a File Manager](cr260-bring-the-agentic-field-closer-to-a-file-manager.md) — **done** (2026-11-16) · cinco iterações no dev: superfície única compacta, toolbar com voltar/avançar/reload/Journey Briefing e ações, divisor arrastável que recolhe a árvore e é lembrado por pessoa, rodapé com o caminho que abre o que nomeia, menu contextual na raiz · publicada na alpha.18
