@@ -1492,6 +1492,7 @@ export function App({ model }: AppProps) {
     () => deriveOrderedSidebarJourneys(journeyRegistry, journeyPreferences, journeyListOrder),
     [journeyPreferences, journeyRegistry, journeyListOrder],
   );
+  const totalJourneyCount = useMemo(() => flattenJourneyRegistry(journeyRegistry).length, [journeyRegistry]);
   const searchResults = useMemo(
     () =>
       orderSearchResults(searchJourneyRegistry(journeyRegistry, journeySearch), journeyPreferences, journeyListOrder).map((journey) => ({
@@ -7800,7 +7801,7 @@ export function App({ model }: AppProps) {
             title="Journeys: the tree of your Journeys"
           >
             <span className="journey-order-icon" aria-hidden="true">⌘</span>
-            <span className="journey-order-label">Journeys <span className="journey-activity-count">{sidebarJourneys.length}</span></span>
+            <span className="journey-order-label">Journeys <span className="journey-activity-count">{totalJourneyCount}</span></span>
           </button>
           <button
             className={personasShown ? "selected" : ""}

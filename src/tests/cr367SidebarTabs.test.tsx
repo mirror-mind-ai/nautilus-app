@@ -52,7 +52,9 @@ describe("CR367: the personas as a view of their own", () => {
     expect(html).not.toContain("persona-sidebar-heading");
     expect(html).toContain('class="journey-tree-create persona-sidebar-create"');
     expect(html).toContain("New persona</button>");
-    expect(appSource).toContain('journey-order-label">Journeys <span className="journey-activity-count">{sidebarJourneys.length}');
+    // The total is every Journey the registry holds, never what the open view lists.
+    expect(appSource).toContain('journey-order-label">Journeys <span className="journey-activity-count">{totalJourneyCount}');
+    expect(appSource).toContain("const totalJourneyCount = useMemo(() => flattenJourneyRegistry(journeyRegistry).length")
     expect(appSource).toContain("personaListReading.personas.length}</span>");
     expect(html.match(/class="persona-sidebar-row/g)).toHaveLength(2);
     // Nothing folds it: no chevron, no heading that is a button.
