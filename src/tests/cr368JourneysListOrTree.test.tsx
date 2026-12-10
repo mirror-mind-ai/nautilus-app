@@ -7,6 +7,11 @@ import { loadJourneyListSort, loadJourneysLayout } from "../app/sidebarPresentat
 import { parseJourneyListSort, parseJourneysLayout } from "../app/sidebarView";
 import { listJourneyActivity, type JourneyActivityInput } from "../domain/journeyActivity";
 import appSource from "../app/App.tsx?raw";
+// @ts-expect-error Vitest runs in Node; production code has no Node dependency.
+import { readFileSync } from "node:fs";
+
+const appCss = readFileSync(new URL("../styles/app.css", import.meta.url), "utf8");
+const presentationCss = readFileSync(new URL("../styles/presentation.css", import.meta.url), "utf8");
 
 const journey = (id: string, patch: Partial<JourneyActivityInput> = {}): JourneyActivityInput => ({
   id, name: id, status: "idle", waitingCount: 0, pinned: false, ...patch,
@@ -130,6 +135,13 @@ describe("CR368: the Journeys tab's tools", () => {
     expect(tools).not.toContain("collapseAllJourneys");
     const menu = appSource.slice(appSource.indexOf('aria-label="Journey tree options"'));
     expect(menu.slice(0, menu.indexOf("</div>"))).toMatch(/Collapse all[\s\S]*Expand all/);
+  });
+
+  it("align the tab menu's items to the left: the tabs' own rules reach only the tabs", () => {
+    // The menu lives inside the tabs' control; a rule for its descendant buttons centred the items.
+    for (const css of [appCss, presentationCss]) expect(css).not.toMatch(/\.journey-order-control(\.has-activity)? button/);
+    expect(appCss).toMatch(/\.journey-tree-context-menu button \{[^}]*justify-content: flex-start;/);
+    expect(appCss).toMatch(/\.journey-tree-context-menu button > span\[aria-hidden="true"\] \{[^}]*flex: 0 0 16px;[^}]*text-align: center;/);
   });
 
   it("draw the list with the Activity list, and keep the tree mounted under it", () => {
