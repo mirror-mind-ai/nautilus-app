@@ -2,7 +2,7 @@
 
 # CR367: Name the Tree "Journeys", Search the Sidebar, and Give Personas Their Own Tab
 
-**Status:** in_progress 2026-12-10; built test first on `cr-365-367-sidebar` (commit `ad044d9f`), waiting for the Navigator's validation in the dev app
+**Status:** done 2026-12-10 (Navigator); merged into `main` as `84bb72ee` (code `ad044d9f`, `4e99b3c2`, `94d2294d`)
 **Driver:** Navigator
 **Requested:** on 2026-12-10, in this Journey: "the Tree tab could be renamed Journeys, Search Journey could be the sidebar's search, and the component that shows the personas at the bottom of the sidebar could move to a tab beside the Journeys tab."
 
@@ -30,7 +30,7 @@
 - The pin order is dragged in the pinned block of Activity; Pin, Unpin and the moves stay in the Journey's menu.
 - One branch for CR365 to CR367, one commit each, validated together in the dev app. Built in the order CR365, CR366, CR367 (not the CR367-first order first proposed), so the views' state was rewritten once, not three times.
 
-## Built (tested, not yet observed by the Navigator)
+## Built
 
 - The views are Activity, Journeys and Personas, in that order. Journeys (`Show Journeys`) keeps the tree's menu and tools.
 - `src/app/PersonaSidebarSection.tsx`: a view of its own, always open, taking the list's place and height: heading with the count, ＋, each row's ⋯. Its own filter field and the fold are gone; the fold's remembered state is no longer written (the field stays readable in the preferences file).
@@ -38,7 +38,13 @@
 - The compact sidebar's separate ◇ is gone: its Personas tab icon opens the full sidebar on that view.
 - Tests: `src/tests/cr367SidebarTabs.test.tsx`, written first and seen failing; the CR221 to CR223 persona tests rewritten to the view. Frontend suite: as in CR365.
 
-## Not Done
+## Adjusted after the Navigator's first look (2026-12-10)
 
-The Navigator's validation in the dev app.
+- The view's own "PERSONAS n" heading repeated the tab: the tabs now carry the totals, "Journeys n" and "Personas n", and the view opens on the same tool row as the Journeys view, with "＋ New persona" made like "＋ New Journey" (`4e99b3c2`).
+- A persona row takes the Activity card's measure: radius, padding, gap, a 30px visual and the name's size (`4e99b3c2`).
+- The Journeys total first came from the list the open view derives, so it read 6 in Activity and 9 in the tree. It now counts every Journey in the registry, the same on every tab (`94d2294d`).
+
+## Closed
+
+Validated by the Navigator in the dev app on 2026-12-10, together with CR365 to CR367, and closed on their word ("pode fechar a CR365 a CR367"). Merged into `main` with `git merge --no-ff` as `84bb72ee`. On the merged result the frontend suite passed in a clean environment (460 files, 3927 passed, 11 skipped), with `tsc` and `npm run build` clean; the Rust suite was not run, as no Rust file changed. The branch `cr-365-367-sidebar` and its worktree were removed. Not pushed, not released.
 

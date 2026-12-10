@@ -2,7 +2,7 @@
 
 # CR365: Let Activity Replace Recent, and Open a Journey's Conversations There
 
-**Status:** in_progress 2026-12-10; built test first on `cr-365-367-sidebar` (commit `ea848e2a`), waiting for the Navigator's validation in the dev app
+**Status:** done 2026-12-10 (Navigator); merged into `main` as `84bb72ee` (code `ea848e2a`)
 **Driver:** Navigator
 **Requested:** on 2026-12-10, in this Journey: "remove the Recent tab, it is redundant with Activity" and "have in Activity the same expansion of a Journey to see its conversations that Recent, Pinned and Tree have (showing the conversations of the last hours without expanding stays)."
 
@@ -29,14 +29,14 @@
 - The pin order is dragged in the pinned block of Activity; Pin, Unpin and the moves stay in the Journey's menu.
 - One branch for CR365 to CR367, one commit each, validated together in the dev app. Built in the order CR365, CR366, CR367 (not the CR367-first order first proposed), so the views' state was rewritten once, not three times.
 
-## Built (tested, not yet observed by the Navigator)
+## Built
 
 - `src/app/sidebarView.ts`: the full sidebar's view is one choice, `activity` or `journeys` here (CR366 dropped `pinned`, CR367 added `personas`). It is kept per runtime channel in the renderer's storage (`mirror-desktop:sidebar-view:v1`), never in the Journey preferences file, and opens on Activity when nothing valid was saved: the old Activity flag is not read, because its "off" could have meant Recent.
 - `src/app/App.tsx`: no Recent button. The recent order is now only the compact sidebar's (icons); the Journeys view is the tree. The Journey list's own time and state words, which only Recent showed, are gone: Activity says both.
 - `src/app/JourneyActivityList.tsx`: each row has the Journeys view's toggle, in the same remembered set of open Journeys. Closed, CR301's lines stay; open, the Journey's full list (`renderJourneyConversations`, shared with the Journeys view) takes their place.
 - Tests: `src/tests/cr365ActivityReplacesRecent.test.tsx`, written first and seen failing; earlier tests that named Recent or the Activity flag rewritten to the new rule. Frontend suite on the branch head: 460 files, 3927 passed, 11 skipped; `npm run build` ok. Rust untouched, not run.
 
-## Not Done
+## Closed
 
-The Navigator's validation in the dev app.
+Validated by the Navigator in the dev app on 2026-12-10, together with CR365 to CR367, and closed on their word ("pode fechar a CR365 a CR367"). Merged into `main` with `git merge --no-ff` as `84bb72ee`. On the merged result the frontend suite passed in a clean environment (460 files, 3927 passed, 11 skipped), with `tsc` and `npm run build` clean; the Rust suite was not run, as no Rust file changed. The branch `cr-365-367-sidebar` and its worktree were removed. Not pushed, not released.
 

@@ -142,9 +142,9 @@ Four live Change Requests moved to [RS025 — Legible Endings for a Turn That En
 - [CR362: Context Menus in the Activity View](cr362-context-menus-in-the-activity-view.md): done 2026-12-09; merged as `b99d1820`
 - [CR363: Delete a Conversation](cr363-delete-a-conversation.md): in_progress; built against the Core's unreleased call, validated by the Navigator; closes after the Core's release and the pin
 - [CR364: Adopt a Mirror Home That Lives in WSL](cr364-adopt-a-mirror-home-that-lives-in-wsl.md): in_progress; A and B chosen, built on `cr364-adopt-a-wsl-home`; Windows validation pending
-- [CR365: Let Activity Replace Recent, and Open a Journey's Conversations There](cr365-let-activity-replace-recent-and-open-a-journeys-conversations.md): in_progress; built on `cr-365-367-sidebar`, Navigator's validation pending
-- [CR366: Pin Journeys to the Top of Activity](cr366-pin-journeys-to-the-top-of-activity.md): in_progress; built on `cr-365-367-sidebar`, Navigator's validation pending
-- [CR367: Name the Tree "Journeys", Search the Sidebar, and Give Personas Their Own Tab](cr367-name-the-tree-journeys-and-give-personas-their-own-tab.md): in_progress; built on `cr-365-367-sidebar`, Navigator's validation pending
+- [CR365: Let Activity Replace Recent, and Open a Journey's Conversations There](cr365-let-activity-replace-recent-and-open-a-journeys-conversations.md): done 2026-12-10; merged as `84bb72ee`
+- [CR366: Pin Journeys to the Top of Activity](cr366-pin-journeys-to-the-top-of-activity.md): done 2026-12-10; merged as `84bb72ee`
+- [CR367: Name the Tree "Journeys", Search the Sidebar, and Give Personas Their Own Tab](cr367-name-the-tree-journeys-and-give-personas-their-own-tab.md): done 2026-12-10; merged as `84bb72ee`
 - [CR360: Carry Pi's MCP Servers into a Turn](cr360-carry-pis-mcp-servers-into-a-turn.md): promoted to CV-020 (global, mediated turns only, measure first)
 - [CR359: Leave No Empty Code Box Where an Ariad Block Was](cr359-leave-no-empty-code-box-where-an-ariad-block-was.md): done; merged into `main` as `65309adc`; validated by the Navigator in the dev app
 - [CR260: Bring the Agentic Field Closer to a File Manager](cr260-bring-the-agentic-field-closer-to-a-file-manager.md) — **done** (2026-11-16) · cinco iterações no dev: superfície única compacta, toolbar com voltar/avançar/reload/Journey Briefing e ações, divisor arrastável que recolhe a árvore e é lembrado por pessoa, rodapé com o caminho que abre o que nomeia, menu contextual na raiz · publicada na alpha.18
