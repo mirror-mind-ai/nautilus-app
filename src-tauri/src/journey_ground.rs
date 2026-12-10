@@ -908,7 +908,9 @@ mod tests {
 
         let refused = prepare_ground_within(&neutral.join("personal-growth").join("garden"), Some(&neutral)).unwrap_err();
 
-        assert!(refused.contains("is not a folder"), "{refused}");
+        // What stands in the way is said either way. Windows reports the level below a file as missing,
+        // so the check walks up to the file and names it; POSIX reports that the file is not a directory.
+        assert!(refused.contains("is not a folder") || refused.contains("Not a directory"), "{refused}");
         assert_eq!(tree_of(&root), before);
     }
 
