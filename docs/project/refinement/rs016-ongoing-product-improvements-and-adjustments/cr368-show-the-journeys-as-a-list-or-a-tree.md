@@ -41,6 +41,7 @@
 
 - List, Tree, Recent and A–Z are small line icons (`src/app/JourneyToolIcon.tsx`); each word is the button's hint and accessible name (`e6556660`). The tree icon was chosen among three drawn and rendered outside the app.
 - The Journeys tab's right-click menu had its items centred. It lives inside the tabs' control, so every `.journey-order-control button` rule reached its items (centring, the tabs' padding, the light-theme looks). Those rules now name only the tabs (`> button`); the items start at the left, each glyph in a fixed column (`288e64c2`). Read from the code, not reproduced before the fix.
+- That fix left the menu's items with the bare button's accent fill, in the dark and the light themes (the Navigator's two screenshots): the tabs' rules had also given them a transparent background and no border. The menu now states both itself (`.journey-tree-context-menu button`), the commit after `288e64c2`.
 
 ## Not Done
 
