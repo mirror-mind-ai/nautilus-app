@@ -400,6 +400,9 @@ import { readJourneyMemories } from "./journeyMemoryStorage";
 import { JourneyMemoryPanel, type JourneyMemoryPanelStatus } from "./JourneyMemoryPanel";
 import { memoryConversationTarget, type JourneyMemory, type MemoryConversationTarget } from "../domain/journeyMemory";
 import { PromptCacheNotice } from "./PromptCacheNotice";
+import { ModelUsageLimits } from "./ModelUsageLimits";
+import { loadUsageLimits, saveUsageLimits } from "./usageLimitsStorage";
+import { isUsageLimitRefusal, recordUsageLimitRefusal, recordUsageLimitsReading, usageLimitsView, type UsageLimitsByProvider } from "../domain/usageLimits";
 import { lastModelCallAtOf, promptCacheReceiptOf, type PromptCacheReceipt } from "../domain/promptCacheNotice";
 import type { BriefingReadStatus } from "../domain/journeyBriefing";
 import { JourneyCanvasSurface } from "./JourneyCanvasSurface";
@@ -1249,6 +1252,12 @@ export function App({ model }: AppProps) {
   // What the last turn of each conversation did with the model's cache, from the usage its first
   // call reported; and the notice the person put aside, until the next turn ends.
   const [promptCacheReceipts, setPromptCacheReceipts] = useState<Record<string, PromptCacheReceipt | undefined>>({});
+  // The usage limits belong to a provider's account, not to a Journey: a reading taken in one
+  // conversation is true for every other that uses the same provider.
+  const [usageLimits, setUsageLimits] = useState<UsageLimitsByProvider>(loadUsageLimits);
+  useEffect(() => {
+    saveUsageLimits(usageLimits);
+  }, [usageLimits]);
   const [promptCacheNoticeDismissed, setPromptCacheNoticeDismissed] = useState<string | undefined>(undefined);
   const chooseSidebarView = (view: SidebarView) => {
     setSidebarView(view);
@@ -1838,6 +1847,9 @@ export function App({ model }: AppProps) {
     () => projectAgentProfile(providerConfig, effectiveAgentProfile),
     [effectiveAgentProfile, providerConfig],
   );
+  const selectedModelProvider = effectiveAgentProfile.model.provider;
+  // The window of the selected model's account that is reached, for the failure line of a refused turn.
+  const reachedUsageLimit = usageLimitsView(usageLimits[selectedModelProvider], Date.now() / 1000)?.windows.find((window) => window.state === "limit");
   const selectedCanSteer = isStreaming
     && agentRun.status === "running"
     && !isFinalizingTurn
@@ -4397,6 +4409,7 @@ export function App({ model }: AppProps) {
     let promptCacheUsagePending = true;
     const promptCachePreviousCallAt = lastModelCallAtOf(baseConversation.messages);
     const promptCacheConversationId = baseConversation.id;
+    const turnModelProvider = effectiveAgentProfile.model.provider;
     let rawLiveOutput = "";
     let runReachedAgent = false;
     let workActivityRecorded = false;
@@ -4480,6 +4493,14 @@ export function App({ model }: AppProps) {
               diagnostics.push(`Could not persist the admitted compatibility projection: ${error instanceof Error ? error.message : String(error)}`);
             }
           }
+        }
+        if (event.type === "usage_limits") {
+          setUsageLimits((current) => recordUsageLimitsReading(current, event.reading));
+        }
+        // A refusal carries no reading (Pi drops the refused response's headers), so it is recorded
+        // for the turn's provider and read against the last reading that provider gave.
+        if (event.type === "usage_limit_refusal" || (event.type === "error" && isUsageLimitRefusal(event.message))) {
+          setUsageLimits((current) => recordUsageLimitRefusal(current, turnModelProvider, Date.now() / 1000));
         }
         if (event.type === "context_usage") {
           if (promptCacheUsagePending && !event.usage.estimated) {
@@ -8844,12 +8865,12 @@ export function App({ model }: AppProps) {
           ) : null}
           {/* CR159: the journal's detail (CR054's stream-error path) stays first; the transcript leaf is
               the fallback for the refusal that arrived as an assistant entry and never reached the journal. */}
-          {showInactiveNativeAttemptNotice ? <InterruptedNativeAttemptNotice providerFailure={interruptedProviderFailure ?? inactiveNativeAttempt?.providerFailure} onOpenModelProviders={openModelProviders} /> : null}
+          {showInactiveNativeAttemptNotice ? <InterruptedNativeAttemptNotice providerFailure={interruptedProviderFailure ?? inactiveNativeAttempt?.providerFailure} onOpenModelProviders={openModelProviders} reachedUsageLimit={reachedUsageLimit} /> : null}
           {durableInterruptedTurn && !isStreaming && !showInactiveNativeAttemptNotice ? (
             <section className="dedicated-turn-notice" role="alert">
               <strong>Previous turn was interrupted</strong>
               <p>The durable journal retained the interruption without inventing a response. Your next message can start a new turn.</p>
-              {interruptedProviderFailure ? <ProviderFailureLine failure={interruptedProviderFailure} onOpenModelProviders={openModelProviders} /> : null}
+              {interruptedProviderFailure ? <ProviderFailureLine failure={interruptedProviderFailure} onOpenModelProviders={openModelProviders} reachedUsageLimit={reachedUsageLimit} /> : null}
             </section>
           ) : null}
           {showRetainedLeaseNotice ? (
@@ -9125,6 +9146,7 @@ export function App({ model }: AppProps) {
               </div>
             </div>
           </div>
+          <ModelUsageLimits limits={usageLimits[selectedModelProvider]} />
         </section>
       </section>
 

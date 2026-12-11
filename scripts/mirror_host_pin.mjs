@@ -47,6 +47,8 @@ export const PI_INSTALLER_PATH = "mirror-host/pi-install.mjs";
 export const PI_AUTH_PATH = "mirror-host/pi-auth.mjs";
 // Slice 3d: the Pi extension that hands a turn its Mirror context.
 export const MIRROR_CONTEXT_PATH = "mirror-host/mirror-context.mjs";
+// The Pi extension that hands the app the usage limits a provider's answer carries.
+export const USAGE_LIMITS_PATH = "mirror-host/usage-limits.mjs";
 // CV-017.DS-002.TS-2: the `mirror` command of the embedded Core, for the agent's turns. The POSIX
 // script serves macOS and Git Bash on Windows; the `.cmd` serves cmd and PowerShell.
 export const LAUNCHER_DIR = "mirror-host/bin";
@@ -263,6 +265,7 @@ export function layoutHost({ root, pin, outDir, node = null }) {
   copyFileSync(join(root, PI_INSTALLER_PATH), join(outDir, "pi-install.mjs"));
   copyFileSync(join(root, PI_AUTH_PATH), join(outDir, "pi-auth.mjs"));
   copyFileSync(join(root, MIRROR_CONTEXT_PATH), join(outDir, "mirror-context.mjs"));
+  copyFileSync(join(root, USAGE_LIMITS_PATH), join(outDir, "usage-limits.mjs"));
   mkdirSync(join(outDir, "pi"));
   copyFileSync(join(root, pin.pi.lockfile), join(outDir, "pi", "package-lock.json"));
   mkdirSync(join(outDir, "anthropic"));
@@ -282,6 +285,7 @@ export function layoutHost({ root, pin, outDir, node = null }) {
     piInstaller: { sha256: sha256File(join(root, PI_INSTALLER_PATH)) },
     piAuth: { sha256: sha256File(join(root, PI_AUTH_PATH)) },
     mirrorContext: { sha256: sha256File(join(root, MIRROR_CONTEXT_PATH)) },
+    usageLimits: { sha256: sha256File(join(root, USAGE_LIMITS_PATH)) },
     launcher: launcherHashes(root),
   }, null, 2)}\n`);
 }
@@ -385,6 +389,13 @@ export function checkRuntime({ root, pin, platform, dir }) {
   if (!existsSync(context) || sha256File(context) !== receipt.mirrorContext?.sha256) {
     problems.push("the runtime's mirror-context.mjs is not the one its receipt records");
   }
+  if (receipt.usageLimits?.sha256 !== sha256File(join(root, USAGE_LIMITS_PATH))) {
+    problems.push(`the runtime's usage limits extension is not the current ${USAGE_LIMITS_PATH}; rematerialize with --replace`);
+  }
+  const usageLimits = join(dir, "usage-limits.mjs");
+  if (!existsSync(usageLimits) || sha256File(usageLimits) !== receipt.usageLimits?.sha256) {
+    problems.push("the runtime's usage-limits.mjs is not the one its receipt records");
+  }
   const current = launcherHashes(root);
   if (LAUNCHER_FILES.some((name) => receipt.launcher?.[name] !== current[name])) {
     problems.push(`the runtime's mirror launcher is not the current ${LAUNCHER_DIR}; rematerialize with --replace`);
@@ -429,7 +440,7 @@ export function checkRuntime({ root, pin, platform, dir }) {
 }
 
 /** What the app carries from a runtime: npm, corepack and Node's headers stay behind. */
-export const BUNDLE_ENTRIES = ["host.mjs", "pin-receipt.json", "node/bin/node", "node/LICENSE", "node_modules", "pi-install.mjs", "pi-auth.mjs", "mirror-context.mjs", "pi", "anthropic", "bin"];
+export const BUNDLE_ENTRIES = ["host.mjs", "pin-receipt.json", "node/bin/node", "node/LICENSE", "node_modules", "pi-install.mjs", "pi-auth.mjs", "mirror-context.mjs", "usage-limits.mjs", "pi", "anthropic", "bin"];
 
 /**
  * Copy `BUNDLE_ENTRIES` of the runtime at `runtimeDir` into `outDir`, replacing it, all or

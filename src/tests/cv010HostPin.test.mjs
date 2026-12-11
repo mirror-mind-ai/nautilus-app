@@ -267,7 +267,7 @@ describe("the 0.3 runtime pin", { timeout: 30_000 }, () => {
     writeFileSync(join(bundle, "stale.txt"), "from an older stage");
     stageBundle({ root, pin: realPin, platform, runtimeDir: outDir, outDir: bundle });
     // CV-017.DS-002.TS-2: `bin` holds the launchers of the embedded `mirror` command.
-    expect(readdirSync(bundle).sort()).toEqual(["anthropic", "bin", "host.mjs", "mirror-context.mjs", "node", "node_modules", "pi", "pi-auth.mjs", "pi-install.mjs", "pin-receipt.json"]);
+    expect(readdirSync(bundle).sort()).toEqual(["anthropic", "bin", "host.mjs", "mirror-context.mjs", "node", "node_modules", "pi", "pi-auth.mjs", "pi-install.mjs", "pin-receipt.json", "usage-limits.mjs"]);
     expect(readdirSync(join(bundle, "bin")).sort()).toEqual(["mirror", "mirror.cmd"]);
     expect(readdirSync(join(bundle, "pi"))).toEqual(["package-lock.json"]);
     // CR173: the Anthropic provider's source and lockfile; its packages are installed on demand.
@@ -341,6 +341,15 @@ describe("the 0.3 runtime pin", { timeout: 30_000 }, () => {
     const { pin: realPin, platform, outDir } = await fakeRuntime(work);
     writeFileSync(join(outDir, "mirror-context.mjs"), "// edited after materialize\n");
     expect(checkRuntime({ root, pin: realPin, platform, dir: outDir })).toEqual(["the runtime's mirror-context.mjs is not the one its receipt records"]);
+  });
+
+  it("refuses a runtime whose usage limits extension was edited after it was materialized", async () => {
+    // Pi loads this file into every mediated turn too, and it sees each provider response's headers.
+    const work = mkdtempSync(join(tmpdir(), "mirror-host-stage-"));
+    const { pin: realPin, platform, outDir } = await fakeRuntime(work);
+    expect(JSON.parse(readFileSync(join(outDir, "pin-receipt.json"), "utf8")).usageLimits.sha256).toMatch(/^[0-9a-f]{64}$/);
+    writeFileSync(join(outDir, "usage-limits.mjs"), "// edited after materialize\n");
+    expect(checkRuntime({ root, pin: realPin, platform, dir: outDir })).toEqual(["the runtime's usage-limits.mjs is not the one its receipt records"]);
   });
 
   it.skipIf(windows)("refuses a symlink inside the runtime", async () => {
