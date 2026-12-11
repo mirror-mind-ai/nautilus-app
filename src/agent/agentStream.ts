@@ -1,4 +1,5 @@
 import type { PiGrammarUpdate, PiTaskPacket } from "./piTaskPacket";
+import type { UsageLimitsReading } from "../domain/usageLimits";
 
 export type AgentRunStatus = "starting" | "working" | "completed";
 export type AgentOperationStatus = "preparing" | "running" | "completed" | "failed" | "interrupted";
@@ -67,6 +68,10 @@ export type AgentStreamEvent =
   | { type: "mirror_commit"; commit: MirrorCommitEvent }
   // CR213: `null` is the Core saying the turn has no persona.
   | { type: "persona_context"; persona: string | null; personaName?: string }
+  // The usage limits of the account behind the model, as the provider's last answer carried them.
+  | { type: "usage_limits"; reading: UsageLimitsReading }
+  // Pi is retrying a request the provider refused for usage: the limit is reached before the turn fails.
+  | { type: "usage_limit_refusal" }
   | { type: "diagnostic"; message: string }
   | { type: "grammar_update"; update: PiGrammarUpdate }
   | { type: "warning"; message: string }
