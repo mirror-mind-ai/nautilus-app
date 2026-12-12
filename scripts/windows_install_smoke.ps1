@@ -11,6 +11,8 @@
         ends it at once);
       - the installer run again over a Node process still running from the install folder ends that
         process and writes node.exe, as an update that starts before the Mirror host has left needs;
+      - npx is beside the Mirror host's Node and runs on it, and npm's global folder is not the
+        install folder;
       - a silent uninstall exits 0 and removes the executable, the shortcut and the registration,
         and keeps the app data (the uninstaller deletes it only when its checkbox is ticked).
     Exits 1 on the first failed check.
@@ -72,6 +74,17 @@ Check 'node.exe was written again' ((Get-Item $node).LastWriteTime -ne $stale) "
 Check 'another Node on the machine was left alone' (-not $other.HasExited) "pid=$($other.Id) $((Get-Command node.exe).Source)"
 foreach ($process in $held, $other) { if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force } }
 
+# npm and npx come with the Mirror host's Node, so a person's MCP server started with npx needs no Node
+# of their own. npm's global folder must not be the install folder, which the installer rewrites: the
+# built-in setting is the one the Node.js installer writes.
+$npx = Join-Path $installDir 'mirror-host\node\npx.cmd'
+Check 'npx bundled beside the Mirror host Node' (Test-Path $npx) $npx
+$npxVersion = if (Test-Path $npx) { & $npx --version | Select-Object -Last 1 } else { '' }
+Check 'npx runs on the Mirror host Node' ("$npxVersion" -match '^\d+\.\d+\.\d+') "npx --version: $npxVersion"
+$npmrc = Join-Path $installDir 'mirror-host\node\node_modules\npm\npmrc'
+$builtIn = if (Test-Path $npmrc) { (Get-Content $npmrc -Raw).Trim() } else { 'missing' }
+Check 'npm''s global folder is outside the install folder' ($builtIn -eq 'prefix=${APPDATA}\npm') "$npmrc holds: $builtIn"
+
 $appData = Join-Path $env:APPDATA $Identifier
 New-Item -ItemType Directory -Force -Path $appData | Out-Null
 $marker = Join-Path $appData 'install-smoke-marker.txt'
@@ -84,6 +97,7 @@ $deadline = (Get-Date).AddSeconds(60)
 while ((Test-Path $exe) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
 Check 'uninstaller exit code' ($uninstall.ExitCode -eq 0) "exit=$($uninstall.ExitCode)"
 Check 'executable removed' (-not (Test-Path $exe)) $exe
+Check 'Mirror host Node and npm removed' (-not (Test-Path (Join-Path $installDir 'mirror-host\node'))) (Join-Path $installDir 'mirror-host\node')
 Check 'shortcut removed' (-not (Test-Path $shortcut)) $shortcut
 Check 'registration removed' (-not (Test-Path $uninstallKey)) $uninstallKey
 Check 'app data kept' (Test-Path $marker) $marker

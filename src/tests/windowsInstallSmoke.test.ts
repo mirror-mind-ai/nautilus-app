@@ -43,4 +43,14 @@ describe("Windows CI installs what it builds", () => {
     expect(smoke).toContain("Check 'node.exe was written again' ((Get-Item $node).LastWriteTime -ne $stale)");
     expect(smoke).toContain("Check 'another Node on the machine was left alone' (-not $other.HasExited)");
   });
+
+  // The Windows bundle carries npm and npx beside node.exe, for a person's MCP server started with npx.
+  // Only an installed copy shows that the files arrived, that npx runs, and that the uninstall takes them.
+  it("checks that npx arrived, runs on the Mirror host's Node, and leaves with the uninstall", () => {
+    expect(smoke).toContain("mirror-host\\node\\npx.cmd");
+    expect(smoke).toContain("& $npx --version");
+    expect(smoke).toContain("Check 'npm''s global folder is outside the install folder' ($builtIn -eq 'prefix=${APPDATA}\\npm')");
+    expect(smoke.indexOf("Check 'npx runs on the Mirror host Node'")).toBeGreaterThan(smoke.indexOf("$again = Start-Process"));
+    expect(smoke.indexOf("Check 'Mirror host Node and npm removed'")).toBeGreaterThan(smoke.indexOf("$uninstall = Start-Process"));
+  });
 });
