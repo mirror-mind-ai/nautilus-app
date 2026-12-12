@@ -46,6 +46,9 @@ $installDir = $entry.InstallLocation.Trim('"')
 $exe = Join-Path $installDir $entry.MainBinaryName
 Check 'executable installed' (Test-Path $exe) $exe
 Check 'Mirror host Node bundled' (Test-Path (Join-Path $installDir 'mirror-host\node\node.exe')) $installDir
+# The app is MIT, and the licence's notice goes with every copy.
+$licence = Join-Path $installDir 'LICENSE'
+Check 'MIT licence installed' (Test-Path $licence) $licence
 $shortcut = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\$ProductName.lnk"
 Check 'Start menu shortcut' (Test-Path $shortcut) $shortcut
 
@@ -84,6 +87,7 @@ $deadline = (Get-Date).AddSeconds(60)
 while ((Test-Path $exe) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
 Check 'uninstaller exit code' ($uninstall.ExitCode -eq 0) "exit=$($uninstall.ExitCode)"
 Check 'executable removed' (-not (Test-Path $exe)) $exe
+Check 'MIT licence removed' (-not (Test-Path $licence)) $licence
 Check 'shortcut removed' (-not (Test-Path $shortcut)) $shortcut
 Check 'registration removed' (-not (Test-Path $uninstallKey)) $uninstallKey
 Check 'app data kept' (Test-Path $marker) $marker
