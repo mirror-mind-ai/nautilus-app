@@ -36,6 +36,7 @@ mod pi_turn_verification;
 mod runtime_channel;
 mod turn_journal;
 mod turn_start_timing;
+mod usage_limits;
 mod voice_transcription;
 mod whats_new_state;
 mod window_geometry;
@@ -9292,6 +9293,12 @@ fn run_pi_process_unguarded(
         // checkout's `.pi/skills` and drove `uv run python -m memory`; a 0.3 home has neither, and
         // Mirror context returns through the host in phase 3.
         args.extend(mediated_turn_flags(&global_extensions, &mcp_builtins));
+        // The usage limits a provider's answer carries reach the composer through the app's own
+        // extension. A turn neither waits on it nor fails for it.
+        if let Some(extension) = mirror_host_bridge::current_runtime_dir().ok().and_then(|dir| usage_limits::usage_limits_extension(&dir)) {
+            args.push("--extension".to_string());
+            args.push(extension.to_string_lossy().into_owned());
+        }
         start_timer.mark("extensions");
     }
     // CV-010.DS-005 slice 3d: Mirror's context before the model, never in place of the turn. The
