@@ -5889,6 +5889,22 @@ button.agentic-field-path:focus-visible {
 
 .journey-briefing-check p { margin: 0; overflow-wrap: anywhere; }
 
+/* CR375: Set up again, under what the check found; quiet, like the findings, with its button. */
+.journey-briefing-setup-again {
+  align-items: start;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  border-radius: 10px;
+  color: var(--ui-muted);
+  display: grid;
+  font-size: 0.78rem;
+  gap: 8px;
+  justify-items: start;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+}
+
+.journey-briefing-setup-again p { margin: 0; overflow-wrap: anywhere; }
+
 .operational-artifacts-section-label {
   color: #71868c;
   font-size: 0.67rem;
@@ -7502,6 +7518,28 @@ dd {
 @keyframes journey-thread-progress {
   from { transform: translateX(-110%); }
   to { transform: translateX(300%); }
+}
+
+/* CR375: the opening of a Journey. It arrives after a moment, so an opening quicker than that shows
+   nothing but the conversation; the bar is the one of starting a Journey. */
+.journey-opening {
+  animation: journey-opening-arrives 0.24s ease-out 0.28s both;
+}
+
+.journey-opening .journey-thread-progress {
+  color: var(--ui-accent, currentColor);
+}
+
+@keyframes journey-opening-arrives {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-opening,
+  .journey-opening .journey-thread-progress span {
+    animation: none;
+  }
 }
 
 .journey-arrival {

@@ -38,7 +38,8 @@ describe("Journey runtime integration guardrails", () => {
     expect(appSource).toContain("resolveJourneyConversationRestore(");
     expect(appSource).toContain("shouldPreserveReadyJourneyConversation({");
     expect(appSource).toMatch(
-      /if \(!preserveReadyConversation\) \{\s*setConversationLoaded\(false\);\s*setJourneyThreadState\(\{ kind: "loading" \}\);\s*\}/,
+      // CR375: the opening says its first step again on every reading.
+      /if \(!preserveReadyConversation\) \{\s*setConversationLoaded\(false\);\s*setJourneyOpeningStep\("conversation"\);\s*setJourneyThreadState\(\{ kind: "loading" \}\);\s*\}/,
     );
     expect(appSource).toContain('type: "conversation_snapshot", identity: runtimeIdentity');
     expect(appSource).not.toContain("shouldRecoverDurableTurnJournal({");

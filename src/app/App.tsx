@@ -218,9 +218,9 @@ import { TacticalJourneyWorkspace } from "./TacticalJourneyWorkspace";
 import { StrategicJourneyWorkspace } from "./StrategicJourneyWorkspace";
 import { JourneyProjectionNotice } from "./JourneyProjectionNotice";
 import { JourneyProjectionLoadingState } from "./JourneyProjectionLoadingState";
-import { JourneyThreadState, runtimeReadFailure, type JourneyThreadDisplayState } from "./JourneyThreadState";
+import { JourneyThreadState, runtimeReadFailure, type JourneyOpeningStep, type JourneyThreadDisplayState } from "./JourneyThreadState";
 import { JourneyArrivalSurface } from "./JourneyArrivalSurface";
-import { journeySetupOffer, levelCardVisible, openingLineVisible, placeOpeningOver } from "./journeySetupOffer";
+import { journeySetupOffer, levelCardVisible, openingLineVisible, placeOpeningOver, withoutJourney } from "./journeySetupOffer";
 import { JourneyLevelCard } from "./JourneyLevelCard";
 import { OpeningMessageLine } from "./OpeningMessageLine";
 import { checkBriefing } from "../domain/journeyBriefingCheck";
@@ -1429,6 +1429,12 @@ export function App({ model }: AppProps) {
   const chapterEvidenceRepairRef = useRef<string | undefined>(undefined);
   const [conversationLoaded, setConversationLoaded] = useState(false);
   const [journeyThreadState, setJourneyThreadState] = useState<JourneyThreadDisplayState>({ kind: "loading" });
+  // CR375: the step the opening of the selected Journey is at, said while it loads.
+  const [journeyOpeningStep, setJourneyOpeningStep] = useState<JourneyOpeningStep>("conversation");
+  // CR375: the Journeys the app has created and is still setting up; in memory only.
+  // CR375: why the last setup message was not placed, when the briefing could not be brought up to date.
+  const [setupWriteError, setSetupWriteError] = useState<{ journeyId: string; message: string }>();
+  const [journeysBeingSetUp, setJourneysBeingSetUp] = useState<ReadonlySet<string>>(() => new Set());
   const [startingJourneyId, setStartingJourneyId] = useState<string | undefined>();
   const [journeyStartPhase, setJourneyStartPhase] = useState<string | undefined>();
   const [journeyStartError, setJourneyStartError] = useState<string | undefined>();
@@ -1826,7 +1832,12 @@ export function App({ model }: AppProps) {
     description: selectedJourneyItem.description,
     check: levelCheck,
   });
-  const setupOffer = journeySetupOffer({ read: levelBriefingStatus, check: levelCheck, level: selectedLevel });
+  const setupOffer = journeySetupOffer({
+    read: levelBriefingStatus,
+    check: levelCheck,
+    level: selectedLevel,
+    settingUp: journeysBeingSetUp.has(selectedJourney),
+  });
   // The panel's own reading of the briefing, so its line is the level of what the panel shows.
   const panelCheck = journeyBriefingRead.journeyId === selectedJourney && journeyBriefingRead.status === "ready"
     ? checkBriefing(journeyBriefingRead.content, selectedJourney, selectedJourneyLanguage)
@@ -1839,6 +1850,15 @@ export function App({ model }: AppProps) {
       check: panelCheck,
     }))
     : undefined;
+  // CR375 (CV-017.DS-006.US-1): Set up again from the Journey Briefing panel, and why not now, when it cannot.
+  const briefingSetUpAgain = {
+    onSetUpAgain: () => void setUpJourneyAgain(),
+    refusal: journeyThreadState.kind !== "ready"
+      ? "Start this Journey first: its first screen offers Start and set up."
+      : !draftBlank
+        ? "Empty the composer first: the message is placed there, never over your words."
+        : selectedRuntimeBusy ? "Wait until the agent has finished this turn." : undefined,
+  };
   // CR093: a bounded contract rejection has a cause the Navigator can act on. Name it above
   // the raw reason code instead of leaving only a generic persistence sentence.
   const mirrorCommitExplanation = mirrorCommitError
@@ -2746,6 +2766,7 @@ export function App({ model }: AppProps) {
     });
     if (!preserveReadyConversation) {
       setConversationLoaded(false);
+      setJourneyOpeningStep("conversation");
       setJourneyThreadState({ kind: "loading" });
     }
     setPiContextState("checking");
@@ -2791,6 +2812,8 @@ export function App({ model }: AppProps) {
           // CR114: the working set opens at the tail Pi retained at its last compaction — the
           // same context the agent is reasoning over. Earlier chapters stay durable and are
           // loaded only when the Navigator asks for them.
+          // CR375: the long part of opening a long Journey, so the opening says so.
+          setJourneyOpeningStep("history");
           const inspection = await inspectDedicatedPiTranscript(
             selectedJourney,
             classified.thread.threadId,
@@ -5037,12 +5060,36 @@ export function App({ model }: AppProps) {
     }, keptJourneyLanguage(journeyLanguageById, journeyId));
   }
 
-  // CV-017.DS-004.US-3: the level card's action. The same message as Start and set up, through the same
-  // function, and, like it, never over text the person already has in the composer.
-  function writeSetupMessage() {
+  // CR375: the app's Language and Working Agreement sections, in this version's text and in the language the
+  // Journey already has (the one this device keeps, else the one its Language section names, else the
+  // default for new Journeys), written before any setup message that relies on them. A Journey that never
+  // had them gets them; one that has them gets this version's; every other line of the briefing stays.
+  async function writeSetupSections(journeyId: string) {
+    const briefing = await readJourneyBriefing(journeyId);
+    const language = checkBriefing(briefing.content, journeyId, keptJourneyLanguage(journeyLanguageById, journeyId)).language ?? newJourneyDefault;
+    await writeWorkingAgreement(journeyId, language);
+    setJourneyBriefingReadNonce((nonce) => nonce + 1);
+  }
+
+  // CV-017.DS-004.US-3 and CR375 (CV-017.DS-006.US-1): the level card's action, Set up again in the
+  // Journey's menu and in its briefing. The same message as Start and set up, through the same function,
+  // after the app's sections are brought up to date, and, like it, never over text in the composer.
+  async function setUpJourneyAgain() {
     if (!placeOpeningOver(draftRef.current)) return;
-    setJourneyComposerDraft(selectedJourney, setupMessageFor(selectedJourney, selectedJourneyItem.name, selectedJourneyItem.description));
-    setOpeningPlacement({ journeyId: selectedJourney });
+    const journeyId = selectedJourney;
+    const journeyName = selectedJourneyItem.name;
+    const description = selectedJourneyItem.description;
+    setSetupWriteError(undefined);
+    try {
+      await writeSetupSections(journeyId);
+    } catch (error) {
+      setSetupWriteError({ journeyId, message: error instanceof Error ? error.message : String(error) });
+      return;
+    }
+    if (selectedJourneyRef.current !== journeyId || !placeOpeningOver(draftRef.current)) return;
+    setJourneyComposerDraft(journeyId, setupMessageFor(journeyId, journeyName, description));
+    setOpeningPlacement({ journeyId });
+    showConversation();
     focusComposer();
   }
 
@@ -5055,9 +5102,13 @@ export function App({ model }: AppProps) {
     const ownerJourneyName = selectedJourneyItem.name;
     const ownerJourneyDescription = selectedJourneyItem.description;
     setStartingJourneyId(ownerJourneyId);
-    setJourneyStartPhase("reserving_operation");
+    setJourneyStartPhase(setUp ? "writing_briefing" : "reserving_operation");
     setJourneyStartError(undefined);
     try {
+      // CR375: the setup message relies on the app's sections, which a Journey the app did not set up lacks
+      // and an older one has in an older version; a briefing that cannot be written stops the start.
+      if (setUp) await writeSetupSections(ownerJourneyId);
+      if (setUp && selectedJourneyRef.current === ownerJourneyId) setJourneyStartPhase("reserving_operation");
       const thread = await provisionNautilusJourneyThread(ownerJourneyId, ownerJourneyName, (phase) => {
         if (selectedJourneyRef.current === ownerJourneyId) setJourneyStartPhase(phase);
       });
@@ -6864,32 +6915,39 @@ export function App({ model }: AppProps) {
         return;
       }
       setJourneyAdminState("saving"); setJourneyAdminMessage(undefined);
-      await createJourneyWithGround({
-        prepare: prepareJourneyGround,
-        register: async (payload, onRefused) => {
-          const accepted = await executeJourneyMutation("create_journey", payload, true, onRefused);
-          if (accepted) setRevealJourneyId(typeof payload.slug === "string" ? payload.slug : null);
-          return accepted;
-        },
-        isRegistered: async (slug, folder) => registeredWithFolder(findJourneyById(await refreshJourneyRegistry(), slug), folder),
-        settle: settleJourneyGround,
-        // The Journey is selected as soon as the Core registers it, before the agreement is written, so what
-        // the not-started surface read first has none of it; reading again is what makes the offer appear.
-        writeAgreement: async (slug, language) => {
-          const written = await writeWorkingAgreement(slug, language);
-          setJourneyBriefingReadNonce((nonce) => nonce + 1);
-          return written;
-        },
-        keepLanguage: (slug, language) => setJourneyLanguageById((current) => ({ ...current, [slug]: language.code })),
-        progress: (message, phase) => { setJourneyRegistryRefreshState(phase === "done" ? "succeeded" : "idle"); setJourneyRegistryRefreshMessage(message); },
-        fail: (message) => { setJourneyAdminState("failed"); setJourneyAdminMessage(message); },
-        note: (message) => setJourneyAdminMessage((current) => (current ? `${current} ${message}` : message)),
-        report: (message) => { setJourneyRegistryRefreshState("failed"); setJourneyRegistryRefreshMessage(message); },
-      }, {
-        request: groundRequestFor({ ...intent, projectPath: journeyAdminFolderChoice === "existing" ? journeyAdminPath : "" }),
-        payload: intent,
-        language: journeyLanguageByCode(journeyAdminLanguage) ?? newJourneyDefault,
-      });
+      // CR375: marked before the Core registers it, because the Journey is selected then, and until its
+      // creation settles, so its surface waits instead of offering Start this Journey alone meanwhile.
+      setJourneysBeingSetUp((current) => new Set(current).add(intent.slug));
+      try {
+        await createJourneyWithGround({
+          prepare: prepareJourneyGround,
+          register: async (payload, onRefused) => {
+            const accepted = await executeJourneyMutation("create_journey", payload, true, onRefused);
+            if (accepted) setRevealJourneyId(typeof payload.slug === "string" ? payload.slug : null);
+            return accepted;
+          },
+          isRegistered: async (slug, folder) => registeredWithFolder(findJourneyById(await refreshJourneyRegistry(), slug), folder),
+          settle: settleJourneyGround,
+          // The Journey is selected as soon as the Core registers it, before the agreement is written, so what
+          // the not-started surface read first has none of it; reading again is what makes the offer appear.
+          writeAgreement: async (slug, language) => {
+            const written = await writeWorkingAgreement(slug, language);
+            setJourneyBriefingReadNonce((nonce) => nonce + 1);
+            return written;
+          },
+          keepLanguage: (slug, language) => setJourneyLanguageById((current) => ({ ...current, [slug]: language.code })),
+          progress: (message, phase) => { setJourneyRegistryRefreshState(phase === "done" ? "succeeded" : "idle"); setJourneyRegistryRefreshMessage(message); },
+          fail: (message) => { setJourneyAdminState("failed"); setJourneyAdminMessage(message); },
+          note: (message) => setJourneyAdminMessage((current) => (current ? `${current} ${message}` : message)),
+          report: (message) => { setJourneyRegistryRefreshState("failed"); setJourneyRegistryRefreshMessage(message); },
+        }, {
+          request: groundRequestFor({ ...intent, projectPath: journeyAdminFolderChoice === "existing" ? journeyAdminPath : "" }),
+          payload: intent,
+          language: journeyLanguageByCode(journeyAdminLanguage) ?? newJourneyDefault,
+        });
+      } finally {
+        setJourneysBeingSetUp((current) => withoutJourney(current, intent.slug));
+      }
     } else if (journeyAdminDialog.mode === "edit") {
       /**
        * Slice 4b: name, description and status are one `update_journey`, which Mirror core accepts
@@ -8503,6 +8561,20 @@ export function App({ model }: AppProps) {
                       >
                         View Journey Memory…
                       </button>
+                      {/* CR375 (CV-017.DS-006.US-1): the setup message again, after the app has changed. */}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => { setJourneyMenuOpen(false); void setUpJourneyAgain(); }}
+                        disabled={!draftBlank || selectedRuntimeBusy}
+                      >
+                        Set up this Journey again…
+                        {!draftBlank ? (
+                          <small className="journey-menu-reason">
+                            Empty the composer first: the message is placed there, never over your words.
+                          </small>
+                        ) : null}
+                      </button>
                       {/* CR190: navigating and resetting are different kinds of act (Navigator). */}
                       <div className="journey-menu-separator" role="separator" />
                       <button
@@ -8554,6 +8626,7 @@ export function App({ model }: AppProps) {
             briefingError={journeyBriefingRead.error}
             journeyLanguage={selectedJourneyLanguage}
             briefingLevelLine={panelLevelLine}
+            setUpAgain={briefingSetUpAgain}
             workspaceRoot={selectedJourneyItem.projectPath}
             homeDirectory={homeDirectory}
             storageChannel={runtimeChannel?.channel ?? "checking"}
@@ -8643,6 +8716,7 @@ export function App({ model }: AppProps) {
             state={journeyThreadState}
             starting={startingJourneyId === selectedJourney}
             startingPhase={journeyStartPhase}
+            openingStep={journeyOpeningStep}
             error={journeyStartError}
             onStart={journeyThreadState.kind === "absent" && journeyStart.canStart ? () => void startSelectedJourney() : undefined}
             startUnavailableReason={journeyThreadState.kind === "absent" ? journeyStart.unavailableReason : undefined}
@@ -8715,7 +8789,7 @@ export function App({ model }: AppProps) {
                 level={selectedLevel}
                 folder={workingFolder?.action.label}
                 composerHasText={!draftBlank}
-                onWriteSetupMessage={writeSetupMessage}
+                onWriteSetupMessage={() => void setUpJourneyAgain()}
               />
             ) : null}
             {messages.length === 0 && journeyThreadState.kind === "ready" && selectedConversationEntry?.kind === "desktop_conversation" ? (
@@ -8972,6 +9046,11 @@ export function App({ model }: AppProps) {
             />
           ) : null}
           {fileAttachmentError ? <p className="context-attachment-error" role="alert">{fileAttachmentError}</p> : null}
+          {setupWriteError?.journeyId === selectedJourney ? (
+            <section className="dedicated-turn-notice" role="alert">
+              The briefing could not be brought up to date, so the setup message was not placed: {setupWriteError.message}
+            </section>
+          ) : null}
           {voiceError ? <p className="context-attachment-error voice-error" role="alert">{voiceError}</p> : null}
           {voiceNotice ? <p className="voice-notice" role="status">{voiceNotice}</p> : null}
           {selectedCompactionNotice ? (

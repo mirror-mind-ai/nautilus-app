@@ -18,6 +18,8 @@ export function runtimeReadFailure(error: unknown): Extract<JourneyThreadDisplay
  */
 export type JourneySetup = {
   offer: "waiting" | "offered";
+  /** CR375: the app is still setting up a Journey it has just created (its folder, then its agreement). */
+  settingUp?: boolean;
   /** The folder the agent will work in, as the surface shows it. */
   folder?: string;
   onStartAndSetUp: () => void;
@@ -38,7 +40,41 @@ type Props = {
    */
   startUnavailableReason?: string;
   setup?: JourneySetup;
+  /** CR375: the step the reading of the conversation is at, while the Journey opens. */
+  openingStep?: JourneyOpeningStep;
 };
+
+/**
+ * CR375: where the opening of a Journey is. The conversation is read first; a long Journey spends most of
+ * its opening on the history after that; a Journey not started reads its briefing; one the app has just
+ * created waits for the app to finish setting it up.
+ */
+export type JourneyOpeningStep = "conversation" | "history" | "briefing" | "setting_up";
+
+function openingStepLabel(step: JourneyOpeningStep): string {
+  switch (step) {
+    case "conversation": return "Reading the conversation…";
+    case "history": return "Reading the conversation's history…";
+    case "briefing": return "Reading the Journey's briefing…";
+    case "setting_up": return "Setting up the Journey…";
+  }
+}
+
+/**
+ * CR375: one surface for every wait before a Journey can be used, so the person sees that something is
+ * happening and which step it is, and is never offered a choice the app has not settled yet. The bar is
+ * the one of starting a Journey; the surface arrives a moment late, so a quick opening does not flicker.
+ */
+export function JourneyOpening({ journeyName, step }: { journeyName: string; step: JourneyOpeningStep }) {
+  return (
+    <section className="journey-thread-state journey-opening" role="status" aria-live="polite" aria-busy="true">
+      <p className="eyebrow">Opening {journeyName}</p>
+      <h2>{openingStepLabel(step)}</h2>
+      {step === "setting_up" ? <p>Nautilus is writing its folder and its briefing. The way to start it comes next.</p> : null}
+      <div className="journey-thread-progress" aria-hidden="true"><span /></div>
+    </section>
+  );
+}
 
 export function JourneyThreadState({
   journeyName,
@@ -49,9 +85,10 @@ export function JourneyThreadState({
   onStart,
   startUnavailableReason,
   setup,
+  openingStep = "conversation",
 }: Props) {
   if (state.kind === "loading") {
-    return <section className="journey-thread-state" role="status"><p className="eyebrow">Nautilus conversation</p><h2>Checking Journey conversation…</h2></section>;
+    return <JourneyOpening journeyName={journeyName} step={openingStep} />;
   }
   if (state.kind === "inconsistent") {
     return (
@@ -94,14 +131,7 @@ export function JourneyThreadState({
     );
   }
   if (setup?.offer === "waiting") {
-    return (
-      <section className="journey-thread-state" role="status">
-        <p className="eyebrow">Nautilus conversation</p>
-        <h2>This Journey has not started in Nautilus</h2>
-        <p>{journeyName} does not yet have a dedicated Nautilus conversation.</p>
-        <p className="journey-thread-unavailable">Reading the Journey's briefing from Mirror…</p>
-      </section>
-    );
+    return <JourneyOpening journeyName={journeyName} step={setup.settingUp ? "setting_up" : "briefing"} />;
   }
   if (setup?.offer === "offered") {
     const enabled = Boolean(onStart);
@@ -145,6 +175,8 @@ export function JourneyThreadState({
 
 function provisioningPhaseLabel(phase?: string) {
   switch (phase) {
+    // CR375: Start and set up writes the app's sections into the briefing before anything else.
+    case "writing_briefing": return "Writing the Journey's briefing…";
     case "reserving_operation": return "Reserving dedicated generation…";
     case "creating_pi_session": return "Creating native Pi session…";
     case "creating_mirror_conversation": return "Creating Mirror conversation…";

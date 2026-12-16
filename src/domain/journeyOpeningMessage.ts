@@ -14,6 +14,14 @@
  * than the starting files, `project/readme.md` is filled in, the agent draws `icon.svg` and converts it to
  * `icon.png` with a tool the machine already has (the app converts nothing until DS-007, and that sentence
  * leaves with it), and the turn ends as the Working Agreement says.
+ *
+ * CR375 made it one message for every Journey and every time: a new one, one that existed before the app
+ * set Journeys up, and one set up again after the app changed. Each part of the 2026-12-01 text is kept as a
+ * point of the end state, under a rule that reaches it from wherever the Journey is (read and compare first,
+ * leave what meets it, add what is missing, change only what differs, move and delete nothing, and change
+ * nothing when nothing is missing), so sending it twice changes nothing the second time. A Journey with
+ * files of its own is mapped onto them instead of being given the ones the Working Agreement names, and
+ * the folder is no longer said to hold the starting files, which is true only of a new Journey.
  */
 
 import { appTextLanguage } from "./journeyWorkingAgreement";
@@ -51,12 +59,13 @@ export function openingMessage(facts: OpeningFacts, language: JourneyLanguage | 
     return sentences([
       `Vamos configurar a Journey "${facts.name}"${chain ? `, dentro de ${chain}` : ""}.`,
       description !== "" && `Eu a descrevo assim: "${description}".`,
-      folder !== "" && `A pasta dela é \`${folder}\`, onde o app já escreveu os arquivos iniciais.`,
-      `Leia o briefing dela com \`mirror identity get journey ${facts.id}\` e escreva-o inteiro, como diz o Working Agreement dele, mantendo o título, o Status e toda seção que você não escreveu. Faça a Description com um ou dois parágrafos de prosa, sem listas nem subtítulos. Acrescente uma seção \`## Agentic Field\` com os principais caminhos da pasta, o que cada um guarda e para que serve, e uma seção \`## Trails\` com as descobertas, decisões e documentos que vão orientar pedidos futuros, cada um com o caminho onde está documentado. Troque o Stage e o Current focus pelo que é verdadeiro agora.`,
-      "Se a pasta tiver mais do que os arquivos iniciais, liste-a até dois níveis antes, ignorando `node_modules` e caches. Se esta Journey tiver filhas, apenas nomeie-as e deixe o que é delas com elas. Preencha o `project/readme.md` com o que você entendeu da proposta, mantendo as seções dele.",
+      folder !== "" && `A pasta dela é \`${folder}\`.`,
+      `Esta mensagem pode ser enviada mais de uma vez: antes de mudar qualquer coisa, leia o briefing com \`mirror identity get journey ${facts.id}\`, liste a pasta até dois níveis, ignorando \`node_modules\` e caches, e compare com cada ponto abaixo: deixe o que já o atende, acrescente o que falta e mude só o que difere, mantendo as minhas palavras. Não mova, renomeie nem apague nada. Se tudo já atender, não mude nada e diga isso.`,
+      "O briefing está escrito inteiro, como diz o Working Agreement dele, mantendo o título, o Status e toda seção que você não escreveu: uma Description com um ou dois parágrafos de prosa, sem listas nem subtítulos; uma seção `## Agentic Field` com os principais caminhos da pasta, o que cada um guarda e para que serve; uma seção `## Trails` com as descobertas, decisões e documentos que orientam pedidos futuros, cada um com o caminho onde está documentado; e um Stage e um Current focus que dizem o que é verdadeiro agora.",
+      "Onde a pasta já guarda em arquivos próprios o que o Working Agreement lista, não crie os arquivos que ele nomeia: diga no Agentic Field qual arquivo dela guarda cada coisa. Onde houver `project/readme.md`, ele diz o que você entendeu da proposta, mantendo as seções dele. Se esta Journey tiver filhas, apenas nomeie-as.",
       "Desenhe um ícone para esta Journey em `icon.svg`, na raiz da pasta: um único símbolo central, quadrado, com `viewBox=\"0 0 1024 1024\"`, sem texto, sem imagens embutidas, sem referências externas nem scripts, com no máximo três cores sólidas sobre fundo transparente, legível em 32 px sobre fundo claro e escuro. Converta-o em `icon.png`, de 1024 por 1024 com fundo transparente, com uma ferramenta que esta máquina já tenha, sem instalar nada, e confira que os cantos ficaram transparentes; se não houver ferramenta, diga isso e deixe só o SVG. Se um dos dois arquivos já existir, não o substitua e me avise.",
       "O idioma desta Journey é português do Brasil (`pt-BR`): escreva nele e, daqui em diante, responda nele.",
-      "Termine este turno como diz o Working Agreement: diga o que mudou e recomende o próximo comando que eu posso dar.",
+      "Termine este turno como diz o Working Agreement: diga o que mudou e o que já estava no lugar, e recomende o próximo comando que eu posso dar.",
     ]);
   }
   const languageSentence = language
@@ -65,11 +74,12 @@ export function openingMessage(facts: OpeningFacts, language: JourneyLanguage | 
   return sentences([
     `Let's set up the Journey "${facts.name}"${chain ? `, under ${chain}` : ""}.`,
     description !== "" && `I describe it like this: "${description}".`,
-    folder !== "" && `Its folder is \`${folder}\`, where the app has already written the starting files.`,
-    `Read its briefing with \`mirror identity get journey ${facts.id}\` and write it whole, as its Working Agreement says, keeping its title, its Status and every section you did not write. Make the Description one or two paragraphs of prose, with no lists or headings. Add an \`## Agentic Field\` section with the main paths of the folder, what each holds and what it is for, and a \`## Trails\` section with the findings, decisions and documents that will guide future requests, each with the path where it is documented. Replace Stage and Current focus with what is true now.`,
-    "If the folder holds more than the starting files, list it two levels deep first, skipping `node_modules` and caches. If this Journey has children, only name them and leave what is theirs to them. Fill in `project/readme.md` from what you understood of the proposal, keeping its sections.",
+    folder !== "" && `Its folder is \`${folder}\`.`,
+    `This message can be sent more than once: before changing anything, read the briefing with \`mirror identity get journey ${facts.id}\`, list the folder two levels deep, skipping \`node_modules\` and caches, and compare it with each point below: leave what already meets it, add what is missing, and change only what differs, keeping my own words. Move, rename and delete nothing. If everything already meets it, change nothing and say so.`,
+    "The briefing is written whole, as its Working Agreement says, keeping its title, its Status and every section you did not write: a Description of one or two paragraphs of prose, with no lists or headings; an `## Agentic Field` section with the main paths of the folder, what each holds and what it is for; a `## Trails` section with the findings, decisions and documents that guide future requests, each with the path where it is documented; and a Stage and a Current focus that say what is true now.",
+    "Where the folder already keeps what the Working Agreement lists in files of its own, create none of the files it names: say in the Agentic Field which of its files holds each. Where it has `project/readme.md`, it says what you understood of the proposal, keeping its sections. If this Journey has children, only name them.",
     "Draw an icon for this Journey as `icon.svg` at the root of its folder: one central symbol, square with `viewBox=\"0 0 1024 1024\"`, no text, no embedded images, no external references or scripts, at most three solid colours on a transparent background, readable at 32 px on light and dark. Convert it to `icon.png`, 1024 by 1024 with a transparent background, using a tool this machine already has and installing nothing, and check that its corners are transparent; if there is no such tool, say so and keep only the SVG. If either file already exists, leave it and tell me.",
     languageSentence,
-    "End this turn as the Working Agreement says: tell me what changed and recommend the next command I can give.",
+    "End this turn as the Working Agreement says: tell me what changed and what was already in place, and recommend the next command I can give.",
   ]);
 }

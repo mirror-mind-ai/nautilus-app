@@ -60,10 +60,12 @@ describe("CV-017.DS-004.US-3 the card", () => {
 });
 
 describe("CV-017.DS-004.US-3 when the card shows", () => {
-  it("shows for a Journey the app set up that is not complete, and for no other", () => {
+  // CR375 (CV-017.DS-006.US-1): a Journey the app did not set up is shown the card too; its action writes
+  // the app's sections before the message.
+  it("shows for a Journey whose briefing was read and is not complete, whoever set it up, and for no other", () => {
     expect(levelCardVisible(checkBriefing(APP, "caderno"), levelOf(APP, "caderno"))).toBe(true);
     expect(levelCardVisible(checkBriefing(COMPLETE, "caderno"), levelOf(COMPLETE, "caderno"))).toBe(false);
-    expect(levelCardVisible(checkBriefing(OLD, "livro"), levelOf(OLD, "livro"))).toBe(false);
+    expect(levelCardVisible(checkBriefing(OLD, "livro"), levelOf(OLD, "livro"))).toBe(true);
     expect(levelCardVisible(undefined, journeyLevel({ ...ground }))).toBe(false);
   });
 });
@@ -88,10 +90,11 @@ describe("CV-017.DS-004.US-3 the placement in App.tsx and the panel", () => {
     expect(guard).toContain("levelCardVisible(levelCheck, selectedLevel)");
   });
 
+  // CR375: the card's action is Set up again, which brings the app's sections up to date first.
   it("fills the composer with the same message through the same function as Start and set up", () => {
-    expect(app).toContain("onWriteSetupMessage={writeSetupMessage}");
-    expect(app).toContain("function writeSetupMessage()");
-    const body = app.slice(app.indexOf("function writeSetupMessage()"), app.indexOf("function writeSetupMessage()") + 700);
+    expect(app).toContain("onWriteSetupMessage={() => void setUpJourneyAgain()}");
+    expect(app).toContain("async function setUpJourneyAgain()");
+    const body = app.slice(app.indexOf("async function setUpJourneyAgain()"), app.indexOf("async function setUpJourneyAgain()") + 1000);
     expect(body).toContain("setupMessageFor(");
     expect(body).toContain("placeOpeningOver(draftRef.current)");
   });

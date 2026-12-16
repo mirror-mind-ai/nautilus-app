@@ -25,7 +25,8 @@ describe("Journey thread readiness surface", () => {
 
   it("distinguishes invalid authority from a runtime read failure", () => {
     const loading = renderToStaticMarkup(createElement(JourneyThreadState, { journeyName: "Atelier", state: { kind: "loading" } }));
-    expect(loading).toContain("Checking Journey conversation");
+    // CR375: the opening surface, which says the step it is at.
+    expect(loading).toContain("Reading the conversation…");
     expect(loading).not.toContain("Atelier conversation");
     const inconsistent = renderToStaticMarkup(createElement(JourneyThreadState, { journeyName: "Atelier", state: { kind: "inconsistent", reasonCodes: ["invalid_record"] } }));
     expect(inconsistent).toContain("needs recovery");

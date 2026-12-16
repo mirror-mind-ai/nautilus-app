@@ -2,7 +2,7 @@
 
 # CR375: Set Up Any Journey, and Set It Up Again
 
-**Status:** captured 2026-12-16; read against the code, nothing built
+**Status:** in_progress 2026-12-16; the four slices built on branch `cr375-set-up-any-journey`, awaiting the Navigator's single validation in the dev app
 **Driver:** Navigator
 **Requested:** on 2026-12-16, in this Journey, for the next release: fill the gaps in setting up a Journey. A new Journey shows "Start this Journey" alone for a few seconds before "Start and set up" appears, long enough to press the wrong one; the Journeys of a Mirror the app connects to can only be started, never set up; and no Journey already in use can be set up again when the setup changes in a new version of the app, which needs a message that can be run more than once and does only the difference.
 
@@ -58,9 +58,38 @@ Four slices, each validated in the dev app before the next; slice 1 can ship alo
 
 **In every slice:** `npm run build`, the clean-environment suite, one commit per slice on the branch `cr375-set-up-any-journey`, and the exact dev command for the Navigator.
 
+## Decided
+
+On 2026-12-16 the Navigator accepted D1 to D4 as recommended, asked for one validation at the end instead of one per slice, and redrew slice 1: not a waiting rule for a new Journey only, but a loading animation for the opening of every Journey, which also answers a second friction, a long Journey that opened in silence for as long as its history took to read.
+
+D4 came out a little better than written: the language of the app's sections is the one this device keeps for the Journey, else the one its own `## Language` section already names (the briefing check reads it), and only then the default for new Journeys, so a Journey whose briefing is in Portuguese is never rewritten in English.
+
+## Built
+
+All four slices on the branch `cr375-set-up-any-journey`, in one commit, tests written first and seen failing in each.
+
+**Slice 1, the opening of a Journey.**
+- `src/app/JourneyThreadState.tsx`: `JourneyOpening`, one surface for every wait before a Journey can be used: "Opening <name>", the step (Reading the conversation…, Reading the conversation's history…, Reading the Journey's briefing…, Setting up the Journey…) and the moving bar of starting a Journey, `aria-busy`. It replaces "Checking Journey conversation…" and "Reading the Journey's briefing from Mirror…".
+- `src/app/App.tsx`: `journeyOpeningStep` follows the reading (`conversation`, then `history` before the Pi transcript is read, the long part of a long Journey); `journeysBeingSetUp` marks a Journey from before the Core registers it until its creation settles, failed or not.
+- `src/app/journeySetupOffer.ts`: a Journey being set up is `waiting`, whatever its briefing said before the agreement was written; `withoutJourney`.
+- `src/styles/app.css`: the surface arrives after 0.28 s, so a quick opening shows nothing but the conversation; no motion when the system asks for less.
+
+**Slice 2, the idempotent message (DS-006.TS-1).**
+- `src/domain/journeyOpeningMessage.ts`: one message for every case. After the facts, a rule: it can be sent more than once; read the briefing and list the folder first; compare with each point; leave what meets it, add what is missing, change only what differs, keeping the person's words; move, rename and delete nothing; if everything meets it, change nothing and say so. Then the 2026-12-01 text as points of the end state, and a new one: where the folder keeps what the Working Agreement lists in files of its own, create none of the named files and say in the Agentic Field which file holds each. The folder is no longer said to hold the starting files. The turn ends saying what changed and what was already in place. Under 400 words in each language, as before (390 to 397).
+
+**Slice 3, Start and set up for every Journey not started (DS-006.US-1).**
+- `journeySetupOffer` and `levelCardVisible` no longer ask whether the app set the Journey up; only a complete Journey keeps the single action, and a Journey without the app's sections can never be complete.
+- `writeSetupSections` (`App.tsx`): reads the briefing, writes the app's Language and Working Agreement sections in this version's text and in the Journey's language (D4), every other line kept, and reads the briefing again. Start and set up runs it before anything else ("Writing the Journey's briefing…"); a briefing that cannot be written stops the start and says why.
+
+**Slice 4, Set up again (DS-006.US-1).**
+- `setUpJourneyAgain` (`App.tsx`): brings the app's sections up to date, then places the message, only into an empty composer, and sends nothing; when the briefing cannot be written, a notice over the composer says the message was not placed and why. The level card uses it too.
+- Offered as "Set up this Journey again…" in the Journey's conversation menu (with its reason when the composer holds text) and in the Journey Briefing panel, which says before the click what it does, with the reason when it cannot (not started, composer not empty, a turn running).
+
+**Tests.** New: `cr375JourneyOpening.test.tsx`, `cr375IdempotentSetupMessage.test.ts`, `cr375SetUpAnyJourney.test.tsx` (20 tests). Changed, each with the reason in a comment: the exact texts of `cv017Ds004Ts1OpeningMessage.test.ts`; the rule for existing Journeys in `cv017Ds004Us1StartAndSetUp.test.tsx` and `cv017Ds004Us3LevelCard.test.tsx`; the loading text in `journeyThreadState.test.tsx`; the restart sequence in `journeyRuntimeIntegration.test.ts`. Suite 474 files, 4096 tests, 11 skipped; build green.
+
 ## Not Done
 
-Nothing built. Out of scope: noticing or repairing folder drift (DS-006.TS-2 and US-2), the canvas of day one (DS-005), the icon checked by the app (DS-007), and any change to how a Journey is created besides the order of its offer.
+Not validated in the dev app, and the idempotence probe (the same message sent twice on one Journey) has not been run: it needs a model. The Working Agreement's text still names the triad files; a Journey with files of its own is mapped onto them in its Agentic Field, the agreement itself is not reworded. Out of scope: noticing or repairing folder drift (DS-006.TS-2 and US-2), the canvas of day one (DS-005), the icon checked by the app (DS-007), and any change to how a Journey is created besides the order of its offer.
 
 ## Falsifier
 
