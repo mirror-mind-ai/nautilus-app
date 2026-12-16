@@ -2,7 +2,7 @@
 
 # CR374: Give the Conversation One Centred Reading Column
 
-**Status:** in_progress 2026-12-16; slices 1 and 3 built on branch `cr374-centred-conversation-column`, awaiting the Navigator's look in the dev app; slice 2 not started
+**Status:** done 2026-12-16 (Navigator: "pode fechar a CR374"); merged into `main` as `3130f8ad` (slice 1 `33b41cb0`, slice 3 `c1d6d797`); slice 2 not built, by the Navigator's choice
 **Driver:** Navigator
 **Requested:** on 2026-12-16, in this Journey: "Hoje há um espaço de padding grande na lateral direita do conteudo do chat no modo classico. No modo compacto o padding grande fica dos dois lados. Se eu escondo a sidebar ou uso monitores com muita horizontalidade, o chat fica feio encolhido no centro da tela." Asked for a design recommendation first, then for this CR and its plan.
 
@@ -82,7 +82,11 @@ Seen in the dev app after slice 1, on a window about 2040 px wide with the sideb
 
 ## Not Done
 
-Slice 1 seen by the Navigator in the dev app (one screenshot, 2026-12-16): centred and aligned, the sides wide on a wide window. Slice 3 not seen in the dev app. Slice 2 not started. Out of scope: the width of the sidebar, and the reading position of CR372.
+Slice 1 seen by the Navigator in the dev app (one screenshot, 2026-12-16): centred and aligned, the sides wide on a wide window. Slice 3 seen and validated by the Navigator in the dev app ("ficou ótimo com as 3 opções"). Out of scope: the width of the sidebar, and the reading position of CR372.
+
+## Slice 2, left out
+
+Not built, on the Navigator's word (2026-12-16): "eu acho que ficou bom do jeito que está. Nao acho que precisa de fatia 2 por enquanto". With Wide and Full a table or a code block mostly fits without scrolling, which was the slice's only reason. It stays a candidate: if, in Reading, tables and code come to be missed, open a new CR from the plan above (mark the row from the rendered content, never with `:has()`, whose rule the WebKit of macOS 12 drops silently).
 
 ## Falsifier
 
