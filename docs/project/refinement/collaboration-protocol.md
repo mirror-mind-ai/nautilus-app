@@ -35,3 +35,23 @@ outcomes. Git owns diffs, history, conflicts, collaboration, and recovery.
 trigger; `promoted` requires a Delivery target. Terminal CRs stay as history. Ordinary
 Git conflicts protect concurrent identity, focus, assignment, status, and narrative
 edits; semantic conflicts stop for Navigator resolution and are never settled from SQLite.
+
+## Light Route: a Pull Request That Arrives Complete
+
+Decided by the Navigator on 2026-12-16. A CR that only copies a Pull Request's description (problem,
+change, tests, what was not checked) adds a second record of the same thing. A Pull Request whose
+description already holds those, with its tests and a green CI, is integrated without a CR:
+
+1. The Driver reads the diff, checks it against `main` and checks the CI, and reports what changes for
+   the person who uses the app.
+2. Validation in the dev app happens only where the effect can be seen on the Navigator's machine.
+   An effect that exists only on another platform rests on the author's evidence and the CI.
+3. With the Navigator's word, the Pull Request is merged on GitHub (a merge commit, so the author is
+   credited), the merged `main` runs the suite in a clean environment, and the index records one line
+   under "Pull requests integrated without a CR", naming the PR and the merge commit.
+4. The release note of the version that carries it cites the PR.
+
+A CR is still opened when the Pull Request leaves a decision open (a defect it names and does not
+fix), when it is large or new enough to need the Navigator's choice before it enters, or when it
+collides with a capability under way.
+

@@ -650,3 +650,13 @@ The complete route is defined in the [Collaborative Refinement Protocol](collabo
   explicit RS target.
 - Git owns history, collaboration, conflict resolution, and recovery.
 - No document grants commit, push, merge, publication, or release authority.
+
+## Pull requests integrated without a CR
+
+The light route of `collaboration-protocol.md`. The pull request is the record; this table only places it.
+
+| PR | Title | Author | Merge | Integrated |
+|---|---|---|---|---|
+| #46 | Ship the MIT licence with the app | @rodrigoimmaginario | `5a1e5e18` | 2026-12-16 |
+| #49 | Read the person's Pi settings past a UTF-8 byte order mark, so MCP servers are not switched off silently | @rodrigoimmaginario | `4ba73b51` | 2026-12-16 |
+
