@@ -16,6 +16,16 @@ pub struct BuiltinResolution {
 /// `tool-search` are how the model reaches the servers' tools; `mcp` alone leaves them unreachable.
 const MCP_BUILTINS: [&str; 3] = ["mcp", "codemode", "tool-search"];
 
+const UTF8_BYTE_ORDER_MARK: &[u8] = b"\xEF\xBB\xBF";
+
+/// The person's `~/.pi/agent/settings.json`, read as Pi reads it: past a UTF-8 byte order mark,
+/// which Windows PowerShell 5 writes with `Set-Content -Encoding UTF8`. `None` when it cannot be read.
+fn read_pi_settings(settings_path: &Path) -> Option<Value> {
+    let bytes = fs::read(settings_path).ok()?;
+    let json = bytes.strip_prefix(UTF8_BYTE_ORDER_MARK).unwrap_or(&bytes);
+    serde_json::from_slice(json).ok()
+}
+
 /// CV-020.DS-002: `--no-extensions` turns Pi's built-ins off, so a turn names them back, except the
 /// ones the person switched off with `-builtin:<name>` in their user settings, which Pi on its own
 /// honours and an explicit `--extension` would override.
@@ -23,7 +33,7 @@ pub fn resolve_mcp_builtins(pi_agent_dir: &Path) -> BuiltinResolution {
     let mut resolution = BuiltinResolution { entries: Vec::new(), skipped: Vec::new() };
     let settings_path = pi_agent_dir.join("settings.json");
     let switched_off: Vec<String> = if settings_path.is_file() {
-        match fs::read(&settings_path).ok().and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok()) {
+        match read_pi_settings(&settings_path) {
             Some(settings) => settings
                 .get("extensions")
                 .and_then(Value::as_array)
@@ -68,7 +78,7 @@ fn resolve_settings_packages(pi_agent_dir: &Path, replaced: &[&str], resolution:
     if !settings_path.is_file() {
         return;
     }
-    let settings: Value = match fs::read(&settings_path).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok()) {
+    let settings = match read_pi_settings(&settings_path) {
         Some(value) => value,
         None => {
             resolution.skipped.push("Global Pi settings could not be read; installed extension packages were not loaded.".to_string());
@@ -341,6 +351,24 @@ mod tests {
         assert_eq!(builtins(&resolve_mcp_builtins(&agent)), vec!["builtin:codemode", "builtin:tool-search"]);
         write(&agent.join("settings.json"), r#"{"extensions":["-builtin:codemode","-builtin:tool-search","-builtin:llama.cpp"]}"#);
         assert_eq!(builtins(&resolve_mcp_builtins(&agent)), vec!["builtin:mcp"]);
+        fs::remove_dir_all(agent).unwrap();
+    }
+
+    /// Windows PowerShell 5 saves UTF-8 with a byte order mark (`Set-Content -Encoding UTF8`), and Pi
+    /// reads its own files past one. A settings file saved that way is the person's settings, not an
+    /// unreadable file: its packages load and its switches hold.
+    #[test]
+    fn settings_saved_with_a_byte_order_mark_are_read_as_pi_reads_them() {
+        let agent = fixture_dir("bom");
+        install_package(&agent, "pi-claude-bridge", &["./src/index.ts"]);
+        let settings = r#"{"packages":["npm:pi-claude-bridge"],"extensions":["-builtin:mcp"]}"#;
+        fs::write(agent.join("settings.json"), ["\u{feff}", settings].concat()).unwrap();
+        let extensions = resolve_global_pi_extensions(&agent);
+        assert_eq!(extensions.entries.len(), 1, "{:?}", extensions.skipped);
+        assert!(extensions.entries[0].ends_with("pi-claude-bridge/src/index.ts"));
+        let mcp = resolve_mcp_builtins(&agent);
+        assert_eq!(builtins(&mcp), vec!["builtin:codemode", "builtin:tool-search"]);
+        assert!(mcp.skipped.is_empty(), "{:?}", mcp.skipped);
         fs::remove_dir_all(agent).unwrap();
     }
 

@@ -135,6 +135,11 @@ honours it (no server starts, no `/mcp`). **With the D flags, the server starts 
 builtin:mcp` overrides the person's switch. A server with `"enabled": false` in `mcp.json` stays off under the D
 flags.
 
+On Windows (measured 2026-12-09 on v0.4.0-alpha.40): a `settings.json` saved with a UTF-8 byte order mark, as Windows
+PowerShell 5's `Set-Content -Encoding UTF8` writes it, was taken as unreadable. No MCP server started and no package
+extension loaded, the turn answered as usual, and the note saying so went to the turn's stderr, which the
+conversation does not show. Pi reads its own files past the mark (`mcp.json` included); the app now does too.
+
 ### 6 and 7. Not measured
 
 What the live view and the Activity show for a `codemode` call that holds an MCP call (the RPC shape is known,
