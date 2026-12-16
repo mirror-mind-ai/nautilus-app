@@ -1,0 +1,65 @@
+[< RS016](index.md)
+
+# CR371: Give the Agent PowerShell on Windows
+
+**Status:** captured 2026-12-16, waiting for selection, Driver and Delivery decisions
+**Driver:** —
+**Requested:** on 2026-12-16, in this Journey, from a Windows user's report that the agent's `bash` tool fails with `execvpe(/bin/bash) failed: No such file or directory`. The Navigator turned it from a support answer into a product change: "Vamos tratar isso não como um pedido de suporte que precisa ser respondido, mas como uma mudança necessária para usuários windows em geral." The proposal below was confirmed the same day: "ok, confirmo seguirmos o caminho proposto."
+
+## Friction
+
+On Windows the app embeds Node, the Core and Pi, but not the shell the agent acts with. Pi's `bash` tool takes whatever the machine has, so the same build is three different products:
+
+- **Git for Windows installed:** Pi finds `%ProgramFiles%\Git\bin\bash.exe` and everything works (issue #43, first half).
+- **No Git, no WSL:** every command answers "No bash shell found", and the agent goes on with the file tools and says the work is done (issue #43, second half, Start and set up in a clean Windows Sandbox).
+- **No Git, WSL installed without a distribution:** Pi falls back to the legacy `bash.exe` in `System32`, the WSL launcher, which fails with `execvpe(/bin/bash)` (the report of 2026-12-16). With a distribution, it would run, but inside Linux, away from the Journey's folder. Not observed.
+
+Git for Windows is therefore an unstated requirement of the product, and Start and set up, which runs `mirror` through the shell, breaks on the machines that lack it.
+
+## Read in the Code (2026-12-16), Not Run
+
+- Pi 1.4.0 resolves bash on Windows in this order (`dist/bundle/chunks/chunk-RISAW7OQ.js`, `getShellConfig`; `docs/windows.md`): `shellPath`, Git Bash under both `Program Files`, then `bash.exe` found by `where` on the process `PATH`. A path equal to `%SystemRoot%\System32\bash.exe` is treated as the legacy WSL launcher and fed over stdin.
+- A turn's `PATH` is the app's own list (`RuntimeChannelProfile::apply_to_command` in `src-tauri/src/runtime_channel.rs`), never the person's, and on Windows it ends with `System32`, `%SystemRoot%`, `Wbem` and `WindowsPowerShell\v1.0` (`system_tool_directories` in `src-tauri/src/platform.rs`). That is how the WSL launcher is found.
+- Pi 1.4.0 ships an optional `powershell` tool (`getPowerShellConfig`, same chunk): `pwsh.exe` on `PATH`, then `%ProgramFiles%\PowerShell\7\pwsh.exe`, then `powershell.exe` on `PATH`, then `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`, always with `-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command`. Windows PowerShell is on every Windows machine and already on the turn's `PATH`.
+- `mediated_turn_flags` (`src-tauri/src/main.rs`) gives a mediated turn `--no-approve --no-extensions` and the named extensions. No turn passes `--tools`; only the provisioning, title and other helper runs pass `--no-tools`.
+- Pi restores a resumed session's tools from its transcript (`_restoreToolsFromTranscript` in `dist/core/agent-session.js`), and `--tools` entries of the `+name`/`-name` form are applied on top of the restored set (`usesDefaultTools` and `defaultToolModifiers` in `dist/core/sdk.js`). The Nautilus always resumes the Conversation's session file, so a `defaultTools` change in `~/.pi/agent/settings.json` reaches only a new Conversation. That is the likely reason the user's settings change had no effect.
+- The embedded launchers are `mirror-host/bin/mirror` (POSIX) and `mirror-host/bin/mirror.cmd` (cmd and PowerShell), and the launcher folder comes first on the turn's `PATH` (CV-017.DS-002.TS-2), so `mirror …` resolves to `mirror.cmd` from PowerShell.
+- The working folder is already native: a turn runs in the Journey's folder (CR176). What breaks it in the report is the WSL launcher, not the app.
+
+## What Is Wanted (decided 2026-12-16)
+
+On Windows, every mediated turn passes `--tools -bash,+powershell`. The agent's shell becomes the one Windows guarantees, on every machine, whether Git for Windows is installed or not. The modifier form keeps the rest of the person's tool selection (`defaultTools`, MCP, `codemode`) and applies to Conversations that already exist, which `defaultTools` cannot do.
+
+The choice is one product for every Windows machine, not PowerShell only where Git Bash is missing. A conditional switch would leave the build meaning different things on different machines, which is the friction itself. The conditional form stays the fallback if the measurement below shows that PowerShell turns are clearly worse where Git Bash works today.
+
+macOS and Linux do not change. Compaction, titles and the helper runs, which call no tools, do not change.
+
+## Consequences
+
+- Git for Windows stops being a requirement. The README and the Windows guides that name it, if any, say so.
+- Issue #43 is resolved at its root: the shell Start and set up needs is always there. The warning #43 asked for, before sending, is no longer needed for the shell.
+- The first turn of an existing Conversation after the change misses the provider's prompt cache once, because the tool declarations are part of the prompt's prefix.
+- A user whose own settings already replace `bash` with `powershell` sees no difference.
+
+## Verify Before Building
+
+- A real mediated turn with the `powershell` tool in the Nautilus: the tool's calls and results render in the chat as `bash` ones do (no special case for `bash` was found in `src/`, but the screen was not seen).
+- The app's own Anthropic provider with this loadout. Its `SDK_TO_PI_TOOL_NAME` maps `bash` for the AskClaude path only; the provider path starts Claude Code with no tools of its own. Not run.
+- Start and set up on PowerShell: `mirror identity set journey <slug> --file …` through `mirror.cmd`, and the icon step (headless Edge), which the agent wrote in bash syntax with Git Bash.
+- Whether the briefings, prompts or agreements the app writes give the agent POSIX commands to run. Read only partially.
+- Windows PowerShell 5.1 against `pwsh` 7: quoting, `&&`, encoding of the output (UTF-8 against the console code page).
+- What Pi does when a resumed session's transcript names `bash` and the turn removes it: that the model is not left calling a tool that no longer exists.
+
+## Acceptance
+
+In a Windows machine with neither Git for Windows nor WSL, a new Journey's Start and set up completes: the briefing is written through `mirror`, the project files are filled, and the agent never says it lacked a shell. An existing Conversation, created before the change, runs its next turn with `powershell` and without `bash`. On a machine with Git for Windows, the same flow completes with `powershell` too. On macOS the turn's flags are unchanged, by test. Tests first, as in every behaviour change here.
+
+## Falsifier
+
+A Windows turn still declares `bash`; or a turn on a machine without Git or WSL fails to run `mirror`; or the agent's commands run outside the Journey's folder; or a macOS or Linux turn gains or loses a tool. Any of these reopens this CR.
+
+## Not Done
+
+- A shell of the app's own (a bundled bash or Git) is not considered: PowerShell is already on every machine.
+- `!` commands typed by the person do not exist in the Nautilus; Pi's editor commands keep using bash, out of scope.
+- A per-person switch back to bash is not part of this. If someone needs it, it is its own CR.
