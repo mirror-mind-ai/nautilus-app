@@ -910,6 +910,30 @@ mod tests {
         assert_eq!(with[1..], without[..]);
     }
 
+    /// A person's MCP server is most often started with `npx`, which the Node.js installer puts in
+    /// `%ProgramFiles%\nodejs`, or with a command winget installed (`uvx`), which winget links in
+    /// `%LOCALAPPDATA%\Microsoft\WinGet\Links`. A turn reaches both, and its `node` stays the
+    /// embedded one, ahead of the person's.
+    #[cfg(windows)]
+    #[test]
+    fn a_turn_on_windows_reaches_the_node_installers_npx_and_wingets_commands() {
+        let profile = RuntimeChannelProfile::for_home(RuntimeChannel::Development, Path::new("/Users/example"));
+        let mut command = Command::new("pi");
+        profile.apply_to_command(&mut command);
+        let value = command.get_envs().find(|(key, _)| *key == "PATH").and_then(|(_, value)| value).unwrap().to_os_string();
+        let path = std::env::split_paths(&value).collect::<Vec<_>>();
+        let position = |directory: &Path| path.iter().position(|entry| entry == directory);
+        let node_installer = PathBuf::from(std::env::var_os("ProgramFiles").unwrap()).join("nodejs");
+        let winget_links = PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap()).join("Microsoft").join("WinGet").join("Links");
+        let system32 = PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join("System32");
+        let embedded_node = position(&profile.node_bin.parent().unwrap().to_path_buf()).unwrap();
+        let installed_node = position(&node_installer).expect("the Node.js installer's folder");
+        let winget = position(&winget_links).expect("winget's links");
+        assert!(embedded_node < installed_node);
+        assert!(installed_node < position(&system32).unwrap());
+        assert!(winget < position(&system32).unwrap());
+    }
+
     #[test]
     fn detaches_turn_correlation_from_administrative_commands() {
         let profile = RuntimeChannelProfile::for_home(
