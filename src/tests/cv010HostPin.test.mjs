@@ -11,6 +11,7 @@ import {
   MIN_NODE_VERSION,
   PLATFORMS,
   bundleConfig,
+  bundleEntries,
   checkRuntime,
   materializeHost,
   stageBundle,
@@ -49,11 +50,20 @@ function fakeNodeArchive(dir, version, platform, reported = version) {
   return archive;
 }
 
-/** A fake official Node zip for Windows: `node-v<version>-win-x64/node.exe`, holding `bytes`. */
-function fakeWindowsNodeArchive(dir, version, bytes) {
+/**
+ * A fake official Node zip for Windows: `node-v<version>-win-x64/node.exe`, holding `bytes`, and
+ * with `withNpm` the rest of what the real zip holds beside it.
+ */
+function fakeWindowsNodeArchive(dir, version, bytes, { withNpm = false } = {}) {
   const top = `node-v${version}-win-x64`;
   mkdirSync(join(dir, "src", top), { recursive: true });
   writeFileSync(join(dir, "src", top, "node.exe"), bytes);
+  if (withNpm) {
+    for (const file of ["LICENSE", "npm.cmd", "npx.cmd", "npm", "npx", "npm.ps1", "corepack.cmd", "node_modules/npm/bin/npx-cli.js", "node_modules/npm/package.json", "node_modules/corepack/package.json"]) {
+      mkdirSync(dirname(join(dir, "src", top, file)), { recursive: true });
+      writeFileSync(join(dir, "src", top, file), `${file}\n`);
+    }
+  }
   const archive = join(dir, nodeArchiveName(version, "win-x64"));
   execFileSync(systemTar(), ["--format", "zip", "-cf", archive, "-C", join(dir, "src"), top]);
   return archive;
@@ -279,6 +289,39 @@ describe("the 0.3 runtime pin", { timeout: 30_000 }, () => {
     expect(existsSync(join(bundle, "node_modules", "mirror-mind", "lib", "desktop.js"))).toBe(true);
     expect(readdirSync(join(work, "bundle"))).toEqual([platform]);
     expect(BUNDLE_ENTRIES).not.toContain("node/include");
+  });
+
+  // A person's MCP server is most often `"command": "npx"`, and most people who use Mirror on Windows
+  // have no Node of their own. The Windows bundle carries npm and npx beside node.exe, as the Windows
+  // zip ships them (plain files there; symlinks in the POSIX archives, which staging refuses).
+  it("carries npm and npx beside Node on Windows only", () => {
+    expect(bundleEntries("win-x64")).toEqual(expect.arrayContaining(["node/node.exe", "node/npm.cmd", "node/npx.cmd", "node/node_modules/npm"]));
+    for (const platform of PLATFORMS.filter((name) => name !== "win-x64")) {
+      expect(bundleEntries(platform).filter((entry) => entry.startsWith("node/"))).toEqual(["node/bin/node", "node/LICENSE"]);
+    }
+  });
+
+  it.skipIf(!tarWritesZip())("stages a Windows runtime with npm and npx, and npm's global folder outside the app's own", async () => {
+    const work = mkdtempSync(join(tmpdir(), "mirror-host-stage-win-"));
+    const platform = "win-x64";
+    const archive = fakeWindowsNodeArchive(work, pin.node.version, "the Node of this version", { withNpm: true });
+    const realPin = { ...pin, node: { ...pin.node, platforms: { ...pin.node.platforms, [platform]: { ...pin.node.platforms[platform], sha256: sha256File(archive) } } } };
+    const outDir = join(work, "runtime", platform);
+    await materializeHost({
+      root, pin: realPin, platform, outDir, runVersionCheck: false,
+      fetchArchive: async (_url, destination) => writeFileSync(destination, readFileSync(archive)),
+    });
+    const bundle = join(work, "bundle", platform);
+    stageBundle({ root, pin: realPin, platform, runtimeDir: outDir, outDir: bundle });
+    // corepack, the POSIX shell launchers and the PowerShell ones stay behind.
+    expect(readdirSync(join(bundle, "node")).sort()).toEqual(["LICENSE", "node.exe", "node_modules", "npm.cmd", "npx.cmd"]);
+    expect(readdirSync(join(bundle, "node", "node_modules"))).toEqual(["npm"]);
+    expect(existsSync(join(bundle, "node", "node_modules", "npm", "bin", "npx-cli.js"))).toBe(true);
+    // As the Node.js installer sets it: without this, `npm install -g` writes beside node.exe, inside
+    // the folder the app's installer owns and rewrites at every update.
+    expect(readFileSync(join(bundle, "node", "node_modules", "npm", "npmrc"), "utf8")).toBe("prefix=${APPDATA}\\npm\n");
+    // The runtime a development run uses is left as the archive shipped it.
+    expect(existsSync(join(outDir, "node", "node_modules", "npm", "npmrc"))).toBe(false);
   });
 
   // CV-016.DS-002.TS-2: Linux lays out, checks and stages as the other POSIX platforms do: the
