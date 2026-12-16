@@ -2,7 +2,7 @@
 
 # CR373: Remove the Invocation Mode Option
 
-**Status:** captured 2026-12-16; read against the code, nothing built
+**Status:** in_progress 2026-12-16; built on branch `cr373-remove-invocation-mode` with the smaller option (the select goes, the route stays for safe test mode); awaiting the Navigator's validation in the dev app
 **Driver:** Navigator
 **Requested:** on 2026-12-16, in this Journey, after validating the display choices of PR #52 in Settings › Advanced: "Crie uma CR para removermos a opção do Advanced 'Invocation mode' (a não ser que seja realmente necessária)."
 
@@ -26,9 +26,20 @@ Read from the code on 2026-12-16. Whether Raw is still used by anyone was not me
 3. **Tests first:** an old `raw` in the settings file opens as `mirror` (and is written back as `mirror` on the next save); Settings › Advanced has no Invocation mode; safe test mode still runs.
 4. **Validate in the dev app:** Advanced no longer shows the select; a settings file holding `raw` opens without error and runs a mediated turn.
 
+## Built
+
+The Navigator chose, on 2026-12-16, the smaller option: "construa a CR373 só com o select".
+
+- **Measured (step 2).** The agent settings of the installed app and of the dev app both say `mirror`; no `raw` is stored on this machine. Other people's files were not measured, so the compatibility below is not optional.
+- `src/app/App.tsx`: the Invocation mode select, its two notes and `chooseInvocationMode` are gone from Settings › Advanced. The state that carries the stored mode into a turn stays.
+- `src/domain/agentProfile.ts`: `parseInvocationMode` still accepts `mirror` and `raw` (anything else is still refused) and returns `mirror`, so a settings file written while Raw could be chosen opens on the Mirror runtime route and the next save writes `mirror`. `setInvocationMode`, which only the select used, is removed.
+- The Rust validator (`agent_settings.rs`) already accepts both values and is unchanged.
+- Safe test mode keeps its `raw` route (`safeTestProviderConfig`); nothing about it changed.
+- Tests, written first and seen failing: `agentProfile.test.ts` (an old `raw` opens as `mirror`, is written back as `mirror`, an unknown mode is still refused) and `cr373InvocationModeRemoved.test.ts`, which replaces `cr292InvocationModeAdvanced.test.ts` (Advanced offers no mode, no function writes it alone, the other options remain). The census of `persistAgentSettings` callers in `agentProfileSettings.test.ts` goes from ten to nine.
+
 ## Not Done
 
-Nothing built. Out of scope: safe test mode itself, which stays under Diagnostics.
+Not validated in the dev app. The `raw` route in the code (task-packet prompt, non-RPC path, `AgentInvocationMode`) stays, for safe test mode; removing it altogether is a follow-up if the Navigator wants it. Out of scope: safe test mode itself, which stays under Diagnostics.
 
 ## Falsifier
 
