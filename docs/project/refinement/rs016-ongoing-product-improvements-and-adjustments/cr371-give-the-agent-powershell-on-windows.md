@@ -2,8 +2,8 @@
 
 # CR371: Give the Agent PowerShell on Windows
 
-**Status:** captured 2026-12-16, waiting for selection, Driver and Delivery decisions
-**Driver:** —
+**Status:** in_progress 2026-12-16; built on branch `cr371-powershell-on-windows`, waiting for its run on Windows
+**Driver:** Navigator (validates on a Windows machine); the agent builds
 **Requested:** on 2026-12-16, in this Journey, from a Windows user's report that the agent's `bash` tool fails with `execvpe(/bin/bash) failed: No such file or directory`. The Navigator turned it from a support answer into a product change: "Vamos tratar isso não como um pedido de suporte que precisa ser respondido, mas como uma mudança necessária para usuários windows em geral." The proposal below was confirmed the same day: "ok, confirmo seguirmos o caminho proposto."
 
 ## Friction
@@ -57,6 +57,21 @@ In a Windows machine with neither Git for Windows nor WSL, a new Journey's Start
 ## Falsifier
 
 A Windows turn still declares `bash`; or a turn on a machine without Git or WSL fails to run `mirror`; or the agent's commands run outside the Journey's folder; or a macOS or Linux turn gains or loses a tool. Any of these reopens this CR.
+
+## Decisions (2026-12-16)
+
+- D1: the agent builds it and the Navigator validates it on a Windows machine.
+- D2: it enters alpha.42 only if validated on Windows; if the run does not fit before the release, the release goes out without it.
+- D3: the release note says that the first turn of an existing Conversation after the change misses the provider's prompt cache once.
+
+## Built (2026-12-16)
+
+- `windows_shell_tool_flags(windows: bool)` in `src-tauri/src/main.rs` returns `--tools -bash,+powershell` on Windows and nothing elsewhere. The mediated turn calls it with `cfg!(windows)` right after `mediated_turn_flags`, whose signature and tests do not change. The helper runs (titles, compaction, provisioning, the model catalog) keep `--no-tools`.
+- Tests first: Windows gets the list; macOS and Linux get nothing; the turn is the one caller, right after its extensions. They failed before the function existed.
+- Read in Pi 1.4.0, not run: `--tools` takes the next argument whatever it starts with (`dist/cli/args.js`), so `-bash,+powershell` is not read as another option; `getToolListError` (`dist/core/settings-manager.js`) accepts a list made only of `+name`/`-name` entries with exact names.
+- The guides: only `docs/windows/manual-build.md` names Git for Windows, as a tool to build the app, not to use it, so it stays. No user guide speaks of a shell on Windows.
+
+Nothing of this has run on Windows, and the checks of "Verify Before Building" are still open: they are what the run on Windows answers.
 
 ## Not Done
 
