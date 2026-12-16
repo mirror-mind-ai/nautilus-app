@@ -661,3 +661,4 @@ The light route of `collaboration-protocol.md`. The pull request is the record; 
 | #46 | Ship the MIT licence with the app | @rodrigoimmaginario | `5a1e5e18` | 2026-12-16 |
 | #49 | Read the person's Pi settings past a UTF-8 byte order mark, so MCP servers are not switched off silently | @rodrigoimmaginario | `4ba73b51` | 2026-12-16 |
 | #51 | Keep a Journey's conversation when its interrupted request was files alone | @rodrigoimmaginario | `e9707bf8` | 2026-12-16, validated by the Navigator in the dev app |
+| #48 | Windows: a turn reaches the Node.js installer's npx and winget's commands, so MCP servers start | @rodrigoimmaginario | `def28217` | 2026-12-16, on the author's Windows evidence and green Windows CI (the macOS job was cancelled without a runner; the change is `cfg(windows)`) |
