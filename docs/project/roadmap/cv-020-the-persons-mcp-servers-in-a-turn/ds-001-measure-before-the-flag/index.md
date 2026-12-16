@@ -128,6 +128,13 @@ the session's folder). In the app, `PATH` is `runtime_search_directories`. On th
 are in `/usr/local/bin`, which is on that list. Whether a Homebrew-on-Apple-Silicon or a version-manager install is
 found is read from the list, not measured.
 
+On Windows (measured 2026-12-09 in Windows Sandbox on v0.4.0-alpha.40, a test server reached five ways): a bare
+command starts from `%APPDATA%\npm`, `~\.local\bin` (the uv installer's `uvx`) and `~\.pi\agent\bin`, as an `.exe` or
+a `.cmd`; a command named by its full path starts from anywhere. `npx` from the Node.js installer did not start:
+`%ProgramFiles%\nodejs` was not on the list, nor was `%LOCALAPPDATA%\Microsoft\WinGet\Links` (winget's `uvx`), and the
+person's own `PATH` never reaches a turn. Both folders are now on the list, after the embedded Node, so a turn's `node`
+is still the embedded one.
+
 ### Found on the way: the person's own switch
 
 `~/.pi/agent/settings.json` with `"extensions": ["-builtin:mcp"]` is how a person turns MCP off in Pi. Pi on its own
