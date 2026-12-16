@@ -8,6 +8,7 @@
 
 import type { JourneyListSort } from "../domain/journeyActivity";
 import { parseJourneyListSort, parseJourneysLayout, parseSidebarView, type JourneysLayout, type SidebarView } from "./sidebarView";
+import { parseUsageLimitsDisplay, type UsageLimitsDisplay } from "../domain/usageLimitsDisplay";
 
 export type ApplicationLayout = "classic" | "compact";
 
@@ -16,6 +17,7 @@ const JOURNEYS_LAYOUT_KEY = "mirror-desktop:journeys-layout:v1";
 const JOURNEY_LIST_SORT_KEY = "mirror-desktop:journey-list-sort:v1";
 const LAYOUT_KEY = "mirror-desktop:application-layout:v1";
 const PROMPT_CACHE_KEY = "mirror-desktop:prompt-cache-notices:v1";
+const USAGE_LIMITS_DISPLAY_KEY = "mirror-desktop:usage-limits-display:v1";
 
 /**
  * CR365: the view the full sidebar shows. Activity until another is chosen: the choice the earlier
@@ -83,6 +85,23 @@ export function loadPromptCacheNotices(channel: string): boolean {
 export function savePromptCacheNotices(channel: string, shown: boolean): void {
   try {
     window.localStorage.setItem(`${PROMPT_CACHE_KEY}:${channel}`, shown ? "on" : "off");
+  } catch {
+    // The choice in memory remains usable when persistence is unavailable.
+  }
+}
+
+/** How the usage limits are shown (Settings › Advanced): None until the person chooses another. */
+export function loadUsageLimitsDisplay(channel: string): UsageLimitsDisplay {
+  try {
+    return parseUsageLimitsDisplay(window.localStorage.getItem(`${USAGE_LIMITS_DISPLAY_KEY}:${channel}`));
+  } catch {
+    return "none";
+  }
+}
+
+export function saveUsageLimitsDisplay(channel: string, display: UsageLimitsDisplay): void {
+  try {
+    window.localStorage.setItem(`${USAGE_LIMITS_DISPLAY_KEY}:${channel}`, display);
   } catch {
     // The choice in memory remains usable when persistence is unavailable.
   }

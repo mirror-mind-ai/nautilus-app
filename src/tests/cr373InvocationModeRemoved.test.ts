@@ -28,6 +28,7 @@ describe("CR373: Settings no longer offers the invocation mode", () => {
 
   it("keeps the other options of Advanced", () => {
     expect(advanced).toContain("Prompt cache notices");
+    expect(advanced).toContain("Usage limits");
   });
 
   it("has no way left to write the mode alone", () => {

@@ -402,6 +402,12 @@ import { readJourneyMemories } from "./journeyMemoryStorage";
 import { JourneyMemoryPanel, type JourneyMemoryPanelStatus } from "./JourneyMemoryPanel";
 import { memoryConversationTarget, type JourneyMemory, type MemoryConversationTarget } from "../domain/journeyMemory";
 import { PromptCacheNotice } from "./PromptCacheNotice";
+import { ModelUsageLimits } from "./ModelUsageLimits";
+import { UsageLimitsInline, UsageLimitsRing } from "./ComposerUsageLimits";
+import { USAGE_LIMITS_DISPLAYS, parseUsageLimitsDisplay, usageLimitsDisplayShows, type UsageLimitsDisplay } from "../domain/usageLimitsDisplay";
+import { UsageLimitsTrigger } from "./UsageLimitsDetails";
+import { loadUsageLimits, saveUsageLimits } from "./usageLimitsStorage";
+import { isUsageLimitRefusal, recordUsageLimitRefusal, recordUsageLimitsReading, usageLimitsView, type UsageLimitsByProvider } from "../domain/usageLimits";
 import { lastModelCallAtOf, promptCacheReceiptOf, type PromptCacheReceipt } from "../domain/promptCacheNotice";
 import type { BriefingReadStatus } from "../domain/journeyBriefing";
 import { JourneyCanvasSurface } from "./JourneyCanvasSurface";
@@ -685,6 +691,8 @@ import {
   saveSidebarView,
   type ApplicationLayout,
   loadPromptCacheNotices,
+  loadUsageLimitsDisplay,
+  saveUsageLimitsDisplay,
   savePromptCacheNotices,
 } from "./sidebarPresentationStorage";
 import type { JourneysLayout, SidebarView } from "./sidebarView";
@@ -1236,13 +1244,20 @@ export function App({ model }: AppProps) {
   const [applicationLayout, setApplicationLayout] = useState<ApplicationLayout>("classic");
   // Prompt cache notices: an advanced reading, off by default (Navigator, 2026-11-24).
   const [promptCacheNotices, setPromptCacheNotices] = useState(false);
+  // How the usage limits are shown: None until the person chooses another (Navigator, 2026-12-16).
+  const [usageLimitsDisplay, setUsageLimitsDisplay] = useState<UsageLimitsDisplay>("none");
   useEffect(() => {
     setSidebarView(loadSidebarView(presentationChannel));
     setJourneysLayout(loadJourneysLayout(presentationChannel));
     setJourneyListSort(loadJourneyListSort(presentationChannel));
     setApplicationLayout(loadApplicationLayout(presentationChannel));
     setPromptCacheNotices(loadPromptCacheNotices(presentationChannel));
+    setUsageLimitsDisplay(loadUsageLimitsDisplay(presentationChannel));
   }, [presentationChannel]);
+  const chooseUsageLimitsDisplay = (display: UsageLimitsDisplay) => {
+    setUsageLimitsDisplay(display);
+    saveUsageLimitsDisplay(presentationChannel, display);
+  };
   const choosePromptCacheNotices = (shown: boolean) => {
     setPromptCacheNotices(shown);
     savePromptCacheNotices(presentationChannel, shown);
@@ -1250,6 +1265,12 @@ export function App({ model }: AppProps) {
   // What the last turn of each conversation did with the model's cache, from the usage its first
   // call reported; and the notice the person put aside, until the next turn ends.
   const [promptCacheReceipts, setPromptCacheReceipts] = useState<Record<string, PromptCacheReceipt | undefined>>({});
+  // The usage limits belong to a provider's account, not to a Journey: a reading taken in one
+  // conversation is true for every other that uses the same provider.
+  const [usageLimits, setUsageLimits] = useState<UsageLimitsByProvider>(loadUsageLimits);
+  useEffect(() => {
+    saveUsageLimits(usageLimits);
+  }, [usageLimits]);
   const [promptCacheNoticeDismissed, setPromptCacheNoticeDismissed] = useState<string | undefined>(undefined);
   const chooseSidebarView = (view: SidebarView) => {
     setSidebarView(view);
@@ -1849,6 +1870,19 @@ export function App({ model }: AppProps) {
     () => projectAgentProfile(providerConfig, effectiveAgentProfile),
     [effectiveAgentProfile, providerConfig],
   );
+  const selectedModelProvider = effectiveAgentProfile.model.provider;
+  // The window of the selected model's account that is reached, for the failure line of a refused turn.
+  const reachedUsageLimit = usageLimitsView(usageLimits[selectedModelProvider], Date.now() / 1000)?.windows.find((window) => window.state === "limit");
+  // The compact displays sit in the composer's footer beside the model; the line ones under the composer.
+  // Each opens the details window, and none is drawn, nor focusable, while it has nothing to show.
+  const usageLimitsShown = usageLimitsDisplayShows(usageLimitsDisplay, usageLimitsView(usageLimits[selectedModelProvider], Date.now() / 1000));
+  const composerUsageLimits = usageLimitsShown && (usageLimitsDisplay === "inline" || usageLimitsDisplay === "ring") ? (
+    <UsageLimitsTrigger limits={usageLimits} selectedProvider={selectedModelProvider} placement="footer">
+      {usageLimitsDisplay === "inline"
+        ? <UsageLimitsInline limits={usageLimits[selectedModelProvider]} />
+        : <UsageLimitsRing limits={usageLimits[selectedModelProvider]} />}
+    </UsageLimitsTrigger>
+  ) : undefined;
   const selectedCanSteer = isStreaming
     && agentRun.status === "running"
     && !isFinalizingTurn
@@ -4417,6 +4451,7 @@ export function App({ model }: AppProps) {
     let promptCacheUsagePending = true;
     const promptCachePreviousCallAt = lastModelCallAtOf(baseConversation.messages);
     const promptCacheConversationId = baseConversation.id;
+    const turnModelProvider = effectiveAgentProfile.model.provider;
     let rawLiveOutput = "";
     let runReachedAgent = false;
     let workActivityRecorded = false;
@@ -4500,6 +4535,14 @@ export function App({ model }: AppProps) {
               diagnostics.push(`Could not persist the admitted compatibility projection: ${error instanceof Error ? error.message : String(error)}`);
             }
           }
+        }
+        if (event.type === "usage_limits") {
+          setUsageLimits((current) => recordUsageLimitsReading(current, event.reading));
+        }
+        // A refusal carries no reading (Pi drops the refused response's headers), so it is recorded
+        // for the turn's provider and read against the last reading that provider gave.
+        if (event.type === "usage_limit_refusal" || (event.type === "error" && isUsageLimitRefusal(event.message))) {
+          setUsageLimits((current) => recordUsageLimitRefusal(current, turnModelProvider, Date.now() / 1000));
         }
         if (event.type === "context_usage") {
           if (promptCacheUsagePending && !event.usage.estimated) {
@@ -8857,12 +8900,12 @@ export function App({ model }: AppProps) {
           ) : null}
           {/* CR159: the journal's detail (CR054's stream-error path) stays first; the transcript leaf is
               the fallback for the refusal that arrived as an assistant entry and never reached the journal. */}
-          {showInactiveNativeAttemptNotice ? <InterruptedNativeAttemptNotice providerFailure={interruptedProviderFailure ?? inactiveNativeAttempt?.providerFailure} onOpenModelProviders={openModelProviders} /> : null}
+          {showInactiveNativeAttemptNotice ? <InterruptedNativeAttemptNotice providerFailure={interruptedProviderFailure ?? inactiveNativeAttempt?.providerFailure} onOpenModelProviders={openModelProviders} reachedUsageLimit={reachedUsageLimit} /> : null}
           {durableInterruptedTurn && !isStreaming && !showInactiveNativeAttemptNotice ? (
             <section className="dedicated-turn-notice" role="alert">
               <strong>Previous turn was interrupted</strong>
               <p>The durable journal retained the interruption without inventing a response. Your next message can start a new turn.</p>
-              {interruptedProviderFailure ? <ProviderFailureLine failure={interruptedProviderFailure} onOpenModelProviders={openModelProviders} /> : null}
+              {interruptedProviderFailure ? <ProviderFailureLine failure={interruptedProviderFailure} onOpenModelProviders={openModelProviders} reachedUsageLimit={reachedUsageLimit} /> : null}
             </section>
           ) : null}
           {showRetainedLeaseNotice ? (
@@ -9027,6 +9070,7 @@ export function App({ model }: AppProps) {
                 thinkingLabel={visibleThinkingLabel(effectiveProviderConfig, effectiveAgentProfile.thinkingLevel)}
                 onSelectProviderModel={() => setModelIntentMenuOpen((open) => !open)}
                 providerSelectionDisabled={agentSettingsState === "saving"}
+                usageLimits={composerUsageLimits}
                 selectionScope={modelSelectionScope}
                 liveRunProviderModel={liveRunProviderModel}
                 liveRunModelDisplayName={liveRunProviderModel
@@ -9138,6 +9182,11 @@ export function App({ model }: AppProps) {
               </div>
             </div>
           </div>
+          {usageLimitsShown && (usageLimitsDisplay === "line" || usageLimitsDisplay === "line-near-limit") ? (
+            <UsageLimitsTrigger limits={usageLimits} selectedProvider={selectedModelProvider} placement="line">
+              <ModelUsageLimits limits={usageLimits[selectedModelProvider]} onlyNearLimit={usageLimitsDisplay === "line-near-limit"} />
+            </UsageLimitsTrigger>
+          ) : null}
         </section>
       </section>
 
@@ -9998,6 +10047,16 @@ export function App({ model }: AppProps) {
                     Above the composer of a long conversation: when the next message is likely to re-read all of it, because the model's
                     prompt cache lasts about five minutes after its last answer, with the option to compact before a pause; and after a
                     turn, what the model's usage says it did. Off by default; it never compacts by itself.
+                  </p>
+                  <label className="provider-field">
+                    Usage limits
+                    <select value={usageLimitsDisplay} onChange={(event) => chooseUsageLimitsDisplay(parseUsageLimitsDisplay(event.target.value))}>
+                      {USAGE_LIMITS_DISPLAYS.map((display) => <option key={display.id} value={display.id}>{display.label}</option>)}
+                    </select>
+                  </label>
+                  <p className="provider-note">
+                    How much of the selected model's subscription is used, and when it resets, as its provider's last answer said.
+                    Shown for Claude and ChatGPT sign-ins; a model whose provider says nothing of usage shows nothing. None by default.
                   </p>
                   {agentSettingsState === "error" && agentSettingsMessage ? <p className="settings-error" role="alert">{agentSettingsMessage}</p> : null}
                 </section>

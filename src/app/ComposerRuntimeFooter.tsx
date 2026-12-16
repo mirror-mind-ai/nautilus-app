@@ -34,6 +34,8 @@ type ComposerRuntimeFooterProps = {
   onInitializeContext?: () => void;
   onSelectProviderModel?: () => void;
   providerSelectionDisabled?: boolean;
+  /** The compact display of the usage limits chosen in Settings > Advanced, beside the model. */
+  usageLimits?: ReactNode;
   /** CR090: whether the displayed selection reaches the live turn or only the next one. */
   selectionScope?: ModelSelectionScope;
   /** Model the live turn started with, shown so the difference is legible. */
@@ -125,6 +127,7 @@ export function ComposerRuntimeFooter({
   contextMenuOpen = false,
   contextMenuWrapRef,
   compacting = false,
+  usageLimits,
 }: ComposerRuntimeFooterProps) {
   const reading = projectContextReading({
     state: contextState,
@@ -241,6 +244,12 @@ export function ComposerRuntimeFooter({
             {providerModelMenu}
           </div>
         ) : <span>{activeIntentLabel ?? visibleModelName}</span>}
+        {usageLimits ? (
+          <>
+            <span className="composer-runtime-separator" aria-hidden="true">·</span>
+            {usageLimits}
+          </>
+        ) : null}
       </div>
     </div>
   );
