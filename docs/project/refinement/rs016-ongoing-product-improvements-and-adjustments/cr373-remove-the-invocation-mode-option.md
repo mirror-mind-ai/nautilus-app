@@ -2,7 +2,7 @@
 
 # CR373: Remove the Invocation Mode Option
 
-**Status:** in_progress 2026-12-16; built on branch `cr373-remove-invocation-mode` with the smaller option (the select goes, the route stays for safe test mode); awaiting the Navigator's validation in the dev app
+**Status:** done 2026-12-16 (Navigator: "pode fechar a CR373"); merged into `main` as `3befe128` (code `aa49f661`, `main` brought in by `f639af79`)
 **Driver:** Navigator
 **Requested:** on 2026-12-16, in this Journey, after validating the display choices of PR #52 in Settings › Advanced: "Crie uma CR para removermos a opção do Advanced 'Invocation mode' (a não ser que seja realmente necessária)."
 
@@ -39,7 +39,7 @@ The Navigator chose, on 2026-12-16, the smaller option: "construa a CR373 só co
 
 ## Not Done
 
-Not validated in the dev app. The `raw` route in the code (task-packet prompt, non-RPC path, `AgentInvocationMode`) stays, for safe test mode; removing it altogether is a follow-up if the Navigator wants it. Out of scope: safe test mode itself, which stays under Diagnostics.
+Validated by the Navigator in the dev app with the Advanced panel of `main` after PR #52 (Prompt cache notices and Usage limits, no Invocation mode). The `raw` route in the code (task-packet prompt, non-RPC path, `AgentInvocationMode`) stays, for safe test mode; removing it altogether is a follow-up if the Navigator wants it. Out of scope: safe test mode itself, which stays under Diagnostics.
 
 ## Falsifier
 
