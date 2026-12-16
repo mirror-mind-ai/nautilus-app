@@ -10,6 +10,7 @@ Release notes are local preparation artifacts. Creating or editing them does not
 
 ## Releases
 
+- [v0.4.0-alpha.42 · PowerShell for the agent on Windows, and any Journey set up](v0.4.0-alpha.42.md) · The agent's shell on Windows is PowerShell, any Journey can be set up and set up again, the conversation sits in one centred column, and eight outside pull requests.
 - [v0.4.0-alpha.41 · A sidebar of three tabs](v0.4.0-alpha.41.md) · Activity, Journeys and Personas, with pinned Journeys at the top of Activity, one search, and the Journeys as a list or a tree.
 - [v0.4.0-alpha.40 · Delete a conversation, and a Mirror home from WSL](v0.4.0-alpha.40.md) · A conversation can be deleted behind a copy of the database, a Windows home can be adopted and a home inside WSL is offered as a copy, and the conversations in Activity answer a right click.
 - [v0.4.0-alpha.39 · Your MCP servers reach the turn](v0.4.0-alpha.39.md) · The servers of your own Pi configuration are loaded in a turn, a server that fails to start is said in the turn's actions, and a Journey's folder cannot add one.
