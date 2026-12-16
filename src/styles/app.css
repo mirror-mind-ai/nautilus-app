@@ -3207,6 +3207,357 @@ h3 {
   color: #ef7b72;
 }
 
+/* The usage limits of the selected model's account, under the composer. The reading takes the
+   colours of the footer above it: a faint label, the value in the colour of Context and Model. A
+   window the provider warns about and one that is reached change colour and carry a sign, so the
+   state is never said by colour alone. */
+.model-usage-limits {
+  align-items: center;
+  box-sizing: border-box;
+  color: var(--p-faint, #6f8186);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  gap: 2px 22px;
+  justify-content: flex-end;
+  line-height: 1.5;
+  padding: 6px 14px 0;
+}
+
+.usage-window {
+  align-items: center;
+  color: #75c9bd;
+  display: inline-flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.usage-window-label,
+.usage-window-reset {
+  color: var(--p-faint, #6f8186);
+}
+
+.usage-window-track {
+  background: color-mix(in srgb, var(--p-faint, #6f8186) 32%, transparent);
+  border-radius: 2px;
+  display: inline-block;
+  height: 3px;
+  overflow: hidden;
+  width: 96px;
+}
+
+.usage-window-track i {
+  background: currentColor;
+  border-radius: 2px;
+  display: block;
+  height: 100%;
+}
+
+.usage-window-used {
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-reading-age {
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.usage-window-warning {
+  color: var(--p-warn, #f0b86b);
+}
+
+.usage-window-limit {
+  color: #ef7b72;
+}
+
+:is(.usage-window-warning, .usage-window-limit) .usage-window-label {
+  color: inherit;
+  font-weight: 600;
+}
+
+:is(.usage-window-warning, .usage-window-limit) .usage-window-used {
+  font-weight: 700;
+}
+
+.usage-window-limit .usage-window-reset {
+  color: inherit;
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.usage-window) {
+  color: var(--light-accent);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.usage-window-warning) {
+  color: var(--p-warn, #f0b86b);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.usage-window-limit) {
+  color: #b3261e;
+}
+
+/* The details window of the usage limits, opened from any of their displays. */
+.usage-details-wrap {
+  /* `.composer-runtime-footer` disables pointer events for its subtree, as for the model menu. */
+  pointer-events: auto;
+  position: relative;
+}
+
+.usage-details-wrap-footer {
+  display: inline-flex;
+}
+
+.usage-details-trigger {
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.usage-details-trigger:empty {
+  display: none;
+}
+
+.usage-details-trigger:hover {
+  background: color-mix(in srgb, var(--p-faint, #6f8186) 14%, transparent);
+}
+
+.usage-details-trigger:focus-visible {
+  outline: 2px solid #75c9bd;
+  outline-offset: 2px;
+}
+
+.usage-details-panel {
+  /* The model menu's own surface, so the two popovers of the footer read alike. */
+  background: rgba(13, 18, 20, 0.98);
+  border: 1px solid var(--p-line, rgba(255, 255, 255, 0.14));
+  border-radius: 12px;
+  bottom: calc(100% + 8px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+  color: var(--p-text, #d8e2e4);
+  cursor: default;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  padding: 14px 16px;
+  position: absolute;
+  right: 0;
+  text-align: left;
+  white-space: normal;
+  width: min(360px, 90vw);
+  z-index: 40;
+}
+
+.usage-details-panel h3 {
+  font-size: 0.9rem;
+  margin: 0 0 10px;
+}
+
+.usage-details-provider + .usage-details-provider {
+  border-top: 1px solid color-mix(in srgb, var(--p-faint, #6f8186) 25%, transparent);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+.usage-details-provider header {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.usage-details-selected,
+.usage-details-age,
+.usage-details-note,
+.usage-details-facts dt,
+.usage-details-fields summary,
+.usage-details-fields dt {
+  color: var(--p-faint, #6f8186);
+}
+
+.usage-details-age {
+  margin-left: auto;
+}
+
+.usage-details-provider ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.usage-details-window + .usage-details-window {
+  margin-top: 10px;
+}
+
+.usage-details-window-head {
+  display: flex;
+  font-variant-numeric: tabular-nums;
+  justify-content: space-between;
+}
+
+.usage-details-track {
+  background: color-mix(in srgb, var(--p-faint, #6f8186) 32%, transparent);
+  border-radius: 2px;
+  color: #75c9bd;
+  display: block;
+  height: 4px;
+  margin: 4px 0;
+  overflow: hidden;
+}
+
+.usage-details-track i {
+  background: currentColor;
+  display: block;
+  height: 100%;
+}
+
+.usage-details-warning :is(.usage-details-track, .usage-details-window-head) {
+  color: var(--p-warn, #f0b86b);
+}
+
+.usage-details-limit :is(.usage-details-track, .usage-details-window-head),
+.usage-details-refusal {
+  color: #ef7b72;
+}
+
+.usage-details-reset {
+  opacity: 0.6;
+}
+
+.usage-details-facts,
+.usage-details-fields dl {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.usage-details-facts div,
+.usage-details-fields dl div {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 9.5em 1fr;
+}
+
+.usage-details-facts dd,
+.usage-details-fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.usage-details-fields {
+  margin-top: 10px;
+}
+
+.usage-details-fields summary {
+  cursor: pointer;
+  margin-bottom: 4px;
+}
+
+.usage-details-fields dl {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+}
+
+.usage-details-note {
+  margin: 12px 0 0;
+}
+
+.usage-details-refusal {
+  margin: 6px 0 0;
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.usage-details-panel) {
+  background: var(--light-surface, #ffffff);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.usage-details-track) {
+  color: var(--light-accent);
+}
+
+/* The compact displays of the usage limits, in the composer's footer beside the model. */
+.composer-usage-inline,
+.composer-usage-ring {
+  align-items: center;
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.composer-usage-warning {
+  color: var(--p-warn, #f0b86b);
+  font-weight: 600;
+}
+
+.composer-usage-limit {
+  color: #ef7b72;
+  font-weight: 600;
+}
+
+.composer-usage-ring svg {
+  display: block;
+  flex: none;
+}
+
+.composer-usage-ring-track,
+.composer-usage-ring-fill {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.composer-usage-ring-track {
+  stroke: color-mix(in srgb, var(--p-faint, #6f8186) 35%, transparent);
+}
+
+.composer-usage-ring-fill {
+  stroke: #75c9bd;
+  stroke-linecap: round;
+}
+
+.composer-usage-warning .composer-usage-ring-fill {
+  stroke: var(--p-warn, #f0b86b);
+}
+
+.composer-usage-limit .composer-usage-ring-fill {
+  stroke: #ef7b72;
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.composer-usage-ring-fill) {
+  stroke: var(--light-accent);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.composer-usage-limit) {
+  color: #b3261e;
+}
+
 .composer-context-initialize {
   background: transparent;
   border: 0;

@@ -10,6 +10,7 @@ import {
 } from "./providerConfig";
 import { stripAnsiControlSequences } from "./terminalText";
 import { samePiProcessEventAuthority, type RunAuthority } from "../domain/runAuthority";
+import { USAGE_LIMITS_STATUS_KEY, isUsageLimitRefusal, parseUsageLimitsStatus } from "../domain/usageLimits";
 import type {
   PiExitedChildReap,
   PiInvocationLeaseRelease,
@@ -157,11 +158,14 @@ export function mapPiProcessEventToStreamEvents(
 
 type PiJsonEvent = {
   type?: string;
-  // CV-020.DS-003: an RPC `extension_ui_request`; only a `notify` is read.
+  // CV-020.DS-003: an RPC `extension_ui_request`; a `notify` is read, and the `setStatus` of the
+  // app's own usage limits extension.
   id?: string;
   method?: string;
   notifyType?: string;
   message?: unknown;
+  statusKey?: string;
+  statusText?: unknown;
   assistantMessageEvent?: {
     type?: string;
     delta?: string;
@@ -283,7 +287,9 @@ function mapPiJsonEventToStreamEvents(event: PiJsonEvent, options: PiProcessMapp
     case "mirror_commit":
       return mapMirrorCommitEvent(event);
     case "extension_ui_request":
-      return mapMcpNotice(event);
+      return [...mapMcpNotice(event), ...mapUsageLimitsStatus(event)];
+    case "auto_retry_start":
+      return mapRetriedRefusal(event);
     default:
       return [];
   }
@@ -306,6 +312,26 @@ function mapMcpNotice(event: PiJsonEvent): AgentStreamEvent[] {
     type: "operation_update",
     operation: { id: `mcp-notice-${event.id ?? "unknown"}`, name: "MCP", status: "failed", output, isError: true },
   }];
+}
+
+/**
+ * The app's usage limits extension (`mirror-host/usage-limits.mjs`) sets a status after each provider
+ * response that carried the account's usage. Every extension shares `setStatus`, so only the app's
+ * own key is read, and a text it cannot read is no reading rather than a guessed one.
+ */
+function mapUsageLimitsStatus(event: PiJsonEvent): AgentStreamEvent[] {
+  if (event.method !== "setStatus" || event.statusKey !== USAGE_LIMITS_STATUS_KEY) return [];
+  const reading = parseUsageLimitsStatus(event.statusText);
+  return reading ? [{ type: "usage_limits", reading }] : [];
+}
+
+/**
+ * Pi retries a request its provider refused, with a growing wait, before the turn fails. A refusal
+ * for usage will be refused again until its window resets, so the surface learns of it at the first
+ * one instead of after the last.
+ */
+function mapRetriedRefusal(event: PiJsonEvent): AgentStreamEvent[] {
+  return typeof event.errorMessage === "string" && isUsageLimitRefusal(event.errorMessage) ? [{ type: "usage_limit_refusal" }] : [];
 }
 
 function mapMirrorContextEvent(event: PiJsonEvent, mappingState?: PiProcessMappingState): AgentStreamEvent[] {
