@@ -7,7 +7,6 @@ import {
   resolveAgentProfile,
   serializeAgentSettings,
   setConversationAgentOverride,
-  setInvocationMode,
   setJourneyAgentOverride,
   type AgentSettings,
 } from "../domain/agentProfile";
@@ -267,33 +266,32 @@ describe("conversation-grained agent profile", () => {
   });
 });
 
-// CR292: the invocation mode is global only, and it is chosen in Settings > Advanced as it changes. A choice of
-// it must replace that one field: the model, the thinking level and every override stay as they were.
-describe("a choice of the invocation mode", () => {
-  it("replaces the global mode and nothing else", () => {
-    const next = setInvocationMode(stored, "raw");
-
-    expect(next.globalProfile).toEqual({ ...stored.globalProfile, invocationMode: "raw" });
-    expect(next.journeyOverrides).toEqual(stored.journeyOverrides);
-    expect(next.conversationOverrides).toEqual(stored.conversationOverrides);
-    expect(next.schemaVersion).toBe(stored.schemaVersion);
+// CR373: the invocation mode is no longer a choice. A settings file written while Raw local Pi could be chosen
+// still says `raw`; it opens as the Mirror runtime route, and the next save writes `mirror`.
+describe("a settings file that still says the raw invocation mode", () => {
+  const withMode = (invocationMode: unknown) => JSON.parse(serializeAgentSettings(stored)) && ({
+    ...JSON.parse(serializeAgentSettings(stored)),
+    globalProfile: { ...JSON.parse(serializeAgentSettings(stored)).globalProfile, invocationMode },
   });
 
-  it("leaves the settings it was given untouched", () => {
-    const before = JSON.stringify(stored);
-    setInvocationMode(stored, "raw");
-    expect(JSON.stringify(stored)).toBe(before);
-  });
-
-  it("reaches every Journey and conversation, which have no mode of their own", () => {
-    const raw = setInvocationMode(stored, "raw");
-    for (const journeyId of ["alpha", "beta", "gamma"]) {
-      expect(resolveAgentProfile(raw, journeyWorkspace(journeyId, "thread-1")).invocationMode).toBe("raw");
+  it("opens as the Mirror runtime route, the rest of it untouched", () => {
+    const opened = parseAgentSettings(withMode("raw"));
+    expect(opened).toEqual(stored);
+    expect(opened.globalProfile.invocationMode).toBe("mirror");
+    for (const journeyId of ["alpha", "beta"]) {
+      expect(resolveAgentProfile(opened, journeyWorkspace(journeyId, "thread-1")).invocationMode).toBe("mirror");
     }
-    expect(resolveAgentProfile(setInvocationMode(raw, "mirror"), journeyWorkspace("alpha", "thread-1")).invocationMode).toBe("mirror");
   });
 
-  it("is what Restore Nautilus defaults undoes", () => {
+  it("is written back as the Mirror runtime route by the next save", () => {
+    expect(JSON.parse(serializeAgentSettings(parseAgentSettings(withMode("raw")))).globalProfile.invocationMode).toBe("mirror");
+  });
+
+  it("still refuses a mode it never knew", () => {
+    expect(() => parseAgentSettings(withMode("teleport"))).toThrow("Agent settings invocation mode is invalid.");
+  });
+
+  it("is what Restore Nautilus defaults gives", () => {
     expect(createDefaultAgentSettings().globalProfile.invocationMode).toBe("mirror");
   });
 });
