@@ -3207,6 +3207,106 @@ h3 {
   color: #ef7b72;
 }
 
+/* The usage limits of the selected model's account, under the composer. The reading takes the
+   colours of the footer above it: a faint label, the value in the colour of Context and Model. A
+   window the provider warns about and one that is reached change colour and carry a sign, so the
+   state is never said by colour alone. */
+.model-usage-limits {
+  align-items: center;
+  box-sizing: border-box;
+  color: var(--p-faint, #6f8186);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  gap: 2px 22px;
+  justify-content: flex-end;
+  line-height: 1.5;
+  padding: 6px 14px 0;
+}
+
+.usage-window {
+  align-items: center;
+  color: #75c9bd;
+  display: inline-flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.usage-window-label,
+.usage-window-reset {
+  color: var(--p-faint, #6f8186);
+}
+
+.usage-window-track {
+  background: color-mix(in srgb, var(--p-faint, #6f8186) 32%, transparent);
+  border-radius: 2px;
+  display: inline-block;
+  height: 3px;
+  overflow: hidden;
+  width: 96px;
+}
+
+.usage-window-track i {
+  background: currentColor;
+  border-radius: 2px;
+  display: block;
+  height: 100%;
+}
+
+.usage-window-used {
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-reading-age {
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.usage-window-warning {
+  color: var(--p-warn, #f0b86b);
+}
+
+.usage-window-limit {
+  color: #ef7b72;
+}
+
+:is(.usage-window-warning, .usage-window-limit) .usage-window-label {
+  color: inherit;
+  font-weight: 600;
+}
+
+:is(.usage-window-warning, .usage-window-limit) .usage-window-used {
+  font-weight: 700;
+}
+
+.usage-window-limit .usage-window-reset {
+  color: inherit;
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.usage-window) {
+  color: var(--light-accent);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.usage-window-warning) {
+  color: var(--p-warn, #f0b86b);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.usage-window-limit) {
+  color: #b3261e;
+}
+
 .composer-context-initialize {
   background: transparent;
   border: 0;
