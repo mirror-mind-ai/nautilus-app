@@ -3307,6 +3307,70 @@ h3 {
   color: #b3261e;
 }
 
+/* The compact displays of the usage limits, in the composer's footer beside the model. */
+.composer-usage-inline,
+.composer-usage-ring {
+  align-items: center;
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.composer-usage-warning {
+  color: var(--p-warn, #f0b86b);
+  font-weight: 600;
+}
+
+.composer-usage-limit {
+  color: #ef7b72;
+  font-weight: 600;
+}
+
+.composer-usage-ring svg {
+  display: block;
+  flex: none;
+}
+
+.composer-usage-ring-track,
+.composer-usage-ring-fill {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.composer-usage-ring-track {
+  stroke: color-mix(in srgb, var(--p-faint, #6f8186) 35%, transparent);
+}
+
+.composer-usage-ring-fill {
+  stroke: #75c9bd;
+  stroke-linecap: round;
+}
+
+.composer-usage-warning .composer-usage-ring-fill {
+  stroke: var(--p-warn, #f0b86b);
+}
+
+.composer-usage-limit .composer-usage-ring-fill {
+  stroke: #ef7b72;
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.composer-usage-ring-fill) {
+  stroke: var(--light-accent);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.composer-usage-limit) {
+  color: #b3261e;
+}
+
 .composer-context-initialize {
   background: transparent;
   border: 0;

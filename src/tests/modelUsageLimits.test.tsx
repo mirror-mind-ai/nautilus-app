@@ -130,7 +130,7 @@ describe("where the surface holds the limits", () => {
   it("keeps one reading per provider for the whole app, and shows the selected model's", () => {
     expect(appSource).toContain("const [usageLimits, setUsageLimits] = useState<UsageLimitsByProvider>(loadUsageLimits);");
     expect(appSource).toContain("saveUsageLimits(usageLimits);");
-    expect(appSource).toContain("<ModelUsageLimits limits={usageLimits[selectedModelProvider]} />");
+    expect(appSource).toContain("<ModelUsageLimits limits={usageLimits[selectedModelProvider]} onlyNearLimit={usageLimitsDisplay === \"line-near-limit\"} />");
   });
 
   it("records a reading and a refusal from the turn's stream", () => {

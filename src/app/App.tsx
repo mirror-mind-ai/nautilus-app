@@ -403,6 +403,8 @@ import { JourneyMemoryPanel, type JourneyMemoryPanelStatus } from "./JourneyMemo
 import { memoryConversationTarget, type JourneyMemory, type MemoryConversationTarget } from "../domain/journeyMemory";
 import { PromptCacheNotice } from "./PromptCacheNotice";
 import { ModelUsageLimits } from "./ModelUsageLimits";
+import { UsageLimitsInline, UsageLimitsRing } from "./ComposerUsageLimits";
+import { USAGE_LIMITS_DISPLAYS, parseUsageLimitsDisplay, type UsageLimitsDisplay } from "../domain/usageLimitsDisplay";
 import { loadUsageLimits, saveUsageLimits } from "./usageLimitsStorage";
 import { isUsageLimitRefusal, recordUsageLimitRefusal, recordUsageLimitsReading, usageLimitsView, type UsageLimitsByProvider } from "../domain/usageLimits";
 import { lastModelCallAtOf, promptCacheReceiptOf, type PromptCacheReceipt } from "../domain/promptCacheNotice";
@@ -689,6 +691,8 @@ import {
   saveSidebarView,
   type ApplicationLayout,
   loadPromptCacheNotices,
+  loadUsageLimitsDisplay,
+  saveUsageLimitsDisplay,
   savePromptCacheNotices,
 } from "./sidebarPresentationStorage";
 import type { JourneysLayout, SidebarView } from "./sidebarView";
@@ -1240,13 +1244,20 @@ export function App({ model }: AppProps) {
   const [applicationLayout, setApplicationLayout] = useState<ApplicationLayout>("classic");
   // Prompt cache notices: an advanced reading, off by default (Navigator, 2026-11-24).
   const [promptCacheNotices, setPromptCacheNotices] = useState(false);
+  // How the usage limits are shown: None until the person chooses another (Navigator, 2026-12-16).
+  const [usageLimitsDisplay, setUsageLimitsDisplay] = useState<UsageLimitsDisplay>("none");
   useEffect(() => {
     setSidebarView(loadSidebarView(presentationChannel));
     setJourneysLayout(loadJourneysLayout(presentationChannel));
     setJourneyListSort(loadJourneyListSort(presentationChannel));
     setApplicationLayout(loadApplicationLayout(presentationChannel));
     setPromptCacheNotices(loadPromptCacheNotices(presentationChannel));
+    setUsageLimitsDisplay(loadUsageLimitsDisplay(presentationChannel));
   }, [presentationChannel]);
+  const chooseUsageLimitsDisplay = (display: UsageLimitsDisplay) => {
+    setUsageLimitsDisplay(display);
+    saveUsageLimitsDisplay(presentationChannel, display);
+  };
   const choosePromptCacheNotices = (shown: boolean) => {
     setPromptCacheNotices(shown);
     savePromptCacheNotices(presentationChannel, shown);
@@ -1862,6 +1873,12 @@ export function App({ model }: AppProps) {
   const selectedModelProvider = effectiveAgentProfile.model.provider;
   // The window of the selected model's account that is reached, for the failure line of a refused turn.
   const reachedUsageLimit = usageLimitsView(usageLimits[selectedModelProvider], Date.now() / 1000)?.windows.find((window) => window.state === "limit");
+  // The compact displays sit in the composer's footer beside the model; the line ones under the composer.
+  const composerUsageLimits = usageLimitsDisplay === "inline"
+    ? <UsageLimitsInline limits={usageLimits[selectedModelProvider]} />
+    : usageLimitsDisplay === "ring"
+      ? <UsageLimitsRing limits={usageLimits[selectedModelProvider]} />
+      : undefined;
   const selectedCanSteer = isStreaming
     && agentRun.status === "running"
     && !isFinalizingTurn
@@ -9057,6 +9074,7 @@ export function App({ model }: AppProps) {
                 thinkingLabel={visibleThinkingLabel(effectiveProviderConfig, effectiveAgentProfile.thinkingLevel)}
                 onSelectProviderModel={() => setModelIntentMenuOpen((open) => !open)}
                 providerSelectionDisabled={agentSettingsState === "saving"}
+                usageLimits={composerUsageLimits}
                 selectionScope={modelSelectionScope}
                 liveRunProviderModel={liveRunProviderModel}
                 liveRunModelDisplayName={liveRunProviderModel
@@ -9168,7 +9186,9 @@ export function App({ model }: AppProps) {
               </div>
             </div>
           </div>
-          <ModelUsageLimits limits={usageLimits[selectedModelProvider]} />
+          {usageLimitsDisplay === "line" || usageLimitsDisplay === "line-near-limit" ? (
+            <ModelUsageLimits limits={usageLimits[selectedModelProvider]} onlyNearLimit={usageLimitsDisplay === "line-near-limit"} />
+          ) : null}
         </section>
       </section>
 
@@ -10039,6 +10059,16 @@ export function App({ model }: AppProps) {
                     </select>
                   </label>
                   <p className="provider-note">Saved as soon as you choose, and applied from the next message.</p>
+                  <label className="provider-field">
+                    Usage limits
+                    <select value={usageLimitsDisplay} onChange={(event) => chooseUsageLimitsDisplay(parseUsageLimitsDisplay(event.target.value))}>
+                      {USAGE_LIMITS_DISPLAYS.map((display) => <option key={display.id} value={display.id}>{display.label}</option>)}
+                    </select>
+                  </label>
+                  <p className="provider-note">
+                    How much of the selected model's subscription is used, and when it resets, as its provider's last answer said.
+                    Shown for Claude and ChatGPT sign-ins; a model whose provider says nothing of usage shows nothing. None by default.
+                  </p>
                   {providerInvocationMode === "raw" ? (
                     <p className="provider-note">
                       Raw local Pi hands Pi a task packet and asks for a JSON mission draft, and runs it without Pi's RPC mode.

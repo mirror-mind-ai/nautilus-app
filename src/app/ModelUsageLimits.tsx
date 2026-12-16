@@ -4,6 +4,8 @@ import { usageLimitsView, usageResetLabel, type ProviderUsageLimits, type UsageW
 type ModelUsageLimitsProps = {
   /** What the app has read of the selected model's provider; absent when it has read nothing. */
   limits?: ProviderUsageLimits;
+  /** Settings > Advanced, "Line, only near a limit": nothing while every window is calm. */
+  onlyNearLimit?: boolean;
   /** Test seam, Unix seconds; the component keeps its own clock otherwise. */
   now?: number;
 };
@@ -50,7 +52,7 @@ function UsageWindowMeter({ window, now }: { window: UsageWindowView; now: numbe
  * The reading is as old as that last answer: use of the same account elsewhere is not counted until
  * the next one, which the title says together with the reading's age.
  */
-export function ModelUsageLimits({ limits, now }: ModelUsageLimitsProps) {
+export function ModelUsageLimits({ limits, onlyNearLimit = false, now }: ModelUsageLimitsProps) {
   const [tick, setTick] = useState(() => Date.now() / 1000);
   const watching = limits?.reading !== undefined && now === undefined;
   useEffect(() => {
@@ -63,6 +65,7 @@ export function ModelUsageLimits({ limits, now }: ModelUsageLimitsProps) {
   const clock = now ?? tick;
   const view = usageLimitsView(limits, clock);
   if (!view) return null;
+  if (onlyNearLimit && view.windows.every((window) => window.state === "normal")) return null;
   return (
     <div
       className="model-usage-limits"
