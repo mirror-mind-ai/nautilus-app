@@ -660,4 +660,4 @@ The light route of `collaboration-protocol.md`. The pull request is the record; 
 |---|---|---|---|---|
 | #46 | Ship the MIT licence with the app | @rodrigoimmaginario | `5a1e5e18` | 2026-12-16 |
 | #49 | Read the person's Pi settings past a UTF-8 byte order mark, so MCP servers are not switched off silently | @rodrigoimmaginario | `4ba73b51` | 2026-12-16 |
-
+| #51 | Keep a Journey's conversation when its interrupted request was files alone | @rodrigoimmaginario | `e9707bf8` | 2026-12-16, validated by the Navigator in the dev app |
