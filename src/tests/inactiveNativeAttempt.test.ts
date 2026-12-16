@@ -56,6 +56,28 @@ describe("inactive native attempt presentation", () => {
     })?.leafEntryId).toBe("non-role-compaction-leaf");
   });
 
+  // CR253 lets a message be files alone, so its request has no typed words: the native projection gives
+  // it an empty visible text and keeps the envelope it came in. Interrupted, it is still the person's
+  // request. Field, 2026-12-10: a WhatsApp voice note sent alone, stopped four seconds in, and the
+  // Journey's conversation would no longer load.
+  it("accepts an interrupted request of files alone, which the app itself sent", () => {
+    for (const promptEnvelope of ["nautilus", "mirror_desktop", "nautilus_harness"] as const) {
+      expect(deriveInactiveNativeAttemptCandidate(authority, {
+        ...inspection,
+        entries: [{ ...inspection.entries[0], visibleText: "", promptEnvelope }],
+      })).toEqual({ ...authority, userEntryId: "user-incomplete", leafEntryId: "user-incomplete" });
+    }
+  });
+
+  it("still rejects an empty request the app cannot tell it sent", () => {
+    for (const promptEnvelope of ["raw", "unknown", null, undefined]) {
+      expect(() => deriveInactiveNativeAttemptCandidate(authority, {
+        ...inspection,
+        entries: [{ ...inspection.entries[0], visibleText: " ", promptEnvelope }],
+      })).toThrow("inactive_native_attempt_evidence_invalid");
+    }
+  });
+
   it("returns no candidate when exact inspection reports no incomplete user", () => {
     expect(deriveInactiveNativeAttemptCandidate(authority, {
       leafEntryId: "assistant-complete",
