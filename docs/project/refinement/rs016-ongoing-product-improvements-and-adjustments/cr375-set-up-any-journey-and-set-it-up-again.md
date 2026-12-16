@@ -2,7 +2,7 @@
 
 # CR375: Set Up Any Journey, and Set It Up Again
 
-**Status:** in_progress 2026-12-16; the four slices built on branch `cr375-set-up-any-journey`, awaiting the Navigator's single validation in the dev app
+**Status:** done 2026-12-16 (Navigator: "pode fechar a CR375"); merged into `main` as `ac5e9195` (code `dfadd37e`); delivers CV-017.DS-006.US-1 and TS-1
 **Driver:** Navigator
 **Requested:** on 2026-12-16, in this Journey, for the next release: fill the gaps in setting up a Journey. A new Journey shows "Start this Journey" alone for a few seconds before "Start and set up" appears, long enough to press the wrong one; the Journeys of a Mirror the app connects to can only be started, never set up; and no Journey already in use can be set up again when the setup changes in a new version of the app, which needs a message that can be run more than once and does only the difference.
 
@@ -87,9 +87,19 @@ All four slices on the branch `cr375-set-up-any-journey`, in one commit, tests w
 
 **Tests.** New: `cr375JourneyOpening.test.tsx`, `cr375IdempotentSetupMessage.test.ts`, `cr375SetUpAnyJourney.test.tsx` (20 tests). Changed, each with the reason in a comment: the exact texts of `cv017Ds004Ts1OpeningMessage.test.ts`; the rule for existing Journeys in `cv017Ds004Us1StartAndSetUp.test.tsx` and `cv017Ds004Us3LevelCard.test.tsx`; the loading text in `journeyThreadState.test.tsx`; the restart sequence in `journeyRuntimeIntegration.test.ts`. Suite 474 files, 4096 tests, 11 skipped; build green.
 
+## Validated
+
+By the Navigator in the dev app, in one pass at the end, on a rehearsal home, on 2026-12-16:
+- A Journey created in the app: the surface that waits, then Start and set up and Start without setting up, never Start this Journey alone.
+- A Journey with its agreement taken out of the briefing, as one from a connected Mirror: Start and set up offered; pressing it wrote the Language and Working Agreement sections back (the briefing read back with all four sections) and placed the message in the composer.
+- The idempotence probe: the message sent on the Journey, then Set up this Journey again from the menu and the message sent again. The first answer created what was missing (the two Agentic Field and Trails sections, the icon, the records); the second said nothing was missing and changed nothing, and the folder (dates and sizes of the icons, line counts of the five records) and the briefing were identical before and after.
+- Set up this Journey again from the Journey's menu, with the composer empty.
+
+The loading surface was not seen: a local reading of a briefing ends before its 0.28 s delay, by design, and no long Journey was at hand. The Journey Briefing panel's Set up again block and the menu item's refusal with text in the composer were not reported. The probe covered a Journey the agent had just set up, not an old one with files of its own. Two things to watch in use: the agent wrote, on its own, an agreement about resending the message into `process/agreements.md` (the message does not ask for it), and the first setup of a Journey that already has files of its own is the case this CR has least evidence for.
+
 ## Not Done
 
-Not validated in the dev app, and the idempotence probe (the same message sent twice on one Journey) has not been run: it needs a model. The Working Agreement's text still names the triad files; a Journey with files of its own is mapped onto them in its Agentic Field, the agreement itself is not reworded. Out of scope: noticing or repairing folder drift (DS-006.TS-2 and US-2), the canvas of day one (DS-005), the icon checked by the app (DS-007), and any change to how a Journey is created besides the order of its offer.
+The idempotence probe has run on a model only once, on one Journey. The Working Agreement's text still names the triad files; a Journey with files of its own is mapped onto them in its Agentic Field, the agreement itself is not reworded. Out of scope: noticing or repairing folder drift (DS-006.TS-2 and US-2), the canvas of day one (DS-005), the icon checked by the app (DS-007), and any change to how a Journey is created besides the order of its offer.
 
 ## Falsifier
 
