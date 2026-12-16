@@ -366,10 +366,12 @@
   text-transform: uppercase;
 }
 
+/* One row of equal choices, however many: two for the layout, three for the width (CR374). */
 .layout-choice-options {
   display: grid;
   gap: 8px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
 }
 
 .layout-choice-option {
@@ -619,12 +621,6 @@
   padding-inline: 22px;
 }
 
-.app-shell[data-application-layout="compact"] .chat-stream > .conversation-row {
-  align-self: center;
-  max-width: 860px;
-  width: 100%;
-}
-
 .app-shell[data-application-layout="compact"] .speech.agent-speech .speech-bubble {
   background: transparent;
   border-color: transparent;
@@ -644,11 +640,6 @@
 
 .app-shell[data-application-layout="compact"] .composer {
   padding: 10px 22px 16px;
-}
-
-.app-shell[data-application-layout="compact"] .composer > * {
-  margin-inline: auto;
-  max-width: 860px;
 }
 
 .app-shell[data-application-layout="compact"] .composer textarea {

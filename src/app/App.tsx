@@ -405,6 +405,7 @@ import { PromptCacheNotice } from "./PromptCacheNotice";
 import { ModelUsageLimits } from "./ModelUsageLimits";
 import { UsageLimitsInline, UsageLimitsRing } from "./ComposerUsageLimits";
 import { USAGE_LIMITS_DISPLAYS, parseUsageLimitsDisplay, usageLimitsDisplayShows, type UsageLimitsDisplay } from "../domain/usageLimitsDisplay";
+import { CONVERSATION_WIDTHS, type ConversationWidth } from "../domain/conversationWidth";
 import { UsageLimitsTrigger } from "./UsageLimitsDetails";
 import { loadUsageLimits, saveUsageLimits } from "./usageLimitsStorage";
 import { isUsageLimitRefusal, recordUsageLimitRefusal, recordUsageLimitsReading, usageLimitsView, type UsageLimitsByProvider } from "../domain/usageLimits";
@@ -693,6 +694,8 @@ import {
   loadPromptCacheNotices,
   loadUsageLimitsDisplay,
   saveUsageLimitsDisplay,
+  loadConversationWidth,
+  saveConversationWidth,
   savePromptCacheNotices,
 } from "./sidebarPresentationStorage";
 import type { JourneysLayout, SidebarView } from "./sidebarView";
@@ -1246,6 +1249,8 @@ export function App({ model }: AppProps) {
   const [promptCacheNotices, setPromptCacheNotices] = useState(false);
   // How the usage limits are shown: None until the person chooses another (Navigator, 2026-12-16).
   const [usageLimitsDisplay, setUsageLimitsDisplay] = useState<UsageLimitsDisplay>("none");
+  // How wide the conversation's column is: Reading until the person chooses another (CR374).
+  const [conversationWidth, setConversationWidth] = useState<ConversationWidth>("reading");
   useEffect(() => {
     setSidebarView(loadSidebarView(presentationChannel));
     setJourneysLayout(loadJourneysLayout(presentationChannel));
@@ -1253,7 +1258,12 @@ export function App({ model }: AppProps) {
     setApplicationLayout(loadApplicationLayout(presentationChannel));
     setPromptCacheNotices(loadPromptCacheNotices(presentationChannel));
     setUsageLimitsDisplay(loadUsageLimitsDisplay(presentationChannel));
+    setConversationWidth(loadConversationWidth(presentationChannel));
   }, [presentationChannel]);
+  const chooseConversationWidth = (width: ConversationWidth) => {
+    setConversationWidth(width);
+    saveConversationWidth(presentationChannel, width);
+  };
   const chooseUsageLimitsDisplay = (display: UsageLimitsDisplay) => {
     setUsageLimitsDisplay(display);
     saveUsageLimitsDisplay(presentationChannel, display);
@@ -7802,6 +7812,7 @@ export function App({ model }: AppProps) {
       data-runtime-channel={runtimeChannel?.channel}
       data-application-theme={applicationTheme}
       data-application-layout={applicationLayout}
+      data-conversation-width={conversationWidth}
       style={{
         "--focused-sidebar-width": `${focusedSidebarWidth}px`,
         gridTemplateColumns: `${sidebarCompact ? 72 : focusedSidebarWidth}px minmax(560px, 1fr)`,
@@ -9871,6 +9882,24 @@ export function App({ model }: AppProps) {
                     >
                       <strong>{layout.label}</strong>
                       <small>{layout.hint}</small>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="layout-choice" role="radiogroup" aria-label="Conversation width">
+                <h4>Conversation width</h4>
+                <div className="layout-choice-options">
+                  {CONVERSATION_WIDTHS.map((width) => (
+                    <button
+                      className={`layout-choice-option ${conversationWidth === width.id ? "selected" : ""}`}
+                      type="button"
+                      role="radio"
+                      aria-checked={conversationWidth === width.id}
+                      onClick={() => chooseConversationWidth(width.id)}
+                      key={width.id}
+                    >
+                      <strong>{width.label}</strong>
+                      <small>{width.hint}</small>
                     </button>
                   ))}
                 </div>

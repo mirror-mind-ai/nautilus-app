@@ -14,7 +14,8 @@ describe("rendered message width containment", () => {
     expect(rule(".message-cluster")).toContain("min-width: 0");
     expect(rule(".message-cluster")).toContain("max-width: 100%");
     expect(rule(".message")).toContain("box-sizing: border-box");
-    expect(rule(".message")).toContain("max-width: min(900px, 100%)");
+    // CR374: the conversation row carries the column; a message fills its row.
+    expect(rule(".message")).toContain("max-width: 100%");
     expect(rule(".message")).toContain("min-width: 0");
   });
 

@@ -9,6 +9,7 @@
 import type { JourneyListSort } from "../domain/journeyActivity";
 import { parseJourneyListSort, parseJourneysLayout, parseSidebarView, type JourneysLayout, type SidebarView } from "./sidebarView";
 import { parseUsageLimitsDisplay, type UsageLimitsDisplay } from "../domain/usageLimitsDisplay";
+import { parseConversationWidth, type ConversationWidth } from "../domain/conversationWidth";
 
 export type ApplicationLayout = "classic" | "compact";
 
@@ -18,6 +19,7 @@ const JOURNEY_LIST_SORT_KEY = "mirror-desktop:journey-list-sort:v1";
 const LAYOUT_KEY = "mirror-desktop:application-layout:v1";
 const PROMPT_CACHE_KEY = "mirror-desktop:prompt-cache-notices:v1";
 const USAGE_LIMITS_DISPLAY_KEY = "mirror-desktop:usage-limits-display:v1";
+const CONVERSATION_WIDTH_KEY = "mirror-desktop:conversation-width:v1";
 
 /**
  * CR365: the view the full sidebar shows. Activity until another is chosen: the choice the earlier
@@ -102,6 +104,23 @@ export function loadUsageLimitsDisplay(channel: string): UsageLimitsDisplay {
 export function saveUsageLimitsDisplay(channel: string, display: UsageLimitsDisplay): void {
   try {
     window.localStorage.setItem(`${USAGE_LIMITS_DISPLAY_KEY}:${channel}`, display);
+  } catch {
+    // The choice in memory remains usable when persistence is unavailable.
+  }
+}
+
+/** How wide the conversation's column is (Settings › Appearance): Reading until the person chooses another. */
+export function loadConversationWidth(channel: string): ConversationWidth {
+  try {
+    return parseConversationWidth(window.localStorage.getItem(`${CONVERSATION_WIDTH_KEY}:${channel}`));
+  } catch {
+    return "reading";
+  }
+}
+
+export function saveConversationWidth(channel: string, width: ConversationWidth): void {
+  try {
+    window.localStorage.setItem(`${CONVERSATION_WIDTH_KEY}:${channel}`, width);
   } catch {
     // The choice in memory remains usable when persistence is unavailable.
   }
