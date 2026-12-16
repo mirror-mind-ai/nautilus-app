@@ -86,6 +86,7 @@ describe("the status the extension sets", () => {
       provider: "anthropic",
       readAt: 1796986508,
       windows: [{ id: "5h", usedFraction: 0.11, resetsAt: 1797003600, status: "allowed" }],
+      providerFields: expect.any(Object),
     });
   });
 
@@ -127,7 +128,7 @@ describe("the usage a Codex answer carries in its stream", () => {
     const text = codexLimitsStatus(codexEvent, "openai-codex", 1797004600.4);
     expect(JSON.parse(text)).toEqual({ schemaVersion: "0.1.0", provider: "openai-codex", readAt: 1797004600, codex: codexUsage(codexEvent) });
     expect(text).not.toContain("prolite");
-    expect(parseUsageLimitsStatus(text)).toEqual({ provider: "openai-codex", readAt: 1797004600, windows: [{ id: "7d", usedFraction: 0.1, resetsAt: 1797528422 }] });
+    expect(parseUsageLimitsStatus(text)).toEqual({ provider: "openai-codex", readAt: 1797004600, windows: [{ id: "7d", usedFraction: 0.1, resetsAt: 1797528422 }], providerFields: expect.any(Object) });
     expect(codexLimitsStatus(codexEvent, "", 1)).toBeNull();
   });
 

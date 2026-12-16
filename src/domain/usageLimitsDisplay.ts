@@ -2,7 +2,7 @@
 // the same for every display; only where and how much of it is drawn changes. Nothing is drawn until the
 // person chooses a display (Navigator, 2026-12-16, reading #52).
 
-import type { UsageWindowView } from "./usageLimits";
+import type { UsageLimitsView, UsageWindowView } from "./usageLimits";
 
 export const USAGE_LIMITS_DISPLAYS = [
   { id: "none", label: "None" },
@@ -29,4 +29,11 @@ export function fullestUsageWindow(windows: readonly UsageWindowView[]): UsageWi
     if (rank !== 0) return rank > 0 ? window : most;
     return window.usedPercent > most.usedPercent ? window : most;
   }, undefined);
+}
+
+/** Whether a display draws anything for this view: None never, the near-limit line only near a limit. */
+export function usageLimitsDisplayShows(display: UsageLimitsDisplay, view: UsageLimitsView | undefined): boolean {
+  if (display === "none" || !view || view.windows.length === 0) return false;
+  if (display === "line-near-limit") return view.windows.some((window) => window.state !== "normal");
+  return true;
 }

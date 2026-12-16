@@ -5,6 +5,7 @@ import { UsageLimitsInline, UsageLimitsRing } from "../app/ComposerUsageLimits";
 import {
   USAGE_LIMITS_DISPLAYS,
   fullestUsageWindow,
+  usageLimitsDisplayShows,
   parseUsageLimitsDisplay,
 } from "../domain/usageLimitsDisplay";
 import type { ProviderUsageLimits, UsageWindow } from "../domain/usageLimits";
@@ -59,7 +60,7 @@ describe("the choice of how usage limits are shown", () => {
   });
 
   it("puts the line under the composer only for the line displays, and the compact ones in its footer", () => {
-    expect(appSource).toContain('usageLimitsDisplay === "line" || usageLimitsDisplay === "line-near-limit"');
+    expect(appSource).toContain('usageLimitsShown && (usageLimitsDisplay === "line" || usageLimitsDisplay === "line-near-limit")');
     expect(appSource).toContain('onlyNearLimit={usageLimitsDisplay === "line-near-limit"}');
     expect(appSource).toContain("usageLimits={composerUsageLimits}");
     expect(footerSource).toContain("{usageLimits ? (");
@@ -77,6 +78,18 @@ describe("the fullest window", () => {
       { id: "7d", label: "Week", usedPercent: 80, resetsAt: NEXT_WEEK, state: "normal" },
     ])?.id).toBe("5h");
     expect(fullestUsageWindow([])).toBeUndefined();
+  });
+});
+
+describe("whether a display draws anything", () => {
+  const calm = { readAt: NOW, windows: [{ id: "5h", label: "Session", usedPercent: 40, resetsAt: TONIGHT, state: "normal" as const }] };
+  const warned = { readAt: NOW, windows: [{ id: "5h", label: "Session", usedPercent: 93, resetsAt: TONIGHT, state: "warning" as const }] };
+  it("is never for None or without a reading, and for the near-limit line only near a limit", () => {
+    expect(usageLimitsDisplayShows("none", warned)).toBe(false);
+    expect(usageLimitsDisplayShows("ring", undefined)).toBe(false);
+    expect(usageLimitsDisplayShows("line-near-limit", calm)).toBe(false);
+    expect(usageLimitsDisplayShows("line-near-limit", warned)).toBe(true);
+    expect(usageLimitsDisplayShows("inline", calm)).toBe(true);
   });
 });
 

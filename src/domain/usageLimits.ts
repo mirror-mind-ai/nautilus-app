@@ -58,6 +58,12 @@ export interface UsageLimitsReading {
   /** Unix seconds. */
   readAt: number;
   windows: UsageWindow[];
+  /**
+   * Every field the provider sent with the usage, as text: Claude's usage headers without their prefix,
+   * Codex's event flattened (`primary.used_percent`). Shown in the details window; absent in a reading
+   * stored before it was kept.
+   */
+  providerFields?: Record<string, string>;
 }
 
 export interface ProviderUsageLimits {
@@ -174,6 +180,46 @@ function windowsFromCodex(codex: Record<string, unknown>, readAt: number): Usage
   return windows.sort((a, b) => windowOrder(a.id) - windowOrder(b.id) || a.id.localeCompare(b.id));
 }
 
+/** More fields than this, or longer values, are not what a provider sends about usage. */
+const MAX_PROVIDER_FIELDS = 64;
+const MAX_FIELD_LENGTH = 128;
+
+function scalarText(value: unknown): string | undefined {
+  if (typeof value === "string") return value.length <= MAX_FIELD_LENGTH ? value : undefined;
+  if (typeof value === "number") return Number.isFinite(value) ? String(value) : undefined;
+  if (typeof value === "boolean") return String(value);
+  return undefined;
+}
+
+function boundedFields(entries: Array<[string, unknown]>): Record<string, string> | undefined {
+  const fields: Record<string, string> = {};
+  for (const [name, value] of entries) {
+    const text = scalarText(value);
+    if (name === "" || name.length > MAX_FIELD_LENGTH || text === undefined) continue;
+    fields[name] = text;
+    if (Object.keys(fields).length >= MAX_PROVIDER_FIELDS) break;
+  }
+  return Object.keys(fields).length === 0 ? undefined : fields;
+}
+
+function claudeFields(headers: Record<string, unknown>): Record<string, string> | undefined {
+  return boundedFields(Object.entries(headers)
+    .filter(([name]) => name.startsWith(HEADER_PREFIX))
+    .map(([name, value]): [string, unknown] => [name.slice(HEADER_PREFIX.length), value]));
+}
+
+function codexFields(codex: Record<string, unknown>): Record<string, string> | undefined {
+  const entries: Array<[string, unknown]> = [];
+  for (const [name, value] of Object.entries(codex)) {
+    if (typeof value === "object" && value !== null) {
+      for (const [inner, innerValue] of Object.entries(value as Record<string, unknown>)) entries.push([`${name}.${inner}`, innerValue]);
+    } else {
+      entries.push([name, value]);
+    }
+  }
+  return boundedFields(entries);
+}
+
 /** The reading a status text of the app's extension carries; undefined for anything else. */
 export function parseUsageLimitsStatus(statusText: unknown): UsageLimitsReading | undefined {
   if (typeof statusText !== "string") return undefined;
@@ -191,7 +237,9 @@ export function parseUsageLimitsStatus(statusText: unknown): UsageLimitsReading 
   const isRecord = (candidate: unknown): candidate is Record<string, unknown> => typeof candidate === "object" && candidate !== null;
   if (!isRecord(headers) && !isRecord(codex)) return undefined;
   const windows = isRecord(headers) ? windowsFrom(headers) : windowsFromCodex(codex as Record<string, unknown>, readAt);
-  return windows.length === 0 ? undefined : { provider, readAt: Math.floor(readAt), windows };
+  if (windows.length === 0) return undefined;
+  const providerFields = isRecord(headers) ? claudeFields(headers) : codexFields(codex as Record<string, unknown>);
+  return { provider, readAt: Math.floor(readAt), windows, ...(providerFields ? { providerFields } : {}) };
 }
 
 /**
@@ -223,7 +271,10 @@ function storedReading(value: unknown, provider: string): UsageLimitsReading | u
   if (!Array.isArray(reading.windows) || reading.windows.length === 0) return undefined;
   const windows = reading.windows.map(storedWindow);
   if (windows.some((window) => window === undefined)) return undefined;
-  return { provider, readAt: reading.readAt, windows: windows as UsageWindow[] };
+  const providerFields = typeof reading.providerFields === "object" && reading.providerFields !== null
+    ? boundedFields(Object.entries(reading.providerFields as Record<string, unknown>))
+    : undefined;
+  return { provider, readAt: reading.readAt, windows: windows as UsageWindow[], ...(providerFields ? { providerFields } : {}) };
 }
 
 /**
@@ -297,6 +348,59 @@ export function usageLimitsView(limits: ProviderUsageLimits | undefined, now: nu
     })
     .filter((window) => windowLabel(window.id) !== undefined || window.state !== "normal");
   return windows.length === 0 ? undefined : { readAt: reading.readAt, windows };
+}
+
+export interface UsageWindowDetail {
+  id: string;
+  label: string;
+  /** Not capped: the provider may report slightly more than 100%. */
+  usedPercent: number;
+  resetsAt: number;
+  /** What the provider said of this window, word for word in the app's terms; absent when it said nothing. */
+  providerStatus?: UsageWindowStatus;
+  /** The state the composer shows; a window that has reset is `normal`. */
+  state: UsageWindowState;
+  /** False once the window has reset since the reading. */
+  running: boolean;
+}
+
+export interface ProviderUsageDetails {
+  provider: string;
+  /** The provider of the selected model. */
+  selected: boolean;
+  readAt?: number;
+  refusedAt?: number;
+  windows: UsageWindowDetail[];
+  providerFields: Array<[string, string]>;
+}
+
+/**
+ * Everything the app has read about usage, for the details window: every provider, the selected model's
+ * first, each window as read (one already reset, or one the composer does not name, included).
+ */
+export function usageLimitsDetails(state: UsageLimitsByProvider, selectedProvider: string, now: number): ProviderUsageDetails[] {
+  const providers = Object.keys(state).sort((a, b) => Number(b === selectedProvider) - Number(a === selectedProvider) || a.localeCompare(b));
+  return providers.map((provider) => {
+    const limits = state[provider];
+    const shown = new Map((usageLimitsView(limits, now)?.windows ?? []).map((window) => [window.id, window.state]));
+    const windows = (limits.reading?.windows ?? []).map((window): UsageWindowDetail => ({
+      id: window.id,
+      label: windowLabel(window.id) ?? UNNAMED_WINDOW_LABEL,
+      usedPercent: Math.round(window.usedFraction * 100),
+      resetsAt: window.resetsAt,
+      ...(window.status ? { providerStatus: window.status } : {}),
+      state: shown.get(window.id) ?? "normal",
+      running: window.resetsAt > now,
+    }));
+    return {
+      provider,
+      selected: provider === selectedProvider,
+      ...(limits.reading ? { readAt: limits.reading.readAt } : {}),
+      ...(limits.refusedAt !== undefined ? { refusedAt: limits.refusedAt } : {}),
+      windows,
+      providerFields: Object.entries(limits.reading?.providerFields ?? {}),
+    };
+  });
 }
 
 /** "23:20" on the same day, "Thu 04:00" on another, in the person's own clock and language. */

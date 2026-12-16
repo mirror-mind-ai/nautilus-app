@@ -404,7 +404,8 @@ import { memoryConversationTarget, type JourneyMemory, type MemoryConversationTa
 import { PromptCacheNotice } from "./PromptCacheNotice";
 import { ModelUsageLimits } from "./ModelUsageLimits";
 import { UsageLimitsInline, UsageLimitsRing } from "./ComposerUsageLimits";
-import { USAGE_LIMITS_DISPLAYS, parseUsageLimitsDisplay, type UsageLimitsDisplay } from "../domain/usageLimitsDisplay";
+import { USAGE_LIMITS_DISPLAYS, parseUsageLimitsDisplay, usageLimitsDisplayShows, type UsageLimitsDisplay } from "../domain/usageLimitsDisplay";
+import { UsageLimitsTrigger } from "./UsageLimitsDetails";
 import { loadUsageLimits, saveUsageLimits } from "./usageLimitsStorage";
 import { isUsageLimitRefusal, recordUsageLimitRefusal, recordUsageLimitsReading, usageLimitsView, type UsageLimitsByProvider } from "../domain/usageLimits";
 import { lastModelCallAtOf, promptCacheReceiptOf, type PromptCacheReceipt } from "../domain/promptCacheNotice";
@@ -1874,11 +1875,15 @@ export function App({ model }: AppProps) {
   // The window of the selected model's account that is reached, for the failure line of a refused turn.
   const reachedUsageLimit = usageLimitsView(usageLimits[selectedModelProvider], Date.now() / 1000)?.windows.find((window) => window.state === "limit");
   // The compact displays sit in the composer's footer beside the model; the line ones under the composer.
-  const composerUsageLimits = usageLimitsDisplay === "inline"
-    ? <UsageLimitsInline limits={usageLimits[selectedModelProvider]} />
-    : usageLimitsDisplay === "ring"
-      ? <UsageLimitsRing limits={usageLimits[selectedModelProvider]} />
-      : undefined;
+  // Each opens the details window, and none is drawn, nor focusable, while it has nothing to show.
+  const usageLimitsShown = usageLimitsDisplayShows(usageLimitsDisplay, usageLimitsView(usageLimits[selectedModelProvider], Date.now() / 1000));
+  const composerUsageLimits = usageLimitsShown && (usageLimitsDisplay === "inline" || usageLimitsDisplay === "ring") ? (
+    <UsageLimitsTrigger limits={usageLimits} selectedProvider={selectedModelProvider} placement="footer">
+      {usageLimitsDisplay === "inline"
+        ? <UsageLimitsInline limits={usageLimits[selectedModelProvider]} />
+        : <UsageLimitsRing limits={usageLimits[selectedModelProvider]} />}
+    </UsageLimitsTrigger>
+  ) : undefined;
   const selectedCanSteer = isStreaming
     && agentRun.status === "running"
     && !isFinalizingTurn
@@ -9186,8 +9191,10 @@ export function App({ model }: AppProps) {
               </div>
             </div>
           </div>
-          {usageLimitsDisplay === "line" || usageLimitsDisplay === "line-near-limit" ? (
-            <ModelUsageLimits limits={usageLimits[selectedModelProvider]} onlyNearLimit={usageLimitsDisplay === "line-near-limit"} />
+          {usageLimitsShown && (usageLimitsDisplay === "line" || usageLimitsDisplay === "line-near-limit") ? (
+            <UsageLimitsTrigger limits={usageLimits} selectedProvider={selectedModelProvider} placement="line">
+              <ModelUsageLimits limits={usageLimits[selectedModelProvider]} onlyNearLimit={usageLimitsDisplay === "line-near-limit"} />
+            </UsageLimitsTrigger>
           ) : null}
         </section>
       </section>

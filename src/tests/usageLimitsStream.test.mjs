@@ -37,6 +37,7 @@ describe("the usage limits in a turn's stream", () => {
             { id: "5h", usedFraction: 0.73, resetsAt: 1796955600, status: "allowed" },
             { id: "7d", usedFraction: 0.18, resetsAt: 1797490800, status: "allowed" },
           ],
+          providerFields: expect.any(Object),
         },
       },
     ]);

@@ -3307,6 +3307,193 @@ h3 {
   color: #b3261e;
 }
 
+/* The details window of the usage limits, opened from any of their displays. */
+.usage-details-wrap {
+  /* `.composer-runtime-footer` disables pointer events for its subtree, as for the model menu. */
+  pointer-events: auto;
+  position: relative;
+}
+
+.usage-details-wrap-footer {
+  display: inline-flex;
+}
+
+.usage-details-trigger {
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.usage-details-trigger:empty {
+  display: none;
+}
+
+.usage-details-trigger:hover {
+  background: color-mix(in srgb, var(--p-faint, #6f8186) 14%, transparent);
+}
+
+.usage-details-trigger:focus-visible {
+  outline: 2px solid #75c9bd;
+  outline-offset: 2px;
+}
+
+.usage-details-panel {
+  /* The model menu's own surface, so the two popovers of the footer read alike. */
+  background: rgba(13, 18, 20, 0.98);
+  border: 1px solid var(--p-line, rgba(255, 255, 255, 0.14));
+  border-radius: 12px;
+  bottom: calc(100% + 8px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+  color: var(--p-text, #d8e2e4);
+  cursor: default;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  padding: 14px 16px;
+  position: absolute;
+  right: 0;
+  text-align: left;
+  white-space: normal;
+  width: min(360px, 90vw);
+  z-index: 40;
+}
+
+.usage-details-panel h3 {
+  font-size: 0.9rem;
+  margin: 0 0 10px;
+}
+
+.usage-details-provider + .usage-details-provider {
+  border-top: 1px solid color-mix(in srgb, var(--p-faint, #6f8186) 25%, transparent);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+.usage-details-provider header {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.usage-details-selected,
+.usage-details-age,
+.usage-details-note,
+.usage-details-facts dt,
+.usage-details-fields summary,
+.usage-details-fields dt {
+  color: var(--p-faint, #6f8186);
+}
+
+.usage-details-age {
+  margin-left: auto;
+}
+
+.usage-details-provider ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.usage-details-window + .usage-details-window {
+  margin-top: 10px;
+}
+
+.usage-details-window-head {
+  display: flex;
+  font-variant-numeric: tabular-nums;
+  justify-content: space-between;
+}
+
+.usage-details-track {
+  background: color-mix(in srgb, var(--p-faint, #6f8186) 32%, transparent);
+  border-radius: 2px;
+  color: #75c9bd;
+  display: block;
+  height: 4px;
+  margin: 4px 0;
+  overflow: hidden;
+}
+
+.usage-details-track i {
+  background: currentColor;
+  display: block;
+  height: 100%;
+}
+
+.usage-details-warning :is(.usage-details-track, .usage-details-window-head) {
+  color: var(--p-warn, #f0b86b);
+}
+
+.usage-details-limit :is(.usage-details-track, .usage-details-window-head),
+.usage-details-refusal {
+  color: #ef7b72;
+}
+
+.usage-details-reset {
+  opacity: 0.6;
+}
+
+.usage-details-facts,
+.usage-details-fields dl {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.usage-details-facts div,
+.usage-details-fields dl div {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 9.5em 1fr;
+}
+
+.usage-details-facts dd,
+.usage-details-fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.usage-details-fields {
+  margin-top: 10px;
+}
+
+.usage-details-fields summary {
+  cursor: pointer;
+  margin-bottom: 4px;
+}
+
+.usage-details-fields dl {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+}
+
+.usage-details-note {
+  margin: 12px 0 0;
+}
+
+.usage-details-refusal {
+  margin: 6px 0 0;
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.usage-details-panel) {
+  background: var(--light-surface, #ffffff);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.usage-details-track) {
+  color: var(--light-accent);
+}
+
 /* The compact displays of the usage limits, in the composer's footer beside the model. */
 .composer-usage-inline,
 .composer-usage-ring {

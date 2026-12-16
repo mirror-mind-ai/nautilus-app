@@ -76,6 +76,7 @@ describe("a reading of the provider's usage limits", () => {
         { id: "5h", usedFraction: 0.11, resetsAt: FIVE_HOUR_RESET, status: "allowed" },
         { id: "7d", usedFraction: 0.22, resetsAt: SEVEN_DAY_RESET, status: "allowed" },
       ],
+      providerFields: expect.any(Object),
     });
   });
 
@@ -154,6 +155,7 @@ describe("a reading of a ChatGPT subscription", () => {
       provider: "openai-codex",
       readAt: 1797004600,
       windows: [{ id: "7d", usedFraction: 0.1, resetsAt: 1797528422 }],
+      providerFields: expect.any(Object),
     });
   });
 
