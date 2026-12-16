@@ -19,6 +19,7 @@
 | ↳　CR369 · Add Another Mirror from Inside the App | 🟡 captured · "Create your Mirror" só existe no primeiro uso · um "Add a Mirror…" nas Configurações mostraria a mesma tela, com Cancel · nada construído |
 | ↳　CR370 · Remember the Mirrors Opened and Switch Between Them | 🟡 captured · segue a CR369 · lista dos Mirrors abertos, com Switch de um clique · nada construído |
 | ↳　CR371 · Give the Agent PowerShell on Windows | 🟡 captured · o `bash` do agente só existe com Git for Windows · PowerShell em todo Windows · resolve a #43 pela raiz · nada construído |
+| ↳　CR372 · Return to the Point Where a Journey's Conversation Was Left | 🟡 captured · voltar a uma Journey leva ao fim, nada guarda onde você lia · regra de três casos proposta, a escolha é sua · nada construído |
 
 ## Roadmap
 
