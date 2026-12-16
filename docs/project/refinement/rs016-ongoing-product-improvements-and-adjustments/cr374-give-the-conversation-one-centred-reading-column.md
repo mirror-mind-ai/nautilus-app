@@ -2,7 +2,7 @@
 
 # CR374: Give the Conversation One Centred Reading Column
 
-**Status:** captured 2026-12-16; read against the code, nothing built
+**Status:** in_progress 2026-12-16; slice 1 built on branch `cr374-centred-conversation-column`, awaiting the Navigator's look in the dev app; slice 2 not started
 **Driver:** Navigator
 **Requested:** on 2026-12-16, in this Journey: "Hoje há um espaço de padding grande na lateral direita do conteudo do chat no modo classico. No modo compacto o padding grande fica dos dois lados. Se eu escondo a sidebar ou uso monitores com muita horizontalidade, o chat fica feio encolhido no centro da tela." Asked for a design recommendation first, then for this CR and its plan.
 
@@ -53,9 +53,19 @@ Two slices, each validated in the dev app before the next; the second can be dro
 
 **Also in each slice:** `npm run build`, the clean-environment suite, one commit per slice on the branch `cr374-centred-conversation-column`, the exact dev command for the Navigator.
 
+## Built
+
+**Slice 1 (2026-12-16), on the Navigator's "construa a fatia 1 da CR374".**
+
+- `src/styles/app.css`: `--conversation-column: 1000px` declared once on `.app-shell`; `.chat-stream > .conversation-row` centred and bounded by `min(var(--conversation-column), 100%)` in both layouts; `.message` now fills its row (`max-width: 100%`) instead of carrying 900 px; `.app-shell .composer > *` centred in the same column, the composer's top border still across the width.
+- The selector `.app-shell .composer > *` is deliberate: several notices of the composer (`.voice-notice`, `.prompt-cache-notice`) declare a single-class `margin` shorthand later in the file, which would reset the centring of a plain `.composer > *` and leave them against the column's left edge. The compact rule escaped this only because its layout prefix made it stronger.
+- `src/styles/presentation.css`: the compact layout's own 860 px rules for the rows and the composer are removed; compact keeps its padding and its transparent answer.
+- Tests, written first and seen failing: `cr374ConversationColumn.test.ts` (one measure, rows centred in it, the message filling its row, the composer in the column, no width of its own left in compact). `messageWidthContainment.test.ts` now expects `.message` to fill its row. `legacyWebKitStyles.test.tsx` still holds: no `:has()`, no container query.
+- Not brought to the column, to be looked at in the dev app: the stream's first notice and the turn, chapter, search and memory panels (1120 px), the conversation's opening actions (880 px), the arrival copy.
+
 ## Not Done
 
-Nothing built. Out of scope: a width option in Settings, the width of the sidebar, and the reading position of CR372.
+Slice 1 not seen in the dev app; the 1000 px is a starting value. Slice 2 not started. Out of scope: a width option in Settings, the width of the sidebar, and the reading position of CR372.
 
 ## Falsifier
 

@@ -619,12 +619,6 @@
   padding-inline: 22px;
 }
 
-.app-shell[data-application-layout="compact"] .chat-stream > .conversation-row {
-  align-self: center;
-  max-width: 860px;
-  width: 100%;
-}
-
 .app-shell[data-application-layout="compact"] .speech.agent-speech .speech-bubble {
   background: transparent;
   border-color: transparent;
@@ -644,11 +638,6 @@
 
 .app-shell[data-application-layout="compact"] .composer {
   padding: 10px 22px 16px;
-}
-
-.app-shell[data-application-layout="compact"] .composer > * {
-  margin-inline: auto;
-  max-width: 860px;
 }
 
 .app-shell[data-application-layout="compact"] .composer textarea {

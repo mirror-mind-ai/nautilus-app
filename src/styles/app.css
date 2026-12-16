@@ -136,6 +136,8 @@ textarea {
 }
 
 .app-shell {
+  /* CR374: the conversation's reading column, one measure for both layouts and for the composer. */
+  --conversation-column: 1000px;
   --shell-radial: rgba(77, 192, 177, 0.14);
   --shell-start: #0b0d0e;
   --shell-middle: #101516;
@@ -2665,6 +2667,14 @@ h3 {
   scroll-padding-bottom: 24px;
 }
 
+/* CR374: every row of the conversation sits in one centred column, so the empty width is even on
+   both sides instead of all on the right. The row carries the bound; a message fills its row. */
+.chat-stream > .conversation-row {
+  align-self: center;
+  max-width: min(var(--conversation-column), 100%);
+  width: 100%;
+}
+
 .chat-stream > :first-child:not(.conversation-search-panel):not(.conversation-turn-panel):not(.conversation-chapter-panel):not(.journey-memory-panel) {
   margin-top: auto;
 }
@@ -4536,7 +4546,7 @@ h3 {
 .message {
   border-radius: 24px;
   box-sizing: border-box;
-  max-width: min(900px, 100%);
+  max-width: 100%;
   min-width: 0;
   overflow-wrap: anywhere;
   padding: 20px 22px;
@@ -5322,6 +5332,14 @@ h3 {
 .composer {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding: 18px 34px 28px;
+}
+
+/* CR374: the composer reads in the conversation's column, while its top border crosses the width.
+   `.app-shell` raises the rule above the notices' own single-class `margin` shorthands, which would
+   otherwise reset the centring and leave a notice against the column's left edge. */
+.app-shell .composer > * {
+  margin-inline: auto;
+  max-width: min(var(--conversation-column), 100%);
 }
 
 .dedicated-turn-notice {
