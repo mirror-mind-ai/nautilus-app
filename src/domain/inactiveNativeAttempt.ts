@@ -5,6 +5,8 @@ type NativeAttemptInspection = {
     entryId: string;
     role: string;
     visibleText: string;
+    /** The envelope a request came in, when it is one the app writes (`journeyThreadStorage`). */
+    promptEnvelope?: string | null;
     stopReason?: string | null;
     /** CR159: Pi records the provider's refusal on the assistant entry itself. */
     errorMessage?: string | null;
@@ -27,6 +29,16 @@ export type InactiveNativeAttemptCandidate = {
 };
 
 type CandidateAuthority = Omit<InactiveNativeAttemptCandidate, "userEntryId" | "leafEntryId" | "providerFailure">;
+
+const APP_PROMPT_ENVELOPES = new Set(["nautilus", "mirror_desktop", "nautilus_harness"]);
+
+/**
+ * A request is the person's when it has words, or when the app sent it: CR253 lets a message be files
+ * alone, and the native projection then gives it no visible text and keeps the envelope it came in.
+ */
+function isPersonsRequest(entry: { visibleText: string; promptEnvelope?: string | null }): boolean {
+  return Boolean(entry.visibleText.trim()) || APP_PROMPT_ENVELOPES.has(entry.promptEnvelope ?? "");
+}
 
 /**
  * Bounded like CR054's journal detail: a provider message is a sentence or two, and anything far
@@ -65,7 +77,7 @@ export function deriveInactiveNativeAttemptCandidate(
     || userIndex < 0
     || !userEntry
     || userEntry.role !== "user"
-    || !userEntry.visibleText.trim()
+    || !isPersonsRequest(userEntry)
     || (leafIndex >= 0 && leafIndex < userIndex)
     || completedAfterUser) {
     throw new Error("inactive_native_attempt_evidence_invalid");
