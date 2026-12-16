@@ -2,7 +2,7 @@
 
 # CR371: Give the Agent PowerShell on Windows
 
-**Status:** in_progress 2026-12-16; built on branch `cr371-powershell-on-windows`, waiting for its run on Windows
+**Status:** in_progress 2026-12-16; shipped in alpha.42 (merged into the release as `ad8f97c7`); closes when a Conversation created before the change has run on Windows
 **Driver:** Navigator (validates on a Windows machine); the agent builds
 **Requested:** on 2026-12-16, in this Journey, from a Windows user's report that the agent's `bash` tool fails with `execvpe(/bin/bash) failed: No such file or directory`. The Navigator turned it from a support answer into a product change: "Vamos tratar isso não como um pedido de suporte que precisa ser respondido, mas como uma mudança necessária para usuários windows em geral." The proposal below was confirmed the same day: "ok, confirmo seguirmos o caminho proposto."
 
@@ -72,6 +72,14 @@ A Windows turn still declares `bash`; or a turn on a machine without Git or WSL 
 - The guides: only `docs/windows/manual-build.md` names Git for Windows, as a tool to build the app, not to use it, so it stays. No user guide speaks of a shell on Windows.
 
 Nothing of this has run on Windows, and the checks of "Verify Before Building" are still open: they are what the run on Windows answers.
+
+## Ran on Windows (2026-12-16)
+
+On a Windows virtual machine (Windows PowerShell 5.1, build 26100, x64) with no Git for Windows and no `bash.exe` (only `wsl.exe` in `System32`), installing the CI's dev installer of this branch (`3edbf988`, workflow run 49891083746):
+- A turn asked for a command ran `Get-Location` through `powershell`, in `C:\Users\<person>\Mirror Journeys\personal-growth`; the chat's tool card read `powershell · Get-Location | …  COMPLETED`, like a `bash` one.
+- "Set up this Journey again…" wrote the briefing through `mirror identity set journey … --file` and read it back, created the five records, and converted the icon with headless Edge (1024×1024, 32-bit, transparent corners, as the agent reported; the folder was to be listed by the Navigator).
+
+Not run: a Conversation created before the change (the case of the user whose report started this CR), the Claude provider, PowerShell 7, a machine with Git for Windows. Shipped in alpha.42 on the Navigator's word, who asked the reporting user to test the Conversation created before the change; the CR closes on that result.
 
 ## Not Done
 
