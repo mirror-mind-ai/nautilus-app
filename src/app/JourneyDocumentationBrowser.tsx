@@ -66,6 +66,8 @@ type JourneyDocumentationBrowserProps = {
   journeyLanguage?: JourneyLanguage;
   /** CV-017.DS-004.US-3: one line saying the Journey's level, for a Journey the app set up. */
   briefingLevelLine?: string;
+  /** CR375: sets the Journey up again from its briefing; `refusal` says why not now, when it cannot. */
+  setUpAgain?: BriefingSetUpAgain;
   /** The Journey's registered folder and the person's home folder, for the path bar only. */
   workspaceRoot?: string;
   homeDirectory?: string;
@@ -127,6 +129,7 @@ type JourneyDocumentationSurfaceProps = {
   journeyLanguage?: JourneyLanguage;
   /** CV-017.DS-004.US-3: one line saying the Journey's level, for a Journey the app set up. */
   briefingLevelLine?: string;
+  setUpAgain?: BriefingSetUpAgain;
   expandedPaths: ReadonlySet<string>;
   selectedNode?: DocumentationNode;
   content: DocumentationContentViewState;
@@ -186,6 +189,7 @@ export function JourneyDocumentationBrowser({
   briefingError,
   journeyLanguage,
   briefingLevelLine,
+  setUpAgain,
   workspaceRoot,
   homeDirectory,
   storageChannel = "checking",
@@ -604,6 +608,7 @@ export function JourneyDocumentationBrowser({
         briefingError={briefingError}
         journeyLanguage={journeyLanguage}
         briefingLevelLine={briefingLevelLine}
+        setUpAgain={setUpAgain}
         expandedPaths={expandedPaths}
         selectedNode={selectedNode}
         content={content}
@@ -667,6 +672,7 @@ export function JourneyDocumentationSurface({
   briefingError,
   journeyLanguage,
   briefingLevelLine,
+  setUpAgain,
   expandedPaths,
   selectedNode,
   content,
@@ -792,7 +798,7 @@ export function JourneyDocumentationSurface({
         {previewExpanded ? null : <AgenticFieldDivider share={treeShare} onChange={onTreeShareChange} onCollapse={() => onPreviewExpandedChange(true)} />}
         <div className="operational-artifact-document-viewer">
           {briefingSelected
-            ? <BriefingDocument journeyId={journeyId} briefing={journeyBriefing} status={briefingStatus} error={briefingError} language={journeyLanguage} levelLine={briefingLevelLine} />
+            ? <BriefingDocument journeyId={journeyId} briefing={journeyBriefing} status={briefingStatus} error={briefingError} language={journeyLanguage} levelLine={briefingLevelLine} setUpAgain={setUpAgain} />
             : renderViewer(selectedNode, content, onSelect)}
         </div>
         {/* CR260 iteration 3: where the place is, at the foot, as a file manager's path bar. The
@@ -1027,13 +1033,14 @@ function FolderListing({ entries, onSelect }: { entries: DocumentationNode[]; on
 // CR156 iteration 3: the briefing rendered in the same viewer as a file, as markdown, with no
 // presence marker and none of the old admitted-context notes. Its content lives in the Journey
 // registry, not in a workspace file, so it is selected from its own entry rather than the tree.
-function BriefingDocument({ journeyId, briefing, status, error, language, levelLine }: { journeyId?: string; briefing?: string; status: BriefingReadStatus; error?: string; language?: JourneyLanguage; levelLine?: string }) {
+function BriefingDocument({ journeyId, briefing, status, error, language, levelLine, setUpAgain }: { journeyId?: string; briefing?: string; status: BriefingReadStatus; error?: string; language?: JourneyLanguage; levelLine?: string; setUpAgain?: BriefingSetUpAgain }) {
   // CR263: the whole content, minus the title, Status and Stage the app shows elsewhere.
   const body = briefing ? briefingBodyOf(briefing) : "";
   return (
     <article className="journey-documentation-content journey-documentation-briefing">
       <h2 className="journey-documentation-briefing-title">Journey Briefing</h2>
       {status === "ready" && briefing && body && journeyId ? <BriefingCheckFindings lines={[...briefingCheckLines(checkBriefing(briefing, journeyId, language)), ...(levelLine ? [levelLine] : [])]} /> : null}
+      {status === "ready" && setUpAgain ? <BriefingSetUpAgainAction {...setUpAgain} /> : null}
       <div className="journey-documentation-body content-markdown">
         {status === "loading"
           ? <p className="journey-documentation-briefing-empty" role="status">Reading the briefing from Mirror…</p>
@@ -1044,6 +1051,23 @@ function BriefingDocument({ journeyId, briefing, status, error, language, levelL
               : <p className="journey-documentation-briefing-empty">This Journey records no briefing text yet.</p>}
       </div>
     </article>
+  );
+}
+
+/** CR375: setting the Journey up again from its briefing, and why it cannot now, when it cannot. */
+export type BriefingSetUpAgain = { onSetUpAgain: () => void; refusal?: string };
+
+// CR375 (CV-017.DS-006.US-1): what the gesture does, said before the click, like Start and set up.
+function BriefingSetUpAgainAction({ onSetUpAgain, refusal }: BriefingSetUpAgain) {
+  return (
+    <section className="journey-briefing-setup-again" aria-label="Set up this Journey again">
+      <p>
+        Places the setup message in the composer, brought up to date with this version of Nautilus, for you to read,
+        change and send. The agent compares it with what this Journey already has and changes only what differs.
+      </p>
+      <button type="button" className="secondary-button" disabled={Boolean(refusal)} onClick={onSetUpAgain}>Set up this Journey again</button>
+      {refusal ? <p className="journey-briefing-setup-again-refusal" role="status">{refusal}</p> : null}
+    </section>
   );
 }
 

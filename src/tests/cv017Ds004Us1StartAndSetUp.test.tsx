@@ -23,9 +23,11 @@ describe("CV-017.DS-004.US-1 who is offered Start and set up", () => {
     expect(journeySetupOffer({ read: "ready", check, level: levelOf(APP, "caderno") })).toBe("offered");
   });
 
-  it("leaves a Journey the app did not set up with today's single action", () => {
+  // CR375 (CV-017.DS-006.US-1): it used to keep today's single action; the app now writes its sections into
+  // such a Journey before the setup message, which maps the Journey's own files.
+  it("offers it to a Journey the app did not set up, too", () => {
     const check = checkBriefing(OLD, "livro");
-    expect(journeySetupOffer({ read: "ready", check, level: levelOf(OLD, "livro") })).toBe("plain");
+    expect(journeySetupOffer({ read: "ready", check, level: levelOf(OLD, "livro") })).toBe("offered");
   });
 
   it("leaves a complete Journey with today's single action", () => {
@@ -74,7 +76,7 @@ describe("CV-017.DS-004.US-1 the not-started surface", () => {
 
   it("waits, with its reason, while the briefing is read", () => {
     const html = render({ onStart: () => undefined, setup: setup("waiting") });
-    expect(html).toContain("Reading the Journey&#x27;s briefing from Mirror…");
+    expect(html).toContain("Reading the Journey&#x27;s briefing…");
     expect(html).not.toContain("</button>");
   });
 
