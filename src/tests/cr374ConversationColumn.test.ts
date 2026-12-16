@@ -16,9 +16,9 @@ const COLUMN = "max-width: min(var(--conversation-column), 100%)";
 // composer span the whole width; the compact one centred 860 px. Both now read in one centred
 // column of one measure, and the composer sits in it.
 describe("the conversation's reading column", () => {
-  it("is one measure, declared once on the shell", () => {
+  it("is one measure, declared on the shell: once, and once more for each other width (slice 3)", () => {
     expect(rule(appCss, ".app-shell")).toMatch(/--conversation-column: \d+px;/);
-    expect(appCss.match(/--conversation-column:/g)).toHaveLength(1);
+    expect(appCss.match(/--conversation-column:/g)).toHaveLength(3);
     expect(presentationCss).not.toContain("--conversation-column:");
   });
 

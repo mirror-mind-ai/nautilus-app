@@ -2667,6 +2667,16 @@ h3 {
   scroll-padding-bottom: 24px;
 }
 
+/* CR374, slice 3: the person's choice of width only changes the column's measure. Full leaves the
+   stream's own padding as the margin. */
+.app-shell[data-conversation-width="wide"] {
+  --conversation-column: 1400px;
+}
+
+.app-shell[data-conversation-width="full"] {
+  --conversation-column: 100%;
+}
+
 /* CR374: every row of the conversation sits in one centred column, so the empty width is even on
    both sides instead of all on the right. The row carries the bound; a message fills its row. */
 .chat-stream > .conversation-row {

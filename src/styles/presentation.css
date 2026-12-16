@@ -366,10 +366,12 @@
   text-transform: uppercase;
 }
 
+/* One row of equal choices, however many: two for the layout, three for the width (CR374). */
 .layout-choice-options {
   display: grid;
   gap: 8px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
 }
 
 .layout-choice-option {

@@ -2,7 +2,7 @@
 
 # CR374: Give the Conversation One Centred Reading Column
 
-**Status:** in_progress 2026-12-16; slice 1 built on branch `cr374-centred-conversation-column`, awaiting the Navigator's look in the dev app; slice 2 not started
+**Status:** in_progress 2026-12-16; slices 1 and 3 built on branch `cr374-centred-conversation-column`, awaiting the Navigator's look in the dev app; slice 2 not started
 **Driver:** Navigator
 **Requested:** on 2026-12-16, in this Journey: "Hoje há um espaço de padding grande na lateral direita do conteudo do chat no modo classico. No modo compacto o padding grande fica dos dois lados. Se eu escondo a sidebar ou uso monitores com muita horizontalidade, o chat fica feio encolhido no centro da tela." Asked for a design recommendation first, then for this CR and its plan.
 
@@ -26,7 +26,7 @@ Agreed with the Navigator on 2026-12-16, before this CR:
 - **Wider by default** than 860 or 900 px. A starting value of 1000 px, to be settled by looking at it in the dev app, not on paper.
 - **The composer in the same column as the messages**, so the field and the conversation read as one shape.
 - **Tables and code blocks may grow past the column**, toward the right edge of the stream, while the left edge of the text stays where it is: the eye keeps one starting line, and the wide content takes the room it needs.
-- **No option in Settings for now.** A choice of width (Reading, Wide, Full) is opened only if the new default does not serve.
+- **No option in Settings for now.** A choice of width (Reading, Wide, Full) is opened only if the new default does not serve. (Opened by slice 3, after slice 1 was seen.)
 
 ## What would be planned
 
@@ -51,6 +51,14 @@ Two slices, each validated in the dev app before the next; the second can be dro
 3. **Build:** a marked row may extend to the right up to the stream's edge (less its padding), the left edge unchanged; inside it, paragraphs, lists, quotes and headings keep the column's measure, and only tables and code blocks take the extra width. In the classic layout the agent's bubble grows with them.
 4. **Validate** that a bubble wider than its prose does not look broken in the classic layout. If it does, the slice falls back to tables and code scrolling inside the column, as today, and this is recorded here.
 
+**Slice 3: the person chooses the width (added 2026-12-16).**
+
+Seen in the dev app after slice 1, on a window about 2040 px wide with the sidebar folded: the column of 1000 px left about 470 px empty on each side, and a line of prose already ran to about 110 characters. Widening the default would make the answers harder to read; the empty sides are the price of a readable line on a wide screen, and how much of that price to pay is a matter of taste. So the option kept back in the design direction is opened, on the Navigator's "capture a opção de largura na CR374 e a implemente".
+
+1. **Tests first:** the choice is one of Reading, Wide and Full, Reading unless the person chose another and for an unknown value; it is kept per runtime channel beside the layout (`sidebarPresentationStorage`); it is offered in Settings › Appearance under Layout, as the same kind of radio group; the shell carries it (`data-conversation-width`), and each width only changes `--conversation-column`: Reading 1000 px, Wide 1400 px, Full the whole stream less its padding.
+2. **Build:** `src/domain/conversationWidth.ts` (the three widths and their parsing), load and save beside the layout, the radio group, the attribute on the shell, two rules in `app.css`.
+3. **Validate** each width in both layouts, with the sidebar shown and hidden, the composer following the column.
+
 **Also in each slice:** `npm run build`, the clean-environment suite, one commit per slice on the branch `cr374-centred-conversation-column`, the exact dev command for the Navigator.
 
 ## Built
@@ -63,9 +71,18 @@ Two slices, each validated in the dev app before the next; the second can be dro
 - Tests, written first and seen failing: `cr374ConversationColumn.test.ts` (one measure, rows centred in it, the message filling its row, the composer in the column, no width of its own left in compact). `messageWidthContainment.test.ts` now expects `.message` to fill its row. `legacyWebKitStyles.test.tsx` still holds: no `:has()`, no container query.
 - Not brought to the column, to be looked at in the dev app: the stream's first notice and the turn, chapter, search and memory panels (1120 px), the conversation's opening actions (880 px), the arrival copy.
 
+**Slice 3 (2026-12-16), on the Navigator's "capture a opção de largura na CR374 e a implemente".**
+
+- `src/domain/conversationWidth.ts`: Reading, Wide and Full with their hints; an unknown or missing value is Reading.
+- `src/app/sidebarPresentationStorage.ts`: `loadConversationWidth` and `saveConversationWidth`, kept per runtime channel under `mirror-desktop:conversation-width:v1`, beside the layout.
+- `src/app/App.tsx`: the choice in Settings › Appearance under Layout, as the same radio group; the shell carries `data-conversation-width`.
+- `src/styles/app.css`: Wide sets the column to 1400 px and Full to 100%, the stream's padding being the margin; Reading keeps the 1000 px of slice 1.
+- `src/styles/presentation.css`: the choices of `.layout-choice-options` lie in one row however many there are, so the third width does not fall alone onto a second line; the two layouts are drawn as before.
+- Tests, written first and seen failing: `cr374ConversationWidth.test.ts`; `cr374ConversationColumn.test.ts` now counts the column declared once on the shell and once for each other width.
+
 ## Not Done
 
-Slice 1 not seen in the dev app; the 1000 px is a starting value. Slice 2 not started. Out of scope: a width option in Settings, the width of the sidebar, and the reading position of CR372.
+Slice 1 seen by the Navigator in the dev app (one screenshot, 2026-12-16): centred and aligned, the sides wide on a wide window. Slice 3 not seen in the dev app. Slice 2 not started. Out of scope: the width of the sidebar, and the reading position of CR372.
 
 ## Falsifier
 
