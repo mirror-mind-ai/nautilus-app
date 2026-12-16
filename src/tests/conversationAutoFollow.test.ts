@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  conversationFollowBehavior,
   deriveConversationRecenterState,
   isConversationNearBottom,
   nextConversationAutoFollow,
@@ -26,6 +27,28 @@ describe("conversation auto-follow", () => {
   it("preserves user intent across content updates", () => {
     expect(nextConversationAutoFollow(false, { type: "content_updated" })).toBe(false);
     expect(nextConversationAutoFollow(true, { type: "content_updated" })).toBe(true);
+  });
+
+  // Coming back to a Journey, the app scrolls the long way down to the end. Each step of that scroll is a
+  // scroll event short of the end, and read as the person leaving it, it stopped the following: whatever
+  // grew afterwards left the view in the middle (Rodrigo, 2026-12-04).
+  it("is not stopped by a scroll toward the end, which is the app's own or the person going down", () => {
+    const halfway = viewport(800);
+    expect(nextConversationAutoFollow(true, { type: "scroll", metrics: halfway, previousScrollTop: halfway.scrollTop - 300 })).toBe(true);
+    expect(nextConversationAutoFollow(true, { type: "scroll", metrics: halfway, previousScrollTop: halfway.scrollTop })).toBe(true);
+  });
+
+  it("is stopped when the person goes up, and resumed only at the end", () => {
+    const halfway = viewport(800);
+    expect(nextConversationAutoFollow(true, { type: "scroll", metrics: halfway, previousScrollTop: halfway.scrollTop + 40 })).toBe(false);
+    expect(nextConversationAutoFollow(false, { type: "scroll", metrics: halfway, previousScrollTop: halfway.scrollTop - 300 })).toBe(false);
+    expect(nextConversationAutoFollow(false, { type: "scroll", metrics: viewport(0), previousScrollTop: 0 })).toBe(true);
+  });
+
+  it("arrives at the end at once, and moves smoothly only to show what a settled turn added", () => {
+    expect(conversationFollowBehavior({ arriving: true, streaming: false })).toBe("auto");
+    expect(conversationFollowBehavior({ arriving: false, streaming: true })).toBe("auto");
+    expect(conversationFollowBehavior({ arriving: false, streaming: false })).toBe("smooth");
   });
 
   it("follows after explicit bottom actions and Journey changes", () => {
