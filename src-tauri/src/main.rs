@@ -8869,6 +8869,19 @@ fn mediated_turn_flags(global_extensions: &[PathBuf], mcp_builtins: &[String]) -
     flags
 }
 
+/// CR371: on Windows the agent's shell is PowerShell, which every machine has, instead of bash,
+/// which only Git for Windows brings (without it Pi finds nothing, or the WSL launcher). The
+/// `+name`/`-name` form keeps the person's other tools and applies on top of the tools Pi restores
+/// from a resumed session's transcript, so existing Conversations change too. Other systems keep
+/// their tools.
+fn windows_shell_tool_flags(windows: bool) -> Vec<String> {
+    if windows {
+        vec!["--tools".to_string(), "-bash,+powershell".to_string()]
+    } else {
+        Vec::new()
+    }
+}
+
 /// CR147: said on the surface instead of being folded into a duplicate's silence. Both
 /// messages name the retained lease, because that is what the Navigator can act on through
 /// CR145's release once the child has exited.
@@ -9293,6 +9306,7 @@ fn run_pi_process_unguarded(
         // checkout's `.pi/skills` and drove `uv run python -m memory`; a 0.3 home has neither, and
         // Mirror context returns through the host in phase 3.
         args.extend(mediated_turn_flags(&global_extensions, &mcp_builtins));
+        args.extend(windows_shell_tool_flags(cfg!(windows)));
         // The usage limits a provider's answer carries reach the composer through the app's own
         // extension. A turn neither waits on it nor fails for it.
         if let Some(extension) = mirror_host_bridge::current_runtime_dir().ok().and_then(|dir| usage_limits::usage_limits_extension(&dir)) {
@@ -17877,6 +17891,31 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
                 "--no-approve", "--no-extensions", "--extension", "/x/ext/index.ts",
                 "--extension", "builtin:mcp", "--extension", "builtin:codemode", "--extension", "builtin:tool-search",
             ]
+        );
+    }
+
+    #[test]
+    fn a_windows_turn_gives_the_agent_powershell_instead_of_bash() {
+        // CR371: Windows guarantees PowerShell, not bash. The modifier form keeps the rest of the
+        // person's tools and reaches a resumed session, whose tools Pi restores from its transcript.
+        assert_eq!(windows_shell_tool_flags(true), vec!["--tools", "-bash,+powershell"]);
+    }
+
+    #[test]
+    fn a_macos_or_linux_turn_keeps_its_tools() {
+        // CR371: the falsifier says a macOS or Linux turn must neither gain nor lose a tool.
+        assert!(windows_shell_tool_flags(false).is_empty());
+    }
+
+    #[test]
+    fn only_the_mediated_turn_swaps_the_shell_and_by_the_build_target() {
+        // CR371: titles, compaction and provisioning run with `--no-tools` and stay as they are.
+        let source = production_source();
+        assert_eq!(source.matches("windows_shell_tool_flags(").count(), 2, "its declaration and the turn");
+        let turn = source.split("args.extend(mediated_turn_flags(&global_extensions, &mcp_builtins));").nth(1).expect("the turn's flags");
+        assert!(
+            turn.trim_start().starts_with("args.extend(windows_shell_tool_flags(cfg!(windows)));"),
+            "the turn swaps the shell right after its extensions"
         );
     }
 
