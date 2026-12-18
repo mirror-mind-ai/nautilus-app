@@ -70,11 +70,11 @@ describe("the choice of how usage limits are shown", () => {
 describe("the fullest window", () => {
   it("is the one nearest its limit, a reached one first", () => {
     expect(fullestUsageWindow([
-      { id: "5h", label: "Session", usedPercent: 66, resetsAt: TONIGHT, state: "normal" },
+      { id: "5h", label: "Current Session", usedPercent: 66, resetsAt: TONIGHT, state: "normal" },
       { id: "7d", label: "Week", usedPercent: 80, resetsAt: NEXT_WEEK, state: "normal" },
     ])?.id).toBe("7d");
     expect(fullestUsageWindow([
-      { id: "5h", label: "Session", usedPercent: 40, resetsAt: TONIGHT, state: "limit" },
+      { id: "5h", label: "Current Session", usedPercent: 40, resetsAt: TONIGHT, state: "limit" },
       { id: "7d", label: "Week", usedPercent: 80, resetsAt: NEXT_WEEK, state: "normal" },
     ])?.id).toBe("5h");
     expect(fullestUsageWindow([])).toBeUndefined();
@@ -82,8 +82,8 @@ describe("the fullest window", () => {
 });
 
 describe("whether a display draws anything", () => {
-  const calm = { readAt: NOW, windows: [{ id: "5h", label: "Session", usedPercent: 40, resetsAt: TONIGHT, state: "normal" as const }] };
-  const warned = { readAt: NOW, windows: [{ id: "5h", label: "Session", usedPercent: 93, resetsAt: TONIGHT, state: "warning" as const }] };
+  const calm = { readAt: NOW, windows: [{ id: "5h", label: "Current Session", usedPercent: 40, resetsAt: TONIGHT, state: "normal" as const }] };
+  const warned = { readAt: NOW, windows: [{ id: "5h", label: "Current Session", usedPercent: 93, resetsAt: TONIGHT, state: "warning" as const }] };
   it("is never for None or without a reading, and for the near-limit line only near a limit", () => {
     expect(usageLimitsDisplayShows("none", warned)).toBe(false);
     expect(usageLimitsDisplayShows("ring", undefined)).toBe(false);
@@ -100,7 +100,7 @@ describe("the line, shown only near a limit", () => {
 
   it("shows every window once one is warned about", () => {
     const markup = renderToStaticMarkup(<ModelUsageLimits limits={limitsWith({ usedFraction: 0.93, status: "warning" })} now={NOW} onlyNearLimit />);
-    expect(text(markup)).toContain("Session");
+    expect(text(markup)).toContain("Current Session");
     expect(text(markup)).toContain("Week");
   });
 });
@@ -108,20 +108,20 @@ describe("the line, shown only near a limit", () => {
 describe("the compact displays in the composer's footer", () => {
   it("say the windows in words, without bars", () => {
     const markup = renderToStaticMarkup(<UsageLimitsInline limits={limitsWith()} now={NOW} />);
-    expect(text(markup)).toBe("Session 66% · Week 29%");
+    expect(text(markup)).toBe("Current Session 66% · Week 29%");
     expect(markup).not.toContain("usage-window-track");
   });
 
   it("mark a warned or reached window with its sign, never by colour alone", () => {
-    expect(text(renderToStaticMarkup(<UsageLimitsInline limits={limitsWith({ usedFraction: 0.93, status: "warning" })} now={NOW} />))).toContain("▲ Session 93%");
-    expect(text(renderToStaticMarkup(<UsageLimitsInline limits={limitsWith({ usedFraction: 1, status: "rejected" })} now={NOW} />))).toContain("■ Session back");
+    expect(text(renderToStaticMarkup(<UsageLimitsInline limits={limitsWith({ usedFraction: 0.93, status: "warning" })} now={NOW} />))).toContain("▲ Current Session 93%");
+    expect(text(renderToStaticMarkup(<UsageLimitsInline limits={limitsWith({ usedFraction: 1, status: "rejected" })} now={NOW} />))).toContain("■ Current Session back");
   });
 
   it("draw the fullest window as a ring, with every window in its accessible name", () => {
     const markup = renderToStaticMarkup(<UsageLimitsRing limits={limitsWith()} now={NOW} />);
     expect(markup).toContain("<svg");
     expect(markup).toContain('data-state="normal"');
-    expect(markup).toMatch(/aria-label="Usage limits: Session 66% used, resets [^"]+; Week 29% used, resets [^"]+"/);
+    expect(markup).toMatch(/aria-label="Usage limits: Current Session 66% used, resets [^"]+; Week 29% used, resets [^"]+"/);
     expect(text(markup)).toBe("66%");
   });
 

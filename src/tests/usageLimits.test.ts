@@ -207,7 +207,7 @@ describe("what the composer shows of a reading", () => {
     expect(usageLimitsView(stateWith(status(calm)).anthropic, READ_AT + 60)).toEqual({
       readAt: READ_AT,
       windows: [
-        { id: "5h", label: "Session", usedPercent: 11, resetsAt: FIVE_HOUR_RESET, state: "normal" },
+        { id: "5h", label: "Current Session", usedPercent: 11, resetsAt: FIVE_HOUR_RESET, state: "normal" },
         { id: "7d", label: "Week", usedPercent: 22, resetsAt: SEVEN_DAY_RESET, state: "normal" },
       ],
     });
@@ -216,7 +216,7 @@ describe("what the composer shows of a reading", () => {
   it("warns when the provider warns, and shows the window it warns about even without a name for it", () => {
     const view = usageLimitsView(stateWith(status(warnedByAThirdWindow)).anthropic, 1796417047);
     expect(view?.windows.map((window) => [window.label, window.usedPercent, window.state])).toEqual([
-      ["Session", 32, "normal"],
+      ["Current Session", 32, "normal"],
       ["Week", 50, "normal"],
       ["Other limit", 84, "warning"],
     ]);
@@ -224,7 +224,7 @@ describe("what the composer shows of a reading", () => {
 
   it("leaves a calm window it has no name for out of sight", () => {
     const view = usageLimitsView(stateWith(status({ ...warnedByAThirdWindow, "anthropic-ratelimit-unified-7d_oi-status": "allowed" })).anthropic, 1796417047);
-    expect(view?.windows.map((window) => window.label)).toEqual(["Session", "Week"]);
+    expect(view?.windows.map((window) => window.label)).toEqual(["Current Session", "Week"]);
   });
 
   it("leaves the warning to the provider when the provider speaks of the window", () => {

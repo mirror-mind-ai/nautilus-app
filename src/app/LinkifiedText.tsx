@@ -4,13 +4,42 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 export type LinkifiedTextPart =
   | { type: "text"; text: string }
   | { type: "url"; text: string; href: string }
-  | { type: "local_path_candidate"; text: string }
+  | { type: "local_path_candidate"; text: string; longer?: string[] }
   | { type: "local_path"; text: string };
 
 // A Windows path keeps its drive (`C:/…` or `C:\…`); without it only `/…` became the link, and
 // the click was refused as a path relative to the Journey.
 const linkPattern = /(https?:\/\/[^\s<>()]+|[A-Za-z]:[\\/][^\s<>()]*|~[^\s<>()]+|\/[\w .@~+-][^\s<>()]*|(?:\.\.?\/)?(?:docs|src|scripts|src-tauri|agentic-method|agentic-protocol|mirror-extension|harness|artifacts)\/[^\s<>()]+|(?:[\w.@~+-]+\/)+[\w .@~+-]+\.[A-Za-z0-9]+|[\w.@~+-]+\.(?:md|yml|yaml|html|json|ts|tsx|py|rs|toml|css))/g;
 const trailingPunctuationPattern = /[.,;:!?\]]+$/;
+
+// CR344: a bare path is cut at its first space, but the Journey folders are named with spaces
+// (`Mirror Journeys`), so the words that follow on the same line may belong to it. They are offered as longer
+// candidates and the disk decides; the work is bounded by a few words and the end of the line.
+export const BARE_PATH_EXTRA_WORDS = 4;
+const nextWordPattern = /^ ([^\s<>()]+)/;
+
+function absolutePathStart(match: string): boolean {
+  return match.startsWith("/") || match.startsWith("~/") || /^[A-Za-z]:[\\/]/.test(match);
+}
+
+function longerReadings(text: string, shortPath: string, end: number): string[] {
+  const readings: string[] = [];
+  let reading = shortPath;
+  let rest = text.slice(end);
+  while (readings.length < BARE_PATH_EXTRA_WORDS) {
+    const word = nextWordPattern.exec(rest);
+    if (!word) break;
+    reading += ` ${word[1]}`;
+    rest = rest.slice(word[0].length);
+    const trimmed = reading.replace(trailingPunctuationPattern, "");
+    if (trimmed !== reading) {
+      if (trimmed.length > shortPath.length) readings.push(trimmed);
+      break;
+    }
+    readings.push(reading);
+  }
+  return readings;
+}
 
 function startsInsideWord(text: string, index: number): boolean {
   return index > 0 && /\w/.test(text[index - 1]);
@@ -37,7 +66,12 @@ export function parseLinkifiedText(text: string): LinkifiedTextPart[] {
     } else if (trimmedMatch.startsWith("~") && !trimmedMatch.startsWith("~/")) {
       parts.push({ type: "text", text: trimmedMatch });
     } else {
-      parts.push({ type: "local_path_candidate", text: trimmedMatch });
+      const longer = !trailing && absolutePathStart(trimmedMatch)
+        ? longerReadings(text, trimmedMatch, match.index + rawMatch.length)
+        : [];
+      parts.push(longer.length > 0
+        ? { type: "local_path_candidate", text: trimmedMatch, longer }
+        : { type: "local_path_candidate", text: trimmedMatch });
     }
 
     if (trailing) {
@@ -58,12 +92,34 @@ export function applyVerifiedLocalPaths(
   parts: LinkifiedTextPart[],
   verifiedPaths: ReadonlySet<string>,
 ): LinkifiedTextPart[] {
-  return parts.map((part) => {
-    if (part.type !== "local_path_candidate") return part;
-    return verifiedPaths.has(part.text)
-      ? { type: "local_path", text: part.text }
-      : { type: "text", text: part.text };
-  });
+  const result: LinkifiedTextPart[] = [];
+  // What a longer reading took from the parts after its candidate, still to be dropped from them.
+  let consumed = 0;
+  for (const part of parts) {
+    if (consumed > 0) {
+      if (part.text.length <= consumed) {
+        consumed -= part.text.length;
+        continue;
+      }
+      result.push({ type: "text", text: part.text.slice(consumed) });
+      consumed = 0;
+      continue;
+    }
+    if (part.type !== "local_path_candidate") {
+      result.push(part);
+      continue;
+    }
+    const confirmed = [...(part.longer ?? [])].reverse().find((reading) => verifiedPaths.has(reading));
+    if (confirmed) {
+      result.push({ type: "local_path", text: confirmed });
+      consumed = confirmed.length - part.text.length;
+    } else {
+      result.push(verifiedPaths.has(part.text)
+        ? { type: "local_path", text: part.text }
+        : { type: "text", text: part.text });
+    }
+  }
+  return result;
 }
 
 export function LinkifiedText({
@@ -80,7 +136,7 @@ export function LinkifiedText({
   const parsedParts = useMemo(() => parseLinkifiedText(text), [text]);
   const candidates = useMemo(() => [...new Set(parsedParts
     .filter((part): part is Extract<LinkifiedTextPart, { type: "local_path_candidate" }> => part.type === "local_path_candidate")
-    .map((part) => part.text))], [parsedParts]);
+    .flatMap((part) => [part.text, ...(part.longer ?? [])]))], [parsedParts]);
   const [verifiedPaths, setVerifiedPaths] = useState<ReadonlySet<string>>(new Set());
 
   useEffect(() => {

@@ -22,7 +22,7 @@ When a new macOS alpha is available, the Windows collaborator can update their c
 
 Install on Windows:
 
-- Git for Windows;
+- Git for Windows, only to fetch the source and build it (a person who installs the released app does not need Git: the agent's shell on Windows is PowerShell);
 - Node.js LTS with npm;
 - Rust using the MSVC toolchain;
 - Microsoft Visual Studio Build Tools with the C++ desktop workload;
