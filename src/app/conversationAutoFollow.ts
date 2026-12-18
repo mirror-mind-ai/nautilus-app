@@ -6,8 +6,9 @@ export type ConversationScrollMetrics = {
 
 type ConversationAutoFollowEvent =
   // `previousScrollTop` is where the view was at the scroll before this one: a scroll toward the end is
-  // the app's own, or the person going down, and only one going up leaves the end.
-  | { type: "scroll"; metrics: ConversationScrollMetrics; previousScrollTop?: number }
+  // the app's own, or the person going down, and only one going up leaves the end. `ownScroll` says the
+  // app's own move to the end caused it (CR376), which never leaves the end, whichever way it went.
+  | { type: "scroll"; metrics: ConversationScrollMetrics; previousScrollTop?: number; ownScroll?: boolean }
   | { type: "content_updated" }
   | { type: "explicit_bottom" }
   | { type: "journey_changed" };
@@ -43,6 +44,7 @@ export function nextConversationAutoFollow(
   event: ConversationAutoFollowEvent,
 ): boolean {
   if (event.type === "scroll") {
+    if (event.ownScroll) return current;
     if (isConversationNearBottom(event.metrics)) return true;
     const towardTheEnd = event.previousScrollTop !== undefined && event.metrics.scrollTop >= event.previousScrollTop;
     return towardTheEnd ? current : false;
@@ -51,13 +53,4 @@ export function nextConversationAutoFollow(
     return current;
   }
   return true;
-}
-
-/**
- * How the view goes to the end. Arriving at a conversation it jumps there: a smooth scroll the length of a
- * long conversation is many scroll events, and the content can grow under it. A turn that streams is followed
- * at once; the end of a settled turn is shown smoothly, so the person sees the view move to it.
- */
-export function conversationFollowBehavior(input: { arriving: boolean; streaming: boolean }): ScrollBehavior {
-  return input.arriving || input.streaming ? "auto" : "smooth";
 }

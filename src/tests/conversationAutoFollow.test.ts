@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  conversationFollowBehavior,
   deriveConversationRecenterState,
   isConversationNearBottom,
   nextConversationAutoFollow,
@@ -45,10 +44,12 @@ describe("conversation auto-follow", () => {
     expect(nextConversationAutoFollow(false, { type: "scroll", metrics: viewport(0), previousScrollTop: 0 })).toBe(true);
   });
 
-  it("arrives at the end at once, and moves smoothly only to show what a settled turn added", () => {
-    expect(conversationFollowBehavior({ arriving: true, streaming: false })).toBe("auto");
-    expect(conversationFollowBehavior({ arriving: false, streaming: true })).toBe("auto");
-    expect(conversationFollowBehavior({ arriving: false, streaming: false })).toBe("smooth");
+  // CR376: the app's own move to the end can land a frame later than the content changed, and may look
+  // like a step up; it is never the person leaving the end.
+  it("keeps the following through the app's own scroll", () => {
+    const halfway = viewport(800);
+    expect(nextConversationAutoFollow(true, { type: "scroll", metrics: halfway, previousScrollTop: halfway.scrollTop + 40, ownScroll: true })).toBe(true);
+    expect(nextConversationAutoFollow(false, { type: "scroll", metrics: halfway, previousScrollTop: halfway.scrollTop - 40, ownScroll: true })).toBe(false);
   });
 
   it("follows after explicit bottom actions and Journey changes", () => {
