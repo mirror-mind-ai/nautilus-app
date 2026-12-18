@@ -98,7 +98,7 @@ describe("the details of every provider read", () => {
     const anthropic = { ...limits.anthropic, reading: { ...limits.anthropic.reading!, windows: [...limits.anthropic.reading!.windows, { id: "5h_old", usedFraction: 0.2, resetsAt: EARLIER }] } };
     const [details] = usageLimitsDetails({ anthropic }, "anthropic", NOW);
     expect(details.windows.map((window) => [window.id, window.label, window.usedPercent, window.providerStatus, window.running])).toEqual([
-      ["5h", "Session", 66, "allowed", true],
+      ["5h", "Current Session", 66, "allowed", true],
       ["7d", "Week", 29, undefined, true],
       ["5h_old", "Other limit", 20, undefined, false],
     ]);
@@ -117,7 +117,7 @@ describe("the small window of usage details", () => {
     const said = text(markup);
     expect(markup).toContain('role="dialog"');
     expect(said).toContain("anthropic");
-    expect(said).toContain("Session");
+    expect(said).toContain("Current Session");
     expect(said).toContain("66%");
     expect(said).toContain("Provider status allowed");
     expect(said).toContain("read 2 min ago");

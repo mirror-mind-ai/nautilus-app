@@ -27,7 +27,7 @@ const CLAIM_WINDOW: Readonly<Record<string, string>> = {
   seven_day: "7d",
   seven_day_overage_included: "7d_oi",
 };
-const WINDOW_LABEL: Readonly<Record<string, string>> = { "5h": "Session", "7d": "Week" };
+const WINDOW_LABEL: Readonly<Record<string, string>> = { "5h": "Current Session", "7d": "Week" };
 /** Codex names a window by its length in minutes; these two are the ones Claude's headers abbreviate. */
 const WINDOW_OF_MINUTES: Readonly<Record<number, string>> = { 300: "5h", 10080: "7d" };
 /** A window the app has no name for is said as this, and only while the provider flags it. */

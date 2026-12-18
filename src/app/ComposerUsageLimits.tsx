@@ -40,7 +40,7 @@ function readingTitle(view: UsageLimitsView, now: number): string {
   return `${windows}\nFrom the provider's last answer to this app, ${formatReadingAge(view.readAt, now)}.`;
 }
 
-/** "Session 66% · Week 29%", in the footer's own words. */
+/** "Current Session 66% · Week 29%", in the footer's own words. */
 export function UsageLimitsInline({ limits, now }: CompactUsageLimitsProps) {
   const { view, clock } = useUsageView(limits, now);
   if (!view || view.windows.length === 0) return null;

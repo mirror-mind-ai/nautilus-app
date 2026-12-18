@@ -39,7 +39,7 @@ function text(markup: string) {
 describe("the usage limits under the composer", () => {
   it("show each window's used share and when it resets", () => {
     const markup = render(limitsWith());
-    expect(text(markup)).toBe(`Session 73% resets ${usageResetLabel(TONIGHT, NOW)} Week 18% resets ${usageResetLabel(NEXT_WEEK, NOW)}`);
+    expect(text(markup)).toBe(`Current Session 73% resets ${usageResetLabel(TONIGHT, NOW)} Week 18% resets ${usageResetLabel(NEXT_WEEK, NOW)}`);
     expect(markup).toContain('style="width:73%"');
     expect(markup).toContain('style="width:18%"');
     expect(markup.match(/usage-window-normal/g)).toHaveLength(2);
@@ -49,7 +49,7 @@ describe("the usage limits under the composer", () => {
     const markup = render(limitsWith());
     expect(markup).toContain(`aria-label="Usage limits of the selected model&#x27;s account"`);
     expect(markup).toContain("From the provider&#x27;s last answer to this app, 3 min ago.");
-    expect(markup).toContain(`aria-label="Session: 73% used, resets ${usageResetLabel(TONIGHT, NOW)}"`);
+    expect(markup).toContain(`aria-label="Current Session: 73% used, resets ${usageResetLabel(TONIGHT, NOW)}"`);
   });
 
   it("mark a window the provider warns about with a sign and words, not colour alone", () => {
@@ -62,13 +62,13 @@ describe("the usage limits under the composer", () => {
   it("say when the model answers again once a limit is reached", () => {
     const markup = render(limitsWith({ usedFraction: 1, status: "rejected" }));
     expect(markup).toContain('class="usage-window usage-window-limit"');
-    expect(text(markup)).toContain(`■ Session 100% back ${usageResetLabel(TONIGHT, NOW)}`);
-    expect(markup).toContain(`Session: 100% used, limit reached, back ${usageResetLabel(TONIGHT, NOW)}`);
+    expect(text(markup)).toContain(`■ Current Session 100% back ${usageResetLabel(TONIGHT, NOW)}`);
+    expect(markup).toContain(`Current Session: 100% used, limit reached, back ${usageResetLabel(TONIGHT, NOW)}`);
   });
 
   it("turn to the limit when a turn was refused with the session nearly used", () => {
     const refused = recordUsageLimitRefusal({ anthropic: limitsWith({ usedFraction: 0.97 }) }, "anthropic", NOW - 10).anthropic;
-    expect(text(render(refused))).toContain("■ Session 97% back");
+    expect(text(render(refused))).toContain("■ Current Session 97% back");
   });
 
   it("say the reading's age on the line once it is no longer fresh", () => {
@@ -89,11 +89,11 @@ describe("the usage limits under the composer", () => {
 describe("the failure line of a turn the provider refused for usage", () => {
   // Recorded on 2026-12-11, when the session window of a Claude subscription ended during a turn.
   const refusal = '429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your account\'s rate limit. Please try again later."},"request_id":"req_011Example"}';
-  const reached = { id: "5h", label: "Session", usedPercent: 99, resetsAt: TONIGHT, state: "limit" as const };
+  const reached = { id: "5h", label: "Current Session", usedPercent: 99, resetsAt: TONIGHT, state: "limit" as const };
 
   it("says which limit is reached and when it resets, and keeps the provider's words in the title", () => {
     const markup = renderToStaticMarkup(<ProviderFailureLine failure={refusal} reachedUsageLimit={reached} now={NOW} />);
-    expect(text(markup)).toBe(`This account's usage limit (Session) is reached, so this turn could not run. It resets ${usageResetLabel(TONIGHT, NOW)}; until then another model can continue.`);
+    expect(text(markup)).toBe(`This account's usage limit (Current Session) is reached, so this turn could not run. It resets ${usageResetLabel(TONIGHT, NOW)}; until then another model can continue.`);
     expect(markup).toContain("The provider reported: 429 {");
   });
 
