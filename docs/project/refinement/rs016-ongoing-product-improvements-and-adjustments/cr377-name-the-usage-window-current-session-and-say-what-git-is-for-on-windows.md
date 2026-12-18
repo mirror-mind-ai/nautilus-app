@@ -2,7 +2,7 @@
 
 # CR377: Name the Usage Window Current Session, and Say What Git Is For on Windows
 
-**Status:** in_progress; built on 2026-12-18 on `cr344-bare-path-with-a-space` (`bc5a85af`), test first; awaiting the Navigator's validation in the dev app
+**Status:** done 2026-12-18; validated by the Navigator in the dev app on macOS; merged as `19668857` (code `bc5a85af`); not yet in a release
 **Driver:** Navigator
 **Requested:** on 2026-12-18, in this Journey, with CR344, for the alpha.43: "Ajuste a linha do git no windows. Altere o label “Session” nos indicadores de uso para “Current Session”."
 
@@ -17,6 +17,10 @@
 - The prerequisite reads: "Git for Windows, only to fetch the source and build it (a person who installs the released app does not need Git: the agent's shell on Windows is PowerShell)".
 
 Gates: frontend suite 476 files, 4118 tests passing (11 skipped); `npm run build` clean.
+
+## Validated (2026-12-18)
+
+Closed on the Navigator's word after the run of CR344's script in the dev app, which includes the usage display. The Navigator did not report on the label or on the width of the footer; nothing was seen by the agent.
 
 ## Not Done
 

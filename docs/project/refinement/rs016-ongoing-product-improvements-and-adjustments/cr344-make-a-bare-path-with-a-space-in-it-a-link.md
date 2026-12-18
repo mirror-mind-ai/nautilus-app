@@ -2,7 +2,7 @@
 
 # CR344: Make a Bare Path with a Space in It a Link
 
-**Status:** in_progress; built on 2026-12-18 on `cr344-bare-path-with-a-space` (`79e8911f`), test first, for the alpha.43; awaiting the Navigator's validation in the dev app on macOS
+**Status:** done 2026-12-18; validated by the Navigator in the dev app on macOS; merged as `19668857` (code `79e8911f`); not yet in a release
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey: "Abra a CR do L3 na RS de improvements". Found by the Navigator in step L3 of [CV-016.DS-003.US-2](../../roadmap/cv-016-nautilus-on-linux/ds-003-a-shell-that-behaves-on-linux/cv-016-ds-003-us-2-links-and-files-open-from-the-app/index.md), on the Linux bench.
 
@@ -34,6 +34,12 @@
 ## Built (2026-12-18)
 
 `parseLinkifiedText` (`src/app/LinkifiedText.tsx`) gives a candidate that starts like an absolute path (`/…`, `~/…`, `C:\…`) the longer readings over the next words of the same line, at most `BARE_PATH_EXTRA_WORDS` (4), one space at a time: none past two spaces in a row, and none when the sentence's own punctuation closes the match. The component asks the native check for all of them; `applyVerifiedLocalPaths` makes the longest confirmed reading the one link, drops from the parts after it what it covered, and leaves the rest of the sentence as text. A path with no space, in backticks or in a Markdown link goes the same ways as before. Nine new tests (`src/tests/cr344BarePathWithSpace.test.ts`), six seen to fail first. Suite 476 files, 4118 tests; build clean. The Navigator's open questions were left as bounded: no second space, no line break.
+
+## Validated (2026-12-18)
+
+The Navigator ran the script in the dev app on macOS and reported that the bare path became a link. Clicking it opened the file outside the app, and the cause was read: the Journey used for the test ("Livro antigo", in the rehearsal home) has no registered working folder (its registry entry has no `projectPath`; the folder did not exist until the agent made it), and for a Journey with no registered folder `classify_chat_local_reference_without_journey_root` sends any absolute path to the system on purpose. The Navigator then said to close it.
+
+**Not seen:** the click opening the file inside the Agentic Field, in a Journey whose registered folder has a space in its path (the command to register the folder was offered and not run); the second sentence of the script (a link that ends before "e mais nada"); the backtick control. A header that shows a working folder the registry does not have was noticed and is not captured as a CR.
 
 ## Not Done (as planned, before the build)
 
