@@ -2,7 +2,7 @@
 
 # CR376: Keep the Conversation Drawn and Its End in View Through a Turn
 
-**Status:** captured 2026-12-18; read against the code, nothing built, nothing reproduced
+**Status:** in_progress; built on 2026-12-18 on `cr376-keep-the-conversation-drawn` (`eba1072b`), test first; not reproduced; awaiting the Navigator's validation in the dev app on macOS
 **Driver:** Navigator
 **Requested:** on 2026-12-18, by the Navigator, with six screen captures taken on 2026-12-17 in v0.4.0-alpha.42 on macOS: "Muitas vezes, quando eu mando um turno, o texto não rola pra cima e o meu comando fica escondido atrás da barra de status. No finishing, às vezes a tela fica apagada e só volta quando conclui. No meio da execução do turno, parte da tela do chat se apaga e só volta se eu forçar um scroll." The Navigator confirmed that none of it happened before alpha.42.
 
@@ -45,9 +45,21 @@ The usage limits under the composer (pull requests #48 and #52) change the compo
 
 **Quicker relief, if the Navigator wants it before the fix:** removing only the end pin (one `useEffect` in `App.tsx`) keeps #47's instant arrival and its rule of following, and gives back, for some arrivals, the conversation that stops short of its end that #47 fixed. It would also tell, by elimination, whether the pin is the cause.
 
+## Built (2026-12-18)
+
+On the branch `cr376-keep-the-conversation-drawn`, commit `eba1072b`, test first (the new tests failed before the code existed):
+
+- `src/app/conversationEndFollower.ts` replaces `conversationEndPin.ts` as the only place that moves the conversation to its end. A `ResizeObserver` over the scroller itself and over every row (the later ones too, through a `MutationObserver`) only asks; the write happens once, on the next `requestAnimationFrame`, as an instant `scrollTop = scrollHeight - clientHeight`, and only if the view still follows the end.
+- The follow effect in `App.tsx` asks the same writer when messages, streaming or the runtime projection change. The arrival at a Journey and a settling turn are instant; `conversationFollowBehavior` and the arrival flag are gone with the smooth scroll on settlement.
+- "Back to latest" (`revealConversationEnd`) keeps its smooth scroll through the writer, and the instant writes wait until it arrives, until the person goes up on the way, or for 1.5 s.
+- A scroll event that lands where the writer has just put the view is the app's own: `nextConversationAutoFollow` takes `ownScroll` and keeps the following as it was.
+- The trace: in the dev app's Web Inspector console, `localStorage.setItem("mirror-desktop:conversation-scroll-trace", "1")` and a reload print every write (`follow` or `reveal`, the position before and after, whether the view followed) and every scroll event (whether it was the app's own, the following before and after) as `[conversation-scroll]`. Off by default.
+
+Gates: frontend suite 475 files, 4109 tests passing (11 skipped); `npm run build` clean. Not built: Finding 3 is covered by observing the scroller, but whether it was new in alpha.42 is still not known.
+
 ## Not Done
 
-Nothing built or reproduced. Out of scope: the place a returning reader is given (CR372), and the reading anchor of CR125 beyond keeping it from fighting the single writer.
+Not reproduced by the agent, and not yet seen in the dev app. Out of scope: the place a returning reader is given (CR372), and the reading anchor of CR125 beyond keeping it from fighting the single writer.
 
 ## Falsifier
 
