@@ -31,6 +31,18 @@ export function displayMirrorDesktopVersion(version: string): string {
   return `${base}-${channel[0].toLowerCase()}${number}`;
 }
 
+/**
+ * A release note's highlight as the popover shows it: its emphasis and code markers dropped, because the popover
+ * is a glance and shows text. The full notes, in Settings, render the Markdown.
+ */
+export function plainReleaseHighlight(highlight: string): string {
+  return highlight
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/__(.+?)__/g, "$1")
+    .replace(/(^|[^\w*])\*([^\s*](?:[^*]*[^\s*])?)\*(?![\w*])/g, "$1$2")
+    .replace(/`([^`]+)`/g, "$1");
+}
+
 export function SelfUpdateNotification({
   runtimeBusy,
   checkUpdates = checkForTrustedSelfUpdate,
@@ -147,6 +159,7 @@ export function SelfUpdateNotification({
         <div className="self-update-popover" role="dialog" aria-label="Nautilus update">
           {showsAvailable ? (
             <>
+              <div className="self-update-popover-body">
               <strong>Nautilus update is available.</strong>
               <p className="self-update-version-line">Version: {displayMirrorDesktopVersion(available.currentVersion)}</p>
               <p>Available: {displayMirrorDesktopVersion(available.version)}. This update replaces only the application. Your Journeys, conversations, memory, credentials, and local data remain intact.</p>
@@ -154,12 +167,13 @@ export function SelfUpdateNotification({
                 <div className="self-update-reading-summary">
                   <strong>{available.releaseReading.title}</strong>
                   <p>{available.releaseReading.digest}</p>
-                  <ul>{available.releaseReading.highlights.slice(0, 3).map((highlight) => <li key={highlight}>{highlight}</li>)}</ul>
+                  <ul>{available.releaseReading.highlights.slice(0, 3).map((highlight) => <li key={highlight}>{plainReleaseHighlight(highlight)}</li>)}</ul>
                 </div>
               ) : <p>What's New details are unavailable for this release.</p>}
               {runtimeBusy ? <p className="settings-error" role="alert">Finish the active runtime operation before updating.</p> : null}
               {state.status === "installing" ? <><p className="provider-note" role="status">{state.progress?.message ?? "Installing…"} {state.progress?.totalBytes ? `${Math.round((state.progress.downloadedBytes / state.progress.totalBytes) * 100)}%` : ""}</p><UpdateRestartNote /></> : null}
               {state.status === "error" ? <p className="settings-error" role="alert">{state.message}</p> : null}
+              </div>
               <div className="self-update-popover-actions">
                 <button className="secondary-button" type="button" onClick={() => setOpen(false)}>Later</button>
                 <button className="secondary-button" type="button" onClick={() => { onReview(available); setOpen(false); }}>Details</button>
@@ -168,11 +182,13 @@ export function SelfUpdateNotification({
             </>
           ) : showsInstalledReading && installedReleaseReading ? (
             <>
+              <div className="self-update-popover-body">
               <strong>{showsWhatsNew ? `What's New in Nautilus ${displayMirrorDesktopVersion(installedReleaseReading.version)}` : `Nautilus ${displayMirrorDesktopVersion(installedReleaseReading.version)}`}</strong>
               <div className="self-update-reading-summary">
                 <strong>{installedReleaseReading.title}</strong>
                 <p>{installedReleaseReading.digest}</p>
-                <ul>{installedReleaseReading.highlights.slice(0, 3).map((highlight) => <li key={highlight}>{highlight}</li>)}</ul>
+                <ul>{installedReleaseReading.highlights.slice(0, 3).map((highlight) => <li key={highlight}>{plainReleaseHighlight(highlight)}</li>)}</ul>
+              </div>
               </div>
               <div className="self-update-popover-actions">
                 <button className="secondary-button" type="button" onClick={() => setOpen(false)}>{showsWhatsNew ? "Later" : "Close"}</button>
@@ -182,9 +198,11 @@ export function SelfUpdateNotification({
             </>
           ) : (
             <>
+              <div className="self-update-popover-body">
               <strong>Nautilus</strong>
               <p className="self-update-version-line">Version: {compactVersionLabel}</p>
               <p>You are up to date.</p>
+              </div>
               <div className="self-update-popover-actions">
                 <button className="secondary-button" type="button" onClick={() => setOpen(false)}>Close</button>
                 <button className="secondary-button" type="button" onClick={() => { onReview(); setOpen(false); }}>Update settings</button>
