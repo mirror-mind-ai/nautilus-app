@@ -2,7 +2,7 @@
 
 # CR376: Keep the Conversation Drawn and Its End in View Through a Turn
 
-**Status:** in_progress; built on 2026-12-18 on `cr376-keep-the-conversation-drawn` (`eba1072b`), test first; not reproduced; awaiting the Navigator's validation in the dev app on macOS
+**Status:** done 2026-12-18; validated by the Navigator in the dev app on macOS; merged as `f132296b` (code `eba1072b`); not yet in a release
 **Driver:** Navigator
 **Requested:** on 2026-12-18, by the Navigator, with six screen captures taken on 2026-12-17 in v0.4.0-alpha.42 on macOS: "Muitas vezes, quando eu mando um turno, o texto não rola pra cima e o meu comando fica escondido atrás da barra de status. No finishing, às vezes a tela fica apagada e só volta quando conclui. No meio da execução do turno, parte da tela do chat se apaga e só volta se eu forçar um scroll." The Navigator confirmed that none of it happened before alpha.42.
 
@@ -57,9 +57,15 @@ On the branch `cr376-keep-the-conversation-drawn`, commit `eba1072b`, test first
 
 Gates: frontend suite 475 files, 4109 tests passing (11 skipped); `npm run build` clean. Not built: Finding 3 is covered by observing the scroller, but whether it was new in alpha.42 is still not known.
 
+## Validated (2026-12-18)
+
+The Navigator ran the seven scenarios of the validation script in the dev app on macOS and reported each as working: a short turn sent from the end, a turn with many actions (during it, in Finishing, and when the actions fold), scrolling up in the middle of a turn and going back with the control, two turns in a row without touching the scroll, a manual context compaction, a composer that grows, and the arrival at a Journey. Suite 475 files, 4109 tests; build clean, on the merged result.
+
+**Not seen:** the stretch of ordinary use the CR asked for, since the defect was intermittent; whether the trace was switched on during the scenarios; Finding 3 (the composer growing) as the cause of anything in alpha.42. The fix reaches people with the next release; alpha.42 keeps the defect on macOS until then.
+
 ## Not Done
 
-Not reproduced by the agent, and not yet seen in the dev app. Out of scope: the place a returning reader is given (CR372), and the reading anchor of CR125 beyond keeping it from fighting the single writer.
+Not reproduced by the agent before the fix. Out of scope: the place a returning reader is given (CR372), and the reading anchor of CR125 beyond keeping it from fighting the single writer.
 
 ## Falsifier
 
