@@ -10587,6 +10587,17 @@ dd {
   border-radius: 16px;
   background: color-mix(in srgb, var(--shell-middle) 96%, #000000 4%);
   box-shadow: 0 18px 45px rgb(0 0 0 / 38%);
+  /* A release note of any length: the popover stops at the window's bottom, its body scrolls, the buttons stay. */
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-height: calc(100vh - 96px);
+}
+
+.self-update-popover-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .self-update-popover p {
@@ -10643,6 +10654,7 @@ dd {
 .self-update-popover-actions {
   justify-content: flex-end;
   margin-top: 12px;
+  flex-shrink: 0;
 }
 
 .self-update-available {
