@@ -134,12 +134,15 @@ import {
   type PiInvocationAuthorityInspection,
 } from "./piInvocationOccupancy";
 import {
-  conversationFollowBehavior,
   deriveConversationRecenterState,
   isConversationNearBottom,
   nextConversationAutoFollow,
 } from "./conversationAutoFollow";
-import { followConversationEnd } from "./conversationEndPin";
+import {
+  conversationScrollTracer,
+  createConversationEndFollower,
+  type ConversationEndFollower,
+} from "./conversationEndFollower";
 import {
   conversationScrollAnchorCorrection,
   selectConversationScrollAnchor,
@@ -1512,15 +1515,16 @@ export function App({ model }: AppProps) {
     chatStreamRef.current = element;
     setChatStreamElement(element);
   }, []);
-  const chatEndRef = useRef<HTMLDivElement | null>(null);
+  // CR376: the one writer that moves the conversation to its end, and the dev app's trace of its scroll.
+  const chatEndFollowerRef = useRef<ConversationEndFollower | undefined>(undefined);
+  const [chatScrollTrace] = useState(() => conversationScrollTracer(typeof window === "undefined" ? undefined : window.localStorage));
   const composerInputRef = useRef<HTMLTextAreaElement | null>(null);
   // CR084: mirrors the scroll position reactively so the recenter control can react to it.
   const [conversationAwayFromEnd, setConversationAwayFromEnd] = useState(false);
   const chatAutoFollowRef = useRef(true);
   // Where the conversation was at the last scroll, so a scroll toward the end is not read as the person
-  // leaving it; and whether the view is arriving at a Journey's conversation, which jumps to its end.
+  // leaving it.
   const chatLastScrollTopRef = useRef(0);
-  const chatArrivingRef = useRef(true);
   // CR125: where the reader was last known to be looking, so a settling turn cannot take it away.
   const chatAnchorRef = useRef<ConversationScrollAnchor | undefined>(undefined);
   const journeyMenuRef = useRef<HTMLDivElement | null>(null);
@@ -2711,7 +2715,6 @@ export function App({ model }: AppProps) {
       chatAutoFollowRef.current,
       { type: "journey_changed" },
     );
-    chatArrivingRef.current = true;
     if (composerDraftsLoaded) {
       setVisibleComposerDraft(composerDraftsRef.current[selectedJourney] ?? "");
     }
@@ -3799,32 +3802,31 @@ export function App({ model }: AppProps) {
     }
   }, [messages, isStreaming]);
 
+  // CR376: whatever changes size while the view follows the end keeps the end in view, through the one
+  // writer, which moves the view on the next frame and never from inside an observer.
   useEffect(() => {
-    const chatStream = chatStreamRef.current;
-    const chatEnd = chatEndRef.current;
+    if (!chatStreamElement) return;
+    const follower = createConversationEndFollower(chatStreamElement, () => chatAutoFollowRef.current, {
+      ResizeObserver: globalThis.ResizeObserver,
+      MutationObserver: globalThis.MutationObserver,
+      trace: chatScrollTrace,
+    });
+    chatEndFollowerRef.current = follower;
+    return () => {
+      follower.stop();
+      if (chatEndFollowerRef.current === follower) chatEndFollowerRef.current = undefined;
+    };
+  }, [chatStreamElement, chatScrollTrace]);
+
+  // A new message, a turn that starts or settles, a Journey arrived at: the end at once, while the view
+  // follows it. A settling turn is not animated, since its actions fold under the scroll (CR376).
+  useEffect(() => {
     chatAutoFollowRef.current = nextConversationAutoFollow(
       chatAutoFollowRef.current,
       { type: "content_updated" },
     );
-    if (!chatStream || !chatEnd || !chatAutoFollowRef.current) {
-      return;
-    }
-
-    const frame = requestAnimationFrame(() => {
-      if (chatAutoFollowRef.current) {
-        chatEnd.scrollIntoView({ block: "end", behavior: conversationFollowBehavior({ arriving: chatArrivingRef.current, streaming: isStreaming }) });
-        if (messages.length > 0) chatArrivingRef.current = false;
-      }
-    });
-    return () => cancelAnimationFrame(frame);
+    if (chatAutoFollowRef.current) chatEndFollowerRef.current?.follow();
   }, [messages, isStreaming, runtimeProjection]);
-
-  // While the view follows the end, what grows without a new message (the second read of the history, a
-  // summary that unfolds, an answer laid out late) keeps the end in view too.
-  useEffect(() => {
-    if (!chatStreamElement) return;
-    return followConversationEnd(chatStreamElement, () => chatAutoFollowRef.current);
-  }, [chatStreamElement]);
 
   useEffect(() => {
     let disposed = false;
@@ -7051,9 +7053,7 @@ export function App({ model }: AppProps) {
       { type: "explicit_bottom" },
     );
     setConversationAwayFromEnd(false);
-    requestAnimationFrame(() => {
-      chatEndRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
-    });
+    chatEndFollowerRef.current?.reveal();
   }
 
   // CR321: a file of the Agentic Field's tree, taken to where the message is written. It is attached
@@ -8746,10 +8746,13 @@ export function App({ model }: AppProps) {
                 clientHeight: container.clientHeight,
                 scrollHeight: container.scrollHeight,
               };
+              const ownScroll = chatEndFollowerRef.current?.isOwnScroll(container.scrollTop);
+              const followingBefore = chatAutoFollowRef.current;
               chatAutoFollowRef.current = nextConversationAutoFollow(
                 chatAutoFollowRef.current,
-                { type: "scroll", metrics, previousScrollTop: chatLastScrollTopRef.current },
+                { type: "scroll", metrics, previousScrollTop: chatLastScrollTopRef.current, ownScroll },
               );
+              chatScrollTrace?.({ kind: "scroll", metrics, own: ownScroll === true, followingBefore, followingAfter: chatAutoFollowRef.current });
               chatLastScrollTopRef.current = container.scrollTop;
               // CR125: the reader has just said where they are, which replaces whatever the last
               // settlement recorded.
@@ -8853,7 +8856,7 @@ export function App({ model }: AppProps) {
               earlierHistoryState={historicalSegmentState}
             />
 
-            <div ref={chatEndRef} className="chat-scroll-anchor" aria-hidden="true" />
+            <div className="chat-scroll-anchor" aria-hidden="true" />
           </section>
 
           {/* CR092: anchored to the viewport rather than the scroller, so it stays put while the

@@ -27,7 +27,7 @@ describe("central header actions", () => {
     expect(appSource).toContain('aria-label="Navigate active conversation turns"');
     expect(appSource).toContain('title="Search conversation"');
     expect(appSource).toContain('title="Navigate turns"');
-    expect(appSource).toContain("chatEndRef.current?.scrollIntoView");
+    expect(appSource).toContain("chatEndFollowerRef.current?.reveal()");
     expect(appSource).toContain("aria-pressed={conversationSearchOpen}");
     expect(appSource).toContain("aria-pressed={conversationTurnNavigatorOpen}");
     expect(appSource.indexOf('aria-label="Search active conversation"')).toBeLessThan(
