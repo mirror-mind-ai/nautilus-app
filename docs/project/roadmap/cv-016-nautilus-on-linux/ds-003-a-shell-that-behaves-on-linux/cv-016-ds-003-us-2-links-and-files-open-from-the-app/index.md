@@ -2,7 +2,7 @@
 
 # CV-016.DS-003.US-2 - Links and Files Open from the App
 
-**Status:** ✅ Done. Validated by the Navigator on 2026-12-06. Opened by [CR338](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr338-links-and-files-open-from-the-app-on-linux.md) on 2026-12-06.
+**Status:** ✅ Done. Validated by the Navigator on 2026-12-06. Opened by [CR338](../../../../refinement/rs030-nautilus-on-linux-fixes-and-improvements/cr338-links-and-files-open-from-the-app-on-linux.md) on 2026-12-06.
 **Type:** User Story
 
 ---

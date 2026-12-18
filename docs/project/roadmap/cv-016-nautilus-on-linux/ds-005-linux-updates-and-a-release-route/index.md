@@ -2,7 +2,7 @@
 
 # CV-016.DS-005 - Linux Updates and a Release Route
 
-**Status:** ✅ Done 2026-12-07, every story validated by the Navigator; merged into `main` on 2026-12-07 by `a567a853` (`--no-ff`, on the Navigator's word; on the merged result `tsc` 0 errors and the frontend suite 448 files, 3831 passed, 10 skipped; no Rust file changed since the last `cargo test`); nothing is pushed. Selected by the Navigator on 2026-12-06 ("Seleciono a DS-005"). The [plan](plan.md) was approved on 2026-12-06 with its six decisions as proposed (the bare AppImage, a local rehearsal, a third route, the stable name and the Preview status without a `get.sh`, the text for the site, the same updater key); the refinement stream [RS032](../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/index.md) carries one CR per story (CR352 to CR356).
+**Status:** ✅ Done 2026-12-07, every story validated by the Navigator; merged into `main` on 2026-12-07 by `a567a853` (`--no-ff`, on the Navigator's word; on the merged result `tsc` 0 errors and the frontend suite 448 files, 3831 passed, 10 skipped; no Rust file changed since the last `cargo test`); nothing is pushed. Selected by the Navigator on 2026-12-06 ("Seleciono a DS-005"). The [plan](plan.md) was approved on 2026-12-06 with its six decisions as proposed (the bare AppImage, a local rehearsal, a third route, the stable name and the Preview status without a `get.sh`, the text for the site, the same updater key); the refinement stream [RS032 (now part of RS030)](../../../refinement/rs030-nautilus-on-linux-fixes-and-improvements/index.md) carries one CR per story (CR352 to CR356).
 
 ## Outcome
 
@@ -31,7 +31,7 @@ Every story is done, the bench shows an installed AppImage offered an update by 
 
 | Open | Owner |
 |---|---|
-| The words of the refusals: the folder, the cut download and a restart without the mount helper | [CR357](../../../refinement/rs032-nautilus-on-linux-updates-and-a-release-route/cr357-say-why-a-linux-update-could-not-be-installed.md), captured, to decide |
+| The words of the refusals: the folder, the cut download and a restart without the mount helper | [CR357](../../../refinement/rs030-nautilus-on-linux-fixes-and-improvements/cr357-say-why-a-linux-update-could-not-be-installed.md), captured, to decide |
 | The workflow and the route have never run on GitHub, the real `gh`, the real host or a real workflow artifact; the build libraries on Ubuntu 22.04 are unmeasured | A tag or manual run is a separate authorized act |
 | Signing with the real updater key and publishing at `updates.mirrormind.sh` | The first release through this route, on the Navigator's word |
 | Release notes and the download page text (the `fuse3` requirement, the variable and not the flag, the Preview status) | The site Journey, by hand-off |

@@ -2,7 +2,7 @@
 
 # Plan - CV-016.DS-003 A Shell That Behaves on Linux
 
-**Status:** approved by the Navigator on 2026-12-06, as written: the order TS-1, TS-2, US-1 to US-4, the paste of a copied file measured before it is decided, and the branch re-cut from `main`. The refinement stream [RS030](../../../refinement/rs030-nautilus-on-linux-the-shell/index.md) was opened the same day with one CR per story (CR335 to CR340).
+**Status:** approved by the Navigator on 2026-12-06, as written: the order TS-1, TS-2, US-1 to US-4, the paste of a copied file measured before it is decided, and the branch re-cut from `main`. The refinement stream [RS030](../../../refinement/rs030-nautilus-on-linux-fixes-and-improvements/index.md) was opened the same day with one CR per story (CR335 to CR340).
 
 ## Pull
 

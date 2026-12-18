@@ -1,4 +1,4 @@
-[< RS032](index.md)
+[< RS030](index.md)
 
 # CR356: Write the Linux Release Guide and Record the Floor
 

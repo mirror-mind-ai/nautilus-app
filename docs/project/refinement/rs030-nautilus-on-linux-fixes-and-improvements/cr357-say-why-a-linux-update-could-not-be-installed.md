@@ -1,4 +1,4 @@
-[< RS032](index.md)
+[< RS030](index.md)
 
 # CR357: Say Why a Linux Update Could Not Be Installed
 

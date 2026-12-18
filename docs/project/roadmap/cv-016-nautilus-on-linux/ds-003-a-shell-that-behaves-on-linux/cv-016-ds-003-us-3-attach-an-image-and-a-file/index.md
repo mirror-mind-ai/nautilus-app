@@ -2,7 +2,7 @@
 
 # CV-016.DS-003.US-3 - Attach an Image and a File
 
-**Status:** ✅ Done. Validated by the Navigator on 2026-12-06, with A3 recorded as refuted, with its cause. Opened by [CR339](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr339-attach-an-image-and-a-file-on-linux.md) on 2026-12-06.
+**Status:** ✅ Done. Validated by the Navigator on 2026-12-06, with A3 recorded as refuted, with its cause. Opened by [CR339](../../../../refinement/rs030-nautilus-on-linux-fixes-and-improvements/cr339-attach-an-image-and-a-file-on-linux.md) on 2026-12-06.
 **Type:** User Story
 
 ---
@@ -127,4 +127,4 @@ The Navigator ran the separating measure. `xclip` put `teste.png` on the clipboa
 
 ### Closing, 2026-12-06
 
-The Navigator validated the story ("Valido a CR339: feche-a e a US-3, registrando o A3 como refutado com causa") and chose, for the pasted image on Linux, to open a captured CR: [CR345](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr345-paste-an-image-on-linux-through-the-native-clipboard.md). Summary of the steps: A1, A2, A4 and A5 confirmed; A6 and A7 measured (outcome (b)) and decided (the paste stays as it is); **A3 refuted, cause: the webview does not offer a clipboard image to the page**; the Portuguese title of the chooser ("Anexar arquivos") was read in the code and not reported seen, and stays a small note.
+The Navigator validated the story ("Valido a CR339: feche-a e a US-3, registrando o A3 como refutado com causa") and chose, for the pasted image on Linux, to open a captured CR: [CR345](../../../../refinement/rs030-nautilus-on-linux-fixes-and-improvements/cr345-paste-an-image-on-linux-through-the-native-clipboard.md). Summary of the steps: A1, A2, A4 and A5 confirmed; A6 and A7 measured (outcome (b)) and decided (the paste stays as it is); **A3 refuted, cause: the webview does not offer a clipboard image to the page**; the Portuguese title of the chooser ("Anexar arquivos") was read in the code and not reported seen, and stays a small note.

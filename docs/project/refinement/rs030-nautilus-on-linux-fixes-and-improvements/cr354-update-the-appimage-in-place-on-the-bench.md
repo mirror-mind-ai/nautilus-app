@@ -1,4 +1,4 @@
-[< RS032](index.md)
+[< RS030](index.md)
 
 # CR354: Update the AppImage in Place on the Bench
 

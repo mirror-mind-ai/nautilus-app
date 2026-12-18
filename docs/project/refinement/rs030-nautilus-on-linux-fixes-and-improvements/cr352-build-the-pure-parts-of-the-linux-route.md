@@ -1,4 +1,4 @@
-[< RS032](index.md)
+[< RS030](index.md)
 
 # CR352: Build the Pure Parts of the Linux Route
 

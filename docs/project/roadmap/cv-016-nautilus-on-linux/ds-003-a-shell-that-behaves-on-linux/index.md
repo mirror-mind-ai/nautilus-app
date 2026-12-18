@@ -2,7 +2,7 @@
 
 # CV-016.DS-003 - A Shell That Behaves on Linux
 
-**Status:** ✅ Done. Closed on 2026-12-06 with the Navigator's word ("Feche a DS-003"). Selected by the Navigator the same day ("Seleciono a DS-003"); the branch `cv-016-nautilus-on-linux` was merged into `main` by `7e54b171`. The [plan](plan.md) was approved on 2026-12-06 as written; the refinement stream [RS030](../../../refinement/rs030-nautilus-on-linux-the-shell/index.md) carries one CR per story (CR335 to CR340).
+**Status:** ✅ Done. Closed on 2026-12-06 with the Navigator's word ("Feche a DS-003"). Selected by the Navigator the same day ("Seleciono a DS-003"); the branch `cv-016-nautilus-on-linux` was merged into `main` by `7e54b171`. The [plan](plan.md) was approved on 2026-12-06 as written; the refinement stream [RS030](../../../refinement/rs030-nautilus-on-linux-fixes-and-improvements/index.md) carries one CR per story (CR335 to CR340).
 
 ## Outcome
 
@@ -38,7 +38,7 @@ Every story is done, the bench proves what the plan lists, and every failure met
 | Finding | Owner |
 |---|---|
 | A bare absolute path with a space in it is cut at the first space and does not link, in every system; the same path in backticks links | [CR344](../../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr344-make-a-bare-path-with-a-space-in-it-a-link.md), RS016, captured, for a release of improvements for every platform |
-| A pasted image attaches nothing: the Linux web view gives the page no clipboard image (the clipboard held it, LibreOffice pasted it) | [CR345](../../../refinement/rs030-nautilus-on-linux-the-shell/cr345-paste-an-image-on-linux-through-the-native-clipboard.md), captured; it needs a native clipboard library, so DS-004's packaging is involved |
+| A pasted image attaches nothing: the Linux web view gives the page no clipboard image (the clipboard held it, LibreOffice pasted it) | [CR345](../../../refinement/rs030-nautilus-on-linux-fixes-and-improvements/cr345-paste-an-image-on-linux-through-the-native-clipboard.md), captured; it needs a native clipboard library, so DS-004's packaging is involved |
 | A file copied in the file manager pastes as its path in text, not as an attachment | Decided by the Navigator: it stays as it is; dragging and the button are the ways |
 | "Open containing folder" opens the folder and does not select the file on Linux | A known difference, not a failure; `xdg-open` cannot select |
 | The attach chooser's title is the literal "Anexar arquivos", in Portuguese; read in the code, not reported seen | A small note, with no CR; to be seen the next time the chooser is looked at |

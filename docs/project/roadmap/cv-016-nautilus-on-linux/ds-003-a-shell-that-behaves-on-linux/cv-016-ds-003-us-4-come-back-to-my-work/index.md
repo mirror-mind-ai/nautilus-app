@@ -2,7 +2,7 @@
 
 # CV-016.DS-003.US-4 - Come Back to My Work
 
-**Status:** ✅ Done. Validated by the Navigator on 2026-12-06. Opened by [CR340](../../../../refinement/rs030-nautilus-on-linux-the-shell/cr340-come-back-to-my-work-on-linux.md) on 2026-12-06.
+**Status:** ✅ Done. Validated by the Navigator on 2026-12-06. Opened by [CR340](../../../../refinement/rs030-nautilus-on-linux-fixes-and-improvements/cr340-come-back-to-my-work-on-linux.md) on 2026-12-06.
 **Type:** User Story
 
 ---

@@ -36,7 +36,7 @@ Every story is done, the bench shows the AppImage built, started, making a Mirro
 |---|---|
 | The AppImage needs a setuid `fusermount` (`fuse3`), not `libfuse2`; Mint 22 has it; without it the refusal is clear | DS-005: the release notes and the download page say so, and name `--appimage-extract-and-run` as the alternative; the Navigator's choice of 2026-12-06 is the route (the AppImage alone, the `.deb` outside the first release) |
 | `GStreamer element appsink not found` at every start of the AppImage, though the system has the element; the usual cause is that the media framework is not bundled (`bundleMediaFramework`); not checked against `tauri:dev`; whether voice and media work is not measured | DS-006 (voice on Linux); DS-005 if the first release must play or record media |
-| The paste of an image still attaches nothing on Linux: the native clipboard library has not been packaged | [CR345](../../../refinement/rs030-nautilus-on-linux-the-shell/cr345-paste-an-image-on-linux-through-the-native-clipboard.md), captured, unchanged |
+| The paste of an image still attaches nothing on Linux: the native clipboard library has not been packaged | [CR345](../../../refinement/rs030-nautilus-on-linux-fixes-and-improvements/cr345-paste-an-image-on-linux-through-the-native-clipboard.md), captured, unchanged |
 | The Linux build prints nine dead-code warnings for macOS-only code | A note, no CR; a `cfg` on those items would silence them |
 | The carry suite had a test that expects a macOS clone on ext4; it now runs only on macOS (the suite is green on Linux) | Done in CR351; recorded here because it changes an existing test |
 
