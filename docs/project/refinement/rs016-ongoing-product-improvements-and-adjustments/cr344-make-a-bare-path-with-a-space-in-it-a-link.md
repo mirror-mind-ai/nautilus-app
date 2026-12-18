@@ -2,7 +2,7 @@
 
 # CR344: Make a Bare Path with a Space in It a Link
 
-**Status:** captured 2026-12-06; seen on the Linux bench and read against the code, nothing built. The Navigator's word: it enters later, in a new release of improvements for every platform
+**Status:** in_progress; built on 2026-12-18 on `cr344-bare-path-with-a-space` (`79e8911f`), test first, for the alpha.43; awaiting the Navigator's validation in the dev app on macOS
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey: "Abra a CR do L3 na RS de improvements". Found by the Navigator in step L3 of [CV-016.DS-003.US-2](../../roadmap/cv-016-nautilus-on-linux/ds-003-a-shell-that-behaves-on-linux/cv-016-ds-003-us-2-links-and-files-open-from-the-app/index.md), on the Linux bench.
 
@@ -31,7 +31,11 @@
 - A bare path with no space, in backticks, and in a Markdown link behave as before.
 - The number of candidates per path is bounded.
 
-## Not Done
+## Built (2026-12-18)
+
+`parseLinkifiedText` (`src/app/LinkifiedText.tsx`) gives a candidate that starts like an absolute path (`/…`, `~/…`, `C:\…`) the longer readings over the next words of the same line, at most `BARE_PATH_EXTRA_WORDS` (4), one space at a time: none past two spaces in a row, and none when the sentence's own punctuation closes the match. The component asks the native check for all of them; `applyVerifiedLocalPaths` makes the longest confirmed reading the one link, drops from the parts after it what it covered, and leaves the rest of the sentence as text. A path with no space, in backticks or in a Markdown link goes the same ways as before. Nine new tests (`src/tests/cr344BarePathWithSpace.test.ts`), six seen to fail first. Suite 476 files, 4118 tests; build clean. The Navigator's open questions were left as bounded: no second space, no line break.
+
+## Not Done (as planned, before the build)
 
 - It is not scheduled: it waits for that release.
 - Nothing is implemented: no branch, no worktree, no test.

@@ -9,10 +9,11 @@
 | ↳　CR345 · Paste an Image on Linux Through the Native Clipboard | 🟡 captured · a webview do Linux não entrega a imagem colada · nada construído |
 | **RS032 · Nautilus on Linux: Updates and a Release Route** | 🔄 ativa · 1 captured · a CR352 a CR356 concluídas · uma CR por história da CV-016.DS-005 |
 | ↳　CR357 · Say Why a Linux Update Could Not Be Installed | 🟡 captured · achado da US-2 · nada construído |
-| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 3 in_progress · 6 captured · a CR365 a CR368, a CR371, a CR373 a CR375 e a CR376 concluídas |
+| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 5 in_progress · 5 captured · a CR365 a CR368, a CR371, a CR373 a CR375 e a CR376 concluídas |
 | ↳　CR325 · Keep the arm64 Bundle Building in CI | 🔵 in_progress · ramo `cr325-arm64-bundle-in-ci` (CV-018) |
 | ↳　CR326 · Add the Voice Component to the arm64 Build | 🟡 captured |
-| ↳　CR344 · Make a Bare Path with a Space in It a Link | 🟡 captured · achada na bancada Linux, vale em todos os sistemas · entra numa release de melhorias para todas as plataformas |
+| ↳　CR344 · Make a Bare Path with a Space in It a Link | 🔵 in_progress · ramo `cr344-bare-path-with-a-space` · o caminho solto com espaço vira link, o disco decide o trecho · para a alpha.43 · falta a sua validação no dev |
+| ↳　CR377 · Name the Usage Window Current Session, and Say What Git Is For on Windows | 🔵 in_progress · mesma branch da CR344 · "Session" vira "Current Session" e a linha do Git no manual do Windows diz para que serve · para a alpha.43 · falta a sua validação no dev |
 | ↳　CR361 · Show Why a Tool Failed in the Chat | 🟡 captured · lida contra o código · o tratamento visual é a sua escolha |
 | ↳　CR363 · Apagar uma conversa | 🔄 in_progress · construída contra a chamada do Core ainda sem release · validada por você no dev · fecha depois da release do Core e do novo pin |
 | ↳　CR364 · Adopt a Mirror Home That Lives in WSL | 🔵 in_progress · ramo `cr364-adopt-a-wsl-home` · explica e oferece a cópia · falta rodar no Windows |
