@@ -46,7 +46,21 @@ them at the boundary.
 - **The shipped part is self-contained:** no relative link leaves it (what leaves becomes a GitHub
   URL), no path of a person's machine, nothing about credential custody, nothing copied from the
   Core's documentation.
-- **English,** as the repository. The agent answers in the Journey's language.
+- **English is the source, and the only text the agent reads.** The agent answers in the Journey's
+  language, translating from a stable text.
+- **Translations live beside it, outside the bundle.** Portuguese (Brazil) is `docs/manual/pt-BR/`, with
+  the same tree and the same file names as the English. Each translated file opens with
+  `source: <hash of the English file it was written from>`. A test compares that hash with the English
+  file's current one and lists every translation that has fallen behind. It reports and never fails a
+  build, so a translation blocks neither a Change Request nor a release. A new language is a new folder
+  of the same shape.
+- **The agent writes the Portuguese and keeps both languages in step.** It is written file by file, with
+  the care of a text written by hand, not translated in a batch. Whoever changes an English file
+  (agent or person) changes its `pt-BR` counterpart in the same turn and updates the hash, or leaves it
+  for the test to list. The rule goes into `AGENTS.md` in DS-007, with the same weight as the one that
+  keeps the manual true. The Navigator may read any translation; no translation waits for that.
+- **The reader chooses the language** from the root `index.md` (`English · Português`), and each
+  translated page links back to its English original.
 
 ## Acceptance (test first)
 
@@ -69,9 +83,11 @@ the text is.
 | CV-019.DS-004 | Troubleshooting | `troubleshooting/`, from RS009, RS025 and the Change Requests of failure | 🟡 Candidate |
 | CV-019.DS-005 | The Technical Account | `technical/`, distilled from `docs/architecture/`, linking the builders' record instead of copying it | 🟡 Candidate |
 | CV-019.DS-006 | The Manual Stays True | A test for links, files outside the index and paths that leave the shipped part, and a rule in the definition of done: a Change Request that changes what a person sees touches the manual or says why not | 🟡 Candidate |
+| CV-019.DS-007 | Translations | `docs/manual/pt-BR/` holds the Portuguese of every English page, each with its source hash; a test lists the translations that have fallen behind without failing a build; the root index offers both languages; and the rule that the agent keeps the two in step is in `AGENTS.md`. Starts after DS-003 has settled the English | 🟡 Candidate |
 
 DS-001 needs CR360. After it, DS-002 and DS-003 can run together; DS-004 and DS-005 need only the
-structure DS-001 fixes; DS-006 closes the arc.
+structure DS-001 fixes; DS-006 closes the arc. DS-007 translates what the English has settled, so it starts
+after DS-003 and follows each English story that comes after it.
 
 ## Open Before Planning
 
@@ -81,6 +97,9 @@ structure DS-001 fixes; DS-006 closes the arc.
   only link out.
 - How the manual is versioned: the bundle carries its release's copy, and GitHub shows `main`; whether
   GitHub also keeps a per-tag reading.
+
+- Whether a translation of a page that has not changed in English needs its hash refreshed when the
+  English is only reformatted (proposed: the hash covers the text with whitespace normalized).
 
 ## Boundaries
 
