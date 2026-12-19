@@ -5,6 +5,9 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
+| **RS035 · Chat Experience Improvements** | 🔄 ativa · 2 captured · nada construído · a experiência dentro da conversa |
+| ↳　CR361 · Show Why a Tool Failed in the Chat | 🟡 captured · lida contra o código · o tratamento visual é a sua escolha |
+| ↳　CR372 · Return to the Point Where a Journey's Conversation Was Left | 🟡 captured · voltar a uma Journey leva ao fim, nada guarda onde você lia · regra de três casos proposta, a escolha é sua · nada construído |
 | **RS034 · Mirror Home Fixes and Improvements** | 🔄 ativa · 2 captured · a CR364 concluída em 2026-12-19 · o Mirror Home: adotar, adicionar outro e alternar |
 | ↳　CR369 · Add Another Mirror from Inside the App | 🟡 captured · "Create your Mirror" só existe no primeiro uso · um "Add a Mirror…" nas Configurações mostraria a mesma tela, com Cancel · nada construído |
 | ↳　CR370 · Remember the Mirrors Opened and Switch Between Them | 🟡 captured · segue a CR369 · lista dos Mirrors abertos, com Switch de um clique · nada construído |
@@ -15,9 +18,7 @@
 | **RS030 · Nautilus on Linux Fixes and Improvements** | 🔄 ativa · 2 captured · a CR335 a CR340 e a CR352 a CR356 concluídas · uma CR por história da CV-016.DS-003 e da DS-005 |
 | ↳　CR345 · Paste an Image on Linux Through the Native Clipboard | 🟡 captured · a webview do Linux não entrega a imagem colada · nada construído |
 | ↳　CR357 · Say Why a Linux Update Could Not Be Installed | 🟡 captured · achado da US-2 · nada construído |
-| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 0 in_progress · 2 captured · a CR365 a CR368, a CR371 e a CR373 a CR377 concluídas |
-| ↳　CR361 · Show Why a Tool Failed in the Chat | 🟡 captured · lida contra o código · o tratamento visual é a sua escolha |
-| ↳　CR372 · Return to the Point Where a Journey's Conversation Was Left | 🟡 captured · voltar a uma Journey leva ao fim, nada guarda onde você lia · regra de três casos proposta, a escolha é sua · nada construído |
+| **RS016 · Ongoing Product Improvements and Adjustments** | ⚪ encerrada em 2026-12-19 · resta 1 captured sem RS, a segunda CR360 (a skill do manual do app), até você dizer a qual RS ela pertence |
 
 ## Roadmap
 

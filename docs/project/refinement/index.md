@@ -58,6 +58,7 @@ referent when the plan was re-based on 0.3. DS-001's field check was retired, no
 - **RS030 and RS032 united (2026-12-18, Navigator):** one RS, "Nautilus on Linux Fixes and Improvements", keeps the number RS030 and carries CR335 to CR340, CR345 and CR352 to CR357 with their numbers and files; RS032's number is not reused. RS031 stays apart.
 - **RS033 opened (2026-12-19, Navigator):** Voice Fixes and Improvements carries CR326 (moved from RS016), CR378 (Voice on Linux, which was CV-016.DS-006) and CR379 (transcribe by a service API); all three captured, nothing built. The directories and every branch were listed first; CR377 was the last taken.
 - **RS034 opened (2026-12-19, Navigator):** Mirror Home Fixes and Improvements carries CR364 (moved from RS016 and closed `done` on the Navigator's word, validated in production), CR369 and CR370 (moved from RS016, captured). The directories and every branch were listed first; CR379 was the last taken.
+- **RS035 opened and RS016 closed (2026-12-19, Navigator):** Chat Experience Improvements carries CR361 and CR372, moved from RS016, both captured. RS016, the umbrella of ongoing improvements, is closed: its CRs keep their files and their numbers, and new work enters through a story of its own. One CR is left in it without a story: a second CR360, on the app's own manual skill, captured 2026-12-08, which shares its number with the MCP CR360 that was promoted to CV-020. It stays recorded under RS016 until the Navigator names the story it belongs to.
 - **RS032 opened (2026-12-06, Navigator), merged into RS030 on 2026-12-18:** Nautilus on Linux: Updates and a Release Route carried the small changes of CV-016.DS-005 (CR352 to CR356), one per story, on the branch `cv-016-nautilus-on-linux`, and CR357, captured from the finding of US-2. CR352 to CR356 are done. The directories and every branch were listed before numbering; CR351 was the last taken.
 - **RS031 opened (2026-12-06, Navigator):** Nautilus on Linux: the Bundle carries the small changes of CV-016.DS-004 (CR347 to CR351), one per story, on the branch `cv-016-nautilus-on-linux`. CR347 to CR351 are done (2026-12-06); DS-004 is closed. CR346 was taken by RS016 while it was being opened.
 - **RS028 is next (2026-11-05, Navigator):** Journey Management moves ahead of RS027. CR199 to CR204 captured; delivery in groups A to D (see RS028); CR099 widened so that no tree operation is blocked by a running turn without a very strong reason.
@@ -223,7 +224,7 @@ executes work.
 | 13 | [RS013](rs013-roadmap-baseline-reconciliation/index.md) | Roadmap baseline reconciliation | closed |
 | 14 | [RS014](rs014-transient-composer-notices/index.md) | Transient Composer Notices | closed |
 | 15 | [RS015](rs015-light-theme-interaction-contrast/index.md) | Light Theme Interaction Contrast | closed |
-| 16 | [RS016](rs016-ongoing-product-improvements-and-adjustments/index.md) | Ongoing Product Improvements and Adjustments | active |
+| 16 | [RS016](rs016-ongoing-product-improvements-and-adjustments/index.md) | Ongoing Product Improvements and Adjustments | closed |
 | 17 | [RS017](rs017-reliable-agent-access/index.md) | Reliable Agent Access | closed |
 | 18 | [RS018](rs018-terminal-aligned-conversation-continuity/index.md) | Terminal-Aligned Conversation Continuity | closed |
 | 19 | [RS019](rs019-post-terminal-continuity/index.md) | Post-Terminal Continuity | closed |
@@ -242,6 +243,7 @@ executes work.
 | 32 | RS032 | Merged into [RS030](rs030-nautilus-on-linux-fixes-and-improvements/index.md) on 2026-12-18; the number is not reused | merged |
 | 33 | [RS033](rs033-voice-fixes-and-improvements/index.md) | Voice Fixes and Improvements | active |
 | 34 | [RS034](rs034-mirror-home-fixes-and-improvements/index.md) | Mirror Home Fixes and Improvements | active |
+| 35 | [RS035](rs035-chat-experience-improvements/index.md) | Chat Experience Improvements | active |
 
 ## Change Requests
 
@@ -296,7 +298,7 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR344](rs016-ongoing-product-improvements-and-adjustments/cr344-make-a-bare-path-with-a-space-in-it-a-link.md) | RS016 | Make a Bare Path with a Space in It a Link | done | Navigator | validated by the Navigator in the dev app; merged as `19668857`; not yet released |
 | — | [CR346](rs016-ongoing-product-improvements-and-adjustments/cr346-write-the-starting-messages-in-the-journeys-language.md) | RS016 | Write the Starting Messages in the Journey's Language | done | Navigator | merged into `main` as `defe42fa`; validated by the Navigator in the dev app |
 | — | [CR358](rs016-ongoing-product-improvements-and-adjustments/cr358-rethink-the-expand-preview-and-show-workspace-tree-buttons.md) | RS016 | Rethink the Expand Preview and Show Workspace Tree Buttons | done | Navigator | merged into `main` as `89557f97`; validated by the Navigator in the dev app |
-| — | [CR361](rs016-ongoing-product-improvements-and-adjustments/cr361-show-why-a-tool-failed-in-the-chat.md) | RS016 | Show Why a Tool Failed in the Chat | captured | Navigator | read against the code; the treatment is the Navigator's choice |
+| — | [CR361](rs035-chat-experience-improvements/cr361-show-why-a-tool-failed-in-the-chat.md) | RS035 | Show Why a Tool Failed in the Chat | captured | Navigator | read against the code; the treatment is the Navigator's choice |
 | — | [CR362](rs016-ongoing-product-improvements-and-adjustments/cr362-context-menus-in-the-activity-view.md) | RS016 | Context Menus in the Activity View | done | Navigator | read against the code; the conversation line has no menu, the Journey row reads as served; the list of items is a proposal |
 | — | [CR363](rs016-ongoing-product-improvements-and-adjustments/cr363-delete-a-conversation.md) | RS016 | Delete a Conversation | done | Navigator | released in alpha.40 with Core 0.45.0-next.1; validated in production, closed 2026-12-19 |
 | — | [CR364](rs034-mirror-home-fixes-and-improvements/cr364-adopt-a-mirror-home-that-lives-in-wsl.md) | RS034 | Adopt a Mirror Home That Lives in WSL | done | Navigator | released in alpha.40 (`335e1b94`, merged as `e7664693`); A and B built test first; validated in production, closed 2026-12-19 |
@@ -307,7 +309,7 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR369](rs034-mirror-home-fixes-and-improvements/cr369-add-another-mirror-from-inside-the-app.md) | RS034 | Add Another Mirror from Inside the App | captured | — | — |
 | — | [CR370](rs034-mirror-home-fixes-and-improvements/cr370-remember-the-mirrors-opened-and-switch-between-them.md) | RS034 | Remember the Mirrors Opened and Switch Between Them | captured | — | — |
 | — | [CR371](rs016-ongoing-product-improvements-and-adjustments/cr371-give-the-agent-powershell-on-windows.md) | RS016 | Give the Agent PowerShell on Windows | done | Navigator | shipped in alpha.42; ran on a Windows machine without Git and, for a Conversation created before the change, on the reporting user's; merged as `8c51b0a8` |
-| — | [CR372](rs016-ongoing-product-improvements-and-adjustments/cr372-return-to-the-point-where-a-journeys-conversation-was-left.md) | RS016 | Return to the Point Where a Journey's Conversation Was Left | captured | — | — |
+| — | [CR372](rs035-chat-experience-improvements/cr372-return-to-the-point-where-a-journeys-conversation-was-left.md) | RS035 | Return to the Point Where a Journey's Conversation Was Left | captured | — | — |
 | — | [CR373](rs016-ongoing-product-improvements-and-adjustments/cr373-remove-the-invocation-mode-option.md) | RS016 | Remove the Invocation Mode Option | done | Navigator | validated by the Navigator in the dev app; merged as `3befe128` |
 | — | [CR374](rs016-ongoing-product-improvements-and-adjustments/cr374-give-the-conversation-one-centred-reading-column.md) | RS016 | Give the Conversation One Centred Reading Column | done | Navigator | validated by the Navigator in the dev app; merged as `3130f8ad`; slice 2 left out |
 | — | [CR375](rs016-ongoing-product-improvements-and-adjustments/cr375-set-up-any-journey-and-set-it-up-again.md) | RS016 | Set Up Any Journey, and Set It Up Again | done | Navigator | validated by the Navigator in the dev app; merged as `ac5e9195`; delivers CV-017.DS-006.US-1 and TS-1 |

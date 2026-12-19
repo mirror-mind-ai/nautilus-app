@@ -1,4 +1,4 @@
-[< RS016](index.md)
+[< RS035](index.md)
 
 # CR372: Return to the Point Where a Journey's Conversation Was Left
 

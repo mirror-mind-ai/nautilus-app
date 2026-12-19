@@ -2,7 +2,7 @@
 
 # RS016 — Ongoing Product Improvements and Adjustments
 
-**Status:** active
+**Status:** closed 2026-12-19 by the Navigator. The CRs it carried keep their files and numbers; the open ones moved to RS030 (none), RS033, RS034 and RS035, and one, the second CR360 on the app's own manual skill, stays here, captured, until the Navigator names its story.
 
 ## Framing
 
@@ -138,7 +138,7 @@ Four live Change Requests moved to [RS025 — Legible Endings for a Turn That En
 - [CR344: Make a Bare Path with a Space in It a Link](cr344-make-a-bare-path-with-a-space-in-it-a-link.md): done 2026-12-18; merged as `19668857` (the longer readings over the next words of the line are offered, the disk decides, the longest confirmed becomes the link); not yet released
 - [CR346: Write the Starting Messages in the Journey's Language](cr346-write-the-starting-messages-in-the-journeys-language.md): done; merged into `main` as `defe42fa`; validated by the Navigator in the dev app
 - [CR358: Rethink the Expand Preview and Show Workspace Tree Buttons](cr358-rethink-the-expand-preview-and-show-workspace-tree-buttons.md): done; merged into `main` as `89557f97`; validated by the Navigator in the dev app
-- [CR361: Show Why a Tool Failed in the Chat](cr361-show-why-a-tool-failed-in-the-chat.md): captured; read against the code, the treatment is the Navigator's choice
+- [CR361: Show Why a Tool Failed in the Chat](../rs035-chat-experience-improvements/cr361-show-why-a-tool-failed-in-the-chat.md): captured; read against the code, the treatment is the Navigator's choice
 - [CR362: Context Menus in the Activity View](cr362-context-menus-in-the-activity-view.md): done 2026-12-09; merged as `b99d1820`
 - [CR363: Delete a Conversation](cr363-delete-a-conversation.md): done 2026-12-19; released in alpha.40, validated in production
 - [CR364: Adopt a Mirror Home That Lives in WSL](../rs034-mirror-home-fixes-and-improvements/cr364-adopt-a-mirror-home-that-lives-in-wsl.md): done 2026-12-19; moved to RS034
@@ -151,7 +151,7 @@ Four live Change Requests moved to [RS025 — Legible Endings for a Turn That En
 - [CR373: Remove the Invocation Mode Option](cr373-remove-the-invocation-mode-option.md): done 2026-12-16; merged as `3befe128`
 - [CR374: Give the Conversation One Centred Reading Column](cr374-give-the-conversation-one-centred-reading-column.md): done 2026-12-16; merged as `3130f8ad` (one centred column in both layouts, and a choice of Reading, Wide or Full in Settings › Appearance; slice 2, wide tables and code, left out)
 - [CR375: Set Up Any Journey, and Set It Up Again](cr375-set-up-any-journey-and-set-it-up-again.md): done 2026-12-16; merged as `ac5e9195` (an opening surface that moves and says its step, one setup message written to be sent more than once, Start and set up for every Journey, Set up again; delivers CV-017.DS-006.US-1 and TS-1)
-- [CR372: Return to the Point Where a Journey's Conversation Was Left](cr372-return-to-the-point-where-a-journeys-conversation-was-left.md): captured 2026-12-16; going back to a Journey sends the conversation to its end, and nothing remembers where the person was reading (the arrival to the end was made certain by PR #47); a rule of three cases proposed, the choice is the Navigator's
+- [CR372: Return to the Point Where a Journey's Conversation Was Left](../rs035-chat-experience-improvements/cr372-return-to-the-point-where-a-journeys-conversation-was-left.md): captured 2026-12-16; going back to a Journey sends the conversation to its end, and nothing remembers where the person was reading (the arrival to the end was made certain by PR #47); a rule of three cases proposed, the choice is the Navigator's
 - [CR376: Keep the Conversation Drawn and Its End in View Through a Turn](cr376-keep-the-conversation-drawn-and-its-end-in-view-through-a-turn.md): done 2026-12-18; merged as `f132296b` (one writer moves the view to the end on the next frame, never from inside an observer; the app's own scroll no longer switches the following off); not yet released
 - [CR377: Name the Usage Window Current Session, and Say What Git Is For on Windows](cr377-name-the-usage-window-current-session-and-say-what-git-is-for-on-windows.md): done 2026-12-18; merged as `19668857` (the five-hour window reads Current Session; the Windows manual build says Git is for fetching and building); not yet released
 - [CR371: Give the Agent PowerShell on Windows](cr371-give-the-agent-powershell-on-windows.md): done 2026-12-17, shipped in alpha.42 (on Windows every mediated turn passes `--tools -bash,+powershell`), validated by the reporting user on a Conversation created before the change, merged as `8c51b0a8`; captured 2026-12-16; the agent's `bash` exists only where Git for Windows is installed, and falls to the WSL launcher or to nothing elsewhere (issue #43, and a user's report); every Windows mediated turn would pass `--tools -bash,+powershell`

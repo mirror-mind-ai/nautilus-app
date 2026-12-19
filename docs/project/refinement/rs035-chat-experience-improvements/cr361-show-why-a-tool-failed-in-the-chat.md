@@ -1,4 +1,4 @@
-[< RS016](index.md)
+[< RS035](index.md)
 
 # CR361: Show Why a Tool Failed in the Chat
 
