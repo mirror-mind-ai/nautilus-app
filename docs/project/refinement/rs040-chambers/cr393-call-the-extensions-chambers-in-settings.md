@@ -19,10 +19,14 @@ Read in the code on 2026-12-19, not run.
 - The word is already in the product principles: the app "should grow by vertical semantic chambers" and reveals the current chamber (`docs/product/app-principles.md`). It was used for the site too (CV-013.DS-006). It has no definition in the app yet.
 - The switches are stored as `AppExtensions` (`agentField`, `agentCanvas`), persisted state whose names are not the label.
 
+## Decided (Navigator, 2026-12-19)
+
+In the exploration recorded in [RS040](index.md#the-model-navigator-2026-12-19): a chamber is a capacity the app has grown, and chambers are always chambers of a Journey; the Journey is the field where they grow, not a chamber. The first chamber is Maps, with the views Briefing, Field, Canvas and Memory. So the Settings tab lists chambers, today only Maps, and the switches are for the views inside it. Personas and identity are not chambers and do not appear there.
+
 ## Not Known
 
-What a chamber is, in one sentence that the app and the site can both use; whether the Settings switch is for a chamber or for each view inside it; whether the stored keys are renamed or only the labels (the persisted names are state, as the tab ids are); how the word reaches the documentation and the site.
+Whether the Briefing has a switch at all, since the agent reads it every turn (CR401); whether the stored keys are renamed or only the labels (the persisted names are state, as the tab ids are); how the definition reaches the product principles, the documentation and the site, whose chambers were the framework's concepts.
 
 ## To Plan When It Is Pulled
 
-Write the definition first, with the Navigator, in the product docs. Then the labels and descriptions in Settings, test first, keeping the stored keys unless a migration is chosen.
+Write the decided definition in `docs/product/app-principles.md` first. Then the Settings tab, named Chambers, with the Maps card and its views, test first, keeping the stored keys unless a migration is chosen.

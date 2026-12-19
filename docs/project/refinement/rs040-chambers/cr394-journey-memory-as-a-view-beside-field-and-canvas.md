@@ -20,10 +20,14 @@ Read in the code on 2026-12-19, not run.
 - The memory panel is opened by a state flag and a menu item; its loading is tied to that flag (`App.tsx`, the read of the Journey's memory when `journeyMemoryOpen`).
 - Which surfaces are offered per Journey is decided in `journeySurfaceAvailability.ts`.
 
+## Decided (Navigator, 2026-12-19)
+
+The Memory is the last of the four views of Maps (Briefing, Field, Canvas, Memory), in the always-visible row of views that CR395 draws ([RS040](index.md#the-model-navigator-2026-12-19)).
+
 ## Not Known
 
 Whether the panel can be moved as it is or must be redrawn for a tab; whether the menu item stays as a shortcut; whether the new view has its own switch in Settings (CR393); what it does on a Journey that has no memory yet; how it behaves in the compact layout.
 
 ## To Plan When It Is Pulled
 
-Add the view to the list of surfaces, move the panel into it, keep loading on demand, test first, and remove the menu item or turn it into a shortcut as the Navigator chooses.
+Add the view to the list of surfaces, as a view of Maps, move the panel into it, keep loading on demand, test first, and remove the menu item or turn it into a shortcut as the Navigator chooses.

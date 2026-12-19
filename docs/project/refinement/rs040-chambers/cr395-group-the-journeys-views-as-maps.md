@@ -1,0 +1,43 @@
+[< RS040](index.md)
+
+# CR395: Group the Journey's Views as Maps
+
+**Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
+**Driver:** Navigator
+**Delivery:** none yet
+**Requested:** on 2026-12-19, when the Navigator opened RS040: rename the views to Journey Field and Journey Canvas, and find a way to group them visually: Field and Canvas belong to the Journey chamber.
+
+## Friction
+
+The tabs read Agentic Field and Agent Canvas, and sit in one row with Conversation and Ariad. Nothing says that Field, Canvas and (with CR394) Memory are views of the same thing, the Journey.
+
+## What Is Known
+
+Read in the code on 2026-12-19, not run.
+
+- The labels live in `OperationalWorkspaceSwitcher.tsx`, with ids that are persisted and must not change; the same names appear in Settings, in `JourneyLevelCard.tsx` (the description of the Agentic Field) and in documentation.
+- The Navigator's names are Journey Field and Journey Canvas. The Journey Memory view comes from CR394.
+
+## Decided (Navigator, 2026-12-19)
+
+The request named the views Journey Field and Journey Canvas and grouped them under a Journey chamber. The exploration of the same day changed the frame ([RS040](index.md#the-model-navigator-2026-12-19)): the Journey is the field, named by the sidebar and the header, so the group takes the name of the chamber, **Maps**, and its views take short names.
+
+- The row reads: Conversation, apart, as the passage; then the caption Maps over its views, Briefing, Field, Canvas, Memory, in that order.
+- The row of views is always visible, so a view is one click from the Conversation, as today.
+- Maps is a caption, not a tab, while it is the only chamber; when a second chamber arrives it becomes a tab in a row of chambers, and the row beneath shows the views of the chosen one. The drawing grows without changing form.
+- In the compact layout the row folds to the current view and unfolds on hover, on keyboard focus and on click, so touch and keyboard reach it.
+- Ariad, hidden today, stays out of the row. The ids `chat`, `artifacts` and `canvas` do not change.
+
+```text
+◌ Conversation │ MAPS
+               │ ◈ Briefing · ▱ Field · ▤ Canvas · ◇ Memory
+```
+
+## Not Known
+
+How the caption and the fold are drawn in each theme; whether the old names (Agentic Field, Agent Canvas) change everywhere they are cited (`JourneyLevelCard.tsx`, Settings, documentation) in this CR or with CR393; how many views fit the compact width before the fold.
+
+## To Plan When It Is Pulled
+
+Builds after CR394 (the Memory view) and CR401 (the Briefing view), so the four views exist. Draw it in the dev app for the Navigator to confirm, then the labels, the caption, the always-visible row and the fold, test first with the tests that read the tab list, keeping the persisted ids.
