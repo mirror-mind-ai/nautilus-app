@@ -25,6 +25,7 @@ the invocation contract), and the 0.3 decision adopted it for Mirror only: "Pi s
   sessions on disk, steering, cancel, compaction, and provider extensions (CR173's Anthropic
   provider).
 - How an embedded Pi is updated, and whether a person can still use their own Pi in the terminal.
+- Hosting and distribution are two different changes, and the Outcome above names only the first. Hosting is Pi as a library in the app's own Node process instead of a CLI child. Distribution is Pi travelling inside the installer instead of being installed from npm at first run, with its hash checked. Decide whether this capability carries one or both. The answer settles [CR386](../../refinement/rs036-journey-and-pi-setup-improvements/cr386-reinstall-pi-by-itself-when-the-app-moves-its-pin.md): with Pi in the installer the first-run install screen and the automatic reinstall are no longer needed (noted by the Navigator's question of 2026-12-19; the model-catalog CRs [CR384](../../refinement/rs036-journey-and-pi-setup-improvements/cr384-let-a-new-claude-model-appear-without-a-release.md) and [CR385](../../refinement/rs036-journey-and-pi-setup-improvements/cr385-refresh-the-models-from-settings.md) stand either way, and a library API would only make them easier).
 
 ## Earlier Work to Read First
 
