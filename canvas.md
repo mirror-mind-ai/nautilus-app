@@ -5,6 +5,10 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
+| **RS041 · Attention and Unread** | 🔄 ativa · 3 captured · decisões a tomar na implementação |
+| ↳　CR398 · Keep an Unread Mark on Each Conversation | 🟡 captured |
+| ↳　CR399 · Show How Many Conversations of a Journey Are Unread | 🟡 captured |
+| ↳　CR400 · Mark a Conversation as Unread by Hand | 🟡 captured |
 | **RS040 · Chambers** | 🔄 ativa · 5 captured · nada construído · começa pela definição de chamber |
 | ↳　CR393 · Call the Extensions Chambers in Settings | 🟡 captured |
 | ↳　CR394 · Journey Memory as a View Beside Field and Canvas | 🟡 captured |

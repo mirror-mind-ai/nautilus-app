@@ -63,6 +63,7 @@ referent when the plan was re-based on 0.3. DS-001's field check was retired, no
 - **RS038 opened (2026-12-19, Navigator):** Reading Past Conversations, with CR388 (earlier chapters one at a time) and CR389 (the generations a reset leaves behind), both captured from the Navigator's request and read against the code.
 - **RS039 opened (2026-12-19, Navigator):** Composer Improvements, with CR391 (cancel with Escape) and CR392 (repeat earlier messages with the up arrow), both captured and read against the code.
 - **RS040 opened (2026-12-19, Navigator):** Chambers, with CR393 to CR397 (the extensions called chambers, Journey Memory as a view, the views named and grouped, the canvas in HTML, the canvas taught by an idempotent message), all captured and read against the code.
+- **RS041 opened (2026-12-19, Navigator):** Attention and Unread, with CR398 to CR400 (an unread mark per conversation, the sum on a Journey, a mark by hand), captured with their pending decisions, which the Navigator will take when they are implemented.
 - **Capabilities closed and the workbench reviewed against the roadmap (2026-12-19, Navigator):** CV-016, CV-017 and CV-020 are Done; what left them is CR380 (RS030) and CR381 to CR383 (RS036, opened for them). RS026, RS028, RS029 and RS031 closed with no open Change Request. A story of a Delivery Story no longer gets a Change Request that repeats it; see the protocol and "When a Capability Closes" in the roadmap index.
 - **RS032 opened (2026-12-06, Navigator), merged into RS030 on 2026-12-18:** Nautilus on Linux: Updates and a Release Route carried the small changes of CV-016.DS-005 (CR352 to CR356), one per story, on the branch `cv-016-nautilus-on-linux`, and CR357, captured from the finding of US-2. CR352 to CR356 are done. The directories and every branch were listed before numbering; CR351 was the last taken.
 - **RS031 opened (2026-12-06, Navigator):** Nautilus on Linux: the Bundle carries the small changes of CV-016.DS-004 (CR347 to CR351), one per story, on the branch `cv-016-nautilus-on-linux`. CR347 to CR351 are done (2026-12-06); DS-004 is closed. CR346 was taken by RS016 while it was being opened.
@@ -254,6 +255,7 @@ executes work.
 | 38 | [RS038](rs038-reading-past-conversations/index.md) | Reading Past Conversations | active |
 | 39 | [RS039](rs039-composer-improvements/index.md) | Composer Improvements | active |
 | 40 | [RS040](rs040-chambers/index.md) | Chambers | active |
+| 41 | [RS041](rs041-attention-and-unread/index.md) | Attention and Unread | active |
 
 ## Change Requests
 
@@ -318,6 +320,9 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR395](rs040-chambers/cr395-name-and-group-the-views-of-the-journey-chamber.md) | RS040 | Name and Group the Views of the Journey Chamber | captured | Navigator | none yet |
 | — | [CR396](rs040-chambers/cr396-write-and-render-the-canvas-in-html.md) | RS040 | Write and Render the Canvas in HTML | captured | Navigator | none yet |
 | — | [CR397](rs040-chambers/cr397-teach-the-canvas-to-the-agent-by-an-idempotent-message.md) | RS040 | Teach the Canvas to the Agent by an Idempotent Message | captured | Navigator | none yet |
+| — | [CR398](rs041-attention-and-unread/cr398-keep-an-unread-mark-on-each-conversation.md) | RS041 | Keep an Unread Mark on Each Conversation | captured | Navigator | none yet; decisions pending |
+| — | [CR399](rs041-attention-and-unread/cr399-show-how-many-conversations-of-a-journey-are-unread.md) | RS041 | Show How Many Conversations of a Journey Are Unread | captured | Navigator | none yet; decisions pending |
+| — | [CR400](rs041-attention-and-unread/cr400-mark-a-conversation-as-unread-by-hand.md) | RS041 | Mark a Conversation as Unread by Hand | captured | Navigator | none yet; decisions pending |
 | — | [CR379](rs033-voice-fixes-and-improvements/cr379-transcribe-by-a-service-api-gemini-or-openai-whisper.md) | RS033 | Transcribe by a Service API, Gemini or OpenAI Whisper | captured | Navigator | none yet; a decision is open |
 | — | [CR327](rs016-ongoing-product-improvements-and-adjustments/cr327-open-a-file-by-double-clicking-it-in-the-tree.md) | RS016 | Open a File by Double-Clicking It in the Tree | done | Navigator | merged into `main` as `89557f97`; validated by the Navigator in the dev app |
 | — | [CR341](rs016-ongoing-product-improvements-and-adjustments/cr341-keep-the-end-and-the-motion-of-a-turn-on-the-conversations-line-in-activity.md) | RS016 | Keep the End and the Motion of a Turn on the Conversation's Line in Activity | done | Navigator | merged into `main` as `795cffcf`; validated by the Navigator in the dev app |
