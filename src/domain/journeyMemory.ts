@@ -45,6 +45,11 @@ const KINDS: Record<JourneyMemoryKind, { label: string; hint: string; order: num
 
 const MAX_MEMORIES = 2_000;
 
+/** The kind's own name and hint, in the order a person acts on them, for the views that draw them. */
+export function memoryKindInfo(kind: JourneyMemoryKind): { label: string; hint: string; order: number } {
+  return KINDS[kind];
+}
+
 export function memoryKindOf(memoryType: string): JourneyMemoryKind {
   return memoryType === "commitment" || memoryType === "decision" || memoryType === "learning" || memoryType === "insight"
     ? memoryType

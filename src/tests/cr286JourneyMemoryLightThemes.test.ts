@@ -32,14 +32,14 @@ describe("CR286: the Journey memory panel reads in the light themes", () => {
     // CR394: a view with no card, so the rule gives the view its ink and no surface of its own.
     expect(lightRule).toMatch(/\.journey-memory\s*\{\s*color:\s*var\(--light-text\);/);
     expect(lightRule).toMatch(/\.journey-memory-content\s*\{\s*color:\s*var\(--light-text\);/);
-    for (const selector of [".journey-memory-subject", ".journey-memory-note", ".journey-memory-empty", ".journey-memory-group h3 small", ".journey-memory-meta"]) {
+    for (const selector of [".journey-memory-subject", ".journey-memory-note", ".journey-memory-empty", ".journey-memory-colhead small", ".journey-memory-meta"]) {
       expect(lightRule).toContain(selector);
     }
     expect(lightRule).toMatch(/\.journey-memory-meta\s*\{\s*color:\s*var\(--light-muted\);/);
   });
 
-  it("draws the item and tag rules in the theme's border colours, not in white", () => {
-    expect(lightRule).toMatch(/\.journey-memory-item\s*\{[^}]*border-color:\s*var\(--light-soft-border\);/);
+  it("draws the detail and tag rules in the theme's border colours, not in white", () => {
+    expect(lightRule).toMatch(/\.journey-memory-detail\s*\{[^}]*border-color:\s*var\(--light-soft-border\);/);
     expect(lightRule).toMatch(/\.journey-memory-tag\s*\{\s*border-color:\s*var\(--light-border\);/);
     expect(lightRule).not.toContain("255, 255, 255");
   });
