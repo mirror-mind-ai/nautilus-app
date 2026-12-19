@@ -2,10 +2,10 @@
 
 # CR401: Give the Briefing a View of Its Own, First Among the Maps
 
-**Status:** captured 2026-12-19; nothing built
+**Status:** in_progress 2026-12-19; pulled, worktree cut, nothing built yet
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** none yet
+**Delivery:** branch `cr401-briefing-as-a-view`, worktree `~/.cache/nautilus-cr401`
 **Requested:** on 2026-12-19, in the RS040 exploration: the briefing becomes one of the maps, independent of the Field's tree of files, because they are different concepts; the Briefing comes first.
 
 ## Friction
@@ -27,3 +27,8 @@ Whether the Briefing has a switch in Settings or is always shown, since the agen
 ## To Plan When It Is Pulled
 
 Add the Briefing as the first view of Maps with its own persisted id, move the briefing reader out of the Field (the ◈ button and the history place), and let the Field open on the folder. Test first, keeping the existing ids, and leave the grouping to CR395.
+
+## Pulled (2026-12-19)
+
+Read in the code before building: the Field keeps the briefing as a state (`briefingSelected`, starting `true`), a ◈ button in its navigation, a `briefing` place in its history and in the remembered view (`journeyViewMemory.ts`), a reader (`BriefingDocument`) with the "Set up this Journey again…" action, and the reload that asks Mirror again. The reading of the briefing in `App.tsx` is already tied to the Field's surface (`artifactsSurfaceSelected`). Proposed answers to the open questions, awaiting the Navigator: no Settings switch (Mirror's data, as the Memory); the Field opens on the folder's root; a Journey without a folder shows the Briefing and a Field that says it has no folder; old remembered `briefing` places are read as the root; "Set up this Journey again…" moves with the briefing.
+

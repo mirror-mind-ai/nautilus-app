@@ -6,7 +6,8 @@
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
 | **RS041 · Attention and Unread** | 🟡 3 CRs, todas captured · dificuldade ≈ média (2 pequenas, 1 média) · decisões a tomar na implementação |
-| **RS040 · Chambers** | 🟡 5 CRs, todas captured · dificuldade ≈ grande (1 pequena, 3 médias, 1 grande) · modelo decidido: a câmara Maps com Briefing, Field, Canvas e Memory |
+| **RS040 · Chambers** | 🔵 5 CRs: CR401 in_progress, 4 captured · dificuldade ≈ grande (1 pequena, 3 médias, 1 grande) · modelo decidido: a câmara Maps com Briefing, Field, Canvas e Memory |
+| ↳　CR401 · Give the Briefing a View of Its Own, First Among the Maps | 🔵 in_progress · puxada, aguarda as respostas do Navigator |
 | **RS039 · Composer Improvements** | 🟡 2 CRs, todas captured · dificuldade ≈ média (1 pequena, 1 média) · o teclado do campo de mensagem |
 | **RS038 · Reading Past Conversations** | 🟡 2 CRs, todas captured · dificuldade ≈ média (2 médias) · ler capítulos e gerações anteriores |
 | **RS037 · Journey Fixes and Improvements** | 🟡 1 CR, captured · dificuldade ≈ média (1 média) · sem caso de pasta fora do lugar visto |
