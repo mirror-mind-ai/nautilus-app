@@ -41,8 +41,9 @@ them at the boundary.
 - **The agent reaches it through one Pi skill,** `nautilus-manual`, whose description says when to use
   it and whose body is the index with absolute paths. Nothing is read until a question asks, so no
   turn carries its weight. The alternative, a line in the context `mirror-context.mjs` hands over,
-  would weigh on every turn. This needs a Change Request to the test that forbids `"--skill"`:
-  [CR360](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr360-allow-the-apps-own-manual-skill-and-reopen-the-test-that-forbids-skill.md).
+  would weigh on every turn. The channel needs the test that forbids `"--skill"` to change, as a
+  Technical Story of DS-001 (below), not as a Change Request: the guard moves because this capability
+  needs it to, and it is not an adjustment of the product as it stands.
 - **The shipped part is self-contained:** no relative link leaves it (what leaves becomes a GitHub
   URL), no path of a person's machine, nothing about credential custody, nothing copied from the
   Core's documentation.
@@ -85,9 +86,34 @@ the text is.
 | CV-019.DS-006 | The Manual Stays True | A test for links, files outside the index and paths that leave the shipped part, and a rule in the definition of done: a Change Request that changes what a person sees touches the manual or says why not | 🟡 Candidate |
 | CV-019.DS-007 | Translations | `docs/manual/pt-BR/` holds the Portuguese of every English page, each with its source hash; a test lists the translations that have fallen behind without failing a build; the root index offers both languages; and the rule that the agent keeps the two in step is in `AGENTS.md`. Starts after DS-003 has settled the English | 🟡 Candidate |
 
-DS-001 needs CR360. After it, DS-002 and DS-003 can run together; DS-004 and DS-005 need only the
+After DS-001, DS-002 and DS-003 can run together; DS-004 and DS-005 need only the
 structure DS-001 fixes; DS-006 closes the arc. DS-007 translates what the English has settled, so it starts
 after DS-003 and follows each English story that comes after it.
+
+## Technical Story of DS-001: the `--skill` Guard
+
+Recorded here, not in the workbench (Navigator, 2026-12-19: the skill is part of the capability).
+Planned as `CV-019.DS-001.TS-1` when DS-001 is planned.
+
+`src-tauri/src/main.rs`, in `every_pi_turn_is_built_isolated_in_the_0_3_home` (around line 17541, read on
+2026-12-08), asserts two things: that the function that handed Mirror's Python-era skills to Pi is gone
+(`mirror_runtime_skill_paths`), and that `"--skill"` appears nowhere in the source. The first protects the
+isolation of a turn from Mirror's skills. The second also forbids a skill the app ships itself, so it
+cannot stand once the skill is the channel, and it must not be worked around: it is what keeps a
+Python-era skill from loading again.
+
+- **Narrow the second assertion to what it protects.** A turn may carry `--skill` for exactly one path,
+  the app's own `nautilus-manual` skill, resolved from the bundle's resources, and for no other. The test
+  asserts both halves: the flag appears only through one named function, and the path it passes is under
+  the app's resource directory, never under a home, a Pi agent directory or a Mirror folder.
+- **Keep the first assertion as it is.** A compaction does not carry the skill, since it answers no
+  question; a test holds that.
+- **The skill grants reading of the manual and nothing else:** no tool, no write, no network.
+- **If Pi can load a skill without the flag** (an extension that registers it, as `mirror-context.mjs` is
+  loaded), prefer that and leave the test untouched. DS-001 reads Pi's loader before any change here.
+- **Test first:** a turn built for a Journey carries `--skill` with the bundled skill's path and nothing
+  else; a skill path outside the resources is refused by the constructor.
+- This is not authorization to load any other skill, Mirror's or the person's.
 
 ## Open Before Planning
 
