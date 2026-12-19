@@ -40,6 +40,18 @@ edits; semantic conflicts stop for Navigator resolution and are never settled fr
 
 A story of a Delivery Story is built and recorded through its own page in the roadmap; it does not get a Change Request that repeats it. A Change Request is for a change that is not a planned story: a correction, an adjustment, or what left a closed capability (see "When a Capability Closes" in the roadmap index). A Refinement Story groups Change Requests by theme, not by Delivery Story.
 
+## The Manual Line
+
+Decided by the Navigator on 2026-12-19 (CV-019). The manual in `docs/manual/` is what a person and the agent inside
+the app read about the app, so it changes with the app. A Change Request carries one line, beside its scope:
+
+- **Manual:** the pages it changes, for example `guide/install-and-update.md`, or `none: <reason>` when it changes
+  nothing a person sees or does (a refactoring, a test, a release script).
+
+The pages change in the same commit as the behavior, never in a later one. The Navigator reads the line when
+validating, and a CR whose effect a person can see does not close with `none` and no reason. A Pull Request on the
+light route below says the same in its description, and the Driver checks it with the diff.
+
 ## Light Route: a Pull Request That Arrives Complete
 
 Decided by the Navigator on 2026-12-16. A CR that only copies a Pull Request's description (problem,
