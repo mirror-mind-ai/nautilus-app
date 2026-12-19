@@ -30,27 +30,26 @@ function render(overrides: Partial<Parameters<typeof JourneyMemoryPanel>[0]> = {
 }
 
 describe("the Journey memory panel, drawn", () => {
-  it("names the Journey, counts what was kept, and lists it by kind with the date and the kind of an unusual one", () => {
+  it("names the Journey, counts what was kept, and puts it by kind, one column each, in the order a person acts on them", () => {
     const html = render({ memories: [memory("c-1", { memoryType: "commitment", persona: "coach" }), memory("d-1"), memory("p-1", { memoryType: "pattern" })] });
     expect(html).toContain('aria-label="Memory of Nautilus"');
-    expect(html).toContain("1 commitment · 1 decision · 1 other");
+    expect(html).toContain('aria-label="1 commitment · 1 decision · 1 other"');
     expect(html).toMatch(/Commitments[\s\S]*Title c-1[\s\S]*Decisions[\s\S]*Title d-1[\s\S]*Other memories[\s\S]*Title p-1/);
-    expect(html).toContain("Nov 20, 2026");
-    expect(html).toContain('<span class="journey-memory-tag">coach</span>');
-    expect(html).toContain('<span class="journey-memory-tag">pattern</span>');
-    expect(html).not.toContain('<span class="journey-memory-tag">decision</span>');
-    // CR394: what the memories are is said in the empty state only, no longer in a footer.
+    // The date, the persona and the kind of an unusual one are in the detail of a chosen memory (CR402).
+    expect(html).not.toContain("coach");
+    const chosen = render({ memories: [memory("c-1", { memoryType: "commitment", persona: "coach" }), memory("p-1", { memoryType: "pattern" })], initial: { selectedId: "p-1" } });
+    expect(chosen).toContain("Nov 20, 2026");
+    expect(chosen).toContain('<p class="journey-memory-detail-kind">pattern</p>');
+    expect(render({ memories: [memory("c-1", { memoryType: "commitment", persona: "coach" })], initial: { selectedId: "c-1" } })).toContain('<span class="journey-memory-tag">coach</span>');
     expect(render()).toContain("These are the memories Mirror hands to the agent");
   });
 
-  it("offers the conversation only when the app knows where it is, and the whole text only when it was cut", () => {
-    const long = memory("l-1", { content: `${"A sentence that goes on. ".repeat(20)}The end.`, conversationId: "mirror-1" });
-    const html = render({
-      memories: [long, memory("s-1")],
-      conversationTargetOf: (item) => (item.conversationId ? { kind: "mirror_history", conversationId: item.conversationId } : undefined),
-    });
-    expect(html.match(/Open the conversation/g)).toHaveLength(1);
-    expect(html.match(/Whole text/g)).toHaveLength(1);
+  it("offers the conversation only when the app knows where it is, in the detail of the memory", () => {
+    const known = memory("l-1", { conversationId: "mirror-1" });
+    const target = (item: JourneyMemory) => (item.conversationId ? { kind: "mirror_history" as const, conversationId: item.conversationId } : undefined);
+    expect(render({ memories: [known], conversationTargetOf: target, initial: { selectedId: "l-1" } }).match(/Open the conversation/g)).toHaveLength(1);
+    expect(render({ memories: [memory("s-1")], conversationTargetOf: target, initial: { selectedId: "s-1" } })).not.toContain("Open the conversation");
+    expect(render({ memories: [known], conversationTargetOf: target })).not.toContain("Open the conversation");
   });
 
   it("says what it is doing while it reads, what went wrong, and when there is nothing yet", () => {

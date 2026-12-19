@@ -23,6 +23,8 @@ export type RememberedJourneyView = {
   altitude?: (typeof ALTITUDES)[number];
   operationalSurface?: (typeof OPERATIONAL_SURFACES)[number];
   field?: RememberedFieldView;
+  /** CR402: when the person last had the Journey's memory open, so what came after can be marked. */
+  memoryVisitedAt?: string;
 };
 
 export type JourneyViewMemory = Readonly<Record<string, RememberedJourneyView>>;
@@ -111,11 +113,12 @@ export function parseJourneyViewMemory(value: unknown): JourneyViewMemory | unde
   const memory: Record<string, RememberedJourneyView> = {};
   for (const [journeyId, entry] of Object.entries(value as Record<string, unknown>)) {
     if (!journeyId.trim() || !entry || typeof entry !== "object" || Array.isArray(entry)) continue;
-    const { altitude, operationalSurface, field } = entry as Record<string, unknown>;
+    const { altitude, operationalSurface, field, memoryVisitedAt } = entry as Record<string, unknown>;
     const parsed: RememberedJourneyView = {
       ...(oneOf(ALTITUDES, altitude) ? { altitude: oneOf(ALTITUDES, altitude) } : {}),
       ...(oneOf(OPERATIONAL_SURFACES, operationalSurface) ? { operationalSurface: oneOf(OPERATIONAL_SURFACES, operationalSurface) } : {}),
       ...(parseFieldView(field) ? { field: parseFieldView(field) } : {}),
+      ...(typeof memoryVisitedAt === "string" && !Number.isNaN(Date.parse(memoryVisitedAt)) ? { memoryVisitedAt } : {}),
     };
     if (Object.keys(parsed).length > 0) memory[journeyId] = parsed;
     if (Object.keys(memory).length >= MAX_REMEMBERED_VIEW_JOURNEYS) break;

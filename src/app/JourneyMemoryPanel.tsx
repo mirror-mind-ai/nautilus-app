@@ -2,11 +2,13 @@ import { useState } from "react";
 import {
   describeJourneyMemoryCounts,
   formatMemoryDate,
-  groupJourneyMemories,
-  memoryExcerpt,
+  memoryKindInfo,
+  memoryKindOf,
   type JourneyMemory,
+  type JourneyMemoryKind,
   type MemoryConversationTarget,
 } from "../domain/journeyMemory";
+import { boardColumns, groupByMonth, memoriesNewSince, memoryOverview, weeklyRhythm } from "../domain/journeyMemoryOverview";
 
 export type JourneyMemoryPanelStatus = "loading" | "ready" | "failed";
 
@@ -20,27 +22,42 @@ type JourneyMemoryPanelProps = {
   conversationTargetOf: (memory: JourneyMemory) => MemoryConversationTarget | undefined;
   onOpenConversation: (memory: JourneyMemory, target: MemoryConversationTarget) => void;
   onReload: () => void;
+  /** CR402: when the person last had this view open for the Journey; what came after is marked. */
+  previousVisitAt?: string;
+  /** Explicit only in tests, where nothing can be clicked: the state a person would have reached. */
+  initial?: { focusKind?: JourneyMemoryKind; selectedId?: string; onlyNew?: boolean };
   /** Explicit only in tests; production follows the reader's own locale. */
   locale?: string;
 };
 
 /**
- * What Mirror kept from this Journey, by kind, newest first. Mirror already extracts these from
- * the Journey's Conversations and hands them to the agent; this is the first place the person sees
- * them. It reads and leads to the conversation of origin; it changes nothing (a memory that no
- * longer holds is a matter for Mirror, not for this panel).
+ * What Mirror kept from this Journey, seen as a whole before it is read one by one (CR402): a band
+ * of what is kept, by kind and by week, a board of titles by kind, and the text of one memory
+ * beside it. Mirror already extracts these from the Journey's Conversations and hands them to the
+ * agent; this is the place the person sees them. It reads and leads to the conversation of origin;
+ * it changes nothing (a memory that no longer holds is a matter for Mirror, not for this view).
  */
 export function JourneyMemoryPanel({
-  journeyName, status, memories, truncated = false, error, conversationTargetOf, onOpenConversation, onReload, locale,
+  journeyName, status, memories, truncated = false, error, conversationTargetOf, onOpenConversation, onReload, previousVisitAt, initial, locale,
 }: JourneyMemoryPanelProps) {
-  const groups = groupJourneyMemories(memories);
+  const [focusKind, setFocusKind] = useState<JourneyMemoryKind | undefined>(initial?.focusKind);
+  const [selectedId, setSelectedId] = useState<string | undefined>(initial?.selectedId);
+  const [onlyNew, setOnlyNew] = useState(initial?.onlyNew === true);
+  const overview = memoryOverview(memories);
+  const rhythm = weeklyRhythm(memories);
+  const fresh = memoriesNewSince(memories, previousVisitAt);
+  const shown = onlyNew && fresh.size > 0 ? memories.filter((memory) => fresh.has(memory.id)) : memories;
+  const columns = boardColumns(shown);
+  const focused = focusKind ? columns.find((column) => column.kind === focusKind) : undefined;
+  const selected = selectedId ? memories.find((memory) => memory.id === selectedId) : undefined;
+  const select = (memory: JourneyMemory) => setSelectedId((current) => (current === memory.id ? undefined : memory.id));
   return (
     // CR394: a view beside the Field and the Canvas, drawn as they are: no card, no title of its own
     // (the tab says where the person is), the facts of the moment in a quiet line with the reload.
     <div className="journey-memory" aria-label={`Memory of ${journeyName}`}>
       <header className="journey-memory-header">
         <p className="journey-memory-subject">
-          {status === "ready" ? describeJourneyMemoryCounts(memories) : status === "loading" ? "Reading what Mirror kept…" : "Could not be read"}
+          {status === "loading" ? "Reading what Mirror kept…" : status === "failed" ? "Could not be read" : subjectLine(overview.total, overview.since, locale)}
         </p>
         <button
           type="button"
@@ -60,57 +77,147 @@ export function JourneyMemoryPanel({
           <button type="button" className="secondary-button" onClick={onReload}>Try again</button>
         </div>
       ) : null}
-      {status === "ready" && groups.length === 0 ? (
+      {status === "ready" && overview.total === 0 ? (
         <p className="journey-memory-empty">
           Mirror has kept nothing from this Journey yet. It learns from Conversations after they rest.
           {" "}These are the memories Mirror hands to the agent when a turn in this Journey calls for them.
         </p>
       ) : null}
-      <div className="journey-memory-body">
-        {groups.map((group) => (
-          <section key={group.kind} className={`journey-memory-group is-${group.kind}`} aria-label={`${group.label}, ${group.memories.length}`}>
-            <h3><span>{group.label}</span><small>{group.hint}</small></h3>
-            {group.memories.map((memory) => (
-              <MemoryRow
-                key={memory.id}
-                memory={memory}
-                showKind={group.kind === "other"}
-                target={conversationTargetOf(memory)}
-                onOpenConversation={onOpenConversation}
-                locale={locale}
-              />
+      {overview.total > 0 ? (
+        <section className="journey-memory-band" aria-label={describeJourneyMemoryCounts(memories)}>
+          <div className="journey-memory-bar" role="group" aria-label="Kinds kept; choose one to see it in full">
+            {overview.kinds.map((kind) => (
+              <button
+                key={kind.kind}
+                type="button"
+                className={`journey-memory-segment is-${kind.kind}${focusKind === kind.kind ? " is-focused" : ""}`}
+                style={{ flexGrow: kind.count }}
+                aria-pressed={focusKind === kind.kind}
+                onClick={() => setFocusKind((current) => (current === kind.kind ? undefined : kind.kind))}
+              >
+                <span>{kind.label}</span>
+                <strong>{kind.count}</strong>
+              </button>
             ))}
-          </section>
-        ))}
-      </div>
+          </div>
+          {rhythm.length > 0 ? (
+            <ol className="journey-memory-rhythm" aria-label="Memories by week">
+              {rhythm.map((week) => {
+                const peak = Math.max(...rhythm.map((item) => item.total));
+                return (
+                  <li key={week.start} className={`journey-memory-week${week.latest ? " is-latest" : ""}`} title={`Week of ${week.start}: ${week.total}`}>
+                    {overview.kinds.map((kind) => (week.counts[kind.kind]
+                      ? <span key={kind.kind} className={`is-${kind.kind}`} style={{ height: `${(week.counts[kind.kind]! / peak) * 100}%` }} />
+                      : null))}
+                  </li>
+                );
+              })}
+            </ol>
+          ) : null}
+          {fresh.size > 0 ? (
+            <p className="journey-memory-news">
+              {fresh.size} new since your last visit
+              <button type="button" className="journey-memory-link" aria-pressed={onlyNew} onClick={() => setOnlyNew((current) => !current)}>
+                {onlyNew ? "Show all" : "Only the new"}
+              </button>
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+      {overview.total > 0 ? (
+        <div className={`journey-memory-layout${selected ? " has-detail" : ""}`}>
+          <div className="journey-memory-board">
+            {focused ? (
+              <section className={`journey-memory-column is-${focused.kind} is-focused`} aria-label={`${focused.label}, ${focused.total}`}>
+                <button type="button" className="journey-memory-link" onClick={() => setFocusKind(undefined)}>← Back to all kinds</button>
+                <h3 className="journey-memory-colhead"><span>{focused.label}</span><small>{focused.hint}</small></h3>
+                {groupByMonth(shown.filter((memory) => memoryKindOf(memory.memoryType) === focused.kind), locale).map((month) => (
+                  <div key={month.key} className="journey-memory-month">
+                    <h4>{month.label}</h4>
+                    <ul>
+                      {month.memories.map((memory) => (
+                        <TitleRow key={memory.id} memory={memory} fresh={fresh.has(memory.id)} selected={memory.id === selectedId} onSelect={select} />
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </section>
+            ) : columns.map((column) => (
+              <section key={column.kind} className={`journey-memory-column is-${column.kind}`} aria-label={`${column.label}, ${column.total}`}>
+                <h3 className="journey-memory-colhead"><span>{column.label}</span><small>{column.hint}</small></h3>
+                <ul>
+                  {column.shown.map((memory) => (
+                    <TitleRow key={memory.id} memory={memory} fresh={fresh.has(memory.id)} selected={memory.id === selectedId} onSelect={select} />
+                  ))}
+                </ul>
+                {column.more > 0 ? (
+                  <button type="button" className="journey-memory-link" onClick={() => setFocusKind(column.kind)}>+{column.more} more</button>
+                ) : null}
+              </section>
+            ))}
+          </div>
+          {selected ? (
+            <MemoryDetail
+              memory={selected}
+              target={conversationTargetOf(selected)}
+              onOpenConversation={onOpenConversation}
+              onClose={() => setSelectedId(undefined)}
+              locale={locale}
+            />
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function MemoryRow({ memory, showKind, target, onOpenConversation, locale }: {
+function subjectLine(total: number, since: string | undefined, locale?: string): string {
+  if (total === 0) return "Nothing kept yet";
+  return since ? `${total} kept · since ${formatMemoryDate(since, locale)}` : `${total} kept`;
+}
+
+function TitleRow({ memory, fresh, selected, onSelect }: {
   memory: JourneyMemory;
-  showKind: boolean;
+  fresh: boolean;
+  selected: boolean;
+  onSelect: (memory: JourneyMemory) => void;
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        className={`journey-memory-title${fresh ? " is-new" : ""}`}
+        aria-pressed={selected}
+        data-memory-id={memory.id}
+        onClick={() => onSelect(memory)}
+      >
+        {memory.title}
+      </button>
+    </li>
+  );
+}
+
+function MemoryDetail({ memory, target, onOpenConversation, onClose, locale }: {
+  memory: JourneyMemory;
   target: MemoryConversationTarget | undefined;
   onOpenConversation: (memory: JourneyMemory, target: MemoryConversationTarget) => void;
+  onClose: () => void;
   locale?: string;
 }) {
-  const [whole, setWhole] = useState(false);
-  const excerpt = memoryExcerpt(memory.content);
+  const kind = memoryKindOf(memory.memoryType);
   return (
-    <article className="journey-memory-item" data-memory-id={memory.id}>
+    <aside className="journey-memory-detail" aria-label={`Memory: ${memory.title}`}>
+      <button type="button" className="journey-memory-detail-close" onClick={onClose} aria-label="Close the detail" title="Close the detail">×</button>
+      <p className="journey-memory-detail-kind">{kind === "other" ? memory.memoryType : memoryKindInfo(kind).label}</p>
       <h4>{memory.title}</h4>
-      <p className="journey-memory-content">{whole ? memory.content : excerpt.text}</p>
+      <p className="journey-memory-content">{memory.content}</p>
       <div className="journey-memory-meta">
         <span>{formatMemoryDate(memory.createdAt, locale)}</span>
-        {showKind ? <span className="journey-memory-tag">{memory.memoryType}</span> : null}
         {memory.persona ? <span className="journey-memory-tag">{memory.persona}</span> : null}
-        {excerpt.cut ? (
-          <button type="button" className="journey-memory-link" onClick={() => setWhole((current) => !current)}>{whole ? "Less" : "Whole text"}</button>
-        ) : null}
         {target ? (
           <button type="button" className="journey-memory-link" onClick={() => onOpenConversation(memory, target)}>Open the conversation</button>
         ) : null}
       </div>
-    </article>
+    </aside>
   );
 }

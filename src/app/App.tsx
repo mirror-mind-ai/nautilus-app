@@ -1427,6 +1427,8 @@ export function App({ model }: AppProps) {
   // panel opens or the Journey changes under it, so a memory Mirror has just learned shows.
   const [journeyMemoryRead, setJourneyMemoryRead] = useState<{ journeyId: string; status: JourneyMemoryPanelStatus; memories: JourneyMemory[]; truncated: boolean; error?: string }>({ journeyId: "", status: "loading", memories: [], truncated: false });
   const [journeyMemoryReadNonce, setJourneyMemoryReadNonce] = useState(0);
+  // CR402: when the Journey's memory was last open, taken as the view is entered, so what came after is marked.
+  const [memoryVisitBaseline, setMemoryVisitBaseline] = useState<{ journeyId: string; at: string | undefined }>({ journeyId: "", at: undefined });
   const [conversationSegmentManifest, setConversationSegmentManifest] = useState<ConversationSegmentManifest>();
   const chapterEvidenceRepairRef = useRef<string | undefined>(undefined);
   const [conversationLoaded, setConversationLoaded] = useState(false);
@@ -3091,6 +3093,14 @@ export function App({ model }: AppProps) {
   // CR394: the Journey's memory is read while its view is shown, as the Canvas is.
   const memorySurfaceSelected = presentedAltitude === "operational"
     && presentedOperationalSurface === "memory";
+  // CR402: entering the view reads the visit before it and records this one. A first visit has none,
+  // so nothing is marked; leaving and coming back marks what arrived in between.
+  useEffect(() => {
+    if (!memorySurfaceSelected || !selectedJourney || !preferencesLoaded) return;
+    const journeyId = selectedJourney;
+    setMemoryVisitBaseline({ journeyId, at: recallJourneyView(journeyViewMemoryRef.current, journeyId)?.memoryVisitedAt });
+    setJourneyViewMemory((current) => rememberJourneyView(current, journeyId, { memoryVisitedAt: new Date().toISOString() }));
+  }, [memorySurfaceSelected, selectedJourney, preferencesLoaded]);
 
   useEffect(() => {
     if (!runtimeBindingReady || !selectedJourney || !registryLoaded) return;
@@ -8683,6 +8693,7 @@ export function App({ model }: AppProps) {
               )}
               onOpenConversation={(_memory, target) => openJourneyMemoryConversation(target)}
               onReload={() => setJourneyMemoryReadNonce((nonce) => nonce + 1)}
+              previousVisitAt={memoryVisitBaseline.journeyId === selectedJourney ? memoryVisitBaseline.at : undefined}
             />
           </section>
         ) : null}

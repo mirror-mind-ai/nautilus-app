@@ -4221,7 +4221,10 @@ h3 {
 /* The Journey memory panel: a reading surface like the chapter index, as wide, with its own
    scroll so a Journey in long use still fits in the chat column. */
 /* CR394: the memory as a view of its own, beside the Field and the Canvas, drawn as the Canvas is:
-   no card, the same inset, one surface that scrolls, the facts of the moment in a quiet header. */
+   no card, the same inset, one surface that scrolls, the facts of the moment in a quiet header.
+   CR402: under that header, a band that shows the whole (a bar by kind, the weeks), a board of
+   titles by kind and, when one is chosen, its text beside the board. The kinds keep one hue each,
+   written as rgba so they read on the dark and on the light themes alike. */
 .journey-memory-view {
   display: flex;
   flex-direction: column;
@@ -4230,6 +4233,11 @@ h3 {
 }
 
 .journey-memory {
+  --memory-commitment: 224, 180, 92;
+  --memory-decision: 113, 224, 208;
+  --memory-learning: 143, 180, 255;
+  --memory-insight: 199, 156, 255;
+  --memory-other: 159, 178, 184;
   color: #e8f4f8;
   display: flex;
   flex-direction: column;
@@ -4244,58 +4252,243 @@ h3 {
 }
 
 .journey-memory-subject,
-.journey-memory-note {
+.journey-memory-note,
+.journey-memory-news {
   margin: 0;
 }
 
 .journey-memory-subject,
 .journey-memory-note,
+.journey-memory-news,
 .journey-memory-empty,
-.journey-memory-group h3 small {
+.journey-memory-colhead small,
+.journey-memory-detail-kind,
+.journey-memory-month h4 {
   color: rgba(232, 244, 248, 0.62);
   font-size: 0.82rem;
 }
 
-.journey-memory-body {
+.journey-memory-band {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 0.75rem;
 }
 
-.journey-memory-group h3 {
+.journey-memory-bar {
+  display: flex;
+  gap: 3px;
+}
+
+.journey-memory-segment {
+  align-items: baseline;
+  background: rgba(var(--segment-rgb), 0.2);
+  border: 0;
+  border-bottom: 3px solid rgb(var(--segment-rgb));
+  border-radius: 6px 6px 2px 2px;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-basis: 0;
+  font: inherit;
+  font-size: 0.8rem;
+  gap: 0.4rem;
+  min-width: 3.2rem;
+  overflow: hidden;
+  padding: 6px 8px;
+  white-space: nowrap;
+}
+
+.journey-memory-segment span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.journey-memory-segment.is-commitment { --segment-rgb: var(--memory-commitment); }
+.journey-memory-segment.is-decision { --segment-rgb: var(--memory-decision); }
+.journey-memory-segment.is-learning { --segment-rgb: var(--memory-learning); }
+.journey-memory-segment.is-insight { --segment-rgb: var(--memory-insight); }
+.journey-memory-segment.is-other { --segment-rgb: var(--memory-other); }
+
+.journey-memory-segment[aria-pressed="true"] {
+  background: rgba(var(--segment-rgb), 0.38);
+}
+
+.journey-memory-segment:focus-visible,
+.journey-memory-title:focus-visible {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.journey-memory-rhythm {
+  align-items: flex-end;
+  display: flex;
+  gap: 3px;
+  height: 44px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.journey-memory-week {
+  align-items: stretch;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column-reverse;
+  height: 100%;
+  justify-content: flex-start;
+  max-width: 28px;
+  opacity: 0.55;
+}
+
+.journey-memory-week.is-latest {
+  opacity: 1;
+}
+
+.journey-memory-week span.is-commitment { background: rgb(var(--memory-commitment)); }
+.journey-memory-week span.is-decision { background: rgb(var(--memory-decision)); }
+.journey-memory-week span.is-learning { background: rgb(var(--memory-learning)); }
+.journey-memory-week span.is-insight { background: rgb(var(--memory-insight)); }
+.journey-memory-week span.is-other { background: rgb(var(--memory-other)); }
+
+.journey-memory-news {
   align-items: baseline;
   display: flex;
+  gap: 0.75rem;
+}
+
+.journey-memory-layout {
+  align-items: flex-start;
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.journey-memory-layout.has-detail {
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem);
+}
+
+.journey-memory-board {
+  display: grid;
+  gap: 1.25rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+}
+
+/* The compact layout has the room for one kind at a time: the columns stack, and the bar above is the way between them. */
+.app-shell[data-application-layout="compact"] .journey-memory-board {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-shell[data-application-layout="compact"] .journey-memory-layout.has-detail {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-shell[data-application-layout="compact"] .journey-memory-bar {
+  flex-wrap: wrap;
+}
+
+.journey-memory-column {
+  min-width: 0;
+}
+
+.journey-memory-column ul,
+.journey-memory-month ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.journey-memory-colhead {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
   font-size: 0.72rem;
   font-weight: 600;
-  gap: 10px;
+  gap: 2px 10px;
   letter-spacing: 0.09em;
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   text-transform: uppercase;
 }
 
-.journey-memory-group h3 small {
+.journey-memory-colhead small {
   font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
 }
 
-.journey-memory-item {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 10px 0 12px;
+.journey-memory-title {
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  cursor: pointer;
+  display: block;
+  font: inherit;
+  font-size: 0.86rem;
+  line-height: 1.35;
+  padding: 5px 6px;
+  text-align: left;
+  width: 100%;
 }
 
-.journey-memory-item h4 {
-  font-size: 0.95rem;
+.journey-memory-title:hover,
+.journey-memory-title[aria-pressed="true"] {
+  background: rgba(var(--ui-accent-rgb), 0.14);
+}
+
+.journey-memory-title.is-new::before {
+  background: var(--ui-accent);
+  border-radius: 50%;
+  content: "";
+  display: inline-block;
+  height: 6px;
+  margin-right: 6px;
+  vertical-align: middle;
+  width: 6px;
+}
+
+.journey-memory-month h4 {
+  font-weight: 600;
+  margin: 12px 0 4px;
+}
+
+.journey-memory-detail {
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0 0 0 1.25rem;
+  position: relative;
+}
+
+.journey-memory-detail h4 {
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.35;
   margin: 0;
+  padding-right: 28px;
+}
+
+.journey-memory-detail-kind {
+  letter-spacing: 0.09em;
+  margin: 0 0 4px;
+  text-transform: uppercase;
+}
+
+.journey-memory-detail-close {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 2px 6px;
+  position: absolute;
+  right: 0;
+  top: -2px;
 }
 
 .journey-memory-content {
   color: rgba(232, 244, 248, 0.86);
-  font-size: 0.88rem;
-  line-height: 1.5;
-  margin: 4px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin: 8px 0 0;
   white-space: pre-wrap;
 }
 
@@ -4306,7 +4499,7 @@ h3 {
   flex-wrap: wrap;
   font-size: 0.78rem;
   gap: 10px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .journey-memory-tag {
@@ -4357,8 +4550,11 @@ h3 {
 ) :is(
   .journey-memory-subject,
   .journey-memory-note,
+  .journey-memory-news,
   .journey-memory-empty,
-  .journey-memory-group h3 small
+  .journey-memory-colhead small,
+  .journey-memory-detail-kind,
+  .journey-memory-month h4
 ) {
   color: var(--light-muted);
 }
@@ -4383,7 +4579,7 @@ h3 {
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) .journey-memory-item {
+) .journey-memory-detail {
   border-color: var(--light-soft-border);
 }
 
@@ -4393,6 +4589,14 @@ h3 {
   [data-application-theme="parchment"]
 ) .journey-memory-tag {
   border-color: var(--light-border);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :is(.journey-memory-segment, .journey-memory-title, .journey-memory-detail-close) {
+  color: var(--light-text);
 }
 
 /* CR286 end */
@@ -9105,7 +9309,7 @@ dd {
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) :where(button:not(.secondary-button, .settings-button, .icon-button, .menu-button, .theme-choice, .persona-sidebar-row, .persona-sidebar-retry, .persona-sidebar-create, .persona-sidebar-more, .persona-screen-delete, .journey-documentation-toggle, .journey-documentation-select, .journey-documentation-root, .journey-documentation-folder-entry, .agentic-field-briefing-button, .agentic-field-nav-button, .agentic-field-path, .journey-tree-toggle, .journey-menu button, .journey-tree-context-menu button, .journey-item-context-menu button, .artifact-context-menu button, .settings-tab-list button, .agentic-map-territory button, .message-copy-action, .focused-conversation-entry, .focused-conversation-create, .focused-conversation-more, .active-journey-folder-path, .focused-conversation-kind-filter, .focused-conversation-hidden-toggle, .focused-conversation-reveal, .focused-conversation-reveal-all, .settings-sound-toggle, .settings-tone-choice, .speech-name-link, .journey-memory-link)) {
+) :where(button:not(.secondary-button, .settings-button, .icon-button, .menu-button, .theme-choice, .persona-sidebar-row, .persona-sidebar-retry, .persona-sidebar-create, .persona-sidebar-more, .persona-screen-delete, .journey-documentation-toggle, .journey-documentation-select, .journey-documentation-root, .journey-documentation-folder-entry, .agentic-field-briefing-button, .agentic-field-nav-button, .agentic-field-path, .journey-tree-toggle, .journey-menu button, .journey-tree-context-menu button, .journey-item-context-menu button, .artifact-context-menu button, .settings-tab-list button, .agentic-map-territory button, .message-copy-action, .focused-conversation-entry, .focused-conversation-create, .focused-conversation-more, .active-journey-folder-path, .focused-conversation-kind-filter, .focused-conversation-hidden-toggle, .focused-conversation-reveal, .focused-conversation-reveal-all, .settings-sound-toggle, .settings-tone-choice, .speech-name-link, .journey-memory-link, .journey-memory-segment, .journey-memory-title, .journey-memory-detail-close)) {
   /* White ink belongs to a filled button. A transparent text button that opts out of the fill
      must opt out here too, or it is painted white on a white surface — which is exactly how the
      CR105 territory names disappeared on Daylight while their counts stayed readable.
