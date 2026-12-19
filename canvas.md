@@ -5,8 +5,7 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
-| **RS036 · Journey and Pi Setup Improvements** | 🔄 ativa · 7 captured · nada construído · o que saiu da CV-017 e da CV-020 |
-| ↳　CR381 · A Journey Icon From an SVG | 🟡 captured · era a CV-017.DS-007 |
+| **RS036 · Pi Fixes and Improvements** | 🔄 ativa · 6 captured · nada construído · só o Pi · a CR382 espera um destino |
 | ↳　CR382 · See a Journey's Folder Drift and Decide | 🟡 captured · era a CV-017.DS-006.TS-2 e US-2 |
 | ↳　CR383 · Say What the Turn Loads From the Person's Pi | 🟡 captured · era a CV-020.DS-004 |
 | ↳　CR384 · Let a New Claude Model Appear Without a Release | 🟡 captured · lida contra o código · começa por um spike |

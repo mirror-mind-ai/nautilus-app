@@ -2,7 +2,7 @@
 
 # CV-011 - Embedded Pi
 
-**Status:** ⚪ Discarded 2026-12-19 by the Navigator: it describes how the app is built and not a value to the person. What may matter, a first opening that downloads nothing, is [CR387](../../refinement/rs036-journey-and-pi-setup-improvements/cr387-carry-pi-inside-the-installer.md). Kept as the record of what was considered. Captured from the Navigator on 2026-11-03, when CV-010 was closed; not planned
+**Status:** ⚪ Discarded 2026-12-19 by the Navigator: it describes how the app is built and not a value to the person. What may matter, a first opening that downloads nothing, is [CR387](../../refinement/rs036-pi-fixes-and-improvements/cr387-carry-pi-inside-the-installer.md). Kept as the record of what was considered. Captured from the Navigator on 2026-11-03, when CV-010 was closed; not planned
 
 ## Outcome
 
@@ -25,7 +25,7 @@ the invocation contract), and the 0.3 decision adopted it for Mirror only: "Pi s
   sessions on disk, steering, cancel, compaction, and provider extensions (CR173's Anthropic
   provider).
 - How an embedded Pi is updated, and whether a person can still use their own Pi in the terminal.
-- Hosting and distribution are two different changes, which the Outcome above does not separate. Hosting is Pi as a library in the app's own process; distribution is Pi inside the installer. Discarded with the capability; the distribution half is [CR387](../../refinement/rs036-journey-and-pi-setup-improvements/cr387-carry-pi-inside-the-installer.md).
+- Hosting and distribution are two different changes, which the Outcome above does not separate. Hosting is Pi as a library in the app's own process; distribution is Pi inside the installer. Discarded with the capability; the distribution half is [CR387](../../refinement/rs036-pi-fixes-and-improvements/cr387-carry-pi-inside-the-installer.md).
 
 ## Earlier Work to Read First
 

@@ -2,7 +2,7 @@
 
 # CR381: A Journey Icon From an SVG
 
-**Status:** captured 2026-12-19; nothing built
+**Status:** dismissed 2026-12-19: the Navigator said it already works today. Not verified in the code by this record; if it does not, capture it again with what is missing
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator closed CV-017: its DS-007 was outside the Outcome and left the capability as a Change Request. It was a candidate story of four steps (CV-017.DS-007, kept as the source).

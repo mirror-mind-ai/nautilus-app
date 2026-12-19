@@ -53,7 +53,7 @@ any calendar server; a special chat surface for MCP use (decided out on 2026-12-
 | [CV-020.DS-001](ds-001-measure-before-the-flag/index.md) | Measure Before the Flag | The app's own Pi, in a throwaway home, answers what each flag set loads, whether a project file can add a server under `--no-approve`, what a start costs and what a failing server does | ✅ Done |
 | [CV-020.DS-002](ds-002-a-turn-loads-the-persons-servers/index.md) | A Turn Loads the Person's Servers | The mediated turn names `builtin:mcp`, `builtin:codemode` and `builtin:tool-search` beside `--no-approve`, leaves out the ones the person switched off in their own settings, and only the mediated turn does, by test | ✅ Done |
 | [CV-020.DS-003](ds-003-a-failed-server-is-said/index.md) | A Failed Server Is Said | Pi's notice that an MCP server failed, which the app drops today, is said on the turn, and the format of a call nested in `codemode` is pinned by a test | ✅ Done |
-| CV-020.DS-004 | Say What Is Loaded | The guide for people who bring their own Pi setup says what is loaded, from where, and what is not | ➡️ Became [CR383](../../refinement/rs036-journey-and-pi-setup-improvements/cr383-say-what-the-turn-loads-from-the-persons-pi.md) on 2026-12-19 |
+| CV-020.DS-004 | Say What Is Loaded | The guide for people who bring their own Pi setup says what is loaded, from where, and what is not | ➡️ Became [CR383](../../refinement/rs036-pi-fixes-and-improvements/cr383-say-what-the-turn-loads-from-the-persons-pi.md) on 2026-12-19 |
 
 DS-004 is named, not planned. DS-001's measurement already changed DS-002 (three built-ins, the person's switch honoured) and DS-003 (the dropped notice).
 
@@ -65,4 +65,4 @@ says so; compaction and title runs start no server.
 
 ## Closure (2026-12-19)
 
-The Navigator closed this capability. DS-001 to DS-003 are done and the Done Condition above was met by alpha.39. DS-004 was not in it and left as [CR383](../../refinement/rs036-journey-and-pi-setup-improvements/cr383-say-what-the-turn-loads-from-the-persons-pi.md).
+The Navigator closed this capability. DS-001 to DS-003 are done and the Done Condition above was met by alpha.39. DS-004 was not in it and left as [CR383](../../refinement/rs036-pi-fixes-and-improvements/cr383-say-what-the-turn-loads-from-the-persons-pi.md).

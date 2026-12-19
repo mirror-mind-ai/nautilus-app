@@ -2,7 +2,7 @@
 
 # CV-017.DS-007 - A Journey Icon From an SVG
 
-**Status:** ➡️ Became [CR381](../../../refinement/rs036-journey-and-pi-setup-improvements/cr381-a-journey-icon-from-an-svg.md) on 2026-12-19, when CV-017 closed; this page is its source.
+**Status:** ➡️ Became [CR381](../../../refinement/rs036-pi-fixes-and-improvements/cr381-a-journey-icon-from-an-svg.md) on 2026-12-19, when CV-017 closed; this page is its source.
 
 ## Outcome
 

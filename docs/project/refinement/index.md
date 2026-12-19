@@ -245,7 +245,7 @@ executes work.
 | 33 | [RS033](rs033-voice-fixes-and-improvements/index.md) | Voice Fixes and Improvements | active |
 | 34 | [RS034](rs034-mirror-home-fixes-and-improvements/index.md) | Mirror Home Fixes and Improvements | active |
 | 35 | [RS035](rs035-chat-experience-improvements/index.md) | Chat Experience Improvements | active |
-| 36 | [RS036](rs036-journey-and-pi-setup-improvements/index.md) | Journey and Pi Setup Improvements | active |
+| 36 | [RS036](rs036-pi-fixes-and-improvements/index.md) | Pi Fixes and Improvements | active |
 
 ## Change Requests
 
@@ -293,13 +293,13 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR326](rs033-voice-fixes-and-improvements/cr326-add-the-voice-component-to-the-arm64-build.md) | RS033 | Add the Voice Component to the arm64 Build | captured | Navigator | none yet |
 | — | [CR378](rs033-voice-fixes-and-improvements/cr378-voice-on-linux.md) | RS033 | Voice on Linux | captured | Navigator | none yet; was CV-016.DS-006 |
 | — | [CR380](rs030-nautilus-on-linux-fixes-and-improvements/cr380-say-what-linux-is.md) | RS030 | Say What Linux Is | captured | Navigator | none yet; was CV-016.DS-007 |
-| — | [CR381](rs036-journey-and-pi-setup-improvements/cr381-a-journey-icon-from-an-svg.md) | RS036 | A Journey Icon From an SVG | captured | Navigator | none yet; was CV-017.DS-007 |
-| — | [CR382](rs036-journey-and-pi-setup-improvements/cr382-see-a-journeys-folder-drift-and-decide.md) | RS036 | See a Journey's Folder Drift and Decide | captured | Navigator | none yet; was CV-017.DS-006.TS-2 and US-2 |
-| — | [CR383](rs036-journey-and-pi-setup-improvements/cr383-say-what-the-turn-loads-from-the-persons-pi.md) | RS036 | Say What the Turn Loads From the Person's Pi | captured | Navigator | none yet; was CV-020.DS-004 |
-| — | [CR384](rs036-journey-and-pi-setup-improvements/cr384-let-a-new-claude-model-appear-without-a-release.md) | RS036 | Let a New Claude Model Appear Without a Release | captured | Navigator | none yet |
-| — | [CR385](rs036-journey-and-pi-setup-improvements/cr385-refresh-the-models-from-settings.md) | RS036 | Refresh the Models From Settings | captured | Navigator | none yet |
-| — | [CR386](rs036-journey-and-pi-setup-improvements/cr386-reinstall-pi-by-itself-when-the-app-moves-its-pin.md) | RS036 | Reinstall Pi by Itself When the App Moves Its Pin | captured | Navigator | none yet |
-| — | [CR387](rs036-journey-and-pi-setup-improvements/cr387-carry-pi-inside-the-installer.md) | RS036 | Carry Pi Inside the Installer | captured | Navigator | none yet; was CV-011 |
+| — | [CR381](rs036-pi-fixes-and-improvements/cr381-a-journey-icon-from-an-svg.md) | RS036 | A Journey Icon From an SVG | dismissed | Navigator | none yet; was CV-017.DS-007 |
+| — | [CR382](rs036-pi-fixes-and-improvements/cr382-see-a-journeys-folder-drift-and-decide.md) | RS036 | See a Journey's Folder Drift and Decide | captured | Navigator | none yet; was CV-017.DS-006.TS-2 and US-2 |
+| — | [CR383](rs036-pi-fixes-and-improvements/cr383-say-what-the-turn-loads-from-the-persons-pi.md) | RS036 | Say What the Turn Loads From the Person's Pi | captured | Navigator | none yet; was CV-020.DS-004 |
+| — | [CR384](rs036-pi-fixes-and-improvements/cr384-let-a-new-claude-model-appear-without-a-release.md) | RS036 | Let a New Claude Model Appear Without a Release | captured | Navigator | none yet |
+| — | [CR385](rs036-pi-fixes-and-improvements/cr385-refresh-the-models-from-settings.md) | RS036 | Refresh the Models From Settings | captured | Navigator | none yet |
+| — | [CR386](rs036-pi-fixes-and-improvements/cr386-reinstall-pi-by-itself-when-the-app-moves-its-pin.md) | RS036 | Reinstall Pi by Itself When the App Moves Its Pin | captured | Navigator | none yet |
+| — | [CR387](rs036-pi-fixes-and-improvements/cr387-carry-pi-inside-the-installer.md) | RS036 | Carry Pi Inside the Installer | captured | Navigator | none yet; was CV-011 |
 | — | [CR379](rs033-voice-fixes-and-improvements/cr379-transcribe-by-a-service-api-gemini-or-openai-whisper.md) | RS033 | Transcribe by a Service API, Gemini or OpenAI Whisper | captured | Navigator | none yet; a decision is open |
 | — | [CR327](rs016-ongoing-product-improvements-and-adjustments/cr327-open-a-file-by-double-clicking-it-in-the-tree.md) | RS016 | Open a File by Double-Clicking It in the Tree | done | Navigator | merged into `main` as `89557f97`; validated by the Navigator in the dev app |
 | — | [CR341](rs016-ongoing-product-improvements-and-adjustments/cr341-keep-the-end-and-the-motion-of-a-turn-on-the-conversations-line-in-activity.md) | RS016 | Keep the End and the Motion of a Turn on the Conversation's Line in Activity | done | Navigator | merged into `main` as `795cffcf`; validated by the Navigator in the dev app |

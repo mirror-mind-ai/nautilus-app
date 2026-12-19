@@ -2,7 +2,7 @@
 
 # CV-017.DS-006 - Existing Journeys Under the Same Agreement
 
-**Status:** ✅ Done 2026-12-19, the Navigator saying it already works: US-1 and TS-1 were delivered by [CR375](../../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr375-set-up-any-journey-and-set-it-up-again.md) on 2026-12-16 (merge `ac5e9195`). TS-2 and US-2, the drift of a folder, left as [CR382](../../../refinement/rs036-journey-and-pi-setup-improvements/cr382-see-a-journeys-folder-drift-and-decide.md).
+**Status:** ✅ Done 2026-12-19, the Navigator saying it already works: US-1 and TS-1 were delivered by [CR375](../../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr375-set-up-any-journey-and-set-it-up-again.md) on 2026-12-16 (merge `ac5e9195`). TS-2 and US-2, the drift of a folder, left as [CR382](../../../refinement/rs036-pi-fixes-and-improvements/cr382-see-a-journeys-folder-drift-and-decide.md).
 
 ## Outcome
 
