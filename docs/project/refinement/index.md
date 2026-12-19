@@ -317,7 +317,7 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR391](rs039-composer-improvements/cr391-cancel-the-turn-with-escape.md) | RS039 | Cancel the Turn With Escape | captured | Navigator | none yet |
 | — | [CR392](rs039-composer-improvements/cr392-repeat-earlier-messages-with-the-up-arrow.md) | RS039 | Repeat Earlier Messages With the Up Arrow | captured | Navigator | none yet |
 | — | [CR393](rs040-chambers/cr393-call-the-extensions-chambers-in-settings.md) | RS040 | Call the Extensions Chambers in Settings | captured | Navigator | none yet |
-| — | [CR394](rs040-chambers/cr394-journey-memory-as-a-view-beside-field-and-canvas.md) | RS040 | Journey Memory as a View Beside Field and Canvas | in_progress | Navigator | branch `cr394-journey-memory-as-a-view` (`f028e980`), awaiting validation |
+| — | [CR394](rs040-chambers/cr394-journey-memory-as-a-view-beside-field-and-canvas.md) | RS040 | Journey Memory as a View Beside Field and Canvas | in_progress | Navigator | branch `cr394-journey-memory-as-a-view` (`f151e187`), awaiting validation |
 | — | [CR395](rs040-chambers/cr395-group-the-journeys-views-as-maps.md) | RS040 | Group the Journey's Views as Maps | captured | Navigator | none yet |
 | — | [CR396](rs040-chambers/cr396-write-and-render-the-canvas-in-html.md) | RS040 | Write and Render the Canvas in HTML | captured | Navigator | none yet |
 | — | [CR397](rs040-chambers/cr397-teach-the-canvas-to-the-agent-by-an-idempotent-message.md) | RS040 | Teach the Canvas to the Agent by an Idempotent Message | captured | Navigator | none yet |

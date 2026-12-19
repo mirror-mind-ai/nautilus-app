@@ -2,7 +2,7 @@
 
 # CR394: Journey Memory as a View Beside Field and Canvas
 
-**Status:** in_progress 2026-12-19; built on branch `cr394-journey-memory-as-a-view` (`f028e980`), awaiting the Navigator's validation
+**Status:** in_progress 2026-12-19; built on branch `cr394-journey-memory-as-a-view` (`f151e187`), awaiting the Navigator's validation
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** branch `cr394-journey-memory-as-a-view`, worktree `~/.cache/nautilus-cr394`
@@ -34,14 +34,14 @@ Add the view to the list of surfaces, as a view of Maps, move the panel into it,
 
 ## Built (2026-12-19)
 
-Test first: `src/tests/cr394JourneyMemoryView.test.tsx`, eight tests, all failing before the change.
+Test first: `src/tests/cr394JourneyMemoryView.test.tsx`, eight tests failing before the view, then five more failing before its drawing.
 
 - `memory` is a new operational surface, labelled Journey Memory with the ◇ glyph, after the Agentic Field and the Agent Canvas (`OperationalWorkspaceSwitcher.tsx`), available (`journeySurfaceAvailability.ts`) and remembered per Journey like the other tabs (`journeyViewMemory.ts`).
 - It has no switch in Settings: the memory is Mirror's data, not an extension. So with both extensions off the tab row is drawn for everyone, with Conversation and Journey Memory. Whether it gets a switch is CR393's question.
 - The panel left the conversation column for its own tab panel (`operational-memory-panel`); the `journeyMemoryOpen` flag is gone, and the memory is read only while the view is shown, as the Canvas is.
-- The panel has no close button when it is a view, since the tabs are the way out (`JourneyMemoryPanel.tsx`, `onClose` optional).
+- Drawn as the Canvas is, after the Navigator felt a break in design: moved as it was, the view kept the floating card of the old panel, a title repeating the tab, a footer sentence and memories boxed inside the card. Now it has no card and the Canvas's inset, scrolls as one surface, opens with the counts in a quiet line beside the Canvas's reload control (always there), shows memories as rows under a hairline, and says where memories come from only when there are none yet. No close button: the tabs are the way out. The light themes' rule (CR286) follows the new classes.
 - "View Journey Memory…" stays in the ⋯ menu as a shortcut that opens the view. Opening a memory's conversation leaves the view for the Conversation.
 - The label is Journey Memory until CR395 names the views of Maps.
 
-Suite in a clean environment: 477 files, 4132 tests passed. `npm run build`: passed. Not seen running by the agent.
+Suite in a clean environment: 477 files, 4136 tests passed. `npm run build`: passed. Not seen running by the agent.
 
