@@ -2,10 +2,10 @@
 
 # CR402: Give the Journey Memory an Overview Before Its List
 
-**Status:** in_progress 2026-12-19; built on branch `cr402-journey-memory-overview` (`787731bd`), awaiting the Navigator's validation
+**Status:** done 2026-12-19; merged as `b10f9698` (code `787731bd`)
 **Difficulty (estimated):** large, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** branch `cr402-journey-memory-overview`, worktree `~/.cache/nautilus-cr402`
+**Delivery:** merge `b10f9698` into `main`
 **Requested:** on 2026-12-19, after validating CR394: a plain vertical list is of little use for 150 or more memories in five kinds; the person who opens the view wants an overview of what the Mirror is keeping, not one memory. The Navigator asked that "New since the last visit" be included.
 
 ## Friction
@@ -50,4 +50,8 @@ Test first: `src/tests/cr402JourneyMemoryOverview.test.ts` (11, the pure computa
 - **Left out on purpose:** the persona as a filter. The kinds' colours are rgba so they read on the dark and the light themes; the new buttons opt out of the light themes' white ink and take `--light-text`.
 
 Suite in a clean environment: 479 files, 4158 tests passed. `npm run build`: passed. Not seen running by the agent.
+
+## Closed (2026-12-19)
+
+Closed on the Navigator's word, without a report of the walk-through step by step. The Journey he validated on was a rehearsal one seeded with 168 synthetic memories (14 commitments, 92 decisions, 41 learnings, 8 insights, 13 other) in the rehearsal home, because no Journey of the dev app had many; the seed is marked `synthetic-cr402-` and removed by `/tmp/cr402-seed/undo.sh`. Merged with `git merge --no-ff` as `b10f9698`. On the merged result the build passed and the suite passed (479 files, 4158 tests) on the second run: the first run failed four tests by the known timeouts under load (the Pi install, the Linux route, the account check), each green when the suite was run again. Not reported as seen: the light themes, the compact layout, the "new since the last visit" marks after a second visit, and the Journey with few memories.
 
