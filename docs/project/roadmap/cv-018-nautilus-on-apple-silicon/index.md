@@ -47,7 +47,7 @@ sent to the same person, worked normally (CR300).
 | An arm64 app polls a path that only holds arm64, and no arm64 manifest ever shares a path with an x64 one | The updater does not check the architecture of the archive it installs; the path is the only guard |
 | The installed x64 apps and the Windows app keep their endpoint, untouched | The existing fleet is the risk; the arm64 build gets its own configuration |
 | The arm64 route runs after the macOS x64 route, in the mold of the Windows one | A failure on arm64 must neither block nor half-publish an x64 release |
-| The first arm64 build has no voice | The component exists only for macOS x64; [CR326](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr326-add-the-voice-component-to-the-arm64-build.md) adds it later |
+| The first arm64 build has no voice | The component exists only for macOS x64; [CR326](../../refinement/rs033-voice-fixes-and-improvements/cr326-add-the-voice-component-to-the-arm64-build.md) adds it later |
 | An installed Intel app does not move to arm64 on its own | It updates as x64; whoever wants the native build downloads it once |
 
 ## Not in This Capability

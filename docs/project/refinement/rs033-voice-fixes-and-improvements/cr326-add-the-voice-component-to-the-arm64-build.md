@@ -1,8 +1,9 @@
-[< RS016](index.md)
+[< RS033](index.md)
 
 # CR326: Add the Voice Component to the arm64 Build
 
 **Status:** captured 2026-12-04. Not started; it needs the arm64 bundle of CV-018.DS-002 to exist.
+**Moved:** to RS033 on 2026-12-19. The arm64 bundle it waited for exists since alpha.36 (read from that release's note), so the CR can be planned when it is pulled.
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-04, when the Navigator approved CV-018: "o arm pode sair sem voz, mas crie CR pra adicionarmos
