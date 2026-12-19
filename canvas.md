@@ -6,7 +6,13 @@
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
 | **RS041 · Attention and Unread** | 🟡 3 CRs, todas captured · dificuldade ≈ média (2 pequenas, 1 média) · decisões a tomar na implementação |
-| **RS040 · Chambers** | 🟡 6 CRs, todas captured · dificuldade ≈ grande (1 pequena, 3 médias, 2 grandes) · modelo decidido: a câmara Maps com Briefing, Field, Canvas e Memory |
+| **RS040 · Chambers** | 🔵 6 CRs: CR402 in_progress, 5 captured · dificuldade ≈ grande (1 pequena, 3 médias, 2 grandes) · modelo decidido: a câmara Maps com Briefing, Field, Canvas e Memory |
+| ↳　CR402 · Give the Journey Memory an Overview Before Its List | 🔵 in_progress · construída na branch, aguarda validação |
+| ↳　CR401 · Give the Briefing a View of Its Own, First Among the Maps | 🟡 captured · o Briefing sai do Field |
+| ↳　CR395 · Group the Journey's Views as Maps | 🟡 captured · depois da CR401 |
+| ↳　CR393 · Call the Extensions Chambers in Settings | 🟡 captured · a definição já decidida |
+| ↳　CR396 · Write and Render the Canvas in HTML | 🟡 captured · a segurança primeiro |
+| ↳　CR397 · Teach the Canvas to the Agent by an Idempotent Message | 🟡 captured · depois da CR396 |
 | **RS039 · Composer Improvements** | 🟡 2 CRs, todas captured · dificuldade ≈ média (1 pequena, 1 média) · o teclado do campo de mensagem |
 | **RS038 · Reading Past Conversations** | 🟡 2 CRs, todas captured · dificuldade ≈ média (2 médias) · ler capítulos e gerações anteriores |
 | **RS037 · Journey Fixes and Improvements** | 🟡 1 CR, captured · dificuldade ≈ média (1 média) · sem caso de pasta fora do lugar visto |
