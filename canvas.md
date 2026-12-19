@@ -26,5 +26,18 @@
 
 🟡 CV-015 · Personas Beside Journeys · de volta ao design · DS-001 é o desenho no papel
 
-🟡 CV-019 · The Nautilus Manual · candidata · manual em inglês lido pelo agente e por pessoas · DS-001 ainda por planejar
+🟡 CV-019 · The Nautilus Manual · candidata · manual em inglês lido pelo agente e por pessoas
+ ├─ 🔵 DS-001 · One Chapter, End to End · planejada, aguarda a aprovação das 6 decisões
+ │   ├─ 🟡 US-1 · O agente responde a partir do manual · Q2, Q3 e Q5 num build de dev
+ │   ├─ 🟡 US-2 · Uma pessoa lê o capítulo no GitHub · falta escrevê-lo
+ │   ├─ 🟡 TS-1 · O guard de --skill · falta ler o carregador do Pi
+ │   ├─ 🟡 TS-2 · O manual como recurso do bundle · falta o teste de autossuficiência
+ │   ├─ 🟡 TS-3 · A skill nautilus-manual · depende de TS-1 e TS-2
+ │   └─ 🟡 TS-4 · A regra de manutenção · falta o AGENTS.md
+ ├─ 🟡 DS-002 · The Questions Settled
+ ├─ 🟡 DS-003 · The User Guide
+ ├─ 🟡 DS-004 · Troubleshooting
+ ├─ 🟡 DS-005 · The Technical Account
+ ├─ 🟡 DS-006 · The Manual Stays True
+ └─ 🟡 DS-007 · Translations
 ```

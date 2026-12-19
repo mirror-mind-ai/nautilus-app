@@ -39,7 +39,7 @@ them at the boundary.
   `bundleConfig`), so the agent reads the manual of the version installed, not of `main`. `technical/`
   stays on GitHub.
 - **The agent reaches it through one Pi skill,** `nautilus-manual`, whose description says when to use
-  it and whose body is the index with absolute paths. Nothing is read until a question asks, so no
+  it and whose body is the index, with paths relative to the skill's own folder, which is the shipped manual. Nothing is read until a question asks, so no
   turn carries its weight. The alternative, a line in the context `mirror-context.mjs` hands over,
   would weigh on every turn. The channel needs the test that forbids `"--skill"` to change, as a
   Technical Story of DS-001 (below), not as a Change Request: the guard moves because this capability
@@ -78,7 +78,7 @@ the text is.
 
 | Code | Delivery Story | Outcome | Status |
 |------|----------------|---------|--------|
-| CV-019.DS-001 | One Chapter, End to End | One chapter in `docs/manual/`, packaged in the bundle, offered by the `nautilus-manual` skill, and a dev build answers three acceptance questions from it with the repository out of reach; the maintenance rule is in `AGENTS.md` and in the Change Request template from the first page | 🟡 Candidate |
+| [CV-019.DS-001](ds-001-one-chapter-end-to-end/index.md) | One Chapter, End to End | One chapter in `docs/manual/`, packaged in the bundle, offered by the `nautilus-manual` skill, and a dev build answers three acceptance questions from it with the repository out of reach; the maintenance rule is in `AGENTS.md` and in the Change Request template from the first page | 🔵 Planned, in planning |
 | CV-019.DS-002 | The Questions Settled | The thirty questions edited by the Navigator, each answer checked against its source, and a runner that asks them of a dev build | 🟡 Candidate |
 | CV-019.DS-003 | The User Guide | `guide/` and `reference/`, from `docs/product/`, the release notes and the Change Requests, until the shipped questions pass | 🟡 Candidate |
 | CV-019.DS-004 | Troubleshooting | `troubleshooting/`, from RS009, RS025 and the Change Requests of failure | 🟡 Candidate |
@@ -93,7 +93,9 @@ after DS-003 and follows each English story that comes after it.
 ## Technical Story of DS-001: the `--skill` Guard
 
 Recorded here, not in the workbench (Navigator, 2026-12-19: the skill is part of the capability).
-Planned as `CV-019.DS-001.TS-1` when DS-001 is planned.
+Planned as [CV-019.DS-001.TS-1](ds-001-one-chapter-end-to-end/cv-019-ds-001-ts-1-the-skill-guard/index.md). One finding of
+the planning: every turn already carries `--no-skills`, and Pi documents that explicit `--skill` paths still load with it, so
+the skill can be added without lifting the isolation.
 
 `src-tauri/src/main.rs`, in `every_pi_turn_is_built_isolated_in_the_0_3_home` (around line 17541, read on
 2026-12-08), asserts two things: that the function that handed Mirror's Python-era skills to Pi is gone
