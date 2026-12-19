@@ -21,7 +21,7 @@ the answer. The story proves the channel before the text: every later story wide
 | [CV-019.DS-001.TS-1](cv-019-ds-001-ts-1-the-channel-without-a-flag/index.md) | The Channel Without a Flag | Technical Story | The app's extension hands Pi the manual's folder through `resources_discover`; no turn carries `--skill`, and the guard stays as it is | ✅ Built on the branch (`593216ac`) |
 | [CV-019.DS-001.TS-2](cv-019-ds-001-ts-2-the-manual-as-a-bundle-resource/index.md) | The Manual as a Bundle Resource | Technical Story | The shipped part of `docs/manual/`, with `SKILL.md` and `extension.mjs` at its root, is laid into every bundle, with no link leaving it and no symlink in it | ✅ Built on the branch (`8f85d5fb`) |
 | [CV-019.DS-001.TS-3](cv-019-ds-001-ts-3-the-nautilus-manual-skill/index.md) | The `nautilus-manual` Skill | Technical Story | A `SKILL.md` whose description routes the question and whose body is an index the agent reads on demand | ✅ Built on the branch (`25290d51`) |
-| [CV-019.DS-001.TS-4](cv-019-ds-001-ts-4-the-maintenance-rule/index.md) | The Maintenance Rule | Technical Story | `AGENTS.md`, the Change Request shape and the first page's `covers:` carry the rule that keeps the manual true | 🟡 Planned |
+| [CV-019.DS-001.TS-4](cv-019-ds-001-ts-4-the-maintenance-rule/index.md) | The Maintenance Rule | Technical Story | `AGENTS.md`, the Change Request shape and the first page's `covers:` carry the rule that keeps the manual true | ✅ Built on the branch (`46673e02`) |
 
 ## Order
 
@@ -39,3 +39,14 @@ Navigator has asked the three questions of the test guide in that build and judg
 - The decisions of the [plan](plan.md#decisions-to-confirm-before-implementation).
 - The word to merge the branch into `main` when a unit of coherence is validated. Nothing here pushes, releases or
   publishes.
+
+## Opening the Dev App for US-1
+
+From the worktree, with no other `tauri:dev` running. The dev app (`ai.mirrormind.nautilus.dev`) stays bound to the rehearsal home
+`~/Mirror Homes/cv017-ds002`, as it has been since 2026-12-04, so no binding changes:
+
+```bash
+cd ~/.cache/nautilus-cv019 && npm run tauri:dev
+```
+
+The worktree has its own `node_modules` (`npm ci`) and its own materialized host runtime, both ignored by Git.
