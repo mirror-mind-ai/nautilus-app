@@ -2,7 +2,7 @@
 
 # RS040 - Chambers
 
-**Status:** active, six CRs captured and nothing built; the model was decided with the Navigator on 2026-12-19, in an exploration
+**Status:** active, CR394 in progress and five CRs captured; the model was decided with the Navigator on 2026-12-19, in an exploration
 
 ## Framing
 
@@ -28,7 +28,7 @@ CR396 and CR397 (the canvas in HTML, and teaching it) do not depend on the model
 | CR | Change | Status | Note |
 |----|--------|--------|------|
 | 393 | [CR393](cr393-call-the-extensions-chambers-in-settings.md): Call the Extensions Chambers in Settings | captured | the definition is decided; Settings lists Maps and its views |
-| 394 | [CR394](cr394-journey-memory-as-a-view-beside-field-and-canvas.md): Journey Memory as a View Beside Field and Canvas | captured | the Memory becomes a view of Maps |
+| 394 | [CR394](cr394-journey-memory-as-a-view-beside-field-and-canvas.md): Journey Memory as a View Beside Field and Canvas | in_progress | built on its branch, awaiting validation |
 | 395 | [CR395](cr395-group-the-journeys-views-as-maps.md): Group the Journey's Views as Maps | captured | the drawing is decided; builds after CR394 and CR401 |
 | 396 | [CR396](cr396-write-and-render-the-canvas-in-html.md): Write and Render the Canvas in HTML | captured | a safety decision comes first |
 | 397 | [CR397](cr397-teach-the-canvas-to-the-agent-by-an-idempotent-message.md): Teach the Canvas to the Agent by an Idempotent Message | captured | after CR396, on the model of CR375 |

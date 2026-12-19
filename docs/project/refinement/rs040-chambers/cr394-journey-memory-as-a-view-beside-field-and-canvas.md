@@ -2,10 +2,10 @@
 
 # CR394: Journey Memory as a View Beside Field and Canvas
 
-**Status:** captured 2026-12-19; nothing built
+**Status:** in_progress 2026-12-19; built on branch `cr394-journey-memory-as-a-view` (`f028e980`), awaiting the Navigator's validation
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** none yet
+**Delivery:** branch `cr394-journey-memory-as-a-view`, worktree `~/.cache/nautilus-cr394`
 **Requested:** on 2026-12-19, when the Navigator opened RS040: create a new view, Journey Memory, moving "View Journey Memory" from the menu into a tab like the field and the canvas.
 
 ## Friction
@@ -31,3 +31,17 @@ Whether the panel can be moved as it is or must be redrawn for a tab; whether th
 ## To Plan When It Is Pulled
 
 Add the view to the list of surfaces, as a view of Maps, move the panel into it, keep loading on demand, test first, and remove the menu item or turn it into a shortcut as the Navigator chooses.
+
+## Built (2026-12-19)
+
+Test first: `src/tests/cr394JourneyMemoryView.test.tsx`, eight tests, all failing before the change.
+
+- `memory` is a new operational surface, labelled Journey Memory with the ◇ glyph, after the Agentic Field and the Agent Canvas (`OperationalWorkspaceSwitcher.tsx`), available (`journeySurfaceAvailability.ts`) and remembered per Journey like the other tabs (`journeyViewMemory.ts`).
+- It has no switch in Settings: the memory is Mirror's data, not an extension. So with both extensions off the tab row is drawn for everyone, with Conversation and Journey Memory. Whether it gets a switch is CR393's question.
+- The panel left the conversation column for its own tab panel (`operational-memory-panel`); the `journeyMemoryOpen` flag is gone, and the memory is read only while the view is shown, as the Canvas is.
+- The panel has no close button when it is a view, since the tabs are the way out (`JourneyMemoryPanel.tsx`, `onClose` optional).
+- "View Journey Memory…" stays in the ⋯ menu as a shortcut that opens the view. Opening a memory's conversation leaves the view for the Conversation.
+- The label is Journey Memory until CR395 names the views of Maps.
+
+Suite in a clean environment: 477 files, 4132 tests passed. `npm run build`: passed. Not seen running by the agent.
+
