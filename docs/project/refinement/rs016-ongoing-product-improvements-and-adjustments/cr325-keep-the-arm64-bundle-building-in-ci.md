@@ -2,8 +2,7 @@
 
 # CR325: Keep the arm64 Bundle Building in CI
 
-**Status:** in_progress 2026-12-04. The plan was approved by the Navigator the same day ("Plano ok, siga a sequência que vc
-sugeriu").
+**Status:** done 2026-12-19; the Navigator said to close it after the four checks on GitHub. Merged into `main` as `1bfcac56` (code `88165e66`), not pushed. Earlier: in_progress from 2026-12-04, the plan approved by the Navigator the same day.
 **Driver:** Navigator
 **Delivery:** `cr325-arm64-bundle-in-ci`
 **Requested:** on 2026-12-04, after Vinicius reported that the native arm64 build of CR300 works normally on his Apple Silicon
@@ -90,3 +89,9 @@ The Navigator said to do it. The branch was pushed (it had never been) and pull 
 - **The `wrong-arch` dispatch is red at the check:** the run failed at "Check the bundle before it is signed or packed", after the build step passed and before the pack.
 
 Not run: a push to `main` (the trigger exists in the file and is asserted by test; it is first seen when this merges). The CR stays `in_progress` until the Navigator closes it.
+
+## Closure (2026-12-19)
+
+Merged with `--no-ff` into the shared `main` at the Navigator's word. On the merged result the frontend suite ran in a clean environment: 4124 passed, 11 skipped, and two failures, both in `.tmp/cr221-visual` and `.tmp/cr222-visual`, scratch tests that `.gitignore` excludes and that exist only in this checkout; every tracked test passed. The Rust suite was not run, since the merge changes a workflow and one frontend test and no Rust file. `npm run -s roadmap:check` reads READY.
+
+The push trigger of the workflow (a push to `main` under a listed path) is asserted by test and not yet seen on GitHub; it first runs when `main` is pushed. Pull request #54 stays open until then, and GitHub marks it merged by itself once `main` is pushed. The worktree `~/.cache/nautilus-cr325` is no longer needed.
