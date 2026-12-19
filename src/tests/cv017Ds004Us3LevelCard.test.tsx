@@ -80,7 +80,7 @@ describe("CV-017.DS-004.US-3 the panel's line", () => {
 
 describe("CV-017.DS-004.US-3 the placement in App.tsx and the panel", () => {
   const app = readFileSync(new URL("../app/App.tsx", import.meta.url), "utf8") as string;
-  const panel = readFileSync(new URL("../app/JourneyDocumentationBrowser.tsx", import.meta.url), "utf8") as string;
+  const panel = readFileSync(new URL("../app/JourneyBriefingPanel.tsx", import.meta.url), "utf8") as string;
 
   it("shows the card in an empty conversation of the Journey's own or a new one, not otherwise", () => {
     expect(app).toContain("<JourneyLevelCard");
@@ -100,7 +100,8 @@ describe("CV-017.DS-004.US-3 the placement in App.tsx and the panel", () => {
   });
 
   it("puts the level line in the Journey Briefing panel", () => {
-    expect(panel).toContain("briefingLevelLine");
-    expect(app).toContain("briefingLevelLine={panelLevelLine}");
+    // CR401: the panel is the briefing's own view; it takes the line as `levelLine`.
+    expect(panel).toContain("levelLine");
+    expect(app).toContain("levelLine={panelLevelLine}");
   });
 });

@@ -4,7 +4,7 @@ const extensionDescriptors = [
   {
     key: "agentField",
     name: "Agentic Field",
-    description: "The Journey's briefing and the files in its workspace, the ground the agent works from.",
+    description: "The files in the Journey's workspace, the ground the agent works from.",
   },
   {
     key: "agentCanvas",

@@ -62,23 +62,21 @@ describe("CR260 iteration 5: reload and the Journey Briefing move to the toolbar
     expect(toolbar(render({ treeReloading: true }))).toMatch(/<button[^>]*aria-label="Reload"[^>]*disabled=""/);
   });
 
-  it("offers the Journey Briefing as a toolbar button, pressed while it is shown, and not in the tree", () => {
-    const shown = toolbar(render({ briefingSelected: true }));
-    expect(shown).toMatch(/<button[^>]*class="agentic-field-nav-button agentic-field-briefing-button"[^>]*aria-pressed="true"/);
-    expect(toolbar(render({ selectedNode: plan }))).toMatch(/class="agentic-field-nav-button agentic-field-briefing-button"[^>]*aria-pressed="false"/);
+  it("has no Journey Briefing button any more, in the toolbar or in the tree: CR401 made it a view of its own", () => {
+    expect(toolbar(render({ selectedNode: plan }))).not.toContain("Journey Briefing");
     expect(sidebar(render())).not.toContain("Journey Briefing");
     expect(browserSource).not.toContain("agent-field-briefing-entry");
   });
 
-  it("reloads both panels: the tree and the place shown, the briefing from Mirror", () => {
-    expect(browserSource).toMatch(/function reloadField\(\) \{[\s\S]*if \(briefingSelected\) onReloadBriefing\(\);[\s\S]*void loadTree\(true\);/);
-    // CR263: the briefing has its own read from Mirror, so its Reload asks for that read again.
-    expect(appSource).toMatch(/<JourneyDocumentationBrowser[\s\S]{0,900}onReloadBriefing=\{\(\) => setJourneyBriefingReadNonce\(\(nonce\) => nonce \+ 1\)\}/);
+  it("reloads both panels: the tree and the place shown", () => {
+    expect(browserSource).toMatch(/function reloadField\(\) \{[\s\S]*void loadTree\(true\);/);
+    // CR263, moved by CR401: the briefing has its own read from Mirror and its own Reload.
+    expect(appSource).toMatch(/<JourneyBriefingPanel[\s\S]{0,900}onReload=\{\(\) => setJourneyBriefingReadNonce\(\(nonce\) => nonce \+ 1\)\}/);
   });
 
   it("keeps the new button legible on the light families and drops the old entry's styles", () => {
     const exclusion = css.slice(css.indexOf(":where(button:not(.secondary-button"), css.indexOf("color: #ffffff;", css.indexOf(":where(button:not(.secondary-button")));
-    expect(exclusion).toContain(".agentic-field-briefing-button");
+    expect(exclusion).not.toContain(".agentic-field-briefing-button");
     expect(exclusion).not.toContain(".agent-field-briefing-entry");
     expect(css).not.toContain(".agent-field-briefing-entry");
     expect(css).not.toMatch(/\.artifact-tree-reload(?!ing)/);
@@ -86,23 +84,9 @@ describe("CR260 iteration 5: reload and the Journey Briefing move to the toolbar
   });
 });
 
-describe("CR260 iteration 5, revised: the briefing button is an icon, the viewer carries the title", () => {
-  it("shows only the glyph, named for assistive technology and the tooltip, like the buttons beside it", () => {
-    const button = part(toolbar(render()), 'class="agentic-field-nav-button agentic-field-briefing-button"', "</button>");
-    expect(button).toContain('aria-label="Journey Briefing"');
-    expect(button).toContain('title="Journey Briefing"');
-    expect(button).not.toContain("<span>Journey Briefing</span>");
-  });
-
-  it("leaves the place beside the button empty and titles the preview instead", () => {
-    const html = render({ briefingSelected: true, journeyBriefing: "Ground." });
-    expect(part(html, 'class="agentic-field-place"', 'class="agentic-field-actions"')).not.toContain("Journey Briefing");
-    const viewer = part(html, "operational-artifact-document-viewer", "agentic-field-pathbar");
-    expect(viewer).toMatch(/<h2 class="journey-documentation-briefing-title">Journey Briefing<\/h2>[\s\S]*Ground\./);
-  });
-
-  it("drops the labelled look and keeps a pressed state on the navigation button", () => {
-    expect(css).not.toMatch(/\.agentic-field-briefing-button(:hover|:focus-visible)?,\s*\n?\.artifact-preview-layout-toggle|\.artifact-preview-layout-toggle(:hover|:focus-visible)?,\s*\.agentic-field-briefing-button/);
+describe("CR260 iteration 5, revised: the navigation keeps a pressed state", () => {
+  it("keeps a pressed state on the navigation button", () => {
+    expect(css).not.toContain(".agentic-field-briefing-button");
     expect(css).toMatch(/\.agentic-field-nav-button\[aria-pressed="true"\] \{/);
   });
 });

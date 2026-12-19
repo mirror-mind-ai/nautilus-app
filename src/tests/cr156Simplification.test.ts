@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest";
 import browserSource from "../app/JourneyDocumentationBrowser.tsx?raw";
+import panelSource from "../app/JourneyBriefingPanel.tsx?raw";
 import css from "../styles/app.css?raw";
 
 // CR156, first iteration: text that said again what the screen already shows is gone.
 describe("CR156 iteration 3: bring the briefing back as its own entry", () => {
-  it("opens the surface on the briefing by default", () => {
-    expect(browserSource).toContain("const [briefingSelected, setBriefingSelected] = useState(true)");
+  it("no longer opens the Field on the briefing: since CR401 it is a view of its own", () => {
+    expect(browserSource).not.toContain("briefingSelected");
+    expect(browserSource).not.toContain("agentic-field-briefing-button");
   });
 
-  it("renders the briefing in the viewer and offers its own entry", () => {
-    expect(browserSource).toContain("<BriefingDocument");
-    // CR260 iteration 5 moved the entry from the tree to the toolbar.
-    expect(browserSource).toContain("agentic-field-briefing-button");
+  it("renders the briefing in its own panel", () => {
+    expect(panelSource).toContain("<BriefingDocument");
     // The briefing reads from Mirror, not from a workspace file (CR263: the whole content, with the
     // title, Status and Stage that sit ahead of the first section left out).
-    expect(browserSource).toContain("<ArtifactMarkdown content={body}");
+    expect(panelSource).toContain("<ArtifactMarkdown content={body}");
   });
 });
 

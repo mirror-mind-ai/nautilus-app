@@ -7,14 +7,14 @@ import switcherSource from "../app/OperationalWorkspaceSwitcher.tsx?raw";
 
 describe("Operational Journey workspace", () => {
   // CV-012.DS-001: with both extensions on; renamed Agentic Field and Agent Canvas.
-  // CR394: the Journey Memory joined them as a fourth tab.
-  it("shows only functional Conversation, Agentic Field, Agent Canvas and Journey Memory controls", () => {
+  // CR394, CR401: the Journey Memory and the Journey Briefing joined them.
+  it("shows only functional Conversation, Journey Briefing, Agentic Field, Agent Canvas and Journey Memory controls", () => {
     const html = renderToStaticMarkup(
       <OperationalWorkspaceSwitcher value="chat" onChange={() => undefined} extensions={{ agentField: true, agentCanvas: true }} />,
     );
 
     expect(html).toContain('aria-label="Operational workspace"');
-    expect(html.match(/role="tab"/g)).toHaveLength(4);
+    expect(html.match(/role="tab"/g)).toHaveLength(5);
     expect(html).toContain("Conversation");
     // CR105: the surface shows what effectively entered the agent's context, not an artifact
     // list. The id stays `artifacts` because it is persisted selection state, not a label.
@@ -31,8 +31,8 @@ describe("Operational Journey workspace", () => {
     expect(html).not.toContain("Ariad");
     expect(html).not.toContain(">Chat<");
     expect(html.match(/aria-selected="true"/g)).toHaveLength(1);
-    expect(html.match(/class="selector-option-icon"/g)).toHaveLength(4);
-    expect(html.match(/aria-hidden="true"/g)).toHaveLength(4);
+    expect(html.match(/class="selector-option-icon"/g)).toHaveLength(5);
+    expect(html.match(/aria-hidden="true"/g)).toHaveLength(5);
     expect(html).toContain('data-icon="conversation"');
     expect(html).toContain('data-icon="artifacts"');
     expect(html).toContain('data-icon="canvas"');
@@ -44,7 +44,7 @@ describe("Operational Journey workspace", () => {
       <OperationalWorkspaceSwitcher value="chat" onChange={() => undefined} disabled extensions={{ agentField: true, agentCanvas: true }} />,
     );
 
-    expect(html.match(/disabled=""/g)).toHaveLength(4);
+    expect(html.match(/disabled=""/g)).toHaveLength(5);
     expect(html).toContain('aria-disabled="true"');
   });
 

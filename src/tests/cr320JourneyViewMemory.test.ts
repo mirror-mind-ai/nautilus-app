@@ -26,7 +26,7 @@ describe("CR320: the app remembers where the person was in each Journey", () => 
     let memory = rememberJourneyView(EMPTY_JOURNEY_VIEW_MEMORY, "a", { field });
     memory = rememberJourneyView(memory, "a", { altitude: "operational", operationalSurface: "chat" });
     expect(recallJourneyView(memory, "a")).toEqual({ altitude: "operational", operationalSurface: "chat", field });
-    memory = rememberJourneyView(memory, "a", { field: { expandedPaths: [], place: { kind: "briefing" }, previewExpanded: false } });
+    memory = rememberJourneyView(memory, "a", { field: { expandedPaths: [], place: { kind: "node", relativePath: "" }, previewExpanded: false } });
     expect(recallJourneyView(memory, "a")?.operationalSurface).toBe("chat");
   });
 
@@ -42,7 +42,7 @@ describe("CR320: the app remembers where the person was in each Journey", () => 
       place: { kind: "node", relativePath: "a/b/file.md" },
       previewExpanded: false,
     })).toEqual(["x", "a", "a/b", "a/b/c"]);
-    expect(foldersToReadForFieldView({ expandedPaths: [], place: { kind: "briefing" }, previewExpanded: false })).toEqual([]);
+    expect(foldersToReadForFieldView({ expandedPaths: [], place: { kind: "node", relativePath: "" }, previewExpanded: false })).toEqual([]);
     expect(foldersToReadForFieldView({ expandedPaths: [], place: { kind: "node", relativePath: "" }, previewExpanded: false })).toEqual([]);
   });
 
@@ -50,18 +50,18 @@ describe("CR320: the app remembers where the person was in each Journey", () => 
     const memory = rememberJourneyView(EMPTY_JOURNEY_VIEW_MEMORY, "a", { altitude: "operational", operationalSurface: "canvas" });
     expect(surfaceToPresentForJourney(memory, "a")).toEqual({ altitude: "operational", operationalSurface: "canvas" });
     expect(surfaceToPresentForJourney(memory, "b")).toEqual({ altitude: "operational", operationalSurface: "chat" });
-    const onlyField = rememberJourneyView(EMPTY_JOURNEY_VIEW_MEMORY, "c", { field: { expandedPaths: [], place: { kind: "briefing" }, previewExpanded: false } });
+    const onlyField = rememberJourneyView(EMPTY_JOURNEY_VIEW_MEMORY, "c", { field: { expandedPaths: [], place: { kind: "node", relativePath: "" }, previewExpanded: false } });
     expect(surfaceToPresentForJourney(onlyField, "c")).toEqual({ altitude: "operational", operationalSurface: "chat" });
   });
 
   it("keeps whether the preview was expanded with the rest of the field", () => {
-    const field = { expandedPaths: [], place: { kind: "briefing" }, previewExpanded: true } as const;
+    const field = { expandedPaths: [], place: { kind: "node", relativePath: "" }, previewExpanded: true } as const;
     const memory = rememberJourneyView(EMPTY_JOURNEY_VIEW_MEMORY, "a", { field });
     expect(recallJourneyView(memory, "a")?.field?.previewExpanded).toBe(true);
   });
 
   it("returns the very memory it was given when nothing changed, so a repeated report writes nothing", () => {
-    const field = { expandedPaths: ["docs"], place: { kind: "briefing" }, previewExpanded: false } as const;
+    const field = { expandedPaths: ["docs"], place: { kind: "node", relativePath: "" }, previewExpanded: false } as const;
     const memory = rememberJourneyView(EMPTY_JOURNEY_VIEW_MEMORY, "a", { field });
     expect(rememberJourneyView(memory, "a", { field: { ...field, expandedPaths: ["docs"] } })).toBe(memory);
     expect(rememberJourneyView(memory, "a", { field: { ...field, previewExpanded: true } })).not.toBe(memory);
@@ -106,7 +106,7 @@ describe("CR320: what is kept when the app closes", () => {
     const memory = rememberJourneyView(
       rememberJourneyView(EMPTY_JOURNEY_VIEW_MEMORY, "gone", { operationalSurface: "canvas" }),
       "a",
-      { field: { expandedPaths: many, place: { kind: "briefing" }, previewExpanded: false } },
+      { field: { expandedPaths: many, place: { kind: "node", relativePath: "" }, previewExpanded: false } },
     );
     const sanitized = sanitizeJourneyViewMemory(memory, isJourney);
     expect(Object.keys(sanitized)).toEqual(["a"]);

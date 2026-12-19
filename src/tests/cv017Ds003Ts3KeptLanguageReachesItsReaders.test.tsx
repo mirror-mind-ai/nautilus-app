@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { JourneyDocumentationSurface } from "../app/JourneyDocumentationBrowser";
+import { BriefingSurface as JourneyDocumentationSurface } from "./support/briefingSurface";
 import { withFixedSections } from "../domain/journeyWorkingAgreement";
 import { ENGLISH, journeyLanguageByCode } from "../domain/journeyLanguages";
 import type { DocumentationTree } from "../domain/journeyDocumentation";
@@ -62,8 +62,9 @@ describe("CV-017.DS-003.TS-3 where the kept language is wired", () => {
   });
 
   it("reaches the panel and the canvas for the selected Journey", () => {
-    const passed = appSource.match(/journeyLanguage=\{selectedJourneyLanguage\}/g) ?? [];
-    expect(passed).toHaveLength(2);
+    // CR401: the briefing's own panel takes it as `language`; the canvas as `journeyLanguage`.
+    expect(appSource).toMatch(/<JourneyBriefingPanel[\s\S]{0,600}language=\{selectedJourneyLanguage\}/);
+    expect(appSource.match(/journeyLanguage=\{selectedJourneyLanguage\}/g) ?? []).toHaveLength(1);
     expect(appSource).toContain("const selectedJourneyLanguage = keptJourneyLanguage(journeyLanguageById, selectedJourneyItem.id);");
   });
 

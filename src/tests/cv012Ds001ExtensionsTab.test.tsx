@@ -55,11 +55,12 @@ describe("CV-012.DS-001 the tabs beside Conversation", () => {
     expect(field).not.toContain("Agent Canvas");
   });
 
-  // CR394: the Journey Memory has no switch, so with both extensions off the switcher still offers
-  // Conversation and Journey Memory; the rule that one tab draws nothing stays in the switcher.
-  it("leave Conversation and Journey Memory when both are turned off", () => {
+  // CR394, CR401: the Journey Memory and the Journey Briefing have no switch, so with both extensions
+  // off the switcher still offers Conversation, the Briefing and the Memory; the rule that one tab
+  // draws nothing stays in the switcher.
+  it("leave Conversation, the Briefing and Journey Memory when both are turned off", () => {
     const html = render(DEFAULT_APP_EXTENSIONS);
-    expect(html.match(/role="tab"/g)).toHaveLength(2);
+    expect(html.match(/role="tab"/g)).toHaveLength(3);
     expect(html).not.toContain("Agentic Field");
     expect(html).not.toContain("Agent Canvas");
     expect(switcherSource).toContain("if (shown.length <= 1) return null;");
