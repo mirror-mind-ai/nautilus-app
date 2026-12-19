@@ -5,6 +5,9 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
+| **RS039 · Composer Improvements** | 🔄 ativa · 2 captured · nada construído |
+| ↳　CR391 · Cancel the Turn With Escape | 🟡 captured · a ordem contra outros usos do Esc está aberta |
+| ↳　CR392 · Repeat Earlier Messages With the Up Arrow | 🟡 captured · a origem do histórico está aberta |
 | **RS038 · Reading Past Conversations** | 🔄 ativa · 2 captured · nada construído |
 | ↳　CR388 · Load Earlier Chapters One at a Time | 🟡 captured · hoje carrega tudo de uma vez |
 | ↳　CR389 · Read the Generations Left Behind by a Reset | 🟡 captured · só leitura, fora da geração ativa |

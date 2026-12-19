@@ -1,0 +1,16 @@
+[< Refinement Workbench](../index.md)
+
+# RS039 - Composer Improvements
+
+**Status:** active, two CRs captured and nothing built
+
+## Framing
+
+Opened on 2026-12-19 by the Navigator for the keyboard of the message field: cancel a running turn with Escape, and walk the last messages with the up arrow. Both read what the composer does today (only Enter is handled) and change nothing the agent sees. Numbered after the refinement directories and every branch were listed.
+
+## Change Requests
+
+| CR | Change | Status | Note |
+|----|--------|--------|------|
+| 391 | [CR391](cr391-cancel-the-turn-with-escape.md): Cancel the Turn With Escape | captured | read in the code; the order against other Escape uses is open |
+| 392 | [CR392](cr392-repeat-earlier-messages-with-the-up-arrow.md): Repeat Earlier Messages With the Up Arrow | captured | read in the code; the source of the history is open |
