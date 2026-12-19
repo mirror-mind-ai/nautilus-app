@@ -5,13 +5,14 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
-| **RS036 · Journey and Pi Setup Improvements** | 🔄 ativa · 6 captured · nada construído · o que saiu da CV-017 e da CV-020 |
+| **RS036 · Journey and Pi Setup Improvements** | 🔄 ativa · 7 captured · nada construído · o que saiu da CV-017 e da CV-020 |
 | ↳　CR381 · A Journey Icon From an SVG | 🟡 captured · era a CV-017.DS-007 |
 | ↳　CR382 · See a Journey's Folder Drift and Decide | 🟡 captured · era a CV-017.DS-006.TS-2 e US-2 |
 | ↳　CR383 · Say What the Turn Loads From the Person's Pi | 🟡 captured · era a CV-020.DS-004 |
 | ↳　CR384 · Let a New Claude Model Appear Without a Release | 🟡 captured · lida contra o código · começa por um spike |
 | ↳　CR385 · Refresh the Models From Settings | 🟡 captured · `pi update --models` |
 | ↳　CR386 · Reinstall Pi by Itself When the App Moves Its Pin | 🟡 captured · o pin como rotina de cada release |
+| ↳　CR387 · Carry Pi Inside the Installer | 🟡 captured · era a CV-011 · só se a instalação do primeiro uso falhar |
 | **RS035 · Chat Experience Improvements** | 🔄 ativa · 2 captured · nada construído · a experiência dentro da conversa |
 | ↳　CR361 · Show Why a Tool Failed in the Chat | 🟡 captured · lida contra o código · o tratamento visual é a sua escolha |
 | ↳　CR372 · Return to the Point Where a Journey's Conversation Was Left | 🟡 captured · voltar a uma Journey leva ao fim, nada guarda onde você lia · regra de três casos proposta, a escolha é sua · nada construído |
@@ -35,6 +36,5 @@
  ├─ 🟡 DS-002 · Signed macOS Release Runner
  └─ 🟡 DS-003 · Notarized Artifact Verification and Promotion
 
-🟡 CV-011 · Embedded Pi · depois do lançamento, após a CV-009
 🟡 CV-015 · Personas Beside Journeys · de volta ao design · DS-001 é o desenho no papel
 ```

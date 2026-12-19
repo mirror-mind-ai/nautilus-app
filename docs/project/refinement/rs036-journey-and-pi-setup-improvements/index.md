@@ -2,7 +2,7 @@
 
 # RS036 - Journey and Pi Setup Improvements
 
-**Status:** active, six CRs captured and nothing built
+**Status:** active, seven CRs captured and nothing built
 
 ## Framing
 
@@ -20,3 +20,4 @@ Opened on 2026-12-19 for what left three capabilities when the Navigator closed 
 | 384 | [CR384](cr384-let-a-new-claude-model-appear-without-a-release.md): Let a New Claude Model Appear Without a Release | captured | read in code; a spike first |
 | 385 | [CR385](cr385-refresh-the-models-from-settings.md): Refresh the Models From Settings | captured | `pi update --models`, never `pi update` |
 | 386 | [CR386](cr386-reinstall-pi-by-itself-when-the-app-moves-its-pin.md): Reinstall Pi by Itself When the App Moves Its Pin | captured | the pin as a routine of each release |
+| 387 | [CR387](cr387-carry-pi-inside-the-installer.md): Carry Pi Inside the Installer | captured | was CV-011, discarded; pulled only if the first-run install fails |

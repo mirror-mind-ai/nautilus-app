@@ -15,9 +15,9 @@ When a release moves the Pi pin, the recorded receipt no longer matches (`pi_too
 
 Read, not built. The app pins Pi 1.4.0 and the npm latest was 1.10.0 on 2026-12-11, six minor versions of change the RPC, flags and `claude-bridge` have not been tested against. Moving the pin is therefore a piece of work in itself the first time, and a routine step of each release after: check the latest Pi, test the turn against it, move the pin, say so in the release note.
 
-## If CV-011 Comes First
+## If Pi Travels in the Installer
 
-Recorded on 2026-12-19, after the Navigator asked what resolving [CV-011](../../roadmap/cv-011-embedded-pi/index.md) would change. Moving the pin from 1.4.0 to the current Pi stands in every case. The second part, reinstalling a superseded Pi by itself, stands only if Pi keeps being installed at first run. If CV-011 puts Pi inside the installer, that part and the Install Pi screen go away, because Pi then changes with the app. Whether CV-011 carries that distribution, and not only hosting Pi in the app's process, is an open question written in CV-011. Until it is answered this CR is planned as written.
+Recorded on 2026-12-19, after the Navigator asked what resolving [CV-011](../../roadmap/cv-011-embedded-pi/index.md) would change; the capability was then discarded and its distribution half is [CR387](cr387-carry-pi-inside-the-installer.md). Moving the pin from 1.4.0 to the current Pi stands in every case. The second part, reinstalling a superseded Pi by itself, stands only if Pi keeps being installed at first run. If CR387 puts Pi inside the installer, that part and the Install Pi screen go away, because Pi then changes with the app. CR387 is captured and pulled only on evidence, so until then this CR is planned as written.
 
 ## Not Known
 
