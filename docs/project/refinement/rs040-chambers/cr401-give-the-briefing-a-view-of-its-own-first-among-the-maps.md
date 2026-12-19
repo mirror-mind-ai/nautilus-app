@@ -2,7 +2,7 @@
 
 # CR401: Give the Briefing a View of Its Own, First Among the Maps
 
-**Status:** in_progress 2026-12-19; built on branch `cr401-briefing-as-a-view` (`f4bf4c7b`), awaiting the Navigator's validation
+**Status:** in_progress 2026-12-19; built on branch `cr401-briefing-as-a-view` (`f672186e`), awaiting the Navigator's validation
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** branch `cr401-briefing-as-a-view`, worktree `~/.cache/nautilus-cr401`
@@ -42,4 +42,8 @@ The Navigator accepted the five proposed answers. Test first: `src/tests/cr401Br
 - **Journey without a folder:** not changed by this CR; the Field says what it said before (its tree read fails with its own message). Not looked at in the running app.
 
 Suite in a clean environment: 480 files, 4162 tests passed. `npm run build`: passed. Not seen running by the agent.
+
+### Iteration 1 (2026-12-19): the same continuity as the other views
+
+The Navigator saw the Briefing differ in design from the other tabs, the problem CR394 had with the Memory. It was drawn as a centred 52rem column under a title ("Journey Briefing") the tab already says, with a bordered card for "Set up this Journey again". Now it takes the Memory's and the Canvas's frame: the same inset and scroll, a header line with the reload, content left-aligned over the whole width, no title, no card (the setup action is a quiet block). The Field keeps its own frame (tree and viewer), which is what it is. Test first in `cr401BriefingView.test.tsx`. Suite: 480 files, 4163 tests; build passed. Not seen running by the agent.
 
