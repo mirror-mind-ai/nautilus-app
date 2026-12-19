@@ -5,6 +5,12 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
+| **RS040 · Chambers** | 🔄 ativa · 5 captured · nada construído · começa pela definição de chamber |
+| ↳　CR393 · Call the Extensions Chambers in Settings | 🟡 captured |
+| ↳　CR394 · Journey Memory as a View Beside Field and Canvas | 🟡 captured |
+| ↳　CR395 · Name and Group the Views of the Journey Chamber | 🟡 captured |
+| ↳　CR396 · Write and Render the Canvas in HTML | 🟡 captured |
+| ↳　CR397 · Teach the Canvas to the Agent by an Idempotent Message | 🟡 captured |
 | **RS039 · Composer Improvements** | 🔄 ativa · 2 captured · nada construído |
 | ↳　CR391 · Cancel the Turn With Escape | 🟡 captured · a ordem contra outros usos do Esc está aberta |
 | ↳　CR392 · Repeat Earlier Messages With the Up Arrow | 🟡 captured · a origem do histórico está aberta |
