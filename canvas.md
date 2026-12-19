@@ -33,8 +33,6 @@
  └─ 🟡 DS-003 · Notarized Artifact Verification and Promotion
 
 🟡 CV-011 · Embedded Pi · depois do lançamento, após a CV-009
-🟡 CV-012 · A Canonical Core and Extensions · extensões depois do lançamento
-🟡 CV-014 · A Demonstration Video · 7 DS · DS-001 é um protótipo de poucos segundos
 🟡 CV-015 · Personas Beside Journeys · de volta ao design · DS-001 é o desenho no papel
 
 🔵 CV-018 · Nautilus on Apple Silicon · aprovada em 2026-12-04 · DS-001 a DS-003 e a DS-005 concluídas
@@ -42,10 +40,3 @@
      ├─ 🟠 TS-1 · The arm64 Steps in the Release Procedure · na main desde 2563f1d9
      └─ 🟡 US-2 · The Update to the Next Release
 ```
-
-## Pendências
-
-| Item | Estado |
-| --- | --- |
-| **Migração da Verônica · Mac antigo** | 🟡 decidir · o LaunchAgent do memory web continua instalado, parado |
-| **Migração da Verônica · limpeza** | 🟡 tirar a chave SSH dos dois Macs, desligar o Login remoto, apagar ~/Migracao e o secrets/env |

@@ -2,7 +2,7 @@
 
 # CV-012 - A Canonical Core and Extensions
 
-**Status:** 🟡 Candidate — captured from the Navigator on 2026-11-03; not planned
+**Status:** ⚪ Discarded 2026-12-19 by the Navigator: the idea is deprecated. Kept as the record of what was considered. Captured from the Navigator on 2026-11-03; not planned
 
 ## Outcome
 

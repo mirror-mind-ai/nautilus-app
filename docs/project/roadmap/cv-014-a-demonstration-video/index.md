@@ -2,7 +2,7 @@
 
 # CV-014 - A Demonstration Video
 
-**Status:** 🟡 Candidate. Captured from the Navigator on 2026-11-05 ("vamos criar um roadmap ariad
+**Status:** ⚪ Discarded 2026-12-19 by the Navigator: someone else is already making the video, and it is not part of this roadmap. Kept as the record of what was considered. Captured from the Navigator on 2026-11-05 ("vamos criar um roadmap ariad
 para o video de demonstração"); not planned.
 
 ## Outcome
@@ -49,13 +49,13 @@ layer of a path that already works.
 
 | Code | Delivery Story | Outcome | Status |
 |------|----------------|---------|--------|
-| CV-014.DS-001 | A Few Seconds, End to End | One block of a few seconds: one sentence of script, one action in the real interface on a minimal backstage, a voice, a caption, joined into one playable file the Navigator watches | 🟡 Candidate |
-| CV-014.DS-002 | The Seed and the Script | The seed is chosen and the whole script is written in blocks, one action on screen per block, in each language | 🟡 Candidate |
-| CV-014.DS-003 | A Demonstration Home | A fresh home, made by the first-run assistant, holds one or two small Journeys and the real turns the video replays; nothing personal | 🟡 Candidate |
-| CV-014.DS-004 | The Staged Backstage | The prototype's backstage grows to every action of the script, development only, with a test that keeps it out of every release build | 🟡 Candidate |
-| CV-014.DS-005 | The Narration | The chosen voice for every block, cleaned and levelled for the web, with its durations measured | 🟡 Candidate |
-| CV-014.DS-006 | The Whole Video | The prototype's pipeline records every block to its voice and joins the full cut with captions, in each language | 🟡 Candidate |
-| CV-014.DS-007 | Review and Publication | The Navigator approves the cut; it is published where decided, each publication by its own word | 🟡 Candidate |
+| CV-014.DS-001 | A Few Seconds, End to End | One block of a few seconds: one sentence of script, one action in the real interface on a minimal backstage, a voice, a caption, joined into one playable file the Navigator watches | ⚪ Discarded |
+| CV-014.DS-002 | The Seed and the Script | The seed is chosen and the whole script is written in blocks, one action on screen per block, in each language | ⚪ Discarded |
+| CV-014.DS-003 | A Demonstration Home | A fresh home, made by the first-run assistant, holds one or two small Journeys and the real turns the video replays; nothing personal | ⚪ Discarded |
+| CV-014.DS-004 | The Staged Backstage | The prototype's backstage grows to every action of the script, development only, with a test that keeps it out of every release build | ⚪ Discarded |
+| CV-014.DS-005 | The Narration | The chosen voice for every block, cleaned and levelled for the web, with its durations measured | ⚪ Discarded |
+| CV-014.DS-006 | The Whole Video | The prototype's pipeline records every block to its voice and joins the full cut with captions, in each language | ⚪ Discarded |
+| CV-014.DS-007 | Review and Publication | The Navigator approves the cut; it is published where decided, each publication by its own word | ⚪ Discarded |
 
 After DS-001, DS-002 and DS-003 can run together; DS-004 needs DS-003's turns; DS-005 needs
 DS-002's closed script; DS-006 needs DS-004 and DS-005.
