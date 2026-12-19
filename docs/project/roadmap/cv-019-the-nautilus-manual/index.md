@@ -78,12 +78,12 @@ the text is.
 
 | Code | Delivery Story | Outcome | Status |
 |------|----------------|---------|--------|
-| CV-019.DS-001 | One Chapter, End to End | One chapter in `docs/manual/`, packaged in the bundle, offered by the `nautilus-manual` skill, and a dev build answers three acceptance questions from it with the repository out of reach | 🟡 Candidate |
+| CV-019.DS-001 | One Chapter, End to End | One chapter in `docs/manual/`, packaged in the bundle, offered by the `nautilus-manual` skill, and a dev build answers three acceptance questions from it with the repository out of reach; the maintenance rule is in `AGENTS.md` and in the Change Request template from the first page | 🟡 Candidate |
 | CV-019.DS-002 | The Questions Settled | The thirty questions edited by the Navigator, each answer checked against its source, and a runner that asks them of a dev build | 🟡 Candidate |
 | CV-019.DS-003 | The User Guide | `guide/` and `reference/`, from `docs/product/`, the release notes and the Change Requests, until the shipped questions pass | 🟡 Candidate |
 | CV-019.DS-004 | Troubleshooting | `troubleshooting/`, from RS009, RS025 and the Change Requests of failure | 🟡 Candidate |
 | CV-019.DS-005 | The Technical Account | `technical/`, distilled from `docs/architecture/`, linking the builders' record instead of copying it | 🟡 Candidate |
-| CV-019.DS-006 | The Manual Stays True | A test for links, files outside the index and paths that leave the shipped part, and a rule in the definition of done: a Change Request that changes what a person sees touches the manual or says why not | 🟡 Candidate |
+| CV-019.DS-006 | The Manual Stays True | The tests of the maintenance rule: links, files outside the index, paths that leave the shipped part, `covers:` against the diff, the checkable facts against the configurations, the acceptance questions run on a release build, and the check in `release:deploy prepare` | 🟡 Candidate |
 | CV-019.DS-007 | Translations | `docs/manual/pt-BR/` holds the Portuguese of every English page, each with its source hash; a test lists the translations that have fallen behind without failing a build; the root index offers both languages; and the rule that the agent keeps the two in step is in `AGENTS.md`. Starts after DS-003 has settled the English | 🟡 Candidate |
 
 After DS-001, DS-002 and DS-003 can run together; DS-004 and DS-005 need only the
@@ -114,6 +114,42 @@ Python-era skill from loading again.
 - **Test first:** a turn built for a Journey carries `--skill` with the bundled skill's path and nothing
   else; a skill path outside the resources is refused by the constructor.
 - This is not authorization to load any other skill, Mirror's or the person's.
+
+## Keeping the Manual True
+
+Recorded 2026-12-19, on the Navigator's word. The manual stays true by facts someone can check, at three
+points of the flow this Journey already has, and not by habit: the habit is what let `privacy.md` name a
+host no configuration polls. The rule is switched on in two steps, because there is nothing to keep until a
+first page exists.
+
+**With DS-001 (the rule, with the first page):**
+
+- **`AGENTS.md`** gains the rule: whoever changes what a person sees or does changes the manual page in
+  the same commit, or the Change Request says why not. It sits beside the rule that already keeps the
+  architecture and roadmap documentation aligned.
+- **The Change Request template** gains a line, **Manual**: the pages touched, or `none: <reason>`. The
+  omission becomes a sentence the Navigator reads when validating.
+- **Every manual page opens with `covers:`,** the files of code and documents its truth comes from.
+
+**With DS-006 (the tests and the check):**
+
+- **`covers:` against the diff.** When a branch touches a covered path, no page that covers it changed
+  and the Change Request does not say `none`, the test warns before the merge. It proves that nobody
+  passed over the page without looking, not that the text is right.
+- **Checkable facts against their sources.** Hosts, paths, file names, each system's floor and versions
+  are read from the manual and compared with the updater configurations, `config/` and the release
+  guides. The host of `privacy.md` would have been caught here.
+- **The acceptance questions as a regression.** When a Change Request changes a fact a question depends
+  on, the question's "Must say" changes in the same commit. On a release build the questions are asked of
+  the dev build with the repository out of reach, and a failure is the manual's.
+- **The check in `release:deploy prepare`.** Each Change Request visible to the person in the release
+  notes either touched the manual or declared `none`; the bundle carries the manual of its own tag, so
+  the installed agent never speaks of another version. The Portuguese queue (DS-007) is listed in the
+  same check and blocks nothing.
+
+**What this does not catch:** a sentence that stays plausible and becomes false while no covered file
+changes. Only reading finds it. The Navigator reads, every few releases, the pages whose `covers:` changed
+most, and the acceptance questions are the other net.
 
 ## Open Before Planning
 
