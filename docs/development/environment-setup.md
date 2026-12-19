@@ -314,3 +314,5 @@ ai.mirrormind.nautilus.dev
 ```
 
 Never run a recursive deletion against `ai.mirrormind.desktop`, `ai.mirrormind.desktop.ts`, `ai.mirrormind.nautilus` or any stable Mirror home. A development reset must not touch stable Mirror Desktop or production Mirror state.
+
+A probe line, only to test that a documents-only pull request does not run the arm64 bundle job. Not to be merged.
