@@ -2,7 +2,7 @@
 
 # RS035 - Chat Experience Improvements
 
-**Status:** active, two CRs captured and nothing built
+**Status:** active, three CRs captured and nothing built
 
 ## Framing
 
@@ -16,3 +16,4 @@ Opened by the Navigator on 2026-12-19: "Crie uma nova RS para melhorias na exper
 | 372 | [CR372](cr372-return-to-the-point-where-a-journeys-conversation-was-left.md): Return to the Point Where a Journey's Conversation Was Left | captured | moved from RS016; read against the code |
 
 [< Refinement Workbench](../index.md)
+| 390 | [CR390](cr390-show-the-date-of-a-turn.md): Show the Date of a Turn | captured | read in the code; the date is in the data, only the hour is drawn |

@@ -16,9 +16,10 @@
 | ↳　CR385 · Refresh the Models From Settings | 🟡 captured · `pi update --models` |
 | ↳　CR386 · Reinstall Pi by Itself When the App Moves Its Pin | 🟡 captured · o pin como rotina de cada release |
 | ↳　CR387 · Carry Pi Inside the Installer | 🟡 captured · era a CV-011 · só se a instalação do primeiro uso falhar |
-| **RS035 · Chat Experience Improvements** | 🔄 ativa · 2 captured · nada construído · a experiência dentro da conversa |
+| **RS035 · Chat Experience Improvements** | 🔄 ativa · 3 captured · nada construído · a experiência dentro da conversa |
 | ↳　CR361 · Show Why a Tool Failed in the Chat | 🟡 captured · lida contra o código · o tratamento visual é a sua escolha |
 | ↳　CR372 · Return to the Point Where a Journey's Conversation Was Left | 🟡 captured · voltar a uma Journey leva ao fim, nada guarda onde você lia · regra de três casos proposta, a escolha é sua · nada construído |
+| ↳　CR390 · Show the Date of a Turn | 🟡 captured · hoje só a hora |
 | **RS034 · Mirror Home Fixes and Improvements** | 🔄 ativa · 2 captured · a CR364 concluída em 2026-12-19 · o Mirror Home: adotar, adicionar outro e alternar |
 | ↳　CR369 · Add Another Mirror from Inside the App | 🟡 captured · "Create your Mirror" só existe no primeiro uso · um "Add a Mirror…" nas Configurações mostraria a mesma tela, com Cancel · nada construído |
 | ↳　CR370 · Remember the Mirrors Opened and Switch Between Them | 🟡 captured · segue a CR369 · lista dos Mirrors abertos, com Switch de um clique · nada construído |
