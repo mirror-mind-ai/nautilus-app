@@ -18,7 +18,7 @@
 | **RS030 · Nautilus on Linux Fixes and Improvements** | 🔄 ativa · 2 captured · a CR335 a CR340 e a CR352 a CR356 concluídas · uma CR por história da CV-016.DS-003 e da DS-005 |
 | ↳　CR345 · Paste an Image on Linux Through the Native Clipboard | 🟡 captured · a webview do Linux não entrega a imagem colada · nada construído |
 | ↳　CR357 · Say Why a Linux Update Could Not Be Installed | 🟡 captured · achado da US-2 · nada construído |
-| **RS016 · Ongoing Product Improvements and Adjustments** | ⚪ encerrada em 2026-12-19 · resta 1 captured sem RS, a segunda CR360 (a skill do manual do app), até você dizer a qual RS ela pertence |
+| **RS016 · Ongoing Product Improvements and Adjustments** | ⚪ encerrada em 2026-12-19 · nada aberto nela · a segunda CR360 foi retirada e virou história técnica da CV-019.DS-001 |
 
 ## Roadmap
 

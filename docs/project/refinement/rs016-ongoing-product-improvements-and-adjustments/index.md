@@ -2,7 +2,7 @@
 
 # RS016 — Ongoing Product Improvements and Adjustments
 
-**Status:** closed 2026-12-19 by the Navigator. The CRs it carried keep their files and numbers; the open ones moved to RS030 (none), RS033, RS034 and RS035, and one, the second CR360 on the app's own manual skill, stays here, captured, until the Navigator names its story.
+**Status:** closed 2026-12-19 by the Navigator. The CRs it carried keep their files and numbers; the open ones moved to RS033, RS034 and RS035. The second CR360, on the app's own manual skill, was withdrawn the same day: its guard is a Technical Story of CV-019.DS-001, and the duplicate number went with it.
 
 ## Framing
 
