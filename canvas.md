@@ -25,4 +25,6 @@
  └─ 🟡 DS-003 · Notarized Artifact Verification and Promotion
 
 🟡 CV-015 · Personas Beside Journeys · de volta ao design · DS-001 é o desenho no papel
+
+🟡 CV-019 · The Nautilus Manual · candidata · manual em inglês lido pelo agente e por pessoas · DS-001 ainda por planejar
 ```
