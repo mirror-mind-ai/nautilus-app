@@ -2,10 +2,10 @@
 
 # CR394: Journey Memory as a View Beside Field and Canvas
 
-**Status:** in_progress 2026-12-19; built on branch `cr394-journey-memory-as-a-view` (`f151e187`), awaiting the Navigator's validation
+**Status:** done 2026-12-19; merged as `388075d7` (code `f151e187`)
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** branch `cr394-journey-memory-as-a-view`, worktree `~/.cache/nautilus-cr394`
+**Delivery:** merge `388075d7` into `main`
 **Requested:** on 2026-12-19, when the Navigator opened RS040: create a new view, Journey Memory, moving "View Journey Memory" from the menu into a tab like the field and the canvas.
 
 ## Friction
@@ -45,3 +45,6 @@ Test first: `src/tests/cr394JourneyMemoryView.test.tsx`, eight tests failing bef
 
 Suite in a clean environment: 477 files, 4136 tests passed. `npm run build`: passed. Not seen running by the agent.
 
+## Closed (2026-12-19)
+
+Closed on the Navigator's word after he ran the dev app: the first drawing broke with the Field and the Canvas and was redrawn as the Canvas is, and he then said the break had improved. Merged with `git merge --no-ff` as `388075d7`; on the merged result the suite passed (477 files, 4136 tests) and the build passed. Seen by the Navigator: the view and its drawing in the dark theme. Not reported as seen: the light themes, the compact layout, the ⋯ menu shortcut and the return to a remembered view. The overview the view still needs is CR402.
