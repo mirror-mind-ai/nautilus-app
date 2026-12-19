@@ -9,15 +9,72 @@ const guide = read("docs/alpha/apple-silicon-test-bundle.md");
 const verify = read("scripts/verify_macos_bundle.sh");
 
 // CR300: nobody on the team has an Apple Silicon Mac, so a native arm64 bundle for a tester is built on
-// GitHub's arm64 runner by a job that only a person starts, and handed over by hand.
-describe("the macOS arm64 test bundle workflow", () => {
-  it("runs by hand only, on the arm64 runner, with a read-only token and no secret", () => {
+// GitHub's arm64 runner and handed over by hand. CR325: the same build and check also run in CI, so a change
+// that breaks the arm64 bundle is seen when it is made, but only the manual run leaves anything to hand over.
+describe("the macOS arm64 bundle workflow", () => {
+  const buildShapingPaths = [
+    "src-tauri/**",
+    "mirror-host/**",
+    "vendor/**",
+    "scripts/**",
+    "config/**",
+    "package.json",
+    "package-lock.json",
+    ".github/workflows/macos-arm64-test-bundle.yml",
+  ];
+  const steps: string[] = workflow.split(/\n {6}- /);
+  const step = (needle: string): string => {
+    const found = steps.find((candidate) => candidate.includes(needle));
+    expect(found, `a step containing ${needle}`).toBeDefined();
+    return found as string;
+  };
+
+  it("runs on main, on pull requests and by hand, never on a schedule", () => {
     expect(workflow).toContain("workflow_dispatch:");
-    expect(workflow).not.toMatch(/^\s+(push|pull_request|schedule):/m);
+    expect(workflow).toMatch(/^ {2}push:\n {4}branches: \[main\]/m);
+    expect(workflow).toMatch(/^ {2}pull_request:\n {4}paths:/m);
+    expect(workflow).not.toMatch(/^\s+schedule:/m);
+  });
+
+  it("runs on a push or a pull request only when a path that shapes the bundle changes", () => {
+    for (const path of buildShapingPaths) {
+      const times = workflow.split(`- "${path}"`).length - 1;
+      expect(times, `${path} in both the push and the pull request filters`).toBe(2);
+    }
+    expect(workflow).not.toContain('- "docs/');
+    expect(workflow).not.toContain('- "src/');
+  });
+
+  it("cancels a superseded run in CI but never a manual one", () => {
+    expect(workflow).toContain("group: macos-arm64-bundle-${{ github.event_name }}-${{ github.ref }}");
+    expect(workflow).toContain("cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}");
+  });
+
+  it("runs on the arm64 runner with a read-only token and no secret", () => {
     expect(workflow).toContain("runs-on: macos-latest");
     expect(workflow).toMatch(/permissions:\n\s+contents: read/);
     expect(workflow).not.toContain("secrets.");
     expect(workflow).not.toContain("TAURI_SIGNING_PRIVATE_KEY");
+  });
+
+  it("packs and uploads only on a manual dispatch, so CI leaves nothing to hand over", () => {
+    const manual = "if: github.event_name == 'workflow_dispatch'";
+    expect(step("Pack the bundle")).toContain(manual);
+    expect(step("actions/upload-artifact@")).toContain(manual);
+    for (const earlier of ["npm run tauri:build:eval", "scripts/verify_macos_bundle.sh", "codesign --force --sign -"]) {
+      expect(step(earlier)).not.toContain("workflow_dispatch");
+    }
+  });
+
+  it("can be made to fail on purpose at the check, so a green run is known able to turn red", () => {
+    expect(workflow).toMatch(/falsifier:\n\s+description:/);
+    expect(workflow).toMatch(/options:\n\s+- none\n\s+- wrong-arch/);
+    expect(step("scripts/verify_macos_bundle.sh")).toContain("EXPECTED_ARCH: ${{ inputs.falsifier == 'wrong-arch' && 'x86_64' || 'arm64' }}");
+  });
+
+  it("says which path the updater polls, not the one that is never polled", () => {
+    expect(workflow).toContain("darwin/<version>/latest.json");
+    expect(workflow).not.toContain("darwin-aarch64");
   });
 
   it("stops unless the runner is arm64", () => {
@@ -48,7 +105,7 @@ describe("the macOS arm64 test bundle workflow", () => {
     expect(sign).toBeGreaterThan(check);
     expect(pack).toBeGreaterThan(sign);
     expect(upload).toBeGreaterThan(pack);
-    expect(workflow).toMatch(/verify_macos_bundle\.sh[^\n]*ai\.mirrormind\.nautilus[^\n]*Nautilus Eval[^\n]*arm64 darwin-arm64/);
+    expect(workflow).toMatch(/verify_macos_bundle\.sh[^\n]*ai\.mirrormind\.nautilus[^\n]*Nautilus Eval[^\n]*"\$EXPECTED_ARCH" darwin-arm64/);
   });
 
   it("records the signature before and after the ad hoc signing, and verifies it", () => {
