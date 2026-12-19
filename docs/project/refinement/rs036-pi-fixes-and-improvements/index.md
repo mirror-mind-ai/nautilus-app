@@ -2,18 +2,17 @@
 
 # RS036 - Pi Fixes and Improvements
 
-**Status:** active, five Pi CRs captured and nothing built; CR382 waits for a home
+**Status:** active, five CRs captured and nothing built
 
 ## Framing
 
-Opened on 2026-12-19 for what left the closed capabilities, and narrowed the same day by the Navigator to Pi alone: what the app does with Pi's models, its version and what a turn loads from the person's own Pi (CR383 to CR387). CR381 (a Journey icon) was dismissed, the Navigator saying it already works. [CR382](cr382-see-a-journeys-folder-drift-and-decide.md) is not about Pi and waits for a home or a decision; it stays here only until the Navigator says. The numbering follows CR379, the last one taken after the refinement directories and every branch were listed.
+Opened on 2026-12-19 for what left the closed capabilities, and narrowed the same day by the Navigator to Pi alone: what the app does with Pi's models, its version and what a turn loads from the person's own Pi (CR383 to CR387). CR381 (a Journey icon) was dismissed, the Navigator saying it already works. CR382, which is not about Pi, moved to RS037 on the same day. The numbering follows CR379, the last one taken after the refinement directories and every branch were listed.
 
 ## Change Requests
 
 | CR | Change | Status | Note |
 |----|--------|--------|------|
 | 381 | [CR381](cr381-a-journey-icon-from-an-svg.md): A Journey Icon From an SVG | dismissed | was CV-017.DS-007; the Navigator said it already works |
-| 382 | [CR382](cr382-see-a-journeys-folder-drift-and-decide.md): See a Journey's Folder Drift and Decide | captured | was CV-017.DS-006.TS-2 and US-2 |
 | 383 | [CR383](cr383-say-what-the-turn-loads-from-the-persons-pi.md): Say What the Turn Loads From the Person's Pi | captured | was CV-020.DS-004 |
 
 [< Refinement Workbench](../index.md)
