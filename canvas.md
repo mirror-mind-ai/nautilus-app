@@ -5,6 +5,9 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
+| **RS034 · Mirror Home Fixes and Improvements** | 🔄 ativa · 2 captured · a CR364 concluída em 2026-12-19 · o Mirror Home: adotar, adicionar outro e alternar |
+| ↳　CR369 · Add Another Mirror from Inside the App | 🟡 captured · "Create your Mirror" só existe no primeiro uso · um "Add a Mirror…" nas Configurações mostraria a mesma tela, com Cancel · nada construído |
+| ↳　CR370 · Remember the Mirrors Opened and Switch Between Them | 🟡 captured · segue a CR369 · lista dos Mirrors abertos, com Switch de um clique · nada construído |
 | **RS033 · Voice Fixes and Improvements** | 🔄 ativa · 3 captured · nada construído · a voz que falta no Apple chip e no Linux, e a voz por API |
 | ↳　CR326 · Add the Voice Component to the arm64 Build | 🟡 captured · o build arm64 já existe desde a alpha.36 |
 | ↳　CR378 · Voice on Linux | 🟡 captured · era a CV-016.DS-006 |
@@ -12,13 +15,10 @@
 | **RS030 · Nautilus on Linux Fixes and Improvements** | 🔄 ativa · 2 captured · a CR335 a CR340 e a CR352 a CR356 concluídas · uma CR por história da CV-016.DS-003 e da DS-005 |
 | ↳　CR345 · Paste an Image on Linux Through the Native Clipboard | 🟡 captured · a webview do Linux não entrega a imagem colada · nada construído |
 | ↳　CR357 · Say Why a Linux Update Could Not Be Installed | 🟡 captured · achado da US-2 · nada construído |
-| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 3 in_progress · 4 captured · a CR365 a CR368, a CR371 e a CR373 a CR377 concluídas |
+| **RS016 · Ongoing Product Improvements and Adjustments** | 🔄 ativa · 2 in_progress · 2 captured · a CR365 a CR368, a CR371 e a CR373 a CR377 concluídas |
 | ↳　CR325 · Keep the arm64 Bundle Building in CI | 🔵 in_progress · ramo `cr325-arm64-bundle-in-ci` (CV-018) |
 | ↳　CR361 · Show Why a Tool Failed in the Chat | 🟡 captured · lida contra o código · o tratamento visual é a sua escolha |
 | ↳　CR363 · Apagar uma conversa | 🔄 in_progress · construída contra a chamada do Core ainda sem release · validada por você no dev · fecha depois da release do Core e do novo pin |
-| ↳　CR364 · Adopt a Mirror Home That Lives in WSL | 🔵 in_progress · ramo `cr364-adopt-a-wsl-home` · explica e oferece a cópia · falta rodar no Windows |
-| ↳　CR369 · Add Another Mirror from Inside the App | 🟡 captured · "Create your Mirror" só existe no primeiro uso · um "Add a Mirror…" nas Configurações mostraria a mesma tela, com Cancel · nada construído |
-| ↳　CR370 · Remember the Mirrors Opened and Switch Between Them | 🟡 captured · segue a CR369 · lista dos Mirrors abertos, com Switch de um clique · nada construído |
 | ↳　CR372 · Return to the Point Where a Journey's Conversation Was Left | 🟡 captured · voltar a uma Journey leva ao fim, nada guarda onde você lia · regra de três casos proposta, a escolha é sua · nada construído |
 
 ## Roadmap

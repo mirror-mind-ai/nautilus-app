@@ -1,8 +1,8 @@
-[< RS016](index.md)
+[< RS034](index.md)
 
 # CR364: Adopt a Mirror Home That Lives in WSL
 
-**Status:** in_progress 2026-12-09; the Navigator chose A and B; built test first on branch `cr364-adopt-a-wsl-home` (commit `335e1b94`, worktree `~/.cache/nautilus-cr364`), suites green on macOS; not yet run on Windows; validation planned on a second friend's machine
+**Status:** done 2026-12-19; the Navigator reported it validated in production and said to close it. Released in alpha.40 (code `335e1b94`, merged into `main` with the release as `e7664693`). Earlier: in_progress from 2026-12-09, the Navigator chose A and B, built test first on branch `cr364-adopt-a-wsl-home`.
 **Driver:** Navigator
 **Requested:** on 2026-12-09, in this Journey: "Abra a CR para o cenário WSL. Eu simulei no windows de um amigo e aconteceu exatamente o que vc previu. Vou ter uma outra reuniao com outro amigo na mesma situação daqui a pouco e podemos usar o computador dele pra validar."
 
@@ -67,3 +67,7 @@ The recommendation is A first, since step 1 may be a defect of every Windows ado
 - Whether Windows adoption works at all today.
 - Whether Nautilus has ever been run against a home on the WSL share.
 - Anything about WSL 1.
+
+## Closure (2026-12-19)
+
+The Navigator said: validated in production, it can be closed. What was run on which machine and what it showed was not given to this record; the validation plan above (the second machine) is what was meant to be run, and the account of the run is the Navigator's. The branch and its worktree are no longer needed for this CR.
