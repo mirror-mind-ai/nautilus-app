@@ -2,7 +2,7 @@
 
 # CV-016 - Nautilus on Linux
 
-**Status:** 🔵 In progress. Captured from the Navigator on 2026-11-28 ("vamos atualizar o roadmap
+**Status:** ✅ Done 2026-12-19, the Navigator's word: the Bar is met and basic use works today. Captured from the Navigator on 2026-11-28 ("vamos atualizar o roadmap
 ariad para ele receber tudo o que vamos precisar fazer para portar o nautilus pra ele rodar em uma
 distribuição linux. Usarei o mint que acabamos de instalar como espaço de testes"); selected by the Navigator on 2026-12-05, after the reading of DS-001.US-2 ("Seleciono a CV-016 e quero começar pela DS-002"). DS-001 was approved on 2026-11-29 as a measurement and is done; no code of the app has been changed yet.
 
@@ -122,7 +122,7 @@ refinement stream (RS029 is the next free number), as the Windows line was.
 | [CV-016.DS-004](ds-004-a-linux-bundle-and-its-ci/index.md) | A Linux Bundle and Its CI | `tauri.linux.conf.json` narrows the bundle to the AppImage, a workflow on `ubuntu-22.04` (the AppImage's glibc floor) runs the suites and builds it, and starts the built app headless as the Windows CI starts the installer | ✅ Done 2026-12-06; [plan](ds-004-a-linux-bundle-and-its-ci/plan.md) approved the same day; the AppImage needs a setuid `fusermount`, not `libfuse2`; the workflow has not run on GitHub; merged into `main` by `0fc52475`, not pushed |
 | [CV-016.DS-005](ds-005-linux-updates-and-a-release-route/index.md) | Linux Updates and a Release Route | A tagged build is signed with the updater key outside CI, published at a Linux target of the updater endpoint, and an installed app updates and keeps its Journeys; the compatibility floor knows Linux; `docs/release/linux-release.md` exists | ✅ Done 2026-12-07; selected 2026-12-06, [plan](ds-005-linux-updates-and-a-release-route/plan.md) approved the same day, RS032 (now part of RS030) opened |
 | CV-016.DS-006 | Voice on Linux | A whisper.cpp build for Linux, pinned by commit and proven on a sample, a manifest entry, and the microphone permission through WebKitGTK; may follow the first release | ➡️ Became [CR378](../../refinement/rs033-voice-fixes-and-improvements/cr378-voice-on-linux.md) on 2026-12-19 |
-| CV-016.DS-007 | Say What Linux Is | The preview status, the tested distributions and the known gaps are stated in the app, in the install guide and on the site, and a second desktop (Wayland) is run or declared untested | 🟡 Candidate |
+| CV-016.DS-007 | Say What Linux Is | The preview status, the tested distributions and the known gaps are stated in the app, in the install guide and on the site, and a second desktop (Wayland) is run or declared untested | ➡️ Became [CR380](../../refinement/rs030-nautilus-on-linux-fixes-and-improvements/cr380-say-what-linux-is.md) on 2026-12-19 |
 
 DS-001 comes first because it measures the rest. DS-002 and DS-003 can run after it in either
 order; DS-004 needs DS-002; DS-005 needs DS-004; DS-006 and DS-007 need DS-005 only for what they
@@ -145,3 +145,7 @@ publish.
   Navigator's own word, as for the other platforms.
 - The site's pages belong to another Journey.
 - Core changes, if the port finds any, go through the Core's own gates and release train.
+
+## Closure (2026-12-19)
+
+The Navigator closed this capability: the Bar of 2026-12-05 is met and basic use on Linux works today. Two stories were left outside it and left the capability as Change Requests, [CR378](../../refinement/rs033-voice-fixes-and-improvements/cr378-voice-on-linux.md) (voice, was DS-006) and [CR380](../../refinement/rs030-nautilus-on-linux-fixes-and-improvements/cr380-say-what-linux-is.md) (what Linux is, was DS-007). What the bench has not run stays open as the work of RS030.

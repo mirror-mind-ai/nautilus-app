@@ -2,7 +2,7 @@
 
 # CV-017.DS-005 - What the Canvas Shows on Day One
 
-**Status:** 🟡 Candidate
+**Status:** ⚪ Discarded 2026-12-19 by the Navigator: the canvas on the first day is not important and will be done another way. Kept as the record of what was considered.
 
 ## Outcome
 

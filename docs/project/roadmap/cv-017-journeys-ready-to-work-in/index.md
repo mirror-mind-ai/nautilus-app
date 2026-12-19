@@ -2,7 +2,7 @@
 
 # CV-017 - Journeys Ready to Work In
 
-**Status:** 🔵 In progress. Captured on 2026-11-28 from an accepted exploration, at the Navigator's
+**Status:** ✅ Done 2026-12-19, the Navigator's word: the Journey is ready to work in, and the review of an existing Journey works. DS-005 was discarded (the canvas on day one is not wanted, and will be done another way). Captured on 2026-11-28 from an accepted exploration, at the Navigator's
 request to turn its design into this roadmap. DS-001 was pulled on 2026-11-29, validated and closed on
 2026-11-30 and integrated into `main` as the first unit of coherence. DS-002 was pulled, planned, built,
 validated and closed on 2026-11-30, its debt review deferred with five items; it is on the CV-017 branch and
@@ -131,9 +131,9 @@ These are facts read in the code, not decisions.
 | [CV-017.DS-002](ds-002-the-briefing-and-its-working-agreement/index.md) | The Briefing and Its Working Agreement | A new Journey's briefing carries the app's fixed parts unchanged and the agent's written parts, a deterministic check says whether it is whole, and real turns show whether the agreement holds | ✅ Done |
 | [CV-017.DS-003](ds-003-the-journeys-language/index.md) | The Journey's Language | A new Journey has a language, filled from a default set in Settings, and the app's texts for it are written by hand in English and Brazilian Portuguese, in English with the language named otherwise | ✅ Done |
 | [CV-017.DS-004](ds-004-start-and-set-up/index.md) | Start and Set Up | On a Journey not yet started, Start and set up fills the composer with a short message the app composed, after a notice says what will happen, and the empty conversation shows the Journey's level until it is complete | ✅ Done |
-| [CV-017.DS-005](ds-005-what-the-canvas-shows-on-day-one/index.md) | What the Canvas Shows on Day One | Before the work has a shape, the app draws a strip from the Journey's own files above an undrawn canvas, and number cards and progress bars written by the agent are drawn by the app | 🟡 Candidate |
-| [CV-017.DS-006](ds-006-existing-journeys-under-the-same-agreement/index.md) | Existing Journeys Under the Same Agreement | A Journey that existed before this capability can be reviewed from its briefing panel: the triad is written as a mapping onto its current files, no file is moved, and drift of its folder is offered for review | 🟡 Candidate |
-| [CV-017.DS-007](ds-007-a-journey-icon-from-an-svg/index.md) | A Journey Icon From an SVG | The agent can propose a Journey's icon as `icon.svg` in its folder, and the app checks it, draws it and offers it as the Journey's image on the person's word | 🟡 Candidate |
+| [CV-017.DS-005](ds-005-what-the-canvas-shows-on-day-one/index.md) | What the Canvas Shows on Day One | Before the work has a shape, the app draws a strip from the Journey's own files above an undrawn canvas, and number cards and progress bars written by the agent are drawn by the app | ⚪ Discarded 2026-12-19 |
+| [CV-017.DS-006](ds-006-existing-journeys-under-the-same-agreement/index.md) | Existing Journeys Under the Same Agreement | A Journey that existed before this capability can be reviewed from its briefing panel: the triad is written as a mapping onto its current files, no file is moved, and drift of its folder is offered for review | ✅ Done |
+| [CV-017.DS-007](ds-007-a-journey-icon-from-an-svg/index.md) | A Journey Icon From an SVG | The agent can propose a Journey's icon as `icon.svg` in its folder, and the app checks it, draws it and offers it as the Journey's image on the person's word | ➡️ Became [CR381](../../refinement/rs036-journey-and-pi-setup-improvements/cr381-a-journey-icon-from-an-svg.md) on 2026-12-19 |
 
 DS-001 comes first: it needs no model and no Core change, and on its own it makes a new Journey ready
 to talk. DS-002 needs no Core change: the embedded Core's `mirror identity set` writes the briefing.
@@ -172,3 +172,7 @@ Navigator has validated it. The units, as planned on 2026-11-30:
 - DS-007 last.
 
 Each integration is a merge commit, so a unit can be taken out again by reverting that commit.
+
+## Closure (2026-12-19)
+
+The Navigator closed this capability. DS-001 to DS-004 and DS-006 are done (DS-006 through CR375); DS-005, what the canvas shows on day one, was discarded because the canvas on the first day is not important and will be done another way. Left as Change Requests: [CR381](../../refinement/rs036-journey-and-pi-setup-improvements/cr381-a-journey-icon-from-an-svg.md), the icon (was DS-007), and [CR382](../../refinement/rs036-journey-and-pi-setup-improvements/cr382-see-a-journeys-folder-drift-and-decide.md), the drift of a folder (was DS-006.TS-2 and US-2).

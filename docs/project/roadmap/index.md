@@ -33,11 +33,11 @@ The transfer record is [Nautilus Harness to Mirror Desktop Transfer](../history/
 | [CV-013](cv-013-nautilus-for-mirror/index.md) | Nautilus for Mirror | The app is renamed from Mirror Desktop to Nautilus for Mirror, one front end among others for the Mirror Core | ✅ Done |
 | [CV-014](cv-014-a-demonstration-video/index.md) | A Demonstration Video | A short narrated video shows a new person what Nautilus does, recorded by the agent from a script in the real interface and reviewed by the Navigator before publication | 🟡 Candidate |
 | [CV-015](cv-015-personas-beside-journeys/index.md) | Personas Beside Journeys | A persona is a first-class place beside the Journeys: in Recent, Pinned, Tree and search, with its own image, created from "+", and opening a continuous conversation, specific conversations, a Field and a Canvas, as a Journey does | 🟡 Candidate |
-| [CV-016](cv-016-nautilus-on-linux/index.md) | Nautilus on Linux | A person on a common Linux desktop installs Nautilus for Mirror as one file, connects to their Mirror and works in their Journeys with updates, and is told plainly what the Linux build does not yet do | 🔵 In progress |
-| [CV-017](cv-017-journeys-ready-to-work-in/index.md) | Journeys Ready to Work In | A person who creates a Journey and presses Start and set up finds it ready to work in: its own folder, the project, process and product files, a briefing around a working agreement in the Journey's language, and a canvas from the first day | 🔵 In progress |
+| [CV-016](cv-016-nautilus-on-linux/index.md) | Nautilus on Linux | A person on a common Linux desktop installs Nautilus for Mirror as one file, connects to their Mirror and works in their Journeys with updates, and is told plainly what the Linux build does not yet do | ✅ Done |
+| [CV-017](cv-017-journeys-ready-to-work-in/index.md) | Journeys Ready to Work In | A person who creates a Journey and presses Start and set up finds it ready to work in: its own folder, the project, process and product files, a briefing around a working agreement in the Journey's language, and a canvas from the first day | ✅ Done |
 | [CV-018](cv-018-nautilus-on-apple-silicon/index.md) | Nautilus on Apple Silicon | A person with an Apple chip Mac downloads the build made for it from the site and updates it from the app with the archive of the same architecture, while Intel and Windows are served as before |
 | [CV-019](cv-019-the-nautilus-manual/index.md) | The Nautilus Manual | One manual, read two ways: on GitHub by a person, and, in its essential part shipped with the app, by the agent inside it, which answers questions about the product and its technical side without access to the repository | 🟡 Candidate |
-| [CV-020](cv-020-the-persons-mcp-servers-in-a-turn/index.md) | The Person's MCP Servers in a Turn | The MCP servers a person wrote in their own Pi configuration give their tools to a mediated turn, a failing server never takes the turn down, and nothing in a Journey's folder can add one | 🔵 In progress |
+| [CV-020](cv-020-the-persons-mcp-servers-in-a-turn/index.md) | The Person's MCP Servers in a Turn | The MCP servers a person wrote in their own Pi configuration give their tools to a mediated turn, a failing server never takes the turn down, and nothing in a Journey's folder can add one | ✅ Done |
 
 ## Delivery Arc — Operable Agent Cockpit
 
@@ -95,6 +95,16 @@ The transfer record is [Nautilus Harness to Mirror Desktop Transfer](../history/
 | [CV-005.DS-001](cv-005-private-macos-alpha/ds-001-mirror-desktop-product-boundary/index.md) | Mirror Desktop Product Boundary | External surfaces and new product coordinates express Mirror Desktop while Nautilus method and legacy semantics remain classified and compatible | ✅ Done |
 | [CV-005.DS-002](cv-005-private-macos-alpha/ds-002-portable-user-runtime-binding/index.md) | Portable User Runtime Binding | The source-built app binds to each alpha user's own validated Mirror runtime without compiled personal coordinates | ✅ Done |
 | [CV-005.DS-003](cv-005-private-macos-alpha/ds-003-reproducible-private-alpha/index.md) | Reproducible Private Alpha | A maintainer builds and privately delivers a verified bundle that an authorized external tester can connect, operate, restart and remove safely | ✅ Done |
+
+## When a Capability Closes
+
+Decided by the Navigator on 2026-12-19. A Capability Value is done when its **Done Condition** (or its Outcome, where it has no separate one) is satisfied, not when every Delivery Story ever named for it is built, and not by counting the stories already in production. What is still pending is asked one question: was it promised by the Outcome or the Done Condition? If it was, the capability stays open. If it was not, it is an improvement and leaves the capability by one of three ways, each recorded in the capability's own page before it closes:
+
+- it becomes a Change Request in a Refinement Story (as CV-016.DS-006 became CR378);
+- it is discarded, with the reason (as CV-017.DS-005 was);
+- it grows into a Capability Value of its own, when it is new value and not an adjustment.
+
+A story of a Delivery Story is built through its own record. It does not also get a Change Request that repeats it: the Linux stories of RS029 to RS031 did, and each was then tracked twice. A Change Request is for a change that is not a planned story.
 
 ## Baseline State and Next Horizon
 

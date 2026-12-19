@@ -2,7 +2,7 @@
 
 # CV-017.DS-006 - Existing Journeys Under the Same Agreement
 
-**Status:** 🟡 Candidate. On 2026-12-16 the Navigator gave US-1 and TS-1 to [CR375](../../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr375-set-up-any-journey-and-set-it-up-again.md) of RS016, to reach the next release; they were delivered by it on 2026-12-16 (merge `ac5e9195`). TS-2 and US-2 stay here, candidates.
+**Status:** ✅ Done 2026-12-19, the Navigator saying it already works: US-1 and TS-1 were delivered by [CR375](../../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr375-set-up-any-journey-and-set-it-up-again.md) on 2026-12-16 (merge `ac5e9195`). TS-2 and US-2, the drift of a folder, left as [CR382](../../../refinement/rs036-journey-and-pi-setup-improvements/cr382-see-a-journeys-folder-drift-and-decide.md).
 
 ## Outcome
 
@@ -18,8 +18,8 @@ tree, the panel offers that for review and repairs nothing.
 |------|-------|------|---------|--------|
 | CV-017.DS-006.US-1 | Review This Journey | User Story | The Journey Briefing panel offers a review gesture that fills the composer, as Start and set up does, and can be run again | ✅ Done in CR375 |
 | CV-017.DS-006.TS-1 | Compose the Review Message | Technical Story | A pure composer asks the agent to map project, process and product onto the existing files and to add the fixed parts to the briefing, moving nothing | ✅ Done in CR375 |
-| CV-017.DS-006.TS-2 | Notice Folder Drift | Technical Story | A pure reading says when the registered folder no longer sits where the tree would plan it, or is missing, and never acts on it | 🟡 Candidate |
-| CV-017.DS-006.US-2 | See the Drift and Decide | User Story | The panel shows the drift and what a move would involve; a move keeps its own plan and approval | 🟡 Candidate |
+| CV-017.DS-006.TS-2 | Notice Folder Drift | Technical Story | A pure reading says when the registered folder no longer sits where the tree would plan it, or is missing, and never acts on it | ➡️ Became CR382 |
+| CV-017.DS-006.US-2 | See the Drift and Decide | User Story | The panel shows the drift and what a move would involve; a move keeps its own plan and approval | ➡️ Became CR382 |
 
 ## Order
 

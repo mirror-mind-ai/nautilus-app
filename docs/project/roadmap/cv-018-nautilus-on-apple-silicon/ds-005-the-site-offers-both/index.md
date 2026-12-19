@@ -2,7 +2,7 @@
 
 # CV-018.DS-005 - The Site Offers Both
 
-**Status:** 🔵 In progress. Pulled by the Navigator on 2026-12-04. The change itself is made in another Journey, `mirror-mind-website`, which owns the site; this story is the contract and the hand-off, and it waits to be *used* until the first arm64 release has settled with its tester. The [plan](plan.md) was approved the same day.
+**Status:** ✅ Done 2026-12-19, the Navigator saying the bundle is on the site. Read on the live page `mirrormind.sh/en/install/macos/` the same day: it links `nautilus-latest-arm64.dmg` beside `nautilus-latest.dmg`, the arm64 DMG answers 200, and the text "Intel only" is not on the page. The site is owned by another Journey; this record holds what was read.
 
 ## Outcome
 
