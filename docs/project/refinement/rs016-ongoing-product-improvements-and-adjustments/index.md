@@ -140,7 +140,7 @@ Four live Change Requests moved to [RS025 — Legible Endings for a Turn That En
 - [CR358: Rethink the Expand Preview and Show Workspace Tree Buttons](cr358-rethink-the-expand-preview-and-show-workspace-tree-buttons.md): done; merged into `main` as `89557f97`; validated by the Navigator in the dev app
 - [CR361: Show Why a Tool Failed in the Chat](cr361-show-why-a-tool-failed-in-the-chat.md): captured; read against the code, the treatment is the Navigator's choice
 - [CR362: Context Menus in the Activity View](cr362-context-menus-in-the-activity-view.md): done 2026-12-09; merged as `b99d1820`
-- [CR363: Delete a Conversation](cr363-delete-a-conversation.md): in_progress; built against the Core's unreleased call, validated by the Navigator; closes after the Core's release and the pin
+- [CR363: Delete a Conversation](cr363-delete-a-conversation.md): done 2026-12-19; released in alpha.40, validated in production
 - [CR364: Adopt a Mirror Home That Lives in WSL](../rs034-mirror-home-fixes-and-improvements/cr364-adopt-a-mirror-home-that-lives-in-wsl.md): done 2026-12-19; moved to RS034
 - [CR365: Let Activity Replace Recent, and Open a Journey's Conversations There](cr365-let-activity-replace-recent-and-open-a-journeys-conversations.md): done 2026-12-10; merged as `84bb72ee`
 - [CR366: Pin Journeys to the Top of Activity](cr366-pin-journeys-to-the-top-of-activity.md): done 2026-12-10; merged as `84bb72ee`

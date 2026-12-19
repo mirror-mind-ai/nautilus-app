@@ -2,7 +2,7 @@
 
 # CR363: Delete a Conversation
 
-**Status:** in_progress 2026-12-09; built on `cr-363-delete-a-conversation` (worktree `~/.cache/nautilus-cr363`) against the Core's unreleased call (Core CR234), validated by the Navigator in the dev app with a local, uncommitted pin. Closes only after a Core release carries the call and the app pins it
+**Status:** done 2026-12-19; the Navigator said it works in production and to close it. Released in alpha.40 (code `99b80126`, merged into `main` with the release as `e7664693`) with the Core preview `mirror-mind@0.45.0-next.1`, which carries the call. Earlier: in_progress from 2026-12-09, built on `cr-363-delete-a-conversation` and validated in the dev app against a local Core.
 **Driver:** Navigator
 **Requested:** on 2026-12-09, in this Journey, while validating CR362 in the dev app: deleting a conversation, confirmed in the dialog, answered "Deleting Conversations is not available in Nautilus yet." and the Navigator asked for a CR to implement it "as soon as we finish here".
 
@@ -99,3 +99,7 @@ Nothing built.
 ## Falsifier
 
 If the Core already deletes a conversation and only the Tauri command refuses, the work is small and lies in this repository alone. If the Core has no deletion, the work begins in the Core and this CR waits on it.
+
+## Closure (2026-12-19)
+
+The Navigator said: it can be closed, it works in production. The condition this record set, a Core release carrying the call and a new pin of the app, was met by alpha.40. The account of the run in production was not given to this record. The Core is a preview under npm's `next` tag, not a stable release.
