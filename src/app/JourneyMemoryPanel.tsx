@@ -20,7 +20,6 @@ type JourneyMemoryPanelProps = {
   conversationTargetOf: (memory: JourneyMemory) => MemoryConversationTarget | undefined;
   onOpenConversation: (memory: JourneyMemory, target: MemoryConversationTarget) => void;
   onReload: () => void;
-  onClose: () => void;
   /** Explicit only in tests; production follows the reader's own locale. */
   locale?: string;
 };
@@ -32,16 +31,29 @@ type JourneyMemoryPanelProps = {
  * longer holds is a matter for Mirror, not for this panel).
  */
 export function JourneyMemoryPanel({
-  journeyName, status, memories, truncated = false, error, conversationTargetOf, onOpenConversation, onReload, onClose, locale,
+  journeyName, status, memories, truncated = false, error, conversationTargetOf, onOpenConversation, onReload, locale,
 }: JourneyMemoryPanelProps) {
   const groups = groupJourneyMemories(memories);
   return (
-    <aside className="journey-memory-panel" aria-label={`Memory of ${journeyName}`}>
-      <button type="button" className="conversation-panel-close" onClick={onClose} aria-label="Close Journey memory" title="Close">×</button>
-      <header className="journey-memory-head">
-        <strong>Journey memory</strong>
-        <span>{status === "ready" ? describeJourneyMemoryCounts(memories) : status === "loading" ? "Reading what Mirror kept…" : "Could not be read"}</span>
+    // CR394: a view beside the Field and the Canvas, drawn as they are: no card, no title of its own
+    // (the tab says where the person is), the facts of the moment in a quiet line with the reload.
+    <div className="journey-memory" aria-label={`Memory of ${journeyName}`}>
+      <header className="journey-memory-header">
+        <p className="journey-memory-subject">
+          {status === "ready" ? describeJourneyMemoryCounts(memories) : status === "loading" ? "Reading what Mirror kept…" : "Could not be read"}
+        </p>
+        <button
+          type="button"
+          className="journey-memory-reload"
+          onClick={onReload}
+          disabled={status === "loading"}
+          aria-label="Reload the memory"
+          title="Reload the memory"
+        >
+          <span aria-hidden="true">↻</span>
+        </button>
       </header>
+      {truncated ? <p className="journey-memory-note">The newest are shown; the counts above include the rest.</p> : null}
       {status === "failed" ? (
         <div className="journey-memory-notice" role="alert">
           <p>{error ?? "Mirror did not answer."}</p>
@@ -49,7 +61,10 @@ export function JourneyMemoryPanel({
         </div>
       ) : null}
       {status === "ready" && groups.length === 0 ? (
-        <p className="journey-memory-empty">Mirror has kept nothing from this Journey yet. It learns from Conversations after they rest.</p>
+        <p className="journey-memory-empty">
+          Mirror has kept nothing from this Journey yet. It learns from Conversations after they rest.
+          {" "}These are the memories Mirror hands to the agent when a turn in this Journey calls for them.
+        </p>
       ) : null}
       <div className="journey-memory-body">
         {groups.map((group) => (
@@ -68,11 +83,7 @@ export function JourneyMemoryPanel({
           </section>
         ))}
       </div>
-      <footer className="journey-memory-foot">
-        {truncated ? "The newest are shown; the counts above include the rest. " : ""}
-        Read from the Mirror home. These are the memories Mirror hands to the agent when a turn in this Journey calls for them.
-      </footer>
-    </aside>
+    </div>
   );
 }
 

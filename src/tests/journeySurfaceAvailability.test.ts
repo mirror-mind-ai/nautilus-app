@@ -12,7 +12,7 @@ describe("temporary Journey surface availability", () => {
   it("keeps one explicit re-enablement policy", () => {
     expect(journeySurfaceAvailability).toEqual({
       altitude: { operational: true, tactical: false, strategic: false },
-      operational: { chat: true, artifacts: true, canvas: true, ariad: false },
+      operational: { chat: true, artifacts: true, canvas: true, memory: true, ariad: false },
     });
     expect(isJourneyAltitudeAvailable("operational")).toBe(true);
     expect(isOperationalSurfaceAvailable("artifacts")).toBe(true);

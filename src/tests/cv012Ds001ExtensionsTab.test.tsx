@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import appSource from "../app/App.tsx?raw";
+import switcherSource from "../app/OperationalWorkspaceSwitcher.tsx?raw";
 import { settingsTabs } from "../app/SettingsTabList";
 import { OperationalWorkspaceSwitcher } from "../app/OperationalWorkspaceSwitcher";
 import { ExtensionsSettings } from "../app/ExtensionsSettings";
@@ -54,8 +55,14 @@ describe("CV-012.DS-001 the tabs beside Conversation", () => {
     expect(field).not.toContain("Agent Canvas");
   });
 
-  it("disappear with the switcher when only Conversation is left", () => {
-    expect(render(DEFAULT_APP_EXTENSIONS)).toBe("");
+  // CR394: the Journey Memory has no switch, so with both extensions off the switcher still offers
+  // Conversation and Journey Memory; the rule that one tab draws nothing stays in the switcher.
+  it("leave Conversation and Journey Memory when both are turned off", () => {
+    const html = render(DEFAULT_APP_EXTENSIONS);
+    expect(html.match(/role="tab"/g)).toHaveLength(2);
+    expect(html).not.toContain("Agentic Field");
+    expect(html).not.toContain("Agent Canvas");
+    expect(switcherSource).toContain("if (shown.length <= 1) return null;");
   });
 
   it("send a remembered selection of a turned-off extension back to Conversation", () => {
