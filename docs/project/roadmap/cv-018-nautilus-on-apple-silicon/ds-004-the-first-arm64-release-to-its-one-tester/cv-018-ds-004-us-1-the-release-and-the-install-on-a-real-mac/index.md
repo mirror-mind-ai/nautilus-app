@@ -2,7 +2,7 @@
 
 # CV-018.DS-004.US-1 - The Release and the Install on a Real Mac
 
-**Status:** 🟡 Candidate
+**Status:** ✅ Done 2026-12-19: the Navigator said the tester has updated through the app, which presupposes the install. The details of the install were not given to this record.
 **Type:** User Story
 
 ---

@@ -34,9 +34,4 @@
 
 🟡 CV-011 · Embedded Pi · depois do lançamento, após a CV-009
 🟡 CV-015 · Personas Beside Journeys · de volta ao design · DS-001 é o desenho no papel
-
-🔵 CV-018 · Nautilus on Apple Silicon · aprovada em 2026-12-04 · DS-001 a DS-003 e a DS-005 concluídas
- └─ 🔵 DS-004 · The First arm64 Release, to Its One Tester
-     ├─ 🟠 TS-1 · The arm64 Steps in the Release Procedure · na main desde 2563f1d9
-     └─ 🟡 US-2 · The Update to the Next Release
 ```

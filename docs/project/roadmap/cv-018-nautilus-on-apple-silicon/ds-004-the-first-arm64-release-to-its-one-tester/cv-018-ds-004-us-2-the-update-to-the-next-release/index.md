@@ -2,7 +2,7 @@
 
 # CV-018.DS-004.US-2 - The Update to the Next Release
 
-**Status:** 🟡 Candidate
+**Status:** ✅ Done 2026-12-19: the Navigator said the tester has updated through the app; the details of that run (the version he saw, whether his data was as before) were not given to this record.
 **Type:** User Story
 
 ---
