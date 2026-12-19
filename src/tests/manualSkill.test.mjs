@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join, normalize, relative } from "node:path";
+
+// CV-019.DS-001.TS-3: the skill Pi lists in every Journey turn. Its description is all Pi shows until a
+// question calls for the body, so it has to say what the manual answers; the body is the index, with
+// paths relative to the resource's root (`docs/manual/` in the source), and it names every shipped page.
+const manualDir = join("docs", "manual");
+const skill = readFileSync(join(manualDir, "_skill", "SKILL.md"), "utf8");
+const [, frontMatter, body] = skill.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? [];
+const field = (name) => frontMatter?.match(new RegExp(`^${name}:\\s*(.+)$`, "m"))?.[1].trim();
+const SHIPPED_PARTS = ["guide", "reference", "troubleshooting"];
+
+function pagesUnder(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? pagesUnder(join(dir, entry.name)) : entry.name.endsWith(".md") ? [join(dir, entry.name)] : [],
+  );
+}
+
+describe("the nautilus-manual skill", () => {
+  it("has a name and a description Pi accepts", () => {
+    expect(field("name")).toBe("nautilus-manual");
+    expect(field("name")).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    const description = field("description");
+    expect(description.length).toBeGreaterThan(80);
+    expect(description.length).toBeLessThanOrEqual(1024);
+  });
+
+  it("routes the questions the manual answers by its description", () => {
+    for (const word of ["install", "update", "Windows", "Linux", "macOS"]) expect(field("description"), word).toContain(word);
+  });
+
+  it("indexes every shipped page, by a path that exists in the resource", () => {
+    const linked = [...body.matchAll(/\]\(([^)\s#]+)\)/g)].map(([, target]) => normalize(join(manualDir, target)));
+    for (const path of linked) expect(existsSync(path), path).toBe(true);
+    const pages = SHIPPED_PARTS.flatMap((part) => pagesUnder(join(manualDir, part)));
+    expect(pages.length).toBeGreaterThan(0);
+    for (const page of pages) expect(linked, relative(manualDir, page)).toContain(page);
+  });
+
+  it("asks the agent to name the page it read and to say when the manual does not cover a question", () => {
+    expect(body).toMatch(/name the page/i);
+    expect(body).toMatch(/does not cover/i);
+  });
+});
