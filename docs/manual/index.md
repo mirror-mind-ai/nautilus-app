@@ -1,0 +1,29 @@
+# The Nautilus Manual
+
+How to install, use and understand Nautilus for Mirror, the desktop app where you work in your Mirror Journeys with
+an agent that knows your Mirror.
+
+The manual is written once, in English, and read two ways: here on GitHub, and by the agent inside the app, which
+carries the guide, the reference and the troubleshooting pages of the version installed. Ask the agent in a
+Conversation, in your own language, and it answers from these pages and names the one it read.
+
+## Guide
+
+What a person does with the app, step by step.
+
+- [Installing and Updating](guide/install-and-update.md): getting Nautilus on macOS, Windows and Linux, what the
+  warnings of each system mean, and what happens when the app updates itself.
+
+## Reference
+
+What the app keeps and where, its settings, and what leaves the computer. Not written yet.
+
+## Troubleshooting
+
+What to do when a turn, an update or a Mirror home goes wrong. Not written yet.
+
+## Technical
+
+How the app is built, for the people who build it. It stays on GitHub and is not carried by the app. Until it is
+written here, the architecture lives in
+[docs/architecture](https://github.com/mirror-mind-ai/nautilus-app/tree/main/docs/architecture).
