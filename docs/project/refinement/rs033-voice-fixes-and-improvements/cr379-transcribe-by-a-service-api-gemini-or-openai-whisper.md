@@ -3,6 +3,7 @@
 # CR379: Transcribe by a Service API, Gemini or OpenAI Whisper
 
 **Status:** captured 2026-12-19; nothing built, and a decision is open
+**Difficulty (estimated):** large, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, in this Journey: "Uma Nova CR: Voz via serviços de API do Google (Gemini) e OpenAi Whisper".

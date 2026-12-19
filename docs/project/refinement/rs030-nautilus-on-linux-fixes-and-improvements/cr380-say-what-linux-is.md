@@ -3,6 +3,7 @@
 # CR380: Say What Linux Is
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** small, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator closed CV-016 (its Bar met, basic use works today): the story that stayed outside the Bar, CV-016.DS-007, left the capability as a Change Request.

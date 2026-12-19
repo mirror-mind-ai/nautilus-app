@@ -29,9 +29,19 @@ justificativa nem história.
 
 - **A fila primeiro.** Uma linha `Fila` com a ordem decidida pelo Navigator, lida da tabela `Queue`
   do índice da RS026 (só os itens não terminais com número de ordem).
-- **Uma linha por Refinement Story que tenha ao menos uma CR aberta**, com as contagens só dos
-  status abertos. Abaixo dela, uma linha `↳` por CR aberta: `captured`, `planned`, `in_progress` e
-  `parked`, cada uma com o seu status.
+- **Uma linha por Refinement Story que tenha ao menos uma CR aberta, colapsada por padrão** (o
+  Navigator, 2026-12-19). A linha traz o nome da RS e, no Estado, um resumo do conteúdo: quantas CRs
+  abertas, o status delas, a **dificuldade** e um fato curto do tema. Sem linhas `↳`.
+- **Uma RS só abre quando tem ao menos uma CR em andamento**, isto é, com status aberto diferente de
+  `captured` (`planned`, `in_progress`, e os estados de construção e validação do índice). Aberta, a RS
+  mostra o resumo na sua linha e, abaixo, uma linha `↳` por CR aberta, cada uma com o seu status. Quando
+  a CR em andamento se fecha e a RS não tem mais nenhuma, a RS volta a colapsar.
+- **Dificuldade.** Cada CR aberta carrega no seu arquivo a linha `**Difficulty (estimated):** small |
+  medium | large`, que é uma estimativa do agente a partir do que a CR diz não saber e do trabalho que
+  nomeia, corrigível pelo Navigator. O resumo da RS mostra a **maior** dificuldade das suas CRs, com ≈,
+  e a contagem por nível: `dificuldade ≈ grande (1 pequena, 3 médias, 1 grande)`. Uma CR aberta sem a
+  linha é nomeada com ⚠️ em vez de receber uma dificuldade inventada. Ao capturar uma CR, o turno grava
+  a linha.
 - Uma Story `active` sem CR aberta **não aparece**. Uma CR `done`, `promoted`, `rejected` ou
   `dismissed` **não aparece** e não entra em contagem.
 

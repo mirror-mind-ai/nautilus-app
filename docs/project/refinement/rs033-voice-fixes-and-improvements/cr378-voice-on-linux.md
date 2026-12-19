@@ -3,6 +3,7 @@
 # CR378: Voice on Linux
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** large, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, in this Journey: "a DS-006 · Voice on Linux deve ser transformada em uma CR e adicionada a essa RS". It was CV-016.DS-006, a candidate story outside the bar of the first Linux release ("may follow the first release"); the CV-016 table now points here.

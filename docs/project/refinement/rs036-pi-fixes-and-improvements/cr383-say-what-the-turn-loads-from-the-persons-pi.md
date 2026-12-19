@@ -3,6 +3,7 @@
 # CR383: Say What the Turn Loads From the Person's Pi
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** small, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator closed CV-020: its DS-004, outside the Done Condition, left the capability as a Change Request.

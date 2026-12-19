@@ -3,6 +3,7 @@
 # CR384: Let a New Claude Model Appear Without a Release
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when asked to confirm that new models appear only with a newer Pi: the suspicion holds for the Claude Code path.

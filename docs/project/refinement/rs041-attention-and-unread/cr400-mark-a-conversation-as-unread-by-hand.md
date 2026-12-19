@@ -3,6 +3,7 @@
 # CR400: Mark a Conversation as Unread by Hand
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** small, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator opened RS041: this is the part that serves topics left pending that the person does not want to handle now, which the automatic mark alone does not solve.

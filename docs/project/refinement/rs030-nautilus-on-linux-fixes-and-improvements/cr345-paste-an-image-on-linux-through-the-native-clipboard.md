@@ -3,6 +3,7 @@
 # CR345: Paste an Image on Linux Through the Native Clipboard
 
 **Status:** captured 2026-12-06; the cause is measured on the bench, nothing built
+**Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Requested:** on 2026-12-06, in this Journey: "Sobre o colar de imagem no Linux: opção 2, abra a CR capturada". Found in step A3 of [CV-016.DS-003.US-3](../../roadmap/cv-016-nautilus-on-linux/ds-003-a-shell-that-behaves-on-linux/cv-016-ds-003-us-3-attach-an-image-and-a-file/index.md).
 

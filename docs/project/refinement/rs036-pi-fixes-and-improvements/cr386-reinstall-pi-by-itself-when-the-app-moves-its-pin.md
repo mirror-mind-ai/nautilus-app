@@ -3,6 +3,7 @@
 # CR386: Reinstall Pi by Itself When the App Moves Its Pin
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** large, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator chose to move the Pi pin as a routine of each release.

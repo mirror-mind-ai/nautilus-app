@@ -3,6 +3,7 @@
 # CR388: Load Earlier Chapters One at a Time
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator opened RS038: loading earlier history brings everything at once and cannot be navigated.

@@ -3,6 +3,7 @@
 # CR395: Name and Group the Views of the Journey Chamber
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator opened RS040: rename the views to Journey Field and Journey Canvas, and find a way to group them visually: Field and Canvas belong to the Journey chamber.

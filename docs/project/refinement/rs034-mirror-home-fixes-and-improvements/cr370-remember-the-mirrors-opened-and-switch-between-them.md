@@ -3,6 +3,7 @@
 # CR370: Remember the Mirrors Opened and Switch Between Them
 
 **Status:** captured 2026-12-15, waiting for selection, Driver and Delivery decisions; follows CR369
+**Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** —
 **Requested:** on 2026-12-15, in this Journey: "Será que isso não poderia virar uma CR para o próprio app ter uma funcionalidade para alternar entre diferentes mirrors?" The alternation was being done by renaming saved copies of the binding file in the app's data folder.
 

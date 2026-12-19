@@ -3,6 +3,7 @@
 # CR397: Teach the Canvas to the Agent by an Idempotent Message
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator opened RS040: the canvas must be taught to the agent idempotently, on the same model as the Journey setup.

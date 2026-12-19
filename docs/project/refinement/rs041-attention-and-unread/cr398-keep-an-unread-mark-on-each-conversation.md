@@ -3,6 +3,7 @@
 # CR398: Keep an Unread Mark on Each Conversation
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator opened RS041: it is missing a "not read" per conversation that is not lost if the conversation was not clicked, and that persists when Nautilus is closed.

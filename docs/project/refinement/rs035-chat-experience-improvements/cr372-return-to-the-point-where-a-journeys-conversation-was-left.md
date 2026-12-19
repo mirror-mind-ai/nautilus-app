@@ -3,6 +3,7 @@
 # CR372: Return to the Point Where a Journey's Conversation Was Left
 
 **Status:** captured 2026-12-16; read against the code, nothing built
+**Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Requested:** on 2026-12-16, in this Journey, while reading pull request #47 (a conversation that opens at its end): "O usuário está lendo algo em uma journey, vai para outra e volta, e aí perde o ponto onde estava porque o app tá forçando a ir pro final."
 

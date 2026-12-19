@@ -3,6 +3,7 @@
 # CR369: Add Another Mirror from Inside the App
 
 **Status:** captured 2026-12-15, waiting for selection, Driver and Delivery decisions
+**Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** —
 **Requested:** on 2026-12-15, in this Journey, while preparing to show Nautilus on a Windows machine: "Eu criei um perfil novo com Create my Mirror. Depois o usuário tem que ter acesso de novo à tela de inicialização para selecionar um existing mirror ou até criar um segundo." Confirmed for capture the same day, with CR370 as its follow-up.
 

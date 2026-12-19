@@ -3,6 +3,7 @@
 # CR361: Show Why a Tool Failed in the Chat
 
 **Status:** captured 2026-12-08; read against the code, nothing built
+**Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Requested:** on 2026-12-08, in this Journey, while validating CV-020.DS-003: "Create a CR outside this scope for the visual treatment of tools that fail in the chat."
 

@@ -3,6 +3,7 @@
 # CR399: Show How Many Conversations of a Journey Are Unread
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** small, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator opened RS041: the same "not read", at the Journey level directly.

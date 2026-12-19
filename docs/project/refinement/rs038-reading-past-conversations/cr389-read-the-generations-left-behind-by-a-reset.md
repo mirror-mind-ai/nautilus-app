@@ -3,6 +3,7 @@
 # CR389: Read the Generations Left Behind by a Reset
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator opened RS038: after Reset agent context the earlier generations stay behind and cannot be loaded.

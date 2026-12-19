@@ -3,6 +3,7 @@
 # CR392: Repeat Earlier Messages With the Up Arrow
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator opened RS039: the up arrow repeats the last messages.

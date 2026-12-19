@@ -3,6 +3,7 @@
 # CR387: Carry Pi Inside the Installer
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** large, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator discarded CV-011 (Embedded Pi): it described how the app is built and not a value to the person, and the part that may matter, a first opening that downloads nothing, left as a Change Request.

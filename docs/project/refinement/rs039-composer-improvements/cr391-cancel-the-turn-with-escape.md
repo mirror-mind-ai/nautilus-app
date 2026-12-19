@@ -3,6 +3,7 @@
 # CR391: Cancel the Turn With Escape
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** small, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator opened RS039: cancel with Escape.

@@ -3,6 +3,7 @@
 # CR382: See a Journey's Folder Drift and Decide
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator closed CV-017 and said the review of existing Journeys already works: the rest of CV-017.DS-006, its TS-2 and US-2, left the capability as a Change Request.

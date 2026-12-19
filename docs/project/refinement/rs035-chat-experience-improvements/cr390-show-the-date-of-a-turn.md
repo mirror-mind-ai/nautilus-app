@@ -3,6 +3,7 @@
 # CR390: Show the Date of a Turn
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** small, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, by the Navigator: a turn shows only the hour, and the date is missing.

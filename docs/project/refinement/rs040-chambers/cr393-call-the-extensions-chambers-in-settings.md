@@ -3,6 +3,7 @@
 # CR393: Call the Extensions Chambers in Settings
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** small, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator opened RS040: rename the extensions in Settings to chambers; a Journey is a chamber with different views (field, canvas, memory).

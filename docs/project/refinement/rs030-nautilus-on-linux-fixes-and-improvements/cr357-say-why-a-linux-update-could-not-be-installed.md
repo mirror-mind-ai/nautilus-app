@@ -3,6 +3,7 @@
 # CR357: Say Why a Linux Update Could Not Be Installed
 
 **Status:** captured 2026-12-07; nothing built
+**Difficulty (estimated):** small, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Requested:** on 2026-12-07, in this Journey, after the bench run of CV-016.DS-005.US-2: "Capture a proposta das mensagens como CR357 na RS032 (captured, nada construído)".
 

@@ -3,6 +3,7 @@
 # CR385: Refresh the Models From Settings
 
 **Status:** captured 2026-12-19; nothing built
+**Difficulty (estimated):** small, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-19, when the Navigator chose to offer the person a way to ask the app for newer models.
