@@ -93,7 +93,8 @@ and the same chapter reads cleanly on GitHub. The maintenance rule is in force f
 ## Scope
 
 - **TS-1** adds the manual's extension and loads it in a Journey turn, test first; the guard is unchanged.
-- **TS-2** adds the resource and the staging of the shipped part, with the self-containment test.
+- **TS-2** declares the resource in the stable bundle configuration, finds it beside a cargo run's executable, and guards what it
+  holds (placement proposed in the story).
 - **TS-3** writes the skill's text and its description.
 - **TS-4** writes the rule, the `Manual` line and the `covers:` header.
 - **US-2** writes the chapter, from its sources, and the manual's `index.md` that reaches it.
