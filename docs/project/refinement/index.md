@@ -59,6 +59,7 @@ referent when the plan was re-based on 0.3. DS-001's field check was retired, no
 - **RS033 opened (2026-12-19, Navigator):** Voice Fixes and Improvements carries CR326 (moved from RS016), CR378 (Voice on Linux, which was CV-016.DS-006) and CR379 (transcribe by a service API); all three captured, nothing built. The directories and every branch were listed first; CR377 was the last taken.
 - **RS034 opened (2026-12-19, Navigator):** Mirror Home Fixes and Improvements carries CR364 (moved from RS016 and closed `done` on the Navigator's word, validated in production), CR369 and CR370 (moved from RS016, captured). The directories and every branch were listed first; CR379 was the last taken.
 - **RS035 opened and RS016 closed (2026-12-19, Navigator):** Chat Experience Improvements carries CR361 and CR372, moved from RS016, both captured. RS016, the umbrella of ongoing improvements, is closed: its CRs keep their files and their numbers, and new work enters through a story of its own. A second CR360, on the app's own manual skill, captured 2026-12-08, shared its number with the MCP CR360 promoted to CV-020; on 2026-12-19 the Navigator ruled it capability work, not refinement: it was withdrawn from the workbench and its content is now a Technical Story of CV-019.DS-001.
+- **Capabilities closed and the workbench reviewed against the roadmap (2026-12-19, Navigator):** CV-016, CV-017 and CV-020 are Done; what left them is CR380 (RS030) and CR381 to CR383 (RS036, opened for them). RS026, RS028, RS029 and RS031 closed with no open Change Request. A story of a Delivery Story no longer gets a Change Request that repeats it; see the protocol and "When a Capability Closes" in the roadmap index.
 - **RS032 opened (2026-12-06, Navigator), merged into RS030 on 2026-12-18:** Nautilus on Linux: Updates and a Release Route carried the small changes of CV-016.DS-005 (CR352 to CR356), one per story, on the branch `cv-016-nautilus-on-linux`, and CR357, captured from the finding of US-2. CR352 to CR356 are done. The directories and every branch were listed before numbering; CR351 was the last taken.
 - **RS031 opened (2026-12-06, Navigator):** Nautilus on Linux: the Bundle carries the small changes of CV-016.DS-004 (CR347 to CR351), one per story, on the branch `cv-016-nautilus-on-linux`. CR347 to CR351 are done (2026-12-06); DS-004 is closed. CR346 was taken by RS016 while it was being opened.
 - **RS028 is next (2026-11-05, Navigator):** Journey Management moves ahead of RS027. CR199 to CR204 captured; delivery in groups A to D (see RS028); CR099 widened so that no tree operation is blocked by a running turn without a very strong reason.
@@ -234,16 +235,17 @@ executes work.
 | 23 | [RS023](rs023-conversations-as-first-class-workspaces/index.md) | Conversations as First-Class Workspaces | closed |
 | 24 | [RS024](rs024-concurrent-work-inside-one-journey/index.md) | Concurrent Work Inside One Journey | closed |
 | 25 | [RS025](rs025-legible-endings-for-a-turn-that-ends-badly/index.md) | Legible Endings for a Turn That Ends Badly | closed |
-| 26 | [RS026](rs026-after-the-0-3-cutover/index.md) | After the 0.3 Cutover | active |
+| 26 | [RS026](rs026-after-the-0-3-cutover/index.md) | After the 0.3 Cutover | closed |
 | 27 | [RS027](rs027-re-examine-the-older-open-work/index.md) | Re-examine the Older Open Work | closed |
-| 28 | [RS028](rs028-journey-management/index.md) | Journey Management | active |
-| 29 | [RS029](rs029-nautilus-on-linux/index.md) | Nautilus on Linux | active |
+| 28 | [RS028](rs028-journey-management/index.md) | Journey Management | closed |
+| 29 | [RS029](rs029-nautilus-on-linux/index.md) | Nautilus on Linux | closed |
 | 30 | [RS030](rs030-nautilus-on-linux-fixes-and-improvements/index.md) | Nautilus on Linux Fixes and Improvements | active |
-| 31 | [RS031](rs031-nautilus-on-linux-the-bundle/index.md) | Nautilus on Linux: the Bundle | active |
+| 31 | [RS031](rs031-nautilus-on-linux-the-bundle/index.md) | Nautilus on Linux: the Bundle | closed |
 | 32 | RS032 | Merged into [RS030](rs030-nautilus-on-linux-fixes-and-improvements/index.md) on 2026-12-18; the number is not reused | merged |
 | 33 | [RS033](rs033-voice-fixes-and-improvements/index.md) | Voice Fixes and Improvements | active |
 | 34 | [RS034](rs034-mirror-home-fixes-and-improvements/index.md) | Mirror Home Fixes and Improvements | active |
 | 35 | [RS035](rs035-chat-experience-improvements/index.md) | Chat Experience Improvements | active |
+| 36 | [RS036](rs036-journey-and-pi-setup-improvements/index.md) | Journey and Pi Setup Improvements | active |
 
 ## Change Requests
 
@@ -290,6 +292,10 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR325](rs016-ongoing-product-improvements-and-adjustments/cr325-keep-the-arm64-bundle-building-in-ci.md) | RS016 | Keep the arm64 Bundle Building in CI | done | Navigator | merged into `main` as `1bfcac56` (code `88165e66`); closed 2026-12-19 |
 | — | [CR326](rs033-voice-fixes-and-improvements/cr326-add-the-voice-component-to-the-arm64-build.md) | RS033 | Add the Voice Component to the arm64 Build | captured | Navigator | none yet |
 | — | [CR378](rs033-voice-fixes-and-improvements/cr378-voice-on-linux.md) | RS033 | Voice on Linux | captured | Navigator | none yet; was CV-016.DS-006 |
+| — | [CR380](rs030-nautilus-on-linux-fixes-and-improvements/cr380-say-what-linux-is.md) | RS030 | Say What Linux Is | captured | Navigator | none yet; was CV-016.DS-007 |
+| — | [CR381](rs036-journey-and-pi-setup-improvements/cr381-a-journey-icon-from-an-svg.md) | RS036 | A Journey Icon From an SVG | captured | Navigator | none yet; was CV-017.DS-007 |
+| — | [CR382](rs036-journey-and-pi-setup-improvements/cr382-see-a-journeys-folder-drift-and-decide.md) | RS036 | See a Journey's Folder Drift and Decide | captured | Navigator | none yet; was CV-017.DS-006.TS-2 and US-2 |
+| — | [CR383](rs036-journey-and-pi-setup-improvements/cr383-say-what-the-turn-loads-from-the-persons-pi.md) | RS036 | Say What the Turn Loads From the Person's Pi | captured | Navigator | none yet; was CV-020.DS-004 |
 | — | [CR379](rs033-voice-fixes-and-improvements/cr379-transcribe-by-a-service-api-gemini-or-openai-whisper.md) | RS033 | Transcribe by a Service API, Gemini or OpenAI Whisper | captured | Navigator | none yet; a decision is open |
 | — | [CR327](rs016-ongoing-product-improvements-and-adjustments/cr327-open-a-file-by-double-clicking-it-in-the-tree.md) | RS016 | Open a File by Double-Clicking It in the Tree | done | Navigator | merged into `main` as `89557f97`; validated by the Navigator in the dev app |
 | — | [CR341](rs016-ongoing-product-improvements-and-adjustments/cr341-keep-the-end-and-the-motion-of-a-turn-on-the-conversations-line-in-activity.md) | RS016 | Keep the End and the Motion of a Turn on the Conversation's Line in Activity | done | Navigator | merged into `main` as `795cffcf`; validated by the Navigator in the dev app |

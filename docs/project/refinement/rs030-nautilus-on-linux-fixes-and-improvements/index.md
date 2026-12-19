@@ -2,7 +2,7 @@
 
 # RS030 - Nautilus on Linux Fixes and Improvements
 
-**Status:** active, waiting for CR345 and CR357 (captured); every story of DS-003 and DS-005 is done
+**Status:** active, waiting for CR345, CR357 and CR380 (captured); every story of DS-003 and DS-005 is done
 
 ## Framing
 
@@ -29,6 +29,7 @@ This RS is the union, made on 2026-12-18 at the Navigator's word, of RS030 (Naut
 | 355 | [CR355](cr355-see-the-refusals-of-the-linux-update.md): See the Refusals of the Linux Update | done | US-2 of DS-005; validated 2026-12-07 after the bench run R1 to R7; its finding is CR357 |
 | 356 | [CR356](cr356-write-the-linux-release-guide-and-record-the-floor.md): Write the Linux Release Guide and Record the Floor | done | TS-3 of DS-005; validated 2026-12-07 |
 | 357 | [CR357](cr357-say-why-a-linux-update-could-not-be-installed.md): Say Why a Linux Update Could Not Be Installed | captured | found in US-2 of DS-005; nothing built |
+| 380 | [CR380](cr380-say-what-linux-is.md): Say What Linux Is | captured | was CV-016.DS-007; opened when CV-016 closed, 2026-12-19 |
 
 Each CR carries one story, in the order of the plan of its DS: TS-1, TS-2, then US-1 to US-4 for DS-003; TS-1, TS-2, US-1, US-2, TS-3 for DS-005. CR345 and CR357 are not stories: they are findings of US-3 of DS-003 and of US-2 of DS-005, captured on the Navigator's word.
 

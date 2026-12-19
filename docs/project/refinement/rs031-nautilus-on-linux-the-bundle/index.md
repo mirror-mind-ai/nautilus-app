@@ -2,7 +2,7 @@
 
 # RS031 - Nautilus on Linux: the Bundle
 
-**Status:** active
+**Status:** closed 2026-12-19 by the Navigator's approval of the review of the workbench against the roadmap: it held no open Change Request. Its CRs keep their files and numbers.
 
 ## Framing
 

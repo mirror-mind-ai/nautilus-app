@@ -36,6 +36,10 @@ trigger; `promoted` requires a Delivery target. Terminal CRs stay as history. Or
 Git conflicts protect concurrent identity, focus, assignment, status, and narrative
 edits; semantic conflicts stop for Navigator resolution and are never settled from SQLite.
 
+## Stories and Change Requests
+
+A story of a Delivery Story is built and recorded through its own page in the roadmap; it does not get a Change Request that repeats it. A Change Request is for a change that is not a planned story: a correction, an adjustment, or what left a closed capability (see "When a Capability Closes" in the roadmap index). A Refinement Story groups Change Requests by theme, not by Delivery Story.
+
 ## Light Route: a Pull Request That Arrives Complete
 
 Decided by the Navigator on 2026-12-16. A CR that only copies a Pull Request's description (problem,
