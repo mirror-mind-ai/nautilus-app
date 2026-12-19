@@ -14,8 +14,8 @@ with the repository out of reach, and reads the chapter on GitHub from the READM
 
 | Story | Test | Red before |
 |-------|------|-----------|
-| TS-1 | a turn built for a Journey carries `--skill` with the bundled skill's path and no other skill flag; a skill path outside the bundle's resources is refused by the constructor; the assertion on `mirror_runtime_skill_paths` is unchanged; a compaction and every other Pi invocation of the app carry no `--skill`; `--no-skills` is still on every turn | to write |
-| TS-2 | the bundle configuration of each channel still carries `mirror-host/` unchanged and adds the manual resource; the staged resource holds only `guide/`, `reference/`, `troubleshooting/` and `SKILL.md`; it holds no symlink; no relative link of a shipped page leaves the resource | to write |
+| TS-1 | the extension answers `resources_discover` with its own folder and registers nothing else; it is offered only when the resource holds `SKILL.md` beside it; a mediated turn names it beside the person's extensions; no turn carries `"--skill"`; the isolation test is unchanged | yes (3 red), `8634dab1` |
+| TS-2 | the bundle configuration of each channel still carries `mirror-host/` unchanged and adds the manual resource; the staged resource holds only `guide/`, `reference/`, `troubleshooting/`, `SKILL.md` and `extension.mjs`; it holds no symlink; no relative link of a shipped page leaves the resource | to write |
 | TS-3 | `SKILL.md` has a valid name (`nautilus-manual`) and a description over the minimum that says what it does and when it applies; every path in its body exists in the staged resource | to write |
 | TS-4 | `AGENTS.md` names the rule; the first page opens with `covers:` naming files that exist | to write |
 | US-2 | every link of `docs/manual/index.md` and of the chapter resolves, and the chapter cites a source for each fact of Q2, Q3 and Q5 | to write |
@@ -37,5 +37,5 @@ not of the chapter. Then ask something the manual does not cover and see that th
 
 ## Pass and Fail
 
-Fail if any turn carries a skill other than the app's, if the shipped resource holds anything outside its four parts, if an
+Fail if any turn carries `--skill` or a skill other than the app's, if the shipped resource holds anything outside its five parts, if an
 answer states a fact the chapter does not contain, or if the isolation of any turn changed.

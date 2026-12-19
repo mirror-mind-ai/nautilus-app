@@ -1,6 +1,6 @@
 [< DS-001](../index.md)
 
-# CV-019.DS-001.TS-4 — The Maintenance Rule
+# CV-019.DS-001.TS-4 - The Maintenance Rule
 
 **Status:** 🟡 Planned
 **Type:** Technical Story

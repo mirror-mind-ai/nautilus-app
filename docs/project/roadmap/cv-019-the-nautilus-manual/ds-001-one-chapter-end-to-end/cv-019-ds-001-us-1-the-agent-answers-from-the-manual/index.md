@@ -1,6 +1,6 @@
 [< DS-001](../index.md)
 
-# CV-019.DS-001.US-1 — The Agent Answers From the Manual
+# CV-019.DS-001.US-1 - The Agent Answers From the Manual
 
 **Status:** 🟡 Planned
 **Type:** User Story

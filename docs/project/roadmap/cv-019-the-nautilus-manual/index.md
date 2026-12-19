@@ -41,9 +41,10 @@ them at the boundary.
 - **The agent reaches it through one Pi skill,** `nautilus-manual`, whose description says when to use
   it and whose body is the index, with paths relative to the skill's own folder, which is the shipped manual. Nothing is read until a question asks, so no
   turn carries its weight. The alternative, a line in the context `mirror-context.mjs` hands over,
-  would weigh on every turn. The channel needs the test that forbids `"--skill"` to change, as a
-  Technical Story of DS-001 (below), not as a Change Request: the guard moves because this capability
-  needs it to, and it is not an adjustment of the product as it stands.
+  would weigh on every turn. The skill reaches Pi through an extension the app ships beside it
+  (`extension.mjs`, answering Pi's `resources_discover` with its own folder), the way the usage limits
+  already reach Pi, so no turn carries `--skill` and the guard that forbids it stays as it is
+  (Technical Story of DS-001, below).
 - **The shipped part is self-contained:** no relative link leaves it (what leaves becomes a GitHub
   URL), no path of a person's machine, nothing about credential custody, nothing copied from the
   Core's documentation.
@@ -90,31 +91,26 @@ After DS-001, DS-002 and DS-003 can run together; DS-004 and DS-005 need only th
 structure DS-001 fixes; DS-006 closes the arc. DS-007 translates what the English has settled, so it starts
 after DS-003 and follows each English story that comes after it.
 
-## Technical Story of DS-001: the `--skill` Guard
+## Technical Story of DS-001: the Channel Without a Flag
 
 Recorded here, not in the workbench (Navigator, 2026-12-19: the skill is part of the capability).
-Planned as [CV-019.DS-001.TS-1](ds-001-one-chapter-end-to-end/cv-019-ds-001-ts-1-the-skill-guard/index.md). One finding of
-the planning: every turn already carries `--no-skills`, and Pi documents that explicit `--skill` paths still load with it, so
-the skill can be added without lifting the isolation.
+Planned as [CV-019.DS-001.TS-1](ds-001-one-chapter-end-to-end/cv-019-ds-001-ts-1-the-channel-without-a-flag/index.md).
 
-`src-tauri/src/main.rs`, in `every_pi_turn_is_built_isolated_in_the_0_3_home` (around line 17541, read on
-2026-12-08), asserts two things: that the function that handed Mirror's Python-era skills to Pi is gone
-(`mirror_runtime_skill_paths`), and that `"--skill"` appears nowhere in the source. The first protects the
-isolation of a turn from Mirror's skills. The second also forbids a skill the app ships itself, so it
-cannot stand once the skill is the channel, and it must not be worked around: it is what keeps a
-Python-era skill from loading again.
+`src-tauri/src/main.rs`, in `every_pi_turn_is_built_isolated_in_the_0_3_home`, asserts that the function
+that handed Mirror's Python-era skills to Pi is gone (`mirror_runtime_skill_paths`) and that `"--skill"`
+appears nowhere in the source. It was first thought that the second assertion had to be narrowed for the
+app's own skill. Reading Pi 1.4.0 on 2026-12-19 showed another way, which DS-001 takes:
 
-- **Narrow the second assertion to what it protects.** A turn may carry `--skill` for exactly one path,
-  the app's own `nautilus-manual` skill, resolved from the bundle's resources, and for no other. The test
-  asserts both halves: the flag appears only through one named function, and the path it passes is under
-  the app's resource directory, never under a home, a Pi agent directory or a Mirror folder.
-- **Keep the first assertion as it is.** A compaction does not carry the skill, since it answers no
-  question; a test holds that.
-- **The skill grants reading of the manual and nothing else:** no tool, no write, no network.
-- **If Pi can load a skill without the flag** (an extension that registers it, as `mirror-context.mjs` is
-  loaded), prefer that and leave the test untouched. DS-001 reads Pi's loader before any change here.
-- **Test first:** a turn built for a Journey carries `--skill` with the bundled skill's path and nothing
-  else; a skill path outside the resources is refused by the constructor.
+- **An extension can hand Pi skill paths.** Pi fires `resources_discover` after the session starts, and
+  an extension may answer it with `skillPaths`; the loader adds them even under `--no-skills`, which still
+  stops discovery (`resource-loader.js`, `extendResources`; read, not run). The app already loads its own
+  extensions this way (`usage-limits.mjs`, `mirror-context.mjs`).
+- **So the guard stays as it is,** both assertions, and a test of DS-001 says again that no turn carries
+  `"--skill"`.
+- **The extension does one thing:** it answers `resources_discover` with the folder it lives in, which is
+  the shipped manual, and registers nothing else: no tool, no command, no other event.
+- **A turn loads it only when the resource holds the skill beside it,** and a bundle without the resource
+  runs the turn as before.
 - This is not authorization to load any other skill, Mirror's or the person's.
 
 ## Keeping the Manual True

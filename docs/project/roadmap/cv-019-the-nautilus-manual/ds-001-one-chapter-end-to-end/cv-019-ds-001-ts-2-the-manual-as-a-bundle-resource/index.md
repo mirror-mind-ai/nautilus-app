@@ -1,6 +1,6 @@
 [< DS-001](../index.md)
 
-# CV-019.DS-001.TS-2 — The Manual as a Bundle Resource
+# CV-019.DS-001.TS-2 - The Manual as a Bundle Resource
 
 **Status:** 🟡 Planned
 **Type:** Technical Story
@@ -16,8 +16,8 @@ So that the manual is read from the install and not from the repository.
 
 ## Outcome
 
-Each channel's bundle carries `nautilus-manual/` beside `mirror-host/`: `SKILL.md` at its root and the shipped parts
-(`guide/`, `reference/`, `troubleshooting/`) beside it. `technical/` and the translations stay out.
+Each channel's bundle carries `nautilus-manual/` beside `mirror-host/`: `SKILL.md` and `extension.mjs` at its root and
+the shipped parts (`guide/`, `reference/`, `troubleshooting/`) beside them. `technical/` and the translations stay out.
 
 ## Acceptance Behavior
 
@@ -28,7 +28,7 @@ Then it still carries mirror-host/ unchanged and adds the manual resource
 
 Given the staged resource
 When it is read
-Then it holds only SKILL.md and the shipped parts, no symlink, and no relative link of a shipped page leaves it
+Then it holds only SKILL.md, extension.mjs and the shipped parts, no symlink, and no relative link of a shipped page leaves it
 
 Given the pinned runtime
 When the manual changes

@@ -1,6 +1,6 @@
 [< DS-001](../index.md)
 
-# CV-019.DS-001.TS-3 — The `nautilus-manual` Skill
+# CV-019.DS-001.TS-3 - The `nautilus-manual` Skill
 
 **Status:** 🟡 Planned
 **Type:** Technical Story

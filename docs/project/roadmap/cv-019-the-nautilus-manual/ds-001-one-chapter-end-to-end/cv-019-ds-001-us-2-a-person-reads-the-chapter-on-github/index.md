@@ -1,6 +1,6 @@
 [< DS-001](../index.md)
 
-# CV-019.DS-001.US-2 — A Person Reads the Chapter on GitHub
+# CV-019.DS-001.US-2 - A Person Reads the Chapter on GitHub
 
 **Status:** 🟡 Planned
 **Type:** User Story
