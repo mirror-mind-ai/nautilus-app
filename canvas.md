@@ -5,6 +5,9 @@
 | Item | Estado |
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
+| **RS038 · Reading Past Conversations** | 🔄 ativa · 2 captured · nada construído |
+| ↳　CR388 · Load Earlier Chapters One at a Time | 🟡 captured · hoje carrega tudo de uma vez |
+| ↳　CR389 · Read the Generations Left Behind by a Reset | 🟡 captured · só leitura, fora da geração ativa |
 | **RS037 · Journey Fixes and Improvements** | 🔄 ativa · 1 captured · nada construído |
 | ↳　CR382 · See a Journey's Folder Drift and Decide | 🟡 captured · sem caso de pasta fora do lugar visto ainda |
 | **RS036 · Pi Fixes and Improvements** | 🔄 ativa · 5 captured · nada construído · só o Pi |

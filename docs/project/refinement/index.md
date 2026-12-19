@@ -60,6 +60,7 @@ referent when the plan was re-based on 0.3. DS-001's field check was retired, no
 - **RS034 opened (2026-12-19, Navigator):** Mirror Home Fixes and Improvements carries CR364 (moved from RS016 and closed `done` on the Navigator's word, validated in production), CR369 and CR370 (moved from RS016, captured). The directories and every branch were listed first; CR379 was the last taken.
 - **RS035 opened and RS016 closed (2026-12-19, Navigator):** Chat Experience Improvements carries CR361 and CR372, moved from RS016, both captured. RS016, the umbrella of ongoing improvements, is closed: its CRs keep their files and their numbers, and new work enters through a story of its own. A second CR360, on the app's own manual skill, captured 2026-12-08, shared its number with the MCP CR360 promoted to CV-020; on 2026-12-19 the Navigator ruled it capability work, not refinement: it was withdrawn from the workbench and its content is now a Technical Story of CV-019.DS-001.
 - **RS036 narrowed to Pi and RS037 opened (2026-12-19, Navigator):** RS036 became Pi Fixes and Improvements (CR383 to CR387; CR381 dismissed, the Navigator saying it already works). RS037, Journey Fixes and Improvements, opened with CR382, moved from RS036.
+- **RS038 opened (2026-12-19, Navigator):** Reading Past Conversations, with CR388 (earlier chapters one at a time) and CR389 (the generations a reset leaves behind), both captured from the Navigator's request and read against the code.
 - **Capabilities closed and the workbench reviewed against the roadmap (2026-12-19, Navigator):** CV-016, CV-017 and CV-020 are Done; what left them is CR380 (RS030) and CR381 to CR383 (RS036, opened for them). RS026, RS028, RS029 and RS031 closed with no open Change Request. A story of a Delivery Story no longer gets a Change Request that repeats it; see the protocol and "When a Capability Closes" in the roadmap index.
 - **RS032 opened (2026-12-06, Navigator), merged into RS030 on 2026-12-18:** Nautilus on Linux: Updates and a Release Route carried the small changes of CV-016.DS-005 (CR352 to CR356), one per story, on the branch `cv-016-nautilus-on-linux`, and CR357, captured from the finding of US-2. CR352 to CR356 are done. The directories and every branch were listed before numbering; CR351 was the last taken.
 - **RS031 opened (2026-12-06, Navigator):** Nautilus on Linux: the Bundle carries the small changes of CV-016.DS-004 (CR347 to CR351), one per story, on the branch `cv-016-nautilus-on-linux`. CR347 to CR351 are done (2026-12-06); DS-004 is closed. CR346 was taken by RS016 while it was being opened.
@@ -248,6 +249,7 @@ executes work.
 | 35 | [RS035](rs035-chat-experience-improvements/index.md) | Chat Experience Improvements | active |
 | 36 | [RS036](rs036-pi-fixes-and-improvements/index.md) | Pi Fixes and Improvements | active |
 | 37 | [RS037](rs037-journey-fixes-and-improvements/index.md) | Journey Fixes and Improvements | active |
+| 38 | [RS038](rs038-reading-past-conversations/index.md) | Reading Past Conversations | active |
 
 ## Change Requests
 
@@ -302,6 +304,8 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR385](rs036-pi-fixes-and-improvements/cr385-refresh-the-models-from-settings.md) | RS036 | Refresh the Models From Settings | captured | Navigator | none yet |
 | — | [CR386](rs036-pi-fixes-and-improvements/cr386-reinstall-pi-by-itself-when-the-app-moves-its-pin.md) | RS036 | Reinstall Pi by Itself When the App Moves Its Pin | captured | Navigator | none yet |
 | — | [CR387](rs036-pi-fixes-and-improvements/cr387-carry-pi-inside-the-installer.md) | RS036 | Carry Pi Inside the Installer | captured | Navigator | none yet; was CV-011 |
+| — | [CR388](rs038-reading-past-conversations/cr388-load-earlier-chapters-one-at-a-time.md) | RS038 | Load Earlier Chapters One at a Time | captured | Navigator | none yet |
+| — | [CR389](rs038-reading-past-conversations/cr389-read-the-generations-left-behind-by-a-reset.md) | RS038 | Read the Generations Left Behind by a Reset | captured | Navigator | none yet |
 | — | [CR379](rs033-voice-fixes-and-improvements/cr379-transcribe-by-a-service-api-gemini-or-openai-whisper.md) | RS033 | Transcribe by a Service API, Gemini or OpenAI Whisper | captured | Navigator | none yet; a decision is open |
 | — | [CR327](rs016-ongoing-product-improvements-and-adjustments/cr327-open-a-file-by-double-clicking-it-in-the-tree.md) | RS016 | Open a File by Double-Clicking It in the Tree | done | Navigator | merged into `main` as `89557f97`; validated by the Navigator in the dev app |
 | — | [CR341](rs016-ongoing-product-improvements-and-adjustments/cr341-keep-the-end-and-the-motion-of-a-turn-on-the-conversations-line-in-activity.md) | RS016 | Keep the End and the Motion of a Turn on the Conversation's Line in Activity | done | Navigator | merged into `main` as `795cffcf`; validated by the Navigator in the dev app |
