@@ -7,10 +7,14 @@
 
 use std::path::{Path, PathBuf};
 
+const MANUAL_DIR: &str = "nautilus-manual";
+const EXTENSION_FILE: &str = "extension.mjs";
+
 /// The extension of the manual, when the resource holds the skill beside it.
 pub(crate) fn manual_skill_extension(resources_dir: &Path) -> Option<PathBuf> {
-    let _ = resources_dir;
-    None
+    let manual = resources_dir.join(MANUAL_DIR);
+    let extension = manual.join(EXTENSION_FILE);
+    (extension.is_file() && manual.join("SKILL.md").is_file()).then_some(extension)
 }
 
 #[cfg(test)]

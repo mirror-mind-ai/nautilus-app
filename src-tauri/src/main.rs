@@ -9314,6 +9314,13 @@ fn run_pi_process_unguarded(
             args.push("--extension".to_string());
             args.push(extension.to_string_lossy().into_owned());
         }
+        // CV-019.DS-001: the manual of the installed app, as a skill its own extension hands Pi, so the
+        // turn keeps `--no-skills` and carries no `--skill`. A bundle without it runs the turn as before.
+        let resources = std::env::current_exe().ok().and_then(|exe| crate::platform::bundled_resources_dir(&exe, RuntimeChannel::active().product_name()));
+        if let Some(extension) = resources.and_then(|dir| manual_skill::manual_skill_extension(&dir)) {
+            args.push("--extension".to_string());
+            args.push(extension.to_string_lossy().into_owned());
+        }
         start_timer.mark("extensions");
     }
     // CV-010.DS-005 slice 3d: Mirror's context before the model, never in place of the turn. The
