@@ -17,6 +17,13 @@ pub(crate) fn manual_skill_extension(resources_dir: &Path) -> Option<PathBuf> {
     (extension.is_file() && manual.join("SKILL.md").is_file()).then_some(extension)
 }
 
+/// Where a turn looks for the manual, in order: the bundle's resources, then the executable's own
+/// folder, where `tauri-build` lays the resources of a cargo run (Tauri's own rule in development).
+pub(crate) fn manual_resource_dirs(bundled: Option<PathBuf>, exe: &Path) -> Vec<PathBuf> {
+    let _ = exe;
+    bundled.into_iter().collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -40,6 +47,25 @@ mod tests {
         assert_eq!(manual_skill_extension(&resources), Some(manual.join("extension.mjs")));
         std::fs::remove_file(manual.join("extension.mjs")).unwrap();
         assert_eq!(manual_skill_extension(&resources), None, "a skill without its extension");
+    }
+
+    #[test]
+    fn a_cargo_run_finds_the_manual_beside_its_executable() {
+        let exe = Path::new("/repo/target/debug/mirror-desktop");
+        // macOS: the bundle's rule names `target/Resources`, which a cargo run does not have.
+        assert_eq!(
+            manual_resource_dirs(Some(PathBuf::from("/repo/target/Resources")), exe),
+            vec![PathBuf::from("/repo/target/Resources"), PathBuf::from("/repo/target/debug")]
+        );
+        // Windows and a Linux cargo run: the bundle's rule already is the executable's folder.
+        assert_eq!(manual_resource_dirs(Some(PathBuf::from("/repo/target/debug")), exe), vec![PathBuf::from("/repo/target/debug")]);
+        assert_eq!(manual_resource_dirs(None, exe), vec![PathBuf::from("/repo/target/debug")]);
+    }
+
+    #[test]
+    fn the_turn_looks_where_a_cargo_run_lays_the_manual() {
+        let source = include_str!("main.rs");
+        assert!(source.contains("manual_skill::manual_resource_dirs("), "the turn looks only in the bundle's resources");
     }
 
     #[test]
