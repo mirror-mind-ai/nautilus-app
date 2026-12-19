@@ -20,8 +20,11 @@ pub(crate) fn manual_skill_extension(resources_dir: &Path) -> Option<PathBuf> {
 /// Where a turn looks for the manual, in order: the bundle's resources, then the executable's own
 /// folder, where `tauri-build` lays the resources of a cargo run (Tauri's own rule in development).
 pub(crate) fn manual_resource_dirs(bundled: Option<PathBuf>, exe: &Path) -> Vec<PathBuf> {
-    let _ = exe;
-    bundled.into_iter().collect()
+    let mut dirs: Vec<PathBuf> = bundled.into_iter().collect();
+    if let Some(folder) = exe.parent().filter(|folder| !dirs.iter().any(|dir| dir == folder)) {
+        dirs.push(folder.to_path_buf());
+    }
+    dirs
 }
 
 #[cfg(test)]

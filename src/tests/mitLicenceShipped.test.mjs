@@ -12,7 +12,11 @@ const stableConfig = JSON.parse(read(join(tauriDir, "tauri.conf.json")));
 describe("the MIT licence ships with the app", () => {
   it("is a resource of every build, under the name it has in the repository", () => {
     const resources = stableConfig.bundle.resources;
-    expect(resources).toEqual({ "../LICENSE": "LICENSE" });
+    expect(resources["../LICENSE"]).toBe("LICENSE");
+    // Beside it, only the manual (CV-019.DS-001.TS-2, guarded in `manualResource.test.mjs`).
+    for (const [source, target] of Object.entries(resources).filter(([source]) => source !== "../LICENSE")) {
+      expect(target.startsWith("nautilus-manual/"), source).toBe(true);
+    }
     expect(read("LICENSE")).toMatch(/^MIT License/);
   });
 
