@@ -2,7 +2,7 @@
 
 # CR401: Give the Briefing a View of Its Own, First Among the Maps
 
-**Status:** in_progress 2026-12-19; pulled, worktree cut, nothing built yet
+**Status:** in_progress 2026-12-19; built on branch `cr401-briefing-as-a-view` (`f4bf4c7b`), awaiting the Navigator's validation
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** branch `cr401-briefing-as-a-view`, worktree `~/.cache/nautilus-cr401`
@@ -31,4 +31,15 @@ Add the Briefing as the first view of Maps with its own persisted id, move the b
 ## Pulled (2026-12-19)
 
 Read in the code before building: the Field keeps the briefing as a state (`briefingSelected`, starting `true`), a ◈ button in its navigation, a `briefing` place in its history and in the remembered view (`journeyViewMemory.ts`), a reader (`BriefingDocument`) with the "Set up this Journey again…" action, and the reload that asks Mirror again. The reading of the briefing in `App.tsx` is already tied to the Field's surface (`artifactsSurfaceSelected`). Proposed answers to the open questions, awaiting the Navigator: no Settings switch (Mirror's data, as the Memory); the Field opens on the folder's root; a Journey without a folder shows the Briefing and a Field that says it has no folder; old remembered `briefing` places are read as the root; "Set up this Journey again…" moves with the briefing.
+
+## Built (2026-12-19)
+
+The Navigator accepted the five proposed answers. Test first: `src/tests/cr401BriefingView.test.tsx` (8), failing before the change.
+
+- **A view of its own:** surface id `briefing` (label "Journey Briefing", ◈), first after the Conversation, with no Settings switch; the panel is `src/app/JourneyBriefingPanel.tsx` (the document, the check, "Set up this Journey again", a quiet line "Kept by Mirror for this Journey, not a workspace file" and a reload of its own). The reading of the briefing follows the new view as well as the Field's.
+- **The Field:** no ◈ button, no briefing place, no briefing path; it opens on the folder's root (`startFieldHistory` starts on `ROOT_PLACE`), and a remembered `briefing` place is read as the root. The Field's reload no longer asks Mirror for the briefing. Settings describes the Agentic Field as the files in the workspace.
+- **Tests moved:** the tests written against the Field's briefing props now draw the new panel through `src/tests/support/briefingSurface.tsx`; the Field tests that asserted the ◈ button, the briefing path and the briefing as the starting place say the opposite now.
+- **Journey without a folder:** not changed by this CR; the Field says what it said before (its tree read fails with its own message). Not looked at in the running app.
+
+Suite in a clean environment: 480 files, 4162 tests passed. `npm run build`: passed. Not seen running by the agent.
 
