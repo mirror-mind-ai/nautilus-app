@@ -79,3 +79,14 @@ the `wrong-arch` dispatch is red at the check. None of it runs until the branch 
 Once the branch is pushed, with the Navigator's word: a pull request that touches a file under the paths runs the job and it
 passes; a pull request that touches only documents does not run it; a manual dispatch still produces the zip and its checksum;
 and the `wrong-arch` dispatch is red at the check.
+
+## Run on GitHub (2026-12-19)
+
+The Navigator said to do it. The branch was pushed (it had never been) and pull request #54 opened to `main`, not to be merged before he closes the CR. Observed with `gh`, on the branch at `88165e66`:
+
+- **A pull request under a listed path runs the job:** `macOS arm64 bundle` ran on #54 and passed.
+- **A documents-only pull request does not run it:** a probe pull request, with one line added to a document and the branch above as its base, ran `macOS` and `Windows` and no `macOS arm64 bundle`. The probe was closed and its branch deleted.
+- **A manual dispatch still produces the zip and its checksum:** passed, and the run left the artifact `nautilus-eval-arm64-test-bundle`.
+- **The `wrong-arch` dispatch is red at the check:** the run failed at "Check the bundle before it is signed or packed", after the build step passed and before the pack.
+
+Not run: a push to `main` (the trigger exists in the file and is asserted by test; it is first seen when this merges). The CR stays `in_progress` until the Navigator closes it.
