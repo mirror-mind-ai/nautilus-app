@@ -19,7 +19,7 @@ function themeToken(theme: string, token: string): string {
 }
 
 const lightRule = (() => {
-  const start = cssSource.indexOf("/* CR286: the Journey memory panel in the light themes.");
+  const start = cssSource.indexOf("/* CR286: the Journey memory in the light themes.");
   return start < 0 ? "" : cssSource.slice(start, cssSource.indexOf("/* CR286 end */", start));
 })();
 
@@ -29,18 +29,18 @@ describe("CR286: the Journey memory panel reads in the light themes", () => {
   });
 
   it("gives the panel, its secondary text and its content the theme's ink", () => {
-    expect(lightRule).toMatch(/\.journey-memory-panel\s*\{[^}]*color:\s*var\(--light-text\);/);
+    // CR394: a view with no card, so the rule gives the view its ink and no surface of its own.
+    expect(lightRule).toMatch(/\.journey-memory\s*\{\s*color:\s*var\(--light-text\);/);
     expect(lightRule).toMatch(/\.journey-memory-content\s*\{\s*color:\s*var\(--light-text\);/);
-    for (const selector of [".journey-memory-head span", ".journey-memory-foot", ".journey-memory-empty", ".journey-memory-group h3 small", ".journey-memory-meta"]) {
+    for (const selector of [".journey-memory-subject", ".journey-memory-note", ".journey-memory-empty", ".journey-memory-group h3 small", ".journey-memory-meta"]) {
       expect(lightRule).toContain(selector);
     }
     expect(lightRule).toMatch(/\.journey-memory-meta\s*\{\s*color:\s*var\(--light-muted\);/);
   });
 
-  it("draws the item, tag and foot rules in the theme's border colours, not in white", () => {
+  it("draws the item and tag rules in the theme's border colours, not in white", () => {
     expect(lightRule).toMatch(/\.journey-memory-item\s*\{[^}]*border-color:\s*var\(--light-soft-border\);/);
     expect(lightRule).toMatch(/\.journey-memory-tag\s*\{\s*border-color:\s*var\(--light-border\);/);
-    expect(lightRule).toMatch(/\.journey-memory-foot\s*\{\s*border-top-color:\s*var\(--light-soft-border\);/);
     expect(lightRule).not.toContain("255, 255, 255");
   });
 

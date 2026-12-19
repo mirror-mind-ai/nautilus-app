@@ -23,7 +23,6 @@ function render(overrides: Partial<Parameters<typeof JourneyMemoryPanel>[0]> = {
       conversationTargetOf={() => undefined}
       onOpenConversation={vi.fn()}
       onReload={vi.fn()}
-      onClose={vi.fn()}
       locale="en-US"
       {...overrides}
     />,
@@ -40,7 +39,8 @@ describe("the Journey memory panel, drawn", () => {
     expect(html).toContain('<span class="journey-memory-tag">coach</span>');
     expect(html).toContain('<span class="journey-memory-tag">pattern</span>');
     expect(html).not.toContain('<span class="journey-memory-tag">decision</span>');
-    expect(html).toContain("These are the memories Mirror hands to the agent");
+    // CR394: what the memories are is said in the empty state only, no longer in a footer.
+    expect(render()).toContain("These are the memories Mirror hands to the agent");
   });
 
   it("offers the conversation only when the app knows where it is, and the whole text only when it was cut", () => {
@@ -62,17 +62,18 @@ describe("the Journey memory panel, drawn", () => {
 });
 
 describe("how the app is wired to it", () => {
+  // CR394: the menu item stayed as a shortcut to the Journey Memory view.
   it("offers View Journey Memory… in the ⋯ menu, after Chapters and before the separator", () => {
     const menu = appSource.slice(appSource.indexOf("CR190: Chapters moved here"), appSource.indexOf("Reset agent context…"));
     expect(menu).toMatch(/Chapters…[\s\S]*View Journey Memory…[\s\S]*<div className="journey-menu-separator" role="separator" \/>/);
     expect(menu).toContain('aria-label="View Journey memory"');
-    expect(menu).toContain("setJourneyMemoryOpen((open) => !open)");
+    expect(menu).toContain('setSelectedOperationalSurface("memory")');
   });
 
-  it("reads only while the panel is open, draws the panel in the conversation column, and leads to the conversation of origin", () => {
-    expect(appSource).toContain("if (!runtimeBindingReady || !selectedJourney || !registryLoaded || !journeyMemoryOpen) return;");
+  it("reads only while the view is shown, draws the panel in its own view, and leads to the conversation of origin", () => {
+    expect(appSource).toContain("if (!runtimeBindingReady || !selectedJourney || !registryLoaded || !memorySurfaceSelected) return;");
     expect(appSource).toContain("void readJourneyMemories(journeyId)");
-    expect(appSource).toMatch(/className="chat-stream"[\s\S]*\{journeyMemoryOpen \? \(\s*<JourneyMemoryPanel/);
+    expect(appSource).toMatch(/\{memorySurfaceSelected \? \(\s*<section id="operational-memory-panel"[\s\S]{0,200}<JourneyMemoryPanel/);
     expect(appSource).toContain("conversationTargetOf={(memory) => memoryConversationTarget(");
     expect(appSource).toContain('journeyThreadState.kind === "ready" ? journeyThreadState.thread.generations.map((generation) => generation.mirrorConversationId) : [],');
     const route = appSource.slice(appSource.indexOf("function openJourneyMemoryConversation"), appSource.indexOf("function focusComposer"));

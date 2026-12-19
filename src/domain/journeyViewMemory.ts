@@ -6,7 +6,7 @@ import type { FieldPlace } from "./fieldHistory";
 // A place is a path, never a node, for the reason `fieldHistory` gives: the tree is read again.
 
 const ALTITUDES = ["operational", "tactical", "strategic"] as const;
-const OPERATIONAL_SURFACES = ["chat", "artifacts", "canvas", "ariad"] as const;
+const OPERATIONAL_SURFACES = ["chat", "artifacts", "canvas", "memory", "ariad"] as const;
 
 /** Bounded like its neighbours in the preference file, so that it cannot grow without limit. */
 export const MAX_REMEMBERED_VIEW_JOURNEYS = 256;

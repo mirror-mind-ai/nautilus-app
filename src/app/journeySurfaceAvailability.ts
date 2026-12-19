@@ -12,6 +12,7 @@ export const journeySurfaceAvailability = Object.freeze({
     chat: true,
     artifacts: true,
     canvas: true,
+    memory: true,
     ariad: false,
   },
 } as const satisfies {

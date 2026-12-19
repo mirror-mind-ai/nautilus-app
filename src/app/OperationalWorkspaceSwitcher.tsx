@@ -1,7 +1,7 @@
 import { isOperationalSurfaceShown } from "./journeySurfaceAvailability";
 import { DEFAULT_APP_EXTENSIONS, type AppExtensions } from "../domain/appExtensions";
 
-export type OperationalSurface = "chat" | "artifacts" | "canvas" | "ariad";
+export type OperationalSurface = "chat" | "artifacts" | "canvas" | "memory" | "ariad";
 
 type OperationalWorkspaceSwitcherProps = {
   value: OperationalSurface;
@@ -23,6 +23,9 @@ const operationalSurfaces = [
   // not named by genre. Context Map answers what entered this Conversation; Agent’s Canvas shows
   // whatever the Journey decided deserves to be drawn.
   { id: "canvas", label: "Agent Canvas", icon: "▤", iconName: "canvas" },
+  // CR394 (RS040): what Mirror kept from the Journey, moved out of the ⋯ menu to sit with the Field
+  // and the Canvas, the last of the Maps. It is Mirror's data, not an extension, so it has no switch.
+  { id: "memory", label: "Journey Memory", icon: "◇", iconName: "memory" },
   { id: "ariad", label: "Ariad", icon: "△", iconName: "ariad" },
 ] as const satisfies readonly {
   id: OperationalSurface;
