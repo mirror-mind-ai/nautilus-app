@@ -33,6 +33,7 @@ mod pi_rpc;
 mod run_loop_guard;
 mod pi_toolchain;
 mod pi_turn_verification;
+mod manual_skill;
 mod runtime_channel;
 mod turn_journal;
 mod turn_start_timing;
