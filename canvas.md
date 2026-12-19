@@ -32,8 +32,8 @@
  │   ├─ 🟡 US-1 · O agente responde a partir do manual · Q2, Q3 e Q5 num build de dev
  │   ├─ 🟡 US-2 · Uma pessoa lê o capítulo no GitHub · falta escrevê-lo
  │   ├─ 🔵 TS-1 · O canal sem flag · construída na branch, nenhum bundle a carrega ainda
- │   ├─ 🔵 TS-2 · O manual como recurso do bundle · testes vermelhos, aguarda o aval do lugar do manual
- │   ├─ 🟡 TS-3 · A skill nautilus-manual · depende de TS-1 e TS-2
+ │   ├─ 🔵 TS-2 · O manual como recurso do bundle · construída na branch, nenhum app aberto com ela
+ │   ├─ 🟡 TS-3 · A skill nautilus-manual · desbloqueada, SKILL.md mínimo no lugar
  │   └─ 🟡 TS-4 · A regra de manutenção · falta o AGENTS.md
  ├─ 🟡 DS-002 · The Questions Settled
  ├─ 🟡 DS-003 · The User Guide

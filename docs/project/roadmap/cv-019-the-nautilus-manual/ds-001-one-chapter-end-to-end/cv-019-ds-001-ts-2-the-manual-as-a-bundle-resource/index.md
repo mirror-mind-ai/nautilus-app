@@ -2,7 +2,7 @@
 
 # CV-019.DS-001.TS-2 - The Manual as a Bundle Resource
 
-**Status:** 🔵 In progress: red tests in `dfd9e2d0`; the placement below awaits the Navigator's word
+**Status:** ✅ Built on the branch (`8f85d5fb`), not yet in `main`. Placement approved by the Navigator on 2026-12-19.
 **Type:** Technical Story
 
 ---
@@ -40,7 +40,7 @@ Then no pin receipt changes
 - The entries in the stable bundle configuration, the lookup of a cargo run, and the self-containment tests. No staging step
   (see the placement below).
 
-## Where the Manual Is Laid (proposed, 2026-12-19)
+## Where the Manual Is Laid (approved, 2026-12-19)
 
 **Read in the code.** The runtime reaches a packaged app through one call, `prepareBundledBuild` in
 `scripts/mirror_host_pin.mjs`, used by both build routes (`mirror_desktop_channel.mjs` for `build*`, `alpha_build.mjs`): it
@@ -51,7 +51,7 @@ merge patch over `tauri.conf.json`, whose own resources hold only `../LICENSE`. 
 executable of every cargo build (`target/debug/LICENSE` is there), which is also where Tauri's own resource folder is in
 development. The app's `platform::bundled_resources_dir` repeats only the packaged rule, which on macOS names `target/Resources`.
 
-**Proposed.**
+**Approved** ("Aprovo o lugar do manual como proposto").
 
 - **The manual is declared once, in `tauri.conf.json`,** as a map: `_skill/SKILL.md` and `_skill/extension.mjs` to the root of
   `nautilus-manual/`, and each shipped part that exists (`guide/` first; `reference/` and `troubleshooting/` with their stories)
@@ -66,7 +66,28 @@ development. The app's `platform::bundled_resources_dir` repeats only the packag
   resources hold only the licence, changes with this story.
 - **A real `SKILL.md` must exist for any build to succeed,** so TS-2 lays a minimal one (name and description) and TS-3 writes it.
 
-**Not decided here.** Whether the Windows install smoke checks the installed manual, as it checks the licence.
+**Left for later** (the Navigator, 2026-12-19): the Windows install smoke checking the installed manual, as it checks the licence.
+
+## What Was Built (2026-12-19)
+
+On the branch `cv-019-the-nautilus-manual`: the red tests in `dfd9e2d0`, the change in `8f85d5fb`.
+
+- `tauri.conf.json` maps `../docs/manual/_skill/SKILL.md` and `../docs/manual/_skill/extension.mjs` to the root of
+  `nautilus-manual/`. No shipped part exists yet, so none is declared; `guide/` is added with the chapter (US-2).
+- `manual_resource_dirs` gives the bundle's resources, then the executable's folder when it differs; the turn takes the first
+  that offers the skill.
+- `docs/manual/_skill/SKILL.md` is a minimal one, valid for Pi (name and description), saying the chapters are not written yet.
+- `mitLicenceShipped.test.mjs` now asserts the licence is a resource and that everything beside it is the manual.
+
+**Run**, in a clean environment with a scratch `HOME`. Seen after the cargo build: `target/debug/nautilus-manual/` holds
+`SKILL.md` and `extension.mjs`, laid by `tauri-build`. The whole Rust suite: 717 passed, 0 failed, 15 ignored. The whole
+frontend suite, run three times: the first 4137 passed and 5 failed in four files (`cv010DevTsHome`, `cv010Phase3AccountCheck`,
+`cv010PiInstall`, `cv013Ds003CarryState`), which pass alone, 40 of 40; the third 4142 passed, 13 skipped, 0 failed (the
+second's summary was not kept). The failing set changes from run to run (TS-1 met a different one), which reads as load on the
+machine, not as this change; not investigated.
+
+**What this does not show.** No packaged app has been built with the resource, and no dev app has been opened: that Pi lists the
+skill in a turn is still unseen. US-1 sees it.
 
 ## Out Of Scope
 
