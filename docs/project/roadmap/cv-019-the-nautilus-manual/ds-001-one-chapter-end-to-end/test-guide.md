@@ -14,7 +14,7 @@ with the repository out of reach, and reads the chapter on GitHub from the READM
 
 | Story | Test | Red before |
 |-------|------|-----------|
-| TS-1 | the extension answers `resources_discover` with its own folder and registers nothing else; it is offered only when the resource holds `SKILL.md` beside it; a mediated turn names it beside the person's extensions; no turn carries `"--skill"`; the isolation test is unchanged | yes (3 red), `8634dab1` |
+| TS-1 | the extension answers `resources_discover` with its own folder and registers nothing else; it is offered only when the resource holds `SKILL.md` beside it; a mediated turn names it beside the person's extensions; no turn carries `"--skill"`; the isolation test is unchanged | yes (3 red, `8634dab1`), green in `593216ac` |
 | TS-2 | the bundle configuration of each channel still carries `mirror-host/` unchanged and adds the manual resource; the staged resource holds only `guide/`, `reference/`, `troubleshooting/`, `SKILL.md` and `extension.mjs`; it holds no symlink; no relative link of a shipped page leaves the resource | to write |
 | TS-3 | `SKILL.md` has a valid name (`nautilus-manual`) and a description over the minimum that says what it does and when it applies; every path in its body exists in the staged resource | to write |
 | TS-4 | `AGENTS.md` names the rule; the first page opens with `covers:` naming files that exist | to write |

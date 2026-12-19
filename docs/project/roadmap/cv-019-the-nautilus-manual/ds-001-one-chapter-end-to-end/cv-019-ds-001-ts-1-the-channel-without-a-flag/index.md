@@ -2,7 +2,7 @@
 
 # CV-019.DS-001.TS-1 - The Channel Without a Flag
 
-**Status:** 🔵 In progress
+**Status:** ✅ Built on the branch (`593216ac`), not yet in `main`
 **Type:** Technical Story
 
 ---
@@ -52,3 +52,22 @@ Then it holds no "--skill" and no mirror_runtime_skill_paths, as before
 ## Validation
 
 The automated tests of the [test guide](../test-guide.md), in a clean environment.
+
+## What Was Built (2026-12-19)
+
+On the branch `cv-019-the-nautilus-manual` (worktree `~/.cache/nautilus-cv019`): the red tests in `8634dab1`, the change in
+`593216ac`.
+
+- `docs/manual/_skill/extension.mjs` registers one handler, `resources_discover`, which answers `{ skillPaths: [<its folder>] }`.
+- `manual_skill_extension(resources_dir)` returns `nautilus-manual/extension.mjs` only when the file and `SKILL.md` are both there.
+- A mediated turn finds the resources folder as the host runtime does (`platform::bundled_resources_dir`) and adds
+  `--extension <path>` after the usage limits' extension, before Mirror's context.
+
+**Run**, in a clean environment with a scratch `HOME`: the four tests of the story and the isolation test pass. The whole Rust
+suite: 714 passed, 1 failed (`voice_transcription::...runs_component_and_deletes_temporary_audio_on_success_and_timeout`), which
+passes when run alone. The whole frontend suite: 4129 passed, 6 failed in four files (`cv010DevTsHome`, `cv010HostPin`,
+`cv013Ds003CarryState`, `privateUpdatePublish`), which pass alone, 61 of 61, with and without this change. They read as
+timing under the full load, not as this change; not investigated further.
+
+**What this does not show.** No bundle carries `nautilus-manual/` yet (TS-2), so no turn has loaded the extension and no
+Pi has listed the skill. That Pi adds an extension's skill paths under `--no-skills` is read from its code, not seen; US-1 sees it.
