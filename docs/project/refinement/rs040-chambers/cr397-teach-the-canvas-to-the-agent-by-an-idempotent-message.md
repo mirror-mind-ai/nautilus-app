@@ -2,10 +2,11 @@
 
 # CR397: Teach the Canvas to the Agent by an Idempotent Message
 
-**Status:** captured 2026-12-19; nothing built
+**Status:** in_progress 2026-12-20; built on branch `cr397-teach-the-canvas` (`8fc20184`), awaiting the Navigator's validation
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** none yet
+**Delivery:** branch `cr397-teach-the-canvas`, worktree `~/.cache/nautilus-cr397`
+**Manual:** no page changes; `docs/manual/` has no page on the Canvas
 **Requested:** on 2026-12-19, when the Navigator opened RS040: the canvas must be taught to the agent idempotently, on the same model as the Journey setup.
 
 ## Friction
@@ -27,3 +28,21 @@ Whether the teaching prompt already inspects before it writes, which this record
 ## To Plan When It Is Pulled
 
 Read the current prompts against the setup message and list the differences. Then one teaching message with the same guarantees, test first on a second round in the same Journey, as CR375 did. Plans after CR396 so it can teach HTML.
+
+## Scope approved (Navigator, 2026-12-20)
+
+One teaching message with the guarantees of the setup message (CR375); it teaches HTML and the theme and has the convention recorded in `canvas-instructions.md`; offered again once the canvas is taught; English and Portuguese. Offered only in the Canvas view, not in the setup message. An existing `canvas.md` is not converted to HTML by the agent on its own: it asks.
+
+## Read against the setup message (2026-12-20)
+
+The teaching prompt of CR343 did not inspect: it said to propose, draw and "record that practice in a file", so a second send could redraw a drawing the person liked or write over instructions the person had edited. The gesture was also offered only while `canvas-instructions.md` was missing, so a taught Journey could not send it again.
+
+## Built (2026-12-20)
+
+- `composeCanvasTeachingPrompt` reads `canvas.md`, `canvas.html` and `canvas-instructions.md` first and changes only the difference: leaves what meets the request, adds what is missing, keeps the person's words, moves and deletes nothing, and says so when nothing was missing. Without a drawing it proposes first, as before; with one it does not redraw and does not convert it to HTML without asking. Existing instructions keep their text and gain only what they lack.
+- The HTML and theme paragraph of CR396 is part of it, taught even when no theme is known, with the request to record the convention (`canvas.html`, the `--mirror-*` variables with fallbacks) in `canvas-instructions.md`, so a redraw asked in plain conversation follows it. It states that the Markdown-only rules do not bind `canvas.html`. The language rule still ends the message.
+- The Canvas view keeps the gesture once the canvas is taught, as **Teach the agent again…**.
+- The approved Portuguese text of CR343 changed in two paragraphs and gained two; its whole-text test was updated by hand.
+
+Suite: 490 files, 4233 tests; `tsc` and build passed. Not run: the message with a model. Whether the second send changes nothing is for the Navigator to see in two rounds on the same Journey, as CR375 did.
+

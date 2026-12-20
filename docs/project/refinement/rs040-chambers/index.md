@@ -2,7 +2,7 @@
 
 # RS040 - Chambers
 
-**Status:** active, CR393 to CR396, CR401 and CR402 done and CR397 captured; the model was decided with the Navigator on 2026-12-19, in an exploration
+**Status:** active, CR393 to CR396, CR401 and CR402 done and CR397 in progress; the model was decided with the Navigator on 2026-12-19, in an exploration
 
 ## Framing
 
@@ -31,6 +31,6 @@ CR396 and CR397 (the canvas in HTML, and teaching it) do not depend on the model
 | 394 | [CR394](cr394-journey-memory-as-a-view-beside-field-and-canvas.md): Journey Memory as a View Beside Field and Canvas | done | merge `388075d7` |
 | 395 | [CR395](cr395-group-the-journeys-views-as-maps.md): Group the Journey's Views as Maps | done | merge `1bbba8ee` |
 | 396 | [CR396](cr396-write-and-render-the-canvas-in-html.md): Write and Render the Canvas in HTML | done | merge `a7bc8fc6` |
-| 397 | [CR397](cr397-teach-the-canvas-to-the-agent-by-an-idempotent-message.md): Teach the Canvas to the Agent by an Idempotent Message | captured | after CR396, on the model of CR375 |
+| 397 | [CR397](cr397-teach-the-canvas-to-the-agent-by-an-idempotent-message.md): Teach the Canvas to the Agent by an Idempotent Message | in_progress | built on its branch: the teaching message reads first, changes only the difference, teaches HTML and the theme |
 | 402 | [CR402](cr402-give-the-journey-memory-an-overview-before-its-list.md): Give the Journey Memory an Overview Before Its List | done | merge `b10f9698` |
 | 401 | [CR401](cr401-give-the-briefing-a-view-of-its-own-first-among-the-maps.md): Give the Briefing a View of Its Own, First Among the Maps | done | merge `86a23433` |
