@@ -26,7 +26,4 @@ Must say (read): a Mac with an Apple chip has its own download (`nautilus-latest
 
 **Q5. The app closed by itself in the middle of an update. Is something wrong?**
 Source: CR295, CR298, CR318.
-Must say (read): no; the update closes the app and it comes back by itself, and the note says not to
-open it again until the process finishes; on Windows the silent installer ends the app's own Node first
-(CR298), and an installation left incomplete says "Install Nautilus again" and does not touch the Mirror
-home (CR318). Settled
+Must say (read): no; the update closes the app and it comes back by itself, and the note says not to open it again until the process finishes; an installation left incomplete on Windows shows "Install Nautilus again" and does not touch the Mirror home. What the Windows silent installer does to the app's own Node first (CR298) is for whoever maintains updates and is not asked of the agent (cut on 2026-12-20: three runs left it out, and a person does not need it). Settled

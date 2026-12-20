@@ -55,6 +55,6 @@ Software Zen) is untouched by this.
 
 ## What this leaves open for the Navigator
 
-1. **Q8's Must say** asks for a Windows path and for the "only true record" claim; the manual may give macOS and Linux paths now, not those two.
+1. **Q8's Must say** asked for a Windows path and for the "only true record" claim; cut to macOS and Linux paths on 2026-12-20, on the Navigator's word.
 2. **Q26's Must say** needs its "second half" corrected from "in the application's folder" to what is above, and `docs/privacy.md` needs
    the same reading. Both are the Navigator's to change; this story does not.
