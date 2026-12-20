@@ -2,8 +2,7 @@
 
 # CV-019 - The Nautilus Manual
 
-**Status:** 🔵 In progress. Captured from the Navigator on 2026-12-08. DS-001 (`495c5300`), DS-002 (`7d5a62fc`) and DS-003 (`06baa776`) and DS-004 (`2cad828e`) DS-006 (`e4cba126`) and DS-007 (`c0e35fb1`) are done and in `main`; the
-next Delivery Stories are candidates. Capability work lives on the branch `cv-019-the-nautilus-manual`.
+**Status:** 🔵 In progress. Captured from the Navigator on 2026-12-08. DS-001 (`495c5300`), DS-002 (`7d5a62fc`), DS-003 (`06baa776`), DS-004 (`2cad828e`), DS-006 (`e4cba126`) and DS-007 (`c0e35fb1`) are done and in `main`; DS-005, the technical account, is the one story left, still a candidate. Capability work lives on the branch `cv-019-the-nautilus-manual`.
 
 ## Outcome
 
