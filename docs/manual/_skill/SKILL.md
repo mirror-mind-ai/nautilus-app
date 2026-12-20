@@ -1,6 +1,6 @@
 ---
 name: nautilus-manual
-description: The manual of Nautilus for Mirror, the desktop app this conversation runs in, for the version installed. Read it first, before searching the machine, whenever the person asks about the app itself rather than their Journey's work, such as how to do something in it, its features, settings and appearance, what the Agentic Field, Journeys, Conversations and attachments are and what each is for, how a turn runs and how it ends, why a turn stopped or showed no answer, what the app does and what the Mirror Core does, where the app keeps things and what leaves the machine, how to install or update it on macOS, Windows or Linux, why a system warns or blocks it, and what to do when it fails.
+description: The manual of Nautilus for Mirror, the desktop app this conversation runs in, for the version installed. Read it first, before searching the machine, whenever the person asks about the app itself rather than their Journey's work, such as how to do something in it, its features, settings and appearance, what the app is for, what the Agentic Field, Journeys, Conversations and attachments are, how a turn runs and how it ends, why a turn stopped or showed no answer, what the app does and what the Mirror Core does, where the app keeps things and what leaves the machine, how to install or update it on macOS, Windows or Linux, why a system warns or blocks it, and what to do when it fails.
 ---
 
 # Nautilus Manual
