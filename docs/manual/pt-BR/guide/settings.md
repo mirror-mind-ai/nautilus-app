@@ -1,0 +1,42 @@
+---
+source: 51a80d86060a826a83ee2bb5362fbe6c8ce50747a9c5d975dde4aac36f615113
+---
+
+[English](../../guide/settings.md) · Português
+
+# Settings: provedores, voz, imagens e idioma
+
+## Como conecto um provedor de modelo, e onde fica a minha chave?
+
+Em Settings, na aba **Models**, em **Model providers**, escolha um provedor em **Connect another provider**.
+
+- **Claude:** escolha Claude Code e aperte **Connect**. O Nautilus instala uma cópia própria do Claude Code na pasta dele (cerca de 135 MB) e usa o login do Claude que já existe neste computador; o seu próprio Claude Code, os plugins e os hooks dele ficam intactos. Se você não estiver autenticado, **Sign in** aparece ao lado. **Sign out** desloga você neste computador, no Nautilus e no Claude Code de um terminal, igualmente.
+- **Outros provedores:** aperte **Sign in** ou **Use an API key**, conforme o que o provedor oferece. **Disconnect** o remove.
+
+À parte, na aba **Mirror**, **Mirror's context · OpenRouter** recebe uma chave do OpenRouter: antes de o modelo responder, o seu Mirror a usa para encontrar o que importa na sua identidade, nas suas Journeys e nas suas memórias. **Check and keep** a salva; **Test**, **Replace** e **Remove** a administram depois. Você cria uma chave em openrouter.ai/keys.
+
+Toda credencial fica no seu computador, e onde depende de quem a guarda:
+
+- Um login ou uma chave de API de um provedor é guardado pelo Pi, o motor do agente, no arquivo próprio dele, `~/.pi/agent/auth.json`, na sua pasta pessoal, que qualquer Pi que você rode por conta própria compartilha. Ele não fica na pasta do app.
+- A chave do OpenRouter fica na pasta do app, num arquivo que só você pode ler, e nunca é mostrada de novo.
+- Um login do Claude é guardado pelo Claude Code; o Nautilus só pergunta a ele se você está logado.
+
+O Nautilus não guarda nenhuma outra cópia. Os seus prompts, o contexto do seu Mirror e as respostas viajam entre o seu computador e o provedor que você escolheu, e não pela publicadora do app.
+
+## Como funciona o ditado por voz, e o áudio sai da minha máquina?
+
+Aperte o microfone no composer. Na primeira vez, o Nautilus pergunta se deve instalar a transcrição local: ele baixa um pequeno motor de fala para texto (`whisper.cpp`) e um modelo, cerca de 100 MB, do host de atualização da publicadora do app, confere as somas de verificação e os guarda na pasta de dados do app. Instalar não liga o microfone. Depois disso, cada gravação só começa quando você aperta o microfone, e o sistema pede permissão para o microfone.
+
+O áudio é transcrito no seu computador e não vai a nenhum serviço. Ele fica na memória e num arquivo temporário, apagado depois de cada transcrição. O texto é acrescentado ao que você estava escrevendo, para você ler e editar; enviar é sempre decisão sua, e o ditado nunca inicia um turno sozinho. O componente e o modelo de fala são administrados, e removidos, na aba **Sound & Voice** de Settings.
+
+A voz é oferecida no macOS com chip Intel e no Windows. A build do macOS para chip Apple (desde a alpha.36) e a build para Linux ainda não têm componente de voz; acrescentá-lo está planejado e não foi construído.
+
+## Posso dar a uma Journey uma imagem própria? Existe limite?
+
+Sim. Abra **Edit Journey…** no menu da Journey e, em **Journey appearance**, escolha um dos ícones ou **Choose custom image…**. Não há limite para o número de Journeys que podem ter uma imagem própria (desde a alpha.29). Cada imagem precisa ser PNG, JPEG ou WebP de no máximo 5 MiB; ela é salva como um PNG quadrado privado de 512 px, de no máximo 2 MiB.
+
+## Em que idioma o app escreve as mensagens iniciais e os prompts do canvas de uma Journey?
+
+No idioma da Journey, desde a alpha.38. O idioma é escolhido no formulário da Journey (**Language**, ao criá-la ou em **Edit Journey…**). O Nautilus escreve os próprios textos em inglês e em português do Brasil: uma Journey em português do Brasil os recebe em português, e uma Journey em outro idioma os recebe em inglês, com o idioma dela nomeado para o agente. Os rótulos das mensagens iniciais ficam em inglês.
+
+Uma Journey criada antes disso, ou em outro aparelho, pode não ter idioma guardado pelo app; o formulário dela então diz isso e deixa o briefing como está.

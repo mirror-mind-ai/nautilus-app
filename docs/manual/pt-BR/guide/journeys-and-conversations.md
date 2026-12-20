@@ -1,0 +1,41 @@
+---
+source: 1e322ffc77a34875af71df839f9bca4041e3bb21681c28b559787e0eca91bec6
+---
+
+[English](../../guide/journeys-and-conversations.md) · Português
+
+# Journeys e conversas
+
+Uma Journey é o lugar onde o seu trabalho vive. Uma conversa é um fio de diálogo com o agente dentro dela. Este capítulo diz como as duas se relacionam, como o Activity mostra o fim de um turno, o que uma compactação faz, o que o cabeçalho mostra e o que o app lembra.
+
+## Qual é a diferença entre uma Journey e uma conversa?
+
+Uma Journey é a parte durável: ela guarda o seu trabalho e o contexto do seu Mirror sobre ele, e permanece quando uma conversa termina. Toda Journey tem uma conversa própria e pode ter outras, que você escolhe ou cria de dentro dela. Uma conversa pertence a uma Journey; a Journey não pertence a uma conversa.
+
+Toda Journey tem também o seu próprio Field, o Journey Field (veja [O Journey Field](the-journey-field.md)): o lugar onde o agente lê e cria arquivos. Todas as conversas de uma Journey usam esse mesmo Field.
+
+Uma conversa antiga que o app lista não é executável só por estar listada. Ela volta a rodar apenas quando você a retoma, por um passo explícito que o app confere.
+
+As três altitudes, operational, tactical e strategic, são três vistas da mesma Journey, e não três Journeys.
+
+## No Activity, uma Journey mostra "turn ended", mas eu estava trabalhando numa conversa. Qual delas terminou?
+
+A conversa. Desde a alpha.38, quando um turno roda ou termina dentro de uma conversa de uma Journey, a barra deslizante, o glifo de trabalho e a marca de fim ficam na linha da própria conversa, sob a Journey. A linha da Journey guarda só um sinal discreto, que indica que o trabalho terminou numa conversa, para que você não seja levado a clicar na Journey quando o que terminou foi uma das conversas dela.
+
+Um turno que pertence à conversa própria da Journey mantém a marca na linha da Journey. A linha da Journey ainda pode ficar no grupo **Need you** enquanto uma conversa sob ela precisa de você, de modo que as duas linhas continuam juntas.
+
+## Posso compactar uma conversa enquanto outra trabalha?
+
+Sim, desde a alpha.30. Uma compactação prende apenas a sua própria conversa: ela exclui um turno e outra compactação dessa mesma conversa, e nada do que uma conversa irmã da Journey faz. Duas conversas de uma Journey, ou de duas Journeys, podem compactar ao mesmo tempo.
+
+Quando você inicia uma compactação à mão, a barra lateral vai para o Activity (uma barra lateral recolhida continua recolhida), e o aviso dela aparece na conversa própria da Journey. Uma Journey com três turnos rodando ainda desabilita **Compact now** numa quarta conversa.
+
+## Por que o título da conversa aparece como manchete da Journey?
+
+Desde a alpha.38, quando uma conversa está aberta e tem mensagens, o título dela é a manchete do cabeçalho da Journey ativa, a linha mais forte da tela, com o status do agente ao lado. O nome da Journey, com a sua pasta, desce para uma linha pequena acima dele, e você continua vendo em que Journey está. Com a conversa própria da Journey aberta, ou uma conversa ainda sem mensagens, o nome da Journey é a manchete, como antes.
+
+## O Nautilus lembra onde eu estava em cada Journey?
+
+Sim, desde a alpha.35, para cada Journey: as pastas abertas da árvore do Journey Field, o arquivo mostrado, se a pré-visualização estava expandida, a aba (Conversation, Field, Canvas e as outras) e a altitude. Sair da aba ou da Journey e voltar reencontra o lugar, e o que fica lembrado sobrevive ao fechamento do app, inclusive ao fechá-lo pelo X da janela.
+
+Duas coisas não são lembradas: o histórico de voltar e avançar do Journey Field, e o ponto em que você estava lendo dentro de uma conversa. Voltar a uma Journey leva a conversa ao fim; guardar o ponto em que você lia é um pedido que o projeto registrou e não construiu.

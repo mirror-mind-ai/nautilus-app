@@ -10,6 +10,7 @@ import { inspectReleaseCandidate, parseSemver, releaseVersionAt } from "./releas
 import { releaseReadingFromSource } from "./release_notes.mjs";
 import { assertReleaseLine, releaseLineFor } from "./release_line.mjs";
 import { manualLineWarnings } from "./manual_line_check.mjs";
+import { currentTranslationReport } from "./manual_translations.mjs";
 import {
   defaultBaseUrl,
   defaultTargets,
@@ -90,7 +91,7 @@ export function releaseNoteAuthorship({ version, source, baseUrl = defaultBaseUr
   return { title: reading.title, text: source };
 }
 
-export function confirmationPayload({ version, tag, revision, baseUrl, manifestPaths: paths, artifacts, gates, actions, releaseNote, manualWarnings = [] }) {
+export function confirmationPayload({ version, tag, revision, baseUrl, manifestPaths: paths, artifacts, gates, actions, releaseNote, manualWarnings = [], translationWarnings = [] }) {
   parseSemver(version);
   if (tag !== `v${version}`) throw new Error(`Release tag must be v${version}.`);
   if (!/^[0-9a-f]{40}$/.test(revision ?? "")) throw new Error("Candidate revision must be a full Git SHA.");
@@ -115,6 +116,7 @@ export function confirmationPayload({ version, tag, revision, baseUrl, manifestP
     actions: [...actions],
     releaseNote: { title: releaseNote.title, text: releaseNote.text },
     manualWarnings: manualWarnings.map((warning) => ({ ...warning })),
+    translationWarnings: translationWarnings.map((warning) => ({ ...warning })),
   };
 }
 
@@ -132,6 +134,9 @@ export function renderConfirmation(payload) {
     ...Object.entries(payload.gates).map(([name, status]) => `  ${name}: ${status}`),
     ...(payload.manualWarnings?.length
       ? ["Manual line (a warning, this blocks nothing):", ...payload.manualWarnings.map((warning) => `  CR${warning.cr} ${warning.problem}`)]
+      : []),
+    ...(payload.translationWarnings?.length
+      ? ["Portuguese pages behind their English (a warning, this blocks nothing):", ...payload.translationWarnings.map((warning) => `  ${warning.page} ${warning.state}`)]
       : []),
     "On confirmation, without further questions:",
     ...payload.actions.map((action) => `  - ${action}`),
@@ -486,6 +491,7 @@ async function prepare(options) {
     actions: preparationActions(context),
     releaseNote,
     manualWarnings: manualLineWarnings({ noteText: releaseNote.text }),
+    translationWarnings: currentTranslationReport(),
   });
   state.confirmation = payload;
   saveState(state);
