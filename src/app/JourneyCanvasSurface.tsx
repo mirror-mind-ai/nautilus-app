@@ -91,14 +91,14 @@ export function JourneyCanvasSurface(props: JourneyCanvasSurfaceProps) {
   );
 }
 
-function TeachingAction({ journeyName, journeyBriefing, journeyLanguage, onCompose, theme }: Pick<CanvasBodyProps, "journeyName" | "journeyBriefing" | "journeyLanguage" | "onCompose" | "theme">) {
+function TeachingAction({ journeyName, journeyBriefing, journeyLanguage, onCompose, theme, again = false }: Pick<CanvasBodyProps, "journeyName" | "journeyBriefing" | "journeyLanguage" | "onCompose" | "theme"> & { again?: boolean }) {
   return (
     <button
       type="button"
       className="secondary-button"
       onClick={() => onCompose(composeCanvasTeachingPrompt(journeyName, journeyBriefing, journeyLanguage, { theme }))}
     >
-      Teach the agent to draw on the canvas
+      {again ? "Teach the agent again…" : "Teach the agent to draw on the canvas"}
     </button>
   );
 }
@@ -215,9 +215,8 @@ function canvasBody(props: CanvasBodyProps) {
         >
           Ask the agent to redraw the canvas
         </button>
-        {!canvas.instructionsPresent ? (
-          <TeachingAction journeyName={journeyName} journeyBriefing={journeyBriefing} journeyLanguage={journeyLanguage} onCompose={onCompose} theme={theme} />
-        ) : null}
+        {/* CR397: the message is safe to send again, so the gesture stays once the canvas is taught. */}
+        <TeachingAction journeyName={journeyName} journeyBriefing={journeyBriefing} journeyLanguage={journeyLanguage} onCompose={onCompose} theme={theme} again={canvas.instructionsPresent} />
       </div>
       <ComposeNotice />
     </>

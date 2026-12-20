@@ -75,9 +75,11 @@ describe("JourneyCanvasSurface", () => {
     expect(html).toContain(CANVAS_INSTRUCTIONS_FILE_NAME);
   });
 
-  it("does not mention the instructions file when it already exists", () => {
+  // CR397: the teaching message is safe to send again, so its gesture stays, as "again".
+  it("does not warn about missing instructions when the file already exists", () => {
     const html = render(drawnView);
-    expect(html).not.toMatch(/teach/i);
+    expect(html).not.toContain("has no standing instructions");
+    expect(html).not.toContain("Teach the agent to draw on the canvas");
   });
 
   it("names the reason for absence and renders nothing in its place", () => {

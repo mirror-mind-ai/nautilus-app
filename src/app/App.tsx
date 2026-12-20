@@ -7124,7 +7124,13 @@ export function App({ model }: AppProps) {
    * the cursor there is the opposite of sending: it is what lets the prompt be read before it is.
    */
   function composeCanvasRequest(message: string) {
-    setJourneyComposerDraft(selectedJourney, message);
+    // CR397: the text goes to the key the composer shows and into the composer itself. The helper
+    // used before also required the loaded thread to be the selected conversation's, and when it was
+    // not (a Journey opened on a conversation that had not loaded) the draft was stored under the
+    // right key and never shown, so the button seemed to do nothing until the Journey was left.
+    const text = message.slice(0, COMPOSER_DRAFT_MAX_CHARS);
+    updateComposerDrafts((current) => updateComposerDraft(current, currentComposerDraftKey(), text), true);
+    setVisibleComposerDraft(text);
     showConversation();
     focusComposer();
   }
