@@ -2,7 +2,7 @@
 
 # CR397: Teach the Canvas to the Agent by an Idempotent Message
 
-**Status:** in_progress 2026-12-20; built on branch `cr397-teach-the-canvas` (`8fc20184`), awaiting the Navigator's validation
+**Status:** in_progress 2026-12-20; built on branch `cr397-teach-the-canvas` (`be222942`), awaiting the Navigator's validation
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** branch `cr397-teach-the-canvas`, worktree `~/.cache/nautilus-cr397`
@@ -43,6 +43,8 @@ The teaching prompt of CR343 did not inspect: it said to propose, draw and "reco
 - The HTML and theme paragraph of CR396 is part of it, taught even when no theme is known, with the request to record the convention (`canvas.html`, the `--mirror-*` variables with fallbacks) in `canvas-instructions.md`, so a redraw asked in plain conversation follows it. It states that the Markdown-only rules do not bind `canvas.html`. The language rule still ends the message.
 - The Canvas view keeps the gesture once the canvas is taught, as **Teach the agent again…**.
 - The approved Portuguese text of CR343 changed in two paragraphs and gained two; its whole-text test was updated by hand.
+
+- **Found in validation: the Canvas buttons did not fill the composer** in one Journey (both Teach and Redraw, in a Journey opened on a conversation whose thread had not loaded; it worked again after leaving the Journey and coming back; other Journeys were fine). It predates this CR. `setJourneyComposerDraft` stores the text under the composer's key but shows it only when the loaded thread is the selected conversation's, so the draft was stored and never shown. `composeCanvasRequest` now writes to `currentComposerDraftKey()` and into the composer directly. The cause is read from the code and from the way the symptom healed, not reproduced; whether the Navigator's Journey was in exactly that state is for him to confirm.
 
 Suite: 490 files, 4233 tests; `tsc` and build passed. Not run: the message with a model. Whether the second send changes nothing is for the Navigator to see in two rounds on the same Journey, as CR375 did.
 
