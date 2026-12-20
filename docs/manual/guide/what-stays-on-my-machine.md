@@ -19,14 +19,14 @@ keeps your Conversations, and what a Mirror home is. The privacy page it comes f
 
 ## Does Nautilus send my conversations anywhere?
 
-Not to Software Zen. Your Conversations, your Mirror and your Journey files stay on your computer. The app has no telemetry,
-no analytics, no crash reporting and no account, and Software Zen has no server that stores your Mirror, your Conversations,
+Not to the app's publisher. Your Conversations, your Mirror and your Journey files stay on your computer. The app has no telemetry,
+no analytics, no crash reporting and no account, and the app's publisher has no server that stores your Mirror, your Conversations,
 your Journey files or your prompts.
 
 What leaves the computer is of two kinds:
 
 - **Your prompts, your Mirror's context and the answers travel to the model provider you connected** in Settings, under that
-  provider's own terms and privacy policy. That traffic does not pass through Software Zen.
+  provider's own terms and privacy policy. That traffic does not pass through the app's publisher.
 - **The one request the app makes of its own is the update check.** It asks `updates.mirrormind.sh` whether a newer version
   exists. The request carries the app's version and platform and, as any web request does, the address it comes from, which the
   host keeps in its ordinary server logs. It carries nothing about your Mirror or your work. An update is installed only when you
