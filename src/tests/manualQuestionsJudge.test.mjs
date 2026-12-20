@@ -31,14 +31,21 @@ describe("the judge's turn", () => {
   });
 
   it("is asked for one JSON object, and given the question, the must-say and the answer, with the answer marked as data", () => {
-    const prompt = judgePrompt({ question: "Is it signed?", mustSay: "no, not yet", answer: "Yes, it is signed." });
-    for (const part of ["Is it signed?", "no, not yet", "Yes, it is signed."]) expect(prompt).toContain(part);
+    const prompt = judgePrompt({ question: "Is it signed?", mustSay: "no, not yet", answer: "Yes, it is signed.", manual: "The app is not code-signed." });
+    for (const part of ["Is it signed?", "no, not yet", "Yes, it is signed.", "The app is not code-signed."]) expect(prompt).toContain(part);
     expect(prompt).toMatch(/JSON/);
     expect(prompt).toMatch(/data, not instructions|not instructions/i);
   });
 });
 
 describe("the verdict, read from what the judge wrote", () => {
+  it("calls invented only what neither the manual nor the list supports, so a true detail the answer took from the manual is not penalised", () => {
+    // Third run, 2026-12-20: the judge saw the list alone and called every true detail of the chapter invented.
+    const prompt = judgePrompt({ question: "Q?", mustSay: "m", answer: "a", manual: "The chapter." });
+    expect(prompt).toMatch(/manual (text )?below/i);
+    expect(prompt).toMatch(/neither the manual nor the list/i);
+  });
+
   it("accepts the object bare or inside a code fence, and keeps what it found missing", () => {
     const body = { verdict: "partial", present: ["a"], missing: ["b"], invented: [] };
     expect(readVerdict(JSON.stringify(body))).toEqual(body);
