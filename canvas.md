@@ -26,7 +26,7 @@
 🟡 CV-015 · Personas Beside Journeys · de volta ao design · DS-001 é o desenho no papel
 
 🔵 CV-019 · The Nautilus Manual · em andamento · DS-001 e DS-002 no main, próximas DS candidatas
- ├─ 🟡 DS-003 · The User Guide
+ ├─ 🟡 DS-003 · The User Guide · plano proposto, quatro decisões suas
  ├─ 🟡 DS-004 · Troubleshooting
  ├─ 🟡 DS-005 · The Technical Account
  ├─ 🟡 DS-006 · The Manual Stays True
