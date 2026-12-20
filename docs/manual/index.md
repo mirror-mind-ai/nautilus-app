@@ -13,6 +13,8 @@ What a person does with the app, step by step.
 
 - [Installing and Updating](guide/install-and-update.md): getting Nautilus on macOS, Windows and Linux, what the
   warnings of each system mean, and what happens when the app updates itself.
+- [What Stays on My Machine](guide/what-stays-on-my-machine.md): what leaves your computer, what an uninstall leaves,
+  where your Conversations are kept, and what a Mirror home is.
 
 ## Reference
 

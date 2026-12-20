@@ -1,1 +1,19 @@
-{ "covered": [1, 2, 3, 4, 5] }
+{
+  "covered": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "pages": {
+    "6": "guide/what-stays-on-my-machine.md",
+    "7": "guide/what-stays-on-my-machine.md",
+    "8": "guide/what-stays-on-my-machine.md",
+    "9": "guide/what-stays-on-my-machine.md"
+  }
+}

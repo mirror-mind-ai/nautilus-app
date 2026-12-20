@@ -83,6 +83,11 @@ function ask(node, args) {
   });
 }
 
+/** The chapter a covered question is judged against: the one the map names, else the install chapter (Q1 to Q5). */
+export function manualPageFor(map, id) {
+  return map.pages?.[id] ?? "guide/install-and-update.md";
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   const get = (name, fallback) => (argv.includes(`--${name}`) ? argv[argv.indexOf(`--${name}`) + 1] : fallback);
@@ -94,15 +99,16 @@ async function main() {
   const bridge = resolve(get("bridge", join(homedir(), ".pi", "agent", "npm", "node_modules", "pi-claude-bridge")));
   const dir = join("docs", "project", "roadmap", "cv-019-the-nautilus-manual", "acceptance");
   const questions = parseQuestions(readdirSync(dir).filter((name) => name.endsWith(".md") && name !== "README.md").map((name) => ({ name, text: readFileSync(join(dir, name), "utf8") })));
-  const covered = JSON.parse(readFileSync(join(dir, "covered.json"), "utf8")).covered;
+  const coveredMap = JSON.parse(readFileSync(join(dir, "covered.json"), "utf8"));
+  const covered = coveredMap.covered;
   const data = JSON.parse(readFileSync(run, "utf8"));
-  const manual = readFileSync(join("docs", "manual", "guide", "install-and-update.md"), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
+  const manualOf = (page) => readFileSync(join("docs", "manual", page), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
   const graded = [];
   for (const result of data.results) {
     const question = questions.find((q) => q.id === result.id);
     const isCovered = covered.includes(result.id);
     let verdict = null;
-    if (isCovered && result.answer) verdict = readVerdict(await ask(node, judgeArgs({ piCli: resolve(piCli), bridge, model, prompt: judgePrompt({ question: question.question, mustSay: question.mustSay, answer: result.answer, manual, page: "guide/install-and-update.md" }) })));
+    if (isCovered && result.answer) verdict = readVerdict(await ask(node, judgeArgs({ piCli: resolve(piCli), bridge, model, prompt: judgePrompt({ question: question.question, mustSay: question.mustSay, answer: result.answer, manual: manualOf(manualPageFor(coveredMap, result.id)), page: manualPageFor(coveredMap, result.id) }) })));
     const { grade, reasons } = gradeAnswer({ covered: isCovered, checks: result.checks, verdict });
     graded.push({ id: result.id, covered: isCovered, grade, reasons, verdict });
     console.log(`Q${result.id} ${isCovered ? "covered  " : "uncovered"} ${grade}${reasons.length ? `: ${reasons.join("; ")}` : ""}`);
