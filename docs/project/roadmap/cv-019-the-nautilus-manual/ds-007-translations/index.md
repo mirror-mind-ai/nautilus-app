@@ -2,7 +2,7 @@
 
 # CV-019.DS-007 - Translations
 
-**Status:** 🟡 Planned, 2026-12-20. The [plan](plan.md) waits for one decision of the Navigator (the glossary). No branch yet.
+**Status:** ✅ Done, 2026-12-20, merged into `main` with `--no-ff` as `c0e35fb1`. All eight English pages have their Portuguese pair, the drift check lists none behind, and the sixteen changes of the first review were applied on the Navigator's word. Not read by the Navigator, and no test judges the prose. Suites on the merged result in a clean environment: frontend 4,405 passed (the two stray `.tmp` render tests of the shared checkout, ignored by Git, fail), Rust 719 passed. The English did not change, so no run of the questions was repeated. No push, release or publication.
 
 ## Outcome
 

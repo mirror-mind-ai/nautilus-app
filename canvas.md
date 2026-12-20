@@ -41,7 +41,6 @@
  ├─ 🟡 DS-004 · The Persona's Views
  └─ 🟡 DS-005 · Specific Conversations and Carrying the Thread
 
-🔵 CV-019 · The Nautilus Manual · em andamento · DS-001 a DS-004 e DS-006 no main, próximas DS candidatas
- ├─ 🟡 DS-005 · The Technical Account
- └─ 🟡 DS-007 · Translations · plano proposto, uma decisão sua (glossário)
+🔵 CV-019 · The Nautilus Manual · em andamento · DS-001 a DS-004, DS-006 e DS-007 no main, próximas DS candidatas
+ └─ 🟡 DS-005 · The Technical Account
 ```
