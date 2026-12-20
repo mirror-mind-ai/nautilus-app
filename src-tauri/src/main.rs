@@ -9314,8 +9314,8 @@ fn run_pi_process_unguarded(
             args.push("--extension".to_string());
             args.push(extension.to_string_lossy().into_owned());
         }
-        // CV-019.DS-001: the manual of the installed app, as a skill its own extension hands Pi, so the
-        // turn keeps `--no-skills` and carries no `--skill`. A bundle without it runs the turn as before.
+        // CV-019.DS-001: the manual of the installed app, as a skill its own extension hands Pi, so no
+        // turn carries `--skill`. A bundle without it runs the turn as before.
         let manual = std::env::current_exe().ok().and_then(|exe| {
             let bundled = crate::platform::bundled_resources_dir(&exe, RuntimeChannel::active().product_name());
             manual_skill::manual_resource_dirs(bundled, &exe).iter().find_map(|dir| manual_skill::manual_skill_extension(dir))

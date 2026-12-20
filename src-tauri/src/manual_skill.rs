@@ -2,8 +2,8 @@
 //!
 //! `nautilus-manual/` is a resource of the bundle: `SKILL.md` at its root, the shipped chapters
 //! beside it and `extension.mjs`, which hands Pi the folder it lives in through `resources_discover`.
-//! Turns keep `--no-skills`; the skill reaches Pi as an extension's resource, the way the usage
-//! limits do, so no turn carries `--skill`. A bundle without the resource runs the turn without it.
+//! The skill reaches Pi as an extension's resource, the way the usage limits do, so no turn
+//! carries `--skill`. A bundle without the resource runs the turn without it.
 
 use std::path::{Path, PathBuf};
 
