@@ -41,6 +41,14 @@ describe("the nautilus-manual skill", () => {
     for (const word of ["install", "update", "Windows", "Linux", "macOS"]) expect(field("description"), word).toContain(word);
   });
 
+  it("routes the questions about what the app is made of and what a turn does, by the words a person uses", () => {
+    // DS-002, first run on claude-haiku-5-5, 2026-12-20: "What is the Agentic Field?" ran shell commands over the person's
+    // folders, and two questions about how a turn ends were answered from memory, none opening the manual.
+    const description = field("description");
+    for (const words of [/Agentic Field/, /Journeys/, /Conversations/, /turn/, /ends|ending/, /Mirror Core/, /what the app is for|what it is for/])
+      expect(description).toMatch(words);
+  });
+
   it("routes a question about using the app, its features and settings, and says to read it first", () => {
     // US-1, 2026-12-20: asked how to change the colour theme, the agent never opened the manual and searched
     // the person's app data instead, because the description spoke only of installing, updating and failures.
