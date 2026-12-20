@@ -1,6 +1,6 @@
 ---
 name: nautilus-manual
-description: The manual of Nautilus for Mirror, the desktop app this conversation runs in, for the version installed. Use it when the person asks about the app itself rather than their Journey's work: how to install or update it on macOS, Windows or Linux, why a system warns or blocks it, what an update does, where the app keeps things, how it behaves, or what to do when it fails.
+description: The manual of Nautilus for Mirror, the desktop app this conversation runs in, for the version installed. Use it when the person asks about the app itself rather than their Journey's work, such as how to install or update it on macOS, Windows or Linux, why a system warns or blocks it, what an update does, where the app keeps things, how it behaves, or what to do when it fails.
 ---
 
 # Nautilus Manual
