@@ -17,7 +17,7 @@ Must say (read): the app's state lives in the app-data folder of its identifier 
 
 **Q9. What is a Mirror home, and why does the app show "Create your Mirror"?**
 Source: `src/app/MirrorHomeSetup.tsx`, CV-010, CR318.
-Must say (read): the Mirror home is the one folder on the computer that holds the person's Journeys, Conversations and memory, and "nothing outside it is written"; the screen asks what the Mirror should call the person, a Mirror name and a folder, and appears when no home is bound; when a bound home can no longer be opened it says so and offers to create or open another; since CR318 an incomplete installation opens on "Install Nautilus again" instead, with the home untouched. Settled
+Must say (read): the Mirror home is the one folder on the computer that holds the person's Journeys, Conversations and memory, and "nothing outside it is written"; the screen asks what the Mirror should call the person, a Mirror name and a folder, and appears when no home is bound; when a bound home can no longer be opened it says so and offers to create or open another; an incomplete installation (CR318, which the page need not name) opens on "Install Nautilus again" instead, with the home untouched. Settled
 
 **Q10. What does the app do with an image I paste into the composer?**
 Source: CR304, CR305.
