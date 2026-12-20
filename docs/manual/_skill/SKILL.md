@@ -32,3 +32,5 @@ The person's Mirror, their Journeys and their files are not described here.
   the language of a Journey's starting messages and canvas prompts.
 - [The Agentic Field](guide/the-agentic-field.md): the Field tab and its viewer; Take to the Composer and Copy full path; opening a
   file or its folder; images and text files in the viewer; images pasted into the composer.
+- [What the App Does and What the Core Does](guide/what-the-app-and-the-core-do.md): what Nautilus, the Mirror Core and Pi each
+  own; where to read about the Core.

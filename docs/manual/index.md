@@ -21,6 +21,8 @@ What a person does with the app, step by step.
   kept, voice dictation and whether audio leaves the computer, a Journey's own image, and the language of its starting texts.
 - [The Agentic Field](guide/the-agentic-field.md): what the Field is, pointing the agent at a file, Copy full path, opening a file or
   its folder, what the viewer shows, and pasted images.
+- [What the App Does and What the Core Does](guide/what-the-app-and-the-core-do.md): the app, the Mirror Core and Pi, and what
+  each owns.
 
 ## Reference
 

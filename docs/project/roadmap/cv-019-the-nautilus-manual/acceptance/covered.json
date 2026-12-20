@@ -23,7 +23,8 @@
     17,
     18,
     19,
-    20
+    20,
+    30
   ],
   "pages": {
     "6": "guide/what-stays-on-my-machine.md",
@@ -44,6 +45,7 @@
     "17": "guide/the-agentic-field.md",
     "18": "guide/the-agentic-field.md",
     "19": "guide/the-agentic-field.md",
-    "20": "guide/the-agentic-field.md"
+    "20": "guide/the-agentic-field.md",
+    "30": "guide/what-the-app-and-the-core-do.md"
   }
 }
