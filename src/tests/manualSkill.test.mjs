@@ -27,6 +27,16 @@ describe("the nautilus-manual skill", () => {
     expect(description.length).toBeLessThanOrEqual(1024);
   });
 
+  it("is front matter that YAML reads: no unquoted value holds a colon or a comment", () => {
+    // Pi reads the front matter as YAML and does not load a skill it cannot parse. An unquoted value that
+    // holds ": " is a nested mapping (measured on Pi 1.4.0, 2026-12-20, when the first description did).
+    for (const line of frontMatter.split("\n")) {
+      const value = line.slice(line.indexOf(":") + 1).trim();
+      if (/^["']/.test(value)) continue;
+      expect(value, line).not.toMatch(/: |:$| #/);
+    }
+  });
+
   it("routes the questions the manual answers by its description", () => {
     for (const word of ["install", "update", "Windows", "Linux", "macOS"]) expect(field("description"), word).toContain(word);
   });
