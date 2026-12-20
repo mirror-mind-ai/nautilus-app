@@ -75,7 +75,9 @@ describe("the grade of an answer", () => {
     expect(gradeAnswer({ covered: true, checks: checks(), verdict: { ...pass, verdict: "partial", missing: ["b"] } }).grade).toBe("review");
     expect(gradeAnswer({ covered: true, checks: checks(), verdict: null }).grade).toBe("review");
     expect(gradeAnswer({ covered: true, checks: checks(), verdict: { ...pass, verdict: "fail" } }).grade).toBe("fail");
-    expect(gradeAnswer({ covered: true, checks: checks(), verdict: { ...pass, invented: ["a made-up path"] } }).grade).toBe("fail");
+    // A small judge calls advice and scope notes "invented" (Q2 and Q4 of the third run): a claim it flags goes to a person.
+    expect(gradeAnswer({ covered: true, checks: checks(), verdict: { ...pass, invented: ["a made-up path"] } })).toMatchObject({ grade: "review", reasons: ["invented: a made-up path"] });
+    expect(gradeAnswer({ covered: true, checks: checks(), verdict: { ...pass, verdict: "fail", invented: ["x"] } }).grade).toBe("fail");
   });
 
   it("passes an uncovered question that read the manual and declined, with no model asked", () => {
