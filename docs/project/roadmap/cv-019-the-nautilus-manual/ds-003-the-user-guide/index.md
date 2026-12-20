@@ -25,3 +25,12 @@ its sources, checked by the runner and read on GitHub. The five that are about a
 
 TS-1 first: it is small, and every chapter after it is measured with it in force. Then the chapters in the order the Navigator decides
 (Decision 1 of the plan).
+
+## US-3, 2026-12-20
+
+`guide/settings.md` answers Q26 to Q29 from the code (Settings tabs, the provider and OpenRouter panels, the voice dialog, the
+Journey image limits in `journey_appearance.rs`, the Language field). One run of the four, without the judge: all four read the
+manual and their page, none searched the person's data. Reading the sources corrected two pages: voice's component is downloaded
+from the update host, and Pi and Claude Code from the npm registry, which `what-stays-on-my-machine.md` and `docs/privacy.md`
+left out. Voice is offered on macOS Intel and Windows only (the published manifest, read 2026-12-20). The install dialog says
+"Settings → Voice" where the tab is "Sound & Voice", a small defect for a CR.
