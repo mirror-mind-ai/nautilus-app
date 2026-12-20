@@ -1,9 +1,9 @@
 [< Parent](../index.md)
 
-# CV-015.DS-001.TS-3 - The Core Reaches the App Through a Dev Pin
+# CV-015.DS-001.TS-7 - The Core Reaches the App Through a Dev Pin
 
 **Status:** 🟡 Planned
-**Type:** Technical Story
+**Type:** Technical Story (Part 2)
 
 ---
 
@@ -18,9 +18,10 @@ So that persona work can be built and validated in the dev app, and nothing unre
 ## Outcome
 
 In the worktree `cv-015-personas-beside-journeys`, `mirror-host/pin.json` names a tarball packed from
-TS-2's commit, placed under `vendor/mirror-host/` by `scripts/mirror_host_pin.mjs`, beside the
+TS-6's commit, placed under `vendor/mirror-host/` by `scripts/mirror_host_pin.mjs`, beside the
 official `mirror-mind-0.45.0-next.1.tgz`. The pin records the Core commit it came from and is visibly a
-development pin. Before any persona code, the app's full suites pass on it, which shows TS-2 changed no
+development pin. Before the swap (TS-8), the app's full suites and Part 1's end-to-end tests pass on
+it, which shows TS-6 changed no
 Journey behavior the app relies on.
 
 ## Acceptance Behavior

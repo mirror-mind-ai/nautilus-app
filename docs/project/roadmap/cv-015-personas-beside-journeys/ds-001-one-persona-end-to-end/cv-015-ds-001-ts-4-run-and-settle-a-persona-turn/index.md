@@ -1,9 +1,9 @@
 [< Parent](../index.md)
 
-# CV-015.DS-001.TS-5 - Run and Settle a Persona Turn
+# CV-015.DS-001.TS-4 - Run and Settle a Persona Turn
 
 **Status:** 🟡 Planned
-**Type:** Technical Story
+**Type:** Technical Story (Part 1)
 
 ---
 
@@ -22,8 +22,8 @@ For a persona key, read through TS-1's module:
 |------|-------|---------------|
 | Prompt envelope | `createMirrorRuntimePrompt`, `src/agent/piProcessStream.ts` | a persona authority envelope naming the persona, in place of `[Nautilus Journey authority]` |
 | Working folder | `resolved_journey_workspace` and `journey_workspace::anchor_session_cwd` in `main.rs` | the persona's desk |
-| Mirror context | `mirror_context::prepare_turn`, `src-tauri/src/mirror_context.rs` | `deliverMirrorContext` with the persona held and no Journey (TS-2's C3); the surface event line names the persona |
-| Delivery | the outbox drained into `appendConversationMessages` | appended with the persona as subject (TS-2's C2) |
+| Mirror context | `mirror_context::prepare_turn`, `src-tauri/src/mirror_context.rs` | `deliverMirrorContext` with `journeyId` null, which the pinned Core accepts today; the surface event line names the persona. In Part 1 the doorman still routes the persona; TS-8 holds it |
+| Delivery | the outbox drained into `appendConversationMessages` through the bridge | the bridge's translation (TS-2 in Part 1, TS-8 in Part 2) |
 
 Run authority, turn correlation, process events, the turn journal and the outbox carry the key as they
 carry a Journey id today. Steering, cancellation and the end-of-turn tail run unchanged.
@@ -31,19 +31,15 @@ carry a Journey id today. Steering, cancellation and the end-of-turn tail run un
 ## Acceptance Behavior
 
 ```text
-Given a provisioned persona conversation
+Given a provisioned persona conversation in a rehearsal home
 When a turn is sent
 Then the prompt carries the persona envelope, Pi runs with the desk as cwd,
-  the context holds the persona with no Journey layer,
+  the context has no Journey layer,
   and the journal record reaches settled with the Mirror receipt accepted
 
 Given a persona turn running
 When the person steers or cancels it
 Then it behaves as a Journey turn does
-
-Given a Journey turn
-When it is sent
-Then the envelope, cwd, context call and append are those of today
 
 Given the app closes in the middle of a persona turn
 When it opens again
@@ -54,11 +50,11 @@ Then recovery settles or reports the turn as it does for a Journey
 
 - The branches at the four seams, test first; the pure envelope composer gets its own cases.
 - Verification at build time, recorded in the evidence: the learning pass (`mirror_learning.rs`) and
-  title generation on a Conversation with no Journey, and the held persona across a Pi compaction.
+  title generation on the skeleton's Conversation, and the context across a Pi compaction.
 
 ## Out Of Scope
 
-- The panorama, the persona briefing in the context, the per-turn persona (DS-002, DS-003).
+- Holding the persona (TS-8), the panorama, the persona briefing, the per-turn persona (DS-002, DS-003).
 - The interface (US-1).
 
 ## Validation

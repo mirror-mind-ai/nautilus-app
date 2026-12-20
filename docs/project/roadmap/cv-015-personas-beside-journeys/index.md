@@ -7,8 +7,9 @@ criar um novo CV específico para falar com personas e gerenciá-las"). Designed
 2026-12-19 and 2026-12-20 and handed off the same day
 ([exploration handoff](../../explorations/cv-015-personas-beside-journeys-the-persona-s-desk-and-its-conversation/index.md)).
 Selected and turned into this plan on 2026-12-20, at the Navigator's word ("Confirmo a promoção. Vamos
-ao Builder construir o roadmap do CV-015 a partir do handoff"). DS-001 comes first. No code has
-changed, and no Core change is authorized yet.
+ao Builder construir o roadmap do CV-015 a partir do handoff"). DS-001 comes first, in two parts
+(Navigator, 2026-12-20): a skeleton in the app alone, on a fixture Journey in a rehearsal home, then
+the swap for the real Core changes. No code has changed, and no Core change is authorized yet.
 
 ## Outcome
 
@@ -106,7 +107,7 @@ a dev pin and then through a Core release and the official pin.
 | C1 | `ensureConversation` accepts a persona subject: a Conversation with no Journey, holding the persona, with the host authority mark | provisioning a persona conversation | DS-001 |
 | C2 | `appendConversationMessages` accepts a persona subject, matching the Conversation's persona instead of a Journey | delivering turns to the Mirror | DS-001 |
 | C3 | `deliverMirrorContext` holds a named persona for the conversation, with no Journey layer | the persona answers every turn | DS-001 |
-| C4 | The reserved prefix is refused as a Journey slug (`addJourney`, `updateJourney`, the terminal's journey commands) | the fail-closed property | DS-001 |
+| C4 | The reserved prefix stays refused as a Journey slug on every path, pinned by tests; the pinned Core already refuses `persona--` in `addJourney` and the rename (a double hyphen fails `isKebabSlug`) | the fail-closed property | DS-001 |
 | C5 | A persona briefing identity layer, read and written by calls, delivered only at the desk | how the desk works | DS-002 |
 | C6 | A desk path per persona, with a home-relative default | homes kept apart; `~/Mirror Personas` here | DS-002 |
 | C7 | The persona conversation's context carries the panorama (active Journeys and stage) | the Role knows the territory | DS-003 |
@@ -121,7 +122,7 @@ the story that needs each call (C1, C2, C10).
 
 | Code | Delivery Story | Outcome | Core | Status |
 |------|----------------|---------|------|--------|
-| [CV-015.DS-001](ds-001-one-persona-end-to-end/index.md) | One Persona, End to End | The Strategist, opened from the Personas tab, holds one continuous conversation that settles in Pi, in the app's journal and in the Mirror like a Journey turn, with the persona held and a bare desk inside the home; Journey conversations do not move, and a missed seam is refused by the Core | C1 to C4 | 🟡 Planned |
+| [CV-015.DS-001](ds-001-one-persona-end-to-end/index.md) | One Persona, End to End | The Strategist, opened from the Personas tab, holds one continuous conversation that settles in Pi, in the app's journal and in the Mirror like a Journey turn, with the persona held and a bare desk inside the home; Journey conversations do not move, and a missed seam is refused by the Core. Part 1 proves the sync on a fixture Journey in a rehearsal home with no Core change; Part 2 swaps in the real Core changes | Part 1 none; Part 2 C1 to C4 | 🟡 Planned |
 | CV-015.DS-002 | The Desk | A persona's desk is born with its setup: Start and set up on first use with one idempotent message, `agreements.md`, `journal.md`, `dossier.md` and `work/`, a briefing in the Core whose fixed parts the app owns, and the desk's path recorded in the Core | C5, C6 | 🟡 Candidate |
 | CV-015.DS-003 | The Role Knows the Territory | The persona conversation sees the panorama of active Journeys, the persona is recorded per turn, and its memories are tagged by the Journey they concern and appear in that Journey's Memory view with persona and origin | C7, C8, C9 | 🟡 Candidate |
 | CV-015.DS-004 | The Persona's Views | The persona's place shows Conversation, Journal, Prompt and Settings, the Journal rendering `journal.md`, from a mockup the Navigator approved | none expected | 🟡 Candidate |
@@ -131,7 +132,9 @@ the story that needs each call (C1, C2, C10).
 
 DS-001 comes first (Navigator, 2026-12-20): it proves that the sync between Pi, Nautilus and the Mirror
 bears a persona subject, which is the named fear, before anything else depends on it. The opening not
-chosen was the Core contracts first, behind a flag, with the app untouched until they exist.
+chosen was the Core contracts first, behind a flag, with the app untouched until they exist. To prove
+it sooner, DS-001 begins with a skeleton on a fixture Journey in a rehearsal home, with no Core change,
+and swaps in the real Core changes in its second part (Navigator, 2026-12-20).
 
 DS-002 needs DS-001. DS-003 needs DS-001 and can run beside DS-002. DS-004 needs DS-002 (the journal
 it shows) and its own mockup before build. DS-005 needs DS-001 and comes last, because carrying the
@@ -152,6 +155,9 @@ thread is worth most once the persona knows the territory.
   `HOME`. The dev app binds a throwaway or rehearsal home, never production; one `tauri:dev` at a time.
 - Every story passes only if a Journey conversation behaves exactly as before, with the existing suites
   green.
+- DS-001's fixture Journey is scaffolding: compiled only into dev builds, run only in an opted-in
+  rehearsal home, translated in one place at the host bridge, and deleted before the story reaches
+  `main`.
 
 ## Open Before the Later Stories
 

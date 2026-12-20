@@ -3,7 +3,7 @@
 # CV-015.DS-001.TS-1 - One Subject Module on Each Side
 
 **Status:** 🟡 Planned
-**Type:** Technical Story
+**Type:** Technical Story (Part 1)
 
 ---
 
@@ -60,7 +60,9 @@ Then it is not found
 
 ## Out Of Scope
 
-- Calling the modules from any seam (TS-4, TS-5).
+- Calling the modules from any seam (TS-3, TS-4).
+- The Core-facing translation to the fixture Journey (TS-2), which lives in the Rust module's
+  bridge side and is deleted by TS-8.
 - Renaming `journeyId` or any persisted field or folder.
 
 ## Validation

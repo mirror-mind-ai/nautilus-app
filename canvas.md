@@ -23,15 +23,19 @@
  ├─ 🟡 DS-002 · Signed macOS Release Runner
  └─ 🟡 DS-003 · Notarized Artifact Verification and Promotion
 
-🟡 CV-015 · Personas Beside Journeys · planejado · 4 mudanças do Core a autorizar
- ├─ 🟡 DS-001 · One Persona, End to End · plano a escrever, 5 decisões a confirmar
- │   ├─ 🟡 TS-1 · One Subject Module on Each Side · planejada
- │   ├─ 🟡 TS-2 · The Core Holds a Persona Conversation · aguarda sua autorização do Core
- │   ├─ 🟡 TS-3 · The Core Reaches the App Through a Dev Pin · planejada, depende da TS-2
- │   ├─ 🟡 TS-4 · Provision a Persona Conversation · planejada
- │   ├─ 🟡 TS-5 · Run and Settle a Persona Turn · planejada
- │   ├─ 🟡 TS-6 · Prove the Fences · planejada
- │   └─ 🟡 US-1 · Talk With a Persona From the Personas Tab · planejada
+🟡 CV-015 · Personas Beside Journeys · planejado · parte 1 sem Core · 4 mudanças do Core a autorizar
+ ├─ 🟡 DS-001 · One Persona, End to End · duas partes · plano a escrever, 6 decisões a confirmar
+ │   ├─ 🟡 TS-1 · One Subject Module on Each Side · parte 1, planejada
+ │   ├─ 🟡 TS-2 · A Fixture Journey in a Rehearsal Home · parte 1, planejada, temporária
+ │   ├─ 🟡 TS-3 · Provision a Persona Conversation · parte 1, planejada
+ │   ├─ 🟡 TS-4 · Run and Settle a Persona Turn · parte 1, planejada
+ │   ├─ 🟡 TS-5 · The Journey Turn Stays as It Is · parte 1, planejada
+ │   ├─ 🟡 US-1 · Talk With a Persona on the Skeleton · parte 1, fecha a parte
+ │   ├─ 🟡 TS-6 · The Core Holds a Persona Conversation · parte 2, aguarda autorização do Core
+ │   ├─ 🟡 TS-7 · The Core Reaches the App Through a Dev Pin · parte 2, depende da TS-6
+ │   ├─ 🟡 TS-8 · Swap the Fixture for the Real Subject · parte 2, planejada
+ │   ├─ 🟡 TS-9 · Prove the Fence Closes · parte 2, planejada
+ │   └─ 🟡 US-2 · The Persona Answers Every Turn · parte 2, fecha a DS
  ├─ 🟡 DS-002 · The Desk
  ├─ 🟡 DS-003 · The Role Knows the Territory
  ├─ 🟡 DS-004 · The Persona's Views

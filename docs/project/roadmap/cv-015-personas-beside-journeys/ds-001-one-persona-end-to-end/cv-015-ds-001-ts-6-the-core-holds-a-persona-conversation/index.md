@@ -1,9 +1,9 @@
 [< Parent](../index.md)
 
-# CV-015.DS-001.TS-2 - The Core Holds a Persona Conversation
+# CV-015.DS-001.TS-6 - The Core Holds a Persona Conversation
 
 **Status:** 🟡 Planned. Needs the Navigator's authorization for the Core work before it starts.
-**Type:** Technical Story (built in the Mirror Core)
+**Type:** Technical Story (Part 2, built in the Mirror Core; can start in parallel with Part 1)
 
 ---
 
@@ -25,7 +25,7 @@ Four changes in the Core, C1 to C4 of the CV:
 | C1 | `ensureConversation` accepts a persona subject: it writes a Conversation with `journey` empty and `persona` set, marked with the host authority (`journey_authority = HOST_JOURNEY_AUTHORITY`, CR216), after checking the persona exists | calls `requireJourney`, refuses `unknown_journey` (`ts/src/conversation/hostCalls.ts`) |
 | C2 | `appendConversationMessages` accepts a persona subject and checks it against the Conversation's persona, refusing a mismatch as it refuses `journey_mismatch` | requires `journeyId` (`ts/src/conversation/append.ts`) |
 | C3 | `deliverMirrorContext` accepts a held persona: the doorman does not route away from it, no Journey layer is loaded, and the answer names the persona as today | declares `journeyId?: string \| null`; no way to hold a persona (`ts/src/mirror/deliverContext.ts`, `doorman.ts`, `personaRouter.ts`) |
-| C4 | The reserved prefix is refused as a Journey slug by `addJourney`, `updateJourney` and the terminal's journey commands | any valid slug is accepted |
+| C4 | The reserved prefix stays refused as a Journey slug on every path that can create or rename a Journey, pinned by tests | already refused by `addJourney` and the rename for `persona--` (a double hyphen fails `isKebabSlug`, `ts/src/util/slug.ts`), which the terminal's `journey create` also uses; not checked: `mirror identity set journey`, seed and import |
 
 The shape of the persona subject in the calls (a `personaId` beside an absent `journeyId`, or one
 `subject` field) is decided in the Core's own design, with the app's needs written here. The prefix
@@ -66,8 +66,11 @@ Then they pass unchanged
 
 - The panorama, the persona briefing, the per-turn persona, memory routing, the desk path, and the
   other conversation calls (C5 to C10).
-- A Core release: TS-3 uses a dev pin; the release comes before the story reaches `main`.
+- A Core release: TS-7 uses a dev pin; the release comes before the story reaches `main`.
 
 ## Validation
 
-The Core's suites, plus a Core test per acceptance case. The app sees it through TS-3 to TS-6.
+The Core's suites, plus a Core test per acceptance case. The app sees it through TS-7 to TS-9.
+
+If the prefix chosen in the plan is `persona--`, C4 may need no code, only the tests that pin the
+refusal and close the paths not yet checked.
