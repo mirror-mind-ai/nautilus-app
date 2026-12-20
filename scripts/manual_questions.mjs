@@ -59,8 +59,12 @@ const inside = (dir, target) => target === dir || target.startsWith(`${dir}/`);
 
 // A shell, grep or find that only looks inside the manual's folder reads the manual, not the person's data.
 function staysInManual(command, manualDir) {
-  const paths = command.split(/\s+/).map((token) => token.replace(/^["']|["']$/g, "")).filter((token) => /^[/~.]/.test(token) || token.includes("\\"));
-  return paths.every((path) => path === "/dev/null" || (inside(manualDir, path) && !path.split("/").includes("..")));
+  // After `cd <the manual's folder>`, a relative path that does not climb out is inside it.
+  const entered = command.split(/\s+/).map((token) => token.replace(/^["']|["']$/g, ""));
+  const cd = entered.indexOf("cd");
+  const atManual = cd !== -1 && entered[cd + 1] === manualDir;
+  const paths = entered.filter((token) => /^[/~.]/.test(token) || token.includes("\\"));
+  return paths.every((path) => path === "/dev/null" || (atManual && /^\.\/?(?!\.)/.test(path) && !path.split("/").includes("..")) || (inside(manualDir, path) && !path.split("/").includes("..")));
 }
 
 /** The checks a script can make of a turn. What the answer means is judged elsewhere. */
