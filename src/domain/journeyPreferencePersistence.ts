@@ -1,5 +1,5 @@
 import { normalizeDisplayName } from "./personName";
-import { DEFAULT_APP_EXTENSIONS, parseAppExtensions, type AppExtensions } from "./appExtensions";
+import { DEFAULT_APP_CHAMBERS, parseAppChambers, readSavedChambers, type AppChambers } from "./appChambers";
 import { findJourneyById, type JourneyListOrder, type JourneyPreferences, type JourneyRegistry } from "./journeyRegistry";
 import { parseApplicationTheme, type ApplicationTheme } from "./applicationTheme";
 import { defaultVoiceLanguage, parseVoiceLanguage, type VoiceLanguage } from "./voiceTranscription";
@@ -81,8 +81,9 @@ export type PersistedJourneyPreferences = {
     // CR190: the name the person wrote for themselves. Absent means the name read from the home's
     // user. Global, like the avatar it sits beside.
     userDisplayName?: string;
-    // CV-012.DS-001: the extensions the person turned on in Settings › Extensions; both off by default.
-    extensions?: AppExtensions;
+    // CR393: the chambers and views the person has on, Settings › Chambers. It replaced CV-012.DS-001's
+    // `extensions`, which is no longer read: preferences saved before it open with the default.
+    chambers?: AppChambers;
     // CR200: which tree branches the Navigator closed. Before this they lived only in memory, so a
     // restart reopened every branch; Collapse all is only worth having if it survives one.
     collapsedJourneyIds?: string[];
@@ -129,7 +130,7 @@ export const defaultJourneyPreferenceState: JourneyPreferenceState = {
   // like it never arrived.
   turnCompletionSound: true,
   turnCompletionToneId: DEFAULT_TURN_COMPLETION_TONE_ID,
-  extensions: { ...DEFAULT_APP_EXTENSIONS },
+  chambers: parseAppChambers(DEFAULT_APP_CHAMBERS),
   collapsedJourneyIds: [],
   hideInactiveJourneys: true,
   personasSectionOpen: false,
@@ -265,8 +266,9 @@ export function parsePersistedJourneyPreferences(value: unknown): PersistedJourn
       turnCompletionSound,
       turnCompletionToneId,
       ...(userDisplayName ? { userDisplayName } : {}),
-      // CV-012.DS-001 takes CR133's departure: a bad value turns the extensions off and costs nothing else.
-      extensions: parseAppExtensions(preferences.extensions),
+      // CR393 takes CR133's departure: a bad value falls back to the default and costs nothing else.
+      // A file saved before chambers carries the old extension switches, read once into the chamber.
+      chambers: readSavedChambers(preferences.chambers, preferences.extensions),
       collapsedJourneyIds,
       hideInactiveJourneys,
       personasSectionOpen,
@@ -310,7 +312,7 @@ export function sanitizeJourneyPreferenceState(
     turnCompletionSound: preferences.turnCompletionSound,
     turnCompletionToneId: preferences.turnCompletionToneId,
     ...(preferences.userDisplayName ? { userDisplayName: preferences.userDisplayName } : {}),
-    extensions: parseAppExtensions(preferences.extensions),
+    chambers: parseAppChambers(preferences.chambers),
     collapsedJourneyIds: uniqueExistingJourneyIds(preferences.collapsedJourneyIds ?? [], registry),
     hideInactiveJourneys: preferences.hideInactiveJourneys ?? defaultJourneyPreferenceState.hideInactiveJourneys,
     personasSectionOpen: preferences.personasSectionOpen ?? defaultJourneyPreferenceState.personasSectionOpen,

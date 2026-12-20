@@ -16,8 +16,8 @@ const PANELS = {
   mirror: ['aria-label="Mirror home"', 'aria-label="Mirror home binding"', 'variant="settings"', "{describeLearning(mirrorLearning)}"],
   you: ['aria-label="Application appearance"', "<UserAvatarSettings"],
   voice: ['aria-label="Turn completion sound"', "<VoiceSettingsPanel"],
-  // CV-012.DS-001: the bridge to extensions, a question of its own (what else the app shows).
-  extensions: ["<ExtensionsSettings"],
+  // CR393: the chambers the app has grown, in the place of CV-012.DS-001's Extensions.
+  chambers: ["<ChambersSettings"],
   updates: ["<SelfUpdatePanel"],
   // CR291: the options a person turns on only if they want them, apart from what they see every day.
   advanced: ['aria-label="Advanced"', "Prompt cache notices"],
@@ -43,7 +43,7 @@ describe("CR175: Settings tabs by intent", () => {
       ["mirror", "Mirror"],
       ["you", "You"],
       ["voice", "Sound & Voice"],
-      ["extensions", "Extensions"],
+      ["chambers", "Chambers"],
       ["updates", "Updates"],
       ["advanced", "Advanced"],
       ["diagnostics", "Diagnostics"],
@@ -58,8 +58,8 @@ describe("CR175: Settings tabs by intent", () => {
     expect(nextSettingsTab("models", "ArrowRight")).toBe("mirror");
     expect(nextSettingsTab("mirror", "ArrowRight")).toBe("you");
     expect(nextSettingsTab("you", "ArrowRight")).toBe("voice");
-    expect(nextSettingsTab("voice", "ArrowRight")).toBe("extensions");
-    expect(nextSettingsTab("extensions", "ArrowRight")).toBe("updates");
+    expect(nextSettingsTab("voice", "ArrowRight")).toBe("chambers");
+    expect(nextSettingsTab("chambers", "ArrowRight")).toBe("updates");
     expect(nextSettingsTab("updates", "ArrowRight")).toBe("advanced");
     expect(nextSettingsTab("advanced", "ArrowRight")).toBe("diagnostics");
     expect(nextSettingsTab("diagnostics", "ArrowRight")).toBe("models");

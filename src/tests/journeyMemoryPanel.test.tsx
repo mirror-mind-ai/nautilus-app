@@ -6,8 +6,9 @@ import appSource from "../app/App.tsx?raw";
 import hostSource from "../../mirror-host/host.mjs?raw";
 import mainSource from "../../src-tauri/src/main.rs?raw";
 
-// "View Journey Memory…" in the ⋯ menu beside the avatar, as the Navigator placed it: what Mirror
-// kept from the Journey, read on request, leading to the conversation each memory came from.
+// What Mirror kept from the Journey, read on request, leading to the conversation each memory came
+// from. It began as "View Journey Memory…" in the ⋯ menu beside the avatar (CR190 era) and is now the
+// Memory view (CR394); the menu item is gone (CR393).
 
 const memory = (id: string, patch: Partial<JourneyMemory> = {}): JourneyMemory => ({
   id, memoryType: "decision", layer: "ego", title: `Title ${id}`, content: `Content ${id}`, persona: null, conversationId: null,
@@ -61,12 +62,12 @@ describe("the Journey memory panel, drawn", () => {
 });
 
 describe("how the app is wired to it", () => {
-  // CR394: the menu item stayed as a shortcut to the Journey Memory view.
-  it("offers View Journey Memory… in the ⋯ menu, after Chapters and before the separator", () => {
+  // CR394 kept a ⋯ menu shortcut to the Journey Memory view; CR393 removed it for good (Navigator,
+  // 2026-12-20). The tab is the one way in, so Chapters is followed directly by the separator.
+  it("no longer offers View Journey Memory… in the ⋯ menu", () => {
     const menu = appSource.slice(appSource.indexOf("CR190: Chapters moved here"), appSource.indexOf("Reset agent context…"));
-    expect(menu).toMatch(/Chapters…[\s\S]*View Journey Memory…[\s\S]*<div className="journey-menu-separator" role="separator" \/>/);
-    expect(menu).toContain('aria-label="View Journey memory"');
-    expect(menu).toContain('setSelectedOperationalSurface("memory")');
+    expect(menu).not.toContain("View Journey Memory…");
+    expect(menu).toMatch(/Chapters…[\s\S]*<div className="journey-menu-separator" role="separator" \/>/);
   });
 
   it("reads only while the view is shown, draws the panel in its own view, and leads to the conversation of origin", () => {

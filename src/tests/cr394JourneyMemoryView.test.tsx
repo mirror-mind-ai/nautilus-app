@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { OperationalWorkspaceSwitcher } from "../app/OperationalWorkspaceSwitcher";
 import { JourneyMemoryPanel } from "../app/JourneyMemoryPanel";
 import { normalizeJourneySurfaceSelection } from "../app/journeySurfaceAvailability";
-import { DEFAULT_APP_EXTENSIONS } from "../domain/appExtensions";
+import { ALL_VIEWS, MEMORY_AND_BRIEFING_ONLY, journeyChamberWith } from "./support/chambers";
+import type { AppChambers } from "../domain/appChambers";
 import { parseJourneyViewMemory, surfaceToPresentForJourney } from "../domain/journeyViewMemory";
 import appSource from "../app/App.tsx?raw";
 // @ts-expect-error Vitest runs in Node; production code has no Node dependency.
@@ -14,12 +15,12 @@ const cssSource: string = readFileSync(new URL("../styles/app.css", import.meta.
 // CR394 (RS040): the Journey's memory leaves the ⋯ menu, where it toggled a panel over the
 // Conversation, and becomes a view beside the Field and the Canvas, the last of the Maps.
 
-const switcher = (extensions: { agentField: boolean; agentCanvas: boolean }, value: "chat" | "memory" = "chat") =>
-  renderToStaticMarkup(<OperationalWorkspaceSwitcher value={value} onChange={() => undefined} extensions={extensions} />);
+const switcher = (chambers: AppChambers, value: "chat" | "memory" = "chat") =>
+  renderToStaticMarkup(<OperationalWorkspaceSwitcher value={value} onChange={() => undefined} chambers={chambers} />);
 
 describe("CR394 the Journey Memory view", () => {
   it("is a tab after the Field and the Canvas, with its own panel and icon", () => {
-    const html = switcher({ agentField: true, agentCanvas: true });
+    const html = switcher(ALL_VIEWS);
     expect(html.match(/role="tab"/g)).toHaveLength(5);
     expect(html).toMatch(/Conversation[\s\S]*Field[\s\S]*Canvas[\s\S]*Memory/);
     expect(html).toContain('aria-controls="operational-memory-panel"');
@@ -27,10 +28,10 @@ describe("CR394 the Journey Memory view", () => {
   });
 
   it("is shown without any extension turned on, so the tabs are drawn for everyone", () => {
-    const html = switcher(DEFAULT_APP_EXTENSIONS);
+    const html = switcher(MEMORY_AND_BRIEFING_ONLY);
     expect(html.match(/role="tab"/g)).toHaveLength(3);
     expect(html).toContain("<span>Memory</span>");
-    expect(normalizeJourneySurfaceSelection("operational", "memory", DEFAULT_APP_EXTENSIONS).operationalSurface).toBe("memory");
+    expect(normalizeJourneySurfaceSelection("operational", "memory", MEMORY_AND_BRIEFING_ONLY).operationalSurface).toBe("memory");
   });
 
   it("is remembered per Journey like the other tabs", () => {
@@ -100,10 +101,10 @@ describe("CR394 how the app is wired to the view", () => {
     expect(appSource).toMatch(/id="operational-memory-panel"[\s\S]{0,200}role="tabpanel"[\s\S]{0,400}<JourneyMemoryPanel/);
   });
 
-  it("keeps the ⋯ menu item as a shortcut that opens the view", () => {
+  // CR393 removed the ⋯ menu's shortcut to the view (Navigator, 2026-12-20): the tab is the one way in.
+  it("is reached by its tab, not by a ⋯ menu shortcut", () => {
     const menu = appSource.slice(appSource.indexOf("CR190: Chapters moved here"), appSource.indexOf("Reset agent context…"));
-    expect(menu).toContain("View Journey Memory…");
-    expect(menu).toContain('setSelectedOperationalSurface("memory")');
+    expect(menu).not.toContain("View Journey Memory");
   });
 
   it("leads from a memory to its conversation by leaving the view for the Conversation", () => {

@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { OperationalWorkspaceSwitcher, splitOperationalRow } from "../app/OperationalWorkspaceSwitcher";
 import switcherSource from "../app/OperationalWorkspaceSwitcher.tsx?raw";
 import appSource from "../app/App.tsx?raw";
-import { DEFAULT_APP_EXTENSIONS } from "../domain/appExtensions";
+import { ALL_VIEWS, MEMORY_AND_BRIEFING_ONLY, journeyChamberWith } from "./support/chambers";
+import type { AppChambers } from "../domain/appChambers";
 // @ts-expect-error Vitest runs in Node; production code has no Node dependency.
 import { readFileSync } from "node:fs";
 
@@ -15,9 +16,9 @@ const cssSource: string = readFileSync(new URL("../styles/app.css", import.meta.
 // its name, since the views carry no title of their own.
 
 type Value = "chat" | "briefing" | "artifacts" | "canvas" | "memory";
-const BOTH = { agentField: true, agentCanvas: true };
-const draw = (value: Value, compact: boolean, extensions = BOTH) =>
-  renderToStaticMarkup(<OperationalWorkspaceSwitcher value={value} onChange={() => undefined} extensions={extensions} compact={compact} />);
+const BOTH = ALL_VIEWS;
+const draw = (value: Value, compact: boolean, chambers = BOTH) =>
+  renderToStaticMarkup(<OperationalWorkspaceSwitcher value={value} onChange={() => undefined} chambers={chambers} compact={compact} />);
 const ids = (surfaces: readonly { id: string }[]) => surfaces.map(({ id }) => id);
 
 describe("CR395 the compact row and its More menu", () => {
@@ -25,10 +26,10 @@ describe("CR395 the compact row and its More menu", () => {
     const all = splitOperationalRow(BOTH, true);
     expect(ids(all.row)).toEqual(["chat", "artifacts", "canvas"]);
     expect(ids(all.more)).toEqual(["memory", "briefing"]);
-    const fieldOnly = splitOperationalRow({ agentField: true, agentCanvas: false }, true);
+    const fieldOnly = splitOperationalRow(journeyChamberWith({ canvas: false }), true);
     expect(ids(fieldOnly.row)).toEqual(["chat", "artifacts", "memory"]);
     expect(ids(fieldOnly.more)).toEqual(["briefing"]);
-    const none = splitOperationalRow(DEFAULT_APP_EXTENSIONS, true);
+    const none = splitOperationalRow(MEMORY_AND_BRIEFING_ONLY, true);
     expect(ids(none.row)).toEqual(["chat", "memory", "briefing"]);
     expect(none.more).toHaveLength(0);
   });
@@ -59,8 +60,8 @@ describe("CR395 the compact row and its More menu", () => {
   });
 
   it("is not drawn when nothing is left behind it, and is disabled with the tabs during work", () => {
-    expect(draw("chat", true, DEFAULT_APP_EXTENSIONS)).not.toContain("operational-workspace-more");
-    const busy = renderToStaticMarkup(<OperationalWorkspaceSwitcher value="chat" onChange={() => undefined} extensions={BOTH} compact disabled />);
+    expect(draw("chat", true, MEMORY_AND_BRIEFING_ONLY)).not.toContain("operational-workspace-more");
+    const busy = renderToStaticMarkup(<OperationalWorkspaceSwitcher value="chat" onChange={() => undefined} chambers={BOTH} compact disabled />);
     expect(busy.match(/disabled=""/g)).toHaveLength(4);
   });
 

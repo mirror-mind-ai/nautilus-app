@@ -151,8 +151,8 @@ describe("Journey preference persistence", () => {
       // not a Journey, so pruning a departed Journey has nothing to prune here.
       turnCompletionSound: true,
       turnCompletionToneId: "chime",
-      // CV-012.DS-001: absent in the input, so both extensions stay off.
-      extensions: { agentField: false, agentCanvas: false },
+      // CR393: absent in the input, so the Journey Chamber is off, its views each on.
+      chambers: { journey: { on: false, views: { artifacts: true, canvas: true, memory: true, briefing: true } } },
       // CR199 and CR200: absent in the input, so the tree hides inactive Journeys and nothing is closed.
       collapsedJourneyIds: [],
       hideInactiveJourneys: true,
