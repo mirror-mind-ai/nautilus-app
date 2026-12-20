@@ -29,3 +29,16 @@ seen first (the module did not exist). Two of the eight are the repository's: a 
 Tried on two real releases, to see false alarms: alpha.41 to alpha.42 (86 paths) names two pages, both because of `src-tauri/src/main.rs`,
 which two pages cover and which almost every Rust change touches; alpha.42 to alpha.43 (38 paths) names none. So `main.rs` is the
 noisy cover: the check says "look" for any change to it. Narrowing that cover is a decision for a page's author, not for the check.
+
+## TS-2, 2026-12-20
+
+`scripts/manual_line_check.mjs` reads the CR numbers a release note names and, from CR396 on, lists each that has no `**Manual:**` line,
+says `none:` with no reason, or has no file. `release_deploy prepare` puts the list in the confirmation payload and its text
+("Manual line (a warning, this blocks nothing)"), and says nothing when there is nothing to list. Tests first, red because the module did
+not exist: eleven in `manualLineCheck.test.mjs`, and `releaseDeploy.test.mjs` still passes (34 together).
+
+**CR396 is the floor** because it is the first CR that carries the line; CR393 to CR395 were opened the day the rule was decided and
+carry none, so asking them would be a false alarm. The floor is a constant, raised or lowered in one place.
+
+On the notes of alpha.43 (CR344 to CR377, all before the floor) it lists nothing. It has not run on a release that names a CR from
+CR396 on, so its first real use is the next release's `prepare`; `prepare` itself was not run, since it builds and tests for minutes.
