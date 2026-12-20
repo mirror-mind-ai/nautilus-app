@@ -27,3 +27,6 @@ The person's Mirror, their Journeys and their files are not described here.
 - [Journeys and Conversations](guide/journeys-and-conversations.md): Journey versus Conversation; which Conversation "turn ended"
   belongs to in Activity; compacting one Conversation while another works; the Conversation's title as the header's headline;
   what the app remembers of where you were in each Journey.
+- [Settings: Providers, Voice, Images and Language](guide/settings.md): connecting a model provider (Claude, others, the
+  OpenRouter key) and where each credential is kept; voice dictation and its audio; a Journey's custom image and its limits;
+  the language of a Journey's starting messages and canvas prompts.

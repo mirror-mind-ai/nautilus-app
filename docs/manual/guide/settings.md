@@ -1,0 +1,81 @@
+---
+covers:
+  - src/app/ModelProvidersPanel.tsx
+  - src/app/OpenRouterKeyPanel.tsx
+  - src/app/SettingsTabList.tsx
+  - src-tauri/src/openrouter_key.rs
+  - src-tauri/src/pi_auth.rs
+  - src-tauri/src/claude_sign_in.rs
+  - src/app/VoiceComposerControl.tsx
+  - src-tauri/src/voice_transcription.rs
+  - docs/architecture/voice-transcription.md
+  - src-tauri/src/journey_appearance.rs
+  - src/app/JourneyLanguageField.tsx
+  - src/domain/journeyWorkingAgreement.ts
+  - docs/privacy.md
+  - docs/releases/v0.4.0-alpha.29.md
+  - docs/releases/v0.4.0-alpha.36.md
+  - docs/releases/v0.4.0-alpha.38.md
+---
+
+<!-- Claims that rest on a document alone: that the temporary recording file is deleted after each attempt
+     (docs/architecture/voice-transcription.md and the install dialog's own words, the deletion not read in code), and that a
+     provider's traffic does not pass through the app's publisher (docs/privacy.md). Where voice is offered was read in the
+     published voice manifest on 2026-12-20: macOS on Intel and Windows on x64. -->
+
+# Settings: Providers, Voice, Images and Language
+
+## How do I connect a model provider, and where is my key kept?
+
+In Settings, on the **Models** tab, under **Model providers**, pick a provider in **Connect another provider**.
+
+- **Claude:** choose Claude Code and press **Connect**. Nautilus installs its own copy of Claude Code into its folder (about
+  135 MB) and uses the Claude sign-in already on this computer; your own Claude Code, its plugins and its hooks are left alone.
+  If you are not signed in, **Sign in** appears beside it. **Sign out** signs you out on this computer, in Nautilus and in
+  Claude Code in a terminal alike.
+- **Other providers:** press **Sign in** or **Use an API key**, whichever the provider offers. **Disconnect** removes it.
+
+Separately, on the **Mirror** tab, **Mirror's context · OpenRouter** takes an OpenRouter key: before the model answers, your
+Mirror uses it to find what matters from your identity, Journeys and memories. **Check and keep** saves it; **Test**,
+**Replace** and **Remove** manage it afterwards. You create a key at openrouter.ai/keys.
+
+Every credential stays on your computer, and where depends on whose it is:
+
+- A sign-in or API key for a provider is kept by Pi, the agent's engine, in its own file `~/.pi/agent/auth.json` in your home
+  folder, which any Pi you run yourself shares. It is not in the app's folder.
+- The OpenRouter key is kept in the app's folder, in a file only you can read, and is never shown again.
+- A Claude sign-in is kept by Claude Code; Nautilus only asks it whether you are signed in.
+
+Nautilus keeps no other copy. Your prompts, your Mirror's context and the answers travel between your computer and the provider
+you chose, not through the app's publisher.
+
+## How does voice dictation work, and does the audio leave my machine?
+
+Press the microphone in the composer. The first time, Nautilus asks whether to install local transcription: it downloads a small
+speech-to-text engine (`whisper.cpp`) and a model, about 100 MB, from the app's publisher's update host, checks their checksums
+and keeps them in the app's data folder. Installing does not turn on the microphone. After that, each recording starts only when
+you press the microphone, and the system asks for microphone permission.
+
+The audio is transcribed on your computer and goes to no service. It is held in memory and in one temporary file, deleted after
+each transcription. The text is added to what you were writing, for you to read and edit; sending is always yours, and dictation
+never starts a turn by itself. The component and the speech model are managed, and removed, on the **Sound & Voice** tab of
+Settings.
+
+Voice is offered on macOS with an Intel chip and on Windows. The Apple Silicon build of macOS (since alpha.36) and the Linux
+build have no voice component yet; adding them is planned and not built.
+
+## Can I give a Journey its own image? Is there a limit?
+
+Yes. Open **Edit Journey…** from the Journey's menu and, under **Journey appearance**, choose one of the icons or **Choose custom
+image…**. There is no limit on how many Journeys have a custom image (since alpha.29). Each image must be a PNG, JPEG or WebP
+of at most 5 MiB; it is saved as a private 512 px square PNG, of at most 2 MiB.
+
+## In which language does the app write a Journey's starting messages and canvas prompts?
+
+In the Journey's language, since alpha.38. The language is chosen on the Journey's form (**Language**, when you create it or
+on **Edit Journey…**). Nautilus writes its own texts in English and Brazilian Portuguese: a Journey in Brazilian Portuguese gets
+them in Portuguese, and a Journey in another language gets them in English, with its language named for the agent. The labels
+of the starting messages stay in English.
+
+A Journey created before this, or on another device, may have no language kept by the app; its form then says so and leaves its
+briefing as it is.

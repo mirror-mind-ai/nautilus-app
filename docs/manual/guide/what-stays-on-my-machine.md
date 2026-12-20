@@ -31,6 +31,8 @@ What leaves the computer is of two kinds:
   exists. The request carries the app's version and platform and, as any web request does, the address it comes from, which the
   host keeps in its ordinary server logs. It carries nothing about your Mirror or your work. An update is installed only when you
   accept it.
+- **When you install voice transcription, its component is downloaded from the same host**, once, and only when you accept it.
+  Your recordings never leave the computer.
 
 A Journey's canvas the agent draws in HTML is shown in a frame where no script runs. It loads the images the drawing names, from
 whatever address the agent wrote, so those hosts receive an ordinary image request from your computer.

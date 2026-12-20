@@ -17,6 +17,8 @@ What a person does with the app, step by step.
   where your Conversations are kept, and what a Mirror home is.
 - [Journeys and Conversations](guide/journeys-and-conversations.md): how a Journey and a Conversation differ, how Activity shows
   the end of a turn, compacting while another works, the header's headline, and what the app remembers of where you were.
+- [Settings: Providers, Voice, Images and Language](guide/settings.md): connecting a model provider and where each key is
+  kept, voice dictation and whether audio leaves the computer, a Journey's own image, and the language of its starting texts.
 
 ## Reference
 

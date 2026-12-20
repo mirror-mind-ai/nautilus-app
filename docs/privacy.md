@@ -32,7 +32,7 @@ copy. Your prompts, your Mirror's context and the answers travel between
 your computer and the provider you chose, under that provider's terms and privacy policy.
 That traffic never passes through the app's publisher.
 
-## The one request of ours: updates
+## Our update host
 
 The application asks our update host, `updates.mirrormind.sh`, whether a newer version
 exists. That request carries the application's version and platform, and, like every web
@@ -44,7 +44,8 @@ so what you install is what we published.
 ## Voice transcription
 
 When you dictate, the audio is transcribed on your machine by a local component. The
-audio is not sent to the app's publisher or to a transcription service.
+audio is not sent to the app's publisher or to a transcription service. The component
+itself is downloaded from our update host, once, when you accept its installation.
 
 ## Images in a Journey's canvas
 
