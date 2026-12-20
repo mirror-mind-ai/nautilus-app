@@ -98,4 +98,10 @@ answers is meant to spare. **Cause (a reading, not a measurement):** the skill's
 things, how it behaves and failures; it does not say settings, appearance or features, so the question did not match it. **Proposed:** widen the
 description to the app's features and settings, and say in the body to read the manual before searching the machine.
 
-**Open:** that change and a second run of this control, and a question put in English.
+**The change, on the branch, tests first** (`a22ce9b8` red, `7d4d9994` and `0f1d0a4c` green): the description names using the app, its features,
+settings and appearance, and says to read the manual before searching the machine; the body says that when no page covers the question the agent
+says so, does not look through the person's data, and may offer to investigate only if they say yes. Pi 1.4.0 loads the skill with no diagnostic.
+The description now holds "appearance", written after the theme question was seen, so a rerun of that question tests less than a question the
+description was not shaped by; a second, untouched feature question goes with it.
+
+**Open:** the theme control rerun, a feature question the description did not anticipate, and a question put in English.
