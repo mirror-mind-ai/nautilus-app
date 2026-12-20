@@ -62,7 +62,12 @@ describe("Operational Journey workspace", () => {
       appSource.indexOf("function composeCanvasRequest"),
       appSource.indexOf("const developmentChannel"),
     );
-    expect(handler).toContain("setJourneyComposerDraft(selectedJourney, message)");
+    // CR397: written to the key the composer shows and pushed into it, not through the helper that
+    // also demands the loaded thread to match: in a Journey whose selected conversation was not the
+    // one loaded, the text was stored and never shown.
+    expect(handler).toContain("updateComposerDraft(current, currentComposerDraftKey(), text)");
+    expect(handler).toContain("setVisibleComposerDraft(text)");
+    expect(handler).not.toContain("setJourneyComposerDraft");
     expect(handler).toContain("showConversation()");
     expect(handler).toContain("focusComposer()");
     expect(handler).not.toContain("generatePacket");

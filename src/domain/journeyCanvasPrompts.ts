@@ -125,29 +125,44 @@ export type CanvasPromptOptions = {
   drawnFile?: string;
 };
 
-/** The agent knows the theme, and how an HTML canvas is drawn so that it follows it. */
-function themeParagraph(theme: CanvasPromptOptions["theme"], portuguese: boolean): string {
-  if (!theme) return "";
+/**
+ * The agent knows the theme, and how an HTML canvas is drawn so that it follows it. With `record` (the
+ * teaching message, CR397) the convention is taught even when no theme is known, and the agent is asked
+ * to keep it in the standing instructions, so a redraw asked without this message follows it too.
+ */
+function themeParagraph(theme: CanvasPromptOptions["theme"], portuguese: boolean, record = false): string {
+  if (!theme && !record) return "";
   const variables = CANVAS_THEME_VARIABLES.map((name) => `\`${name}\``).join(", ");
   if (portuguese) {
+    const themePart = theme
+      ? `Tema. O app mostra o canvas no tema ${theme.label}, um tema ${theme.family === "light" ? "claro" : "escuro"}, e a pessoa pode trocá-lo a qualquer momento. Um canvas em Markdown segue o tema sozinho.\n\n`
+      : "";
+    const recordPart = record
+      ? ` Registre essa convenção também no \`${CANVAS_INSTRUCTIONS_FILE_NAME}\`, em uma ou duas linhas, para que um redesenho pedido sem esta mensagem a siga.`
+      : "";
     return `
 
-Tema. O app mostra o canvas no tema ${theme.label}, um tema ${theme.family === "light" ? "claro" : "escuro"}, e a pessoa pode trocá-lo a qualquer momento. Um canvas em Markdown segue o tema sozinho.
-
-O canvas também pode ser mantido em HTML, num arquivo chamado exatamente \`${CANVAS_HTML_FILE_NAME}\`, na raiz desta Journey. Quando esse arquivo existe, a aba Canvas o mostra no lugar do \`${CANVAS_FILE_NAME}\`, num quadro isolado: nenhum script roda, nada vem da rede além de imagens (https: ou data:), estilos valem só num elemento \`<style>\` ou em atributos \`style\`, e os links abrem no navegador da pessoa. Escreva as cores com as variáveis do tema do app, cada uma com um valor de reserva para quando o arquivo for aberto num navegador (\`var(--mirror-text, #222)\`): ${variables}. Deixe o fundo da página transparente, para que apareça o do próprio app.`;
+${themePart}${record ? `O formato HTML é um arquivo chamado exatamente \`${CANVAS_HTML_FILE_NAME}\`, na raiz desta Journey.` : `O canvas também pode ser mantido em HTML, num arquivo chamado exatamente \`${CANVAS_HTML_FILE_NAME}\`, na raiz desta Journey.`} Quando esse arquivo existe, a aba Canvas o mostra no lugar do \`${CANVAS_FILE_NAME}\`, num quadro isolado: nenhum script roda, nada vem da rede além de imagens (https: ou data:), estilos valem só num elemento \`<style>\` ou em atributos \`style\`, e os links abrem no navegador da pessoa. Escreva as cores com as variáveis do tema do app, cada uma com um valor de reserva para quando o arquivo for aberto num navegador (\`var(--mirror-text, #222)\`): ${variables}. Deixe o fundo da página transparente, para que apareça o do próprio app.${recordPart}`;
   }
-  return `
-
-Theme. The app shows the canvas in its ${theme.label} theme, a ${theme.family} theme, and the person
+  const themePart = theme
+    ? `Theme. The app shows the canvas in its ${theme.label} theme, a ${theme.family} theme, and the person
 may change it at any time. A Markdown canvas follows the theme by itself.
 
-The canvas may also be kept in HTML, in a file named exactly ${CANVAS_HTML_FILE_NAME} at the root of
-this Journey. When that file exists the Canvas tab shows it in place of ${CANVAS_FILE_NAME}, inside an
+`
+    : "";
+  const recordPart = record
+    ? ` Record this convention in ${CANVAS_INSTRUCTIONS_FILE_NAME} too, in a line or two, so a redraw
+asked without this message follows it.`
+    : "";
+  return `
+
+${themePart}${record ? `The HTML format is a file named exactly ${CANVAS_HTML_FILE_NAME} at the root of this Journey.` : `The canvas may also be kept in HTML, in a file named exactly ${CANVAS_HTML_FILE_NAME} at the root of
+this Journey.`} When that file exists the Canvas tab shows it in place of ${CANVAS_FILE_NAME}, inside an
 isolated frame: no script runs, nothing is loaded from the network except images (https: or data:),
 styles apply only from a \`<style>\` element or \`style\` attributes, and links open in the person's
 browser. Write its colours with the app's theme variables, each with a fallback for when the file is
 opened in a browser (\`var(--mirror-text, #222)\`): ${variables}. Leave the page background
-transparent, so the app's own shows through.`;
+transparent, so the app's own shows through.${recordPart}`;
 }
 
 /** Drops the bullet that starts with `prefix`, however many lines it wraps over. */
@@ -173,46 +188,73 @@ function isPortuguese(language: JourneyLanguage | undefined): boolean {
 
 export function composeCanvasTeachingPrompt(journeyName: string, briefing?: string, language?: JourneyLanguage, options: CanvasPromptOptions = {}): string {
   if (isPortuguese(language)) {
-    return `Quero que esta Journey, ${journeyName}, mantenha um desenho durável do que acontece nela, num arquivo chamado exatamente \`${CANVAS_FILE_NAME}\`, na raiz desta Journey. O Nautilus mostra esse arquivo numa aba Canvas. O app não dá sentido algum ao que você desenha ali: a forma é para nós dois decidirmos, não para o app.
+    return `Quero que esta Journey, ${journeyName}, mantenha um desenho durável do que acontece nela, na raiz desta Journey, num arquivo chamado exatamente \`${CANVAS_HTML_FILE_NAME}\` ou \`${CANVAS_FILE_NAME}\`. O Nautilus mostra o desenho numa aba Canvas, o \`${CANVAS_HTML_FILE_NAME}\` no lugar do \`${CANVAS_FILE_NAME}\` quando os dois existem. O HTML é o formato mais rico, com cor, layout, gráficos e imagens que acompanham o tema do app; o Markdown é o formato simples. O app não dá sentido algum ao que você desenha ali: a forma é para nós dois decidirmos, não para o app.
 
-Antes de desenhar qualquer coisa, proponha-me o que deve entrar, dizendo o que você acha que cabe ali a partir do que esta Journey realmente guarda. Pense o desenho como um painel (dashboard): o que dá para ver de relance, em números, barras, marcas de estado e tabelas curtas. Pergunte-me o que mais deve entrar. Depois desenhe a primeira versão.
+Esta mensagem pode ser enviada de novo, seja qual for o estado desta Journey. Primeiro, leia o que já existe na raiz dela: \`${CANVAS_FILE_NAME}\`, \`${CANVAS_HTML_FILE_NAME}\` e \`${CANVAS_INSTRUCTIONS_FILE_NAME}\`. Depois mude só a diferença entre o que você encontrar e o que peço abaixo: deixe o que já cumpre o pedido, acrescente o que falta, mantenha cada palavra minha e não mova nem apague nada. Se nada faltar, não mude nada e diga-me isso.
 
-A partir daí, mantenha a prática. Quando eu pedir o estado desta Journey, ou quando você acabar de mudar algo que o desenho mostra, redesenhe o \`${CANVAS_FILE_NAME}\` em vez de responder só na conversa.
+Se ainda não há desenho, antes de desenhar qualquer coisa, proponha-me o que deve entrar, dizendo o que você acha que cabe ali a partir do que esta Journey realmente guarda. Pense o desenho como um painel (dashboard): o que dá para ver de relance, em números, barras, marcas de estado e tabelas curtas. Proponha o \`${CANVAS_HTML_FILE_NAME}\` como formato, e o \`${CANVAS_FILE_NAME}\` só se um desenho simples servir melhor. Pergunte-me o que mais deve entrar. Depois desenhe a primeira versão no formato que combinarmos. Se já existe um desenho, não o redesenhe a partir desta mensagem e não converta o \`${CANVAS_FILE_NAME}\` em \`${CANVAS_HTML_FILE_NAME}\` por conta própria: se achar que o HTML serviria melhor, diga isso e pergunte-me.
 
-Registre essa prática num arquivo chamado exatamente \`${CANVAS_INSTRUCTIONS_FILE_NAME}\`, também na raiz desta Journey, para que ela sobreviva a esta sessão. Mantenha-o curto: o que desenhar e quando redesenhar. É uma nota permanente para você mesmo, não uma especificação de layout, e prefiro que continue com poucos parágrafos a que vire um documento.
+A partir daí, mantenha a prática. Quando eu pedir o estado desta Journey, ou quando você acabar de mudar algo que o desenho mostra, redesenhe o arquivo do canvas em vez de responder só na conversa.
 
-Nada carrega esse arquivo automaticamente. Ele é lido quando eu peço um redesenho pela aba Canvas, que o nomeia para você, ou quando eu o indico. Lembrar você de quando redesenhar é trabalho meu, não do app. Diga-me onde o escreveu, para eu saber onde editá-lo depois.
+Registre essa prática num arquivo chamado exatamente \`${CANVAS_INSTRUCTIONS_FILE_NAME}\`, também na raiz desta Journey, para que ela sobreviva a esta sessão. Se ele não existir, crie-o; se ele já existe, mantenha o texto dele e acrescente só o que lhe falta. Mantenha-o curto: o que desenhar e quando redesenhar, e qual dos dois arquivos é o canvas. É uma nota permanente para você mesmo, não uma especificação de layout, e prefiro que continue com poucos parágrafos a que vire um documento.
+
+Nada carrega esse arquivo automaticamente. Ele é lido quando eu peço um redesenho pela aba Canvas, que o nomeia para você, ou quando eu o indico. Lembrar você de quando redesenhar é trabalho meu, não do app. Diga-me onde o escreveu e o que deixou como estava, para eu saber onde editá-lo depois.
+
+${themeParagraph(options.theme, true, true).trimStart()}
+
+Se você desenhar o \`${CANVAS_HTML_FILE_NAME}\`:
+
+${htmlRules(true)}
+
+Se você desenhar o \`${CANVAS_FILE_NAME}\`:
 
 ${dashboardFormPt}
 
-${drawingRulesPt}${themeParagraph(options.theme, true)}`;
+${drawingRulesPt}`;
   }
   return `I want this Journey, ${journeyName}, to keep a durable drawing of what is happening in
-it, in a file named exactly ${CANVAS_FILE_NAME} at the root of this Journey.
-Nautilus renders that file in a Canvas tab. It assigns no meaning to what you draw there:
-the shape is for you and me to decide, not for the app.
+it, at the root of this Journey, in a file named exactly ${CANVAS_HTML_FILE_NAME} or ${CANVAS_FILE_NAME}.
+Nautilus renders it in a Canvas tab, ${CANVAS_HTML_FILE_NAME} in place of ${CANVAS_FILE_NAME} when both exist. HTML is the richer format,
+with colour, layout, charts and images that follow the app's theme; Markdown is the simple one. The app
+assigns no meaning to what you draw there: the shape is for you and me to decide, not for the app.
 
-Before drawing anything, propose to me what belongs on it, saying what you think belongs there based
+This message is safe to send again, whatever this Journey holds now. First read what exists at its
+root: ${CANVAS_FILE_NAME}, ${CANVAS_HTML_FILE_NAME} and ${CANVAS_INSTRUCTIONS_FILE_NAME}. Then change only the difference between what you
+find and what I ask below: leave what already meets it, add what is missing, keep every word that is
+mine, and move and delete nothing. If nothing is missing, change nothing and tell me so.
+
+If there is no drawing yet: before drawing anything, propose to me what belongs on it, saying what you think belongs there based
 on what this Journey actually holds. Think of the drawing as a dashboard: what can be seen at a
-glance, in numbers, bars, state marks and short tables. Ask me what else belongs. Then draw the first
-version.
+glance, in numbers, bars, state marks and short tables. Propose ${CANVAS_HTML_FILE_NAME} as its format, and ${CANVAS_FILE_NAME}
+only if a simple drawing suits it better. Ask me what else belongs. Then draw the first version in
+the format we agree on. If a drawing already exists, do not redraw it from this message, and do not convert ${CANVAS_FILE_NAME} into
+${CANVAS_HTML_FILE_NAME} on your own: if you think HTML would serve it better, say so and ask me.
 
 From then on, keep the practice. When I ask for the state of this Journey, or when you have just
-changed something the drawing shows, redraw ${CANVAS_FILE_NAME} instead of answering only in the
+changed something the drawing shows, redraw the canvas file instead of answering only in the
 conversation.
 
 Record that practice in a file named exactly ${CANVAS_INSTRUCTIONS_FILE_NAME}, also at the root of
-this Journey, so it survives this session. Keep it short: what to draw and when to redraw. It is a
+this Journey, so it survives this session. If it does not exist, create it; if it exists, keep its text and
+add only what it lacks. Keep it short: what to draw and when to redraw, and which of the two files is the canvas. It is a
 standing note to yourself, not a specification of layout, and I would rather it stayed a few
 paragraphs than grew into a document.
 
 Nothing loads that file automatically, so it is read when I ask for a redraw from the Canvas tab,
 which names it for you, or when I point you at it myself. Keeping you aware of when to redraw is my
-job, not the app's. Tell me where you wrote it, so I know where to edit it later.
+job, not the app's. Tell me where you wrote it and what you left as it was, so I know where to edit it later.
+
+${themeParagraph(options.theme, false, true).trimStart()}
+
+If you draw ${CANVAS_HTML_FILE_NAME}:
+
+${htmlRules(false)}
+
+If you draw ${CANVAS_FILE_NAME}:
 
 ${drawingRules}
 
-${languageRule(briefing, language)}${themeParagraph(options.theme, false)}`;
+${languageRule(briefing, language)}`;
 }
 
 export function composeCanvasRedrawPrompt(journeyName: string, briefing?: string, language?: JourneyLanguage, options: CanvasPromptOptions = {}): string {
