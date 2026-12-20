@@ -1,5 +1,5 @@
 ---
-source: fbf5c782436f2aadcefa07a648e294fa8d9b4c619f48edb4a2f8dd995ef362e1
+source: 91785dbb816c35ad19e0e075fb1108c87d38db743ee7e7561bf5333294a0c09f
 ---
 
 [English](../index.md) · Português
@@ -40,3 +40,4 @@ Como o app é construído, para quem o constrói. Fica no GitHub e não é carre
 Estas páginas não têm tradução: quem constrói o app lê o inglês.
 
 - [How Nautilus Is Built](../technical/how-nautilus-is-built.md) (em inglês): a janela, o lado nativo e o host do Mirror, o que o app carrega e o que busca, e os três canais construídos da mesma fonte.
+- [Where a Turn Goes](../technical/where-a-turn-goes.md) (em inglês): do composer ao Pi e de volta, o contexto do Mirror, e por que o fim de um turno é mais longo que a resposta.

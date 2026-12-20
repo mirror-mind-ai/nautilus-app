@@ -43,3 +43,19 @@ page exists yet, so the structure test applies to it from US-1 on. 190 manual te
 
 The Portuguese index changed by hand (the English index gained the page), with a link to the English page, since `technical/` has no
 Portuguese. 193 manual tests pass; the drift check lists none behind.
+
+## US-2, 2026-12-20
+
+`technical/where-a-turn-goes.md`, read from `start_pi_invocation`, `run_pi_process_unguarded`, `mirror_context.rs`, `turn_journal.rs`, the host's
+deadlines and `turnFinalizationCoordinator.ts`: sending, admission (one run per Conversation, three per Journey, four in all, none during a
+compaction of that Conversation), Mirror's context (thirty seconds, never blocks), Pi in RPC mode in the Journey's folder, and settlement as
+the turn journal's phases across Pi's file, the app's ledger and the Mirror conversation. Three things the reading found, none changed:
+
+- **The settlement model is stale in its paths** (`ai.mirrormind.desktop`, written 2026-10-04); the page says the code wins and marks the one
+  claim it takes from that document (Pi's session file is the record of what was said) in its header.
+- **`mirror_context.rs` still says the OpenRouter key is "kept in the Keychain"** in its module comment, and the key is in an owner-only file
+  (CR180). A comment, not behaviour; to correct in the Core-adjacent code in its own commit if the Navigator wants it.
+- **`default_pi_session_dir`** (`~/.pi/agent/sessions/...`) is a different folder from the `pi-sessions/` the app keeps for its own
+  Conversations; the page follows the second, which agrees with the guide's page on what stays on the machine.
+
+The Portuguese index gained the link, by hand. 196 manual tests pass; none of the Portuguese is behind.

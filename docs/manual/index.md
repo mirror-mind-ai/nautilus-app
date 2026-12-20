@@ -44,3 +44,5 @@ How the app is built, for the people who build it. It stays on GitHub and is not
 
 - [How Nautilus Is Built](technical/how-nautilus-is-built.md): the window, the native side and the Mirror host, what the app
   carries and what it fetches, and the three channels built from one source.
+- [Where a Turn Goes](technical/where-a-turn-goes.md): from the composer to Pi and back, Mirror's context, and why the end
+  of a turn is longer than the answer.
