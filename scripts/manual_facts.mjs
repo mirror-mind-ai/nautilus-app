@@ -2,11 +2,12 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const SHIPPED_PARTS = ["guide", "reference", "troubleshooting"];
+// The parts whose facts are checked: those the app ships, and `technical/`, which stays on GitHub (CV-019.DS-005.TS-1).
+const READ_PARTS = ["guide", "reference", "troubleshooting", "technical"];
 const REPO_ROOTS = ["src", "src-tauri", "scripts", "docs", "mirror-host", "config"];
 
 export function shippedPageTexts(manualRoot) {
-  return SHIPPED_PARTS.flatMap((part) => {
+  return READ_PARTS.flatMap((part) => {
     try {
       return readdirSync(join(manualRoot, part)).filter((file) => file.endsWith(".md")).sort().map((file) => `${part}/${file}`);
     } catch {

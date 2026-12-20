@@ -7,7 +7,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SHIPPED_PARTS = ["guide", "reference", "troubleshooting"];
+// The parts the check reads: those the app ships, and `technical/`, which stays on GitHub (CV-019.DS-005.TS-1).
+const READ_PARTS = ["guide", "reference", "troubleshooting", "technical"];
 
 export function readCovers(text) {
   const header = text.match(/^---\n([\s\S]*?)\n---\n/);
@@ -30,7 +31,7 @@ export function pagesToReview({ changed, pages, manualDir = "docs/manual" }) {
 }
 
 export function readPages(manualRoot) {
-  return SHIPPED_PARTS.flatMap((part) => {
+  return READ_PARTS.flatMap((part) => {
     try {
       return readdirSync(join(manualRoot, part)).filter((file) => file.endsWith(".md")).sort().map((file) => `${part}/${file}`);
     } catch {
