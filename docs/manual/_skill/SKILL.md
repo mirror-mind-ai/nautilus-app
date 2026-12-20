@@ -7,10 +7,10 @@ description: The manual of Nautilus for Mirror, the desktop app this conversatio
 
 These pages describe the Nautilus app the person is using, in the version installed. For a question about the app,
 they are the first place to look: read the page that matches the question before searching the machine, answer from
-it in the person's language, and name the page you read. When no page covers the question, say that the manual does
-not cover it yet. Then do not look through the person's data, the app's folders or their files to work it out, and do
-not answer from memory as if the manual did; you may offer to investigate, and do so only if they say yes. The
-person's Mirror, their Journeys and their files are not described here.
+it in the person's language, and name the page you read. When no page covers the question, say that the manual
+does not cover it yet. Then do not look through the person's data, the app's folders or their files to work it out,
+and do not answer from memory as if the manual did; you may offer to investigate, and do so only if they say yes.
+The person's Mirror, their Journeys and their files are not described here.
 
 ## Pages
 
