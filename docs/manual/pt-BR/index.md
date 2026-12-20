@@ -16,8 +16,8 @@ As páginas ainda em inglês estão marcadas, e o link delas leva ao original.
 
 O que uma pessoa faz com o app, passo a passo.
 
-- [Installing and Updating](../guide/install-and-update.md) (em inglês): como instalar o Nautilus no macOS, no Windows e no Linux, o que significam os avisos de cada sistema e o que acontece quando o app se atualiza sozinho.
-- [What Stays on My Machine](../guide/what-stays-on-my-machine.md) (em inglês): o que sai do seu computador, o que uma desinstalação deixa, onde ficam as suas conversas e o que é um Mirror home.
+- [Instalar e atualizar](guide/install-and-update.md): como instalar o Nautilus no macOS, no Windows e no Linux, o que significam os avisos de cada sistema e o que acontece quando o app se atualiza sozinho.
+- [O que fica na minha máquina](guide/what-stays-on-my-machine.md): o que sai do seu computador, o que uma desinstalação deixa, onde ficam as suas conversas e o que é um Mirror home.
 - [Journeys and Conversations](../guide/journeys-and-conversations.md) (em inglês): como uma Journey e uma conversa se diferenciam, como o Activity mostra o fim de um turno, compactar enquanto outra trabalha, o título como manchete do cabeçalho e o que o app lembra de onde você estava.
 - [Settings: Providers, Voice, Images and Language](../guide/settings.md) (em inglês): conectar um provedor de modelo e onde cada chave fica, o ditado por voz e se o áudio sai do computador, a imagem própria de uma Journey e o idioma dos textos iniciais dela.
 - [The Journey Field](../guide/the-journey-field.md) (em inglês): o que é o Field, apontar o agente para um arquivo, Copy full path, abrir um arquivo ou a pasta dele, o que o visualizador mostra e as imagens coladas.

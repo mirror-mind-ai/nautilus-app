@@ -50,3 +50,17 @@ Portuguese page as it appears (a link is not part of the hash, so that edit is n
 Six tests in `manualTranslationRule.test.mjs`, four of them red first (the rule, the door and the Portuguese index did not exist). The two
 guards that pass from the start say what must stay true: no resource of the bundle names `pt-BR`, and no Portuguese file exists without an
 English pair. The bundle test already refused anything that is not a declared part, so `pt-BR/` could not ship by accident.
+
+## US-1, 2026-12-20
+
+`pt-BR/guide/install-and-update.md` and `pt-BR/guide/what-stays-on-my-machine.md`, written by hand from the English and with the approved
+glossary (Journey and Mirror stay; *conversa*; the app's words in English, as `Connect`, **Open Anyway**, "Install Nautilus again"; paths,
+commands, addresses and alphas unchanged). The index now links to both. The drift check lists five pages missing, none stale.
+
+`manualPortuguesePages.test.mjs` checks every Portuguese page that exists, so the next batches add no test: its hash is current, it links
+back to its English page, its addresses, backticked tokens and code blocks equal the English's, the app's quoted words stay in English,
+its relative links resolve, no brand. Seen working: breaking a Portuguese page (a code token, an address, a quoted warning) failed the
+tests, and the page was restored. The tests were not red first, since the pages they check did not exist before them; the proof is the
+mutation.
+
+Read by the author only: the Portuguese prose has not been read by the Navigator, and no test judges it.
