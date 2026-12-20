@@ -79,4 +79,13 @@ and said it had changed no file. The points of the question's **Must say** are t
 Node first (CR298), which the chapter holds and the agent left out; a person does not need it. One muddle: it called the macOS wait one of three
 "cases that end badly". **Q5 passes.** Whether this conversation was new is not recorded.
 
-**Open:** the question the manual does not cover, and a question put in English.
+**First control, "where does Nautilus keep my conversation history?", reported by the Navigator: inconclusive, not a failure.** The agent did not consult
+the manual and did not say it did not cover the question. It answered from its own session: the Mirror home's `memory.db` (from `DB_PATH`), the
+Conversation id and its message count (from the Mirror context), and the Pi session transcript with the dev app's folder (from the turn's
+environment), and it said it had opened none of these files, where each path came from, and that it did not know when a new generation opens
+or whether other copies exist. Nothing in it is invented, and it is honest about its footing. But the question does not test what it was meant to,
+because this agent can see the facts. **Finding for the manual:** where the environment shows the answer the agent will use it, so the manual
+matters most for what a session cannot show (a feature, a limit, a flow). The control needs a question whose answer is neither in the manual
+nor visible from a session.
+
+**Open:** a second control of that kind, and a question put in English.
