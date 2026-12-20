@@ -43,5 +43,5 @@
 
 🔵 CV-019 · The Nautilus Manual · em andamento · DS-001 a DS-004 e DS-006 no main, próximas DS candidatas
  ├─ 🟡 DS-005 · The Technical Account
- └─ 🟡 DS-007 · Translations
+ └─ 🟡 DS-007 · Translations · plano proposto, uma decisão sua (glossário)
 ```
