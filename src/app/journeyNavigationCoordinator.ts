@@ -1,3 +1,4 @@
+import type { ConversationSpaceSelection } from "../domain/conversationSpaces";
 import type { JourneyConversation } from "../domain/journeyConversation";
 import {
   hasActiveOrFinalizingJourneyRuntime,
@@ -68,12 +69,32 @@ export function shouldSubmitJourneyDraft(
     && !admissionBlocked;
 }
 
+/**
+ * The conversation on screen stays while its authority is read again, and only then. CR403: another
+ * conversation of the same Journey is an arrival, as another Journey is, so it shows its loading and
+ * not the conversation left (or, once that is filtered out, an empty conversation that is not empty).
+ */
 export function shouldPreserveReadyJourneyConversation(input: Readonly<{
   selectedJourneyId: string;
   currentConversationJourneyId: string;
   threadReady: boolean;
+  /** The selected Desktop Conversation's thread, or the Journey's root thread; unknown before the catalog says it. */
+  selectedThreadId: string | undefined;
+  currentConversationId: string;
+  /** The threads of the Journey's Desktop Conversations, which tell its own conversation while the root is unknown. */
+  desktopConversationIds: readonly string[];
 }>): boolean {
-  return input.threadReady && input.currentConversationJourneyId === input.selectedJourneyId;
+  if (!input.threadReady || input.currentConversationJourneyId !== input.selectedJourneyId) return false;
+  return input.selectedThreadId !== undefined
+    ? input.currentConversationId === input.selectedThreadId
+    : !input.desktopConversationIds.includes(input.currentConversationId);
+}
+
+/** CR403: the place a person arrives at, one per conversation and not one per Journey. */
+export function conversationArrivalKey(space: ConversationSpaceSelection): string {
+  return space.kind === "journey_workspace"
+    ? JSON.stringify([space.journeyId])
+    : JSON.stringify([space.journeyId, space.kind, space.conversationId]);
 }
 
 export function createJourneyConversationLoadCoordinator(): JourneyConversationLoadCoordinator {

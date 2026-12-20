@@ -11,7 +11,8 @@ type ConversationAutoFollowEvent =
   | { type: "scroll"; metrics: ConversationScrollMetrics; previousScrollTop?: number; ownScroll?: boolean }
   | { type: "content_updated" }
   | { type: "explicit_bottom" }
-  | { type: "journey_changed" };
+  // Another Journey, or another conversation of the same Journey (CR403): either way a place of its own.
+  | { type: "conversation_arrived" };
 
 const BOTTOM_TOLERANCE_PX = 48;
 

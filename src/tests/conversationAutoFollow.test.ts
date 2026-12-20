@@ -52,9 +52,9 @@ describe("conversation auto-follow", () => {
     expect(nextConversationAutoFollow(false, { type: "scroll", metrics: halfway, previousScrollTop: halfway.scrollTop - 40, ownScroll: true })).toBe(false);
   });
 
-  it("follows after explicit bottom actions and Journey changes", () => {
+  it("follows after explicit bottom actions and on arrival at a conversation", () => {
     expect(nextConversationAutoFollow(false, { type: "explicit_bottom" })).toBe(true);
-    expect(nextConversationAutoFollow(false, { type: "journey_changed" })).toBe(true);
+    expect(nextConversationAutoFollow(false, { type: "conversation_arrived" })).toBe(true);
   });
 });
 

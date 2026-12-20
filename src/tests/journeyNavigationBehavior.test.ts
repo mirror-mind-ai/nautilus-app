@@ -89,20 +89,24 @@ function inactiveConversation(journeyId: string, content: string): JourneyConver
 
 describe("Journey navigation behavior under serial occupancy", () => {
   it("preserves an already ready exact Journey conversation during authority refresh", () => {
+    const sameConversation = { selectedThreadId: "thread-a", currentConversationId: "thread-a", desktopConversationIds: [] };
     expect(shouldPreserveReadyJourneyConversation({
       selectedJourneyId: "mirror-desktop",
       currentConversationJourneyId: "mirror-desktop",
       threadReady: true,
+      ...sameConversation,
     })).toBe(true);
     expect(shouldPreserveReadyJourneyConversation({
       selectedJourneyId: "mirror-desktop",
       currentConversationJourneyId: "other-journey",
       threadReady: true,
+      ...sameConversation,
     })).toBe(false);
     expect(shouldPreserveReadyJourneyConversation({
       selectedJourneyId: "mirror-desktop",
       currentConversationJourneyId: "mirror-desktop",
       threadReady: false,
+      ...sameConversation,
     })).toBe(false);
   });
 
