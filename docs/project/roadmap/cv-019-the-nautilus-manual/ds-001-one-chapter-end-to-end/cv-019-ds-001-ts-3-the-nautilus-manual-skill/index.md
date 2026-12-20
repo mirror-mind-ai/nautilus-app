@@ -79,7 +79,7 @@ The first run of US-1 failed: the agent answered from memory, and asked to list 
 `nautilus-manual`. Pi's own loader said why: the description held ": " (`... Journey's work: how to install ...`), a nested mapping in
 YAML, so Pi refused the file ("Nested mappings are not allowed in compact mappings"). The tests had read the front matter with a regular
 expression, which cannot see that. A test now says no unquoted value holds a colon or a comment (red first), and the description was
-reworded (`3d0b0e0`-line commit on the branch; see the log).
+reworded (`6b489d52` on the branch).
 
 **Seen, outside the app, with the dev app's own Pi 1.4.0 in RPC mode and a scratch agent folder:** Pi's `loadSkillsFromDir` loads
 `nautilus-manual` with no diagnostic, and `get_commands` lists `skill:nautilus-manual` when only the manual's `extension.mjs` is passed.
