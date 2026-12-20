@@ -30,7 +30,7 @@ describe("the chapter on what stays on my machine", () => {
     for (const target of relativeLinks(chapterPath)) expect(existsSync(normalize(join(dirname(chapterPath), target.split("#")[0]))), target).toBe(true);
   });
 
-  it("names the one request the app makes, at the host the updater configs poll", () => {
+  it("names the app's own requests, at the host the updater configs poll", () => {
     const endpoints = JSON.parse(read("src-tauri/tauri.nautilus-update.conf.json")).plugins.updater.endpoints;
     const host = new URL(endpoints[0]).host;
     expect(chapter()).toContain(host);
