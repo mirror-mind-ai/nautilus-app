@@ -41,7 +41,7 @@ Today it lists all eight as `missing`: that is the queue the three batches will 
 
 The rule is a bullet of `AGENTS.md` (beside the one that keeps the manual true): the pair is changed by hand in the same turn, the `source:`
 hash is taken again, a pair left behind warns and never blocks, and the Portuguese does not ship. The root `index.md` opens with
-`English · [Português](pt-BR/index.md)`, and `pt-BR/index.md` opens with `[English](../index.md) · Português`.
+the line `English · Português`, with Português linking to `pt-BR/index.md`, and `pt-BR/index.md` opens with the same line, English linking back to the root index.
 
 **`pt-BR/index.md` is already written** (it was in US-1's list), because a door that leads nowhere is worse than none on GitHub. Its
 entries for pages not yet translated link to the English original and say "(em inglês)"; US-1 to US-3 turn each into a link to its
