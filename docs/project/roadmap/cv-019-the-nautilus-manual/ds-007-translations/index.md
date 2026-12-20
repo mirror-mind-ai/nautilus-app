@@ -75,3 +75,12 @@ than the viewer shows: 1 MiB for text, 20 MiB for an image."; the tab names Fiel
 manual pass, the Portuguese-pages test among them without a new line.
 
 Not read by the Navigator, and no test judges the prose.
+
+## US-3 and the first review, 2026-12-20
+
+`pt-BR/guide/settings.md`, `pt-BR/guide/what-the-app-and-the-core-do.md` and `pt-BR/troubleshooting/when-a-turn-goes-wrong.md`, written by
+hand. All eight English pages have their Portuguese pair, the drift check lists none behind, the Portuguese index links every page, and the
+185 tests of the manual pass.
+
+The `revisora` persona then read the eight Portuguese pages and delivered [`review-pt-BR-1.md`](review-pt-BR-1.md): sixteen occurrences with
+a numbered "de → para" list, none applied. The author and the reviewer are the same agent in the same conversation, which the review says.
