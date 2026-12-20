@@ -64,3 +64,14 @@ tests, and the page was restored. The tests were not red first, since the pages 
 mutation.
 
 Read by the author only: the Portuguese prose has not been read by the Navigator, and no test judges it.
+
+## US-2, 2026-12-20
+
+`pt-BR/guide/journeys-and-conversations.md` and `pt-BR/guide/the-journey-field.md`, written by hand with the approved glossary. The
+words kept in English because the app shows them: **Need you**, **Compact now**, **Take to the Composer**, **Copy full path**, **Open**,
+**Reveal File...**, **Open file**, **Open containing folder**, "turn ended", "The Journey's folder is not known.", "This file is larger
+than the viewer shows: 1 MiB for text, 20 MiB for an image."; the tab names Field, Canvas and Conversation; the altitudes `operational`,
+`tactical` and `strategic`. The Portuguese index links both. The drift check lists three pages missing, none stale; the 173 tests of the
+manual pass, the Portuguese-pages test among them without a new line.
+
+Not read by the Navigator, and no test judges the prose.
