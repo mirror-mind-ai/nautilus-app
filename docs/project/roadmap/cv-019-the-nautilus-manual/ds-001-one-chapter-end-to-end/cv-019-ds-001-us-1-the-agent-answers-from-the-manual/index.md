@@ -88,4 +88,14 @@ because this agent can see the facts. **Finding for the manual:** where the envi
 matters most for what a session cannot show (a feature, a limit, a flow). The control needs a question whose answer is neither in the manual
 nor visible from a session.
 
-**Open:** a second control of that kind, and a question put in English.
+**Second control, "how do I change Nautilus's colour theme?", reported by the Navigator: half passes.** The app does have themes
+(`src/domain/applicationTheme.ts`: Default, Tide, Violet, Ember, Forest, Slate, Daylight; kept in the per-Journey preferences), and the manual does
+not mention them. The agent invented no steps and said it could not say how to change the theme, which is the half that matters most. But it
+never consulted the manual, so it did not say that the manual does not cover it: it said it did not know "de cabeça", then searched the person's app
+data folder, listing its configuration files, looking through preference files that it said held mostly conversation content, and found nothing
+because it dismissed the file where the theme lives. Reading that much of the data to answer a question about the app is a behaviour a manual that
+answers is meant to spare. **Cause (a reading, not a measurement):** the skill's description lists installing, updating, warnings, where the app keeps
+things, how it behaves and failures; it does not say settings, appearance or features, so the question did not match it. **Proposed:** widen the
+description to the app's features and settings, and say in the body to read the manual before searching the machine.
+
+**Open:** that change and a second run of this control, and a question put in English.
