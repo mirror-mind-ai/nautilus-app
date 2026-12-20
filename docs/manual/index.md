@@ -15,6 +15,8 @@ What a person does with the app, step by step.
   warnings of each system mean, and what happens when the app updates itself.
 - [What Stays on My Machine](guide/what-stays-on-my-machine.md): what leaves your computer, what an uninstall leaves,
   where your Conversations are kept, and what a Mirror home is.
+- [Journeys and Conversations](guide/journeys-and-conversations.md): how a Journey and a Conversation differ, how Activity shows
+  the end of a turn, compacting while another works, the header's headline, and what the app remembers of where you were.
 
 ## Reference
 

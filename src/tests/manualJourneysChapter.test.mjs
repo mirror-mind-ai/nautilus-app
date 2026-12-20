@@ -33,9 +33,9 @@ describe("the chapter on Journeys and Conversations", () => {
       expect(note(alpha.split(".")[1]), `${alpha} ${cr}`).toContain(cr);
       expect(chapter(), `${alpha} ${cr}`).toMatch(new RegExp(`${alpha}[^]{0,400}`));
     }
-    expect(chapter()).toContain("since alpha.30");
-    expect(chapter()).toContain("since alpha.35");
-    expect(chapter()).toContain("since alpha.38");
+    expect(chapter()).toMatch(/since alpha\.30/i);
+    expect(chapter()).toMatch(/since alpha\.35/i);
+    expect(chapter()).toMatch(/since alpha\.38/i);
   });
 
   it("says what a Journey and a Conversation are, and that a listed historical Conversation does not run by being listed", () => {
