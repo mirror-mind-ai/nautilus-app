@@ -2,7 +2,7 @@
 
 # CV-019.DS-003 - The User Guide
 
-**Status:** 🟡 Planned, 2026-12-20. The [plan](plan.md) waits for the Navigator's decisions. No branch yet.
+**Status:** ✅ Done, 2026-12-20, merged into `main` with `--no-ff` as `06baa776` after the Navigator read the chapters on GitHub and their two adjustments were made (the Journey Field, and what a Journey is). Suites on the merged result in a clean environment: frontend 4,315 passed (two stray `.tmp` render tests of the shared checkout, ignored by Git, fail and are not the repository's), Rust 719 passed. No push, release or publication of `main`.
 
 ## Outcome
 
