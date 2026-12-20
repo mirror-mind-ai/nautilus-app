@@ -2,7 +2,7 @@
 
 # CR395: Group the Journey's Views as Maps
 
-**Status:** in_progress 2026-12-20; built on branch `cr395-journey-views-as-maps` (`48af7b7a`), awaiting the Navigator's validation
+**Status:** in_progress 2026-12-20; built on branch `cr395-journey-views-as-maps` (`7b45e450`), awaiting the Navigator's validation
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** branch `cr395-journey-views-as-maps`, worktree `~/.cache/nautilus-cr395`
@@ -54,4 +54,12 @@ Test first: `src/tests/cr395Maps.test.tsx` (6), five of them failing before the 
 - **Drawn, not seen:** the caption's size, the hairline and the fold were drawn from the existing tabs' tokens and have not been seen in the running app; the Navigator's confirmation of the drawing is the point of the validation, as the CR planned.
 
 Suite in a clean environment: 481 files, 4169 tests passed. `npm run build`: passed. Not seen running by the agent.
+
+### Iteration 1 (2026-12-20): the caption refused, the chamber drawn as a tab with its drawer
+
+The Navigator saw the first drawing and refused it: in the wide layout switching stayed practical but the caption MAPS over the row read as a strange title, and in the compact layout neither the drawing nor the practicality held (the fold lived on hover, which touch cannot reach). He asked for alternatives and accepted the price of a second click for a better drawing, and chose, among three, the chamber as a real tab, asking that the connection between Maps and its views be felt visually, not two rows of buttons that appear and disappear.
+
+Redrawn so the connection is the shape itself: the row holds Conversation and the Maps tab; choosing Maps opens the chamber on the view the person last left it on (the Briefing on the first visit), and the four views hang from the open tab in a drawer that shares its background, fused at the corner where they meet; in the light themes one border runs around both. The drawer slides open quietly and respects reduced motion. Entering the chamber costs a second click; moving between views costs one, and the compact layout uses the same drawing with the drawer wrapping, no fold. The old caption, hairline and hover fold were removed. The RS040 model's sentence that Maps stays a caption while it is the only chamber is superseded by this, decided on the screen.
+
+Suite: 481 files, 4170 tests; `tsc` and build passed. Not seen running by the agent.
 
