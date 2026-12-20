@@ -42,7 +42,7 @@
  └─ 🟡 DS-005 · Specific Conversations and Carrying the Thread
 
 🔵 CV-019 · The Nautilus Manual · em andamento · DS-001 a DS-003 no main, próximas DS candidatas
- ├─ 🟡 DS-004 · Troubleshooting
+ ├─ 🟡 DS-004 · Troubleshooting · plano proposto, uma decisão sua
  ├─ 🟡 DS-005 · The Technical Account
  ├─ 🟡 DS-006 · The Manual Stays True
  └─ 🟡 DS-007 · Translations
