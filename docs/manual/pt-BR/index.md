@@ -10,7 +10,7 @@ Como instalar, usar e entender o Nautilus for Mirror, o app de desktop onde voc�
 
 O manual é escrito uma vez, em inglês, e lido de duas formas: aqui no GitHub, e pelo agente dentro do app, que carrega as páginas do guia, da referência e da solução de problemas da versão instalada. Pergunte ao agente numa conversa, no seu idioma, e ele responde a partir dessas páginas e diz qual leu. Este índice e as páginas em português são para quem prefere ler aqui em português; o agente lê o inglês.
 
-As páginas ainda em inglês estão marcadas, e o link delas leva ao original.
+Todas as páginas do manual têm o seu par em português.
 
 ## Guia
 
@@ -19,9 +19,9 @@ O que uma pessoa faz com o app, passo a passo.
 - [Instalar e atualizar](guide/install-and-update.md): como instalar o Nautilus no macOS, no Windows e no Linux, o que significam os avisos de cada sistema e o que acontece quando o app se atualiza sozinho.
 - [O que fica na minha máquina](guide/what-stays-on-my-machine.md): o que sai do seu computador, o que uma desinstalação deixa, onde ficam as suas conversas e o que é um Mirror home.
 - [Journeys e conversas](guide/journeys-and-conversations.md): como uma Journey e uma conversa se diferenciam, como o Activity mostra o fim de um turno, compactar enquanto outra trabalha, o título como manchete do cabeçalho e o que o app lembra de onde você estava.
-- [Settings: Providers, Voice, Images and Language](../guide/settings.md) (em inglês): conectar um provedor de modelo e onde cada chave fica, o ditado por voz e se o áudio sai do computador, a imagem própria de uma Journey e o idioma dos textos iniciais dela.
+- [Settings: provedores, voz, imagens e idioma](guide/settings.md): conectar um provedor de modelo e onde cada chave fica, o ditado por voz e se o áudio sai do computador, a imagem própria de uma Journey e o idioma dos textos iniciais dela.
 - [O Journey Field](guide/the-journey-field.md): o que é o Field, apontar o agente para um arquivo, Copy full path, abrir um arquivo ou a pasta dele, o que o visualizador mostra e as imagens coladas.
-- [What the App Does and What the Core Does](../guide/what-the-app-and-the-core-do.md) (em inglês): o app, o Mirror Core e o Pi, e o que cada um tem sob sua responsabilidade.
+- [O que o app faz e o que o Core faz](guide/what-the-app-and-the-core-do.md): o app, o Mirror Core e o Pi, e o que cada um tem sob sua responsabilidade.
 
 ## Referência
 
@@ -31,7 +31,7 @@ O que o app guarda e onde, as suas configurações e o que sai do computador. Ai
 
 O que fazer quando um turno, uma atualização ou um Mirror home dá errado.
 
-- [When a Turn Goes Wrong](../troubleshooting/when-a-turn-goes-wrong.md) (em inglês): um pensamento cortado, uma Journey que não consegue carregar a conversa, um turno que termina em silêncio, um Enter duplo, uma caixa de código vazia.
+- [Quando um turno dá errado](troubleshooting/when-a-turn-goes-wrong.md): um pensamento cortado, uma Journey que não consegue carregar a conversa, um turno que termina em silêncio, um Enter duplo, uma caixa de código vazia.
 
 ## Técnico
 
