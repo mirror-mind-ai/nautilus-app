@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  BRIEFING_PLACE,
+  ROOT_PLACE,
   canGoBackInField,
   canGoForwardInField,
   currentFieldPlace,
@@ -14,9 +14,9 @@ import {
 const node = (relativePath: string): FieldPlace => ({ kind: "node", relativePath });
 
 describe("CR260 iteration 2: the Agentic Field's navigation history", () => {
-  it("starts on the briefing with nowhere to go", () => {
+  it("starts on the folder root (CR401) with nowhere to go", () => {
     const history = startFieldHistory();
-    expect(currentFieldPlace(history)).toEqual(BRIEFING_PLACE);
+    expect(currentFieldPlace(history)).toEqual(ROOT_PLACE);
     expect(canGoBackInField(history)).toBe(false);
     expect(canGoForwardInField(history)).toBe(false);
   });
@@ -29,7 +29,7 @@ describe("CR260 iteration 2: the Agentic Field's navigation history", () => {
     history = fieldHistoryBack(history);
     expect(currentFieldPlace(history)).toEqual(node("docs"));
     history = fieldHistoryBack(history);
-    expect(currentFieldPlace(history)).toEqual(BRIEFING_PLACE);
+    expect(currentFieldPlace(history)).toEqual(ROOT_PLACE);
     expect(canGoBackInField(history)).toBe(false);
 
     history = fieldHistoryForward(history);
@@ -49,8 +49,8 @@ describe("CR260 iteration 2: the Agentic Field's navigation history", () => {
   it("does not record the current place twice, and keeps the same history object", () => {
     const history = visitFieldPlace(startFieldHistory(), node("a"));
     expect(visitFieldPlace(history, node("a"))).toBe(history);
-    const briefing = startFieldHistory();
-    expect(visitFieldPlace(briefing, BRIEFING_PLACE)).toBe(briefing);
+    const root = startFieldHistory();
+    expect(visitFieldPlace(root, ROOT_PLACE)).toBe(root);
   });
 
   it("returns the same history when there is nowhere to go", () => {

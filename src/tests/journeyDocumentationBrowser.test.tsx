@@ -207,32 +207,6 @@ describe("JourneyDocumentationBrowser", () => {
     expect(html).toContain("2 KB");
   });
 
-  it("names the briefing 'Journey Briefing' in its toolbar button and the viewer title", () => {
-    const entry = renderToStaticMarkup(
-      <JourneyDocumentationSurface
-        tree={readyTree}
-        expandedPaths={new Set()}
-        content={{ status: "idle" }}
-        {...handlers}
-      />,
-    );
-    const viewer = renderToStaticMarkup(
-      <JourneyDocumentationSurface
-        tree={readyTree}
-        briefingSelected
-        journeyBriefing="Ground of the field."
-        expandedPaths={new Set()}
-        content={{ status: "idle" }}
-        {...handlers}
-      />,
-    );
-
-    expect(entry).toContain('aria-label="Journey Briefing"');
-    expect(entry).not.toContain('aria-label="Briefing"');
-    expect(viewer).toContain('<h2 class="journey-documentation-briefing-title">Journey Briefing</h2>');
-    expect(viewer).toContain("Ground of the field.");
-  });
-
   it("shows a folder's contents and an Open folder action instead of Preview unavailable", () => {
     const html = renderToStaticMarkup(
       <JourneyDocumentationSurface

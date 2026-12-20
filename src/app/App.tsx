@@ -215,6 +215,7 @@ import { filesInPaste, pastedImageRefusal } from "../domain/pastedImage";
 import { listenForFileAttachments } from "./fileAttachmentDrop";
 import { JourneyAltitudeSwitcher } from "./JourneyAltitudeSwitcher";
 import { JourneyAltitudeEmptyState } from "./JourneyAltitudeEmptyState";
+import { JourneyBriefingPanel } from "./JourneyBriefingPanel";
 import { JourneyDocumentationBrowser } from "./JourneyDocumentationBrowser";
 import { AriadOperationalObservatory } from "./AriadOperationalObservatory";
 import { TacticalJourneyWorkspace } from "./TacticalJourneyWorkspace";
@@ -3132,9 +3133,12 @@ export function App({ model }: AppProps) {
 
   const artifactsSurfaceSelected = presentedAltitude === "operational"
     && presentedOperationalSurface === "artifacts";
+  // CR401: the briefing is a view of its own; it is read when it or the Field is shown.
+  const briefingSurfaceSelected = presentedAltitude === "operational"
+    && presentedOperationalSurface === "briefing";
 
   useEffect(() => {
-    if (!runtimeBindingReady || !selectedJourney || !registryLoaded || !artifactsSurfaceSelected) return;
+    if (!runtimeBindingReady || !selectedJourney || !registryLoaded || (!artifactsSurfaceSelected && !briefingSurfaceSelected)) return;
     const journeyId = selectedJourney;
     let cancelled = false;
     setJourneyBriefingRead({ journeyId, status: "loading", content: "" });
@@ -3150,7 +3154,7 @@ export function App({ model }: AppProps) {
     return () => {
       cancelled = true;
     };
-  }, [selectedJourney, registryLoaded, runtimeBindingReady, artifactsSurfaceSelected, journeyBriefingReadNonce]);
+  }, [selectedJourney, registryLoaded, runtimeBindingReady, artifactsSurfaceSelected, briefingSurfaceSelected, journeyBriefingReadNonce]);
 
   // CV-017.DS-004: read where it is needed (a Journey not started, or a conversation with nothing in it)
   // and nowhere else, so a Journey being worked in pays nothing for it.
@@ -8628,20 +8632,27 @@ export function App({ model }: AppProps) {
           </div>
         </header>
 
+        {briefingSurfaceSelected ? (
+          <section id="operational-briefing-panel" className="journey-briefing-surface" role="tabpanel" aria-label="Journey Briefing">
+            <JourneyBriefingPanel
+              journeyId={selectedJourneyItem.id}
+              briefing={journeyBriefingRead.journeyId === selectedJourneyItem.id ? journeyBriefingRead.content : ""}
+              status={journeyBriefingRead.journeyId === selectedJourneyItem.id ? journeyBriefingRead.status : "loading"}
+              error={journeyBriefingRead.error}
+              language={selectedJourneyLanguage}
+              levelLine={panelLevelLine}
+              setUpAgain={briefingSetUpAgain}
+              onReload={() => setJourneyBriefingReadNonce((nonce) => nonce + 1)}
+            />
+          </section>
+        ) : null}
         {presentedAltitude === "operational" && presentedOperationalSurface === "artifacts" ? (
           <JourneyDocumentationBrowser
             journeyId={selectedJourneyItem.id}
             journeyName={selectedJourneyItem.name}
-            journeyBriefing={journeyBriefingRead.journeyId === selectedJourneyItem.id ? journeyBriefingRead.content : ""}
-            briefingStatus={journeyBriefingRead.journeyId === selectedJourneyItem.id ? journeyBriefingRead.status : "loading"}
-            briefingError={journeyBriefingRead.error}
-            journeyLanguage={selectedJourneyLanguage}
-            briefingLevelLine={panelLevelLine}
-            setUpAgain={briefingSetUpAgain}
             workspaceRoot={selectedJourneyItem.projectPath}
             homeDirectory={homeDirectory}
             storageChannel={runtimeChannel?.channel ?? "checking"}
-            onReloadBriefing={() => setJourneyBriefingReadNonce((nonce) => nonce + 1)}
             onTakeToComposer={takeFieldFileToComposer}
             composerRefusal={composerRefusalFor({
               threadReady: journeyThreadState.kind === "ready",

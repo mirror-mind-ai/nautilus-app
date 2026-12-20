@@ -20,11 +20,7 @@ import {
   type DocumentationNode,
   type DocumentationTreeViewState,
 } from "../domain/journeyDocumentation";
-import { briefingBodyOf, type BriefingReadStatus } from "../domain/journeyBriefing";
-import { briefingCheckLines, checkBriefing } from "../domain/journeyBriefingCheck";
-import type { JourneyLanguage } from "../domain/journeyLanguages";
 import {
-  BRIEFING_PLACE,
   canGoBackInField,
   canGoForwardInField,
   currentFieldPlace,
@@ -58,23 +54,11 @@ type JourneyDocumentationBrowserProps = {
   requestId?: number;
   expandPreviewOnReveal?: boolean;
   onNavigationRequestSettled?: (requestId: number) => void;
-  /** CR263: the Journey's content whole, as Mirror keeps it; the panel decides what of it to show. */
-  journeyBriefing?: string;
-  briefingStatus?: BriefingReadStatus;
-  briefingError?: string;
-  /** CV-017.DS-003.TS-3: the language the app keeps for this Journey, which the briefing check compares with. */
-  journeyLanguage?: JourneyLanguage;
-  /** CV-017.DS-004.US-3: one line saying the Journey's level, for a Journey the app set up. */
-  briefingLevelLine?: string;
-  /** CR375: sets the Journey up again from its briefing; `refusal` says why not now, when it cannot. */
-  setUpAgain?: BriefingSetUpAgain;
   /** The Journey's registered folder and the person's home folder, for the path bar only. */
   workspaceRoot?: string;
   homeDirectory?: string;
   /** The runtime channel the remembered tree width is kept under. */
   storageChannel?: string;
-  /** Reads the Journey's content from Mirror again. */
-  onReloadBriefing?: () => void;
   /** CR321: takes a file of the tree to the Composer; the field only says which file; the App does the rest. */
   onTakeToComposer?: (relativePath: string) => void;
   /** CR321: why the Composer cannot take a file now, when it cannot. */
@@ -116,20 +100,8 @@ export function resolveArtifactNavigationIntent(
 }
 
 type JourneyDocumentationSurfaceProps = {
-  /** CV-017.DS-002.US-1: the Journey whose briefing the check compares with the app's text. */
   journeyId?: string;
   tree: DocumentationTreeViewState;
-  /** The briefing, the ground of the field, opens in the viewer in place of a selected artifact. */
-  briefingSelected?: boolean;
-  onSelectBriefing?: () => void;
-  journeyBriefing?: string;
-  briefingStatus?: BriefingReadStatus;
-  briefingError?: string;
-  /** CV-017.DS-003.TS-3: the language the app keeps for this Journey, which the briefing check compares with. */
-  journeyLanguage?: JourneyLanguage;
-  /** CV-017.DS-004.US-3: one line saying the Journey's level, for a Journey the app set up. */
-  briefingLevelLine?: string;
-  setUpAgain?: BriefingSetUpAgain;
   expandedPaths: ReadonlySet<string>;
   selectedNode?: DocumentationNode;
   content: DocumentationContentViewState;
@@ -184,24 +156,15 @@ export function JourneyDocumentationBrowser({
   requestId,
   expandPreviewOnReveal = false,
   onNavigationRequestSettled = () => undefined,
-  journeyBriefing,
-  briefingStatus,
-  briefingError,
-  journeyLanguage,
-  briefingLevelLine,
-  setUpAgain,
   workspaceRoot,
   homeDirectory,
   storageChannel = "checking",
-  onReloadBriefing = () => undefined,
   rememberedView,
   onViewChange = () => undefined,
   onTakeToComposer = () => undefined,
   composerRefusal,
 }: JourneyDocumentationBrowserProps) {
   const [tree, setTree] = useState<DocumentationTreeViewState>({ status: "loading" });
-  // CR156 iteration 3: the briefing is the ground of the field, so the surface opens on it.
-  const [briefingSelected, setBriefingSelected] = useState(true);
   const [expandedPaths, setExpandedPaths] = useState<Set<string>>(new Set());
   const [selectedNode, setSelectedNode] = useState<DocumentationNode>();
   const [content, setContent] = useState<DocumentationContentViewState>({ status: "idle" });
@@ -241,7 +204,6 @@ export function JourneyDocumentationBrowser({
       setPreviewExpanded(rememberedView?.previewExpanded ?? false);
       setExpandedPaths(new Set());
       setSelectedNode(undefined);
-      setBriefingSelected(true);
       setHistory(startFieldHistory());
       setContent({ status: "idle" });
       setRoutingError(undefined);
@@ -285,19 +247,20 @@ export function JourneyDocumentationBrowser({
       const availablePaths = loadedDocumentationPaths(items);
       if (!preserveView && rememberedView) {
         setExpandedPaths(new Set(rememberedView.expandedPaths.filter((path) => availablePaths.has(path))));
-        if (rememberedView.place.kind === "node") {
-          const remembered = rememberedView.place.relativePath === ""
-            ? documentationRootNode(root.rootLabel, items)
-            : findDocumentationNode(items, rememberedView.place.relativePath)?.node;
-          if (remembered) {
-            setHistory((current) => visitFieldPlace(current, { kind: "node", relativePath: remembered.relativePath }));
-            showNode(remembered);
-          } else {
-            setTreeActionError("That place is no longer in the Journey workspace.");
-          }
+        const remembered = rememberedView.place.relativePath === ""
+          ? documentationRootNode(root.rootLabel, items)
+          : findDocumentationNode(items, rememberedView.place.relativePath)?.node;
+        if (remembered) {
+          setHistory((current) => visitFieldPlace(current, { kind: "node", relativePath: remembered.relativePath }));
+          showNode(remembered);
+        } else {
+          setTreeActionError("That place is no longer in the Journey workspace.");
+          showNode(documentationRootNode(root.rootLabel, items));
         }
       } else {
         setExpandedPaths((current) => new Set([...current].filter((path) => availablePaths.has(path))));
+        // CR401: the briefing no longer is the Field's home, so a Field with nothing remembered opens on the folder.
+        if (!preserveView) showNode(documentationRootNode(root.rootLabel, items));
       }
       if (!preserveView) viewOwnerRef.current = journeyId;
       if (preserveView && selectedNode) {
@@ -330,26 +293,18 @@ export function JourneyDocumentationBrowser({
   // CR320: the field's place goes to the app each time it changes, once the tree is the Journey's own.
   useEffect(() => {
     if (tree.status !== "ready" || viewOwnerRef.current !== journeyId) return;
-    if (briefingSelected) onViewChange(journeyId, { expandedPaths: [...expandedPaths], place: BRIEFING_PLACE, previewExpanded });
-    else if (selectedNode) {
+    if (selectedNode) {
       onViewChange(journeyId, {
         expandedPaths: [...expandedPaths],
         place: { kind: "node", relativePath: selectedNode.relativePath },
         previewExpanded,
       });
     }
-  }, [expandedPaths, selectedNode, briefingSelected, previewExpanded]);
+  }, [expandedPaths, selectedNode, previewExpanded]);
 
-  // CR260 iteration 5: one reload for both panels. The tree is read again and the place shown with
-  // it; the briefing is not a workspace file, so Mirror is asked for it again (CR263).
+  // CR260 iteration 5: one reload for both panels. The tree is read again and the place shown with it.
   function reloadField() {
-    if (briefingSelected) onReloadBriefing();
     void loadTree(true);
-  }
-
-  function selectBriefing() {
-    setHistory((current) => visitFieldPlace(current, BRIEFING_PLACE));
-    showBriefing();
   }
 
   function selectNode(node: DocumentationNode) {
@@ -363,10 +318,6 @@ export function JourneyDocumentationBrowser({
     if (next === history) return;
     setHistory(next);
     const place = currentFieldPlace(next);
-    if (place.kind === "briefing") {
-      showBriefing();
-      return;
-    }
     if (tree.status !== "ready") return;
     const reveal = (match: { node: DocumentationNode; ancestorPaths: string[] }) => {
       setTreeActionError(undefined);
@@ -386,7 +337,6 @@ export function JourneyDocumentationBrowser({
     const treeRequest = treeRequestRef.current;
     const relativePath = place.relativePath;
     setSelectedNode(undefined);
-    setBriefingSelected(false);
     setContent({ status: "loading", relativePath });
     void resolveDocumentationPlace(tree.items, relativePath, async (path) => (await listJourneyDocumentation(journeyId, path)).items)
       .then((resolved) => {
@@ -405,19 +355,8 @@ export function JourneyDocumentationBrowser({
       });
   }
 
-  function showBriefing() {
-    // Showing the briefing supersedes a place still being read.
-    contentRequestRef.current += 1;
-    setSelectedNode(undefined);
-    setBriefingSelected(true);
-    setContent({ status: "idle" });
-    setRoutingError(undefined);
-    setOpenError(undefined);
-  }
-
   function showNode(node: DocumentationNode) {
     setSelectedNode(node);
-    setBriefingSelected(false);
     setRoutingError(undefined);
     setOpenError(undefined);
     const request = ++contentRequestRef.current;
@@ -601,14 +540,6 @@ export function JourneyDocumentationBrowser({
       <JourneyDocumentationSurface
         journeyId={journeyId}
         tree={tree}
-        briefingSelected={briefingSelected}
-        onSelectBriefing={selectBriefing}
-        journeyBriefing={journeyBriefing}
-        briefingStatus={briefingStatus}
-        briefingError={briefingError}
-        journeyLanguage={journeyLanguage}
-        briefingLevelLine={briefingLevelLine}
-        setUpAgain={setUpAgain}
         expandedPaths={expandedPaths}
         selectedNode={selectedNode}
         content={content}
@@ -665,14 +596,6 @@ export function JourneyDocumentationBrowser({
 export function JourneyDocumentationSurface({
   journeyId,
   tree,
-  briefingSelected = false,
-  onSelectBriefing = () => undefined,
-  journeyBriefing,
-  briefingStatus = "ready",
-  briefingError,
-  journeyLanguage,
-  briefingLevelLine,
-  setUpAgain,
   expandedPaths,
   selectedNode,
   content,
@@ -700,7 +623,7 @@ export function JourneyDocumentationSurface({
   treeShare = DEFAULT_FIELD_TREE_SHARE,
   onTreeShareChange = () => undefined,
 }: JourneyDocumentationSurfaceProps) {
-  const place = briefingSelected ? undefined : selectedNode;
+  const place = selectedNode;
   const location = documentationLocation(workspaceRoot, place?.relativePath ?? "", homeDirectory);
   // The path opens what it names; with nothing selected it names, and opens, the Journey's folder.
   const located = place ?? (tree.status === "ready" ? documentationRootNode(tree.rootLabel, tree.items) : undefined);
@@ -755,21 +678,8 @@ export function JourneyDocumentationSurface({
             >
               <span aria-hidden="true">↻</span>
             </button>
-            {/* CR260 iteration 5: the briefing is the field's home, so it sits with the navigation
-                rather than in the tree, where it read as one more file. */}
-            <button
-              type="button"
-              className="agentic-field-nav-button agentic-field-briefing-button"
-              aria-label="Journey Briefing"
-              title="Journey Briefing"
-              aria-pressed={briefingSelected}
-              onClick={onSelectBriefing}
-            >
-              <span className="agent-field-briefing-glyph" aria-hidden="true">◈</span>
-            </button>
           </div>
           <div className="agentic-field-place">
-            {/* The pressed briefing button already says where you are; the viewer titles it. */}
             {place ? (
               <><ArtifactTypeIcon kind={artifactIconKind(place.relativePath, place.kind)} open={place.kind === "folder"} /><h2>{place.name}</h2></>
             ) : null}
@@ -797,16 +707,11 @@ export function JourneyDocumentationSurface({
         </div>
         {previewExpanded ? null : <AgenticFieldDivider share={treeShare} onChange={onTreeShareChange} onCollapse={() => onPreviewExpandedChange(true)} />}
         <div className="operational-artifact-document-viewer">
-          {briefingSelected
-            ? <BriefingDocument journeyId={journeyId} briefing={journeyBriefing} status={briefingStatus} error={briefingError} language={journeyLanguage} levelLine={briefingLevelLine} setUpAgain={setUpAgain} />
-            : renderViewer(selectedNode, content, onSelect)}
+          {renderViewer(selectedNode, content, onSelect)}
         </div>
-        {/* CR260 iteration 3: where the place is, at the foot, as a file manager's path bar. The
-            briefing is not a workspace file, so the bar says where it is kept instead. */}
+        {/* CR260 iteration 3: where the place is, at the foot, as a file manager's path bar. */}
         <footer className="agentic-field-pathbar" aria-label="Location">
-          {briefingSelected
-            ? <span className="agentic-field-path is-briefing">Journey Briefing · kept by Mirror for this Journey, not a workspace file</span>
-            : located ? (
+          {located ? (
               <button
                 type="button"
                 className="agentic-field-path"
@@ -1027,57 +932,6 @@ function FolderListing({ entries, onSelect }: { entries: DocumentationNode[]; on
         </li>
       ))}
     </ul>
-  );
-}
-
-// CR156 iteration 3: the briefing rendered in the same viewer as a file, as markdown, with no
-// presence marker and none of the old admitted-context notes. Its content lives in the Journey
-// registry, not in a workspace file, so it is selected from its own entry rather than the tree.
-function BriefingDocument({ journeyId, briefing, status, error, language, levelLine, setUpAgain }: { journeyId?: string; briefing?: string; status: BriefingReadStatus; error?: string; language?: JourneyLanguage; levelLine?: string; setUpAgain?: BriefingSetUpAgain }) {
-  // CR263: the whole content, minus the title, Status and Stage the app shows elsewhere.
-  const body = briefing ? briefingBodyOf(briefing) : "";
-  return (
-    <article className="journey-documentation-content journey-documentation-briefing">
-      <h2 className="journey-documentation-briefing-title">Journey Briefing</h2>
-      {status === "ready" && briefing && body && journeyId ? <BriefingCheckFindings lines={[...briefingCheckLines(checkBriefing(briefing, journeyId, language)), ...(levelLine ? [levelLine] : [])]} /> : null}
-      {status === "ready" && setUpAgain ? <BriefingSetUpAgainAction {...setUpAgain} /> : null}
-      <div className="journey-documentation-body content-markdown">
-        {status === "loading"
-          ? <p className="journey-documentation-briefing-empty" role="status">Reading the briefing from Mirror…</p>
-          : status === "failed"
-            ? <p className="journey-documentation-briefing-empty" role="alert">Mirror could not give this briefing. {error ?? "Use Reload to try again."}</p>
-            : body
-              ? <ArtifactMarkdown content={body} />
-              : <p className="journey-documentation-briefing-empty">This Journey records no briefing text yet.</p>}
-      </div>
-    </article>
-  );
-}
-
-/** CR375: setting the Journey up again from its briefing, and why it cannot now, when it cannot. */
-export type BriefingSetUpAgain = { onSetUpAgain: () => void; refusal?: string };
-
-// CR375 (CV-017.DS-006.US-1): what the gesture does, said before the click, like Start and set up.
-function BriefingSetUpAgainAction({ onSetUpAgain, refusal }: BriefingSetUpAgain) {
-  return (
-    <section className="journey-briefing-setup-again" aria-label="Set up this Journey again">
-      <p>
-        Places the setup message in the composer, brought up to date with this version of Nautilus, for you to read,
-        change and send. The agent compares it with what this Journey already has and changes only what differs.
-      </p>
-      <button type="button" className="secondary-button" disabled={Boolean(refusal)} onClick={onSetUpAgain}>Set up this Journey again</button>
-      {refusal ? <p className="journey-briefing-setup-again-refusal" role="status">{refusal}</p> : null}
-    </section>
-  );
-}
-
-// CV-017.DS-002.US-1: what the briefing check found, as quiet sentences under the title. Findings only:
-// nothing here approves, fixes or asks.
-function BriefingCheckFindings({ lines }: { lines: string[] }) {
-  return (
-    <section className="journey-briefing-check" aria-label="What the check found">
-      {lines.map((line) => <p key={line}>{line}</p>)}
-    </section>
   );
 }
 

@@ -1,7 +1,7 @@
 import { isOperationalSurfaceShown } from "./journeySurfaceAvailability";
 import { DEFAULT_APP_EXTENSIONS, type AppExtensions } from "../domain/appExtensions";
 
-export type OperationalSurface = "chat" | "artifacts" | "canvas" | "memory" | "ariad";
+export type OperationalSurface = "chat" | "briefing" | "artifacts" | "canvas" | "memory" | "ariad";
 
 type OperationalWorkspaceSwitcherProps = {
   value: OperationalSurface;
@@ -13,6 +13,9 @@ type OperationalWorkspaceSwitcherProps = {
 
 const operationalSurfaces = [
   { id: "chat", label: "Conversation", icon: "◌", iconName: "conversation" },
+  // CR401 (RS040): the Journey's briefing, first of the Maps. It is Mirror's identity layer for the
+  // Journey, the text the agent reads every turn, so it is not an extension and has no switch.
+  { id: "briefing", label: "Journey Briefing", icon: "◈", iconName: "briefing" },
   // CR105: the surface stopped being a list of artifacts and became a partial view of what
   // effectively entered the agent's context. The id stays `artifacts` because it is persisted
   // selection state, not a label. Field and territory went back to the Nautilus method.

@@ -1,17 +1,18 @@
 // CR260 iteration 2: back and forward in the Agentic Field, the way a file manager walks the places
-// it has shown. A place is the briefing or a workspace path, never a node, because a node goes stale
-// when the tree reloads; the browser resolves the path against the current tree.
+// it has shown. A place is a workspace path, never a node, because a node goes stale when the tree
+// reloads; the browser resolves the path against the current tree. CR401: the briefing is no longer a
+// place of the Field; it is a view of its own, and the Field starts on the folder's root.
 
-export type FieldPlace = { kind: "briefing" } | { kind: "node"; relativePath: string };
+export type FieldPlace = { kind: "node"; relativePath: string };
 
 export type FieldHistory = { places: readonly FieldPlace[]; index: number };
 
-export const BRIEFING_PLACE: FieldPlace = Object.freeze({ kind: "briefing" });
+export const ROOT_PLACE: FieldPlace = Object.freeze({ kind: "node", relativePath: "" });
 
 const MAX_PLACES = 100;
 
 export function startFieldHistory(): FieldHistory {
-  return { places: [BRIEFING_PLACE], index: 0 };
+  return { places: [ROOT_PLACE], index: 0 };
 }
 
 export function currentFieldPlace(history: FieldHistory): FieldPlace {
@@ -42,6 +43,5 @@ export function fieldHistoryForward(history: FieldHistory): FieldHistory {
 }
 
 function samePlace(left: FieldPlace, right: FieldPlace): boolean {
-  if (left.kind === "briefing" || right.kind === "briefing") return left.kind === right.kind;
   return left.relativePath === right.relativePath;
 }

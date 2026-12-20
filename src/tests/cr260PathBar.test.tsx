@@ -79,11 +79,9 @@ describe("CR260 iteration 3: a path bar at the foot of the field", () => {
     expect(bar).toMatch(/title="\/Users\/ana\/journeys\/sample\/docs\/plan\.md(\n|&#10;|&#xA;)Open this file"/);
   });
 
-  it("shows the Journey's folder when nothing in it is selected, and says where the briefing lives", () => {
+  it("shows the Journey's folder when nothing in it is selected, and says nothing of the briefing (CR401)", () => {
     expect(pathbar(render())).toContain("~/journeys/sample");
-    const briefing = pathbar(render({ briefingSelected: true }));
-    expect(briefing).toContain("Journey Briefing");
-    expect(briefing).not.toContain("~/journeys/sample");
+    expect(pathbar(render())).not.toContain("Journey Briefing");
   });
 
   it("drops the Path card from the viewer, since the foot now says it", () => {
@@ -113,11 +111,6 @@ describe("CR260 iteration 3: the path opens what it names", () => {
     expect(file).toMatch(/<button[^>]*class="agentic-field-path"/);
     expect(file).toContain("Open this file");
     expect(pathbar(render())).toContain("Open this folder");
-  });
-
-  it("stays plain text for the briefing, which is not a file", () => {
-    const briefing = pathbar(render({ briefingSelected: true }));
-    expect(briefing).not.toContain("<button");
   });
 
   it("reuses the toolbar's open commands, with the root for an empty selection", () => {

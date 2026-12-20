@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { JourneyDocumentationSurface } from "../app/JourneyDocumentationBrowser";
+import { BriefingSurface as JourneyDocumentationSurface } from "./support/briefingSurface";
 import { briefingBodyOf, sanitizeJourneyBriefing } from "../domain/journeyBriefing";
 import type { DocumentationTree } from "../domain/journeyDocumentation";
 import appSource from "../app/App.tsx?raw";
@@ -110,11 +110,12 @@ describe("CR263: the panel renders the whole briefing as markdown", () => {
     expect(html).not.toContain("Stage:");
   });
 
-  it("keeps the panel title, and says so when the Journey records no briefing text", () => {
+  it("says so when the Journey records no briefing text", () => {
     expect(render({ journeyBriefing: undefined })).toContain("This Journey records no briefing text yet.");
     expect(render({ journeyBriefing: "" })).toContain("This Journey records no briefing text yet.");
     expect(render({ journeyBriefing: "# T\n**Status:** active\n" })).toContain("This Journey records no briefing text yet.");
-    expect(render({ journeyBriefing: FIELD_JOURNEY })).toContain('<h2 class="journey-documentation-briefing-title">Journey Briefing</h2>');
+    // CR401: the tab names the view, so the document carries no title of its own.
+    expect(render({ journeyBriefing: FIELD_JOURNEY })).not.toContain("journey-documentation-briefing-title");
   });
 
   it("says it is reading, and says why it could not, instead of showing a partial briefing", () => {
@@ -131,8 +132,9 @@ describe("CR263: the panel renders the whole briefing as markdown", () => {
 describe("CR263: where the briefing is read from", () => {
   it("reads one Journey's content through its own command, not from the tree's description", () => {
     expect(storageSource).toContain('invoke<unknown>("read_journey_briefing"');
-    expect(appSource).not.toMatch(/<JourneyDocumentationBrowser[\s\S]{0,300}journeyBriefing=\{selectedJourneyItem\.description\}/);
-    expect(appSource).toMatch(/<JourneyDocumentationBrowser[\s\S]{0,400}journeyBriefing=\{journeyBriefingRead\.journeyId === selectedJourneyItem\.id \? journeyBriefingRead\.content : ""\}/);
+    expect(appSource).not.toMatch(/<JourneyBriefingPanel[\s\S]{0,300}briefing=\{selectedJourneyItem\.description\}/);
+    // CR401: the briefing's own view, not the Field, is given what Mirror read.
+    expect(appSource).toMatch(/<JourneyBriefingPanel[\s\S]{0,400}briefing=\{journeyBriefingRead\.journeyId === selectedJourneyItem\.id \? journeyBriefingRead\.content : ""\}/);
   });
 
   it("leaves the canvas surface's language anchor on the description", () => {
@@ -140,8 +142,9 @@ describe("CR263: where the briefing is read from", () => {
   });
 
   it("reloads the briefing from Mirror when the panel is reloaded, so an edit shows without a restart", () => {
-    expect(browserSource).toMatch(/function reloadField\(\) \{[\s\S]*if \(briefingSelected\) onReloadBriefing\(\);[\s\S]*void loadTree\(true\);/);
-    expect(appSource).toMatch(/<JourneyDocumentationBrowser[\s\S]{0,900}onReloadBriefing=\{\(\) => setJourneyBriefingReadNonce\(\(nonce\) => nonce \+ 1\)\}/);
+    // CR401: the briefing has a reload of its own, and the Field's reload no longer asks Mirror for it.
+    expect(browserSource).not.toContain("onReloadBriefing");
+    expect(appSource).toMatch(/<JourneyBriefingPanel[\s\S]{0,900}onReload=\{\(\) => setJourneyBriefingReadNonce\(\(nonce\) => nonce \+ 1\)\}/);
     expect(appSource).toMatch(/useEffect\(\(\) => \{[\s\S]{0,500}readJourneyBriefing\(journeyId\)[\s\S]{0,800}\}, \[[^\]]*journeyBriefingReadNonce[^\]]*\]\)/);
   });
 
