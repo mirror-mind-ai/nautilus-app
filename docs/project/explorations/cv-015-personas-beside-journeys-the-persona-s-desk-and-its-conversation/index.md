@@ -3,6 +3,9 @@
 **Explored:** 2026-12-19 and 2026-12-20, in Explorer Mode, with the Navigator.
 **For:** Builder, to turn into the CV-015 roadmap plan (delivery stories, user and technical stories).
 **Roadmap entry it answers:** [CV-015 Personas Beside Journeys](../../roadmap/cv-015-personas-beside-journeys/index.md), whose "Open Before Planning" list this exploration mostly closes.
+**Promoted:** 2026-12-20, on the Navigator's confirmation. Builder turned it into the CV-015 plan the
+same day: five Delivery Stories, with [DS-001](../../roadmap/cv-015-personas-beside-journeys/ds-001-one-persona-end-to-end/index.md)
+written in full.
 
 ## Editorial Synthesis
 

@@ -2,121 +2,195 @@
 
 # CV-015 - Personas Beside Journeys
 
-**Status:** 🟡 Candidate. Captured from the Navigator on 2026-11-07 ("vamos remover essa DS-3 do
-CV-8 e criar um novo CV específico para falar com personas e gerenciá-las"); back to design, not
-planned.
+**Status:** 🟡 Planned. Captured from the Navigator on 2026-11-07 ("vamos remover essa DS-3 do CV-8 e
+criar um novo CV específico para falar com personas e gerenciá-las"). Designed in Explorer Mode on
+2026-12-19 and 2026-12-20 and handed off the same day
+([exploration handoff](../../explorations/cv-015-personas-beside-journeys-the-persona-s-desk-and-its-conversation/index.md)).
+Selected and turned into this plan on 2026-12-20, at the Navigator's word ("Confirmo a promoção. Vamos
+ao Builder construir o roadmap do CV-015 a partir do handoff"). DS-001 comes first. No code has
+changed, and no Core change is authorized yet.
 
 ## Outcome
 
-A persona is a first-class place in Nautilus, beside the Journeys: it lives in the sidebar as they
-do, it can be created, opened, pinned, searched and given its own image, and clicking it opens the
-same experience a Journey has today, a continuous conversation with that persona, specific
-conversations inside it, and its own Field and Canvas.
+A persona is a place beside the Journeys. From the Personas tab the person opens it and talks with it
+in one continuous conversation held to that persona, which sees the Journeys in motion and works at a
+desk of its own, set up on first use, with a briefing in the Core. Its journal, prompt and settings are
+in reach from the same place. What the Mirror learns there returns to the Journeys it concerns, and
+work that belongs to a project is carried into that project's Journey. A Journey conversation behaves
+exactly as before.
+
+The outcome of 2026-11-07 promised a Field and a Canvas per persona, "as a Journey does". It falls: a
+persona is not a Journey (RS040, 2026-12-19), and the desk and the four views take that promise's
+place.
 
 ## Why (Navigator, 2026-11-07)
 
 Some conversations begin with the relationship itself, not with a project: talking with the
-Strategist, the Writer, the Treasurer. Today a persona is only a lens the Mirror picks per turn
-inside a Journey, and the person cannot choose it, keep it, or find it again.
+Strategist, the Writer, the Treasurer. Today a persona is only a lens the Mirror picks per turn inside
+a Journey, and the person cannot choose it, keep it, or find it again. Inside a Journey the agent
+knows much about one thing; a persona at its desk knows a little of everything the person carries,
+the view from above no single Journey has (exploration, 2026-12-20).
 
-## The Desires (Navigator, 2026-11-07)
+## The Design (settled in the exploration)
 
-**Personas in the sidebar, the way Journeys are.**
+The reasons behind each line are in the handoff's
+[exploratory story](../../explorations/cv-015-personas-beside-journeys-the-persona-s-desk-and-its-conversation/exploratory-story.md),
+and the conversation that settled them is attached verbatim as
+[full-conversation.md](../../explorations/cv-015-personas-beside-journeys-the-persona-s-desk-and-its-conversation/full-conversation.md).
 
-- **Recent** lists the personas talked to recently.
-- **Pinned** holds the personas the person pins.
-- **Tree** shows the personas in or as a tree, in a form still to be designed.
-- **Search** filters personas as it filters Journeys.
-- **"+"** also creates a persona, through a new tab in the creation form.
-- **A context menu** on a persona shows its data.
-- **Each persona has its own icon or custom image.**
+| Theme | What was settled |
+|-------|------------------|
+| What a persona is | A Role the Mirror's agent exercises across Journeys. Neither a chamber of a Journey (RS040) nor a Journey, hidden or otherwise (the set-aside CV-008.DS-003) |
+| Its place | The sidebar lists personas (CR367's tab). A persona's place has four views: Conversation, Journal, Prompt, Settings |
+| Its conversation | Held to the persona for every turn. It sees a panorama of the active Journeys and their stage. When a subject belongs to no Journey, the agent proposes creating one or asks where it belongs |
+| Its desk | A folder that is the standing office of the Role, the agent's working folder, with the same tools as in a Journey. No read-only house: limiting tools was refused. Holds `agreements.md`, `journal.md`, `dossier.md`, `work/`. No `decisions.md`, no cases, no canvas until a real case asks |
+| Desk against Journey | A Journey is a project with an arc; the desk has none. The criterion is whose work it is: the project's work goes into its Journey, the Role's stays at the desk. With bash, the walls are convention |
+| Its briefing | A new identity layer in the Core, beside the prompt. The prompt says who the Role is everywhere; the briefing says how its desk works and is read only at the desk |
+| Its journal | The Role's own record, in its voice, dated, naming where each passage happened. It is also the usage history once imagined in Settings |
+| Setup | The desk is born with the persona's setup. Existing personas get it on first use, with Start and set up and one idempotent message, as CR375 does for Journeys |
+| Where desks live | `~/Mirror Personas/<persona>/` on this installation. For new users, possibly inside the Mirror home. The Core records each desk's path, with a default (proposed) |
+| Carrying the thread | Project work opens a new conversation in the Journey, seeded and pointing back to the persona conversation. The Pi session is not moved. The journal records the passage |
+| Memory | Each memory is tagged by the Journey it concerns, none otherwise, always with the persona and the conversation of origin (proposed). Today's untagged memory with the persona is the fallback |
+| Sessions | The Journey line: a Pi transcript at the desk and a Mirror Conversation with no Journey that holds the persona. They enter the stabilised sync through a reserved-prefix subject key, with no schema change, branching only at the seams |
+| Out of scope | The persona routed by the doorman inside a Journey (unchanged), the meeting metaphor, conversations with several personas, a persona canvas |
 
-**Talking with a persona, the way one talks in a Journey.**
+## What We Know Today
 
-- Clicking a persona gives the experience a Journey gives today: one continuous conversation with
-  that persona.
-- Specific conversations can be created inside that persona's context.
-- The persona has a **Field** and a **Canvas**, as a Journey has.
+Read in the code and in the production home, not decided. The full read, with file references, is the
+handoff's [technical terrain](../../explorations/cv-015-personas-beside-journeys-the-persona-s-desk-and-its-conversation/technical-terrain.md).
 
-## What We Know Today (review of 2026-11-07)
+- **The Core owns personas.** They are rows of the `identity` table (`layer = 'persona'`), 28 on this
+  installation, several of them personal (health, family, finances). Icon, image and medal are
+  Nautilus's (CR218, CR234).
+- **The Core switches persona on its own.** The doorman routes the persona per turn by subject (CR203,
+  `ts/src/mirror/doorman.ts`, `personaRouter.ts`). `deliverMirrorContext` already accepts
+  `journeyId?: string | null` and answers with the persona, but cannot hold one.
+- **The Core records one persona per conversation**, not per turn (`conversations.persona`, 520
+  conversations naming 27 personas). The per-turn trace is only the hidden `◇ name` signature (CR211).
+- **A conversation and a memory may have no Journey** (165 conversations, 342 of 3,617 memories), and
+  memories carry a persona (1,999). A persona conversation is representable today.
+- **`ensureConversation` requires an existing Journey** and `appendConversationMessages` rejects
+  `journey_mismatch`. Both need a persona subject.
+- **The sync machinery is subject-agnostic.** Thread, generation, run authority, turn journal, outbox,
+  process registry and control-plane files use `journeyId` as an opaque correlation key, never looked
+  up in the Mirror. Only the seams mean a Journey: the prompt envelope
+  (`createMirrorRuntimePrompt`), the working folder (`resolved_journey_workspace`), the Mirror
+  context (`mirror_context::prepare_turn`), provisioning (`provision_mirror_conversation`), delivery,
+  the other conversation calls, and the interface.
+- **The risk lives in the frontend orchestration**: `src/app/App.tsx`, 10,345 lines and 428
+  references to `journeyId`; 265 files under `src/` name the field.
 
-These are facts read in the code and the production home, not decisions.
+## Already Built (2026-11-08 to 2026-12-10)
 
-- **The Core owns personas.** They are rows of the `identity` table (`layer = 'persona'`), 28 in
-  production, several of them personal (health, family, finances). The Core has no icon, image,
-  pin or eligibility for a persona; those would be Nautilus's, as a Journey's appearance already is.
-- **The Core switches persona on its own.** Each turn the doorman scores the prompt by keywords and
-  moves to a persona that scores higher (`decideDoorman`, `ts/src/mirror/doorman.ts`). A persona
-  cannot be held for a conversation today. The Mirror load already accepts an explicit persona;
-  the host call `deliverMirrorContext` does not pass one. **Talking with a persona needs a Core
-  change**, whatever the design.
-- **A conversation's Journey is optional in the Core** (`conversations.journey` may be empty), so a
-  conversation that belongs to a persona and to no Journey is representable. What that does to
-  memory extraction, which is tagged by Journey, is not yet known.
-- **Creating or editing a persona writes the Core's identity**, with its routing keywords and
-  descriptor. The host has no call for it today.
-- **The first design is set aside.** CV-008.DS-003 proposed one hidden Journey per persona. Its text
-  is kept as [superseded-cv-008-ds-003.md](superseded-cv-008-ds-003.md). Its premises no longer hold:
-  conversations are now the unit (CV-008.DS-004), Journeys are visible and deletable from the tree
-  (RS028), and Mirror history is out of the app (CR206).
-
-## Decided: The List Comes First, in Its Final Place (Navigator, 2026-11-08)
-
-The Navigator asked for the person to manage their personas now (list, create, edit, delete),
-before the persona conversation is designed. A list placed elsewhere would later move to the
-sidebar; a list in the sidebar must live there before a click can open a conversation.
-
-**The place is final, what a click does grows.** The Personas section is born in the sidebar, under
-the Journeys and closed by default, and a click opens the persona screen CR217 built. When DS-003
-arrives, the same click opens the persona's conversation too. Nothing changes place. The footer's
-two buttons leave to make room, so no two ＋ sit together. Mockup approved 2026-11-08 ("aprovado,
-capture as CRs"): [cr221-mockup.html](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr221-mockup.html).
+The Navigator asked for the person to manage their personas before the conversation was designed
+(2026-11-08). The list was born in its final place; what a click does grows.
 
 | CR | What | Core |
 |----|------|------|
-| [CR220](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr220-move-settings-beside-the-version-and-new-journey-into-the-tree.md) | ⚙ beside the version, ＋ New Journey in the Tree tools, no footer | none |
-| [CR221](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr221-list-the-personas-in-the-sidebar.md) | The Personas section, opening the persona screen | none (`listPersonas` exists) |
-| [CR222](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr222-create-a-persona.md) | The section's ＋ creates a persona | `createPersona` (Core CR207, 0.44.0) |
+| [CR217](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr217-open-a-persona-from-its-name-and-edit-it.md) | Open a persona from its name and edit it: the persona screen | existing calls |
+| [CR218](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr218-give-a-persona-its-own-image.md), [CR234](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr234-choose-a-bundled-persona-medal.md) | A persona's own image, or a bundled medal | none |
+| [CR220](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr220-move-settings-beside-the-version-and-new-journey-into-the-tree.md) | ⚙ beside the version, ＋ New Journey in the tree tools, no footer | none |
+| [CR221](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr221-list-the-personas-in-the-sidebar.md) | The personas listed in the sidebar, opening the persona screen | none (`listPersonas` exists) |
+| [CR222](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr222-create-a-persona.md) | ＋ creates a persona | `createPersona` (Core CR207, 0.44.0) |
 | [CR223](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr223-delete-a-persona-after-showing-what-goes.md) | Delete, after a list of what goes and what stays | `previewPersonaDeletion`, `deletePersona` (Core CR207, 0.44.0) |
+| [CR367](../../refinement/rs016-ongoing-product-improvements-and-adjustments/cr367-name-the-tree-journeys-and-give-personas-their-own-tab.md) | Personas in their own sidebar tab, filtered by the sidebar's one Search | none |
 
-This answers part of "Creating, editing and deleting a persona" and of "Recent and Pinned with two
-kinds of item" below: two sections, not one mixed list. The rest stays open.
+## The Core Changes
 
-## Open Before Planning
+Each needs its own authorization from the Navigator. None is authorized by this plan. Each is built on
+a non-`stable` branch of the Core, test first, with the Core's gates, and reaches the app first through
+a dev pin and then through a Core release and the official pin.
 
-- **What a persona conversation is about.** With no Journey, with a Journey chosen per conversation,
-  or both. This decides memory, the working folder and what "Working in" says.
-- **Whether the persona is held.** Fixed for the whole conversation, or only the first, with the
-  Mirror free to route after it.
-- **The tree.** Personas as their own branch, grouped (work, life, writing), or nested in some
-  other way; the Core has no persona hierarchy.
-- **Which personas appear.** All 28, or those the person chooses; hiding a persona from the
-  sidebar without deleting it from the Mirror.
-- **The Field and the Canvas of a persona.** What they show when there is no project folder: the
-  persona's definition, its recent conversations, what the Mirror has learned with it.
-- **Creating, editing and deleting a persona.** What the form asks (name, description, routing
-  keywords, prompt), and what the Core must offer as calls; deletion follows RS028's rule of
-  showing what will go.
-- **Recent and Pinned with two kinds of item.** One list mixing Journeys and personas, or two
-  sections.
-- **The relation with CV-012**, which names persona management and persona conversations as part
-  of the canonical app.
+| # | Core change | Why | Story |
+|---|-------------|-----|-------|
+| C1 | `ensureConversation` accepts a persona subject: a Conversation with no Journey, holding the persona, with the host authority mark | provisioning a persona conversation | DS-001 |
+| C2 | `appendConversationMessages` accepts a persona subject, matching the Conversation's persona instead of a Journey | delivering turns to the Mirror | DS-001 |
+| C3 | `deliverMirrorContext` holds a named persona for the conversation, with no Journey layer | the persona answers every turn | DS-001 |
+| C4 | The reserved prefix is refused as a Journey slug (`addJourney`, `updateJourney`, the terminal's journey commands) | the fail-closed property | DS-001 |
+| C5 | A persona briefing identity layer, read and written by calls, delivered only at the desk | how the desk works | DS-002 |
+| C6 | A desk path per persona, with a home-relative default | homes kept apart; `~/Mirror Personas` here | DS-002 |
+| C7 | The persona conversation's context carries the panorama (active Journeys and stage) | the Role knows the territory | DS-003 |
+| C8 | The persona recorded per turn, in message metadata | the trace per turn | DS-003 |
+| C9 | Extraction chooses each memory's Journey from the panorama; no Journey with the persona as fallback | memories return to their territory | DS-003 |
+| C10 | `listJourneyConversations`, `inspectConversation`, `renameConversation`, `deleteConversation` accept a persona subject | specific conversations and their management | DS-005 |
 
-## Candidate Delivery Stories
+The exploration counted eight; the line "conversation calls accept a persona subject" is split here by
+the story that needs each call (C1, C2, C10).
 
-The first story is design only (Navigator, 2026-11-07: "quero voltar à prancheta e ao design").
-The rest are placeholders until it closes, and will be rewritten by it.
+## Delivery Stories
 
-| Code | Delivery Story | Outcome | Status |
-|------|----------------|---------|--------|
-| CV-015.DS-001 | The Design on Paper | The open questions above are answered with the Navigator, with sketches of the sidebar, the persona's conversation surface and the creation form, and the Core changes are listed | 🟡 Candidate |
-| CV-015.DS-002 | Personas in the Sidebar | Personas appear in Recent, Pinned, Tree and search, with their image and a context menu showing their data | 🟡 Candidate |
-| CV-015.DS-003 | Talking With a Persona | Clicking a persona opens its continuous conversation, held to that persona, with specific conversations inside it | 🟡 Candidate |
-| CV-015.DS-004 | A Persona's Field and Canvas | The Field and the Canvas exist for a persona, with what DS-001 decides they show | 🟡 Candidate |
-| CV-015.DS-005 | Creating and Editing Personas | "+" creates a persona and its menu edits it, through new Core calls | 🟡 Candidate |
+| Code | Delivery Story | Outcome | Core | Status |
+|------|----------------|---------|------|--------|
+| [CV-015.DS-001](ds-001-one-persona-end-to-end/index.md) | One Persona, End to End | The Strategist, opened from the Personas tab, holds one continuous conversation that settles in Pi, in the app's journal and in the Mirror like a Journey turn, with the persona held and a bare desk inside the home; Journey conversations do not move, and a missed seam is refused by the Core | C1 to C4 | 🟡 Planned |
+| CV-015.DS-002 | The Desk | A persona's desk is born with its setup: Start and set up on first use with one idempotent message, `agreements.md`, `journal.md`, `dossier.md` and `work/`, a briefing in the Core whose fixed parts the app owns, and the desk's path recorded in the Core | C5, C6 | 🟡 Candidate |
+| CV-015.DS-003 | The Role Knows the Territory | The persona conversation sees the panorama of active Journeys, the persona is recorded per turn, and its memories are tagged by the Journey they concern and appear in that Journey's Memory view with persona and origin | C7, C8, C9 | 🟡 Candidate |
+| CV-015.DS-004 | The Persona's Views | The persona's place shows Conversation, Journal, Prompt and Settings, the Journal rendering `journal.md`, from a mockup the Navigator approved | none expected | 🟡 Candidate |
+| CV-015.DS-005 | Specific Conversations and Carrying the Thread | Specific conversations beside the continuous one, with rename and delete behind the Core's backup, and a thread carried into a Journey as a seeded conversation pointing back to its origin | C10 | 🟡 Candidate |
+
+## Order
+
+DS-001 comes first (Navigator, 2026-12-20): it proves that the sync between Pi, Nautilus and the Mirror
+bears a persona subject, which is the named fear, before anything else depends on it. The opening not
+chosen was the Core contracts first, behind a flag, with the app untouched until they exist.
+
+DS-002 needs DS-001. DS-003 needs DS-001 and can run beside DS-002. DS-004 needs DS-002 (the journal
+it shows) and its own mockup before build. DS-005 needs DS-001 and comes last, because carrying the
+thread is worth most once the persona knows the territory.
+
+## How the Work Moves
+
+- The app's work lives on a branch `cv-015-personas-beside-journeys` in its own worktree under
+  `~/.cache/`, cut from `origin/main`, and reaches `main` by unit of coherence when the Navigator
+  validates it.
+- The Core's work lives in the Core checkout on this machine
+  (`/Users/alissonvale/.mirror-journeys/vida-tecnica/desenvolvimento-de-produtos/mirror-mind/mirror-core/src`),
+  on its own non-`stable` branch. The app receives it through a dev pin (a tarball packed from that
+  commit, recorded in `mirror-host/pin.json` through `scripts/mirror_host_pin.mjs`). A unit of
+  coherence that needs a Core change reaches `main` only after the Core is released and the official
+  pin replaces the dev pin.
+- Every suite and smoke, of the app and of the Core, runs in a clean environment with a throwaway
+  `HOME`. The dev app binds a throwaway or rehearsal home, never production; one `tauri:dev` at a time.
+- Every story passes only if a Journey conversation behaves exactly as before, with the existing suites
+  green.
+
+## Open Before the Later Stories
+
+- The exact reserved prefix, and whether the Core also refuses it as a persona id (DS-001's plan).
+- Where a desk lives inside the home for the skeleton, and its relation to the home's `identity/`
+  folder (DS-001's plan).
+- Whether the Navigator confirms that the Core records each desk's path (DS-002).
+- Whether personal personas read the full panorama or a filtered one, and whether the panorama rides
+  the doorman's full and delta rhythm (DS-003).
+- What the Journal view is called beside the person's own journal, `mm-journal` (DS-004).
+- Where an act through the person's MCP tools belongs, since it writes to the world without leaving a
+  file (DS-002 or DS-005).
+- Whether the persona is held in the Journey conversation that receives a carried thread, which
+  touches the routed-persona area kept out of scope (DS-005).
+- Which personas can be talked to, and how one is hidden from the sidebar without deletion.
+
+## The Candidates of 2026-11-07, Reconciled
+
+The first candidate list was written before the design and said it would be rewritten by it.
+
+| Former candidate | Where it went |
+|------------------|---------------|
+| DS-001 The Design on Paper | Answered by the exploration of 2026-12-19 and 2026-12-20 and its handoff. Its sketches move to the story that draws each surface: DS-001's surface is the existing conversation surface, DS-004 draws the persona's place |
+| DS-002 Personas in the Sidebar | Built in part by CR221, CR222, CR223, CR218, CR234 and CR367 (list, search, ＋, menu, image). Recent, Pinned and a Tree for personas are not in the new Outcome; if wanted, they become Change Requests in the Refinement Workbench |
+| DS-003 Talking With a Persona | Became DS-001 (the continuous conversation, held) and DS-005 (specific conversations) |
+| DS-004 A Persona's Field and Canvas | Replaced by the desk (DS-002) and the views (DS-004). The canvas waits for a real case |
+| DS-005 Creating and Editing Personas | Creating and deleting were built (CR222, CR223); editing is the persona screen (CR217), which becomes the Prompt view in DS-004 |
+
+## Done Condition
+
+A person opens a persona from the Personas tab and talks with it in a held conversation that sees the
+active Journeys and runs at a desk set up on first use, with a briefing in the Core; the Journal,
+Prompt and Settings views are in reach; a memory born there about a Journey appears in that Journey's
+Memory view with the persona and its origin; and project work can be carried into a Journey as a seeded
+conversation. Journey conversations behave as before. Every Core change used is in a released Core and
+the official pin.
 
 ## Boundary
 
 This CV does not move persona definitions out of the Mirror Core, does not create hidden Journeys,
-and does not bring back Mirror history (CR206). Every Core change goes through the Core's own gates
-and release train.
+does not change the persona routed inside a Journey, and does not bring back Mirror history (CR206).
+Every Core change goes through the Core's own authorization, gates and release train.
