@@ -20,6 +20,7 @@ const paths = {
 const drawnView: JourneyCanvasViewState = {
   ...paths,
   status: "drawn",
+  format: "markdown",
   content: "# Ritual mensal\n\nCiclo corrente de setembro.\n",
   drawnAt: Date.UTC(2026, 9, 1, 23, 38),
 };
@@ -74,9 +75,11 @@ describe("JourneyCanvasSurface", () => {
     expect(html).toContain(CANVAS_INSTRUCTIONS_FILE_NAME);
   });
 
-  it("does not mention the instructions file when it already exists", () => {
+  // CR397: the teaching message is safe to send again, so its gesture stays, as "again".
+  it("does not warn about missing instructions when the file already exists", () => {
     const html = render(drawnView);
-    expect(html).not.toMatch(/teach/i);
+    expect(html).not.toContain("has no standing instructions");
+    expect(html).not.toContain("Teach the agent to draw on the canvas");
   });
 
   it("names the reason for absence and renders nothing in its place", () => {
@@ -115,8 +118,9 @@ describe("JourneyCanvasSurface", () => {
 
   it("carries the Journey's description into both prompts without displaying it", () => {
     // CV-017.DS-003.TS-3: the language the app keeps goes beside the description; the description still goes.
-    expect(canvasSurfaceSource).toContain("composeCanvasTeachingPrompt(journeyName, journeyBriefing, journeyLanguage)");
-    expect(canvasSurfaceSource).toContain("composeCanvasRedrawPrompt(journeyName, journeyBriefing, journeyLanguage)");
+    // CR396 added the theme and the file drawn as a fourth argument.
+    expect(canvasSurfaceSource).toContain("composeCanvasTeachingPrompt(journeyName, journeyBriefing, journeyLanguage, { theme })");
+    expect(canvasSurfaceSource).toContain("composeCanvasRedrawPrompt(journeyName, journeyBriefing, journeyLanguage, { theme, drawnFile: canvas.relativePath })");
     expect(render(drawnView)).not.toContain(BRIEFING);
     expect(render({ ...paths, instructionsPresent: false, status: "undrawn" })).not.toContain(BRIEFING);
   });

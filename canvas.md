@@ -6,10 +6,6 @@
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
 | **RS041 · Attention and Unread** | 🟡 3 CRs, todas captured · dificuldade ≈ média (2 pequenas, 1 média) · decisões a tomar na implementação |
-| **RS040 · Chambers** | 🔵 4 CRs: 1 done, CR393 in_progress, 2 captured · dificuldade ≈ média (1 pequena, 2 médias, 1 grande) · modelo decidido: a Journey Chamber com Field, Canvas, Memory e Briefing |
-| ↳　CR393 · Call the Extensions Chambers in Settings | 🔵 in_progress · construída na branch, aguarda validação |
-| ↳　CR396 · Write and Render the Canvas in HTML | 🟡 captured · a segurança primeiro |
-| ↳　CR397 · Teach the Canvas to the Agent by an Idempotent Message | 🟡 captured · depois da CR396 |
 | **RS039 · Composer Improvements** | 🟡 2 CRs, todas captured · dificuldade ≈ média (1 pequena, 1 média) · o teclado do campo de mensagem |
 | **RS038 · Reading Past Conversations** | 🟡 2 CRs, todas captured · dificuldade ≈ média (2 médias) · ler capítulos e gerações anteriores |
 | **RS037 · Journey Fixes and Improvements** | 🟡 1 CR, captured · dificuldade ≈ média (1 média) · sem caso de pasta fora do lugar visto |
@@ -30,7 +26,7 @@
 🟡 CV-015 · Personas Beside Journeys · de volta ao design · DS-001 é o desenho no papel
 
 🔵 CV-019 · The Nautilus Manual · em andamento · DS-001 no main, próximas DS candidatas
- ├─ 🟡 DS-002 · The Questions Settled · plano proposto, quatro decisões suas
+ ├─ 🔵 DS-002 · The Questions Settled · runner e avaliador na branch, 3 rodadas; achado da TS-1 sobre onde ficam as credenciais aguarda você
  ├─ 🟡 DS-003 · The User Guide
  ├─ 🟡 DS-004 · Troubleshooting
  ├─ 🟡 DS-005 · The Technical Account

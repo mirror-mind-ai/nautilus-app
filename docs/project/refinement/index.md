@@ -62,7 +62,9 @@ referent when the plan was re-based on 0.3. DS-001's field check was retired, no
 - **RS036 narrowed to Pi and RS037 opened (2026-12-19, Navigator):** RS036 became Pi Fixes and Improvements (CR383 to CR387; CR381 dismissed, the Navigator saying it already works). RS037, Journey Fixes and Improvements, opened with CR382, moved from RS036.
 - **RS038 opened (2026-12-19, Navigator):** Reading Past Conversations, with CR388 (earlier chapters one at a time) and CR389 (the generations a reset leaves behind), both captured from the Navigator's request and read against the code.
 - **RS039 opened (2026-12-19, Navigator):** Composer Improvements, with CR391 (cancel with Escape) and CR392 (repeat earlier messages with the up arrow), both captured and read against the code.
+- **RS040 closed (2026-12-20, Navigator):** Chambers, with all seven of its CRs done: CR393 (the Journey Chamber in Settings, off by default), CR394 (the Memory as a view), CR395 (the views in one row, More in the compact layout), CR396 (the canvas in HTML), CR397 (the canvas teaching message, safe to send again), CR401 (the Briefing as a view) and CR402 (the Memory overview). A second chamber, and the Maps as a visible group, wait for the person who needs them.
 - **RS040 opened (2026-12-19, Navigator):** Chambers, with CR393 to CR397 (the extensions called chambers, Journey Memory as a view, the views named and grouped, the canvas in HTML, the canvas taught by an idempotent message), all captured and read against the code.
+- **CR403 closed (2026-12-20, Navigator):** another conversation of the same Journey opens as an arrival, with its loading shown and at its end; the cause was two rules that took the Journey as the unit (merge `9d1b5b80`, code `051ec8d7`; not released).
 - **CR401 closed (2026-12-20, Navigator):** the Journey Briefing is a view of its own, first among the Maps (merge `86a23433`).
 - **CR402 closed (2026-12-19, Navigator):** the Journey Memory opens on an overview, with what is new since the last visit (merge `b10f9698`).
 - **CR394 closed and CR402 captured (2026-12-19, Navigator):** the Journey Memory is a view beside the Field and the Canvas (merge `388075d7`); the overview it still needs, with "new since the last visit", is CR402.
@@ -258,7 +260,7 @@ executes work.
 | 37 | [RS037](rs037-journey-fixes-and-improvements/index.md) | Journey Fixes and Improvements | active |
 | 38 | [RS038](rs038-reading-past-conversations/index.md) | Reading Past Conversations | active |
 | 39 | [RS039](rs039-composer-improvements/index.md) | Composer Improvements | active |
-| 40 | [RS040](rs040-chambers/index.md) | Chambers | active |
+| 40 | [RS040](rs040-chambers/index.md) | Chambers | closed |
 | 41 | [RS041](rs041-attention-and-unread/index.md) | Attention and Unread | active |
 
 ## Change Requests
@@ -319,16 +321,17 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR390](rs035-chat-experience-improvements/cr390-show-the-date-of-a-turn.md) | RS035 | Show the Date of a Turn | captured | Navigator | none yet |
 | — | [CR391](rs039-composer-improvements/cr391-cancel-the-turn-with-escape.md) | RS039 | Cancel the Turn With Escape | captured | Navigator | none yet |
 | — | [CR392](rs039-composer-improvements/cr392-repeat-earlier-messages-with-the-up-arrow.md) | RS039 | Repeat Earlier Messages With the Up Arrow | captured | Navigator | none yet |
-| — | [CR393](rs040-chambers/cr393-call-the-extensions-chambers-in-settings.md) | RS040 | Call the Extensions Chambers in Settings | in_progress | Navigator | branch `cr393-chambers-in-settings` (`14c5171e`), awaiting validation |
+| — | [CR393](rs040-chambers/cr393-call-the-extensions-chambers-in-settings.md) | RS040 | Call the Extensions Chambers in Settings | done | Navigator | merge `fdbd0779` |
 | — | [CR394](rs040-chambers/cr394-journey-memory-as-a-view-beside-field-and-canvas.md) | RS040 | Journey Memory as a View Beside Field and Canvas | done | Navigator | merge `388075d7` (code `f151e187`) |
 | — | [CR395](rs040-chambers/cr395-group-the-journeys-views-as-maps.md) | RS040 | Group the Journey's Views as Maps | done | Navigator | merge `1bbba8ee` |
-| — | [CR396](rs040-chambers/cr396-write-and-render-the-canvas-in-html.md) | RS040 | Write and Render the Canvas in HTML | captured | Navigator | none yet |
-| — | [CR397](rs040-chambers/cr397-teach-the-canvas-to-the-agent-by-an-idempotent-message.md) | RS040 | Teach the Canvas to the Agent by an Idempotent Message | captured | Navigator | none yet |
+| — | [CR396](rs040-chambers/cr396-write-and-render-the-canvas-in-html.md) | RS040 | Write and Render the Canvas in HTML | done | Navigator | merge `a7bc8fc6` |
+| — | [CR397](rs040-chambers/cr397-teach-the-canvas-to-the-agent-by-an-idempotent-message.md) | RS040 | Teach the Canvas to the Agent by an Idempotent Message | done | Navigator | merge `e916ad7a` |
 | — | [CR398](rs041-attention-and-unread/cr398-keep-an-unread-mark-on-each-conversation.md) | RS041 | Keep an Unread Mark on Each Conversation | captured | Navigator | none yet; decisions pending |
 | — | [CR399](rs041-attention-and-unread/cr399-show-how-many-conversations-of-a-journey-are-unread.md) | RS041 | Show How Many Conversations of a Journey Are Unread | captured | Navigator | none yet; decisions pending |
 | — | [CR400](rs041-attention-and-unread/cr400-mark-a-conversation-as-unread-by-hand.md) | RS041 | Mark a Conversation as Unread by Hand | captured | Navigator | none yet; decisions pending |
 | — | [CR401](rs040-chambers/cr401-give-the-briefing-a-view-of-its-own-first-among-the-maps.md) | RS040 | Give the Briefing a View of Its Own, First Among the Maps | done | Navigator | merge `86a23433` (code `f672186e`) |
 | — | [CR402](rs040-chambers/cr402-give-the-journey-memory-an-overview-before-its-list.md) | RS040 | Give the Journey Memory an Overview Before Its List | done | Navigator | merge `b10f9698` (code `787731bd`) |
+| — | [CR403](rs035-chat-experience-improvements/cr403-open-another-conversation-of-the-same-journey-as-an-arrival.md) | RS035 | Open Another Conversation of the Same Journey as an Arrival | done | Navigator | merge `9d1b5b80` (code `051ec8d7`) |
 | — | [CR379](rs033-voice-fixes-and-improvements/cr379-transcribe-by-a-service-api-gemini-or-openai-whisper.md) | RS033 | Transcribe by a Service API, Gemini or OpenAI Whisper | captured | Navigator | none yet; a decision is open |
 | — | [CR327](rs016-ongoing-product-improvements-and-adjustments/cr327-open-a-file-by-double-clicking-it-in-the-tree.md) | RS016 | Open a File by Double-Clicking It in the Tree | done | Navigator | merged into `main` as `89557f97`; validated by the Navigator in the dev app |
 | — | [CR341](rs016-ongoing-product-improvements-and-adjustments/cr341-keep-the-end-and-the-motion-of-a-turn-on-the-conversations-line-in-activity.md) | RS016 | Keep the End and the Motion of a Turn on the Conversation's Line in Activity | done | Navigator | merged into `main` as `795cffcf`; validated by the Navigator in the dev app |

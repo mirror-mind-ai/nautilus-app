@@ -416,6 +416,7 @@ import { isUsageLimitRefusal, recordUsageLimitRefusal, recordUsageLimitsReading,
 import { lastModelCallAtOf, promptCacheReceiptOf, type PromptCacheReceipt } from "../domain/promptCacheNotice";
 import type { BriefingReadStatus } from "../domain/journeyBriefing";
 import { JourneyCanvasSurface } from "./JourneyCanvasSurface";
+import { openCanvasLink, openJourneyCanvasInBrowser } from "./journeyCanvasStorage";
 import {
   deriveJourneyCanvasView,
   type JourneyCanvas,
@@ -455,6 +456,7 @@ import {
 } from "./journeyAgentStatus";
 import { withCertifiedPersona } from "./conversationPresentation";
 import {
+  conversationArrivalKey,
   createJourneyConversationLoadCoordinator,
   deriveJourneyNavigationPresentation,
   journeySearchReducer,
@@ -732,8 +734,8 @@ import { currentMirrorDesktopVersion, type SelfUpdateCheckResult } from "./selfU
 import { loadResolvedWhatsNewState, saveWhatsNewState } from "./whatsNewStorage";
 import { acknowledgeWhatsNew, resolveWhatsNewState, type ResolvedWhatsNewState } from "../domain/whatsNewState";
 import { PersonButton, UserAvatarSettings, UserNameSettings } from "./UserAvatar";
-import { ExtensionsSettings } from "./ExtensionsSettings";
-import { DEFAULT_APP_EXTENSIONS, type AppExtensions } from "../domain/appExtensions";
+import { ChambersSettings } from "./ChambersSettings";
+import { DEFAULT_APP_CHAMBERS, isJourneyChamberViewShown, parseAppChambers, type AppChambers } from "../domain/appChambers";
 import { displayNameFromMirrorUser, normalizeDisplayName, resolvePerson } from "../domain/personName";
 import { claimOnboardingName, forgetOnboardingName, rememberOnboardingName } from "./onboardingNameHandoff";
 import { importUserAvatar, loadUserAvatar, removeUserAvatar } from "./userAvatarStorage";
@@ -836,8 +838,8 @@ export function App({ model }: AppProps) {
   const [finishingPhases, setFinishingPhases] = useState<Record<string, FinishingPhasePresentation>>({});
   const [selectedAltitude, setSelectedAltitude] = useState(defaultJourneyAltitude);
   const [selectedOperationalSurface, setSelectedOperationalSurface] = useState<OperationalSurface>("chat");
-  // CV-012.DS-001: the Agentic Field and the Agent Canvas, shown only when turned on in Settings.
-  const [extensions, setExtensions] = useState<AppExtensions>({ ...DEFAULT_APP_EXTENSIONS });
+  // CR393: the chambers and views the person has on, Settings › Chambers.
+  const [chambers, setChambers] = useState<AppChambers>(() => parseAppChambers(DEFAULT_APP_CHAMBERS));
   // CR216: the names the Core keeps for this home's personas, for the bubbles.
   const [personaNames, setPersonaNames] = useState<PersonaNames>({});
   // CR217: the persona whose screen is open, from its name beside an answer.
@@ -851,9 +853,9 @@ export function App({ model }: AppProps) {
   const [personaDeletionTarget, setPersonaDeletionTarget] = useState<string | null>(null);
   // CR223: what Nautilus could not remove of its own after Mirror deleted a persona.
   const [personaNotice, setPersonaNotice] = useState<string>();
-  const extensionsRef = useRef(extensions);
-  extensionsRef.current = extensions;
-  const presentedJourneySurface = normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, extensions);
+  const chambersRef = useRef(chambers);
+  chambersRef.current = chambers;
+  const presentedJourneySurface = normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, chambers);
   const presentedAltitude = presentedJourneySurface.altitude;
   const presentedOperationalSurface = presentedJourneySurface.operationalSurface;
   // CR320: where the person was in each Journey. It is kept in the preference file, so closing the
@@ -1659,6 +1661,7 @@ export function App({ model }: AppProps) {
   const newJourneyDefault = defaultNewJourneyLanguage(newJourneyLanguage, systemLanguageTags);
   const selectedJourneyBasePath = selectedJourneyItem.projectPath;
   const selectedConversationSpace = resolveSelectedConversationSpace(conversationSelection, selectedJourney);
+  const conversationArrival = conversationArrivalKey(selectedConversationSpace);
   const selectedConversationEntry = selectedConversationSpace.kind === "journey_workspace"
     ? undefined
     : conversationCatalog.find((entry) => entry.kind === selectedConversationSpace.kind
@@ -2669,7 +2672,7 @@ export function App({ model }: AppProps) {
       setTurnCompletionSound(sanitizedPreferences.turnCompletionSound);
       setTurnCompletionToneId(sanitizedPreferences.turnCompletionToneId);
       setUserDisplayName(sanitizedPreferences.userDisplayName ?? "");
-      setExtensions(sanitizedPreferences.extensions ?? { ...DEFAULT_APP_EXTENSIONS });
+      setChambers(sanitizedPreferences.chambers ?? parseAppChambers(DEFAULT_APP_CHAMBERS));
       dispatchConversationExpansion({ type: "restore", journeyIds: sanitizedPreferences.expandedConversationJourneyIds });
       setCollapsedJourneyIds(new Set(sanitizedPreferences.collapsedJourneyIds ?? []));
       setHideInactiveJourneys(sanitizedPreferences.hideInactiveJourneys ?? true);
@@ -2713,14 +2716,20 @@ export function App({ model }: AppProps) {
     setActiveRecoveryRoute(undefined);
     setTurnRecoveryNotice(undefined);
     setTurnRecoveryError(undefined);
-    chatAutoFollowRef.current = nextConversationAutoFollow(
-      chatAutoFollowRef.current,
-      { type: "journey_changed" },
-    );
     if (composerDraftsLoaded) {
       setVisibleComposerDraft(composerDraftsRef.current[selectedJourney] ?? "");
     }
   }, [selectedJourney, composerDraftsLoaded]);
+
+  // CR403: arriving at a conversation, of another Journey or of this one, follows its end. It used to
+  // happen only when the Journey changed, so a conversation opened inside the same Journey inherited the
+  // following of the one left, and opened at its start or at the height the other was left at.
+  useEffect(() => {
+    chatAutoFollowRef.current = nextConversationAutoFollow(
+      chatAutoFollowRef.current,
+      { type: "conversation_arrived" },
+    );
+  }, [conversationArrival]);
 
   useEffect(() => {
     if (!composerDraftsLoaded) return;
@@ -2768,6 +2777,9 @@ export function App({ model }: AppProps) {
       selectedJourneyId: selectedJourney,
       currentConversationJourneyId: conversation.journeyId,
       threadReady: journeyThreadState.kind === "ready",
+      selectedThreadId,
+      currentConversationId: conversation.id,
+      desktopConversationIds: conversationCatalog.flatMap((entry) => entry.kind === "desktop_conversation" ? [entry.threadId] : []),
     });
     if (!preserveReadyConversation) {
       setConversationLoaded(false);
@@ -3088,7 +3100,7 @@ export function App({ model }: AppProps) {
    * No watcher and no polling: disk change is noticed by gesture, as in Context's tree reload.
    */
   // CV-012.DS-001: the presented surface, so a remembered Canvas selection does not read the
-  // drawing while the Agent Canvas is turned off.
+  // drawing while the Canvas is not shown.
   const canvasSurfaceSelected = presentedAltitude === "operational"
     && presentedOperationalSurface === "canvas";
   // CR394: the Journey's memory is read while its view is shown, as the Canvas is.
@@ -3472,14 +3484,14 @@ export function App({ model }: AppProps) {
       turnCompletionSound,
       turnCompletionToneId,
       ...(normalizeDisplayName(userDisplayName) ? { userDisplayName: normalizeDisplayName(userDisplayName) } : {}),
-      extensions,
+      chambers,
       collapsedJourneyIds: [...collapsedJourneyIds],
       hideInactiveJourneys,
       workedConversations: [...workedConversations],
       journeyLanguageById,
       ...(newJourneyLanguage ? { newJourneyLanguage } : {}),
     });
-  }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, journeyLanguageById, newJourneyLanguage, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, journeyViewMemory, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, extensions, collapsedJourneyIds, hideInactiveJourneys, workedConversations, registryLoaded, preferencesLoaded]);
+  }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, journeyLanguageById, newJourneyLanguage, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, journeyViewMemory, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, chambers, collapsedJourneyIds, hideInactiveJourneys, workedConversations, registryLoaded, preferencesLoaded]);
 
   /**
    * CR202: the folder the selected Journey's next turn would run in. Re-read when the Journey
@@ -7042,9 +7054,9 @@ export function App({ model }: AppProps) {
     try {
       const disposition = await classifyChatLocalReference(ownerJourneyId, path);
       if (selectedJourneyRef.current !== ownerJourneyId) return;
-      // CV-012.DS-001: with the Agentic Field off there is no surface to show it in, so the document
-      // opens outside the app like any other local reference.
-      if (disposition.kind === "journey_document" && extensionsRef.current.agentField) {
+      // CV-012.DS-001, CR393: with the Field not shown there is no surface to show it in, so the
+      // document opens outside the app like any other local reference.
+      if (disposition.kind === "journey_document" && isJourneyChamberViewShown(chambersRef.current, "artifacts")) {
         setSelectedAltitude("operational");
         setSelectedOperationalSurface("artifacts");
         setArtifactNavigationRequest({
@@ -7112,7 +7124,13 @@ export function App({ model }: AppProps) {
    * the cursor there is the opposite of sending: it is what lets the prompt be read before it is.
    */
   function composeCanvasRequest(message: string) {
-    setJourneyComposerDraft(selectedJourney, message);
+    // CR397: the text goes to the key the composer shows and into the composer itself. The helper
+    // used before also required the loaded thread to be the selected conversation's, and when it was
+    // not (a Journey opened on a conversation that had not loaded) the draft was stored under the
+    // right key and never shown, so the button seemed to do nothing until the Journey was left.
+    const text = message.slice(0, COMPOSER_DRAFT_MAX_CHARS);
+    updateComposerDrafts((current) => updateComposerDraft(current, currentComposerDraftKey(), text), true);
+    setVisibleComposerDraft(text);
     showConversation();
     focusComposer();
   }
@@ -8563,19 +8581,6 @@ export function App({ model }: AppProps) {
                           </small>
                         ) : null}
                       </button>
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setJourneyMenuOpen(false);
-                          // CR394: a shortcut to the Journey Memory view, which replaced the panel.
-                          setSelectedAltitude("operational");
-                          setSelectedOperationalSurface("memory");
-                        }}
-                        aria-label="View Journey memory"
-                      >
-                        View Journey Memory…
-                      </button>
                       {/* CR375 (CV-017.DS-006.US-1): the setup message again, after the app has changed. */}
                       <button
                         type="button"
@@ -8625,7 +8630,7 @@ export function App({ model }: AppProps) {
                   value={presentedOperationalSurface}
                   onChange={setSelectedOperationalSurface}
                   disabled={altitudeSwitchDisabled}
-                  extensions={extensions}
+                  chambers={chambers}
                   compact={applicationLayout === "compact"}
                 />
               ) : null}
@@ -8684,9 +8689,12 @@ export function App({ model }: AppProps) {
             journeyBriefing={selectedJourneyItem.description}
             journeyLanguage={selectedJourneyLanguage}
             canvas={journeyCanvasView}
+            applicationTheme={applicationTheme}
             // Pre-fills the composer and goes there. Nothing is sent until the Navigator decides.
             onCompose={composeCanvasRequest}
             onReload={() => setJourneyCanvasReadNonce((nonce) => nonce + 1)}
+            onOpenInBrowser={() => void openJourneyCanvasInBrowser(selectedJourney).catch(() => undefined)}
+            onOpenLink={(url) => void openCanvasLink(url).catch(() => undefined)}
             reloading={journeyCanvasReloading}
           />
         ) : null}
@@ -10143,14 +10151,14 @@ export function App({ model }: AppProps) {
                 />
               </div>
             ) : null}
-            {settingsTab === "extensions" ? (
+            {settingsTab === "chambers" ? (
               <div
                 className="settings-tab-panel"
-                id="settings-panel-extensions"
+                id="settings-panel-chambers"
                 role="tabpanel"
-                aria-labelledby="settings-tab-extensions"
+                aria-labelledby="settings-tab-chambers"
               >
-                <ExtensionsSettings value={extensions} onChange={setExtensions} />
+                <ChambersSettings value={chambers} onChange={setChambers} />
               </div>
             ) : null}
 

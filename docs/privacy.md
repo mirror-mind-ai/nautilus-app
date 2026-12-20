@@ -16,14 +16,19 @@ computer, in the folder you chose. The desktop application's own settings live b
 them. Nothing is uploaded to us, and no feature of the application exists to upload it.
 
 If you uninstall the application, the program is removed and your data is not: the
-Mirror and the application's folder stay where they were, so a later install finds them
-again. Deleting them is a separate act, done by you in your file manager.
+Mirror, the application's folder and Pi's own folder stay where they were, so a later install
+finds them again. Deleting them is a separate act, done by you in your file manager.
 
 ## The model provider you configure
 
 The agent works through a model provider, and you bring your own credentials: you connect
-a provider in Settings and the key or the OAuth session stays on your machine, in the
-application's folder. Your prompts, your Mirror's context and the answers travel between
+a provider in Settings. Every credential stays on your machine, and where depends on whose
+it is. A sign-in or API key for a provider the agent's Pi connects is kept by Pi, in its own
+file, `~/.pi/agent/auth.json` in your home folder, which any Pi you run yourself shares. The
+OpenRouter key your Mirror uses to find what matters before the model answers is kept in a
+file only you can read, in the application's folder. A Claude sign-in is kept by Claude Code,
+and the application only asks it whether you are signed in. The application keeps no other
+copy. Your prompts, your Mirror's context and the answers travel between
 your computer and the provider you chose, under that provider's terms and privacy policy.
 That traffic never passes through Software Zen.
 
@@ -40,6 +45,14 @@ so what you install is what we published.
 
 When you dictate, the audio is transcribed on your machine by a local component. The
 audio is not sent to Software Zen or to a transcription service.
+
+## Images in a Journey's canvas
+
+A Journey's agent may draw its canvas in HTML. The application shows that drawing in a
+frame where no script runs and nothing else is fetched, but it loads the images the
+drawing names, from whatever address your agent wrote, so those hosts receive an ordinary
+image request from your computer, sent without a referrer. A link in the drawing opens in
+your browser only when you click it.
 
 ## Asking us anything
 

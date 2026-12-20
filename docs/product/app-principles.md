@@ -15,6 +15,8 @@ Mirror Desktop should grow by vertical semantic chambers. A screen should not ex
 
 The transferred application body already supports Journey navigation, dedicated conversations, artifacts, runtime state and multiple altitudes. New work should deepen coherent user passages rather than expose implementation relationships as product structure.
 
+A chamber is a capacity the app has grown, always of a Journey. The Journey is the field where chambers grow, not a chamber itself; personas and identity are not chambers. The first chamber is the Journey Chamber, whose views sit beside the Conversation: Field, Canvas, Memory and Briefing. The person turns a whole chamber on or off in Settings › Chambers; underneath, each view keeps a switch of its own, so offering a switch per view later is a new control, not a new model (CR393, RS040).
+
 ## Source contracts remain authoritative
 
 Mirror Desktop may validate, interpret and present Mirror and method-owned contracts, but it should not create parallel ontology hidden in UI state.

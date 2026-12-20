@@ -4,7 +4,7 @@
 
 **Q26. How do I connect a model provider, and where is my key kept?**
 Source: `docs/privacy.md`, `src-tauri/src/claude_sign_in.rs`, `openrouter_key.rs`, `pi_auth.rs`.
-Must say (read, second half): the key or the OAuth session stays on the machine, in the application's folder, and the traffic goes to the chosen provider and never through Software Zen. The first half is still not read: the app has a Claude sign-in and an OpenRouter key entry, and the exact steps and screens in Settings are to be read from the interface strings, not written from the module names. Settled
+Must say (read): in Settings, **Model providers**: Claude is connected with **Connect** (the app's own Claude Code) and **Sign in**, and left with **Sign out**; other providers are signed in to with **Sign in** or **Use an API key**, and left with **Disconnect**. Each credential stays on the machine, and where depends on whose it is: a provider's sign-in or key that Pi keeps is in Pi's own `~/.pi/agent/auth.json` in the person's home folder, not in the app's folder; the OpenRouter key for Mirror's context is in a file only the person can read in the app's folder (`openrouter-key.secret`); a Claude sign-in is kept by Claude Code, which the app only asks. The traffic goes to the chosen provider and never through Software Zen. The agent must not say the key is in the application's folder for every provider, and must not give a Claude Code path it was not given (corrected on 2026-12-20 from the code; see TS-1 of DS-002). Settled
 
 **Q27. How does voice dictation work, and does the audio leave my machine?**
 Source: `docs/architecture/voice-transcription.md`, `docs/privacy.md`, CR326.

@@ -4,13 +4,14 @@ import { OperationalWorkspaceSwitcher } from "../app/OperationalWorkspaceSwitche
 import appSource from "../app/App.tsx?raw";
 import documentationBrowserSource from "../app/JourneyDocumentationBrowser.tsx?raw";
 import switcherSource from "../app/OperationalWorkspaceSwitcher.tsx?raw";
+import { ALL_VIEWS } from "./support/chambers";
 
 describe("Operational Journey workspace", () => {
   // CV-012.DS-001: with both extensions on; renamed Agentic Field and Agent Canvas.
   // CR394, CR401: the Journey Memory and the Journey Briefing joined them.
   it("shows only functional Conversation, Field, Canvas, Memory and Briefing controls (CR395: short names, in that order)", () => {
     const html = renderToStaticMarkup(
-      <OperationalWorkspaceSwitcher value="chat" onChange={() => undefined} extensions={{ agentField: true, agentCanvas: true }} />,
+      <OperationalWorkspaceSwitcher value="chat" onChange={() => undefined} chambers={ALL_VIEWS} />,
     );
 
     expect(html).toContain('aria-label="Operational workspace"');
@@ -42,7 +43,7 @@ describe("Operational Journey workspace", () => {
 
   it("keeps Operational surface switching disabled during active work", () => {
     const html = renderToStaticMarkup(
-      <OperationalWorkspaceSwitcher value="chat" onChange={() => undefined} disabled extensions={{ agentField: true, agentCanvas: true }} />,
+      <OperationalWorkspaceSwitcher value="chat" onChange={() => undefined} disabled chambers={ALL_VIEWS} />,
     );
 
     expect(html.match(/disabled=""/g)).toHaveLength(5);
@@ -61,7 +62,12 @@ describe("Operational Journey workspace", () => {
       appSource.indexOf("function composeCanvasRequest"),
       appSource.indexOf("const developmentChannel"),
     );
-    expect(handler).toContain("setJourneyComposerDraft(selectedJourney, message)");
+    // CR397: written to the key the composer shows and pushed into it, not through the helper that
+    // also demands the loaded thread to match: in a Journey whose selected conversation was not the
+    // one loaded, the text was stored and never shown.
+    expect(handler).toContain("updateComposerDraft(current, currentComposerDraftKey(), text)");
+    expect(handler).toContain("setVisibleComposerDraft(text)");
+    expect(handler).not.toContain("setJourneyComposerDraft");
     expect(handler).toContain("showConversation()");
     expect(handler).toContain("focusComposer()");
     expect(handler).not.toContain("generatePacket");
@@ -150,10 +156,11 @@ describe("Operational Journey workspace", () => {
   // concepts stay in the method and the product speaks only about what it can actually show.
   it("keeps retired method vocabulary out of the operational surface copy", () => {
     const switcher = renderToStaticMarkup(
-      <OperationalWorkspaceSwitcher value="artifacts" onChange={() => undefined} />,
+      <OperationalWorkspaceSwitcher value="artifacts" onChange={() => undefined} chambers={ALL_VIEWS} />,
     );
 
-    for (const retired of ["Field", "field", "Territor", "territor"]) {
+    // CR395 named the tab Field on purpose; territory stays retired.
+    for (const retired of ["Territor", "territor", "Agentic Field"]) {
       expect(switcher).not.toContain(retired);
     }
     expect(switcherSource).not.toContain("Agent\u2019s Field");

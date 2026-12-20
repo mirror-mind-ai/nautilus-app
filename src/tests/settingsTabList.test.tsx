@@ -24,14 +24,14 @@ describe("Settings tabs", () => {
   it("wraps arrow navigation and supports Home and End", () => {
     expect(nextSettingsTab("models", "ArrowLeft")).toBe("diagnostics");
     expect(nextSettingsTab("diagnostics", "ArrowRight")).toBe("models");
-    expect(nextSettingsTab("voice", "ArrowRight")).toBe("extensions");
+    expect(nextSettingsTab("voice", "ArrowRight")).toBe("chambers");
     expect(nextSettingsTab("you", "Home")).toBe("models");
     expect(nextSettingsTab("mirror", "End")).toBe("diagnostics");
     expect(nextSettingsTab("mirror", "Enter")).toBe("mirror");
   });
 
   it("keeps each Settings concern in one explicit panel", () => {
-    for (const id of ["models", "mirror", "you", "voice", "extensions", "updates", "advanced", "diagnostics"]) {
+    for (const id of ["models", "mirror", "you", "voice", "chambers", "updates", "advanced", "diagnostics"]) {
       expect(appSource).toContain(`settingsTab === "${id}"`);
       expect(appSource).toContain(`id="settings-panel-${id}"`);
     }
