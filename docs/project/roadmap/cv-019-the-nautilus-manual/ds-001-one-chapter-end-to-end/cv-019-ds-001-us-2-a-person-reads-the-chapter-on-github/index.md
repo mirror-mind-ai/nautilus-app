@@ -2,7 +2,7 @@
 
 # CV-019.DS-001.US-2 - A Person Reads the Chapter on GitHub
 
-**Status:** ✅ Done. Built on the branch (`25290d51`), in `main` by the merge `495c5300` (2026-12-20). The reading on GitHub waits for a push, which is the Navigator's word.
+**Status:** ✅ Done. Built on the branch (`25290d51`), in `main` by the merge `495c5300` (2026-12-20). The reading on GitHub is still to be seen (pushed 2026-12-20).
 **Type:** User Story
 
 ---

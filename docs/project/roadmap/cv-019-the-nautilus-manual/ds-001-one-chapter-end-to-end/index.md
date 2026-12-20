@@ -5,7 +5,7 @@
 **Status:** ✅ Done, 2026-12-20. Built on the branch `cv-019-the-nautilus-manual`, in the worktree `~/.cache/nautilus-cv019`,
 cut from `origin/main` at `742052b3`; validated by the Navigator in a dev build (US-1) and merged into `main` by `495c5300`, closing on
 the Navigator's word. Not pushed, released or published. Before the merge the chapter gained the sentence on turning Smart App Control
-back on, from Microsoft's FAQ (`25e570b0`). Still to see: the chapter read on GitHub (US-2), after a push; the skill in a packaged build,
+back on, from Microsoft's FAQ (`25e570b0`). Still to see: the chapter read on GitHub (US-2), now that it is pushed; the skill in a packaged build,
 at the next release. See the [plan](plan.md) and the [test guide](test-guide.md).
 
 ## Outcome
