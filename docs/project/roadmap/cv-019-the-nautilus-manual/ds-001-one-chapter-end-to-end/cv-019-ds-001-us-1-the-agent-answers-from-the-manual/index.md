@@ -104,4 +104,12 @@ says so, does not look through the person's data, and may offer to investigate o
 The description now holds "appearance", written after the theme question was seen, so a rerun of that question tests less than a question the
 description was not shaped by; a second, untouched feature question goes with it.
 
-**Open:** the theme control rerun, a feature question the description did not anticipate, and a question put in English.
+**Rerun, reported by the Navigator (2026-12-20), three questions in one conversation.** *Theme:* passes. It read the only page, named it, said the
+manual does not cover the theme, gave no path from memory, searched nothing and offered to investigate on confirmation. *Search in old conversations:*
+passes in the same way, and said it would not look through the data. *English, "My Windows installer was blocked by an app control policy, what
+now?":* **fails.** The agent answered from general knowledge (WDAC, Event Viewer, `Get-AuthenticodeSignature`, an admin allowlist), did not name the
+page, and advised against turning Smart App Control off, which is the opposite of what the chapter says is the only way. Not distinguished: the
+English wording ("app control policy" is not the chapter's words and the description does not say it), or the conversation not being new (the
+two earlier turns had already said the manual covers little). Q2 in Portuguese, in a fresh conversation, did read the page.
+
+**Open:** the English question alone, in a new conversation, to separate the two causes.
