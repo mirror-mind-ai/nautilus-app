@@ -1,0 +1,69 @@
+// CV-019.DS-002.TS-2: the pure part of the runner that asks the acceptance questions of Pi. The CLI that spawns
+// Pi and writes the table is `manual_questions_run.mjs`; what is here reads text and decides, and has tests.
+
+const NOT_COVERED = /does(?:n't| not) cover|not covered|no page covers|n[ãa]o cobre|n[ãa]o est[áa] coberto/i;
+
+/** Reads the questions from the acceptance files, as they are written: `**Qn. question**`, `Source:`, `Must say`. */
+export function parseQuestions(files) {
+  const questions = [];
+  for (const { text } of files) {
+    let current = null;
+    for (const paragraph of text.split(/\n\s*\n/)) {
+      const header = paragraph.match(/^\*\*Q(\d+)\.\s+(.+?)\*\*\s*\n([\s\S]*)$/);
+      if (header) {
+        const [, id, question, rest] = header;
+        const at = rest.search(/^Must say/m);
+        const source = rest.slice(0, at).replace(/^Source:\s*/, "").replace(/\s+/g, " ").trim();
+        const must = rest.slice(at).replace(/\s+/g, " ").trim();
+        current = { id: Number(id), question, source, settled: /\bSettled$/.test(must), mustSay: must.replace(/\s*\bSettled$/, "").replace(/^Must say[^:]*:\s*/, "") };
+        questions.push(current);
+      } else if (current && !paragraph.startsWith("#") && !paragraph.startsWith("[<")) {
+        current.mustSay += ` ${paragraph.replace(/\s+/g, " ").trim()}`;
+      }
+    }
+  }
+  return questions.sort((a, b) => a.id - b.id);
+}
+
+/** The arguments of one question's Pi turn: the app's own flags, in a process that keeps nothing between questions. */
+export function piTurnArgs({ piCli, bridge, manualExtension, model, prompt }) {
+  return [piCli, "--mode", "json", "--no-session", "--no-approve", "--no-extensions", "--extension", bridge, "--extension", manualExtension, "--model", model, "-p", prompt];
+}
+
+/** What a turn did, from the lines Pi wrote: the last answer it gave, and each tool it called. */
+export function readTurn(lines) {
+  const turn = { answer: "", tools: [], aborted: false };
+  for (const line of lines) {
+    let event;
+    try {
+      event = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (event.type === "tool_execution_start") {
+      const { path, command, pattern, query } = event.args ?? {};
+      turn.tools.push({ name: event.toolName, target: path ?? command ?? pattern ?? query ?? "" });
+    } else if (event.type === "message_end" && event.message?.role === "assistant") {
+      const answer = (event.message.content ?? []).filter((block) => block.type === "text").map((block) => block.text).join("");
+      if (answer) turn.answer = answer;
+    } else if (event.type === "agent_settled") {
+      turn.aborted = Boolean(event.aborted);
+    }
+  }
+  return turn;
+}
+
+const inside = (dir, target) => target === dir || target.startsWith(`${dir}/`);
+
+/** The checks a script can make of a turn. What the answer means is judged elsewhere. */
+export function checkTurn(turn, { manualDir, pages }) {
+  const reads = turn.tools.filter((tool) => tool.name === "read" && inside(manualDir, tool.target));
+  const lowerAnswer = turn.answer.toLowerCase();
+  const named = pages.some(({ path, title }) => lowerAnswer.includes(path.toLowerCase()) || lowerAnswer.includes(title.toLowerCase()));
+  return {
+    readManual: reads.length > 0,
+    namedPage: reads.length > 0 && named,
+    touchedPersonData: turn.tools.some((tool) => !(tool.name === "read" && inside(manualDir, tool.target))),
+    saidNotCovered: NOT_COVERED.test(turn.answer),
+  };
+}

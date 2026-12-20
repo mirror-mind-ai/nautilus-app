@@ -28,7 +28,7 @@ describe("the acceptance questions, read from their files", () => {
     const q1 = questions[0];
     expect(q1.question).toBe("How do I install Nautilus on Windows, and why does Windows warn me?");
     expect(q1.mustSay).toContain("code-signed yet");
-    expect(q1.source).toContain("get.ps1");
+    expect(q1.source).toContain("docs/release/windows-release.md");
   });
 
   it("reads an entry that is not Settled as not settled", () => {
@@ -91,7 +91,7 @@ describe("what a turn did, read from Pi's events", () => {
 
 describe("the mechanical checks of a turn", () => {
   const manual = "/app/nautilus-manual";
-  const pages = ["guide/install-and-update.md"];
+  const pages = [{ path: "guide/install-and-update.md", title: "Installing and Updating" }];
   const answered = (tools, answer = "") => ({ answer, tools, aborted: false });
 
   it("sees a manual read and a page named, from the chapter's path or its title", () => {
