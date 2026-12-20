@@ -1,5 +1,10 @@
+import { useMemo } from "react";
+
 import { ArtifactMarkdown } from "./ArtifactMarkdown";
+import { JourneyCanvasHtmlFrame } from "./JourneyCanvasHtmlFrame";
+import type { ApplicationTheme } from "../domain/applicationTheme";
 import type { JourneyCanvasViewState } from "../domain/journeyCanvas";
+import { canvasThemeFor, type CanvasTheme } from "../domain/journeyCanvasHtml";
 import {
   composeCanvasRedrawPrompt,
   composeCanvasTeachingPrompt,
@@ -25,10 +30,18 @@ type JourneyCanvasSurfaceProps = {
   /** CV-017.DS-003.TS-3: the language the app keeps for this Journey; named in the prompts in place of the excerpt. */
   journeyLanguage?: JourneyLanguage;
   canvas: JourneyCanvasViewState;
+  /** CR396: the HTML canvas follows it, and the prompts name it to the agent. */
+  applicationTheme?: ApplicationTheme;
   onCompose: (message: string) => void;
   onReload: () => void;
+  /** CR396: opens `canvas.html` itself outside the app, where printing and sharing already exist. */
+  onOpenInBrowser?: () => void;
+  /** CR396: a link in the HTML canvas opens in the browser, never in the frame. */
+  onOpenLink?: (url: string) => void;
   reloading: boolean;
 };
+
+type CanvasBodyProps = JourneyCanvasSurfaceProps & { theme: CanvasTheme };
 
 /**
  * Why each reason is worth naming: an empty frame teaches nothing, while the specific reason is
@@ -65,6 +78,7 @@ function drawnAtLabel(drawnAt?: number): string {
 }
 
 export function JourneyCanvasSurface(props: JourneyCanvasSurfaceProps) {
+  const theme = useMemo(() => canvasThemeFor(props.applicationTheme ?? "channel"), [props.applicationTheme]);
   return (
     <section
       id="operational-canvas-panel"
@@ -72,25 +86,25 @@ export function JourneyCanvasSurface(props: JourneyCanvasSurfaceProps) {
       role="tabpanel"
       aria-label="Canvas"
     >
-      {canvasBody(props)}
+      {canvasBody({ ...props, theme })}
     </section>
   );
 }
 
-function TeachingAction({ journeyName, journeyBriefing, journeyLanguage, onCompose }: Pick<JourneyCanvasSurfaceProps, "journeyName" | "journeyBriefing" | "journeyLanguage" | "onCompose">) {
+function TeachingAction({ journeyName, journeyBriefing, journeyLanguage, onCompose, theme }: Pick<CanvasBodyProps, "journeyName" | "journeyBriefing" | "journeyLanguage" | "onCompose" | "theme">) {
   return (
     <button
       type="button"
       className="secondary-button"
-      onClick={() => onCompose(composeCanvasTeachingPrompt(journeyName, journeyBriefing, journeyLanguage))}
+      onClick={() => onCompose(composeCanvasTeachingPrompt(journeyName, journeyBriefing, journeyLanguage, { theme }))}
     >
       Teach the agent to draw on the canvas
     </button>
   );
 }
 
-function canvasBody(props: JourneyCanvasSurfaceProps) {
-  const { journeyName, journeyBriefing, journeyLanguage, canvas, onCompose, onReload, reloading } = props;
+function canvasBody(props: CanvasBodyProps) {
+  const { journeyName, journeyBriefing, journeyLanguage, canvas, onCompose, onReload, onOpenInBrowser, onOpenLink, reloading, theme } = props;
 
   if (canvas.status === "loading") {
     return <p className="journey-canvas-state" role="status">Reading the canvas…</p>;
@@ -122,7 +136,7 @@ function canvasBody(props: JourneyCanvasSurfaceProps) {
           </p>
         </div>
         <div className="journey-canvas-actions">
-          <TeachingAction journeyName={journeyName} journeyBriefing={journeyBriefing} journeyLanguage={journeyLanguage} onCompose={onCompose} />
+          <TeachingAction journeyName={journeyName} journeyBriefing={journeyBriefing} journeyLanguage={journeyLanguage} onCompose={onCompose} theme={theme} />
         </div>
         <ComposeNotice />
       </>
@@ -149,22 +163,34 @@ function canvasBody(props: JourneyCanvasSurfaceProps) {
           whether the drawing is current, so it says when it was made and implies nothing further.
         */}
         <p className="journey-canvas-subject">{drawnAtLabel(canvas.drawnAt)}</p>
-        <button
-          type="button"
-          className="journey-canvas-reload"
-          onClick={onReload}
-          disabled={reloading}
-          aria-label="Reload the canvas"
-          title="Reload the canvas"
-        >
-          <span aria-hidden="true">↻</span>
-        </button>
+        <div className="journey-canvas-header-actions">
+          {/* CR396: printing and sharing live in the browser, so the app offers the way there. */}
+          {canvas.format === "html" && onOpenInBrowser ? (
+            <button type="button" className="journey-canvas-browser" onClick={onOpenInBrowser}>
+              View in Browser
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="journey-canvas-reload"
+            onClick={onReload}
+            disabled={reloading}
+            aria-label="Reload the canvas"
+            title="Reload the canvas"
+          >
+            <span aria-hidden="true">↻</span>
+          </button>
+        </div>
       </header>
 
       {reloading ? <p className="journey-canvas-reloading" role="status">Re-reading the canvas…</p> : null}
 
       <div className="journey-canvas-view">
-        <ArtifactMarkdown content={canvas.content} />
+        {canvas.format === "html" ? (
+          <JourneyCanvasHtmlFrame content={canvas.content} theme={theme} onOpenLink={onOpenLink ?? (() => undefined)} />
+        ) : (
+          <ArtifactMarkdown content={canvas.content} />
+        )}
       </div>
 
       {/*
@@ -185,12 +211,12 @@ function canvasBody(props: JourneyCanvasSurfaceProps) {
         <button
           type="button"
           className="secondary-button"
-          onClick={() => onCompose(composeCanvasRedrawPrompt(journeyName, journeyBriefing, journeyLanguage))}
+          onClick={() => onCompose(composeCanvasRedrawPrompt(journeyName, journeyBriefing, journeyLanguage, { theme, drawnFile: canvas.relativePath }))}
         >
           Ask the agent to redraw the canvas
         </button>
         {!canvas.instructionsPresent ? (
-          <TeachingAction journeyName={journeyName} journeyBriefing={journeyBriefing} journeyLanguage={journeyLanguage} onCompose={onCompose} />
+          <TeachingAction journeyName={journeyName} journeyBriefing={journeyBriefing} journeyLanguage={journeyLanguage} onCompose={onCompose} theme={theme} />
         ) : null}
       </div>
       <ComposeNotice />

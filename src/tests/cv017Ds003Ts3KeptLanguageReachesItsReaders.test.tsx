@@ -69,7 +69,8 @@ describe("CV-017.DS-003.TS-3 where the kept language is wired", () => {
   });
 
   it("goes into both canvas prompts", () => {
-    expect(canvasSource).toContain("composeCanvasTeachingPrompt(journeyName, journeyBriefing, journeyLanguage)");
-    expect(canvasSource).toContain("composeCanvasRedrawPrompt(journeyName, journeyBriefing, journeyLanguage)");
+    // CR396 added the theme and the file drawn as a fourth argument.
+    expect(canvasSource).toContain("composeCanvasTeachingPrompt(journeyName, journeyBriefing, journeyLanguage, { theme })");
+    expect(canvasSource).toContain("composeCanvasRedrawPrompt(journeyName, journeyBriefing, journeyLanguage, { theme, drawnFile: canvas.relativePath })");
   });
 });

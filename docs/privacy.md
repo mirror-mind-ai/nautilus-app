@@ -41,6 +41,14 @@ so what you install is what we published.
 When you dictate, the audio is transcribed on your machine by a local component. The
 audio is not sent to Software Zen or to a transcription service.
 
+## Images in a Journey's canvas
+
+A Journey's agent may draw its canvas in HTML. The application shows that drawing in a
+frame where no script runs and nothing else is fetched, but it loads the images the
+drawing names, from whatever address your agent wrote, so those hosts receive an ordinary
+image request from your computer, sent without a referrer. A link in the drawing opens in
+your browser only when you click it.
+
 ## Asking us anything
 
 Open an issue at <https://github.com/mirror-mind-ai/nautilus-app/issues> about this
