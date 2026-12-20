@@ -22,18 +22,18 @@ const switcher = (extensions: { agentField: boolean; agentCanvas: boolean }) =>
 const briefing = "# Nautilus\n\n**Status:** active\n\n## Description\n\nThe app.\n";
 
 describe("CR401 the Briefing view", () => {
-  it("is the first Map, after the Conversation, with its own panel and icon", () => {
+  it("is the last tab of the row (CR395), after the Memory, with its own panel and icon", () => {
     const html = switcher({ agentField: true, agentCanvas: true });
     expect(html.match(/role="tab"/g)).toHaveLength(5);
-    expect(html).toMatch(/Conversation[\s\S]*Journey Briefing[\s\S]*Agentic Field[\s\S]*Agent Canvas[\s\S]*Journey Memory/);
+    expect(html).toMatch(/Conversation[\s\S]*Field[\s\S]*Canvas[\s\S]*Memory[\s\S]*Briefing/);
     expect(html).toContain('aria-controls="operational-briefing-panel"');
     expect(html).toContain('data-icon="briefing"');
   });
 
   it("is shown with every extension off, so the Field's switch no longer hides it", () => {
     const html = switcher({ agentField: false, agentCanvas: false });
-    expect(html).toContain("Journey Briefing");
-    expect(html).not.toContain("Agentic Field");
+    expect(html).toContain("<span>Briefing</span>");
+    expect(html).not.toContain("<span>Field</span>");
     expect(normalizeJourneySurfaceSelection("operational", "briefing", DEFAULT_APP_EXTENSIONS).operationalSurface).toBe("briefing");
   });
 

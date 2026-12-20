@@ -2341,6 +2341,36 @@ button.journey-agent-status:focus-visible {
   padding: 8px 11px;
 }
 
+/* CR395: in the compact layout the tabs past the third live behind More, a menu drawn like the
+   app's other menus and opened under its button. */
+.operational-more-wrap {
+  display: inline-flex;
+  position: relative;
+}
+
+.operational-more-chevron {
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+
+.operational-more-menu {
+  left: 0;
+  min-width: 160px;
+  right: auto;
+  top: calc(100% + 4px);
+}
+
+.operational-more-menu button {
+  align-items: center;
+  display: flex;
+  gap: 7px;
+}
+
+.operational-more-check {
+  margin-left: auto;
+  opacity: 0.8;
+}
+
 .selector-option-icon {
   color: color-mix(in srgb, currentColor 82%, var(--accent));
   display: inline-grid;
