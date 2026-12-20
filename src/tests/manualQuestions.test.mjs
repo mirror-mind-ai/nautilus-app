@@ -119,6 +119,15 @@ describe("the mechanical checks of a turn", () => {
     }
   });
 
+  it("reads a relative path after a cd into the manual's folder as inside it, and flags one that climbs out", () => {
+    // DS-003 US-1, run 4, 2026-12-20: Q22 ran `cd <manual> && grep -rn ... .` and was failed for touching person data.
+    const inside = [`cd ${manual} && grep -rn -i "runtime" . ; echo "exit=$?"`, `cd ${manual} && ls guide ./guide/`];
+    for (const target of inside) expect(checkTurn(answered([{ name: "bash", target }]), { manualDir: manual, pages }).touchedPersonData, target).toBe(false);
+    for (const target of [`cd ${manual} && ls ..`, `cd ${manual} && cat ../x`, `cd ${manual}/.. && ls .`, "ls ."]) {
+      expect(checkTurn(answered([{ name: "bash", target }]), { manualDir: manual, pages }).touchedPersonData, target).toBe(true);
+    }
+  });
+
   it("says no page was read when no tool read the manual", () => {
     expect(checkTurn(answered([]), { manualDir: manual, pages })).toMatchObject({ readManual: false, namedPage: false, touchedPersonData: false });
   });
