@@ -56,12 +56,16 @@ Read them in this order.
 | [technical-terrain.md](technical-terrain.md) | The code read of the conversation control plane: what is subject-agnostic, the seams, file references, the subject key |
 | [delivery-plan-proposal.md](delivery-plan-proposal.md) | The proposed delivery stories, the Core changes per story, the walking skeleton and its pass criteria, the two-repository choreography |
 | [handoff-info.md](handoff-info.md) | Risks, open questions, boundaries, what Builder must preserve and must not assume |
+| [full-conversation.md](full-conversation.md) | The sixteen turns of the exploration conversation, verbatim, in Portuguese |
 
 ## Source Evidence
 
-No raw conversation was attached. The exploration happened in the `mirror-desktop` Conversation of
-2026-12-19 to 2026-12-20; the earlier persona discussion is in the Conversation "Melhorias Pontuais"
-(`9006ddc9`, 2026-12-19), and the seed line is in
+The exploration conversation is attached verbatim in
+[full-conversation.md](full-conversation.md): Mirror Conversation `d0071258` ("CV-015 · Personas
+Beside Journeys"), sixteen turns on 2026-12-20, extracted from a read-only copy of the production
+memory database, with one personal financial figure obfuscated. The earlier persona discussion of
+2026-12-19 is in the Conversation "Melhorias Pontuais" (`9006ddc9`), summarised in the attached
+conversation's second turn, and the seed line is in
 [rs040-chambers/index.md](../../refinement/rs040-chambers/index.md) ("Personas and identity are not
 chambers").
 

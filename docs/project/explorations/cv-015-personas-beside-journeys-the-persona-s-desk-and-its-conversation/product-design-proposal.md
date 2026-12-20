@@ -9,7 +9,9 @@ Some conversations begin with a relationship rather than a project: talking with
 the Treasurer, the Writer. Today a persona is only a lens the Mirror picks per turn inside a Journey,
 and the person cannot choose it, keep it or find it again. CV-015 makes a persona a place the person
 goes to, beside the Journeys, where the Role is held, knows the whole territory, and keeps its own
-work and record.
+work and record. Inside a Journey the agent knows much about one thing; the persona at its desk
+knows a little of everything in motion, and from that comes the question no single Journey can ask,
+the one that weighs the fronts against each other.
 
 ## What a Persona Is, to the Person
 
@@ -64,7 +66,7 @@ the way it works in a Journey's field, with the same tools.
 
 There is no `decisions.md` (decisions belong to the project where they apply, and the journal points
 to them), no cases (cases have an arc and belong to a Journey, as "Suporte Software Zen" keeps its
-own), and no canvas until a real case asks for one.
+own, perhaps attended by that Journey's own persona), and no canvas until a real case asks for one.
 
 **Setup.** A persona's desk is born with its setup, as a Journey's field is. The personas that
 already exist have none: the first time one is opened it offers Start and set up, as a Journey not
@@ -89,6 +91,9 @@ belongs to no Journey and surfaces wherever it is relevant.
 
 - What the Journal view is called on screen, since the person's own journal (`mm-journal`) also
   exists in the Mirror.
+- Where an act through the person's MCP tools belongs (sending an email, booking a calendar block):
+  it writes to the world without leaving a file at the desk or in a Journey, so the desk criterion
+  does not place it.
 - Whether the persona is held in the Journey conversation that receives a carried thread, which
   touches the routed-persona area kept out of scope.
 - Which personas can be talked to and how a persona is hidden from the sidebar without being

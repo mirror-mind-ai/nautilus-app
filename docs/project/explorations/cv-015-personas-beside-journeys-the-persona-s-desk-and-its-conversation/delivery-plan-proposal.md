@@ -7,7 +7,9 @@ lists five candidate stories), and validates it with the Navigator.
 ## Principles the Order Follows
 
 - **Prove the sync first** (Navigator, 2026-12-20). The first story is the persona conversation end
-  to end for one persona, as thin as possible.
+  to end for one persona, as thin as possible. The alternative opening, the Core contracts first
+  behind a flag with the app untouched until they exist, was offered and not chosen: it would prove
+  the sync later, and the sync is the named fear.
 - **Same schemas, seams only.** No change to the thread, generation, run authority, turn journal or
   outbox schemas. A persona conversation enters through the subject key; code branches only at the
   seams listed in [technical-terrain.md](technical-terrain.md).
@@ -68,8 +70,8 @@ the thread, memory routing.
 **Outcome.** A persona has a desk born with its setup. The first open of an existing persona offers
 Start and set up, with one idempotent setup message, as CR375 does for Journeys. The setup writes
 `agreements.md`, `journal.md`, `dossier.md` and `work/`; the agent writes the persona briefing's
-written parts and the app owns its fixed parts (the working agreement for desks), as for Journeys
-(CV-017.DS-002). The end-of-turn review keeps the desk's files current. The desk's path is recorded
+written parts and the app owns its fixed parts (the working agreement for desks), as
+`src/domain/journeyWorkingAgreement.ts` does for Journeys (CV-017.DS-002). The end-of-turn review keeps the desk's files current. The desk's path is recorded
 in the Core, `~/Mirror Personas/<persona>/` on this installation, home-relative by default.
 
 **Core:** C5, C6.
@@ -94,7 +96,8 @@ keywords, desk folder and briefing.
 
 **Outcome.** Specific conversations beside the continuous one, with rename and delete behind the
 Core's backup, as for Journeys. Carrying the thread into a Journey opens a seeded conversation there,
-with provenance back to the persona conversation, and an entry in the persona's journal.
+with provenance back to the persona conversation, and an entry in the persona's journal. The persona
+conversation and its Pi session are not moved.
 
 **Core:** C10, and whatever the seeding needs (the Journey handoff of CV-008.DS-004 may already
 serve).
@@ -115,7 +118,9 @@ The routed persona inside a Journey; conversations with several personas; a pers
   `HOME`.
 - The app works in a `cv-015-*` worktree under `~/.cache/`, cut from `origin/main`. It receives the
   Core through a **dev pin**: a tarball packed from the Core branch's commit, recorded in
-  `mirror-host/pin.json` the way the official pin is (`scripts/mirror_host_pin.mjs`).
+  `mirror-host/pin.json` the way the official pin is (`scripts/mirror_host_pin.mjs`). Today's
+  official pin carries `mirror-mind@0.45.0-next.1` as
+  `vendor/mirror-host/mirror-mind-0.45.0-next.1.tgz`.
 - The app's work reaches `main` only after the Core is released (a preview such as
   `0.45.0-next.N`) and the official pin replaces the dev pin.
 - The dev app binds a throwaway or rehearsal home, never production; one `tauri:dev` at a time.
@@ -127,3 +132,5 @@ The routed persona inside a Journey; conversations with several personas; a pers
 - The exact reserved prefix, and whether the Core also refuses it for personas' own ids.
 - Where the subject module lives in Rust (a new module beside `journey_workspace.rs`, or inside it).
 - Which persona to use in DS-001's validation, given that personal personas carry private context.
+- Whether the panorama rides the doorman's full and delta rhythm, so a persona turn does not pay the
+  whole panorama every time (DS-003).

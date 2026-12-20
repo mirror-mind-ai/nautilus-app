@@ -10,7 +10,8 @@ reserved-prefix subject key, and the first story proves it end to end for one pe
 ## Handoff Completeness Checklist
 
 - [x] continuous exploratory thickening ([exploratory-story.md](exploratory-story.md))
-- [x] source evidence list (Conversations named in [index.md](index.md); no raw transcript attached)
+- [x] source evidence: the conversation attached verbatim in
+  [full-conversation.md](full-conversation.md), the prior Conversations named in [index.md](index.md)
 - [x] surfaces and story state
 - [x] phases or evolution narrative
 - [x] product decisions, dated
@@ -70,6 +71,14 @@ reserved-prefix subject key, and the first story proves it end to end for one pe
 - Whether DS-001 is one story with Core technical stories, or a Core story and an app story.
 - Whether the Navigator confirms that the Core records each desk's path (proposed; the home-folder
   hypothesis came after it).
+- Where an act through the person's MCP tools belongs: it writes to the world (an email, a calendar
+  event) without leaving a file at the desk, so neither the desk criterion nor the withdrawn
+  read-only rule places it.
+- If Journeys and personas move inside the Mirror home (the new-user hypothesis), whether the home
+  backup would zip every Journey's heavy files; first-run work, not this CV, but it constrains the
+  hypothesis.
+- The house persona: a Journey declaring a persona of its own, which some Journey briefings already
+  do; noted in the exploration, not designed.
 
 ## Boundaries
 
