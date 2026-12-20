@@ -30,3 +30,5 @@ The person's Mirror, their Journeys and their files are not described here.
 - [Settings: Providers, Voice, Images and Language](guide/settings.md): connecting a model provider (Claude, others, the
   OpenRouter key) and where each credential is kept; voice dictation and its audio; a Journey's custom image and its limits;
   the language of a Journey's starting messages and canvas prompts.
+- [The Agentic Field](guide/the-agentic-field.md): the Field tab and its viewer; Take to the Composer and Copy full path; opening a
+  file or its folder; images and text files in the viewer; images pasted into the composer.

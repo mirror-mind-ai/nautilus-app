@@ -17,7 +17,13 @@
     26,
     27,
     28,
-    29
+    29,
+    10,
+    16,
+    17,
+    18,
+    19,
+    20
   ],
   "pages": {
     "6": "guide/what-stays-on-my-machine.md",
@@ -32,6 +38,12 @@
     "26": "guide/settings.md",
     "27": "guide/settings.md",
     "28": "guide/settings.md",
-    "29": "guide/settings.md"
+    "29": "guide/settings.md",
+    "10": "guide/the-agentic-field.md",
+    "16": "guide/the-agentic-field.md",
+    "17": "guide/the-agentic-field.md",
+    "18": "guide/the-agentic-field.md",
+    "19": "guide/the-agentic-field.md",
+    "20": "guide/the-agentic-field.md"
   }
 }
