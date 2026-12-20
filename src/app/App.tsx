@@ -456,6 +456,7 @@ import {
 } from "./journeyAgentStatus";
 import { withCertifiedPersona } from "./conversationPresentation";
 import {
+  conversationArrivalKey,
   createJourneyConversationLoadCoordinator,
   deriveJourneyNavigationPresentation,
   journeySearchReducer,
@@ -1660,6 +1661,7 @@ export function App({ model }: AppProps) {
   const newJourneyDefault = defaultNewJourneyLanguage(newJourneyLanguage, systemLanguageTags);
   const selectedJourneyBasePath = selectedJourneyItem.projectPath;
   const selectedConversationSpace = resolveSelectedConversationSpace(conversationSelection, selectedJourney);
+  const conversationArrival = conversationArrivalKey(selectedConversationSpace);
   const selectedConversationEntry = selectedConversationSpace.kind === "journey_workspace"
     ? undefined
     : conversationCatalog.find((entry) => entry.kind === selectedConversationSpace.kind
@@ -2714,14 +2716,20 @@ export function App({ model }: AppProps) {
     setActiveRecoveryRoute(undefined);
     setTurnRecoveryNotice(undefined);
     setTurnRecoveryError(undefined);
-    chatAutoFollowRef.current = nextConversationAutoFollow(
-      chatAutoFollowRef.current,
-      { type: "journey_changed" },
-    );
     if (composerDraftsLoaded) {
       setVisibleComposerDraft(composerDraftsRef.current[selectedJourney] ?? "");
     }
   }, [selectedJourney, composerDraftsLoaded]);
+
+  // CR403: arriving at a conversation, of another Journey or of this one, follows its end. It used to
+  // happen only when the Journey changed, so a conversation opened inside the same Journey inherited the
+  // following of the one left, and opened at its start or at the height the other was left at.
+  useEffect(() => {
+    chatAutoFollowRef.current = nextConversationAutoFollow(
+      chatAutoFollowRef.current,
+      { type: "conversation_arrived" },
+    );
+  }, [conversationArrival]);
 
   useEffect(() => {
     if (!composerDraftsLoaded) return;
@@ -2769,6 +2777,9 @@ export function App({ model }: AppProps) {
       selectedJourneyId: selectedJourney,
       currentConversationJourneyId: conversation.journeyId,
       threadReady: journeyThreadState.kind === "ready",
+      selectedThreadId,
+      currentConversationId: conversation.id,
+      desktopConversationIds: conversationCatalog.flatMap((entry) => entry.kind === "desktop_conversation" ? [entry.threadId] : []),
     });
     if (!preserveReadyConversation) {
       setConversationLoaded(false);
