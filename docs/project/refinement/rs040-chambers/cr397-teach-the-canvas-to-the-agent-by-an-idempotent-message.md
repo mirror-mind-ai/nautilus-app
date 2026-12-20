@@ -2,7 +2,7 @@
 
 # CR397: Teach the Canvas to the Agent by an Idempotent Message
 
-**Status:** in_progress 2026-12-20; built on branch `cr397-teach-the-canvas` (`be222942`), awaiting the Navigator's validation
+**Status:** in_progress 2026-12-20; built on branch `cr397-teach-the-canvas` (`eec31b0e`), awaiting the Navigator's validation
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** branch `cr397-teach-the-canvas`, worktree `~/.cache/nautilus-cr397`
@@ -46,5 +46,7 @@ The teaching prompt of CR343 did not inspect: it said to propose, draw and "reco
 
 - **Found in validation: the Canvas buttons did not fill the composer** in one Journey (both Teach and Redraw, in a Journey opened on a conversation whose thread had not loaded; it worked again after leaving the Journey and coming back; other Journeys were fine). It predates this CR. `setJourneyComposerDraft` stores the text under the composer's key but shows it only when the loaded thread is the selected conversation's, so the draft was stored and never shown. `composeCanvasRequest` now writes to `currentComposerDraftKey()` and into the composer directly. The cause is read from the code and from the way the symptom healed, not reproduced; whether the Navigator's Journey was in exactly that state is for him to confirm.
 
-Suite: 490 files, 4233 tests; `tsc` and build passed. Not run: the message with a model. Whether the second send changes nothing is for the Navigator to see in two rounds on the same Journey, as CR375 did.
+- **HTML is the proposed format (Navigator, 2026-12-20).** Asked why the prompt made the agent focus on Markdown, the finding was that the first version appended HTML as a closing paragraph to a message written for `canvas.md`. The Navigator decided: for a new canvas the agent proposes HTML by default, with Markdown as the simple format. The opening paragraph names both files, the proposal names `canvas.html` first and `canvas.md` only if a simple drawing suits better, the instructions say which file is the canvas, and the rules come in two blocks, one per format, so the Markdown-only ones do not bind HTML. An existing `canvas.md` is still not converted without asking. The approved Portuguese text of CR343 changed again, and its whole-text fixture was regenerated from the new output and read.
+
+Suite: 490 files, 4236 tests; `tsc` and build passed. Not run: the message with a model. Whether the second send changes nothing is for the Navigator to see in two rounds on the same Journey, as CR375 did.
 
