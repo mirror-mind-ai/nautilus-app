@@ -2,7 +2,7 @@
 
 # CR393: Call the Extensions Chambers in Settings
 
-**Status:** in_progress 2026-12-20; built on branch `cr393-chambers-in-settings` (`6358d4df`), awaiting the Navigator's validation
+**Status:** done 2026-12-20; merge `fdbd0779` (code `6358d4df`)
 **Difficulty (estimated):** small, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** branch `cr393-chambers-in-settings`, worktree `~/.cache/nautilus-cr393`
@@ -46,4 +46,10 @@ In Settings the person turns a whole chamber on or off, today only the **Journey
 - `ExtensionsSettings.tsx` and `appExtensions.ts` were removed; the tests that spoke of extensions read the views' switches through a fixture.
 
 Suite: 483 files, 4184 tests; `tsc` and build passed. Not seen running by the agent.
+
+## Closed (2026-12-20)
+
+Closed on the Navigator's word after he validated the chamber in Settings and asked for three changes during validation, all built before closing: the chamber off by default, kept on for whoever had turned the Field or the Canvas on, and the Memory shortcut removed from the ⋯ menu. Merged into `main` with `git merge --no-ff` as `fdbd0779`. The suite passed on the merged result (488 files, 4209 tests) on the second run; the first run hit three known 5-second timeouts under load, in the route end-to-end test and two development-home tests, which passed on rerun. The build passed.
+
+Not reported as seen by the Navigator in this closing: the migration of a file saved before chambers (a person with the Field or the Canvas on), the compact layout with the chamber on, and the light themes. The tab ids persisted for Settings are not remembered across launches, so the rename of `extensions` to `chambers` costs nothing stored.
 
