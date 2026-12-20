@@ -2,7 +2,7 @@
 
 # CR395: Group the Journey's Views as Maps
 
-**Status:** in_progress 2026-12-20; built on branch `cr395-journey-views-as-maps` (`89a91054`), awaiting the Navigator's validation
+**Status:** in_progress 2026-12-20; built on branch `cr395-journey-views-as-maps` (`b65b7246`), awaiting the Navigator's validation
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** branch `cr395-journey-views-as-maps`, worktree `~/.cache/nautilus-cr395`
@@ -70,4 +70,15 @@ The Navigator saw the chamber tab with its drawer and said it was still not good
 Whether Maps is ever drawn as a group is left to the arrival of a second chamber; the title of this CR is kept for its history.
 
 Suite: 481 files, 4167 tests; `tsc` and build passed. Not seen running by the agent.
+
+### Iteration 3 (2026-12-20): the compact row folds behind More
+
+The Navigator saw the single row in the compact layout: too many buttons, and no room left for the Journey's name. He asked for the row to keep Conversation, Field and Canvas, with a More option opening the rest, and to see the design before it was built. The design shown and accepted ("pode implementar como você recomendou"):
+
+- In the compact layout the row keeps the first three tabs available and the rest go behind **More ▾**; with every extension on that is Conversation, Field, Canvas, and More holds Memory and Briefing. With only the Field on, the row is Conversation, Field, Memory and More holds the Briefing; with both off, three tabs remain and More is not drawn. The wide layout keeps every tab in the row.
+- More is named in words, not ⋯, because the header already carries the conversation's ⋯ menu.
+- While a view behind More is open, More takes its icon and name (for example ◇ Memory ▾) and is marked as the current tab, because the views carry no title of their own.
+- The menu is drawn like the app's other menus (dark and light themes), under the button; a choice opens the view and closes it, Escape and a click outside close it, the arrows walk it, and the current view is checked. More is disabled with the tabs during work.
+
+The switcher is told the layout by the app (`compact`) and splits the row in a pure function, `splitOperationalRow`. Suite: 482 files, 4174 tests; `tsc` and build passed. Not seen running by the agent.
 
