@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { OperationalWorkspaceSwitcher } from "../app/OperationalWorkspaceSwitcher";
-import { DEFAULT_APP_EXTENSIONS } from "../domain/appExtensions";
+import { ALL_VIEWS, MEMORY_AND_BRIEFING_ONLY, journeyChamberWith } from "./support/chambers";
+import type { AppChambers } from "../domain/appChambers";
 // @ts-expect-error Vitest runs in Node; production code has no Node dependency.
 import { readFileSync } from "node:fs";
 
@@ -11,9 +12,9 @@ const cssSource: string = readFileSync(new URL("../styles/app.css", import.meta.
 // chamber tab with a drawer) were refused: one row, no grouping, short names, in the order of use:
 // Conversation, Field, Canvas, Memory, Briefing. The persisted ids do not change.
 
-const BOTH = { agentField: true, agentCanvas: true };
-const draw = (extensions: { agentField: boolean; agentCanvas: boolean }) =>
-  renderToStaticMarkup(<OperationalWorkspaceSwitcher value="chat" onChange={() => undefined} extensions={extensions} />);
+const BOTH = ALL_VIEWS;
+const draw = (chambers: AppChambers) =>
+  renderToStaticMarkup(<OperationalWorkspaceSwitcher value="chat" onChange={() => undefined} chambers={chambers} />);
 const labels = (html: string) => [...html.matchAll(/<\/span><span>([^<]+)<\/span><\/button>/g)].map((match) => match[1]);
 
 describe("CR395 the Journey's views in one row", () => {
@@ -36,6 +37,6 @@ describe("CR395 the Journey's views in one row", () => {
   });
 
   it("keeps the order when the extensions are off", () => {
-    expect(labels(draw(DEFAULT_APP_EXTENSIONS))).toEqual(["Conversation", "Memory", "Briefing"]);
+    expect(labels(draw(MEMORY_AND_BRIEFING_ONLY))).toEqual(["Conversation", "Memory", "Briefing"]);
   });
 });

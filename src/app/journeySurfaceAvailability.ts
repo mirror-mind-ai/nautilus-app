@@ -1,6 +1,6 @@
 import type { JourneyAltitude } from "./journeyAltitudePreview";
 import type { OperationalSurface } from "./OperationalWorkspaceSwitcher";
-import { DEFAULT_APP_EXTENSIONS, type AppExtensions } from "../domain/appExtensions";
+import { DEFAULT_APP_CHAMBERS, isJourneyChamberView, isJourneyChamberViewShown, type AppChambers } from "../domain/appChambers";
 
 export const journeySurfaceAvailability = Object.freeze({
   altitude: {
@@ -36,26 +36,24 @@ export function isOperationalSurfaceAvailable(surface: OperationalSurface): bool
 }
 
 /**
- * CV-012.DS-001: a surface is shown when it is available and, for the two that became extensions,
- * when the person turned it on in Settings › Extensions.
+ * CR393: a surface is shown when it is available and, for a view of the Journey Chamber, while the
+ * chamber and the view's own switch are on (CV-012.DS-001's extension switches before it).
  */
 export function isOperationalSurfaceShown(
   surface: OperationalSurface,
-  extensions: Readonly<AppExtensions> = DEFAULT_APP_EXTENSIONS,
+  chambers: Readonly<AppChambers> = DEFAULT_APP_CHAMBERS,
 ): boolean {
   if (!isOperationalSurfaceAvailable(surface)) return false;
-  if (surface === "artifacts") return extensions.agentField;
-  if (surface === "canvas") return extensions.agentCanvas;
-  return true;
+  return isJourneyChamberView(surface) ? isJourneyChamberViewShown(chambers, surface) : true;
 }
 
 export function normalizeJourneySurfaceSelection(
   altitude: JourneyAltitude,
   operationalSurface: OperationalSurface,
-  extensions: Readonly<AppExtensions> = DEFAULT_APP_EXTENSIONS,
+  chambers: Readonly<AppChambers> = DEFAULT_APP_CHAMBERS,
 ): { altitude: JourneyAltitude; operationalSurface: OperationalSurface } {
   return {
     altitude: isJourneyAltitudeAvailable(altitude) ? altitude : "operational",
-    operationalSurface: isOperationalSurfaceShown(operationalSurface, extensions) ? operationalSurface : "chat",
+    operationalSurface: isOperationalSurfaceShown(operationalSurface, chambers) ? operationalSurface : "chat",
   };
 }

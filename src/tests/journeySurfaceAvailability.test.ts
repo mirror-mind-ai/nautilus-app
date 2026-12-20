@@ -30,8 +30,9 @@ describe("temporary Journey surface availability", () => {
       altitude: "operational",
       operationalSurface: "chat",
     });
-    // CV-012.DS-001: the Agent Field is an extension now, so it survives only when turned on.
-    expect(normalizeJourneySurfaceSelection("strategic", "artifacts", { agentField: true, agentCanvas: false })).toEqual({
+    // CR393: the Field survives while its view is shown, and is dropped while the chamber is off,
+    // which is how a person starts out.
+    expect(normalizeJourneySurfaceSelection("strategic", "artifacts", { journey: { on: true, views: { artifacts: true, canvas: true, memory: true, briefing: true } } })).toEqual({
       altitude: "operational",
       operationalSurface: "artifacts",
     });

@@ -11,8 +11,9 @@ export const settingsTabs = [
   // CR151: renamed at the Navigator's request after the completion-sound settings moved here; the
   // id was kept, since only the label moved.
   { id: "voice", label: "Sound & Voice" },
-  // CV-012.DS-001: the bridge to the extension mechanism still being built (Navigator, 2026-11-04).
-  { id: "extensions", label: "Extensions" },
+  // CR393 (RS040): the chambers the app has grown, in the place of CV-012.DS-001's Extensions. The
+  // id changed with the contents, as CR175's did; the tab is not remembered across launches.
+  { id: "chambers", label: "Chambers" },
   { id: "updates", label: "Updates" },
   // CR291: what a person turns on only when they want it, kept apart from what they see every day.
   { id: "advanced", label: "Advanced" },

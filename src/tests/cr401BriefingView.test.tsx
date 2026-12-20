@@ -4,7 +4,8 @@ import { OperationalWorkspaceSwitcher } from "../app/OperationalWorkspaceSwitche
 import { JourneyBriefingPanel } from "../app/JourneyBriefingPanel";
 import { JourneyDocumentationSurface } from "../app/JourneyDocumentationBrowser";
 import { normalizeJourneySurfaceSelection } from "../app/journeySurfaceAvailability";
-import { DEFAULT_APP_EXTENSIONS } from "../domain/appExtensions";
+import { ALL_VIEWS, MEMORY_AND_BRIEFING_ONLY, journeyChamberWith } from "./support/chambers";
+import type { AppChambers } from "../domain/appChambers";
 import { currentFieldPlace, startFieldHistory } from "../domain/fieldHistory";
 import { parseJourneyViewMemory, recallJourneyView, surfaceToPresentForJourney } from "../domain/journeyViewMemory";
 import appSource from "../app/App.tsx?raw";
@@ -16,14 +17,14 @@ const cssSource: string = readFileSync(new URL("../styles/app.css", import.meta.
 // CR401 (RS040): the Briefing leaves the Agentic Field and becomes the first view of the Maps. It is
 // Mirror's data (the identity layer the agent reads every turn); the Field is the working folder.
 
-const switcher = (extensions: { agentField: boolean; agentCanvas: boolean }) =>
-  renderToStaticMarkup(<OperationalWorkspaceSwitcher value="chat" onChange={() => undefined} extensions={extensions} />);
+const switcher = (chambers: AppChambers) =>
+  renderToStaticMarkup(<OperationalWorkspaceSwitcher value="chat" onChange={() => undefined} chambers={chambers} />);
 
 const briefing = "# Nautilus\n\n**Status:** active\n\n## Description\n\nThe app.\n";
 
 describe("CR401 the Briefing view", () => {
   it("is the last tab of the row (CR395), after the Memory, with its own panel and icon", () => {
-    const html = switcher({ agentField: true, agentCanvas: true });
+    const html = switcher(ALL_VIEWS);
     expect(html.match(/role="tab"/g)).toHaveLength(5);
     expect(html).toMatch(/Conversation[\s\S]*Field[\s\S]*Canvas[\s\S]*Memory[\s\S]*Briefing/);
     expect(html).toContain('aria-controls="operational-briefing-panel"');
@@ -31,10 +32,10 @@ describe("CR401 the Briefing view", () => {
   });
 
   it("is shown with every extension off, so the Field's switch no longer hides it", () => {
-    const html = switcher({ agentField: false, agentCanvas: false });
+    const html = switcher(MEMORY_AND_BRIEFING_ONLY);
     expect(html).toContain("<span>Briefing</span>");
     expect(html).not.toContain("<span>Field</span>");
-    expect(normalizeJourneySurfaceSelection("operational", "briefing", DEFAULT_APP_EXTENSIONS).operationalSurface).toBe("briefing");
+    expect(normalizeJourneySurfaceSelection("operational", "briefing", MEMORY_AND_BRIEFING_ONLY).operationalSurface).toBe("briefing");
   });
 
   it("is remembered per Journey like the other tabs", () => {
