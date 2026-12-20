@@ -32,12 +32,14 @@ and the same chapter reads cleanly on GitHub. The maintenance rule is in force f
 
 **Read on 2026-12-19, not run.**
 
-- **Every turn is built with `--no-skills`.** `src-tauri/src/main.rs` (around line 4356) appends `--no-tools`, `--no-skills`,
-  `--no-prompt-templates`, `--no-context-files` and `--no-approve` to a turn, and two other invocations of Pi carry them too
-  (lines 721 and 4298, not yet traced to what they are).
+- **Correction (2026-12-20): an ordinary Journey turn does not carry `--no-skills`.** The first draft of this plan said every turn
+  did. `--no-skills` is on the provisioning call, the title call and the compaction (`main.rs` lines 722, 4299 and 4357), not on
+  the turn; the Navigator's first question to the agent in a dev build was answered by an agent that listed 26 skills of the
+  person's own Pi (`librarian` and Mirror's `mm-*`), so a turn discovers skills as Pi does. The channel below needs no flag
+  either way, but the claim that it "keeps the isolation" was about a protection a turn does not have.
 - **An extension can hand Pi a skill (read 2026-12-19, changing the first draft of this plan).** Pi fires `resources_discover`
   after the session starts; an extension answers it with `skillPaths`, and `extendResources` in `resource-loader.js` adds them
-  even under `--no-skills`. A folder holding `SKILL.md` is a skill root and Pi does not recurse below it (`skills.js`), so the
+  (Pi's own documentation says the same of an explicit `--skill` under `--no-skills`). A folder holding `SKILL.md` is a skill root and Pi does not recurse below it (`skills.js`), so the
   chapters beside it are not taken for skills. The app already loads its own extensions by `--extension`
   (`usage-limits.mjs`, `mirror-context.mjs`). So the skill needs **no `--skill` flag**: the first draft narrowed the guard,
   this one leaves it as it is.

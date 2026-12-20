@@ -12,7 +12,7 @@
 In order to deliver the manual to the agent as a skill without letting Mirror's Python-era skills load again,
 As the Pi turn of a Journey,
 I want to load the app's own extension, which hands Pi the manual's folder through `resources_discover`,
-So that the agent sees the `nautilus-manual` skill while every turn keeps `--no-skills` and carries no `--skill`.
+So that the agent sees the `nautilus-manual` skill with no `--skill` flag on any turn.
 
 ## Outcome
 
@@ -71,3 +71,11 @@ timing under the full load, not as this change; not investigated further.
 
 **What this does not show.** No bundle carries `nautilus-manual/` yet (TS-2), so no turn has loaded the extension and no
 Pi has listed the skill. That Pi adds an extension's skill paths under `--no-skills` is read from its code, not seen; US-1 sees it.
+
+## Correction (2026-12-20)
+
+This page, the plan and the CV said every turn carries `--no-skills`. It does not: that flag is on the provisioning, title and
+compaction calls, and an ordinary turn discovers the person's skills. The first run in a dev build listed 26 skills (`librarian`,
+`mm-*`) and not `nautilus-manual`, which is how this was found. What the story builds is unchanged, since it needs no flag. What
+is unproven is that the extension was loaded in that run: two dev apps were open, one of them from the shared checkout, which
+has no manual extension.
