@@ -74,4 +74,12 @@ describe("the nautilus-manual skill", () => {
     expect(body).toMatch(/before searching the machine/i);
     expect(body).toMatch(/do not look through the person's data/i);
   });
+
+  it("stops at the manual's edge: after what a page says, it adds no step, advice or offer the manual does not hold", () => {
+    // DS-002, final run, 2026-12-20: Q5 was answered right from the page, then the agent added "reopen the app from
+    // Applications" (against the note it had just quoted) and an offer to read the app's logs. Neither is in the manual.
+    expect(body).toMatch(/add no (?:step|advice)/i);
+    expect(body).toMatch(/the manual (?:does not|doesn't) (?:hold|say)/i);
+    expect(body).toMatch(/offer to investigate only when no page covers/i);
+  });
 });
