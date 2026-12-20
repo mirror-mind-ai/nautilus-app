@@ -41,6 +41,12 @@ It carries nothing about your Mirror, your conversations or your work. An update
 downloaded and installed only when you accept it, and the manifest we publish is signed,
 so what you install is what we published.
 
+## Installing the agent's engine
+
+The application installs its own copy of Pi, the agent's engine, and, when you connect
+Claude, its own copy of Claude Code. Both are downloaded from the npm registry, and every
+package is checked before it is used.
+
 ## Voice transcription
 
 When you dictate, the audio is transcribed on your machine by a local component. The

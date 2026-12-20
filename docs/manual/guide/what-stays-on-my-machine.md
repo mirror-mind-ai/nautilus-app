@@ -1,5 +1,6 @@
 ---
 covers:
+  - src-tauri/src/pi_install.rs
   - docs/privacy.md
   - src-tauri/tauri.nautilus-update.conf.json
   - src-tauri/src/home_state.rs
@@ -23,7 +24,7 @@ Not to the app's publisher. Your Conversations, your Mirror and your Journey fil
 no analytics, no crash reporting and no account, and the app's publisher has no server that stores your Mirror, your Conversations,
 your Journey files or your prompts.
 
-What leaves the computer is of two kinds:
+What leaves the computer:
 
 - **Your prompts, your Mirror's context and the answers travel to the model provider you connected** in Settings, under that
   provider's own terms and privacy policy. That traffic does not pass through the app's publisher.
@@ -33,6 +34,8 @@ What leaves the computer is of two kinds:
   accept it.
 - **When you install voice transcription, its component is downloaded from the same host**, once, and only when you accept it.
   Your recordings never leave the computer.
+- **The app installs its own Pi, the agent's engine, and, when you connect Claude, its own Claude Code**, downloading them from
+  the npm registry. Every package is checked before it is used, and no package script is run.
 
 A Journey's canvas the agent draws in HTML is shown in a frame where no script runs. It loads the images the drawing names, from
 whatever address the agent wrote, so those hosts receive an ordinary image request from your computer.
