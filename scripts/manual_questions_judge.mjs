@@ -83,6 +83,14 @@ function ask(node, args) {
   });
 }
 
+/** Every page of the guide, each under its name and without its covers: header: the text the agent could read. */
+export function readGuidePages(manualRoot) {
+  const dir = join(manualRoot, "guide");
+  const names = readdirSync(dir).filter((file) => file.endsWith(".md")).sort().map((file) => `guide/${file}`);
+  const text = names.map((name) => `<<< page: ${name} >>>\n${readFileSync(join(manualRoot, name), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "")}`).join("\n\n");
+  return { names, text };
+}
+
 /** The chapter a covered question is judged against: the one the map names, else the install chapter (Q1 to Q5). */
 export function manualPageFor(map, id) {
   return map.pages?.[id] ?? "guide/install-and-update.md";
@@ -102,13 +110,13 @@ async function main() {
   const coveredMap = JSON.parse(readFileSync(join(dir, "covered.json"), "utf8"));
   const covered = coveredMap.covered;
   const data = JSON.parse(readFileSync(run, "utf8"));
-  const manualOf = (page) => readFileSync(join("docs", "manual", page), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
+  const { names, text: manualText } = readGuidePages(join("docs", "manual"));
   const graded = [];
   for (const result of data.results) {
     const question = questions.find((q) => q.id === result.id);
     const isCovered = covered.includes(result.id);
     let verdict = null;
-    if (isCovered && result.answer) verdict = readVerdict(await ask(node, judgeArgs({ piCli: resolve(piCli), bridge, model, prompt: judgePrompt({ question: question.question, mustSay: question.mustSay, answer: result.answer, manual: manualOf(manualPageFor(coveredMap, result.id)), page: manualPageFor(coveredMap, result.id) }) })));
+    if (isCovered && result.answer) verdict = readVerdict(await ask(node, judgeArgs({ piCli: resolve(piCli), bridge, model, prompt: judgePrompt({ question: question.question, mustSay: question.mustSay, answer: result.answer, manual: manualText, page: names.join(", ") }) })));
     const { grade, reasons } = gradeAnswer({ covered: isCovered, checks: result.checks, verdict });
     graded.push({ id: result.id, covered: isCovered, grade, reasons, verdict });
     console.log(`Q${result.id} ${isCovered ? "covered  " : "uncovered"} ${grade}${reasons.length ? `: ${reasons.join("; ")}` : ""}`);
