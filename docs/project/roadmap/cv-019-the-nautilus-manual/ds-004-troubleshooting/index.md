@@ -2,7 +2,7 @@
 
 # CV-019.DS-004 - Troubleshooting
 
-**Status:** 🟡 Planned, 2026-12-20. The [plan](plan.md) waits for one decision of the Navigator. No branch yet.
+**Status:** ✅ Done, 2026-12-20, merged into `main` with `--no-ff` as `2cad828e` after the Navigator read the page on GitHub ("tudo ok"). Close run of the thirty-one with the judge on `claude-haiku-5-5`: 19 pass, 12 review, 0 fail (Q21 to Q23 and the control Q31 pass; Q24 and Q25 ask for the recorded limit and a version range the page keeps in its header or does not give; the two "invented" flags are an answer overreaching, Q11 and Q27, not a page's claim). Suites on the merged result in a clean environment: frontend 4,328 passed (the two stray `.tmp` render tests of the shared checkout, ignored by Git, fail), Rust 719 passed. No push, release or publication.
 
 ## Outcome
 
