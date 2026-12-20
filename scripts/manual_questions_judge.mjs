@@ -3,7 +3,7 @@
 // the manual does not cover yet is right to be declined. The model is asked only where meaning decides, with no tools,
 // and sees only the question, what the answer had to say, and the answer.
 import { spawn } from "node:child_process";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -85,8 +85,11 @@ function ask(node, args) {
 
 /** Every page of the guide, each under its name and without its covers: header: the text the agent could read. */
 export function readGuidePages(manualRoot) {
-  const dir = join(manualRoot, "guide");
-  const names = readdirSync(dir).filter((file) => file.endsWith(".md")).sort().map((file) => `guide/${file}`);
+  const names = ["guide", "troubleshooting"].flatMap((part) =>
+    existsSync(join(manualRoot, part))
+      ? readdirSync(join(manualRoot, part)).filter((file) => file.endsWith(".md")).sort().map((file) => `${part}/${file}`)
+      : [],
+  );
   const text = names.map((name) => `<<< page: ${name} >>>\n${readFileSync(join(manualRoot, name), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "")}`).join("\n\n");
   return { names, text };
 }

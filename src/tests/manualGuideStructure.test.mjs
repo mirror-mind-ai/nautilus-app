@@ -2,15 +2,17 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 
-// CV-019.DS-003: what every page of the guide owes, checked by structure, not by wording (the Navigator, 2026-12-20).
+// CV-019.DS-003: what every shipped page of the manual owes, checked by structure, not by wording (the Navigator, 2026-12-20).
 const read = (path) => readFileSync(path, "utf8");
 const manual = join("docs", "manual");
-const pages = readdirSync(join(manual, "guide")).filter((file) => file.endsWith(".md")).map((file) => `guide/${file}`);
+const pages = ["guide", "troubleshooting"].flatMap((part) =>
+  existsSync(join(manual, part)) ? readdirSync(join(manual, part)).filter((file) => file.endsWith(".md")).map((file) => `${part}/${file}`) : [],
+);
 const relativeLinks = (file) =>
   [...read(file).matchAll(/\]\(([^)\s]+)\)/g)].map(([, target]) => target).filter((target) => !/^[a-z][a-z0-9+.-]*:/i.test(target) && !target.startsWith("#"));
 const covered = JSON.parse(read(join("docs", "project", "roadmap", "cv-019-the-nautilus-manual", "acceptance", "covered.json")));
 
-describe("every page of the guide", () => {
+describe("every shipped page of the manual", () => {
   it("is the page of every question covered.json gives it", () => {
     for (const [id, page] of Object.entries(covered.pages)) expect(pages, `Q${id}`).toContain(page);
   });

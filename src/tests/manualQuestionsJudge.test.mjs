@@ -14,7 +14,7 @@ describe("which questions the manual covers", () => {
     expect(existsSync(path)).toBe(true);
     const { covered } = JSON.parse(readFileSync(path, "utf8"));
     expect(covered.length).toBeGreaterThan(0);
-    for (const id of covered) expect(Number.isInteger(id) && id >= 1 && id <= 30, `Q${id}`).toBe(true);
+    for (const id of covered) expect(Number.isInteger(id) && id >= 1 && id <= 31, `Q${id}`).toBe(true);
   });
 });
 
@@ -102,6 +102,7 @@ describe("the grade of an answer", () => {
     const { names, text } = readGuidePages(join("docs", "manual"));
     expect(names).toContain("guide/install-and-update.md");
     expect(names).toContain("guide/what-stays-on-my-machine.md");
+    expect(names).toContain("troubleshooting/when-a-turn-goes-wrong.md");
     for (const name of names) expect(text).toContain(name);
     expect(text).not.toMatch(/^covers:/m);
     expect(text).toContain("# Installing and Updating");

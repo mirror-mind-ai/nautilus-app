@@ -30,7 +30,10 @@ What the app keeps and where, its settings, and what leaves the computer. Not wr
 
 ## Troubleshooting
 
-What to do when a turn, an update or a Mirror home goes wrong. Not written yet.
+What to do when a turn, an update or a Mirror home goes wrong.
+
+- [When a Turn Goes Wrong](troubleshooting/when-a-turn-goes-wrong.md): a cut thought, a Journey that cannot load its conversation, a
+  turn that ends silently, a double Enter, an empty code box.
 
 ## Technical
 

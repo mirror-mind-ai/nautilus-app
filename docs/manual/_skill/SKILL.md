@@ -34,3 +34,5 @@ The person's Mirror, their Journeys and their files are not described here.
   file or its folder; images and text files in the viewer; images pasted into the composer.
 - [What the App Does and What the Core Does](guide/what-the-app-and-the-core-do.md): what Nautilus, the Mirror Core and Pi each
   own; where to read about the Core.
+- [When a Turn Goes Wrong](troubleshooting/when-a-turn-goes-wrong.md): a thought the app cut; "This Journey conversation could not be
+  loaded" (`runtime_read_failed`); a turn that ends with no answer or reason; Enter pressed twice; an empty code box.

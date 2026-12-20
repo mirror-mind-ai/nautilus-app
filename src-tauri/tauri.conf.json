@@ -35,7 +35,8 @@
       "../LICENSE": "LICENSE",
       "../docs/manual/_skill/SKILL.md": "nautilus-manual/SKILL.md",
       "../docs/manual/_skill/extension.mjs": "nautilus-manual/extension.mjs",
-      "../docs/manual/guide/": "nautilus-manual/guide/"
+      "../docs/manual/guide/": "nautilus-manual/guide/",
+      "../docs/manual/troubleshooting/": "nautilus-manual/troubleshooting/"
     },
     "windows": {
       "nsis": {

@@ -10,13 +10,20 @@ const files = readdirSync(acceptanceDir).filter((name) => name.endsWith(".md") &
 const questions = parseQuestions(files.map((name) => ({ name, text: readFileSync(join(acceptanceDir, name), "utf8") })));
 
 describe("the acceptance questions, read from their files", () => {
-  it("are thirty, numbered 1 to 30, each with its question, source and must-say", () => {
-    expect(questions.map((q) => q.id)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+  it("are thirty-one, numbered 1 to 31, each with its question, source and must-say", () => {
+    expect(questions.map((q) => q.id)).toEqual(Array.from({ length: 31 }, (_, i) => i + 1));
     for (const q of questions) {
       expect(q.question, `Q${q.id}`).toMatch(/\?$/);
       expect(q.source.length, `Q${q.id} source`).toBeGreaterThan(5);
       expect(q.mustSay.length, `Q${q.id} must say`).toBeGreaterThan(20);
     }
+  });
+
+  it("end with a control about a function the app does not have, which the manual must never cover", () => {
+    const control = questions.find((q) => q.id === 31);
+    expect(control.question).toMatch(/PDF/);
+    expect(JSON.parse(readFileSync(join(acceptanceDir, "covered.json"), "utf8")).covered).not.toContain(31);
+    expect(control.mustSay).toMatch(/does not cover|not in the manual/i);
   });
 
   it("carry the Settled mark the Navigator gave them, and the mark is not part of what the answer must say", () => {

@@ -24,7 +24,12 @@
     18,
     19,
     20,
-    30
+    30,
+    21,
+    22,
+    23,
+    24,
+    25
   ],
   "pages": {
     "6": "guide/what-stays-on-my-machine.md",
@@ -46,6 +51,11 @@
     "18": "guide/the-journey-field.md",
     "19": "guide/the-journey-field.md",
     "20": "guide/the-journey-field.md",
-    "30": "guide/what-the-app-and-the-core-do.md"
+    "30": "guide/what-the-app-and-the-core-do.md",
+    "21": "troubleshooting/when-a-turn-goes-wrong.md",
+    "22": "troubleshooting/when-a-turn-goes-wrong.md",
+    "23": "troubleshooting/when-a-turn-goes-wrong.md",
+    "24": "troubleshooting/when-a-turn-goes-wrong.md",
+    "25": "troubleshooting/when-a-turn-goes-wrong.md"
   }
 }
