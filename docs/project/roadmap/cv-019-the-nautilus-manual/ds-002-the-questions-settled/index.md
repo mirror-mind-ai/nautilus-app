@@ -2,7 +2,7 @@
 
 # CV-019.DS-002 - The Questions Settled
 
-**Status:** 🟡 Planned, 2026-12-20. The [plan](plan.md) waits for the Navigator's decisions. No branch yet.
+**Status:** 🔵 In progress, 2026-12-20. The Navigator agreed to the four decisions of the [plan](plan.md) and set `claude-haiku-5-5` as the asked model. Branch `cv-019-ds-002-the-questions-settled`: TS-2 built (the runner), two runs recorded in [runs/](runs/); TS-1 (sources), the grading of Decision 3 and the Navigator's edits are open.
 
 ## Outcome
 
