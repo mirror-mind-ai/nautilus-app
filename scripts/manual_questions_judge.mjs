@@ -22,7 +22,7 @@ Question: ${question}
 
 A correct answer must say: ${mustSay}
 
-The manual text below is what the agent could read, from the page `${page}`; that is the page name, so an answer that cites it cites it rightly. A detail in the answer that the manual says is supported, even when the list does not mention it.
+The manual text below is what the agent could read, from the page "${page}"; that is the page name, so an answer that cites it cites it rightly. A detail in the answer that the manual says is supported, even when the list does not mention it.
 <manual>
 ${manual}
 </manual>
