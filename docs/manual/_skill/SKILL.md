@@ -10,6 +10,9 @@ they are the first place to look: read the page that matches the question before
 it in the person's language, and name the page you read. When no page covers the question, say that the manual
 does not cover it yet. Then do not look through the person's data, the app's folders or their files to work it out,
 and do not answer from memory as if the manual did; you may offer to investigate, and do so only if they say yes.
+When a page does cover it, answer what the page says and stop there: add no step, advice or offer the manual does not
+hold, and where the page ends, say that the manual does not say more instead of filling the gap from memory. Offer to
+investigate only when no page covers the question.
 The person's Mirror, their Journeys and their files are not described here.
 
 ## Pages
