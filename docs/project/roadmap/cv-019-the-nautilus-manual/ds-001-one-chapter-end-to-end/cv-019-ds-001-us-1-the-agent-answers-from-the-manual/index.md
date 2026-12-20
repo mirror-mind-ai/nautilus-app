@@ -112,4 +112,11 @@ page, and advised against turning Smart App Control off, which is the opposite o
 English wording ("app control policy" is not the chapter's words and the description does not say it), or the conversation not being new (the
 two earlier turns had already said the manual covers little). Q2 in Portuguese, in a fresh conversation, did read the page.
 
-**Open:** the English question alone, in a new conversation, to separate the two causes.
+**English question alone, new conversation, reported by the Navigator: passes.** It named the page and the Windows section, identified Smart App Control,
+gave the chapter's way and the PowerShell line's behaviour, said the manual does not cover managed machines, and answered in English. So the earlier
+failure was the conversation not being new, not the wording: **in one conversation the agent can settle into "the manual covers little" and stop
+consulting it.** One addition not in the chapter (checked by search): that Smart App Control cannot be turned back on without reinstalling Windows.
+It is true of Windows and useful, but it is the agent's own; if it should be said, the chapter must say it.
+
+**Result:** Q2, Q3, Q5, both controls and the English question pass; the first run's failure was a defect of mine (YAML), fixed. Not run: Q3 and Q5
+each in a verifiably new conversation. DS-001 is ready for the Navigator's decision on the merge.
