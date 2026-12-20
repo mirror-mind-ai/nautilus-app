@@ -1,5 +1,5 @@
 ---
-source: 5f6397ff0e7bb93df6da916c0e56032ca586da8b0b3bbed05d7f99b1a779b122
+source: 1ddf8d1762a0914ab85edba6480c9d38cf5e0c674f7d6d0d473839e88afbc400
 ---
 
 [English](../index.md) · Português
@@ -35,4 +35,10 @@ O que fazer quando um turno, uma atualização ou um Mirror home dá errado.
 
 ## Técnico
 
-Como o app é construído, para quem o constrói. Fica no GitHub e não é carregado pelo app. Enquanto não for escrito aqui, a arquitetura vive em [docs/architecture](https://github.com/mirror-mind-ai/nautilus-app/tree/main/docs/architecture).
+Como o app é construído, para quem o constrói. Fica no GitHub e não é carregado pelo app. O registro dos construtores é [docs/architecture](https://github.com/mirror-mind-ai/nautilus-app/tree/main/docs/architecture).
+
+Estas páginas não têm tradução: quem constrói o app lê o inglês.
+
+- [How Nautilus Is Built](../technical/how-nautilus-is-built.md) (em inglês): a janela, o lado nativo e o host do Mirror, o que o app carrega e o que busca, e os três canais construídos da mesma fonte.
+- [Where a Turn Goes](../technical/where-a-turn-goes.md) (em inglês): do composer ao Pi e de volta, o contexto do Mirror, e por que o fim de um turno é mais longo que a resposta.
+- [Who Owns What](../technical/who-owns-what.md) (em inglês): o que o app pede ao Mirror Core, ao Pi, ao provedor do Claude e ao componente de voz, como, e onde a versão de cada um é fixada.
