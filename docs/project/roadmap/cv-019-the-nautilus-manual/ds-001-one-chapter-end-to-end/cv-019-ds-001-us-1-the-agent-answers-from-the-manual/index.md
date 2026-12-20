@@ -68,4 +68,15 @@ the manual covers no other error and asked for the terminal's message. Every poi
 in the chapter: `sudo apt install fuse3` for Debian, Ubuntu and Mint, offered as an example, which is true but the agent's own. It also said
 it had read the page "in the previous turn", so this answer was not a fresh read. **Q3 passes, with that one addition noted.**
 
-**Open:** Q5, the question the manual does not cover, and a question put in English.
+**Q5, reported by the Navigator.** The agent named the page and its file (`guide/install-and-update.md`) and answered: the closing is expected,
+not a failure; the app downloads, checks the signature and then installs; it says it will close and reopen by itself in a few minutes and asks
+that nobody open it again until the process ends; it returns as the new version with the Mirror, Journeys and Conversations kept. It then gave
+the cases that end badly: on Windows an incomplete installation opens on **Install Nautilus again**, which says why, the Mirror is not affected
+and the way out is the installer or the PowerShell line; on Linux a folder not writable by the person refuses the update with "Permission
+denied (os error 13)" and leaves the old file, and the option `--appimage-extract-and-run` in place of the variable installs but does not bring
+the app back. It said the manual does not say what to do if the app does not return on macOS, asked for the system, the version and any message,
+and said it had changed no file. The points of the question's **Must say** are there, except that the Windows silent installer ends the app's own
+Node first (CR298), which the chapter holds and the agent left out; a person does not need it. One muddle: it called the macOS wait one of three
+"cases that end badly". **Q5 passes.** Whether this conversation was new is not recorded.
+
+**Open:** the question the manual does not cover, and a question put in English.
