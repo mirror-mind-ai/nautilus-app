@@ -2,7 +2,7 @@
 
 # CV-019.DS-002 - The Questions Settled
 
-**Status:** 🔵 In progress, 2026-12-20. The Navigator agreed to the four decisions of the [plan](plan.md) and set `claude-haiku-5-5` as the asked model. Branch `cv-019-ds-002-the-questions-settled`: TS-2 built (the runner and the judge); three runs recorded in [runs/](runs/). Open: the Navigator's decision on Q4, TS-1 (sources), the spread between runs, and the merge.
+**Status:** 🔵 In progress, 2026-12-20. The Navigator agreed to the four decisions of the [plan](plan.md) and set `claude-haiku-5-5` as the asked model. Branch `cv-019-ds-002-the-questions-settled`: TS-2 built (the runner and the judge); three runs recorded in [runs/](runs/). Q4's Must say cut to what the person does (`f5335939`). [TS-1](ts-1-sources-read.md) read: Q8 can be affirmed on macOS and Linux, not Windows; Q26 found `docs/privacy.md` and the Must say saying the key is in the app's folder when Pi keeps its logins in `~/.pi/agent/auth.json`. Open: the Navigator's reading of that finding, the spread between runs, and the merge.
 
 ## Outcome
 

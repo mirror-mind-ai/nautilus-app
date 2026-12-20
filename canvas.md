@@ -26,7 +26,7 @@
 🟡 CV-015 · Personas Beside Journeys · de volta ao design · DS-001 é o desenho no papel
 
 🔵 CV-019 · The Nautilus Manual · em andamento · DS-001 no main, próximas DS candidatas
- ├─ 🔵 DS-002 · The Questions Settled · runner e avaliador na branch, 3 rodadas; decisão sua sobre a Q4, falta TS-1
+ ├─ 🔵 DS-002 · The Questions Settled · runner e avaliador na branch, 3 rodadas; achado da TS-1 sobre onde ficam as credenciais aguarda você
  ├─ 🟡 DS-003 · The User Guide
  ├─ 🟡 DS-004 · Troubleshooting
  ├─ 🟡 DS-005 · The Technical Account
