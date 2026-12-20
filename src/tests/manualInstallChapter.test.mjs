@@ -51,6 +51,15 @@ describe("the chapter on installing and updating", () => {
     expect(chapter()).toContain("https://updates.mirrormind.sh/nautilus/downloads/linux/nautilus-latest-amd64.AppImage");
   });
 
+  it("says whether Smart App Control can be turned back on, with Microsoft's page as its source", () => {
+    // US-1, 2026-12-20: the agent said it cannot be turned back on without reinstalling Windows. Microsoft's FAQ,
+    // read the same day, says recent Windows updates allow it; the chapter says so and links the page that does.
+    const smartAppControl = chapter().split('### "An Application Control policy has blocked this file"')[1].split("\n## ")[0];
+    expect(smartAppControl).toContain("https://support.microsoft.com/en-us/topic/what-is-smart-app-control-285ea03d-fa88-4d56-882e-6698afdb7003");
+    expect(smartAppControl).toMatch(/turn it back on/);
+    expect(smartAppControl).toMatch(/reset or a reinstall/);
+  });
+
   it("quotes what the app says during an update and after an incomplete one, word for word", () => {
     expect(chapter()).toContain(UPDATE_RESTART_NOTE);
     expect(read("src/app/InstallationIncomplete.tsx")).toContain("<h1>Install Nautilus again</h1>");
