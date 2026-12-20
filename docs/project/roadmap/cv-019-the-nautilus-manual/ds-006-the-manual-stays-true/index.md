@@ -2,7 +2,7 @@
 
 # CV-019.DS-006 - The Manual Stays True
 
-**Status:** 🟡 Planned, 2026-12-20. The [plan](plan.md) waits for one decision of the Navigator. No branch yet.
+**Status:** ✅ Done, 2026-12-20, merged into `main` with `--no-ff` as `e4cba126`. TS-2 warns and blocks nothing, as the Navigator decided. Close run of the thirty-one with the judge on `claude-haiku-5-5`: 14 pass, 17 review, 0 fail; Q31 passes; no covered question searched the person's data; the two "invented" flags are Q8 (the answer overstates a sentence) and Q17 (the judge calls supported claims invented), neither a page's claim. Suites on the merged result in a clean environment: frontend 4,357 passed (the two stray `.tmp` render tests of the shared checkout, ignored by Git, fail), Rust 719 passed. No push, release or publication.
 
 ## Outcome
 
