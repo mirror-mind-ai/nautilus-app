@@ -12,16 +12,19 @@ covers:
   - docs/releases/v0.4.0-alpha.38.md
 ---
 
-<!-- Claims that rest on a document alone: that Copy full path writes the home folder out and not `~` (CR323, which says it
+<!-- Claims that rest on a document alone: that the name is now "Journey Field" (the Navigator's word, 2026-12-20, from RS040 and
+     CR395; the code of `main` still labels the toolbar "Agentic Field"); that Copy full path writes the home folder out and not `~` (CR323, which says it
      was not tried in the running app; the code resolves a leading `~`), and that on Windows a file copied in Explorer is
      attached where it is and a macOS paste of a non-image file is refused (CR305). Everything else was read in the code. -->
 
-# The Agentic Field
+# The Journey Field
 
-## What is the Agentic Field?
+## What is the Journey Field?
 
-It is the **Field** tab of a Journey: the tree of the Journey's own folder, with a viewer beside it. It shows the agent's map
-of the folder, so you see the same files the agent works with. Select an item in the tree to see it in the viewer, which shows
+It is the **Field** tab of a Journey: the tree of the Journey's own folder, with a viewer beside it. It is called the Journey
+Field (it was called the Agentic Field before RS040); only the name changed, and everything below holds under either name. It is
+the Journey's own place for the agent to read and create files, and you see in it the same files the agent works with. All the
+Conversations of the Journey use this one Field. Select an item in the tree to see it in the viewer, which shows
 Markdown, plain text and images. The tree can be hidden with the glyph at the start of the navigation, and the toolbar has Back
 and Forward.
 

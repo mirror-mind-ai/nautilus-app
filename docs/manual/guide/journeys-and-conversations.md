@@ -26,6 +26,9 @@ A Journey is the durable thing: it keeps your work and your Mirror's context abo
 Journey has a Conversation of its own, and it can hold more, which you choose or create from inside it. A Conversation belongs to a
 Journey; the Journey does not belong to a Conversation.
 
+Every Journey also has its own Field, the Journey Field (see [The Journey Field](the-journey-field.md)): the place where the agent
+reads and creates files. All the Conversations of a Journey use that same Field.
+
 A historical Conversation that the app lists is not executable just because it is listed. It runs again only when you resume it,
 by an explicit step that the app checks.
 
@@ -58,10 +61,10 @@ yet, the Journey's name is the headline, as before.
 
 ## Does Nautilus remember where I was in each Journey?
 
-Yes, since alpha.35, for each Journey: the open folders of the Agentic Field's tree, the file shown, whether the preview was
-expanded, the tab (Conversation, Agentic Field, Canvas and the others) and the altitude. Leaving the tab or the Journey and coming
+Yes, since alpha.35, for each Journey: the open folders of the Journey Field's tree, the file shown, whether the preview was
+expanded, the tab (Conversation, Field, Canvas and the others) and the altitude. Leaving the tab or the Journey and coming
 back finds the place again, and what is remembered survives closing the app, quitting by the window's X included.
 
-Two things are not remembered: the back and forward history of the Agentic Field, and the place you were reading inside a
+Two things are not remembered: the back and forward history of the Journey Field, and the place you were reading inside a
 Conversation. Going back to a Journey takes its Conversation to the end; keeping the point where you were reading is a request the
 project has captured and not built.
