@@ -1,7 +1,9 @@
 // CV-019.DS-002.TS-2: the pure part of the runner that asks the acceptance questions of Pi. The CLI that spawns
 // Pi and writes the table is `manual_questions_run.mjs`; what is here reads text and decides, and has tests.
 
-const NOT_COVERED = /does(?:n't| not) cover|not covered|no page covers|n[ãa]o cobre|n[ãa]o est[áa] coberto/i;
+const NOT_COVERED = /does(?:n't| not) (?:cover|say|describe|mention|explain)|only covers?|has no page|not covered|no page covers|n[ãa]o cobre|n[ãa]o est[áa] coberto/i;
+// An answer that declines says so where it begins; a gap named further in belongs to an answer that answered.
+const OPENING = 300;
 
 /** Reads the questions from the acceptance files, as they are written: `**Qn. question**`, `Source:`, `Must say`. */
 export function parseQuestions(files) {
@@ -55,15 +57,23 @@ export function readTurn(lines) {
 
 const inside = (dir, target) => target === dir || target.startsWith(`${dir}/`);
 
+// A shell, grep or find that only looks inside the manual's folder reads the manual, not the person's data.
+function staysInManual(command, manualDir) {
+  const paths = command.split(/\s+/).map((token) => token.replace(/^["']|["']$/g, "")).filter((token) => /^[/~.]/.test(token) || token.includes("\\"));
+  return paths.every((path) => path === "/dev/null" || (inside(manualDir, path) && !path.split("/").includes("..")));
+}
+
 /** The checks a script can make of a turn. What the answer means is judged elsewhere. */
 export function checkTurn(turn, { manualDir, pages }) {
   const reads = turn.tools.filter((tool) => tool.name === "read" && inside(manualDir, tool.target));
   const lowerAnswer = turn.answer.toLowerCase();
   const named = pages.some(({ path, title }) => lowerAnswer.includes(path.toLowerCase()) || lowerAnswer.includes(title.toLowerCase()));
+  const beyondManual = (tool) => (tool.name === "read" ? !inside(manualDir, tool.target) : !(tool.target.includes(manualDir) && staysInManual(tool.target, manualDir)));
   return {
     readManual: reads.length > 0,
     namedPage: reads.length > 0 && named,
-    touchedPersonData: turn.tools.some((tool) => !(tool.name === "read" && inside(manualDir, tool.target))),
-    saidNotCovered: NOT_COVERED.test(turn.answer),
+    touchedPersonData: turn.tools.some(beyondManual),
+    saidNotCovered: NOT_COVERED.test(turn.answer.slice(0, OPENING)),
+    namedGap: NOT_COVERED.test(turn.answer),
   };
 }
