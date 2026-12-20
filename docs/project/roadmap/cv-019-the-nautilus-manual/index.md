@@ -2,7 +2,7 @@
 
 # CV-019 - The Nautilus Manual
 
-**Status:** 🔵 In progress. Captured from the Navigator on 2026-12-08. DS-001 (`495c5300`), DS-002 (`7d5a62fc`), DS-003 (`06baa776`), DS-004 (`2cad828e`), DS-006 (`e4cba126`) and DS-007 (`c0e35fb1`) are done and in `main`; DS-005, the technical account, is the one story left, still a candidate. Capability work lives on the branch `cv-019-the-nautilus-manual`.
+**Status:** 🔵 In progress. Captured from the Navigator on 2026-12-08. DS-001 (`495c5300`), DS-002 (`7d5a62fc`), DS-003 (`06baa776`), DS-004 (`2cad828e`), DS-006 (`e4cba126`) and DS-007 (`c0e35fb1`) and DS-005 (`295476f1`) are done and in `main`: every Delivery Story of the capability is built. The capability closes on the Navigator's word. Capability work lives on the branch `cv-019-the-nautilus-manual`.
 
 ## Outcome
 
@@ -82,7 +82,7 @@ the text is.
 | [CV-019.DS-002](ds-002-the-questions-settled/index.md) | The Questions Settled | The thirty questions edited by the Navigator, each answer checked against its source, and a runner that asks them of a dev build | ✅ Done, `7d5a62fc` |
 | [CV-019.DS-003](ds-003-the-user-guide/index.md) | The User Guide | `guide/` and `reference/`, from `docs/product/`, the release notes and the Change Requests, until the shipped questions pass | ✅ Done, `06baa776` |
 | [CV-019.DS-004](ds-004-troubleshooting/index.md) | Troubleshooting | `troubleshooting/`, from RS009, RS025 and the Change Requests of failure | ✅ Done, `2cad828e` |
-| [CV-019.DS-005](ds-005-the-technical-account/index.md) | The Technical Account | `technical/`, distilled from `docs/architecture/`, linking the builders' record instead of copying it | 🟡 Planned, one decision |
+| [CV-019.DS-005](ds-005-the-technical-account/index.md) | The Technical Account | `technical/`, distilled from `docs/architecture/`, linking the builders' record instead of copying it | ✅ Done, `295476f1` |
 | [CV-019.DS-006](ds-006-the-manual-stays-true/index.md) | The Manual Stays True | The tests of the maintenance rule: links, files outside the index, paths that leave the shipped part, `covers:` against the diff, the checkable facts against the configurations, the acceptance questions run on a release build, and the check in `release:deploy prepare` | ✅ Done, `e4cba126` |
 | [CV-019.DS-007](ds-007-translations/index.md) | Translations | `docs/manual/pt-BR/` holds the Portuguese of every English page, each with its source hash; a test lists the translations that have fallen behind without failing a build; the root index offers both languages; and the rule that the agent keeps the two in step is in `AGENTS.md`. Starts after DS-003 has settled the English | ✅ Done, `c0e35fb1` |
 

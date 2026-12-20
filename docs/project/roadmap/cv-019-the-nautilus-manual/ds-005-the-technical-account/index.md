@@ -2,7 +2,7 @@
 
 # CV-019.DS-005 - The Technical Account
 
-**Status:** 🔵 Built, 2026-12-20, waiting for the Navigator's reading of the three pages. The [plan](plan.md) is approved with its reader: a curious person or a first-time contributor (the Navigator, 2026-12-20). TS-1 built on the branch `cv-019-ds-005-technical`.
+**Status:** ✅ Done, 2026-12-20, merged into `main` with `--no-ff` as `295476f1`. The Navigator read the three pages on GitHub and asked for no change. Suites on the merged result in a clean environment: frontend 4,419 passed (the two stray `.tmp` render tests of the shared checkout, ignored by Git, fail), Rust 719 passed. The pages are on GitHub in `main` after the push, and stay outside the bundle and the translations. No push of `main`, release or publication.
 
 ## Outcome
 
