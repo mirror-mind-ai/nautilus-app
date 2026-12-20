@@ -46,6 +46,13 @@ describe("the verdict, read from what the judge wrote", () => {
     expect(prompt).toMatch(/neither the manual nor the list/i);
   });
 
+  it("tells the judge the page's name, so a citation of it is not called invented", () => {
+    // Runs 4 and 5, 2026-12-20: "guide/install-and-update.md" was called invented in four answers, because the text given had no name.
+    const prompt = judgePrompt({ question: "Q?", mustSay: "m", answer: "a", manual: "The chapter.", page: "guide/install-and-update.md" });
+    expect(prompt).toContain("guide/install-and-update.md");
+    expect(prompt).toMatch(/page name|file name|is the page/i);
+  });
+
   it("accepts the object bare or inside a code fence, and keeps what it found missing", () => {
     const body = { verdict: "partial", present: ["a"], missing: ["b"], invented: [] };
     expect(readVerdict(JSON.stringify(body))).toEqual(body);
