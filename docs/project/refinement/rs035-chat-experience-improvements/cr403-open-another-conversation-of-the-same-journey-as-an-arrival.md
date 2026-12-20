@@ -2,10 +2,10 @@
 
 # CR403: Open Another Conversation of the Same Journey as an Arrival
 
-**Status:** in_progress 2026-12-20; built on branch `cr403-open-a-conversation-as-an-arrival` (worktree `~/.cache/nautilus-cr403`, `051ec8d7`), cut from `origin/main` at `8367c2c2`; not merged, not released, not yet seen in the app
+**Status:** done 2026-12-20; validated by the Navigator in the dev app ("a correção funcionou, está validado"); merged as `9d1b5b80` (code `051ec8d7`); not yet in a release
 **Difficulty (estimated):** small, now that the cause is read and the change is built; what is left is the Navigator's validation
 **Driver:** Navigator
-**Delivery:** branch `cr403-open-a-conversation-as-an-arrival`
+**Delivery:** `main`, merge `9d1b5b80`
 **Manual:** none: the manual's only page is installing and updating; no page describes opening a conversation yet
 **Requested:** on 2026-12-20, by the Navigator, in production (v0.4.0-alpha.43 on macOS): "quando navego para algumas conversas a animação de carregando não aparece. Também acontece frequentemente de a conversa abrir deslocada do fim (às vezes no início). Não consegui simular o mesmo comportamento ao navegar entre journeys, só ao navegar entre conversas." After the investigation: "Abra a CR para tratar a troca de conversa como chegada: carregando visível e abertura no fim. Teste antes, em worktree, sem release."
 
@@ -49,7 +49,11 @@ On the branch `cr403-open-a-conversation-as-an-arrival`, commit `051ec8d7`, test
 
 Gates: frontend suite 490 files, 4,233 tests passing (11 skipped); `npx tsc --noEmit` and `npm run build` clean.
 
-## Validation (for the Navigator, in the dev app on macOS)
+## Validated (2026-12-20)
+
+The Navigator ran the correction in the dev app on macOS and reported that it worked. **Not recorded:** which of the six steps he ran, and whether the stretch of ordinary use in production has shown the defect again. The fix reaches people with the next release.
+
+## Validation script (for the Navigator, in the dev app on macOS)
 
 1. In a Journey with several conversations, open a long one, scroll up to read the middle, then open another conversation of the same Journey: the loading surface shows (or the switch is too quick to see it), and the conversation opens at its end.
 2. The same, leaving the first conversation at its end.
