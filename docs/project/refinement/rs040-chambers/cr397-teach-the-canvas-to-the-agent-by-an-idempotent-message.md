@@ -2,7 +2,7 @@
 
 # CR397: Teach the Canvas to the Agent by an Idempotent Message
 
-**Status:** in_progress 2026-12-20; built on branch `cr397-teach-the-canvas` (`eec31b0e`), awaiting the Navigator's validation
+**Status:** done 2026-12-20; merge `e916ad7a`
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** branch `cr397-teach-the-canvas`, worktree `~/.cache/nautilus-cr397`
@@ -49,4 +49,10 @@ The teaching prompt of CR343 did not inspect: it said to propose, draw and "reco
 - **HTML is the proposed format (Navigator, 2026-12-20).** Asked why the prompt made the agent focus on Markdown, the finding was that the first version appended HTML as a closing paragraph to a message written for `canvas.md`. The Navigator decided: for a new canvas the agent proposes HTML by default, with Markdown as the simple format. The opening paragraph names both files, the proposal names `canvas.html` first and `canvas.md` only if a simple drawing suits better, the instructions say which file is the canvas, and the rules come in two blocks, one per format, so the Markdown-only ones do not bind HTML. An existing `canvas.md` is still not converted without asking. The approved Portuguese text of CR343 changed again, and its whole-text fixture was regenerated from the new output and read.
 
 Suite: 490 files, 4236 tests; `tsc` and build passed. Not run: the message with a model. Whether the second send changes nothing is for the Navigator to see in two rounds on the same Journey, as CR375 did.
+
+## Closed (2026-12-20)
+
+Closed on the Navigator's word after he ran it in the dev app ("deu certo"): the message with HTML proposed by default, the button filling the composer, and the roteiro he followed. Merged into `main` with `git merge --no-ff` as `e916ad7a`. The suite passed on the merged result (491 files, 4245 tests) and the build passed.
+
+Not reported as seen in this closing: the second round on the same Journey (that the message changes nothing when sent again), the Portuguese and English Journeys side by side, and the composer fix in a Journey opened on a conversation that had not loaded, beyond the one case the Navigator hit. The model's behaviour is for the Navigator's own use to show over time.
 
