@@ -2,10 +2,10 @@
 
 # CR395: Group the Journey's Views as Maps
 
-**Status:** captured 2026-12-19; nothing built
+**Status:** in_progress 2026-12-20; built on branch `cr395-journey-views-as-maps` (`48af7b7a`), awaiting the Navigator's validation
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** none yet
+**Delivery:** branch `cr395-journey-views-as-maps`, worktree `~/.cache/nautilus-cr395`
 **Requested:** on 2026-12-19, when the Navigator opened RS040: rename the views to Journey Field and Journey Canvas, and find a way to group them visually: Field and Canvas belong to the Journey chamber.
 
 ## Friction
@@ -41,3 +41,17 @@ How the caption and the fold are drawn in each theme; whether the old names (Age
 ## To Plan When It Is Pulled
 
 Builds after CR394 (the Memory view) and CR401 (the Briefing view), so the four views exist. Draw it in the dev app for the Navigator to confirm, then the labels, the caption, the always-visible row and the fold, test first with the tests that read the tab list, keeping the persisted ids.
+
+## Built (2026-12-20)
+
+Test first: `src/tests/cr395Maps.test.tsx` (6), five of them failing before the change.
+
+- **The row:** the Conversation first, apart; then a hairline and the group Maps with the caption "Maps" over its views, Briefing, Field, Canvas, Memory, in that order (`OperationalWorkspaceSwitcher.tsx`). The labels are the short names; the ids and panels did not change. The Field and the Canvas still leave the row when their extension is off, and the caption stays while any view remains.
+- **Always visible:** nothing hides the views in the wide layout.
+- **Compact layout:** the views fold to the current one and unfold on hover, on keyboard focus within the group and on a click on the current view (state in the switcher; choosing another view goes there and folds again). It uses `:focus-within` and no `:has()`, so it holds on the macOS 12 floor.
+- **Light themes:** the caption takes the muted ink the other labels of the row take.
+- **Not done here:** the long names (Agentic Field, Agent Canvas) stay in Settings and in `JourneyLevelCard.tsx`; renaming those belongs with CR393, which is about how the chambers are called in Settings. The Navigator can ask for them here.
+- **Drawn, not seen:** the caption's size, the hairline and the fold were drawn from the existing tabs' tokens and have not been seen in the running app; the Navigator's confirmation of the drawing is the point of the validation, as the CR planned.
+
+Suite in a clean environment: 481 files, 4169 tests passed. `npm run build`: passed. Not seen running by the agent.
+
