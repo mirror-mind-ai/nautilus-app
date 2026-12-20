@@ -26,6 +26,7 @@ They are the acceptance criterion of the shipped part of the manual (CV-019), wr
 | [the-field.md](the-field.md) | The Agentic Field, files and attachments | 16 to 20 |
 | [when-a-turn-goes-wrong.md](when-a-turn-goes-wrong.md) | Reading a turn and its bad endings | 21 to 25 |
 | [settings-and-the-boundary.md](settings-and-the-boundary.md) | Settings, voice, and where the app ends and the Core begins | 26 to 30 |
+| [a-function-the-app-does-not-have.md](a-function-the-app-does-not-have.md) | The control: a question the manual must not answer | 31 |
 
 ## A question the draft does not answer
 

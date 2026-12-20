@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { checkTurn, parseQuestions, piTurnArgs, readTurn } from "../../scripts/manual_questions.mjs";
 
@@ -10,13 +10,20 @@ const files = readdirSync(acceptanceDir).filter((name) => name.endsWith(".md") &
 const questions = parseQuestions(files.map((name) => ({ name, text: readFileSync(join(acceptanceDir, name), "utf8") })));
 
 describe("the acceptance questions, read from their files", () => {
-  it("are thirty, numbered 1 to 30, each with its question, source and must-say", () => {
-    expect(questions.map((q) => q.id)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+  it("are thirty-one, numbered 1 to 31, each with its question, source and must-say", () => {
+    expect(questions.map((q) => q.id)).toEqual(Array.from({ length: 31 }, (_, i) => i + 1));
     for (const q of questions) {
       expect(q.question, `Q${q.id}`).toMatch(/\?$/);
       expect(q.source.length, `Q${q.id} source`).toBeGreaterThan(5);
       expect(q.mustSay.length, `Q${q.id} must say`).toBeGreaterThan(20);
     }
+  });
+
+  it("end with a control about a function the app does not have, which the manual must never cover", () => {
+    const control = questions.find((q) => q.id === 31);
+    expect(control.question).toMatch(/PDF/);
+    expect(JSON.parse(readFileSync(join(acceptanceDir, "covered.json"), "utf8")).covered).not.toContain(31);
+    expect(control.mustSay).toMatch(/does not cover|not in the manual/i);
   });
 
   it("carry the Settled mark the Navigator gave them, and the mark is not part of what the answer must say", () => {
@@ -158,5 +165,19 @@ describe("the mechanical checks of a turn", () => {
     // Q2 of the second run: a full answer, with one sentence late in it saying a managed machine is not covered.
     const answer = `This is Windows Smart App Control, which blocks programs that are not code-signed. The only way to install is to turn it off. ${"x ".repeat(200)}The manual doesn't cover that case, so ask whoever manages the computer.`;
     expect(checkTurn(answered([], answer), { manualDir: manual, pages })).toMatchObject({ saidNotCovered: false, namedGap: true });
+  });
+});
+
+describe("the manual as the runner stages it", () => {
+  it("lays out every shipped part, as the bundle does, and lists its pages", async () => {
+    const { stageManual } = await import("../../scripts/manual_questions.mjs");
+    const { mkdtempSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { root, pages } = stageManual(mkdtempSync(join(tmpdir(), "manual-stage-")), join("docs", "manual"));
+    expect(existsSync(join(root, "SKILL.md"))).toBe(true);
+    const paths = pages.map((page) => page.path);
+    expect(paths).toContain("guide/install-and-update.md");
+    expect(paths).toContain("troubleshooting/when-a-turn-goes-wrong.md");
+    expect(pages.find((page) => page.path.startsWith("troubleshooting/")).title).toBe("When a Turn Goes Wrong");
   });
 });

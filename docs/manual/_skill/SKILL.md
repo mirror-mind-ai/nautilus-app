@@ -1,6 +1,6 @@
 ---
 name: nautilus-manual
-description: The manual of Nautilus for Mirror, the desktop app this conversation runs in, for the version installed. Read it first, before searching the machine, whenever the person asks about the app itself rather than their Journey's work, such as how to do something in it, its features, settings and appearance, what the app is for, what the Agentic Field, Journeys, Conversations and attachments are, how a turn runs and how it ends, why a turn stopped or showed no answer, what the app does and what the Mirror Core does, where the app keeps things and what leaves the machine, how to install or update it on macOS, Windows or Linux, why a system warns or blocks it, and what to do when it fails.
+description: The manual of Nautilus for Mirror, the desktop app this conversation runs in, for the version installed. Read it first, before searching the machine, whenever the person asks about the app itself rather than their Journey's work, such as how to do something in it, its features, settings and appearance, what the app is for, what the Journey Field (formerly the Agentic Field), Journeys, Conversations and attachments are, how a turn runs and how it ends, why a turn stopped or showed no answer, a thought the app says it truncated or cut, a Journey that says its conversation could not be loaded, a message sent twice, an empty code box, what the app does and what the Mirror Core does, where the app keeps things and what leaves the machine, how to install or update it on macOS, Windows or Linux, why a system warns or blocks it, and what to do when it fails.
 ---
 
 # Nautilus Manual
@@ -34,3 +34,5 @@ The person's Mirror, their Journeys and their files are not described here.
   file or its folder; images and text files in the viewer; images pasted into the composer.
 - [What the App Does and What the Core Does](guide/what-the-app-and-the-core-do.md): what Nautilus, the Mirror Core and Pi each
   own; where to read about the Core.
+- [When a Turn Goes Wrong](troubleshooting/when-a-turn-goes-wrong.md): a thought the app cut; "This Journey conversation could not be
+  loaded" (`runtime_read_failed`); a turn that ends with no answer or reason; Enter pressed twice; an empty code box.

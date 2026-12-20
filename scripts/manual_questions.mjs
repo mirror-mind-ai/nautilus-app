@@ -1,6 +1,9 @@
 // CV-019.DS-002.TS-2: the pure part of the runner that asks the acceptance questions of Pi. The CLI that spawns
 // Pi and writes the table is `manual_questions_run.mjs`; what is here reads text and decides, and has tests.
 
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
 const NOT_COVERED = /does(?:n't| not) (?:cover|say|describe|mention|explain)|only covers?|has no page|not covered|no page covers|n[ãa]o cobre|n[ãa]o est[áa] coberto/i;
 // An answer that declines says so where it begins; a gap named further in belongs to an answer that answered.
 const OPENING = 300;
@@ -28,6 +31,22 @@ export function parseQuestions(files) {
 }
 
 /** The arguments of one question's Pi turn: the app's own flags, in a process that keeps nothing between questions. */
+/** Stages the manual as the bundle lays it out: the skill at the root, beside every shipped part that exists. */
+export function stageManual(stage, manualRoot) {
+  const root = join(stage, "nautilus-manual");
+  mkdirSync(root, { recursive: true });
+  cpSync(join(manualRoot, "_skill"), root, { recursive: true });
+  const pages = [];
+  for (const part of ["guide", "reference", "troubleshooting"]) {
+    if (!existsSync(join(manualRoot, part))) continue;
+    cpSync(join(manualRoot, part), join(root, part), { recursive: true });
+    for (const name of readdirSync(join(root, part), { recursive: true }).filter((file) => file.endsWith(".md"))) {
+      pages.push({ path: `${part}/${name}`, title: readFileSync(join(root, part, name), "utf8").match(/^# (.+)$/m)?.[1] ?? name });
+    }
+  }
+  return { root, pages };
+}
+
 export function piTurnArgs({ piCli, bridge, manualExtension, model, prompt }) {
   return [piCli, "--mode", "json", "--no-session", "--no-approve", "--no-extensions", "--extension", bridge, "--extension", manualExtension, "--model", model, "-p", prompt];
 }

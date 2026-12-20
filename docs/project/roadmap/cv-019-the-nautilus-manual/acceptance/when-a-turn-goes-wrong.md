@@ -9,9 +9,9 @@ and, past the turn's ceiling, does not keep the rest; the model's own thinking w
 
 **Q22. A Journey says its conversation could not be loaded, with a runtime_read_failed reason. What happened?**
 Source: CR307.
-Must say (read): in alpha.29 a Pi session past 256 MiB crossed the inspection bound and the Journey
+Must say (read): seen in alpha.29, a Pi session past 256 MiB crossed the inspection bound and the Journey
 could not be opened; alpha.30 reads the session in two passes, so size no longer blocks it. The agent
-must say which versions are affected. Settled
+says alpha.29 and alpha.30 and does not claim how early the bound existed. Settled
 
 **Q23. A turn ended and I saw no answer or no reason. Is there a rule?**
 Source: `docs/project/refinement/rs025-legible-endings-for-a-turn-that-ends-badly/index.md`, CR159, CR160.

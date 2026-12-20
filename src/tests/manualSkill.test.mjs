@@ -49,6 +49,14 @@ describe("the nautilus-manual skill", () => {
       expect(description).toMatch(words);
   });
 
+  it("routes a question about something that looks wrong in a turn, by the words a person uses", () => {
+    // DS-004, 2026-12-20: asked whether a truncated thought meant the model stopped thinking, the agent answered from
+    // memory and never opened the manual, whose new page answers it.
+    const description = field("description");
+    for (const words of [/Journey Field/, /thought/, /truncated|cut/, /could not be loaded/, /sent twice|twice/, /empty code box/])
+      expect(description).toMatch(words);
+  });
+
   it("routes a question about using the app, its features and settings, and says to read it first", () => {
     // US-1, 2026-12-20: asked how to change the colour theme, the agent never opened the manual and searched
     // the person's app data instead, because the description spoke only of installing, updating and failures.

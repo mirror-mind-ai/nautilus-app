@@ -6,7 +6,7 @@ import { spawn } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { checkTurn, parseQuestions, piTurnArgs, readTurn } from "./manual_questions.mjs";
+import { checkTurn, parseQuestions, piTurnArgs, readTurn, stageManual } from "./manual_questions.mjs";
 
 const USAGE = `Usage: manual_questions_run.mjs --pi-cli <cli.js> [--node <node>] [--model <provider/model>] [--bridge <dir>] [--only 1,2] [--out <dir>] [--timeout-s 240]
   --pi-cli   the app's Pi, e.g. ~/Library/Application Support/ai.mirrormind.nautilus.dev/pi/pi-<v>/node_modules/@earendil-works/pi-coding-agent/dist/cli.js
@@ -28,17 +28,6 @@ function options(argv) {
     out: resolve(found.out ?? join(".tmp", "manual-runs")),
     timeoutMs: Number(found["timeout-s"] ?? 240) * 1000,
   };
-}
-
-function stageManual(stage) {
-  const root = join(stage, "nautilus-manual");
-  mkdirSync(root, { recursive: true });
-  cpSync(join("docs", "manual", "_skill"), root, { recursive: true });
-  cpSync(join("docs", "manual", "guide"), join(root, "guide"), { recursive: true });
-  const pages = readdirSync(join(root, "guide"), { recursive: true })
-    .filter((name) => name.endsWith(".md"))
-    .map((name) => ({ path: `guide/${name}`, title: readFileSync(join(root, "guide", name), "utf8").match(/^# (.+)$/m)?.[1] ?? name }));
-  return { root, pages };
 }
 
 // The person's own variables (MIRROR_*, DB_PATH, PI_*) never reach a question's turn; the login lives in HOME.
@@ -69,7 +58,7 @@ async function main() {
   ).filter((question) => !settings.only || settings.only.includes(question.id));
   // Pi reports the real path of what it reads, and a temp folder on macOS is a link (/var -> /private/var).
   const stage = realpathSync(mkdtempSync(join(tmpdir(), "manual-run-")));
-  const { root, pages } = stageManual(stage);
+  const { root, pages } = stageManual(stage, join("docs", "manual"));
   const extension = join(root, "extension.mjs");
   const results = [];
   for (const question of questions) {
