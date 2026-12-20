@@ -2,6 +2,7 @@
 
 - Python appears only in `scripts/diagnostics` and in the contract probe under `contracts/`; run it with `python3 -I`. The project has no Python environment (no `pyproject.toml`, no `uv.lock`), so `uv run` does not apply.
 - Follow TDD for behavior changes and keep architecture/roadmap documentation aligned.
+- Keep the manual true: a change to what a person sees or does in the app changes its page in `docs/manual/` in the same commit, and its English source first; when it touches no page, the Change Request's **Manual** line says why (`docs/project/refinement/collaboration-protocol.md`, "The Manual Line"). A shipped page names the files its truth comes from in its `covers:` header.
 - Use descriptive English Git commit messages that explain why the change exists.
 - Commit the coherent changes made during each implementation or documentation turn before reporting completion.
 - Do not commit secrets, local environment files, dependencies, build outputs, or runtime caches.

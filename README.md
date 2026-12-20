@@ -2,6 +2,8 @@
 
 Nautilus for Mirror is a macOS app for working in your Journeys with an agent that knows your [Mirror](https://github.com/mirror-mind-ai/mirror). It is the app of the [Nautilus family](https://github.com/mirror-mind-ai/nautilus), beside the [framework](https://github.com/mirror-mind-ai/nautilus-framework) and the [protocol](https://github.com/mirror-mind-ai/nautilus-protocol). Site: [nautilus.mirrormind.sh](https://nautilus.mirrormind.sh).
 
+**How to install and use it: [the Nautilus Manual](docs/manual/index.md).**
+
 It is a Tauri application for operating Journey-bound Pi and Mirror conversations across Operational, Tactical and Strategic projections. Until 2026-11 it was called Mirror Desktop, and this repository was `mirror-mind-ai/mirror-desktop`; many records below keep that name as history.
 
 The project continues the application body incubated as Nautilus Harness. The transfer record lives in [docs/project/history/nautilus-harness-transfer.md](docs/project/history/nautilus-harness-transfer.md), and the founding exploration lives in [docs/project/explorations/mirror-desktop-core-installer-and-tauri-app-migration](docs/project/explorations/mirror-desktop-core-installer-and-tauri-app-migration).
@@ -39,7 +41,7 @@ Both addresses exist from the first release published through the Windows route.
 
 ## Linux
 
-A Linux build exists as an x86_64 AppImage, a Preview proven on one Linux Mint 22 machine; no release has been published for Linux yet. It needs a setuid `fusermount` (the `fuse3` package) to mount itself and updates itself by replacing its own file, so it belongs in a folder you can write. How a tagged release reaches Linux, what it needs from the machine and what is not covered are in the [Linux release guide](docs/release/linux-release.md).
+A Linux build exists as an x86_64 AppImage, a Preview proven on one Linux Mint 22 machine, published with every release since 0.4.0-alpha.37. It needs a setuid `fusermount` (the `fuse3` package) to mount itself and updates itself by replacing its own file, so it belongs in a folder you can write. How a tagged release reaches Linux, what it needs from the machine and what is not covered are in the [Linux release guide](docs/release/linux-release.md).
 
 ## Trusted self-update discovery
 

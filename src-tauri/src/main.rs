@@ -33,6 +33,7 @@ mod pi_rpc;
 mod run_loop_guard;
 mod pi_toolchain;
 mod pi_turn_verification;
+mod manual_skill;
 mod runtime_channel;
 mod turn_journal;
 mod turn_start_timing;
@@ -9310,6 +9311,16 @@ fn run_pi_process_unguarded(
         // The usage limits a provider's answer carries reach the composer through the app's own
         // extension. A turn neither waits on it nor fails for it.
         if let Some(extension) = mirror_host_bridge::current_runtime_dir().ok().and_then(|dir| usage_limits::usage_limits_extension(&dir)) {
+            args.push("--extension".to_string());
+            args.push(extension.to_string_lossy().into_owned());
+        }
+        // CV-019.DS-001: the manual of the installed app, as a skill its own extension hands Pi, so no
+        // turn carries `--skill`. A bundle without it runs the turn as before.
+        let manual = std::env::current_exe().ok().and_then(|exe| {
+            let bundled = crate::platform::bundled_resources_dir(&exe, RuntimeChannel::active().product_name());
+            manual_skill::manual_resource_dirs(bundled, &exe).iter().find_map(|dir| manual_skill::manual_skill_extension(dir))
+        });
+        if let Some(extension) = manual {
             args.push("--extension".to_string());
             args.push(extension.to_string_lossy().into_owned());
         }
