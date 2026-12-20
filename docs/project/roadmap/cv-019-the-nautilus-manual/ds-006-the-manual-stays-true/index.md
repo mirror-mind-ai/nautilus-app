@@ -42,3 +42,21 @@ carry none, so asking them would be a false alarm. The floor is a constant, rais
 
 On the notes of alpha.43 (CR344 to CR377, all before the floor) it lists nothing. It has not run on a release that names a CR from
 CR396 on, so its first real use is the next release's `prepare`; `prepare` itself was not run, since it builds and tests for minutes.
+
+## TS-3, 2026-12-20
+
+`src/tests/manualFacts.test.mjs`, with its readers in `scripts/manual_facts.mjs`, reads every shipped page (guide, reference,
+troubleshooting; a new page needs no new test) and checks: every URL host is the update host of the updater configuration or one of three
+outside hosts; the update host written bare (as `updates.mirrormind.sh` in prose) is the same host; every `ai.mirrormind.*` identifier is
+one a tauri configuration holds; every repository path in backticks exists; and eleven stated numbers (the 256 MiB bound, the image and text
+preview bounds, the Journey image limits, the pasted-image limit, the download sizes, glibc and WebKitGTK) each agree with the constant or
+string that holds them. A new "N MiB" or "N MB" in a page fails until it is added to that table, so a number cannot be written that no
+script reads.
+
+Seen working, not only passing: the readers were red before `manual_facts.mjs` existed; then, on a temporary edit of a page, "at most 7 MiB"
+failed two tests and `updates.mirrormind.ai` failed the host test, and the edit was reverted. **The first version missed the host edit:** the
+bare host in prose is not a URL, and the privacy page's wrong host (`updates.mirrormind.ai`) was exactly that form; a test for it was added
+and seen failing.
+
+Limits: it checks that a number and a host agree with their source, not that the sentence around them is true; it does not read Windows paths
+(none are in the manual) nor the versions in the guide's install steps.
