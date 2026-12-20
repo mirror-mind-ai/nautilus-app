@@ -10,7 +10,7 @@ source: 51a80d86060a826a83ee2bb5362fbe6c8ce50747a9c5d975dde4aac36f615113
 
 Em Settings, na aba **Models**, em **Model providers**, escolha um provedor em **Connect another provider**.
 
-- **Claude:** escolha Claude Code e aperte **Connect**. O Nautilus instala uma cópia própria do Claude Code na pasta dele (cerca de 135 MB) e usa o login do Claude que já existe neste computador; o seu próprio Claude Code, os plugins e os hooks dele ficam intactos. Se você não estiver logado, **Sign in** aparece ao lado. **Sign out** desloga você neste computador, no Nautilus e no Claude Code de um terminal, igualmente.
+- **Claude:** escolha Claude Code e aperte **Connect**. O Nautilus instala uma cópia própria do Claude Code na pasta dele (cerca de 135 MB) e usa o login do Claude que já existe neste computador; o seu próprio Claude Code, os plugins e os hooks dele ficam intactos. Se você não estiver autenticado, **Sign in** aparece ao lado. **Sign out** desloga você neste computador, no Nautilus e no Claude Code de um terminal, igualmente.
 - **Outros provedores:** aperte **Sign in** ou **Use an API key**, conforme o que o provedor oferece. **Disconnect** o remove.
 
 À parte, na aba **Mirror**, **Mirror's context · OpenRouter** recebe uma chave do OpenRouter: antes de o modelo responder, o seu Mirror a usa para encontrar o que importa na sua identidade, nas suas Journeys e nas suas memórias. **Check and keep** a salva; **Test**, **Replace** e **Remove** a administram depois. Você cria uma chave em openrouter.ai/keys.
@@ -29,11 +29,11 @@ Aperte o microfone no composer. Na primeira vez, o Nautilus pergunta se deve ins
 
 O áudio é transcrito no seu computador e não vai a nenhum serviço. Ele fica na memória e num arquivo temporário, apagado depois de cada transcrição. O texto é acrescentado ao que você estava escrevendo, para você ler e editar; enviar é sempre decisão sua, e o ditado nunca inicia um turno sozinho. O componente e o modelo de fala são administrados, e removidos, na aba **Sound & Voice** de Settings.
 
-A voz é oferecida no macOS com chip Intel e no Windows. A build do macOS para Apple Silicon (desde a alpha.36) e a build para Linux ainda não têm componente de voz; acrescentá-lo está planejado e não foi construído.
+A voz é oferecida no macOS com chip Intel e no Windows. A build do macOS para chip Apple (desde a alpha.36) e a build para Linux ainda não têm componente de voz; acrescentá-lo está planejado e não foi construído.
 
 ## Posso dar a uma Journey uma imagem própria? Existe limite?
 
-Sim. Abra **Edit Journey…** no menu da Journey e, em **Journey appearance**, escolha um dos ícones ou **Choose custom image…**. Não há limite de quantas Journeys podem ter uma imagem própria (desde a alpha.29). Cada imagem precisa ser PNG, JPEG ou WebP de no máximo 5 MiB; ela é salva como um PNG quadrado privado de 512 px, de no máximo 2 MiB.
+Sim. Abra **Edit Journey…** no menu da Journey e, em **Journey appearance**, escolha um dos ícones ou **Choose custom image…**. Não há limite para o número de Journeys que podem ter uma imagem própria (desde a alpha.29). Cada imagem precisa ser PNG, JPEG ou WebP de no máximo 5 MiB; ela é salva como um PNG quadrado privado de 512 px, de no máximo 2 MiB.
 
 ## Em que idioma o app escreve as mensagens iniciais e os prompts do canvas de uma Journey?
 

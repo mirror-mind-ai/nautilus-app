@@ -57,4 +57,4 @@ Uma linha por ocorrência, com o mesmo número acima; aprovar, rejeitar ou comen
 
 ## Decisões
 
-Ainda sem respostas.
+Navigator, 2026-12-20: "aplique as suas recomendações nas páginas em português". As dezesseis foram aplicadas como estão na lista, inclusive a nº 16 ("chip Apple", a recomendação dada). O inglês não mudou, então nenhum hash mudou e a checagem de defasagem segue sem páginas atrasadas. O "login" de `settings.md` foi mantido, como a nº 6 previa.

@@ -8,7 +8,7 @@ source: b497557920c1efa68ad303103a6b959aea4833f3760822682c1ff308247d86e2
 
 ## O raciocínio diz que foi truncado. O modelo parou de pensar?
 
-Não. Desde a alpha.35 o app diz o que guardou de um pensamento que cortou: "This thought is longer than the app keeps, so only its beginning is kept." quer dizer que o app mostra só o começo desse pensamento longo, e "This turn's thinking already filled what the app keeps, so the rest was not kept." quer dizer que o turno já tinha usado tudo o que o app guarda do pensamento dele. O pensamento do próprio modelo não foi limitado: só o que o app guarda e mostra dele. O tamanho no cabeçalho do pensamento conta caracteres.
+Não. Desde a alpha.35 o app diz o que guardou de um pensamento que cortou: "This thought is longer than the app keeps, so only its beginning is kept." significa que o app mostra só o começo desse pensamento longo, e "This turn's thinking already filled what the app keeps, so the rest was not kept." quer dizer que o turno já tinha usado tudo o que o app guarda do pensamento dele. O pensamento do próprio modelo não foi limitado: só o que o app guarda e mostra dele. O tamanho no cabeçalho do pensamento conta caracteres.
 
 ## Uma Journey diz que a conversa não pôde ser carregada, com o motivo `runtime_read_failed`. O que aconteceu?
 
@@ -16,11 +16,11 @@ A tela diz "This Journey conversation could not be loaded", com um motivo de dis
 
 ## Um turno terminou e não vi resposta nem motivo. Existe uma regra?
 
-Sim, uma regra a que o projeto se obriga: toda forma de um turno terminar de modo anormal ou se anuncia a você, ou oferece uma saída que não seja forçar o fechamento do app. Um fim silencioso, um turno que termina e deixa você diante de uma tela que sabe de algo e não diz nada, é um defeito, e não algo para esperar passar. Relate em <https://github.com/mirror-mind-ai/nautilus-app/issues>, com o que você estava fazendo e a versão que você usa.
+Sim, uma regra a que o projeto se obriga: toda forma de um turno terminar de modo anormal ou se anuncia a você, ou oferece uma saída que não seja forçar o fechamento do app. Um fim silencioso, em que o turno termina e deixa você diante de uma tela que sabe de algo e não diz nada, é um defeito, e não algo para esperar passar. Relate em <https://github.com/mirror-mind-ai/nautilus-app/issues>, com o que você estava fazendo e a versão que você usa.
 
 ## Apertei Enter duas vezes e a mensagem foi enviada duas vezes. Por que isso não acontece?
 
-Desde a alpha.32 ela não é enviada duas vezes. Um envio agora passa por uma comporta, e um Enter é admitido por envio até a execução dele ser reservada, de modo que um segundo Enter nessa janela curta não faz nada. Antes da alpha.32, dois Enters rápidos iniciavam a mensagem duas vezes, e o segundo início falhava.
+Desde a alpha.32 ela não é enviada duas vezes. Um envio agora passa por um controle de admissão, e um Enter é admitido por envio até a execução dele ser reservada, de modo que um segundo Enter nessa janela curta não faz nada. Antes da alpha.32, dois Enters rápidos iniciavam a mensagem duas vezes, e o segundo início falhava.
 
 ## Uma caixa de código aparece vazia numa resposta. Isso é um defeito?
 
@@ -31,4 +31,4 @@ Era, por quatro caminhos, cada um corrigido na versão indicada:
 - **alpha.34:** um banner de modo é retirado junto com a cerca de código em que veio.
 - **alpha.38:** nenhuma caixa de código vazia fica onde havia um bloco.
 
-Uma caixa vazia numa versão mais antiga que essas é esperada. Uma na alpha.38 ou posterior merece ser relatada em <https://github.com/mirror-mind-ai/nautilus-app/issues>.
+Uma caixa vazia numa versão mais antiga que essas é esperada. Uma caixa vazia na alpha.38 ou posterior merece ser relatada em <https://github.com/mirror-mind-ai/nautilus-app/issues>.

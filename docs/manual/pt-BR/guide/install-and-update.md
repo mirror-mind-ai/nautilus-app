@@ -19,7 +19,7 @@ Abra o DMG e arraste o Nautilus para Applications. O app não é notarizado, ent
 
 A build para chip Apple ainda não transcreve voz; a Intel transcreve.
 
-Um app Intel num Mac com chip Apple continua funcionando e continua se atualizando como app Intel. Ele nunca vira a build para chip Apple sozinho: quem quiser a build nativa a baixa uma vez, e dali em diante ela se atualiza como build para chip Apple.
+Um app Intel num Mac com chip Apple segue funcionando e continua se atualizando como app Intel. Ele nunca vira a build para chip Apple sozinho: quem quiser a build nativa a baixa uma vez, e dali em diante ela se atualiza como build para chip Apple.
 
 ## Windows
 

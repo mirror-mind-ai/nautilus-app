@@ -20,9 +20,9 @@ As três altitudes, operational, tactical e strategic, são três vistas da mesm
 
 ## No Activity, uma Journey mostra "turn ended", mas eu estava trabalhando numa conversa. Qual delas terminou?
 
-A conversa. Desde a alpha.38, quando um turno roda ou termina dentro de uma conversa de uma Journey, a barra deslizante, o glifo de trabalho e a marca de fim ficam na linha da própria conversa, sob a Journey. A linha da Journey guarda só um sinal discreto disso, e ele diz que o trabalho terminou numa conversa, para que você não seja levado a clicar na Journey quando o que terminou foi uma das conversas dela.
+A conversa. Desde a alpha.38, quando um turno roda ou termina dentro de uma conversa de uma Journey, a barra deslizante, o glifo de trabalho e a marca de fim ficam na linha da própria conversa, sob a Journey. A linha da Journey guarda só um sinal discreto, que indica que o trabalho terminou numa conversa, para que você não seja levado a clicar na Journey quando o que terminou foi uma das conversas dela.
 
-Um turno que pertence à conversa própria da Journey mantém a marca na linha da Journey. A linha da Journey ainda pode ficar no grupo **Need you** enquanto uma conversa sob ela precisa de você, de modo que a linha e a linha da conversa continuam juntas.
+Um turno que pertence à conversa própria da Journey mantém a marca na linha da Journey. A linha da Journey ainda pode ficar no grupo **Need you** enquanto uma conversa sob ela precisa de você, de modo que as duas linhas continuam juntas.
 
 ## Posso compactar uma conversa enquanto outra trabalha?
 
@@ -36,6 +36,6 @@ Desde a alpha.38, quando uma conversa está aberta e tem mensagens, o título de
 
 ## O Nautilus lembra onde eu estava em cada Journey?
 
-Sim, desde a alpha.35, para cada Journey: as pastas abertas da árvore do Journey Field, o arquivo mostrado, se o preview estava expandido, a aba (Conversation, Field, Canvas e as outras) e a altitude. Sair da aba ou da Journey e voltar reencontra o lugar, e o que fica lembrado sobrevive ao fechamento do app, inclusive ao fechá-lo pelo X da janela.
+Sim, desde a alpha.35, para cada Journey: as pastas abertas da árvore do Journey Field, o arquivo mostrado, se a pré-visualização estava expandida, a aba (Conversation, Field, Canvas e as outras) e a altitude. Sair da aba ou da Journey e voltar reencontra o lugar, e o que fica lembrado sobrevive ao fechamento do app, inclusive ao fechá-lo pelo X da janela.
 
 Duas coisas não são lembradas: o histórico de voltar e avançar do Journey Field, e o ponto em que você estava lendo dentro de uma conversa. Voltar a uma Journey leva a conversa ao fim; guardar o ponto em que você lia é um pedido que o projeto registrou e não construiu.

@@ -10,7 +10,7 @@ source: b7d4af19519a2aeed5a1497b16a4e43c010764c6ad7d4eec2c7c14d8e7f71089
 
 É a aba **Field** de uma Journey: a árvore da pasta da própria Journey, com um visualizador ao lado. Chama-se Journey Field (antes da RS040 se chamava Agentic Field); só o nome mudou, e tudo o que segue vale sob qualquer um dos dois nomes. É o lugar da própria Journey para o agente ler e criar arquivos, e nele você vê os mesmos arquivos com que o agente trabalha. Todas as conversas da Journey usam este único Field. Selecione um item na árvore para vê-lo no visualizador, que mostra Markdown, texto simples e imagens. A árvore pode ser escondida pelo glifo no início da navegação, e a barra de ferramentas tem Back e Forward.
 
-Desde a alpha.35 o Field lembra, para cada Journey, as pastas abertas, o arquivo mostrado e se o preview está expandido (veja [Journeys e conversas](journeys-and-conversations.md)).
+Desde a alpha.35 o Field lembra, para cada Journey, as pastas abertas, o arquivo mostrado e se a pré-visualização está expandida (veja [Journeys e conversas](journeys-and-conversations.md)).
 
 ## Como aponto o agente para um arquivo específico?
 
