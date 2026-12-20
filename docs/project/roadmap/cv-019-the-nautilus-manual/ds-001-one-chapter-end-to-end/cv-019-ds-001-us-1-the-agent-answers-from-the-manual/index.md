@@ -60,4 +60,12 @@ Every point of the question's **Must say** is there, none is beyond the chapter,
 
 The first run of the same question failed, for the reason recorded in TS-3 (the skill's front matter was not valid YAML).
 
-**Open:** Q3, Q5, the question the manual does not cover, and a question put in English.
+**Q3, reported by the Navigator, same conversation.** It named the Linux section of the page, and answered: a setuid `fusermount` on the PATH,
+which is `fuse3`; exit code 127; no `libfuse2` needed; the variable `APPIMAGE_EXTRACT_AND_RUN=1` (about 3 seconds and 400 MB in `/tmp`) and
+not the option, with the reason (the restart by path keeps the variable and loses the option); glibc 2.35 and WebKitGTK 4.1; a writable folder
+and "Permission denied (os error 13)" with the old AppImage intact; the extraction left in `/tmp`; Preview, proven on Mint 22 only; and it said
+the manual covers no other error and asked for the terminal's message. Every point of the question's **Must say** is there. One thing is not
+in the chapter: `sudo apt install fuse3` for Debian, Ubuntu and Mint, offered as an example, which is true but the agent's own. It also said
+it had read the page "in the previous turn", so this answer was not a fresh read. **Q3 passes, with that one addition noted.**
+
+**Open:** Q5, the question the manual does not cover, and a question put in English.
