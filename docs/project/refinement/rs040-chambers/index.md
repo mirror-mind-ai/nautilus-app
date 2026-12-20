@@ -2,7 +2,7 @@
 
 # RS040 - Chambers
 
-**Status:** active, CR394, CR395, CR401 and CR402 done and three CRs captured; the model was decided with the Navigator on 2026-12-19, in an exploration
+**Status:** active, CR394, CR395, CR401 and CR402 done, CR393 in progress and two CRs captured; the model was decided with the Navigator on 2026-12-19, in an exploration
 
 ## Framing
 
@@ -27,7 +27,7 @@ CR396 and CR397 (the canvas in HTML, and teaching it) do not depend on the model
 
 | CR | Change | Status | Note |
 |----|--------|--------|------|
-| 393 | [CR393](cr393-call-the-extensions-chambers-in-settings.md): Call the Extensions Chambers in Settings | captured | the definition is decided; Settings lists Maps and its views |
+| 393 | [CR393](cr393-call-the-extensions-chambers-in-settings.md): Call the Extensions Chambers in Settings | in_progress | built on its branch: one switch for the Journey Chamber, a switch per view kept underneath |
 | 394 | [CR394](cr394-journey-memory-as-a-view-beside-field-and-canvas.md): Journey Memory as a View Beside Field and Canvas | done | merge `388075d7` |
 | 395 | [CR395](cr395-group-the-journeys-views-as-maps.md): Group the Journey's Views as Maps | done | merge `1bbba8ee` |
 | 396 | [CR396](cr396-write-and-render-the-canvas-in-html.md): Write and Render the Canvas in HTML | captured | a safety decision comes first |

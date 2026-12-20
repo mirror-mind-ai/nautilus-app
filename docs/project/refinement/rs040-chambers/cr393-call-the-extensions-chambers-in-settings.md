@@ -2,10 +2,10 @@
 
 # CR393: Call the Extensions Chambers in Settings
 
-**Status:** captured 2026-12-19; nothing built
+**Status:** in_progress 2026-12-20; built on branch `cr393-chambers-in-settings` (`0b3ff3e4`), awaiting the Navigator's validation
 **Difficulty (estimated):** small, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** none yet
+**Delivery:** branch `cr393-chambers-in-settings`, worktree `~/.cache/nautilus-cr393`
 **Requested:** on 2026-12-19, when the Navigator opened RS040: rename the extensions in Settings to chambers; a Journey is a chamber with different views (field, canvas, memory).
 
 ## Friction
@@ -30,3 +30,19 @@ Whether the Briefing has a switch at all, since the agent reads it every turn (C
 ## To Plan When It Is Pulled
 
 Write the decided definition in `docs/product/app-principles.md` first. Then the Settings tab, named Chambers, with the Maps card and its views, test first, keeping the stored keys unless a migration is chosen.
+
+## Decided when it was pulled (Navigator, 2026-12-20)
+
+In Settings the person turns a whole chamber on or off, today only the **Journey Chamber**; inside, the system keeps a switch per view, so the choice can later be widened to single views without a new model. The chamber is named Journey Chamber in Settings (the RS040 model's working name was Maps; CR395 dropped Maps from the tab row). This answers the open questions: the Briefing and the Memory have no switch of their own in Settings, and they hide with the chamber.
+
+## Built (2026-12-20)
+
+- `src/domain/appChambers.ts`: `AppChambers = { journey: { on, views: { artifacts, canvas, memory, briefing } } }`. A view is shown while its chamber and its own switch are on; turning the chamber off and on keeps the views' switches. Each switch falls back to its default on its own.
+- **Default on, with every view.** Agent's judgment, flagged to the Navigator: the chamber holds Mirror's own Journey data, and off by default would leave the Memory and the Briefing out of reach (alpha.43 still reached the Memory through the ⋯ menu). The old `extensions` key (`agentField`, `agentCanvas`) is no longer read or written, so preferences saved before open with every view shown, including for someone who had turned the Canvas or the Field off.
+- Settings › Extensions became Settings › **Chambers** (tab id `chambers`, not remembered across launches, as CR175's ids changed with their contents): an introduction and one card, Journey Chamber, naming its views, with one On/Off switch. No per-view switch is drawn.
+- With the chamber off only the Conversation remains, so the tab row is not drawn (CV-012.DS-001's rule); the ⋯ menu's View Journey Memory is offered only while that view is shown; a Journey document opens in the Field only while the Field is shown.
+- The definition of a chamber was written in `docs/product/app-principles.md`.
+- `ExtensionsSettings.tsx` and `appExtensions.ts` were removed; the tests that spoke of extensions read the views' switches through a fixture.
+
+Suite: 483 files, 4182 tests; `tsc` and build passed. Not seen running by the agent.
+
