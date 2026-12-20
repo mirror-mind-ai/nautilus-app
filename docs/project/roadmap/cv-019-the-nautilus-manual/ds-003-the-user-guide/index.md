@@ -34,3 +34,12 @@ manual and their page, none searched the person's data. Reading the sources corr
 from the update host, and Pi and Claude Code from the npm registry, which `what-stays-on-my-machine.md` and `docs/privacy.md`
 left out. Voice is offered on macOS Intel and Windows only (the published manifest, read 2026-12-20). The install dialog says
 "Settings → Voice" where the tab is "Sound & Voice", a small defect for a CR.
+
+## US-4, 2026-12-20
+
+`guide/the-agentic-field.md` answers Q10 and Q16 to Q20 from the code (`fieldFileActions.ts`, the browser's toolbar, the preview
+bounds and kinds in `main.rs`, `pasted_image.rs`). One run of the six, without the judge: all read the manual and their page,
+none searched the person's data. The tab is named **Field** in the interface, and "Agentic Field" is its toolbar's name. The code
+corrected two Must say lines: the text bound is 1 MiB (the Must say gave only the image's 20 MiB), and **Open** opens the file in
+the system's program, not in the viewer (selecting shows it there). Doc-only, marked in the page: the home folder written out in
+Copy full path (CR323, not tried in the app) and the Windows and macOS paste behaviours (CR305).
