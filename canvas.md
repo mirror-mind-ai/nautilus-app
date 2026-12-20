@@ -31,7 +31,7 @@
 
 🟡 CV-019 · The Nautilus Manual · candidata · manual em inglês lido pelo agente e por pessoas
  ├─ 🔵 DS-001 · One Chapter, End to End · em andamento, plano aprovado
- │   ├─ 🔵 US-1 · O agente responde a partir do manual · aguarda as três perguntas no dev
+ │   ├─ 🔵 US-1 · O agente responde a partir do manual · Q2 passou, faltam Q3, Q5 e os controles
  │   ├─ 🔵 US-2 · Uma pessoa lê o capítulo no GitHub · escrito na branch, falta a leitura no GitHub
  │   ├─ 🔵 TS-1 · O canal sem flag · construída na branch, nenhum bundle a carrega ainda
  │   ├─ 🔵 TS-2 · O manual como recurso do bundle · construída na branch, nenhum app aberto com ela

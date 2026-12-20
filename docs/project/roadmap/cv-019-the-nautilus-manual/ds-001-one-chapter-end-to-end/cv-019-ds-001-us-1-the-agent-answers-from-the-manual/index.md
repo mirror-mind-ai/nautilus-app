@@ -47,3 +47,17 @@ Then the agent says the manual does not cover it and does not invent an answer
 
 The Navigator's route in the [test guide](../test-guide.md). Nothing automated proves that a model chooses to read a skill;
 the guide asks the agent where it read the answer.
+
+## Run 2026-12-20
+
+**Second run, Q2, reported by the Navigator** (dev app of the worktree, new conversation, the skill listed, the question asked in
+Portuguese without naming the skill). The agent said it would consult the manual, read `Installing and Updating`, named the section, and
+answered in Portuguese: Smart App Control of Windows 11; it blocks every program without a code signature; Windows makes no exception for
+one program; the way is to turn it off (Windows Security, App and browser control, Smart App Control settings, Off), which applies to the whole
+computer and whose screen is worth reading first; the PowerShell line checks for it before downloading and stops; while Windows is still
+evaluating nothing is blocked; the install is per user with no administrator password; and it told this apart from "Windows protected your PC".
+Every point of the question's **Must say** is there, none is beyond the chapter, and it named the page. **Q2 passes.**
+
+The first run of the same question failed, for the reason recorded in TS-3 (the skill's front matter was not valid YAML).
+
+**Open:** Q3, Q5, the question the manual does not cover, and a question put in English.
