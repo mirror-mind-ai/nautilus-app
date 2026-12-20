@@ -46,3 +46,5 @@ How the app is built, for the people who build it. It stays on GitHub and is not
   carries and what it fetches, and the three channels built from one source.
 - [Where a Turn Goes](technical/where-a-turn-goes.md): from the composer to Pi and back, Mirror's context, and why the end
   of a turn is longer than the answer.
+- [Who Owns What](technical/who-owns-what.md): what the app asks of the Mirror Core, Pi, the Claude provider and the voice
+  component, how, and where each version is fixed.

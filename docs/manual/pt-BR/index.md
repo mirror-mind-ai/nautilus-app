@@ -1,5 +1,5 @@
 ---
-source: 91785dbb816c35ad19e0e075fb1108c87d38db743ee7e7561bf5333294a0c09f
+source: 1ddf8d1762a0914ab85edba6480c9d38cf5e0c674f7d6d0d473839e88afbc400
 ---
 
 [English](../index.md) · Português
@@ -41,3 +41,4 @@ Estas páginas não têm tradução: quem constrói o app lê o inglês.
 
 - [How Nautilus Is Built](../technical/how-nautilus-is-built.md) (em inglês): a janela, o lado nativo e o host do Mirror, o que o app carrega e o que busca, e os três canais construídos da mesma fonte.
 - [Where a Turn Goes](../technical/where-a-turn-goes.md) (em inglês): do composer ao Pi e de volta, o contexto do Mirror, e por que o fim de um turno é mais longo que a resposta.
+- [Who Owns What](../technical/who-owns-what.md) (em inglês): o que o app pede ao Mirror Core, ao Pi, ao provedor do Claude e ao componente de voz, como, e onde a versão de cada um é fixada.

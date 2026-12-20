@@ -2,7 +2,7 @@
 
 # CV-019.DS-005 - The Technical Account
 
-**Status:** 🔵 In progress, 2026-12-20. The [plan](plan.md) is approved with its reader: a curious person or a first-time contributor (the Navigator, 2026-12-20). TS-1 built on the branch `cv-019-ds-005-technical`.
+**Status:** 🔵 Built, 2026-12-20, waiting for the Navigator's reading of the three pages. The [plan](plan.md) is approved with its reader: a curious person or a first-time contributor (the Navigator, 2026-12-20). TS-1 built on the branch `cv-019-ds-005-technical`.
 
 ## Outcome
 
@@ -59,3 +59,14 @@ the turn journal's phases across Pi's file, the app's ledger and the Mirror conv
   Conversations; the page follows the second, which agrees with the guide's page on what stays on the machine.
 
 The Portuguese index gained the link, by hand. 196 manual tests pass; none of the Portuguese is behind.
+
+## US-3, 2026-12-20
+
+`technical/who-owns-what.md`, read from `host.mjs`, `mirror_host_bridge.rs`, `mirror_learning.rs`, `journey_briefing.rs`, `runtime_channel.rs`,
+`pi_install.rs`, `pi_auth.rs`, `anthropic_provider.rs` and `voice_transcription.rs`: what the app asks of the Mirror Core (the host's named
+calls, a briefing read through the Core and written by the embedded `mirror` command, learning in a second host), of Pi (install against the
+lockfile, RPC runs, models, context stats, compaction, sign-in through a helper that keeps nothing), of the Claude provider and of the
+voice component, and where each version is fixed. It closes the capability's open question: `technical/` carries the Core boundary, as this
+page, and links out for the Core itself. The one claim from a document alone (a Core change reaches the app by a new pin, `AGENTS.md`) is
+marked in the header. 199 manual tests pass; none of the Portuguese is behind. All three pages are built; the gate waits for the
+Navigator's reading on GitHub, which needs the branch pushed, and then the merge, which is his word.
