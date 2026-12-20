@@ -322,7 +322,7 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR393](rs040-chambers/cr393-call-the-extensions-chambers-in-settings.md) | RS040 | Call the Extensions Chambers in Settings | done | Navigator | merge `fdbd0779` |
 | — | [CR394](rs040-chambers/cr394-journey-memory-as-a-view-beside-field-and-canvas.md) | RS040 | Journey Memory as a View Beside Field and Canvas | done | Navigator | merge `388075d7` (code `f151e187`) |
 | — | [CR395](rs040-chambers/cr395-group-the-journeys-views-as-maps.md) | RS040 | Group the Journey's Views as Maps | done | Navigator | merge `1bbba8ee` |
-| — | [CR396](rs040-chambers/cr396-write-and-render-the-canvas-in-html.md) | RS040 | Write and Render the Canvas in HTML | captured | Navigator | none yet |
+| — | [CR396](rs040-chambers/cr396-write-and-render-the-canvas-in-html.md) | RS040 | Write and Render the Canvas in HTML | in_progress | Navigator | branch `cr396-canvas-in-html` (`8f85bf42`), awaiting validation |
 | — | [CR397](rs040-chambers/cr397-teach-the-canvas-to-the-agent-by-an-idempotent-message.md) | RS040 | Teach the Canvas to the Agent by an Idempotent Message | captured | Navigator | none yet |
 | — | [CR398](rs041-attention-and-unread/cr398-keep-an-unread-mark-on-each-conversation.md) | RS041 | Keep an Unread Mark on Each Conversation | captured | Navigator | none yet; decisions pending |
 | — | [CR399](rs041-attention-and-unread/cr399-show-how-many-conversations-of-a-journey-are-unread.md) | RS041 | Show How Many Conversations of a Journey Are Unread | captured | Navigator | none yet; decisions pending |
