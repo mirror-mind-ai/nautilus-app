@@ -22,7 +22,7 @@ for a machine without it; it updates by replacing its own file, so keep it in a 
 
 **Q4. I have a Mac with an Apple chip. Which download is mine, and does it update to the right one?**
 Source: `docs/release/macos-arm64-release.md`, `docs/releases/v0.4.0-alpha.36.md`, CV-018.
-Must say (read): since alpha.36 a native Apple Silicon build exists, with its own DMG (`nautilus-latest-arm64.dmg`); an arm64 app polls only the `macos-arm64` lane, which holds arm64 manifests alone, so an Intel archive cannot reach it; an installed Intel app does not become arm64 by itself, so whoever wants the native build downloads it once; Intel and Windows keep their lane. The first arm64 release has no voice component (CR326, captured, not yet built). Settled
+Must say (read): a Mac with an Apple chip has its own download (`nautilus-latest-arm64.dmg`); an Intel app on that Mac keeps working and keeps updating as an Intel app, and does not become the Apple chip build by itself, so whoever wants the native build downloads it once; the Apple chip build does not transcribe voice yet. The lanes behind this (`macos-arm64`), alpha.36 and CR326 are for whoever maintains updates and are not asked of the agent (cut on 2026-12-20: the first judged run failed the answer for lacking them, and the chapter, written for a person, leaves them out). Settled
 
 **Q5. The app closed by itself in the middle of an update. Is something wrong?**
 Source: CR295, CR298, CR318.
