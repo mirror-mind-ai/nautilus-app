@@ -42,5 +42,5 @@
  └─ 🟡 DS-005 · Specific Conversations and Carrying the Thread
 
 🔵 CV-019 · The Nautilus Manual · em andamento · DS-001 a DS-004, DS-006 e DS-007 no main, próximas DS candidatas
- └─ 🟡 DS-005 · The Technical Account
+ └─ 🟡 DS-005 · The Technical Account · plano proposto, uma decisão sua (o leitor)
 ```
