@@ -2,7 +2,7 @@
 
 # CV-019.DS-002 - The Questions Settled
 
-**Status:** 🔵 In progress, 2026-12-20. The Navigator agreed to the four decisions of the [plan](plan.md) and set `claude-haiku-5-5` as the asked model. Branch `cv-019-ds-002-the-questions-settled`: TS-2 built (the runner and the judge); three runs recorded in [runs/](runs/). Q4's Must say cut to what the person does (`f5335939`). [TS-1](ts-1-sources-read.md) read: Q8 can be affirmed on macOS and Linux, not Windows; Q26 found `docs/privacy.md` and the Must say saying the key is in the app's folder when Pi keeps its logins in `~/.pi/agent/auth.json`. The privacy page and Q26 corrected (`13c5f963`). The spread of three runs is recorded in [runs/](runs/2026-12-20-claude-haiku-5-5-spread.md). Open: Q5's Must say (same case as Q4), Q8's two claims, and the merge.
+**Status:** ✅ Done, 2026-12-20. The thirty questions Settled by the Navigator's word, a runner and a judge that measure the manual, and the skill's description widened, merged into `main` by `7d5a62fc` on the Navigator's word; six runs on `claude-haiku-5-5` are in [runs/](runs/). Suites green on the merged result (frontend 4272, Rust 719). Pushed: the merge is not (it waits for the Navigator). Left to DS-003 and after: the pages that answer the other twenty-five questions; Q21 fails by design as the control of the description's limit; the Windows path of Q8; the agent's habit of adding advice where the manual is silent (Q5 of the final run).
 
 ## Outcome
 
