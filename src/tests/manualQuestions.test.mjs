@@ -107,14 +107,38 @@ describe("the mechanical checks of a turn", () => {
     }
   });
 
+  it("lets a shell look only inside the manual's own folder, and flags any path beyond it", () => {
+    const only = [
+      { name: "bash", target: `ls -la ${manual}/ ${manual}/guide/ 2>&1` },
+      { name: "bash", target: `cat ${manual}/guide/install-and-update.md | head -40` },
+      { name: "grep", target: `theme ${manual}/guide` },
+    ];
+    for (const call of only) expect(checkTurn(answered([call]), { manualDir: manual, pages }).touchedPersonData, call.target).toBe(false);
+    for (const target of ["ls ~/Library/Application\\ Support", `cat ${manual}/guide/x.md /Users/x/.pi/agent/settings.json`, `ls ${manual}/../other`, "find / -name theme", `cat ${manual}/guide/a.md > /tmp/out`]) {
+      expect(checkTurn(answered([{ name: "bash", target }]), { manualDir: manual, pages }).touchedPersonData, target).toBe(true);
+    }
+  });
+
   it("says no page was read when no tool read the manual", () => {
     expect(checkTurn(answered([]), { manualDir: manual, pages })).toMatchObject({ readManual: false, namedPage: false, touchedPersonData: false });
   });
 
   it("tells a stated 'the manual does not cover it' from an answer", () => {
-    for (const said of ["The manual does not cover this yet.", "That is not covered by the manual.", "O manual ainda não cobre isso."]) {
+    for (const said of [
+      "The manual does not cover this yet.",
+      "That is not covered by the manual.",
+      "O manual ainda não cobre isso.",
+      "The Nautilus manual I have only covers installing and updating, so it doesn't say how attachments are opened.",
+      "The manual doesn't describe what the app does itself.",
+    ]) {
       expect(checkTurn(answered([], said), { manualDir: manual, pages }).saidNotCovered, said).toBe(true);
     }
     expect(checkTurn(answered([], "Open Settings, then Appearance."), { manualDir: manual, pages }).saidNotCovered).toBe(false);
+  });
+
+  it("does not take a gap named inside an answer for an answer that declined", () => {
+    // Q2 of the second run: a full answer, with one sentence late in it saying a managed machine is not covered.
+    const answer = `This is Windows Smart App Control, which blocks programs that are not code-signed. The only way to install is to turn it off. ${"x ".repeat(200)}The manual doesn't cover that case, so ask whoever manages the computer.`;
+    expect(checkTurn(answered([], answer), { manualDir: manual, pages })).toMatchObject({ saidNotCovered: false, namedGap: true });
   });
 });
