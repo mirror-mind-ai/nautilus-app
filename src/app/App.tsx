@@ -215,6 +215,7 @@ import { filesInPaste, pastedImageRefusal } from "../domain/pastedImage";
 import { listenForFileAttachments } from "./fileAttachmentDrop";
 import { JourneyAltitudeSwitcher } from "./JourneyAltitudeSwitcher";
 import { JourneyAltitudeEmptyState } from "./JourneyAltitudeEmptyState";
+import { JourneyBriefingPanel } from "./JourneyBriefingPanel";
 import { JourneyDocumentationBrowser } from "./JourneyDocumentationBrowser";
 import { AriadOperationalObservatory } from "./AriadOperationalObservatory";
 import { TacticalJourneyWorkspace } from "./TacticalJourneyWorkspace";
@@ -1427,6 +1428,8 @@ export function App({ model }: AppProps) {
   // panel opens or the Journey changes under it, so a memory Mirror has just learned shows.
   const [journeyMemoryRead, setJourneyMemoryRead] = useState<{ journeyId: string; status: JourneyMemoryPanelStatus; memories: JourneyMemory[]; truncated: boolean; error?: string }>({ journeyId: "", status: "loading", memories: [], truncated: false });
   const [journeyMemoryReadNonce, setJourneyMemoryReadNonce] = useState(0);
+  // CR402: when the Journey's memory was last open, taken as the view is entered, so what came after is marked.
+  const [memoryVisitBaseline, setMemoryVisitBaseline] = useState<{ journeyId: string; at: string | undefined }>({ journeyId: "", at: undefined });
   const [conversationSegmentManifest, setConversationSegmentManifest] = useState<ConversationSegmentManifest>();
   const chapterEvidenceRepairRef = useRef<string | undefined>(undefined);
   const [conversationLoaded, setConversationLoaded] = useState(false);
@@ -3091,6 +3094,14 @@ export function App({ model }: AppProps) {
   // CR394: the Journey's memory is read while its view is shown, as the Canvas is.
   const memorySurfaceSelected = presentedAltitude === "operational"
     && presentedOperationalSurface === "memory";
+  // CR402: entering the view reads the visit before it and records this one. A first visit has none,
+  // so nothing is marked; leaving and coming back marks what arrived in between.
+  useEffect(() => {
+    if (!memorySurfaceSelected || !selectedJourney || !preferencesLoaded) return;
+    const journeyId = selectedJourney;
+    setMemoryVisitBaseline({ journeyId, at: recallJourneyView(journeyViewMemoryRef.current, journeyId)?.memoryVisitedAt });
+    setJourneyViewMemory((current) => rememberJourneyView(current, journeyId, { memoryVisitedAt: new Date().toISOString() }));
+  }, [memorySurfaceSelected, selectedJourney, preferencesLoaded]);
 
   useEffect(() => {
     if (!runtimeBindingReady || !selectedJourney || !registryLoaded) return;
@@ -3122,9 +3133,12 @@ export function App({ model }: AppProps) {
 
   const artifactsSurfaceSelected = presentedAltitude === "operational"
     && presentedOperationalSurface === "artifacts";
+  // CR401: the briefing is a view of its own; it is read when it or the Field is shown.
+  const briefingSurfaceSelected = presentedAltitude === "operational"
+    && presentedOperationalSurface === "briefing";
 
   useEffect(() => {
-    if (!runtimeBindingReady || !selectedJourney || !registryLoaded || !artifactsSurfaceSelected) return;
+    if (!runtimeBindingReady || !selectedJourney || !registryLoaded || (!artifactsSurfaceSelected && !briefingSurfaceSelected)) return;
     const journeyId = selectedJourney;
     let cancelled = false;
     setJourneyBriefingRead({ journeyId, status: "loading", content: "" });
@@ -3140,7 +3154,7 @@ export function App({ model }: AppProps) {
     return () => {
       cancelled = true;
     };
-  }, [selectedJourney, registryLoaded, runtimeBindingReady, artifactsSurfaceSelected, journeyBriefingReadNonce]);
+  }, [selectedJourney, registryLoaded, runtimeBindingReady, artifactsSurfaceSelected, briefingSurfaceSelected, journeyBriefingReadNonce]);
 
   // CV-017.DS-004: read where it is needed (a Journey not started, or a conversation with nothing in it)
   // and nowhere else, so a Journey being worked in pays nothing for it.
@@ -8612,26 +8626,34 @@ export function App({ model }: AppProps) {
                   onChange={setSelectedOperationalSurface}
                   disabled={altitudeSwitchDisabled}
                   extensions={extensions}
+                  compact={applicationLayout === "compact"}
                 />
               ) : null}
             </div>
           </div>
         </header>
 
+        {briefingSurfaceSelected ? (
+          <section id="operational-briefing-panel" className="journey-briefing-surface" role="tabpanel" aria-label="Journey Briefing">
+            <JourneyBriefingPanel
+              journeyId={selectedJourneyItem.id}
+              briefing={journeyBriefingRead.journeyId === selectedJourneyItem.id ? journeyBriefingRead.content : ""}
+              status={journeyBriefingRead.journeyId === selectedJourneyItem.id ? journeyBriefingRead.status : "loading"}
+              error={journeyBriefingRead.error}
+              language={selectedJourneyLanguage}
+              levelLine={panelLevelLine}
+              setUpAgain={briefingSetUpAgain}
+              onReload={() => setJourneyBriefingReadNonce((nonce) => nonce + 1)}
+            />
+          </section>
+        ) : null}
         {presentedAltitude === "operational" && presentedOperationalSurface === "artifacts" ? (
           <JourneyDocumentationBrowser
             journeyId={selectedJourneyItem.id}
             journeyName={selectedJourneyItem.name}
-            journeyBriefing={journeyBriefingRead.journeyId === selectedJourneyItem.id ? journeyBriefingRead.content : ""}
-            briefingStatus={journeyBriefingRead.journeyId === selectedJourneyItem.id ? journeyBriefingRead.status : "loading"}
-            briefingError={journeyBriefingRead.error}
-            journeyLanguage={selectedJourneyLanguage}
-            briefingLevelLine={panelLevelLine}
-            setUpAgain={briefingSetUpAgain}
             workspaceRoot={selectedJourneyItem.projectPath}
             homeDirectory={homeDirectory}
             storageChannel={runtimeChannel?.channel ?? "checking"}
-            onReloadBriefing={() => setJourneyBriefingReadNonce((nonce) => nonce + 1)}
             onTakeToComposer={takeFieldFileToComposer}
             composerRefusal={composerRefusalFor({
               threadReady: journeyThreadState.kind === "ready",
@@ -8683,6 +8705,7 @@ export function App({ model }: AppProps) {
               )}
               onOpenConversation={(_memory, target) => openJourneyMemoryConversation(target)}
               onReload={() => setJourneyMemoryReadNonce((nonce) => nonce + 1)}
+              previousVisitAt={memoryVisitBaseline.journeyId === selectedJourney ? memoryVisitBaseline.at : undefined}
             />
           </section>
         ) : null}

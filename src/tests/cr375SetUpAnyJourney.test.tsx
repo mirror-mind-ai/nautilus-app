@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { JourneyDocumentationSurface } from "../app/JourneyDocumentationBrowser";
+import { BriefingSurface as JourneyDocumentationSurface } from "./support/briefingSurface";
 import { JourneyThreadState } from "../app/JourneyThreadState";
 import { journeySetupOffer, levelCardVisible } from "../app/journeySetupOffer";
 import { checkBriefing } from "../domain/journeyBriefingCheck";

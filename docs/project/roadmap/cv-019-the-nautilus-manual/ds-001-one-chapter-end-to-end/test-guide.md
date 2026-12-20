@@ -14,11 +14,11 @@ with the repository out of reach, and reads the chapter on GitHub from the READM
 
 | Story | Test | Red before |
 |-------|------|-----------|
-| TS-1 | a turn built for a Journey carries `--skill` with the bundled skill's path and no other skill flag; a skill path outside the bundle's resources is refused by the constructor; the assertion on `mirror_runtime_skill_paths` is unchanged; a compaction and every other Pi invocation of the app carry no `--skill`; `--no-skills` is still on every turn | to write |
-| TS-2 | the bundle configuration of each channel still carries `mirror-host/` unchanged and adds the manual resource; the staged resource holds only `guide/`, `reference/`, `troubleshooting/` and `SKILL.md`; it holds no symlink; no relative link of a shipped page leaves the resource | to write |
-| TS-3 | `SKILL.md` has a valid name (`nautilus-manual`) and a description over the minimum that says what it does and when it applies; every path in its body exists in the staged resource | to write |
-| TS-4 | `AGENTS.md` names the rule; the first page opens with `covers:` naming files that exist | to write |
-| US-2 | every link of `docs/manual/index.md` and of the chapter resolves, and the chapter cites a source for each fact of Q2, Q3 and Q5 | to write |
+| TS-1 | the extension answers `resources_discover` with its own folder and registers nothing else; it is offered only when the resource holds `SKILL.md` beside it; a mediated turn names it beside the person's extensions; no turn carries `"--skill"`; the isolation test is unchanged | yes (3 red, `8634dab1`), green in `593216ac` |
+| TS-2 | the stable config maps `_skill/SKILL.md` and `_skill/extension.mjs` to the root of `nautilus-manual/`; it ships nothing else than them and the shipped parts; every shipped part that exists is declared; no symlink; no relative link leaves what ships; no channel overlay replaces an entry; the pinned runtime carries no manual; a cargo run finds the manual beside its executable, and the turn looks there | yes: 2 vitest and 2 Rust red, `dfd9e2d0`; the guards on symlinks, links and undeclared parts were seen failing on a temporary probe; green in `8f85d5fb` |
+| TS-3 | the name is `nautilus-manual` and Pi's rules hold; the description names install, update, Windows, Linux and macOS; every shipped page is indexed by a path that exists; the body asks to name the page and to say when the manual does not cover a question | yes (3 of 4 red), `48ef9404`; green in `25290d51` |
+| TS-4 | `AGENTS.md` holds the rule with the same commit and the **Manual** line; the protocol has "The Manual Line" with `none: <reason>` and the Pull Request case; every shipped page opens with `covers:` naming files that exist | yes (2 of 3 red), `70b06ea8`; green in `46673e02` |
+| US-2 | the README links the manual's index, which links the chapter; the chapter opens with `covers:` naming files that exist; every relative link resolves; the Linux floor, the PowerShell line, the four download addresses and the app's two sentences match their sources | yes (6 of 6 red), `48ef9404`; green in `25290d51` |
 
 ## Navigator Validation
 
@@ -37,5 +37,5 @@ not of the chapter. Then ask something the manual does not cover and see that th
 
 ## Pass and Fail
 
-Fail if any turn carries a skill other than the app's, if the shipped resource holds anything outside its four parts, if an
+Fail if any turn carries `--skill` or a skill other than the app's, if the shipped resource holds anything outside its five parts, if an
 answer states a fact the chapter does not contain, or if the isolation of any turn changed.

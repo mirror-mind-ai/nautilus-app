@@ -20,16 +20,16 @@ const switcher = (extensions: { agentField: boolean; agentCanvas: boolean }, val
 describe("CR394 the Journey Memory view", () => {
   it("is a tab after the Field and the Canvas, with its own panel and icon", () => {
     const html = switcher({ agentField: true, agentCanvas: true });
-    expect(html.match(/role="tab"/g)).toHaveLength(4);
-    expect(html).toMatch(/Conversation[\s\S]*Agentic Field[\s\S]*Agent Canvas[\s\S]*Journey Memory/);
+    expect(html.match(/role="tab"/g)).toHaveLength(5);
+    expect(html).toMatch(/Conversation[\s\S]*Field[\s\S]*Canvas[\s\S]*Memory/);
     expect(html).toContain('aria-controls="operational-memory-panel"');
     expect(html).toContain('data-icon="memory"');
   });
 
   it("is shown without any extension turned on, so the tabs are drawn for everyone", () => {
     const html = switcher(DEFAULT_APP_EXTENSIONS);
-    expect(html.match(/role="tab"/g)).toHaveLength(2);
-    expect(html).toContain("Journey Memory");
+    expect(html.match(/role="tab"/g)).toHaveLength(3);
+    expect(html).toContain("<span>Memory</span>");
     expect(normalizeJourneySurfaceSelection("operational", "memory", DEFAULT_APP_EXTENSIONS).operationalSurface).toBe("memory");
   });
 
@@ -61,8 +61,8 @@ describe("CR394 the Journey Memory view", () => {
   });
 
   it("opens like the Canvas: the counts in a quiet line and a reload that is always there", () => {
-    const html = view({ memories: [kept] });
-    expect(html).toMatch(/<header class="journey-memory-header"><p class="journey-memory-subject">1 decision<\/p><button[^>]*class="journey-memory-reload"[^>]*aria-label="Reload the memory"/);
+    const html = view({ memories: [kept], locale: "en-US" });
+    expect(html).toMatch(/<header class="journey-memory-header"><p class="journey-memory-subject">1 kept · since Nov 20, 2026<\/p><button[^>]*class="journey-memory-reload"[^>]*aria-label="Reload the memory"/);
     expect(view({ status: "loading" })).toMatch(/class="journey-memory-reload"[^>]*disabled=""/);
   });
 
@@ -74,11 +74,12 @@ describe("CR394 the Journey Memory view", () => {
 });
 
 describe("CR394 the view's drawing", () => {
-  it("drops the card: the view scrolls as one surface with the Canvas's inset, and memories are rows", () => {
+  it("drops the card: the view scrolls as one surface with the Canvas's inset, and memories are titles", () => {
     expect(cssSource).not.toMatch(/\.journey-memory-panel\s*\{/);
     expect(cssSource).toMatch(/\.journey-memory-view \{[^}]*overflow-y: auto;[^}]*padding: 1\.25rem 1\.5rem 2rem;/);
-    expect(cssSource).toMatch(/\.journey-memory-item \{[^}]*border-top: 1px solid[^}]*\}/);
-    expect(cssSource).not.toMatch(/\.journey-memory-item \{[^}]*border-radius/);
+    // CR402: the memories are titles on a board, not boxes; the only card-like surface left is none.
+    expect(cssSource).not.toMatch(/\.journey-memory-item\s*\{/);
+    expect(cssSource).not.toMatch(/\.journey-memory-column\s*\{[^}]*border-radius/);
   });
 
   it("shares the Canvas's reload control", () => {

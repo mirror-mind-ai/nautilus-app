@@ -6,7 +6,7 @@ import type { FieldPlace } from "./fieldHistory";
 // A place is a path, never a node, for the reason `fieldHistory` gives: the tree is read again.
 
 const ALTITUDES = ["operational", "tactical", "strategic"] as const;
-const OPERATIONAL_SURFACES = ["chat", "artifacts", "canvas", "memory", "ariad"] as const;
+const OPERATIONAL_SURFACES = ["chat", "briefing", "artifacts", "canvas", "memory", "ariad"] as const;
 
 /** Bounded like its neighbours in the preference file, so that it cannot grow without limit. */
 export const MAX_REMEMBERED_VIEW_JOURNEYS = 256;
@@ -23,6 +23,8 @@ export type RememberedJourneyView = {
   altitude?: (typeof ALTITUDES)[number];
   operationalSurface?: (typeof OPERATIONAL_SURFACES)[number];
   field?: RememberedFieldView;
+  /** CR402: when the person last had the Journey's memory open, so what came after can be marked. */
+  memoryVisitedAt?: string;
 };
 
 export type JourneyViewMemory = Readonly<Record<string, RememberedJourneyView>>;
@@ -90,8 +92,9 @@ function parseFieldView(value: unknown): RememberedFieldView | undefined {
   if (!Array.isArray(expandedPaths) || typeof previewExpanded !== "boolean") return undefined;
   if (!place || typeof place !== "object") return undefined;
   const { kind, relativePath } = place as Record<string, unknown>;
+  // CR401: a place remembered on the briefing, from before it left the Field, is read as the folder's root.
   const parsedPlace: FieldPlace | undefined = kind === "briefing"
-    ? { kind: "briefing" }
+    ? { kind: "node", relativePath: "" }
     : kind === "node" && (relativePath === "" || isWorkspacePath(relativePath))
       ? { kind: "node", relativePath: relativePath as string }
       : undefined;
@@ -111,11 +114,12 @@ export function parseJourneyViewMemory(value: unknown): JourneyViewMemory | unde
   const memory: Record<string, RememberedJourneyView> = {};
   for (const [journeyId, entry] of Object.entries(value as Record<string, unknown>)) {
     if (!journeyId.trim() || !entry || typeof entry !== "object" || Array.isArray(entry)) continue;
-    const { altitude, operationalSurface, field } = entry as Record<string, unknown>;
+    const { altitude, operationalSurface, field, memoryVisitedAt } = entry as Record<string, unknown>;
     const parsed: RememberedJourneyView = {
       ...(oneOf(ALTITUDES, altitude) ? { altitude: oneOf(ALTITUDES, altitude) } : {}),
       ...(oneOf(OPERATIONAL_SURFACES, operationalSurface) ? { operationalSurface: oneOf(OPERATIONAL_SURFACES, operationalSurface) } : {}),
       ...(parseFieldView(field) ? { field: parseFieldView(field) } : {}),
+      ...(typeof memoryVisitedAt === "string" && !Number.isNaN(Date.parse(memoryVisitedAt)) ? { memoryVisitedAt } : {}),
     };
     if (Object.keys(parsed).length > 0) memory[journeyId] = parsed;
     if (Object.keys(memory).length >= MAX_REMEMBERED_VIEW_JOURNEYS) break;

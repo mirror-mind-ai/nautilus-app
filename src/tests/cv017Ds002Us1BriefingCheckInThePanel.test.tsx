@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { JourneyDocumentationSurface } from "../app/JourneyDocumentationBrowser";
+import { BriefingSurface as JourneyDocumentationSurface } from "./support/briefingSurface";
 import { briefingCheckLines, checkBriefing } from "../domain/journeyBriefingCheck";
 import { withFixedSections } from "../domain/journeyWorkingAgreement";
 import type { DocumentationTree } from "../domain/journeyDocumentation";
@@ -40,9 +40,9 @@ const findings = (html: string) => {
 };
 
 describe("CV-017.DS-002.US-1: the briefing and what the check found", () => {
-  it("says it under the title, before the briefing itself", () => {
+  it("says it at the top of the document, before the briefing itself", () => {
     const html = render({ journeyBriefing: WHOLE });
-    const title = html.indexOf('<h2 class="journey-documentation-briefing-title">Journey Briefing</h2>');
+    const title = html.indexOf('<article class="journey-documentation-content journey-documentation-briefing">');
     const check = html.indexOf('<section class="journey-briefing-check" aria-label="What the check found">');
     const body = html.indexOf('class="journey-documentation-body content-markdown"');
     expect(title).toBeGreaterThan(-1);

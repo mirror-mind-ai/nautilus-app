@@ -10,6 +10,7 @@ export const journeySurfaceAvailability = Object.freeze({
   },
   operational: {
     chat: true,
+    briefing: true,
     artifacts: true,
     canvas: true,
     memory: true,
