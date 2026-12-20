@@ -2,7 +2,7 @@
 
 # CR396: Write and Render the Canvas in HTML
 
-**Status:** in_progress 2026-12-20; built on branch `cr396-canvas-in-html` (`f28aa2ac`), awaiting the Navigator's validation
+**Status:** done 2026-12-20; merge `a7bc8fc6`
 **Difficulty (estimated):** large, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** branch `cr396-canvas-in-html`, worktree `~/.cache/nautilus-cr396`
@@ -57,4 +57,10 @@ The Navigator approved the design below as recommended, with three answers: imag
 - `docs/privacy.md` says that the drawing's images are fetched from the addresses the agent wrote, without a referrer.
 
 Suites: vitest 489 files, 4224 tests; Rust 719 tests; `tsc` and build passed. Not seen running by the agent: whether WebKit runs the click listener or the fragment path answers, the height in a long canvas, the light themes.
+
+## Closed (2026-12-20)
+
+Closed on the Navigator's word after he validated the link opening in the browser, the last of the checks he ran; merged into `main` with `git merge --no-ff` as `a7bc8fc6`. The suite passed on the merged result (489 files, 4224 tests) and the build passed; the Rust suite passed before the merge (719 tests). One defect surfaced in validation and was fixed before closing: the links (see Built).
+
+Not reported as seen by the Navigator in this closing: the Parchment and other light themes, the redraw prompt naming the theme, a theme change redrawing the frame, View in Browser, and the click listener (the link opens by the fragment path in WebKit, which is the path that was built to work without it). Open for CR397: the theme and the variables reach the agent in the teaching and redraw messages, but nothing asks it to write the convention into `canvas-instructions.md`, so a redraw asked in plain chat does not carry it.
 

@@ -6,8 +6,7 @@
 | --- | --- |
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
 | **RS041 · Attention and Unread** | 🟡 3 CRs, todas captured · dificuldade ≈ média (2 pequenas, 1 média) · decisões a tomar na implementação |
-| **RS040 · Chambers** | 🔵 4 CRs: 2 done, CR396 in_progress, 1 captured · dificuldade ≈ média (1 pequena, 2 médias, 1 grande) · modelo decidido: a Journey Chamber com Field, Canvas, Memory e Briefing |
-| ↳　CR396 · Write and Render the Canvas in HTML | 🔵 in_progress · construída na branch, aguarda validação |
+| **RS040 · Chambers** | 🟡 4 CRs: 3 done, 1 captured · dificuldade ≈ média (1 pequena, 2 médias, 1 grande) · modelo decidido: a Journey Chamber com Field, Canvas, Memory e Briefing |
 | ↳　CR397 · Teach the Canvas to the Agent by an Idempotent Message | 🟡 captured · depois da CR396 |
 | **RS039 · Composer Improvements** | 🟡 2 CRs, todas captured · dificuldade ≈ média (1 pequena, 1 média) · o teclado do campo de mensagem |
 | **RS038 · Reading Past Conversations** | 🟡 2 CRs, todas captured · dificuldade ≈ média (2 médias) · ler capítulos e gerações anteriores |
