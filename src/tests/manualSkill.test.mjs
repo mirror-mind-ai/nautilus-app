@@ -41,6 +41,14 @@ describe("the nautilus-manual skill", () => {
     for (const word of ["install", "update", "Windows", "Linux", "macOS"]) expect(field("description"), word).toContain(word);
   });
 
+  it("routes a question about using the app, its features and settings, and says to read it first", () => {
+    // US-1, 2026-12-20: asked how to change the colour theme, the agent never opened the manual and searched
+    // the person's app data instead, because the description spoke only of installing, updating and failures.
+    const description = field("description");
+    for (const words of [/how to do something in it/, /features/, /settings/, /appearance/, /before searching the machine/i])
+      expect(description).toMatch(words);
+  });
+
   it("indexes every shipped page, by a path that exists in the resource", () => {
     const linked = [...body.matchAll(/\]\(([^)\s#]+)\)/g)].map(([, target]) => normalize(join(manualDir, target)));
     for (const path of linked) expect(existsSync(path), path).toBe(true);
@@ -52,5 +60,10 @@ describe("the nautilus-manual skill", () => {
   it("asks the agent to name the page it read and to say when the manual does not cover a question", () => {
     expect(body).toMatch(/name the page/i);
     expect(body).toMatch(/does not cover/i);
+  });
+
+  it("is the first place to look, and does not send the agent through the person's data when it has no page", () => {
+    expect(body).toMatch(/before searching the machine/i);
+    expect(body).toMatch(/do not look through the person's data/i);
   });
 });
