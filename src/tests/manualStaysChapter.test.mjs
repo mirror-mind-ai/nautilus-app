@@ -45,6 +45,10 @@ describe("the chapter on what stays on my machine", () => {
     for (const path of ["~/Library/Application Support/ai.mirrormind.nautilus/", "~/.local/share/ai.mirrormind.nautilus/"]) expect(chapter()).toContain(path);
   });
 
+  it("names no brand: the publisher stays unnamed in the manual, whose name is still being decided", () => {
+    expect(chapter()).not.toContain("Software Zen");
+  });
+
   it("gives no Windows path, since none was read", () => {
     expect(chapter()).not.toMatch(/AppData|%APPDATA%|C:\\/i);
   });
