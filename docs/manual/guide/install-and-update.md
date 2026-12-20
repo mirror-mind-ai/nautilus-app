@@ -62,6 +62,9 @@ The PowerShell line checks for it before downloading anything: when Smart App Co
 with nothing downloaded. The only way to install is to turn Smart App Control off (**Windows Security › App & browser
 control › Smart App Control settings › Off**). That applies to every program on the computer, not only to Nautilus.
 Read what that screen says before you change it: it is the one that states what turning it off means on this computer.
+Microsoft says recent Windows 11 updates let you turn it back on in the same screen once Nautilus is installed; on an
+older Windows, turning it back on needs a reset or a reinstall
+([Microsoft's Smart App Control FAQ](https://support.microsoft.com/en-us/topic/what-is-smart-app-control-285ea03d-fa88-4d56-882e-6698afdb7003)).
 While Windows is still evaluating whether to turn Smart App Control on, it blocks nothing, and the line goes on.
 
 ## Linux (Preview)
