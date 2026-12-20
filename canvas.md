@@ -23,7 +23,19 @@
  ├─ 🟡 DS-002 · Signed macOS Release Runner
  └─ 🟡 DS-003 · Notarized Artifact Verification and Promotion
 
-🟡 CV-015 · Personas Beside Journeys · de volta ao design · DS-001 é o desenho no papel
+🟡 CV-015 · Personas Beside Journeys · planejado · 4 mudanças do Core a autorizar
+ ├─ 🟡 DS-001 · One Persona, End to End · plano a escrever, 5 decisões a confirmar
+ │   ├─ 🟡 TS-1 · One Subject Module on Each Side · planejada
+ │   ├─ 🟡 TS-2 · The Core Holds a Persona Conversation · aguarda sua autorização do Core
+ │   ├─ 🟡 TS-3 · The Core Reaches the App Through a Dev Pin · planejada, depende da TS-2
+ │   ├─ 🟡 TS-4 · Provision a Persona Conversation · planejada
+ │   ├─ 🟡 TS-5 · Run and Settle a Persona Turn · planejada
+ │   ├─ 🟡 TS-6 · Prove the Fences · planejada
+ │   └─ 🟡 US-1 · Talk With a Persona From the Personas Tab · planejada
+ ├─ 🟡 DS-002 · The Desk
+ ├─ 🟡 DS-003 · The Role Knows the Territory
+ ├─ 🟡 DS-004 · The Persona's Views
+ └─ 🟡 DS-005 · Specific Conversations and Carrying the Thread
 
 🔵 CV-019 · The Nautilus Manual · em andamento · DS-001 e DS-002 no main, próximas DS candidatas
  ├─ 🟡 DS-003 · The User Guide · plano proposto, quatro decisões suas
