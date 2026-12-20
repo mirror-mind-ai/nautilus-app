@@ -72,3 +72,16 @@ changes from run to run, as in TS-1 and TS-2.
 
 **What this does not show.** No dev app was opened, and no agent has read the chapter. One fact of the chapter has no source in
 the repository: "open the DMG and drag Nautilus to Applications", which is how a Tauri DMG is laid out but was not read here.
+
+## A Defect Found in the Dev Build (2026-12-20)
+
+The first run of US-1 failed: the agent answered from memory, and asked to list its skills it named 26 (`librarian`, `mm-*`) and not
+`nautilus-manual`. Pi's own loader said why: the description held ": " (`... Journey's work: how to install ...`), a nested mapping in
+YAML, so Pi refused the file ("Nested mappings are not allowed in compact mappings"). The tests had read the front matter with a regular
+expression, which cannot see that. A test now says no unquoted value holds a colon or a comment (red first), and the description was
+reworded (`3d0b0e0`-line commit on the branch; see the log).
+
+**Seen, outside the app, with the dev app's own Pi 1.4.0 in RPC mode and a scratch agent folder:** Pi's `loadSkillsFromDir` loads
+`nautilus-manual` with no diagnostic, and `get_commands` lists `skill:nautilus-manual` when only the manual's `extension.mjs` is passed.
+That shows the channel (extension, `resources_discover`, skill path) works in Pi 1.4.0. It does not show that a model, in a turn of the
+app, reads the skill: the second run of US-1 does.
