@@ -2,7 +2,7 @@
 
 # CV-019.DS-001.US-1 - The Agent Answers From the Manual
 
-**Status:** 🟡 Planned
+**Status:** ✅ Done. Validated by the Navigator in a dev build on 2026-12-20 (runs below); in `main` by the merge `495c5300`.
 **Type:** User Story
 
 ---

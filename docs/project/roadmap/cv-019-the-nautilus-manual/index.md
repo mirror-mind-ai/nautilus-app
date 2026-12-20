@@ -2,8 +2,8 @@
 
 # CV-019 - The Nautilus Manual
 
-**Status:** 🟡 Candidate. Captured from the Navigator on 2026-12-08; not planned. No branch or worktree
-exists yet: the first Delivery Story cuts `cv-019-the-nautilus-manual` from `origin/main`.
+**Status:** 🔵 In progress. Captured from the Navigator on 2026-12-08. DS-001 is done and in `main` (`495c5300`, 2026-12-20); the
+next Delivery Stories are candidates. Capability work lives on the branch `cv-019-the-nautilus-manual`.
 
 ## Outcome
 
@@ -79,7 +79,7 @@ the text is.
 
 | Code | Delivery Story | Outcome | Status |
 |------|----------------|---------|--------|
-| [CV-019.DS-001](ds-001-one-chapter-end-to-end/index.md) | One Chapter, End to End | One chapter in `docs/manual/`, packaged in the bundle, offered by the `nautilus-manual` skill, and a dev build answers three acceptance questions from it with the repository out of reach; the maintenance rule is in `AGENTS.md` and in the Change Request template from the first page | 🔵 Planned, in planning |
+| [CV-019.DS-001](ds-001-one-chapter-end-to-end/index.md) | One Chapter, End to End | One chapter in `docs/manual/`, packaged in the bundle, offered by the `nautilus-manual` skill, and a dev build answers three acceptance questions from it with the repository out of reach; the maintenance rule is in `AGENTS.md` and in the Change Request template from the first page | ✅ Done, `495c5300` |
 | CV-019.DS-002 | The Questions Settled | The thirty questions edited by the Navigator, each answer checked against its source, and a runner that asks them of a dev build | 🟡 Candidate |
 | CV-019.DS-003 | The User Guide | `guide/` and `reference/`, from `docs/product/`, the release notes and the Change Requests, until the shipped questions pass | 🟡 Candidate |
 | CV-019.DS-004 | Troubleshooting | `troubleshooting/`, from RS009, RS025 and the Change Requests of failure | 🟡 Candidate |

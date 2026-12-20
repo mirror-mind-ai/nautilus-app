@@ -2,7 +2,7 @@
 
 # CV-019.DS-001.TS-2 - The Manual as a Bundle Resource
 
-**Status:** ✅ Built on the branch (`8f85d5fb`), not yet in `main`. Placement approved by the Navigator on 2026-12-19.
+**Status:** ✅ Done. Built on the branch (`8f85d5fb`), in `main` by the merge `495c5300` (2026-12-20).
 **Type:** Technical Story
 
 ---

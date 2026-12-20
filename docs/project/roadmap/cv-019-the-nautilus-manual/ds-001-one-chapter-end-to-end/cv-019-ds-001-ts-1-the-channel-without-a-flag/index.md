@@ -2,7 +2,7 @@
 
 # CV-019.DS-001.TS-1 - The Channel Without a Flag
 
-**Status:** ✅ Built on the branch (`593216ac`), not yet in `main`
+**Status:** ✅ Done. Built on the branch (`593216ac`), in `main` by the merge `495c5300` (2026-12-20).
 **Type:** Technical Story
 
 ---

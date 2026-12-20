@@ -2,7 +2,7 @@
 
 # CV-019.DS-001.TS-4 - The Maintenance Rule
 
-**Status:** ✅ Built on the branch (`46673e02`), not yet in `main`
+**Status:** ✅ Done. Built on the branch (`46673e02`), in `main` by the merge `495c5300` (2026-12-20).
 **Type:** Technical Story
 
 ---

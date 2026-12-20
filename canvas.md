@@ -29,14 +29,7 @@
 
 🟡 CV-015 · Personas Beside Journeys · de volta ao design · DS-001 é o desenho no papel
 
-🟡 CV-019 · The Nautilus Manual · candidata · manual em inglês lido pelo agente e por pessoas
- ├─ 🔵 DS-001 · One Chapter, End to End · em andamento, plano aprovado
- │   ├─ 🔵 US-1 · O agente responde a partir do manual · passou nas perguntas, nos controles e em inglês; aguarda sua decisão de merge
- │   ├─ 🔵 US-2 · Uma pessoa lê o capítulo no GitHub · escrito na branch, falta a leitura no GitHub
- │   ├─ 🔵 TS-1 · O canal sem flag · construída na branch, nenhum bundle a carrega ainda
- │   ├─ 🔵 TS-2 · O manual como recurso do bundle · construída na branch, nenhum app aberto com ela
- │   ├─ 🔵 TS-3 · A skill nautilus-manual · construída na branch, nenhum agente a leu
- │   └─ 🔵 TS-4 · A regra de manutenção · construída na branch
+🔵 CV-019 · The Nautilus Manual · em andamento · DS-001 no main, próximas DS candidatas
  ├─ 🟡 DS-002 · The Questions Settled
  ├─ 🟡 DS-003 · The User Guide
  ├─ 🟡 DS-004 · Troubleshooting
