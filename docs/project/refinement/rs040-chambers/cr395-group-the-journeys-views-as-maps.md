@@ -2,7 +2,7 @@
 
 # CR395: Group the Journey's Views as Maps
 
-**Status:** in_progress 2026-12-20; built on branch `cr395-journey-views-as-maps` (`b65b7246`), awaiting the Navigator's validation
+**Status:** done 2026-12-20; merge `1bbba8ee` (code `b65b7246`)
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** branch `cr395-journey-views-as-maps`, worktree `~/.cache/nautilus-cr395`
@@ -81,4 +81,10 @@ The Navigator saw the single row in the compact layout: too many buttons, and no
 - The menu is drawn like the app's other menus (dark and light themes), under the button; a choice opens the view and closes it, Escape and a click outside close it, the arrows walk it, and the current view is checked. More is disabled with the tabs during work.
 
 The switcher is told the layout by the app (`compact`) and splits the row in a pure function, `splitOperationalRow`. Suite: 482 files, 4174 tests; `tsc` and build passed. Not seen running by the agent.
+
+## Closed (2026-12-20)
+
+Closed on the Navigator's word after he validated the single row and the compact More menu in the dev app. Merged into `main` with `git merge --no-ff` as `1bbba8ee`; the suite (482 files, 4174 tests) and the build passed on the merged result. The CR closed with a different shape from its title: the views are not grouped under Maps; they are one row with short names, in the order Conversation, Field, Canvas, Memory, Briefing, and the compact layout folds the tabs past the third behind More. The Maps chamber, as a visible group, waits for a second chamber.
+
+Not reported as seen by the Navigator in this closing: keyboard walk and Escape in the More menu, the light themes, and the extensions off in the compact layout. Settings keeps the long names until CR393.
 
