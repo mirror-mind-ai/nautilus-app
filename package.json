@@ -5,6 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "manual:translations": "node scripts/manual_translations.mjs",
     "manual:covers": "node scripts/manual_covers_check.mjs",
     "dev": "vite",
     "build": "tsc && vite build",
