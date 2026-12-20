@@ -13,6 +13,18 @@
 /** The prompts tell the agent exactly these names, so they are a contract and not a detail. */
 export const CANVAS_FILE_NAME = "canvas.md";
 export const CANVAS_INSTRUCTIONS_FILE_NAME = "canvas-instructions.md";
+/**
+ * CR396: the same drawing in HTML. When this file exists it is drawn in place of `canvas.md`,
+ * in a frame where nothing runs (`journeyCanvasHtml.ts`); otherwise the Markdown canvas is drawn.
+ */
+export const CANVAS_HTML_FILE_NAME = "canvas.html";
+
+/** Which of the two files was drawn is told by its name, so the transport carries no new field. */
+export type JourneyCanvasFormat = "markdown" | "html";
+
+function canvasFormatOf(relativePath: string): JourneyCanvasFormat {
+  return relativePath === CANVAS_HTML_FILE_NAME ? "html" : "markdown";
+}
 
 type CanvasPaths = {
   relativePath: string;
@@ -32,7 +44,7 @@ export type JourneyCanvasViewState =
   | { status: "error"; message: string }
   | (CanvasPaths & { status: "undrawn" })
   | (CanvasPaths & { status: "unavailable"; reason: string })
-  | (CanvasPaths & { status: "drawn"; content: string; drawnAt?: number });
+  | (CanvasPaths & { status: "drawn"; content: string; format: JourneyCanvasFormat; drawnAt?: number });
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -110,5 +122,5 @@ export function deriveJourneyCanvasView(canvas: JourneyCanvas): JourneyCanvasVie
 
   // `drawnAt` is the only temporal fact the view carries. There is deliberately no companion
   // field saying whether that moment is recent enough to trust, because the app cannot know.
-  return { ...paths, status: "drawn", content: canvas.content, drawnAt: canvas.modifiedAt };
+  return { ...paths, status: "drawn", content: canvas.content, format: canvasFormatOf(canvas.relativePath), drawnAt: canvas.modifiedAt };
 }

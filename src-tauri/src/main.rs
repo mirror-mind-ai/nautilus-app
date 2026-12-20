@@ -3151,6 +3151,9 @@ fn read_journey_document_at(journey_root: &Path, relative_path: &str) -> Result<
 /// no declared source list, and nothing for a Journey to get wrong before it can draw.
 const CANVAS_FILE_NAME: &str = "canvas.md";
 const CANVAS_INSTRUCTIONS_FILE_NAME: &str = "canvas-instructions.md";
+/// CR396: the same drawing in HTML. When it exists it is the one drawn, read under the same bounds;
+/// the app draws it in a frame where nothing runs.
+const CANVAS_HTML_FILE_NAME: &str = "canvas.html";
 
 /// Facts about the drawing, plus whether standing instructions exist. No freshness is reported,
 /// because without declared sources the app cannot know what would make a drawing stale and must
@@ -3172,10 +3175,10 @@ struct JourneyCanvas {
     modified_at: Option<u64>,
 }
 
-fn journey_canvas(status: &str, reason: Option<&str>, instructions_present: bool) -> JourneyCanvas {
+fn journey_canvas_at(file_name: &str, status: &str, reason: Option<&str>, instructions_present: bool) -> JourneyCanvas {
     JourneyCanvas {
         status: status.to_string(),
-        relative_path: CANVAS_FILE_NAME.to_string(),
+        relative_path: file_name.to_string(),
         instructions_relative_path: CANVAS_INSTRUCTIONS_FILE_NAME.to_string(),
         instructions_present,
         reason: reason.map(|value| value.to_string()),
@@ -3201,41 +3204,48 @@ fn canvas_instructions_present(workspace_root: &Path) -> bool {
 fn read_journey_canvas_at(journey_root: &Path) -> Result<JourneyCanvas, String> {
     let workspace_root = bounded_documentation_root(journey_root)?;
     let instructions_present = canvas_instructions_present(&workspace_root);
-    let canvas_path = workspace_root.join(CANVAS_FILE_NAME);
+    // CR396: an HTML canvas that exists is the drawing, readable or not; a Markdown canvas drawn in
+    // place of an unreadable one would show what the Journey replaced.
+    let html_path = workspace_root.join(CANVAS_HTML_FILE_NAME);
+    let (file_name, canvas_path) = if fs::symlink_metadata(&html_path).is_ok() {
+        (CANVAS_HTML_FILE_NAME, html_path)
+    } else {
+        (CANVAS_FILE_NAME, workspace_root.join(CANVAS_FILE_NAME))
+    };
 
     let symlink_metadata = match fs::symlink_metadata(&canvas_path) {
         Ok(value) => value,
-        Err(_) => return Ok(journey_canvas("undrawn", None, instructions_present)),
+        Err(_) => return Ok(journey_canvas_at(file_name, "undrawn", None, instructions_present)),
     };
     if symlink_metadata.file_type().is_symlink() {
-        return Ok(journey_canvas("unavailable", Some("symlink"), instructions_present));
+        return Ok(journey_canvas_at(file_name, "unavailable", Some("symlink"), instructions_present));
     }
     if !symlink_metadata.is_file() {
-        return Ok(journey_canvas("unavailable", Some("unsupported_type"), instructions_present));
+        return Ok(journey_canvas_at(file_name, "unavailable", Some("unsupported_type"), instructions_present));
     }
 
     let canonical = match crate::platform::canonicalize(&canvas_path) {
         Ok(value) => value,
-        Err(_) => return Ok(journey_canvas("undrawn", None, instructions_present)),
+        Err(_) => return Ok(journey_canvas_at(file_name, "undrawn", None, instructions_present)),
     };
     if !canonical.starts_with(&workspace_root) {
-        return Ok(journey_canvas("unavailable", Some("symlink"), instructions_present));
+        return Ok(journey_canvas_at(file_name, "unavailable", Some("symlink"), instructions_present));
     }
     let metadata = match canonical.metadata() {
         Ok(value) => value,
-        Err(_) => return Ok(journey_canvas("unavailable", Some("unreadable"), instructions_present)),
+        Err(_) => return Ok(journey_canvas_at(file_name, "unavailable", Some("unreadable"), instructions_present)),
     };
     if metadata.len() > DOCUMENT_PREVIEW_MAX_BYTES {
-        return Ok(journey_canvas("unavailable", Some("oversized"), instructions_present));
+        return Ok(journey_canvas_at(file_name, "unavailable", Some("oversized"), instructions_present));
     }
 
     let bytes = match fs::read(&canonical) {
         Ok(value) => value,
-        Err(_) => return Ok(journey_canvas("unavailable", Some("unreadable"), instructions_present)),
+        Err(_) => return Ok(journey_canvas_at(file_name, "unavailable", Some("unreadable"), instructions_present)),
     };
     let content = match String::from_utf8(bytes) {
         Ok(value) => value,
-        Err(_) => return Ok(journey_canvas("unavailable", Some("invalid_utf8"), instructions_present)),
+        Err(_) => return Ok(journey_canvas_at(file_name, "unavailable", Some("invalid_utf8"), instructions_present)),
     };
 
     Ok(JourneyCanvas {
@@ -3243,7 +3253,7 @@ fn read_journey_canvas_at(journey_root: &Path) -> Result<JourneyCanvas, String> 
         content: Some(content),
         size_bytes: Some(metadata.len()),
         modified_at: documentation_modified_at(&metadata),
-        ..journey_canvas("drawn", None, instructions_present)
+        ..journey_canvas_at(file_name, "drawn", None, instructions_present)
     })
 }
 
@@ -11960,7 +11970,7 @@ mod tests {
         write_durable_projection_at, JourneyProjectionPersistenceState, PiSessionContextSnapshot,
         RegistryAuthorityInspection, RunAuthority, TerminalState, TurnCorrelation, JOURNEY_REGISTRY_FILE, FILE_ATTACHMENT_MAX_FILES,
         DOCUMENT_PREVIEW_MAX_BYTES, IMAGE_PREVIEW_MAX_BYTES, documentation_preview_kind,
-        read_journey_canvas_at, CANVAS_FILE_NAME, CANVAS_INSTRUCTIONS_FILE_NAME,
+        read_journey_canvas_at, CANVAS_FILE_NAME, CANVAS_HTML_FILE_NAME, CANVAS_INSTRUCTIONS_FILE_NAME,
     };
     use std::collections::HashSet;
 
@@ -16668,6 +16678,42 @@ mod tests {
         assert!(canvas.instructions_present);
         let serialised = serde_json::to_string(&canvas).unwrap();
         assert!(!serialised.contains("pendencias"));
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    /// CR396: the HTML canvas is drawn when it exists, and the Markdown canvas otherwise.
+    #[test]
+    fn draws_canvas_html_when_it_exists_and_canvas_md_otherwise() {
+        let directory = test_root("canvas-html");
+        fs::create_dir_all(&directory).unwrap();
+        fs::write(directory.join(CANVAS_FILE_NAME), "# Markdown").unwrap();
+
+        let markdown = read_journey_canvas_at(&directory).unwrap();
+        assert_eq!(markdown.relative_path, CANVAS_FILE_NAME);
+        assert_eq!(markdown.content.as_deref(), Some("# Markdown"));
+
+        fs::write(directory.join(CANVAS_HTML_FILE_NAME), "<h1>HTML</h1>").unwrap();
+        let html = read_journey_canvas_at(&directory).unwrap();
+        assert_eq!(html.status, "drawn");
+        assert_eq!(html.relative_path, CANVAS_HTML_FILE_NAME);
+        assert_eq!(html.content.as_deref(), Some("<h1>HTML</h1>"));
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    /// An HTML canvas that cannot be read is reported with its own name and reason. The Markdown
+    /// canvas is not drawn in its place, because that would show a drawing the Journey replaced.
+    #[test]
+    fn reports_an_unreadable_canvas_html_without_falling_back_to_markdown() {
+        let directory = test_root("canvas-html-unreadable");
+        fs::create_dir_all(&directory).unwrap();
+        fs::write(directory.join(CANVAS_FILE_NAME), "# Markdown").unwrap();
+        fs::write(directory.join(CANVAS_HTML_FILE_NAME), vec![0x80, 0x81]).unwrap();
+
+        let canvas = read_journey_canvas_at(&directory).unwrap();
+        assert_eq!(canvas.status, "unavailable");
+        assert_eq!(canvas.relative_path, CANVAS_HTML_FILE_NAME);
+        assert_eq!(canvas.reason.as_deref(), Some("invalid_utf8"));
+        assert!(canvas.content.is_none());
         fs::remove_dir_all(directory).unwrap();
     }
 

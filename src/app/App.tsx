@@ -416,6 +416,7 @@ import { isUsageLimitRefusal, recordUsageLimitRefusal, recordUsageLimitsReading,
 import { lastModelCallAtOf, promptCacheReceiptOf, type PromptCacheReceipt } from "../domain/promptCacheNotice";
 import type { BriefingReadStatus } from "../domain/journeyBriefing";
 import { JourneyCanvasSurface } from "./JourneyCanvasSurface";
+import { openCanvasLink, openJourneyCanvasInBrowser } from "./journeyCanvasStorage";
 import {
   deriveJourneyCanvasView,
   type JourneyCanvas,
@@ -8671,9 +8672,12 @@ export function App({ model }: AppProps) {
             journeyBriefing={selectedJourneyItem.description}
             journeyLanguage={selectedJourneyLanguage}
             canvas={journeyCanvasView}
+            applicationTheme={applicationTheme}
             // Pre-fills the composer and goes there. Nothing is sent until the Navigator decides.
             onCompose={composeCanvasRequest}
             onReload={() => setJourneyCanvasReadNonce((nonce) => nonce + 1)}
+            onOpenInBrowser={() => void openJourneyCanvasInBrowser(selectedJourney).catch(() => undefined)}
+            onOpenLink={(url) => void openCanvasLink(url).catch(() => undefined)}
             reloading={journeyCanvasReloading}
           />
         ) : null}

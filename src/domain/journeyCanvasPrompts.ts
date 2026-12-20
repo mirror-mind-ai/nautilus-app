@@ -9,7 +9,8 @@
  * Nothing here runs an agent. The composer receives text and the Navigator decides.
  */
 
-import { CANVAS_FILE_NAME, CANVAS_INSTRUCTIONS_FILE_NAME } from "./journeyCanvas";
+import { CANVAS_FILE_NAME, CANVAS_HTML_FILE_NAME, CANVAS_INSTRUCTIONS_FILE_NAME } from "./journeyCanvas";
+import { CANVAS_THEME_VARIABLES, type CanvasTheme } from "./journeyCanvasHtml";
 import type { JourneyLanguage } from "./journeyLanguages";
 import { appTextLanguage } from "./journeyWorkingAgreement";
 
@@ -115,11 +116,62 @@ const drawingRulesPt = `Como desenhar:
 - Use apenas: títulos de nível um a três, listas com marcadores e numeradas, tabelas, código em bloco, citações, e negrito, itálico e código em linha. Não use links de nenhum tipo; eles aparecem como texto literal.
 - Não altere mais nada nesta Journey.`;
 
+/**
+ * CR396: what the composing surface knows that the agent cannot see: the theme the canvas is shown
+ * in, and which of the two canvas files is drawn now.
+ */
+export type CanvasPromptOptions = {
+  theme?: Pick<CanvasTheme, "family" | "label">;
+  drawnFile?: string;
+};
+
+/** The agent knows the theme, and how an HTML canvas is drawn so that it follows it. */
+function themeParagraph(theme: CanvasPromptOptions["theme"], portuguese: boolean): string {
+  if (!theme) return "";
+  const variables = CANVAS_THEME_VARIABLES.map((name) => `\`${name}\``).join(", ");
+  if (portuguese) {
+    return `
+
+Tema. O app mostra o canvas no tema ${theme.label}, um tema ${theme.family === "light" ? "claro" : "escuro"}, e a pessoa pode trocá-lo a qualquer momento. Um canvas em Markdown segue o tema sozinho.
+
+O canvas também pode ser mantido em HTML, num arquivo chamado exatamente \`${CANVAS_HTML_FILE_NAME}\`, na raiz desta Journey. Quando esse arquivo existe, a aba Canvas o mostra no lugar do \`${CANVAS_FILE_NAME}\`, num quadro isolado: nenhum script roda, nada vem da rede além de imagens (https: ou data:), estilos valem só num elemento \`<style>\` ou em atributos \`style\`, e os links abrem no navegador da pessoa. Escreva as cores com as variáveis do tema do app, cada uma com um valor de reserva para quando o arquivo for aberto num navegador (\`var(--mirror-text, #222)\`): ${variables}. Deixe o fundo da página transparente, para que apareça o do próprio app.`;
+  }
+  return `
+
+Theme. The app shows the canvas in its ${theme.label} theme, a ${theme.family} theme, and the person
+may change it at any time. A Markdown canvas follows the theme by itself.
+
+The canvas may also be kept in HTML, in a file named exactly ${CANVAS_HTML_FILE_NAME} at the root of
+this Journey. When that file exists the Canvas tab shows it in place of ${CANVAS_FILE_NAME}, inside an
+isolated frame: no script runs, nothing is loaded from the network except images (https: or data:),
+styles apply only from a \`<style>\` element or \`style\` attributes, and links open in the person's
+browser. Write its colours with the app's theme variables, each with a fallback for when the file is
+opened in a browser (\`var(--mirror-text, #222)\`): ${variables}. Leave the page background
+transparent, so the app's own shows through.`;
+}
+
+/** Drops the bullet that starts with `prefix`, however many lines it wraps over. */
+function withoutBullet(text: string, prefix: string): string {
+  return text.split(/\n(?=- )/).filter((block) => !block.startsWith(`- ${prefix}`)).join("\n");
+}
+
+/**
+ * CR396: redrawing `canvas.html` keeps the form and the rules about fact, names the HTML file, and
+ * drops the two bullets that only hold for Markdown (what the tab renders, and no links).
+ */
+function htmlRules(portuguese: boolean): string {
+  const form = portuguese ? withoutBullet(dashboardFormPt, "A aba só mostra") : withoutBullet(dashboardFormEn, "The tab shows only");
+  const rules = portuguese ? withoutBullet(drawingRulesPt, "Use apenas") : withoutBullet(drawingRulesEn, "Use only");
+  return `${form}
+
+${rules.split(CANVAS_FILE_NAME).join(CANVAS_HTML_FILE_NAME)}`;
+}
+
 function isPortuguese(language: JourneyLanguage | undefined): boolean {
   return language !== undefined && appTextLanguage(language) === "pt-BR";
 }
 
-export function composeCanvasTeachingPrompt(journeyName: string, briefing?: string, language?: JourneyLanguage): string {
+export function composeCanvasTeachingPrompt(journeyName: string, briefing?: string, language?: JourneyLanguage, options: CanvasPromptOptions = {}): string {
   if (isPortuguese(language)) {
     return `Quero que esta Journey, ${journeyName}, mantenha um desenho durável do que acontece nela, num arquivo chamado exatamente \`${CANVAS_FILE_NAME}\`, na raiz desta Journey. O Nautilus mostra esse arquivo numa aba Canvas. O app não dá sentido algum ao que você desenha ali: a forma é para nós dois decidirmos, não para o app.
 
@@ -133,7 +185,7 @@ Nada carrega esse arquivo automaticamente. Ele é lido quando eu peço um redese
 
 ${dashboardFormPt}
 
-${drawingRulesPt}`;
+${drawingRulesPt}${themeParagraph(options.theme, true)}`;
   }
   return `I want this Journey, ${journeyName}, to keep a durable drawing of what is happening in
 it, in a file named exactly ${CANVAS_FILE_NAME} at the root of this Journey.
@@ -160,31 +212,34 @@ job, not the app's. Tell me where you wrote it, so I know where to edit it later
 
 ${drawingRules}
 
-${languageRule(briefing, language)}`;
+${languageRule(briefing, language)}${themeParagraph(options.theme, false)}`;
 }
 
-export function composeCanvasRedrawPrompt(journeyName: string, briefing?: string, language?: JourneyLanguage): string {
+export function composeCanvasRedrawPrompt(journeyName: string, briefing?: string, language?: JourneyLanguage, options: CanvasPromptOptions = {}): string {
+  // CR396: the file drawn now is the one to rewrite; redrawing canvas.md under an HTML canvas would change nothing seen.
+  const html = options.drawnFile === CANVAS_HTML_FILE_NAME;
+  const file = html ? CANVAS_HTML_FILE_NAME : CANVAS_FILE_NAME;
   if (isPortuguese(language)) {
     return `Redesenhe o canvas desta Journey, ${journeyName}.
 
-Leia o \`${CANVAS_INSTRUCTIONS_FILE_NAME}\` na raiz desta Journey e siga-o. Depois reescreva o \`${CANVAS_FILE_NAME}\` inteiro, a partir dos arquivos atuais desta Journey.
+Leia o \`${CANVAS_INSTRUCTIONS_FILE_NAME}\` na raiz desta Journey e siga-o. Depois reescreva o \`${file}\` inteiro, a partir dos arquivos atuais desta Journey.
 
-Se o \`${CANVAS_INSTRUCTIONS_FILE_NAME}\` não existir, não adivinhe o que o desenho deve conter. Diga-me que ele falta, desenhe a partir do que o \`${CANVAS_FILE_NAME}\` já mostra, se ele existir, e pergunte-me o que deve entrar.
+Se o \`${CANVAS_INSTRUCTIONS_FILE_NAME}\` não existir, não adivinhe o que o desenho deve conter. Diga-me que ele falta, desenhe a partir do que o \`${file}\` já mostra, se ele existir, e pergunte-me o que deve entrar.
 
-${dashboardFormPt}
+${html ? htmlRules(true) : `${dashboardFormPt}
 
-${drawingRulesPt}`;
+${drawingRulesPt}`}${themeParagraph(options.theme, true)}`;
   }
   return `Please redraw the canvas for this Journey, ${journeyName}.
 
 Read ${CANVAS_INSTRUCTIONS_FILE_NAME} at the root of this Journey and follow it. Then rewrite
-${CANVAS_FILE_NAME} entirely, from this Journey's current files.
+${file} entirely, from this Journey's current files.
 
 If ${CANVAS_INSTRUCTIONS_FILE_NAME} does not exist, do not guess at what the drawing should hold.
-Tell me it is missing, draw from what ${CANVAS_FILE_NAME} already shows if it exists, and ask me
+Tell me it is missing, draw from what ${file} already shows if it exists, and ask me
 what belongs there.
 
-${drawingRules}
+${html ? htmlRules(false) : drawingRules}
 
-${languageRule(briefing, language)}`;
+${languageRule(briefing, language)}${themeParagraph(options.theme, false)}`;
 }

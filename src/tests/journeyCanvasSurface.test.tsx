@@ -20,6 +20,7 @@ const paths = {
 const drawnView: JourneyCanvasViewState = {
   ...paths,
   status: "drawn",
+  format: "markdown",
   content: "# Ritual mensal\n\nCiclo corrente de setembro.\n",
   drawnAt: Date.UTC(2026, 9, 1, 23, 38),
 };
@@ -115,8 +116,9 @@ describe("JourneyCanvasSurface", () => {
 
   it("carries the Journey's description into both prompts without displaying it", () => {
     // CV-017.DS-003.TS-3: the language the app keeps goes beside the description; the description still goes.
-    expect(canvasSurfaceSource).toContain("composeCanvasTeachingPrompt(journeyName, journeyBriefing, journeyLanguage)");
-    expect(canvasSurfaceSource).toContain("composeCanvasRedrawPrompt(journeyName, journeyBriefing, journeyLanguage)");
+    // CR396 added the theme and the file drawn as a fourth argument.
+    expect(canvasSurfaceSource).toContain("composeCanvasTeachingPrompt(journeyName, journeyBriefing, journeyLanguage, { theme })");
+    expect(canvasSurfaceSource).toContain("composeCanvasRedrawPrompt(journeyName, journeyBriefing, journeyLanguage, { theme, drawnFile: canvas.relativePath })");
     expect(render(drawnView)).not.toContain(BRIEFING);
     expect(render({ ...paths, instructionsPresent: false, status: "undrawn" })).not.toContain(BRIEFING);
   });
