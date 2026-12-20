@@ -13,7 +13,11 @@
     12,
     13,
     14,
-    15
+    15,
+    26,
+    27,
+    28,
+    29
   ],
   "pages": {
     "6": "guide/what-stays-on-my-machine.md",
@@ -24,6 +28,10 @@
     "12": "guide/journeys-and-conversations.md",
     "13": "guide/journeys-and-conversations.md",
     "14": "guide/journeys-and-conversations.md",
-    "15": "guide/journeys-and-conversations.md"
+    "15": "guide/journeys-and-conversations.md",
+    "26": "guide/settings.md",
+    "27": "guide/settings.md",
+    "28": "guide/settings.md",
+    "29": "guide/settings.md"
   }
 }
