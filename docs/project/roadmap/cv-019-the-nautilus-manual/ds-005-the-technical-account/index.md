@@ -27,3 +27,19 @@ resolve, only alphas with notes, no brand, linked from the index), except the li
 new `manualTechnicalPart.test.mjs` proves it on a throwaway manual (red first for the two readers), and proves what must stay out: not
 staged for the questions, not a resource of the bundle, not a page the Portuguese answers, not linked from the skill. No `technical/`
 page exists yet, so the structure test applies to it from US-1 on. 190 manual tests pass.
+
+## US-1, 2026-12-20
+
+`technical/how-nautilus-is-built.md`, read from the code (Cargo, `tauri.conf.json`, `runtime_channel.rs`, `mirror_host.rs`, `host.mjs`,
+`pin.json`, the channel script) and not from the record. Two things the code corrected, both shown to the Navigator:
+
+- **"The native shell is thin"** (`app-architecture.md`, "Architecture decision") does not describe the code: production Rust is about
+  23,000 lines against about 48,000 of TypeScript and CSS in the window, and it owns the processes, the registry of live Pi runs, the
+  record of each turn, the updater and the voice component. The page says what the native side holds and leaves out, and does not repeat
+  the phrase. The record stays untouched (Non-Goals); it is recorded here to be fixed in its own commit if the Navigator wants.
+- **The OpenRouter key in the Keychain** was the page's first draft, from a header comment in `main.rs`-era notes and `Cargo.toml`;
+  `openrouter_key.rs` (CR180) says the key moved to an owner-only file because an unsigned app cannot keep a Keychain identity. The page
+  says the file. The Claude sign-in is the Keychain's, and is Claude Code's, not the app's.
+
+The Portuguese index changed by hand (the English index gained the page), with a link to the English page, since `technical/` has no
+Portuguese. 193 manual tests pass; the drift check lists none behind.

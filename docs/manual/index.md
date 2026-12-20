@@ -39,6 +39,8 @@ What to do when a turn, an update or a Mirror home goes wrong.
 
 ## Technical
 
-How the app is built, for the people who build it. It stays on GitHub and is not carried by the app. Until it is
-written here, the architecture lives in
+How the app is built, for the people who build it. It stays on GitHub and is not carried by the app. The builders' record is
 [docs/architecture](https://github.com/mirror-mind-ai/nautilus-app/tree/main/docs/architecture).
+
+- [How Nautilus Is Built](technical/how-nautilus-is-built.md): the window, the native side and the Mirror host, what the app
+  carries and what it fetches, and the three channels built from one source.

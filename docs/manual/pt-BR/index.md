@@ -1,5 +1,5 @@
 ---
-source: 5f6397ff0e7bb93df6da916c0e56032ca586da8b0b3bbed05d7f99b1a779b122
+source: fbf5c782436f2aadcefa07a648e294fa8d9b4c619f48edb4a2f8dd995ef362e1
 ---
 
 [English](../index.md) · Português
@@ -35,4 +35,8 @@ O que fazer quando um turno, uma atualização ou um Mirror home dá errado.
 
 ## Técnico
 
-Como o app é construído, para quem o constrói. Fica no GitHub e não é carregado pelo app. Enquanto não for escrito aqui, a arquitetura vive em [docs/architecture](https://github.com/mirror-mind-ai/nautilus-app/tree/main/docs/architecture).
+Como o app é construído, para quem o constrói. Fica no GitHub e não é carregado pelo app. O registro dos construtores é [docs/architecture](https://github.com/mirror-mind-ai/nautilus-app/tree/main/docs/architecture).
+
+Estas páginas não têm tradução: quem constrói o app lê o inglês.
+
+- [How Nautilus Is Built](../technical/how-nautilus-is-built.md) (em inglês): a janela, o lado nativo e o host do Mirror, o que o app carrega e o que busca, e os três canais construídos da mesma fonte.
