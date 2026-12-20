@@ -2,7 +2,7 @@
 
 # RS040 - Chambers
 
-**Status:** active, CR393 to CR397, CR401 and CR402 done; the model was decided with the Navigator on 2026-12-19, in an exploration
+**Status:** closed 2026-12-20 by the Navigator, CR393 to CR397, CR401 and CR402 done; the model was decided with the Navigator on 2026-12-19, in an exploration
 
 ## Framing
 

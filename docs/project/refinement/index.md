@@ -62,6 +62,7 @@ referent when the plan was re-based on 0.3. DS-001's field check was retired, no
 - **RS036 narrowed to Pi and RS037 opened (2026-12-19, Navigator):** RS036 became Pi Fixes and Improvements (CR383 to CR387; CR381 dismissed, the Navigator saying it already works). RS037, Journey Fixes and Improvements, opened with CR382, moved from RS036.
 - **RS038 opened (2026-12-19, Navigator):** Reading Past Conversations, with CR388 (earlier chapters one at a time) and CR389 (the generations a reset leaves behind), both captured from the Navigator's request and read against the code.
 - **RS039 opened (2026-12-19, Navigator):** Composer Improvements, with CR391 (cancel with Escape) and CR392 (repeat earlier messages with the up arrow), both captured and read against the code.
+- **RS040 closed (2026-12-20, Navigator):** Chambers, with all seven of its CRs done: CR393 (the Journey Chamber in Settings, off by default), CR394 (the Memory as a view), CR395 (the views in one row, More in the compact layout), CR396 (the canvas in HTML), CR397 (the canvas teaching message, safe to send again), CR401 (the Briefing as a view) and CR402 (the Memory overview). A second chamber, and the Maps as a visible group, wait for the person who needs them.
 - **RS040 opened (2026-12-19, Navigator):** Chambers, with CR393 to CR397 (the extensions called chambers, Journey Memory as a view, the views named and grouped, the canvas in HTML, the canvas taught by an idempotent message), all captured and read against the code.
 - **CR403 closed (2026-12-20, Navigator):** another conversation of the same Journey opens as an arrival, with its loading shown and at its end; the cause was two rules that took the Journey as the unit (merge `9d1b5b80`, code `051ec8d7`; not released).
 - **CR401 closed (2026-12-20, Navigator):** the Journey Briefing is a view of its own, first among the Maps (merge `86a23433`).
@@ -259,7 +260,7 @@ executes work.
 | 37 | [RS037](rs037-journey-fixes-and-improvements/index.md) | Journey Fixes and Improvements | active |
 | 38 | [RS038](rs038-reading-past-conversations/index.md) | Reading Past Conversations | active |
 | 39 | [RS039](rs039-composer-improvements/index.md) | Composer Improvements | active |
-| 40 | [RS040](rs040-chambers/index.md) | Chambers | active |
+| 40 | [RS040](rs040-chambers/index.md) | Chambers | closed |
 | 41 | [RS041](rs041-attention-and-unread/index.md) | Attention and Unread | active |
 
 ## Change Requests
