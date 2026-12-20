@@ -4,7 +4,7 @@ How to install, use and understand Nautilus for Mirror, the desktop app where yo
 an agent that knows your Mirror.
 
 The manual is written once, in English, and read two ways: here on GitHub, and by the agent inside the app, which
-carries the guide, the reference and the troubleshooting pages of the version installed. Ask the agent in a
+carries the guide and the troubleshooting pages of the version installed. Ask the agent in a
 Conversation, in your own language, and it answers from these pages and names the one it read.
 
 English · [Português](pt-BR/index.md)
@@ -25,10 +25,6 @@ What a person does with the app, step by step.
   its folder, what the viewer shows, and pasted images.
 - [What the App Does and What the Core Does](guide/what-the-app-and-the-core-do.md): the app, the Mirror Core and Pi, and what
   each owns.
-
-## Reference
-
-What the app keeps and where, its settings, and what leaves the computer. Not written yet.
 
 ## Troubleshooting
 

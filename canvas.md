@@ -41,5 +41,4 @@
  ├─ 🟡 DS-004 · The Persona's Views
  └─ 🟡 DS-005 · Specific Conversations and Carrying the Thread
 
-🔵 CV-019 · The Nautilus Manual · todas as DS no main (DS-001 a DS-007) · falta fechar a capacidade, com a sua palavra
 ```

@@ -1,5 +1,5 @@
 ---
-source: 1ddf8d1762a0914ab85edba6480c9d38cf5e0c674f7d6d0d473839e88afbc400
+source: ac821dee55a4cb3f8011f65a0054c6812dfa7af724cff6d7e39670c5729e9bd0
 ---
 
 [English](../index.md) · Português
@@ -8,7 +8,7 @@ source: 1ddf8d1762a0914ab85edba6480c9d38cf5e0c674f7d6d0d473839e88afbc400
 
 Como instalar, usar e entender o Nautilus for Mirror, o app de desktop onde você trabalha nas suas Journeys do Mirror com um agente que conhece o seu Mirror.
 
-O manual é escrito uma vez, em inglês, e lido de duas formas: aqui no GitHub, e pelo agente dentro do app, que carrega as páginas do guia, da referência e da solução de problemas da versão instalada. Pergunte ao agente numa conversa, no seu idioma, e ele responde a partir dessas páginas e diz qual leu. Este índice e as páginas em português são para quem prefere ler aqui em português; o agente lê o inglês.
+O manual é escrito uma vez, em inglês, e lido de duas formas: aqui no GitHub, e pelo agente dentro do app, que carrega as páginas do guia e da solução de problemas da versão instalada. Pergunte ao agente numa conversa, no seu idioma, e ele responde a partir dessas páginas e diz qual leu. Este índice e as páginas em português são para quem prefere ler aqui em português; o agente lê o inglês.
 
 Todas as páginas do manual têm o seu par em português.
 

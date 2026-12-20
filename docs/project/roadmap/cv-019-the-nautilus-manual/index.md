@@ -2,7 +2,7 @@
 
 # CV-019 - The Nautilus Manual
 
-**Status:** 🔵 In progress. Captured from the Navigator on 2026-12-08. DS-001 (`495c5300`), DS-002 (`7d5a62fc`), DS-003 (`06baa776`), DS-004 (`2cad828e`), DS-006 (`e4cba126`) and DS-007 (`c0e35fb1`) and DS-005 (`295476f1`) are done and in `main`: every Delivery Story of the capability is built. The capability closes on the Navigator's word. Capability work lives on the branch `cv-019-the-nautilus-manual`.
+**Status:** ✅ Done, 2026-12-20, closed on the Navigator's word. Captured from the Navigator on 2026-12-08. All seven Delivery Stories are in `main`: DS-001 (`495c5300`), DS-002 (`7d5a62fc`), DS-003 (`06baa776`), DS-004 (`2cad828e`), DS-006 (`e4cba126`), DS-007 (`c0e35fb1`) and DS-005 (`295476f1`). The manual has guide, troubleshooting and technical parts; the reference part was dropped from the design (below). No release has carried the manual yet: the tag `v0.4.0-alpha.43` holds no `docs/manual`, so the agent of an installed app has it only from the first release cut from `main` after these commits. Capability work lived on the branch `cv-019-the-nautilus-manual` and on one branch per story.
 
 ## Outcome
 
@@ -29,11 +29,12 @@ them at the boundary.
 
 ## Design (proposed, to be confirmed by DS-001)
 
-- **One source, `docs/manual/`,** Markdown, navigable on GitHub from `index.md`. Four parts: `guide/`
-  (use), `reference/` (concepts, settings, paths per system, shortcuts), `troubleshooting/` (symptom,
-  cause, what to do) and `technical/` (the architecture as a user who wants to understand needs it;
-  `docs/architecture/` stays the builders' record).
-- **The essential part ships with the app.** `guide/`, `reference/` and `troubleshooting/` are
+- **One source, `docs/manual/`,** Markdown, navigable on GitHub from `index.md`. Three parts: `guide/`
+  (use), `troubleshooting/` (symptom, cause, what to do) and `technical/` (the architecture as a
+  person who wants to understand it needs it; `docs/architecture/` stays the builders' record). A
+  fourth, `reference/`, was in the first design and was dropped on 2026-12-20: the thirty acceptance
+  questions were answered without it, and its content (settings, where things live) went into the guide.
+- **The essential part ships with the app.** `guide/` and `troubleshooting/` are
   embedded in the bundle as a resource, beside `mirror-host/` (`scripts/mirror_host_pin.mjs`,
   `bundleConfig`), so the agent reads the manual of the version installed, not of `main`. `technical/`
   stays on GitHub.
@@ -80,7 +81,7 @@ the text is.
 |------|----------------|---------|--------|
 | [CV-019.DS-001](ds-001-one-chapter-end-to-end/index.md) | One Chapter, End to End | One chapter in `docs/manual/`, packaged in the bundle, offered by the `nautilus-manual` skill, and a dev build answers three acceptance questions from it with the repository out of reach; the maintenance rule is in `AGENTS.md` and in the Change Request template from the first page | ✅ Done, `495c5300` |
 | [CV-019.DS-002](ds-002-the-questions-settled/index.md) | The Questions Settled | The thirty questions edited by the Navigator, each answer checked against its source, and a runner that asks them of a dev build | ✅ Done, `7d5a62fc` |
-| [CV-019.DS-003](ds-003-the-user-guide/index.md) | The User Guide | `guide/` and `reference/`, from `docs/product/`, the release notes and the Change Requests, until the shipped questions pass | ✅ Done, `06baa776` |
+| [CV-019.DS-003](ds-003-the-user-guide/index.md) | The User Guide | `guide/`, from `docs/product/`, the release notes and the Change Requests, until the shipped questions pass | ✅ Done, `06baa776` |
 | [CV-019.DS-004](ds-004-troubleshooting/index.md) | Troubleshooting | `troubleshooting/`, from RS009, RS025 and the Change Requests of failure | ✅ Done, `2cad828e` |
 | [CV-019.DS-005](ds-005-the-technical-account/index.md) | The Technical Account | `technical/`, distilled from `docs/architecture/`, linking the builders' record instead of copying it | ✅ Done, `295476f1` |
 | [CV-019.DS-006](ds-006-the-manual-stays-true/index.md) | The Manual Stays True | The tests of the maintenance rule: links, files outside the index, paths that leave the shipped part, `covers:` against the diff, the checkable facts against the configurations, the acceptance questions run on a release build, and the check in `release:deploy prepare` | ✅ Done, `e4cba126` |
@@ -150,15 +151,25 @@ most, and the acceptance questions are the other net.
 
 ## Open Before Planning
 
-- Whether `docs/manual/` also becomes a published site, or stays GitHub-only (recommended: GitHub-only
-  until the content settles).
+- Whether `docs/manual/` also becomes a published site, or stays GitHub-only. **Decided 2026-12-20: GitHub-only,** until the content settles.
 - Whether `technical/` should carry the Core boundary page (what the app asks of the Core and Pi), or
-  only link out.
+  only link out. **Decided in DS-005: it carries it,** as `technical/who-owns-what.md`, and links out for the Core itself.
 - How the manual is versioned: the bundle carries its release's copy, and GitHub shows `main`; whether
-  GitHub also keeps a per-tag reading.
+  GitHub also keeps a per-tag reading. **Decided 2026-12-20: the tags are the per-version reading** (each release tag holds `docs/manual` as it was), and nothing more is built.
 
 - Whether a translation of a page that has not changed in English needs its hash refreshed when the
-  English is only reformatted (proposed: the hash covers the text with whitespace normalized).
+  English is only reformatted. **Decided in DS-007: the hash covers the text with whitespace normalized.**
+
+## Closing, 2026-12-20
+
+The Navigator closed the capability with three decisions: the `reference/` part leaves the design and the index; the manual stays
+GitHub-only, with the tags as the per-version reading; and the periodic reading, which no test can replace, is the Navigator's habit and
+not a story: every few releases, he reads the pages whose `covers:` changed most (`npm run manual:covers` lists what a branch touched), and
+the Portuguese pages he has not yet read. The checks that stay behind are the Manual line of the Change Request, `covers:` against the diff,
+the facts test, the acceptance questions as a regression on a release build, and the drift check of the translations; every one of them
+warns and none of them blocks. Candidates left open, none a story yet: the five small corrections of the hygiene list in the DS-005 close
+(README first line, `docs/release/linux-release.md`, "Settings → Voice" in the install dialog, "thin native shell" in `app-architecture.md`,
+the Keychain comment in `mirror_context.rs`), and a first release that carries the manual, which is its own act.
 
 ## Boundaries
 
