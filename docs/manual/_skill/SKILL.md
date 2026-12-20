@@ -10,6 +10,9 @@ they are the first place to look: read the page that matches the question before
 it in the person's language, and name the page you read. When no page covers the question, say that the manual
 does not cover it yet. Then do not look through the person's data, the app's folders or their files to work it out,
 and do not answer from memory as if the manual did; you may offer to investigate, and do so only if they say yes.
+When a page does cover it, answer what the page says and stop there: add no step, advice or offer the manual does not
+hold, and where the page ends, say that the manual does not say more instead of filling the gap from memory. Offer to
+investigate only when no page covers the question.
 The person's Mirror, their Journeys and their files are not described here.
 
 ## Pages
@@ -18,3 +21,16 @@ The person's Mirror, their Journeys and their files are not described here.
   Linux; Gatekeeper's Open Anyway, "Windows protected your PC" and Smart App Control; what the Linux AppImage needs
   (glibc, WebKitGTK, `fuse3`, `APPIMAGE_EXTRACT_AND_RUN=1`); what happens during an update, the app closing and
   reopening by itself, and "Install Nautilus again".
+- [What Stays on My Machine](guide/what-stays-on-my-machine.md): whether conversations are sent anywhere and the one update
+  request; what an uninstall leaves; where the app keeps its state (macOS and Linux); the Mirror home, "Create your Mirror"
+  and "Install Nautilus again".
+- [Journeys and Conversations](guide/journeys-and-conversations.md): Journey versus Conversation; which Conversation "turn ended"
+  belongs to in Activity; compacting one Conversation while another works; the Conversation's title as the header's headline;
+  what the app remembers of where you were in each Journey.
+- [Settings: Providers, Voice, Images and Language](guide/settings.md): connecting a model provider (Claude, others, the
+  OpenRouter key) and where each credential is kept; voice dictation and its audio; a Journey's custom image and its limits;
+  the language of a Journey's starting messages and canvas prompts.
+- [The Journey Field, formerly the Agentic Field](guide/the-journey-field.md): the Field tab and its viewer; Take to the Composer and Copy full path; opening a
+  file or its folder; images and text files in the viewer; images pasted into the composer.
+- [What the App Does and What the Core Does](guide/what-the-app-and-the-core-do.md): what Nautilus, the Mirror Core and Pi each
+  own; where to read about the Core.

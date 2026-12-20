@@ -83,6 +83,19 @@ function ask(node, args) {
   });
 }
 
+/** Every page of the guide, each under its name and without its covers: header: the text the agent could read. */
+export function readGuidePages(manualRoot) {
+  const dir = join(manualRoot, "guide");
+  const names = readdirSync(dir).filter((file) => file.endsWith(".md")).sort().map((file) => `guide/${file}`);
+  const text = names.map((name) => `<<< page: ${name} >>>\n${readFileSync(join(manualRoot, name), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "")}`).join("\n\n");
+  return { names, text };
+}
+
+/** The chapter a covered question is judged against: the one the map names, else the install chapter (Q1 to Q5). */
+export function manualPageFor(map, id) {
+  return map.pages?.[id] ?? "guide/install-and-update.md";
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   const get = (name, fallback) => (argv.includes(`--${name}`) ? argv[argv.indexOf(`--${name}`) + 1] : fallback);
@@ -94,15 +107,16 @@ async function main() {
   const bridge = resolve(get("bridge", join(homedir(), ".pi", "agent", "npm", "node_modules", "pi-claude-bridge")));
   const dir = join("docs", "project", "roadmap", "cv-019-the-nautilus-manual", "acceptance");
   const questions = parseQuestions(readdirSync(dir).filter((name) => name.endsWith(".md") && name !== "README.md").map((name) => ({ name, text: readFileSync(join(dir, name), "utf8") })));
-  const covered = JSON.parse(readFileSync(join(dir, "covered.json"), "utf8")).covered;
+  const coveredMap = JSON.parse(readFileSync(join(dir, "covered.json"), "utf8"));
+  const covered = coveredMap.covered;
   const data = JSON.parse(readFileSync(run, "utf8"));
-  const manual = readFileSync(join("docs", "manual", "guide", "install-and-update.md"), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
+  const { names, text: manualText } = readGuidePages(join("docs", "manual"));
   const graded = [];
   for (const result of data.results) {
     const question = questions.find((q) => q.id === result.id);
     const isCovered = covered.includes(result.id);
     let verdict = null;
-    if (isCovered && result.answer) verdict = readVerdict(await ask(node, judgeArgs({ piCli: resolve(piCli), bridge, model, prompt: judgePrompt({ question: question.question, mustSay: question.mustSay, answer: result.answer, manual, page: "guide/install-and-update.md" }) })));
+    if (isCovered && result.answer) verdict = readVerdict(await ask(node, judgeArgs({ piCli: resolve(piCli), bridge, model, prompt: judgePrompt({ question: question.question, mustSay: question.mustSay, answer: result.answer, manual: manualText, page: names.join(", ") }) })));
     const { grade, reasons } = gradeAnswer({ covered: isCovered, checks: result.checks, verdict });
     graded.push({ id: result.id, covered: isCovered, grade, reasons, verdict });
     console.log(`Q${result.id} ${isCovered ? "covered  " : "uncovered"} ${grade}${reasons.length ? `: ${reasons.join("; ")}` : ""}`);

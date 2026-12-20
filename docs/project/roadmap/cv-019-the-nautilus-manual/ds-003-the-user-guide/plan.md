@@ -81,5 +81,12 @@ a source that was read.
 
 ## Gate
 
-Every chapter's questions pass the judge in two runs; the Navigator has read each chapter; the thirty questions run with no covered
-question searching the machine; Q21 still fails, by design.
+The Navigator has read each chapter; the thirty questions, run once with the judge at the story's close, show no covered question
+searching the machine and no invented fact; a review does not block; Q21 still fails, by design.
+
+## Simplified on 2026-12-20 (the Navigator)
+
+"Estamos avançando muito devagar": the measure had become the work. From US-3 on, a chapter is checked by structure only
+(`manualGuideStructure.test.mjs`: listed in the index and the skill, `covers:` files exist, links resolve, every alpha named has
+release notes), its new questions run once without the judge, and the thirty run with the judge once, at the close of DS-003.
+Reading the sources before writing stays the work itself. Q26 to Q29 were the first chapter written this way.

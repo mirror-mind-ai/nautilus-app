@@ -59,8 +59,13 @@ const inside = (dir, target) => target === dir || target.startsWith(`${dir}/`);
 
 // A shell, grep or find that only looks inside the manual's folder reads the manual, not the person's data.
 function staysInManual(command, manualDir) {
-  const paths = command.split(/\s+/).map((token) => token.replace(/^["']|["']$/g, "")).filter((token) => /^[/~.]/.test(token) || token.includes("\\"));
-  return paths.every((path) => path === "/dev/null" || (inside(manualDir, path) && !path.split("/").includes("..")));
+  // After `cd <a folder of the manual>`, a relative path that does not climb out is inside it.
+  const tokens = command.split(/\s+/).map((token) => token.replace(/^["']|["']$/g, ""));
+  const cd = tokens.indexOf("cd");
+  const atManual = cd !== -1 && inside(manualDir, tokens[cd + 1] ?? "") && !tokens[cd + 1].split("/").includes("..");
+  // A Windows path has a drive or starts with a backslash; a backslash inside a pattern ("a\\|b") is not a path.
+  const paths = tokens.filter((token) => /^[/~.]/.test(token) || /^[A-Za-z]:\\/.test(token) || token.startsWith("\\"));
+  return paths.every((path) => path === "/dev/null" || (atManual && /^\.\/?(?!\.)/.test(path) && !path.split("/").includes("..")) || (inside(manualDir, path) && !path.split("/").includes("..")));
 }
 
 /** The checks a script can make of a turn. What the answer means is judged elsewhere. */

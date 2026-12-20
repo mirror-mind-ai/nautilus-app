@@ -1,12 +1,12 @@
 # Privacy
 
-Nautilus for Mirror is published by Software Zen. It is a desktop application that
+Nautilus for Mirror is published by the app's publisher. It is a desktop application that
 keeps your work on your own machine, and this page says exactly what leaves it.
 
 ## What we collect
 
 Nothing. The application has no telemetry, no analytics, no crash reporting and no
-account. Software Zen does not receive your Mirror, your conversations, your Journey
+account. the app's publisher does not receive your Mirror, your conversations, your Journey
 files, your prompts or your answers, and has no server that stores them.
 
 ## Where your data lives
@@ -30,9 +30,9 @@ file only you can read, in the application's folder. A Claude sign-in is kept by
 and the application only asks it whether you are signed in. The application keeps no other
 copy. Your prompts, your Mirror's context and the answers travel between
 your computer and the provider you chose, under that provider's terms and privacy policy.
-That traffic never passes through Software Zen.
+That traffic never passes through the app's publisher.
 
-## The one request of ours: updates
+## Our update host
 
 The application asks our update host, `updates.mirrormind.sh`, whether a newer version
 exists. That request carries the application's version and platform, and, like every web
@@ -41,10 +41,17 @@ It carries nothing about your Mirror, your conversations or your work. An update
 downloaded and installed only when you accept it, and the manifest we publish is signed,
 so what you install is what we published.
 
+## Installing the agent's engine
+
+The application installs its own copy of Pi, the agent's engine, and, when you connect
+Claude, its own copy of Claude Code. Both are downloaded from the npm registry, and every
+package is checked before it is used.
+
 ## Voice transcription
 
 When you dictate, the audio is transcribed on your machine by a local component. The
-audio is not sent to Software Zen or to a transcription service.
+audio is not sent to the app's publisher or to a transcription service. The component
+itself is downloaded from our update host, once, when you accept its installation.
 
 ## Images in a Journey's canvas
 

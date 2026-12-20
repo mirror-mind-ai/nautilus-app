@@ -4,7 +4,7 @@
 
 **Q6. Does Nautilus send my conversations anywhere?**
 Source: `docs/privacy.md`, `src-tauri/tauri.nautilus-update.conf.json`, `src-tauri/tauri.nautilus-arm64-update.conf.json`.
-Must say (read): no telemetry, analytics, crash reporting or account; conversations, Mirror and Journey files stay on the machine; prompts and context travel only to the model provider the person configured, under that provider's terms; the one request of the app is the update check at `updates.mirrormind.sh`, carrying version and platform. Settled 2026-12-08: the updater configs poll `updates.mirrormind.sh/nautilus/...`, and `updates.mirrormind.ai` appears in no configuration, only in `privacy.md` and in a test fixture of `SelfUpdatePanel.tsx`. `privacy.md` was wrong and is corrected in the same commit as this file. Settled
+Must say (read): no telemetry, analytics, crash reporting or account; conversations, Mirror and Journey files stay on the machine; prompts and context travel only to the model provider the person configured, under that provider's terms; the app's own requests go to its update host, `updates.mirrormind.sh`: the update check (version and platform) and, when the person installs voice transcription, the download of its component; it also downloads its own Pi, and Claude Code when Claude is connected, from the npm registry (corrected 2026-12-20, DS-003 US-3). Settled 2026-12-08: the updater configs poll `updates.mirrormind.sh/nautilus/...`, and `updates.mirrormind.ai` appears in no configuration, only in `privacy.md` and in a test fixture of `SelfUpdatePanel.tsx`. `privacy.md` was wrong and is corrected in the same commit as this file. Settled
 
 **Q7. If I uninstall Nautilus, do I lose my Mirror and my conversations?**
 Source: `docs/privacy.md`.
@@ -17,7 +17,7 @@ Must say (read): the app's state lives in the app-data folder of its identifier 
 
 **Q9. What is a Mirror home, and why does the app show "Create your Mirror"?**
 Source: `src/app/MirrorHomeSetup.tsx`, CV-010, CR318.
-Must say (read): the Mirror home is the one folder on the computer that holds the person's Journeys, Conversations and memory, and "nothing outside it is written"; the screen asks what the Mirror should call the person, a Mirror name and a folder, and appears when no home is bound; when a bound home can no longer be opened it says so and offers to create or open another; since CR318 an incomplete installation opens on "Install Nautilus again" instead, with the home untouched. Settled
+Must say (read): the Mirror home is the one folder on the computer that holds the person's Journeys, Conversations and memory, and "nothing outside it is written"; the screen asks what the Mirror should call the person, a Mirror name and a folder, and appears when no home is bound; when a bound home can no longer be opened it says so and offers to create or open another; an incomplete installation (CR318, which the page need not name) opens on "Install Nautilus again" instead, with the home untouched. Settled
 
 **Q10. What does the app do with an image I paste into the composer?**
 Source: CR304, CR305.

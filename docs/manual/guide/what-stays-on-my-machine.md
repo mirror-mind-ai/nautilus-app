@@ -1,0 +1,75 @@
+---
+covers:
+  - src-tauri/src/pi_install.rs
+  - docs/privacy.md
+  - src-tauri/tauri.nautilus-update.conf.json
+  - src-tauri/src/home_state.rs
+  - src/app/MirrorHomeSetup.tsx
+  - src/app/InstallationIncomplete.tsx
+  - src/domain/mirrorHomeCreation.ts
+---
+
+<!-- Claims that rest on docs/privacy.md alone, not checked against code: what the update host keeps in its logs, the canvas
+     images' requests, what an uninstall leaves, and the absence of telemetry (the source was searched for it, not audited). -->
+
+# What Stays on My Machine
+
+Nautilus keeps your work on your computer. This chapter says what leaves it, what an uninstall leaves behind, where the app
+keeps your Conversations, and what a Mirror home is. The privacy page it comes from is
+[docs/privacy.md](https://github.com/mirror-mind-ai/nautilus-app/blob/main/docs/privacy.md).
+
+## Does Nautilus send my conversations anywhere?
+
+Not to the app's publisher. Your Conversations, your Mirror and your Journey files stay on your computer. The app has no telemetry,
+no analytics, no crash reporting and no account, and the app's publisher has no server that stores your Mirror, your Conversations,
+your Journey files or your prompts.
+
+What leaves the computer:
+
+- **Your prompts, your Mirror's context and the answers travel to the model provider you connected** in Settings, under that
+  provider's own terms and privacy policy. That traffic does not pass through the app's publisher.
+- **The app's own requests go to its update host.** The update check asks `updates.mirrormind.sh` whether a newer version
+  exists. The request carries the app's version and platform and, as any web request does, the address it comes from, which the
+  host keeps in its ordinary server logs. It carries nothing about your Mirror or your work. An update is installed only when you
+  accept it.
+- **When you install voice transcription, its component is downloaded from the same host**, once, and only when you accept it.
+  Your recordings never leave the computer.
+- **The app installs its own Pi, the agent's engine, and, when you connect Claude, its own Claude Code**, downloading them from
+  the npm registry. Every package is checked before it is used, and no package script is run.
+
+A Journey's canvas the agent draws in HTML is shown in a frame where no script runs. It loads the images the drawing names, from
+whatever address the agent wrote, so those hosts receive an ordinary image request from your computer.
+
+## If I uninstall Nautilus, do I lose my Mirror and my Conversations?
+
+No. Uninstalling removes the program and not your data: your Mirror home, the app's own folder and Pi's folder stay where they
+were, so a later install finds them again. Deleting them is a separate act, done by you in your file manager.
+
+## Where are my Journeys' Conversations on disk?
+
+The app keeps its own working state for each Mirror home in its application-data folder, which is named after the app's
+identifier. For the release app the identifier is `ai.mirrormind.nautilus`, and for the development build it is
+`ai.mirrormind.nautilus.dev`.
+
+- macOS: `~/Library/Application Support/ai.mirrormind.nautilus/`
+- Linux: `~/.local/share/ai.mirrormind.nautilus/`
+
+Inside it, `homes/<home id>/` holds one folder per Mirror home the app has bound, and in it the state of your Journeys'
+Conversations, in folders such as `pi-sessions/`, `journey-threads/` and `dedicated-journey-conversations/`.
+
+This manual does not give the Windows path, because it has not been read on a Windows machine. And the folders named here are
+where the app keeps its state, not a statement of which one is the only record of what was said.
+
+## What is a Mirror home, and why does the app show "Create your Mirror"?
+
+A Mirror home is the folder on your computer that holds your Journeys, Conversations and memory. The first screen says: "Your
+Mirror keeps your Journeys, Conversations and memory in one folder on this computer. Nothing outside it is written."
+
+**Create your Mirror** appears when the app has no Mirror home bound. It asks two things, "What should your Mirror call you?" and
+"Your Mirror name", shows the folder it will make (by default under `~/Mirror Homes`), and offers **Create my Mirror**, **Create it
+in another folder…**, or, if you already have a home Nautilus made, **Open an existing Mirror home…**.
+
+If a home the app opened before can no longer be opened, the same screen says so and lets you create a new one or open another.
+
+If the installation itself is incomplete, the app opens on **Install Nautilus again** instead. Your Mirror home is not affected:
+its Journeys, Conversations and memory open as before once Nautilus is installed again.

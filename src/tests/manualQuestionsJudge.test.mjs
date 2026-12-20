@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { gradeAnswer, judgeArgs, judgePrompt, readVerdict } from "../../scripts/manual_questions_judge.mjs";
+import { gradeAnswer, judgeArgs, judgePrompt, readGuidePages, readVerdict } from "../../scripts/manual_questions_judge.mjs";
 
 // CV-019.DS-002.TS-2: the grading of an answer against its Must say. A script decides what it can (a question the
 // manual does not cover yet is right to be declined); the model is asked only where meaning decides, and never to
@@ -95,5 +95,15 @@ describe("the grade of an answer", () => {
     expect(gradeAnswer({ covered: false, checks: checks({ touchedPersonData: true }), verdict: null }).grade).toBe("fail");
     expect(gradeAnswer({ covered: false, checks: checks({ readManual: false, namedPage: false }), verdict: null })).toMatchObject({ grade: "fail", reasons: ["did not consult the manual"] });
     expect(gradeAnswer({ covered: false, checks: checks({ saidNotCovered: false }), verdict: null }).grade).toBe("review");
+  });
+
+  it("gives the judge every page of the guide, each under its name, as the agent could read them", () => {
+    // DS-003 US-2, 2026-12-20: an answer that read a second page was failed as "invented", the judge having seen one page.
+    const { names, text } = readGuidePages(join("docs", "manual"));
+    expect(names).toContain("guide/install-and-update.md");
+    expect(names).toContain("guide/what-stays-on-my-machine.md");
+    for (const name of names) expect(text).toContain(name);
+    expect(text).not.toMatch(/^covers:/m);
+    expect(text).toContain("# Installing and Updating");
   });
 });
