@@ -7,7 +7,7 @@
 | **Fila até o lançamento** | vazia · nenhuma ordem decidida |
 | **RS041 · Attention and Unread** | 🟡 3 CRs, todas captured · dificuldade ≈ média (2 pequenas, 1 média) · decisões a tomar na implementação |
 | **RS040 · Chambers** | 🔵 4 CRs: CR395 in_progress, 3 captured · dificuldade ≈ média (1 pequena, 2 médias, 1 grande) · modelo decidido: a câmara Maps com Briefing, Field, Canvas e Memory |
-| ↳　CR395 · Group the Journey's Views as Maps | 🔵 in_progress · construída na branch, aguarda validação |
+| ↳　CR395 · Group the Journey's Views as Maps | 🔵 in_progress · redesenhada como fileira única por uso, aguarda validação |
 | ↳　CR393 · Call the Extensions Chambers in Settings | 🟡 captured · a definição já decidida |
 | ↳　CR396 · Write and Render the Canvas in HTML | 🟡 captured · a segurança primeiro |
 | ↳　CR397 · Teach the Canvas to the Agent by an Idempotent Message | 🟡 captured · depois da CR396 |

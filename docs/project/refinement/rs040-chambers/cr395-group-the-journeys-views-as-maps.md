@@ -2,7 +2,7 @@
 
 # CR395: Group the Journey's Views as Maps
 
-**Status:** in_progress 2026-12-20; built on branch `cr395-journey-views-as-maps` (`7b45e450`), awaiting the Navigator's validation
+**Status:** in_progress 2026-12-20; built on branch `cr395-journey-views-as-maps` (`89a91054`), awaiting the Navigator's validation
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** branch `cr395-journey-views-as-maps`, worktree `~/.cache/nautilus-cr395`
@@ -62,4 +62,12 @@ The Navigator saw the first drawing and refused it: in the wide layout switching
 Redrawn so the connection is the shape itself: the row holds Conversation and the Maps tab; choosing Maps opens the chamber on the view the person last left it on (the Briefing on the first visit), and the four views hang from the open tab in a drawer that shares its background, fused at the corner where they meet; in the light themes one border runs around both. The drawer slides open quietly and respects reduced motion. Entering the chamber costs a second click; moving between views costs one, and the compact layout uses the same drawing with the drawer wrapping, no fold. The old caption, hairline and hover fold were removed. The RS040 model's sentence that Maps stays a caption while it is the only chamber is superseded by this, decided on the screen.
 
 Suite: 481 files, 4170 tests; `tsc` and build passed. Not seen running by the agent.
+
+### Iteration 2 (2026-12-20): the grouping dropped, one row ordered by use
+
+The Navigator saw the chamber tab with its drawer and said it was still not good, and asked to go back to a single row in the order Conversation, Field, Canvas, Memory, Briefing. Neither drawing that grouped the views paid for what it cost while Maps is the only chamber, so the row groups nothing: no caption, no chamber tab, no drawer. What the CR keeps from its request is the short names (Field, Canvas, Memory, Briefing, with Settings keeping the long ones until CR393) and an order by use, the Briefing, read least often, moving to the end. The persisted ids and panels do not change. The CSS of both earlier drawings was removed; the branch carries one commit, amended.
+
+Whether Maps is ever drawn as a group is left to the arrival of a second chamber; the title of this CR is kept for its history.
+
+Suite: 481 files, 4167 tests; `tsc` and build passed. Not seen running by the agent.
 
