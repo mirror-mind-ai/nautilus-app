@@ -36,3 +36,17 @@ tests of DS-006 still pass.
 
 Today it lists all eight as `missing`: that is the queue the three batches will empty. Until the first Portuguese page exists, every
 `prepare` will show eight lines, which is true and is the cost of not hiding the queue.
+
+## TS-2, 2026-12-20
+
+The rule is a bullet of `AGENTS.md` (beside the one that keeps the manual true): the pair is changed by hand in the same turn, the `source:`
+hash is taken again, a pair left behind warns and never blocks, and the Portuguese does not ship. The root `index.md` opens with
+`English · [Português](pt-BR/index.md)`, and `pt-BR/index.md` opens with `[English](../index.md) · Português`.
+
+**`pt-BR/index.md` is already written** (it was in US-1's list), because a door that leads nowhere is worse than none on GitHub. Its
+entries for pages not yet translated link to the English original and say "(em inglês)"; US-1 to US-3 turn each into a link to its
+Portuguese page as it appears (a link is not part of the hash, so that edit is not drift). The drift check now lists seven pages missing.
+
+Six tests in `manualTranslationRule.test.mjs`, four of them red first (the rule, the door and the Portuguese index did not exist). The two
+guards that pass from the start say what must stay true: no resource of the bundle names `pt-BR`, and no Portuguese file exists without an
+English pair. The bundle test already refused anything that is not a declared part, so `pt-BR/` could not ship by accident.

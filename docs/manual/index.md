@@ -7,6 +7,8 @@ The manual is written once, in English, and read two ways: here on GitHub, and b
 carries the guide, the reference and the troubleshooting pages of the version installed. Ask the agent in a
 Conversation, in your own language, and it answers from these pages and names the one it read.
 
+English · [Português](pt-BR/index.md)
+
 ## Guide
 
 What a person does with the app, step by step.
