@@ -15,14 +15,14 @@ export function judgeArgs({ piCli, bridge, model, prompt }) {
   return [piCli, "--mode", "json", "--no-session", "--no-approve", "--no-extensions", "--extension", bridge, "--no-tools", "--model", model, "-p", prompt];
 }
 
-export function judgePrompt({ question, mustSay, answer, manual }) {
+export function judgePrompt({ question, mustSay, answer, manual, page }) {
   return `You grade an answer a support agent gave about a desktop app. Judge only against the list of what a correct answer must say.
 
 Question: ${question}
 
 A correct answer must say: ${mustSay}
 
-The manual text below is what the agent could read. A detail in the answer that the manual says is supported, even when the list does not mention it.
+The manual text below is what the agent could read, from the page `${page}`; that is the page name, so an answer that cites it cites it rightly. A detail in the answer that the manual says is supported, even when the list does not mention it.
 <manual>
 ${manual}
 </manual>
@@ -102,7 +102,7 @@ async function main() {
     const question = questions.find((q) => q.id === result.id);
     const isCovered = covered.includes(result.id);
     let verdict = null;
-    if (isCovered && result.answer) verdict = readVerdict(await ask(node, judgeArgs({ piCli: resolve(piCli), bridge, model, prompt: judgePrompt({ question: question.question, mustSay: question.mustSay, answer: result.answer, manual }) })));
+    if (isCovered && result.answer) verdict = readVerdict(await ask(node, judgeArgs({ piCli: resolve(piCli), bridge, model, prompt: judgePrompt({ question: question.question, mustSay: question.mustSay, answer: result.answer, manual, page: "guide/install-and-update.md" }) })));
     const { grade, reasons } = gradeAnswer({ covered: isCovered, checks: result.checks, verdict });
     graded.push({ id: result.id, covered: isCovered, grade, reasons, verdict });
     console.log(`Q${result.id} ${isCovered ? "covered  " : "uncovered"} ${grade}${reasons.length ? `: ${reasons.join("; ")}` : ""}`);
