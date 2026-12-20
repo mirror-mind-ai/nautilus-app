@@ -32,6 +32,29 @@ npm run release:candidate -- --json \
 
 The inspection is read-only. It does not create a tag, build an artifact, publish a release, push, sign, notarize or mutate remote state.
 
+## The manual, before a release
+
+The manual in `docs/manual/` is carried by the build, so the release carries the manual of its own tag. This step is by hand, once per
+release, before `prepare`; it blocks nothing, and what it finds is read by the Navigator.
+
+```bash
+npm run manual:covers
+PI="$HOME/Library/Application Support/ai.mirrormind.nautilus.dev/pi/pi-<version>/node_modules/@earendil-works/pi-coding-agent/dist/cli.js"
+NODE="$PWD/.mirror-host/runtime/darwin-x64/node/bin/node"
+"$NODE" scripts/manual_questions_run.mjs --pi-cli "$PI" --node "$NODE"
+"$NODE" scripts/manual_questions_judge.mjs --run <the run's .json> --pi-cli "$PI" --node "$NODE"
+```
+
+- **`npm run manual:covers`** lists the pages whose `covers:` files the release changed while no page that covers them changed. It names
+  pages to look at; a page that is right and unchanged is fine, and `src-tauri/src/main.rs` always names two.
+- **The thirty-one questions** are asked of the dev build's Pi, one conversation each, with the staged manual and no `MIRROR_*`, `DB_PATH`
+  or `PI_*` variable of the person's; the login is the only thing taken from `HOME`. A run takes about five minutes.
+- **A failure is the manual's.** Q31 is the control: the agent must say the manual does not cover a function the app does not have. Read
+  every review that names an invented fact; a review that asks for a Change Request number, a file name or a detail the person need not
+  read is the judge's habit and not a defect. The same invented fact in two runs is a page to correct before the release.
+- **`release:deploy prepare` lists on its own** the Change Requests the release note names that have no Manual line, from CR396 on, in the
+  confirmation. It stops nothing.
+
 ## Build and verify
 
 The user-channel build is updater-enabled and signed. It overlays `src-tauri/tauri.alpha-update.conf.json` and requires the trusted updater key at `$HOME/.mirror-desktop-updater/alpha/updater.key` or the path named by `MIRROR_DESKTOP_UPDATER_SIGNING_KEY`; it has no unsigned fallback.

@@ -60,3 +60,10 @@ and seen failing.
 
 Limits: it checks that a number and a host agree with their source, not that the sentence around them is true; it does not read Windows paths
 (none are in the manual) nor the versions in the guide's install steps.
+
+## TS-4, 2026-12-20
+
+`docs/release/versioned-macos-release.md` gains "The manual, before a release", before "Build and verify": by hand, once per release,
+`npm run manual:covers`, then the runner and the judge on the dev build, a failure being the manual's, Q31 the control, a review that names
+an invented fact read and the others left as the judge's habit; and what `prepare` lists on its own. `manualReleaseStep.test.mjs` (four
+tests, red before the section existed) checks that the commands and scripts it names exist.
