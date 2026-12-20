@@ -43,16 +43,17 @@ describe("CV-012.DS-001 the tabs beside Conversation", () => {
     <OperationalWorkspaceSwitcher value="chat" onChange={() => undefined} extensions={extensions} />,
   );
 
-  it("are named Agentic Field and Agent Canvas, and shown only when turned on", () => {
+  // CR395: in the row they carry the short names, Field and Canvas; Settings keeps the long ones.
+  it("are named Field and Canvas in the row, and shown only when turned on", () => {
     const both = render({ agentField: true, agentCanvas: true });
-    expect(both).toContain("Agentic Field");
-    expect(both).toContain("Agent Canvas");
+    expect(both).toContain("<span>Field</span>");
+    expect(both).toContain("<span>Canvas</span>");
     expect(both).not.toContain("Context Map");
     expect(both).not.toContain("Agent’s Canvas");
 
     const field = render({ agentField: true, agentCanvas: false });
-    expect(field).toContain("Agentic Field");
-    expect(field).not.toContain("Agent Canvas");
+    expect(field).toContain("<span>Field</span>");
+    expect(field).not.toContain("<span>Canvas</span>");
   });
 
   // CR394, CR401: the Journey Memory and the Journey Briefing have no switch, so with both extensions
@@ -61,8 +62,8 @@ describe("CV-012.DS-001 the tabs beside Conversation", () => {
   it("leave Conversation, the Briefing and Journey Memory when both are turned off", () => {
     const html = render(DEFAULT_APP_EXTENSIONS);
     expect(html.match(/role="tab"/g)).toHaveLength(3);
-    expect(html).not.toContain("Agentic Field");
-    expect(html).not.toContain("Agent Canvas");
+    expect(html).not.toContain("<span>Field</span>");
+    expect(html).not.toContain("<span>Canvas</span>");
     expect(switcherSource).toContain("if (shown.length <= 1) return null;");
   });
 

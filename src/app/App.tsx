@@ -8626,6 +8626,7 @@ export function App({ model }: AppProps) {
                   onChange={setSelectedOperationalSurface}
                   disabled={altitudeSwitchDisabled}
                   extensions={extensions}
+                  compact={applicationLayout === "compact"}
                 />
               ) : null}
             </div>

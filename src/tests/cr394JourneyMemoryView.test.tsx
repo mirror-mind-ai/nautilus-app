@@ -21,7 +21,7 @@ describe("CR394 the Journey Memory view", () => {
   it("is a tab after the Field and the Canvas, with its own panel and icon", () => {
     const html = switcher({ agentField: true, agentCanvas: true });
     expect(html.match(/role="tab"/g)).toHaveLength(5);
-    expect(html).toMatch(/Conversation[\s\S]*Agentic Field[\s\S]*Agent Canvas[\s\S]*Journey Memory/);
+    expect(html).toMatch(/Conversation[\s\S]*Field[\s\S]*Canvas[\s\S]*Memory/);
     expect(html).toContain('aria-controls="operational-memory-panel"');
     expect(html).toContain('data-icon="memory"');
   });
@@ -29,7 +29,7 @@ describe("CR394 the Journey Memory view", () => {
   it("is shown without any extension turned on, so the tabs are drawn for everyone", () => {
     const html = switcher(DEFAULT_APP_EXTENSIONS);
     expect(html.match(/role="tab"/g)).toHaveLength(3);
-    expect(html).toContain("Journey Memory");
+    expect(html).toContain("<span>Memory</span>");
     expect(normalizeJourneySurfaceSelection("operational", "memory", DEFAULT_APP_EXTENSIONS).operationalSurface).toBe("memory");
   });
 
