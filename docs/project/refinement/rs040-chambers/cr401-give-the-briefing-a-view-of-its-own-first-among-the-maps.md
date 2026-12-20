@@ -2,10 +2,10 @@
 
 # CR401: Give the Briefing a View of Its Own, First Among the Maps
 
-**Status:** in_progress 2026-12-19; built on branch `cr401-briefing-as-a-view` (`f672186e`), awaiting the Navigator's validation
+**Status:** done 2026-12-20; merged as `86a23433` (code `f672186e`)
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** branch `cr401-briefing-as-a-view`, worktree `~/.cache/nautilus-cr401`
+**Delivery:** merge `86a23433` into `main`
 **Requested:** on 2026-12-19, in the RS040 exploration: the briefing becomes one of the maps, independent of the Field's tree of files, because they are different concepts; the Briefing comes first.
 
 ## Friction
@@ -46,4 +46,8 @@ Suite in a clean environment: 480 files, 4162 tests passed. `npm run build`: pas
 ### Iteration 1 (2026-12-19): the same continuity as the other views
 
 The Navigator saw the Briefing differ in design from the other tabs, the problem CR394 had with the Memory. It was drawn as a centred 52rem column under a title ("Journey Briefing") the tab already says, with a bordered card for "Set up this Journey again". Now it takes the Memory's and the Canvas's frame: the same inset and scroll, a header line with the reload, content left-aligned over the whole width, no title, no card (the setup action is a quiet block). The Field keeps its own frame (tree and viewer), which is what it is. Test first in `cr401BriefingView.test.tsx`. Suite: 480 files, 4163 tests; build passed. Not seen running by the agent.
+
+## Closed (2026-12-20)
+
+The Navigator restarted the dev app after the first iteration's change was not showing, saw the Briefing right beside the other views, and said the CR was validated; he did not report the walk-through step by step. Merged with `git merge --no-ff` as `86a23433`; on the merged result the build passed and the suite passed twice (480 files, 4163 tests). Not reported as seen: the Field opening on the folder after a restart, the Journey without a folder, a Journey with the extensions off, the light themes and the compact layout.
 

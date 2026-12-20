@@ -2,7 +2,7 @@
 
 # RS040 - Chambers
 
-**Status:** active, CR394 and CR402 done and four CRs captured; the model was decided with the Navigator on 2026-12-19, in an exploration
+**Status:** active, CR394, CR401 and CR402 done and four CRs captured; the model was decided with the Navigator on 2026-12-19, in an exploration
 
 ## Framing
 
@@ -33,4 +33,4 @@ CR396 and CR397 (the canvas in HTML, and teaching it) do not depend on the model
 | 396 | [CR396](cr396-write-and-render-the-canvas-in-html.md): Write and Render the Canvas in HTML | captured | a safety decision comes first |
 | 397 | [CR397](cr397-teach-the-canvas-to-the-agent-by-an-idempotent-message.md): Teach the Canvas to the Agent by an Idempotent Message | captured | after CR396, on the model of CR375 |
 | 402 | [CR402](cr402-give-the-journey-memory-an-overview-before-its-list.md): Give the Journey Memory an Overview Before Its List | done | merge `b10f9698` |
-| 401 | [CR401](cr401-give-the-briefing-a-view-of-its-own-first-among-the-maps.md): Give the Briefing a View of Its Own, First Among the Maps | in_progress | the Briefing leaves the Field |
+| 401 | [CR401](cr401-give-the-briefing-a-view-of-its-own-first-among-the-maps.md): Give the Briefing a View of Its Own, First Among the Maps | done | merge `86a23433` |
