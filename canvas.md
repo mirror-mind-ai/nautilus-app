@@ -12,7 +12,11 @@
 | **RS038 · Reading Past Conversations** | 🟡 2 CRs, todas captured · dificuldade ≈ média (2 médias) · ler capítulos e gerações anteriores |
 | **RS037 · Journey Fixes and Improvements** | 🟡 1 CR, captured · dificuldade ≈ média (1 média) · sem caso de pasta fora do lugar visto |
 | **RS036 · Pi Fixes and Improvements** | 🟡 5 CRs, todas captured · dificuldade ≈ grande (2 pequenas, 1 média, 2 grandes) · modelos novos e a versão do Pi |
-| **RS035 · Chat Experience Improvements** | 🟡 3 CRs, todas captured · dificuldade ≈ média (1 pequena, 2 médias) · a experiência dentro da conversa |
+| **RS035 · Chat Experience Improvements** | 🔵 4 CRs: 3 captured, 1 in_progress · dificuldade ≈ média (2 pequenas, 2 médias) · a experiência dentro da conversa |
+| ↳　CR403 · Open Another Conversation of the Same Journey as an Arrival | 🔵 in_progress · numa branch, aguarda a sua validação no dev |
+| ↳　CR361 · Show Why a Tool Failed in the Chat | 🟡 captured |
+| ↳　CR372 · Return to the Point Where a Journey's Conversation Was Left | 🟡 captured · agora valeria também para conversas |
+| ↳　CR390 · Show the Date of a Turn | 🟡 captured |
 | **RS034 · Mirror Home Fixes and Improvements** | 🟡 2 CRs, todas captured · dificuldade ≈ média (2 médias) · adotar, adicionar outro e alternar |
 | **RS033 · Voice Fixes and Improvements** | 🟡 3 CRs, todas captured · dificuldade ≈ grande (1 pequena, 2 grandes) · a voz no Apple chip, no Linux e por API |
 | **RS030 · Nautilus on Linux Fixes and Improvements** | 🟡 3 CRs, todas captured · dificuldade ≈ média (2 pequenas, 1 média) · o que falta ao Linux |

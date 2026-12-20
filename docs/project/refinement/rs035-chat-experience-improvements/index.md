@@ -2,7 +2,7 @@
 
 # RS035 - Chat Experience Improvements
 
-**Status:** active, three CRs captured and nothing built
+**Status:** active, four CRs: three captured, and CR403 built and waiting for validation
 
 ## Framing
 
@@ -17,3 +17,4 @@ Opened by the Navigator on 2026-12-19: "Crie uma nova RS para melhorias na exper
 
 [< Refinement Workbench](../index.md)
 | 390 | [CR390](cr390-show-the-date-of-a-turn.md): Show the Date of a Turn | captured | read in the code; the date is in the data, only the hour is drawn |
+| 403 | [CR403](cr403-open-another-conversation-of-the-same-journey-as-an-arrival.md): Open Another Conversation of the Same Journey as an Arrival | in_progress | built on a branch (`051ec8d7`), test first; waits for the Navigator in the dev app |
