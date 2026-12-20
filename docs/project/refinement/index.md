@@ -319,7 +319,7 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR390](rs035-chat-experience-improvements/cr390-show-the-date-of-a-turn.md) | RS035 | Show the Date of a Turn | captured | Navigator | none yet |
 | — | [CR391](rs039-composer-improvements/cr391-cancel-the-turn-with-escape.md) | RS039 | Cancel the Turn With Escape | captured | Navigator | none yet |
 | — | [CR392](rs039-composer-improvements/cr392-repeat-earlier-messages-with-the-up-arrow.md) | RS039 | Repeat Earlier Messages With the Up Arrow | captured | Navigator | none yet |
-| — | [CR393](rs040-chambers/cr393-call-the-extensions-chambers-in-settings.md) | RS040 | Call the Extensions Chambers in Settings | in_progress | Navigator | branch `cr393-chambers-in-settings` (`14c5171e`), awaiting validation |
+| — | [CR393](rs040-chambers/cr393-call-the-extensions-chambers-in-settings.md) | RS040 | Call the Extensions Chambers in Settings | in_progress | Navigator | branch `cr393-chambers-in-settings` (`6358d4df`), awaiting validation |
 | — | [CR394](rs040-chambers/cr394-journey-memory-as-a-view-beside-field-and-canvas.md) | RS040 | Journey Memory as a View Beside Field and Canvas | done | Navigator | merge `388075d7` (code `f151e187`) |
 | — | [CR395](rs040-chambers/cr395-group-the-journeys-views-as-maps.md) | RS040 | Group the Journey's Views as Maps | done | Navigator | merge `1bbba8ee` |
 | — | [CR396](rs040-chambers/cr396-write-and-render-the-canvas-in-html.md) | RS040 | Write and Render the Canvas in HTML | captured | Navigator | none yet |

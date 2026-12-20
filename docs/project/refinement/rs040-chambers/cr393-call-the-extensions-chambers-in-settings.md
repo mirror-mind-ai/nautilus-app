@@ -2,7 +2,7 @@
 
 # CR393: Call the Extensions Chambers in Settings
 
-**Status:** in_progress 2026-12-20; built on branch `cr393-chambers-in-settings` (`14c5171e`), awaiting the Navigator's validation
+**Status:** in_progress 2026-12-20; built on branch `cr393-chambers-in-settings` (`6358d4df`), awaiting the Navigator's validation
 **Difficulty (estimated):** small, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** branch `cr393-chambers-in-settings`, worktree `~/.cache/nautilus-cr393`
@@ -38,10 +38,10 @@ In Settings the person turns a whole chamber on or off, today only the **Journey
 ## Built (2026-12-20)
 
 - `src/domain/appChambers.ts`: `AppChambers = { journey: { on, views: { artifacts, canvas, memory, briefing } } }`. A view is shown while its chamber and its own switch are on; turning the chamber off and on keeps the views' switches. Each switch falls back to its default on its own.
-- **Default off, every view's own switch on (Navigator, 2026-12-20).** The agent first built it on by default, so Memory and Briefing would stay reachable; the Navigator chose the opposite, since many functions for someone starting out make the onboarding heavier. A person begins with the Conversation alone; turning the chamber on shows all four views at once. Consequence to know: with the chamber off the ⋯ menu's View Journey Memory is not offered either, so the Memory is reached only after turning the chamber on.
+- **Default off, every view's own switch on (Navigator, 2026-12-20).** The agent first built it on by default, so Memory and Briefing would stay reachable; the Navigator chose the opposite, since many functions for someone starting out make the onboarding heavier. A person begins with the Conversation alone; turning the chamber on shows all four views at once. Consequence to know: with the chamber off the Memory and the Briefing are reached only after turning the chamber on.
 - **Whoever had the Field or the Canvas on keeps the views (Navigator, 2026-12-20).** The old `extensions` key is read once, only while `chambers` does not exist: with either `agentField` or `agentCanvas` on, the chamber comes up on with every view; otherwise it is off. From the next save the old key is gone. The old per-view choice (Field on, Canvas off) is not carried over: the views' switches have no control yet, so a hidden view could not be brought back.
 - Settings › Extensions became Settings › **Chambers** (tab id `chambers`, not remembered across launches, as CR175's ids changed with their contents): an introduction and one card, Journey Chamber, naming its views, with one On/Off switch. No per-view switch is drawn.
-- With the chamber off only the Conversation remains, so the tab row is not drawn (CV-012.DS-001's rule); the ⋯ menu's View Journey Memory is offered only while that view is shown; a Journey document opens in the Field only while the Field is shown.
+- With the chamber off only the Conversation remains, so the tab row is not drawn (CV-012.DS-001's rule); the ⋯ menu's View Journey Memory… shortcut, which CR394 had kept, was removed for good (Navigator, 2026-12-20), so the Memory is reached by its tab alone; a Journey document opens in the Field only while the Field is shown.
 - The definition of a chamber was written in `docs/product/app-principles.md`.
 - `ExtensionsSettings.tsx` and `appExtensions.ts` were removed; the tests that spoke of extensions read the views' switches through a fixture.
 
