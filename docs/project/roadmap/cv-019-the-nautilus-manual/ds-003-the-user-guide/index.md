@@ -43,3 +43,19 @@ none searched the person's data. The tab is named **Field** in the interface, an
 corrected two Must say lines: the text bound is 1 MiB (the Must say gave only the image's 20 MiB), and **Open** opens the file in
 the system's program, not in the viewer (selecting shows it there). Doc-only, marked in the page: the home folder written out in
 Copy full path (CR323, not tried in the app) and the Windows and macOS paste behaviours (CR305).
+
+## US-5 and the close run, 2026-12-20
+
+`guide/what-the-app-and-the-core-do.md` answers Q30 from `docs/product/app-scope.md` (marked doc-only in the page), with the
+Core's own repository linked and not explained. The app carries its own Core (`mirror-host/pin.json`, alpha.40 notes) and
+installs its own Pi (`pi_install.rs`).
+
+**The one run of the thirty with the judge** (`claude-haiku-5-5`): 12 pass, 17 review, 1 fail. The fail is Q21, by design. No
+review names a fact the manual lacks, except Q11, whose answer said the manual "does not say more" than it does (an answer
+defect, not the page's). The reviews ask for what a person does not read (CR numbers, "validated in a dev build", file names,
+`.wav`) or for detail the answer left out. One is real: **Q6's Must say still frames the update check as the app's one request**;
+the manual now lists the voice component and the npm downloads as well, so the Must say should be corrected. Under the simplified
+measure a review does not block.
+
+Before the close: DS-003's status in its index, CV-019's index and the canvas; the full suites on the merge result (frontend and
+Rust, clean environment); `main` has moved on (CV-015 docs only, `git merge-tree` says the merge is clean).
