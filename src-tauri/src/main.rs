@@ -8166,10 +8166,36 @@ fn legacy_timestamp_compatibility_item(item: &Value) -> Result<Value, String> {
 fn run_explicit_mirror_append(app: &AppHandle, item: &Value, failures_path: &Path) -> Result<Value, String> {
     // CV-010.DS-005 slice 2d-2: delivered by the Mirror host to the bound 0.3 home. CR163's bound is
     // the supervisor's append deadline (30 s), which kills the host's whole process group.
-    run_explicit_mirror_append_using(item, |payload| {
+    let append = |candidate: &Value| run_explicit_mirror_append_using(candidate, |payload| {
         let home = mirror_host_bridge::active_home(app).map_err(mirror_host::MirrorHostError::HomeNotMarked)?;
         mirror_host_bridge::request_for(app, &home, "appendConversationMessages", json!({"request": payload}))
-    }, failures_path)
+    }, failures_path);
+    match item.get("journeyId").and_then(Value::as_str) {
+        Some(key) => {
+            let core_journey_id = mirror_host_bridge::core_journey_for(app, key)
+                .map_err(|_| "mirror_append_journey_unavailable".to_string())?;
+            append_about_core_journey(item, &core_journey_id, append)
+        }
+        None => append(item),
+    }
+}
+
+/// CV-015.DS-001.TS-2: `append` sent about the Core's Journey for the item's key, and its receipt
+/// read back under the key, which the outbox compares with the turn's authority. A Journey's item
+/// goes as it is.
+fn append_about_core_journey(
+    item: &Value,
+    core_journey_id: &str,
+    append: impl FnOnce(&Value) -> Result<Value, String>,
+) -> Result<Value, String> {
+    if item.get("journeyId").and_then(Value::as_str) == Some(core_journey_id) {
+        return append(item);
+    }
+    let mut sent = item.clone();
+    sent["journeyId"] = json!(core_journey_id);
+    let mut receipt = append(&sent)?;
+    receipt["journeyId"] = item["journeyId"].clone();
+    Ok(receipt)
 }
 
 /// CR163, through the host: the append with its transport injected, so the bound and the failure
@@ -17572,6 +17598,34 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
             &answer(r#"{"schemaVersion":"1.0.0","status":"rejected","reason":"../Bad Reason","message":"m"}"#),
             Duration::from_secs(10));
         assert_eq!(append_through(&mut host, &failures_at(&directory)).unwrap_err(), "mirror_append_rejected");
+    }
+
+    /// CV-015.DS-001.TS-2: a persona's turn is appended to its fixture Journey and its receipt read
+    /// back under the persona's key, which the outbox compares with the turn's authority.
+    #[test]
+    fn an_append_is_sent_about_the_cores_journey_and_its_receipt_returned_under_the_key() {
+        let key = crate::conversation_subject::persona_subject_key("estrategista").unwrap();
+        let mut persona_item = item();
+        persona_item["journeyId"] = json!(key);
+        let mut sent = None;
+        let receipt = append_about_core_journey(&persona_item, "fixture-persona-estrategista", |candidate| {
+            sent = Some(candidate.clone());
+            Ok(json!({"status": "accepted", "journeyId": "fixture-persona-estrategista", "conversationId": "mirror-one"}))
+        }).unwrap();
+        let sent = sent.unwrap();
+        assert_eq!(sent["journeyId"], "fixture-persona-estrategista");
+        assert_eq!(sent["messages"], persona_item["messages"]);
+        assert_eq!(receipt["journeyId"], key.as_str());
+
+        let mut journey_sent = None;
+        let journey_receipt = append_about_core_journey(&item(), "journey-one", |candidate| {
+            journey_sent = Some(candidate.clone());
+            Ok(json!({"status": "accepted", "journeyId": "journey-one"}))
+        }).unwrap();
+        assert_eq!(journey_sent, Some(item()));
+        assert_eq!(journey_receipt["journeyId"], "journey-one");
+        assert_eq!(append_about_core_journey(&item(), "journey-one", |_| Err("mirror_append_timed_out".to_string())),
+            Err("mirror_append_timed_out".to_string()));
     }
 
     /// CV-015.DS-001.TS-5: a receipt that names another Journey, or another Conversation, is not

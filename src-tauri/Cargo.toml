@@ -57,6 +57,10 @@ development-channel = []
 # Production can never receive it: `devtools` is not in `default`, and `build-user` passes no
 # `--features` at all. Both halves of that are asserted by tests rather than left to care.
 evaluation-channel = ["tauri/devtools"]
+# CV-015.DS-001.TS-2: the persona skeleton's fixture Journey, scaffolding that never reaches `main`.
+# Only the dev app takes it, by hand (`npm run tauri:dev -- --features persona-skeleton`); no
+# channel, script or workflow passes it, which a test asserts.
+persona-skeleton = ["development-channel"]
 
 # No debug info in debug builds. On macOS a debug build keeps its debug info in the object files
 # it links, and with incremental compilation every edit writes new ones beside the old, which Cargo
