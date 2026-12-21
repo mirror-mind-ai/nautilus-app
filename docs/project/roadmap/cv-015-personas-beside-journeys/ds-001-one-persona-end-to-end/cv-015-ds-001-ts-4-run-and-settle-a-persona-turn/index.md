@@ -104,3 +104,12 @@ Pi session, the turn journal and the home's database.
   Part 1 limit, harmless in a throwaway home, that C2 and DS-003 settle. Title suggestion runs on
   Desktop Conversations only, which a persona does not have (TS-3), so it never meets the key.
 - **Not yet seen end to end**: the turn in the dev app is read at US-1's validation.
+
+## Correction After the Core's Reading (2026-12-21)
+
+The evidence above says the context is asked with no Journey and the Core "passes no Journey to the
+doorman". That holds for the call's argument, not for the turn: the Core may still take the session's
+Journey, and in Part 1 the session was tied to the fixture Journey, so the persona turn probably carried
+that Journey's layer. Part 1's claim was that the sync carries the turn, which validation confirmed; it
+did not claim a context free of every Journey, and none was seen. C3 closes it, in
+[the request to the Core](../core-request-c1-c4.md).

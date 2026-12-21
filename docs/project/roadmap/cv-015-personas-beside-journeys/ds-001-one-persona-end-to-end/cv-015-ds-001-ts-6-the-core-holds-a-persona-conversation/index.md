@@ -74,3 +74,11 @@ The Core's suites, plus a Core test per acceptance case. The app sees it through
 
 If the prefix chosen in the plan is `persona--`, C4 may need no code, only the tests that pin the
 refusal and close the paths not yet checked.
+
+## Amendment After the Core's Reading (2026-12-21)
+
+See the amendment in [the request](../core-request-c1-c4.md): "persona set" in C1 is a metadata mark, not
+the `persona` column, which holds the last persona that answered; C3 also turns off the Core's own Journey
+search (session, pinned, similarity) and the writing of global patterns; and a third refusal, moving a
+persona Conversation into a Journey, joins C1 and C2. The acceptance cases above stay; the Core adds its
+own for the three corrections.

@@ -110,3 +110,42 @@ here: the app reaches the branch through a dev pin (TS-7), and the release comes
 - The capability's Core change list (C1 to C10): `../index.md`
 - The Core's reading of the terrain: the exploration's `technical-terrain.md`
 - The plan and evidence of Part 1: `plan.md`, `test-guide.md`
+
+## Amendment: what the Core's reading corrected (2026-12-21)
+
+The Core's agent read this request against `main` (`96496287`) and recorded its plan in
+`notas/pedido-personas-c1-c4/plano.md` of `mirror-core`. It fits without a migration, and it corrects
+this request in three places. The corrections stand over the text above.
+
+- **A null `journeyId` does not mean no Journey layer.** The request said the Core already accepts it
+  and loads no Journey layer. In a full turn the Core still takes the Journey the doorman names, then the
+  session's or the globally pinned one, then guesses one by text similarity, and it writes the global
+  patterns, which the terminal sees. In Part 1 the session was tied to the fixture Journey, so a persona
+  turn probably carried that Journey's layer. This was not read in a turn, and the fixture Journey is
+  empty in a throwaway home, so nothing was seen at validation. C3 is therefore the largest change: to
+  hold a persona is also to turn that search off.
+- **The Conversation's `persona` column is not ownership.** It holds the last persona that answered, and
+  every context delivery rewrites it. "Persona set" in C1 means a mark in the Conversation's metadata,
+  beside the host authority mark, not that column.
+- **A third refusal is missing.** `rebindConversationJourney` would move a persona Conversation into a
+  Journey without complaint. The Core adds the refusal.
+
+Also learned: Journey conversations already refuse to append to a persona Conversation; C4 needs tests,
+not code; and a persona Conversation is not learned from while it is open, because the learning pass
+skips conversations with no Journey. Its memories come only at close. The Core plans three slices (C4's
+tests, then C1 with C2 and the refusals, then C3) and asks five decisions of the Navigator; the app's
+side of them is below.
+
+**The app's side of the five decisions.**
+
+- **Where the Core registers the work:** not the app's concern.
+- **`personaId` beside `journeyId`:** welcome. The app's Journey requests stay identical, and the swap
+  (TS-8) turns the bridge's translation into a choice of field: a persona key sends `personaId`, a Journey
+  sends `journeyId`. The receipt names the persona, as asked above.
+- **Append contract 1.1.0:** acceptable. The app calls the host method `appendConversationMessages`, not
+  the terminal's `conversations append`; the Core is to confirm the host method follows the same
+  versioning. The app's outbox item carries `journeyId` today and will carry the subject in the shape
+  chosen.
+- **No global patterns written in a persona turn:** the app has no stake in them.
+- **The doorman still runs, ignoring any Journey it names:** welcome. It still decides identity and
+  shadow, and it must not move the persona, which C3 asks.
