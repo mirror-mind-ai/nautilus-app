@@ -53,6 +53,16 @@ pub(crate) fn read_subject(key: &str) -> Result<ConversationSubject, String> {
     }
 }
 
+/// CV-015.DS-001.TS-4: the Journey a turn's Mirror context is asked for: a Journey's own id, and
+/// none for a persona, whose conversation belongs to no Journey. The Core accepts a null Journey
+/// there today, so this is the same in Part 1 and Part 2.
+pub(crate) fn context_journey(key: &str) -> Result<Option<String>, String> {
+    Ok(match read_subject(key)? {
+        ConversationSubject::Journey(journey_id) => Some(journey_id),
+        ConversationSubject::Persona(_) => None,
+    })
+}
+
 /// The Journey the Mirror Core is asked about for `key`: a Journey's own id; for a persona, nothing
 /// in a release build, and its fixture Journey in a rehearsal home of a build with the skeleton.
 pub(crate) fn core_journey_id(key: &str, home: &Path) -> Result<String, String> {

@@ -304,7 +304,7 @@ impl Drop for TurnContextGuard {
 }
 
 /// What one turn asks `deliverMirrorContext` for.
-pub(crate) fn context_request(session_id: &str, prompt: &str, journey_id: &str, key: &str) -> Value {
+pub(crate) fn context_request(session_id: &str, prompt: &str, journey_id: Option<&str>, key: &str) -> Value {
     json!({"request": {"sessionId": session_id, "prompt": prompt, "journeyId": journey_id}, "apiKey": key})
 }
 
@@ -312,8 +312,10 @@ pub(crate) fn context_request(session_id: &str, prompt: &str, journey_id: &str, 
 pub(crate) fn prepare_turn(app: &AppHandle, session_id: &str, prompt: &str, journey_id: &str) -> (TurnContext, TurnContextGuard) {
     let dir = crate::home_state::home_state_dir(app).map(|dir| dir.join(CONTEXT_DIR));
     let key = crate::openrouter_key::kept_key(app).map_err(|error| format!("the OpenRouter key could not be read ({error})."));
+    // CV-015.DS-001.TS-4: a persona's turn asks with no Journey; an unreadable key goes without.
     let context = prepare_in(dir, key, |key| {
-        crate::mirror_host_bridge::request(app, "deliverMirrorContext", context_request(session_id, prompt, journey_id, key))
+        let journey = crate::conversation_subject::context_journey(journey_id)?;
+        crate::mirror_host_bridge::request(app, "deliverMirrorContext", context_request(session_id, prompt, journey.as_deref(), key))
     });
     // CR216: the name is kept for the Conversation read again; a name that cannot be kept costs
     // only that, never the turn.
@@ -587,9 +589,31 @@ mod tests {
     /// CV-015.DS-001.TS-5: the request a Journey turn sends today, pinned before a persona turn
     /// branches beside it.
     #[test]
+    fn a_persona_turn_asks_for_its_context_with_no_journey() {
+        let key = crate::conversation_subject::persona_subject_key("estrategista").unwrap();
+        let journey = crate::conversation_subject::context_journey(&key).unwrap();
+        assert_eq!(journey, None);
+        assert_eq!(
+            context_request("/s/one.jsonl", "Olá", journey.as_deref(), "sk-or-k"),
+            json!({"request": {"sessionId": "/s/one.jsonl", "prompt": "Olá", "journeyId": null}, "apiKey": "sk-or-k"})
+        );
+        assert_eq!(crate::conversation_subject::context_journey("mirror-desktop").unwrap().as_deref(), Some("mirror-desktop"));
+        assert!(crate::conversation_subject::context_journey(crate::conversation_subject::PERSONA_SUBJECT_PREFIX).is_err());
+    }
+
+    #[test]
+    fn prepare_turn_asks_about_the_subjects_journey() {
+        let source = include_str!("mirror_context.rs");
+        let start = source.find("pub(crate) fn prepare_turn(").unwrap();
+        let body = &source[start..start + source[start..].find("\n}\n").unwrap()];
+        assert!(body.contains("conversation_subject::context_journey(journey_id)"), "{body}");
+        assert!(body.contains("context_request(session_id, prompt, journey.as_deref(), key)"), "{body}");
+    }
+
+    #[test]
     fn a_journey_turn_asks_for_its_context_with_its_journey() {
         assert_eq!(
-            context_request("/s/one.jsonl", "Olá", "mirror-desktop", "sk-or-k"),
+            context_request("/s/one.jsonl", "Olá", Some("mirror-desktop"), "sk-or-k"),
             json!({"request": {"sessionId": "/s/one.jsonl", "prompt": "Olá", "journeyId": "mirror-desktop"}, "apiKey": "sk-or-k"})
         );
     }

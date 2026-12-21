@@ -6237,6 +6237,9 @@ fn project_dedicated_user_text_and_envelope(value: &str) -> (String, String) {
     // CV-013.DS-002 slice 3: new prompts carry the Nautilus marker; stored ones keep theirs.
     let envelope = if body.starts_with("[Nautilus Journey authority]") {
         "nautilus"
+    } else if body.starts_with("[Nautilus Persona authority]") {
+        // CV-015.DS-001.TS-4: a persona's conversation carries the app's own envelope.
+        "nautilus"
     } else if body.starts_with("[Mirror Desktop Journey authority]") {
         "mirror_desktop"
     } else if body.starts_with("[Nautilus Harness Journey authority]") {
@@ -8633,6 +8636,10 @@ fn resolved_journey_workspace(
     profile: &RuntimeChannelProfile,
     ensure: bool,
 ) -> Result<journey_workspace::JourneyWorkspace, String> {
+    // CV-015.DS-001.TS-4: a persona's conversation works at its desk, never in a Journey's folder.
+    if let Some(desk) = persona_desk::desk_workspace(journey_id, &profile.mirror_home, ensure)? {
+        return Ok(desk);
+    }
     let user_home = app.path().home_dir().map_err(|error| format!("Could not resolve your home folder: {error}"))?;
     let plan_from_cache = |app: &AppHandle| {
         let registered = registered_journey_root(app, journey_id).ok();
@@ -16059,6 +16066,20 @@ mod tests {
         assert_eq!(project_dedicated_user_text_and_envelope(harness), ("Olá".to_string(), "nautilus_harness".to_string()));
     }
 
+    /// CV-015.DS-001.TS-4: a persona's envelope is the app's own, so the person's words are found
+    /// after it, shown, and given to the doorman, as after a Journey's.
+    #[test]
+    fn reads_the_persona_envelope_as_the_apps_own() {
+        let persona = "[Nautilus Persona authority]\nThis conversation is with the persona: estrategista\n\nUser request:\nOlá";
+        assert_eq!(project_dedicated_user_text_and_envelope(persona), ("Olá".to_string(), "nautilus".to_string()));
+        assert_eq!(doorman_prompt(persona), "Olá");
+        let files = format!("[Nautilus Persona authority]\nx\n\nUser request:\nVeja{}```json\n[]\n```", super::FILE_REFERENCES_MARKER);
+        assert_eq!(project_dedicated_user_text_and_envelope(&files), ("Veja".to_string(), "nautilus".to_string()));
+        let other = "[Someone Persona authority]\nx\n\nUser request:\nOlá";
+        assert_eq!(project_dedicated_user_text_and_envelope(other).1, "raw", "only the app's own header");
+    }
+
+
     #[test]
     fn a_turn_of_files_alone_gives_the_doorman_the_file_names() {
         // CR253: the Core refuses an empty prompt, so a turn of files alone ran with no Mirror
@@ -18025,6 +18046,16 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         // The helper must not take the command guard: the turn path calls it off a command.
         assert!(!payload.contains("native_command_serialization::acquire()"), "{payload}");
         assert!(command.contains("native_command_serialization::acquire()"), "{command}");
+    }
+
+    /// CV-015.DS-001.TS-4: a persona's turn works at its desk; a Journey's folder is decided as before.
+    #[test]
+    fn a_persona_turn_works_at_its_desk_and_a_journey_turn_as_before() {
+        let source = production_source();
+        let resolve = body_of(&source, "fn resolved_journey_workspace(");
+        let desk = resolve.find("persona_desk::desk_workspace(").expect("a persona's folder is its desk");
+        assert!(desk < resolve.find("journey_workspace::plan_journey_workspace(").unwrap(), "{resolve}");
+        assert!(resolve.contains("&profile.mirror_home, ensure"), "{resolve}");
     }
 
     #[test]

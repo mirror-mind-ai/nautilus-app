@@ -61,6 +61,32 @@ pub(crate) fn ensure_desk(home: &Path, persona_id: &str) -> Result<PathBuf, Stri
     Ok(desk)
 }
 
+/// CV-015.DS-001.TS-4: the folder a persona's turn works in, its desk; `None` for a Journey. Made
+/// only when a turn is about to use it (`ensure`), and then only past the fence; a preview names it
+/// and makes nothing.
+pub(crate) fn desk_workspace(key: &str, home: &Path, ensure: bool) -> Result<Option<crate::journey_workspace::JourneyWorkspace>, String> {
+    desk_workspace_using(key, home, ensure, |key| crate::conversation_subject::core_journey_id(key, home))
+}
+
+fn desk_workspace_using(
+    key: &str,
+    home: &Path,
+    ensure: bool,
+    fence: impl FnOnce(&str) -> Result<String, String>,
+) -> Result<Option<crate::journey_workspace::JourneyWorkspace>, String> {
+    let persona_id = match read_subject(key)? {
+        ConversationSubject::Journey(_) => return Ok(None),
+        ConversationSubject::Persona(persona_id) => persona_id,
+    };
+    let path = if ensure {
+        fence(key)?;
+        ensure_desk(home, &persona_id)?
+    } else {
+        home.canonicalize().unwrap_or_else(|_| home.to_path_buf()).join(DESKS_FOLDER).join(&persona_id)
+    };
+    Ok(Some(crate::journey_workspace::JourneyWorkspace { path, note: None }))
+}
+
 /// The Core's refusal to read a persona, in the words of a conversation that was not opened.
 pub(crate) fn describe_unread_persona(error: crate::mirror_host::MirrorHostError) -> String {
     match &error {
@@ -175,6 +201,37 @@ mod tests {
         assert!(prepare_subject_using(crate::conversation_subject::PERSONA_SUBJECT_PREFIX, &malformed,
             |_| panic!("fence"), |_| panic!("read")).is_err());
         assert!(entries(&malformed).is_empty());
+    }
+
+    #[test]
+    fn a_journey_has_no_desk_to_work_at() {
+        let home = home();
+        assert_eq!(desk_workspace_using("mirror-desktop", &home, true, |_| panic!("no fence for a Journey")), Ok(None));
+        assert!(entries(&home).is_empty());
+    }
+
+    #[test]
+    fn a_persona_turn_works_at_its_desk_made_only_when_a_turn_is_about_to_use_it() {
+        let home = home();
+        let key = persona_subject_key("estrategista").unwrap();
+        let desk = home.join("personas").join("estrategista");
+        let previewed = desk_workspace_using(&key, &home, false, |_| panic!("a preview asks no fence")).unwrap().unwrap();
+        assert_eq!((previewed.path.as_path(), previewed.note), (desk.as_path(), None));
+        assert!(entries(&home).is_empty(), "a preview makes nothing");
+        let fenced = std::cell::Cell::new(false);
+        let used = desk_workspace_using(&key, &home, true, |asked| { fenced.set(asked == key); Ok("f".to_string()) }).unwrap().unwrap();
+        assert!(fenced.get());
+        assert_eq!(used.path, desk);
+        assert!(desk.is_dir());
+    }
+
+    #[test]
+    fn a_persona_turn_outside_the_fence_makes_no_desk() {
+        let home = home();
+        let key = persona_subject_key("estrategista").unwrap();
+        assert_eq!(desk_workspace_using(&key, &home, true, |_| Err("not here".to_string())), Err("not here".to_string()));
+        assert!(entries(&home).is_empty());
+        assert!(desk_workspace_using(crate::conversation_subject::PERSONA_SUBJECT_PREFIX, &home, true, |_| panic!("fence")).is_err());
     }
 
     #[test]
