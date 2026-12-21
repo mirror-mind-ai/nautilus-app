@@ -741,6 +741,8 @@ import { claimOnboardingName, forgetOnboardingName, rememberOnboardingName } fro
 import { importUserAvatar, loadUserAvatar, removeUserAvatar } from "./userAvatarStorage";
 import { loadPersonaNames, type PersonaNames } from "./personaNameStorage";
 import { PersonaOpenerContext } from "./personaOpener";
+import { PersonaPlaceMark, PersonaPlaceViews } from "./PersonaPlaceHeader";
+import { personaOfSubject, personaSubjectKey } from "../domain/conversationSubject";
 import { NewPersonaScreen, PersonaScreen } from "./PersonaScreen";
 import { PersonaDeletionDialog } from "./PersonaDeletionDialog";
 import { PersonaSidebarSection, type PersonaListReading } from "./PersonaSidebarSection";
@@ -832,6 +834,9 @@ function waitForCatalogLoadingFeedbackPaint(): Promise<void> {
   });
 }
 
+/** CV-015.DS-001.US-1: a persona's place shows its conversation and nothing of a Journey's altitudes. */
+const PERSONA_PLACE_SURFACE: ReturnType<typeof normalizeJourneySurfaceSelection> = { altitude: "operational", operationalSurface: "chat" };
+
 export function App({ model }: AppProps) {
   const [selectedJourney, setSelectedJourney] = useState(defaultJourneyPreferenceState.activeJourneyId ?? "");
   // CR119: the settlement phase each Journey's Finishing is in, for the Composer status to name.
@@ -855,7 +860,12 @@ export function App({ model }: AppProps) {
   const [personaNotice, setPersonaNotice] = useState<string>();
   const chambersRef = useRef(chambers);
   chambersRef.current = chambers;
-  const presentedJourneySurface = normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, chambers);
+  // CV-015.DS-001.US-1: the persona the selected conversation is with, when it is one; its place shows
+  // only the conversation.
+  const selectedPersonaId = personaOfSubject(selectedJourney);
+  const presentedJourneySurface = selectedPersonaId
+    ? PERSONA_PLACE_SURFACE
+    : normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, chambers);
   const presentedAltitude = presentedJourneySurface.altitude;
   const presentedOperationalSurface = presentedJourneySurface.operationalSurface;
   // CR320: where the person was in each Journey. It is kept in the preference file, so closing the
@@ -1645,7 +1655,18 @@ export function App({ model }: AppProps) {
     return () => { cancelled = true; };
   }, [sidebarOutcomeKey]);
 
-  const selectedJourneyItem = findJourneyById(journeyRegistry, selectedJourney) ??
+  // CV-015.DS-001.US-1: a persona is never looked up in the Journey registry, whose fallback is the
+  // first Journey; its place carries its own name and nothing of a Journey's.
+  const selectedPersonaEntry = selectedPersonaId
+    ? personaListReading.personas.find((persona) => persona.id === selectedPersonaId)
+      ?? { id: selectedPersonaId, name: personaNames[selectedPersonaId] ?? null, description: null }
+    : undefined;
+  const selectedJourneyItem = selectedPersonaEntry ? {
+      id: selectedJourney,
+      name: personaListLabel(selectedPersonaEntry),
+      breadcrumb: [personaListLabel(selectedPersonaEntry)],
+      depth: 0,
+    } : findJourneyById(journeyRegistry, selectedJourney) ??
     sidebarJourneys[0] ?? {
       id: selectedJourney,
       name: selectedJourney,
@@ -1841,7 +1862,7 @@ export function App({ model }: AppProps) {
     description: selectedJourneyItem.description,
     check: levelCheck,
   });
-  const setupOffer = journeySetupOffer({
+  const setupOffer = selectedPersonaId ? "plain" : journeySetupOffer({
     read: levelBriefingStatus,
     check: levelCheck,
     level: selectedLevel,
@@ -3070,7 +3091,7 @@ export function App({ model }: AppProps) {
   }, [dismissedStreamWarningKey, terminalStreamWarningKey]);
 
   useEffect(() => {
-    if (!runtimeBindingReady || !selectedJourney || !registryLoaded) return;
+    if (!runtimeBindingReady || !selectedJourney || !registryLoaded || selectedPersonaId) return;
     let cancelled = false;
     setJourneyProjections(undefined);
     setProjectionLoadStatus("loading");
@@ -3173,7 +3194,7 @@ export function App({ model }: AppProps) {
   const levelBriefingWanted = journeyThreadState.kind === "absent"
     || (journeyThreadState.kind === "ready" && messages.length === 0);
   useEffect(() => {
-    if (!runtimeBindingReady || !selectedJourney || !registryLoaded || !levelBriefingWanted) return;
+    if (!runtimeBindingReady || !selectedJourney || !registryLoaded || !levelBriefingWanted || selectedPersonaId) return;
     const journeyId = selectedJourney;
     let cancelled = false;
     setLevelBriefingRead({ journeyId, status: "loading", content: "" });
@@ -4274,6 +4295,7 @@ export function App({ model }: AppProps) {
   }
 
   function recordAdmittedJourneyActivity(ownerJourneyId: string, admittedAt: string) {
+    if (personaOfSubject(ownerJourneyId)) return;
     setLastWorkedAtByJourneyId((current) => recordJourneyLastWorked(current, ownerJourneyId, admittedAt));
     setJourneyPreferences((preferences) => markJourneyRecent(preferences, ownerJourneyId));
     window.requestAnimationFrame(() => {
@@ -6231,14 +6253,25 @@ export function App({ model }: AppProps) {
     selectedJourneyRef.current = journeyId;
     setSelectedJourney(journeyId);
     setVisibleComposerDraft(composerDraftsRef.current[journeyId] ?? "");
-    setJourneyPreferences((preferences) => ({
-      ...preferences,
-      activeJourneyId: journeyId,
-    }));
+    // CV-015.DS-001.US-1: a persona is never kept as the active Journey; the app opens on a Journey.
+    if (!personaOfSubject(journeyId)) {
+      setJourneyPreferences((preferences) => ({
+        ...preferences,
+        activeJourneyId: journeyId,
+      }));
+    }
     setPendingFileAttachments([]);
     setFileAttachmentMaxFiles(MAX_FILE_ATTACHMENTS);
     setFileAttachmentError(undefined);
     setFileDropActive(false);
+  }
+
+  // CV-015.DS-001.US-1: a persona's one conversation, selected as a Journey's is, under its key.
+  function selectPersonaConversation(personaId: string) {
+    const key = personaSubjectKey(personaId);
+    if (!key) return;
+    setOpenPersonaId(null);
+    selectJourney(key);
   }
 
   function openJourneyTreeMenu(
@@ -6276,7 +6309,7 @@ export function App({ model }: AppProps) {
         pinnedJourneyIds: reconciled.pinnedJourneyIds,
         recentJourneyIds: reconciled.recentJourneyIds,
       }));
-      if (selectionChanged) setSelectedJourney(reconciled.selectedJourneyId);
+      if (selectionChanged && !selectedPersonaId) setSelectedJourney(reconciled.selectedJourneyId);
       setCollapsedJourneyIds(reconciled.collapsedJourneyIds);
       dispatchConversationExpansion({ type: "restore", journeyIds: [...reconciled.expandedConversationJourneyIds] });
       setJourneyRegistryRefreshState("succeeded");
@@ -6887,7 +6920,7 @@ export function App({ model }: AppProps) {
       if (!reconciled) throw new Error("Mirror returned an empty Journey registry.");
       setLoadedJourneyRegistry(refreshedRegistry);
       setJourneyPreferences((current) => ({ ...current, activeJourneyId: reconciled.selectedJourneyId, pinnedJourneyIds: reconciled.pinnedJourneyIds, recentJourneyIds: reconciled.recentJourneyIds }));
-      if (reconciled.selectedJourneyId !== selectedJourney) setSelectedJourney(reconciled.selectedJourneyId);
+      if (reconciled.selectedJourneyId !== selectedJourney && !selectedPersonaId) setSelectedJourney(reconciled.selectedJourneyId);
       setCollapsedJourneyIds(reconciled.collapsedJourneyIds);
       dispatchConversationExpansion({ type: "restore", journeyIds: [...reconciled.expandedConversationJourneyIds] });
     } catch (refreshError) {
@@ -8226,9 +8259,9 @@ export function App({ model }: AppProps) {
           <PersonaSidebarSection
             reading={personaListReading}
             images={personaImages}
-            openPersonaId={openPersonaId}
+            openPersonaId={selectedPersonaId ?? openPersonaId}
             query={journeySearch}
-            onOpenPersona={openPersona}
+            onOpenPersona={selectPersonaConversation}
             onRetry={readPersonaList}
             onCreatePersona={() => setCreatingPersona(true)}
             onDeletePersona={setPersonaDeletionTarget}
@@ -8477,7 +8510,11 @@ export function App({ model }: AppProps) {
           <div className="realization-header-copy">
             <div className="journey-title-row">
               <div className="active-journey-title">
-                <JourneyVisualMark journeyId={selectedJourneyItem.id} appearance={selectedJourneyAppearance} fallbackGlyph={selectedJourneyVisual.icon} className="active-journey-icon" />
+                {selectedPersonaId ? (
+                  <PersonaPlaceMark personaId={selectedPersonaId} {...(personaImages[selectedPersonaId] ? { image: personaImages[selectedPersonaId] } : {})} />
+                ) : (
+                  <JourneyVisualMark journeyId={selectedJourneyItem.id} appearance={selectedJourneyAppearance} fallbackGlyph={selectedJourneyVisual.icon} className="active-journey-icon" />
+                )}
                 <ActiveJourneyHeading
                   journeyName={selectedJourneyItem.name}
                   conversation={operationalChatSelected && messages.length > 0 && selectedConversationEntry
@@ -8582,6 +8619,7 @@ export function App({ model }: AppProps) {
                         ) : null}
                       </button>
                       {/* CR375 (CV-017.DS-006.US-1): the setup message again, after the app has changed. */}
+                      {selectedPersonaId ? null : (
                       <button
                         type="button"
                         role="menuitem"
@@ -8595,6 +8633,7 @@ export function App({ model }: AppProps) {
                           </small>
                         ) : null}
                       </button>
+                      )}
                       {/* CR190: navigating and resetting are different kinds of act (Navigator). */}
                       <div className="journey-menu-separator" role="separator" />
                       <button
@@ -8620,12 +8659,16 @@ export function App({ model }: AppProps) {
               </div>
             </div>
             <div className="journey-altitude-row">
+              {selectedPersonaId ? (
+                <PersonaPlaceViews personaName={selectedJourneyItem.name} onOpenPrompt={() => openPersona(selectedPersonaId)} />
+              ) : (
               <JourneyAltitudeSwitcher
                 value={presentedAltitude}
                 onChange={setSelectedAltitude}
                 disabled={altitudeSwitchDisabled}
               />
-              {presentedAltitude === "operational" ? (
+              )}
+              {presentedAltitude === "operational" && !selectedPersonaId ? (
                 <OperationalWorkspaceSwitcher
                   value={presentedOperationalSurface}
                   onChange={setSelectedOperationalSurface}

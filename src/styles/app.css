@@ -12137,3 +12137,52 @@ body.is-resizing-sidebar .app-shell { transition: none; }
   max-width: 100%;
   object-fit: contain;
 }
+
+/* CV-015.DS-001.US-1: the head of a persona's place, where a Journey's mark and altitudes stand. */
+.persona-place-mark {
+  align-items: center;
+  background: hsl(var(--persona-hue, 265) 40% 18%);
+  border: 1px solid hsl(var(--persona-hue, 265) 45% 42%);
+  border-radius: 16px;
+  color: hsl(var(--persona-hue, 265) 75% 80%);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 1.05rem;
+  height: 44px;
+  justify-content: center;
+  overflow: hidden;
+  width: 44px;
+}
+
+.persona-place-mark img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.persona-place-views {
+  display: inline-flex;
+}
+
+.persona-place-view {
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ui-muted);
+  cursor: pointer;
+  font-size: 0.74rem;
+  font-weight: 620;
+  letter-spacing: 0.04em;
+  padding: 8px 12px;
+}
+
+.persona-place-view.selected {
+  background: rgba(var(--ui-accent-rgb), 0.14);
+  color: var(--ui-text);
+}
+
+.persona-place-view:focus-visible {
+  outline: 2px solid rgba(var(--ui-accent-rgb), 0.6);
+  outline-offset: 1px;
+}

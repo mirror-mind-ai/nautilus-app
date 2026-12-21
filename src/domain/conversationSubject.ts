@@ -38,3 +38,9 @@ export function readSubject(key: string): ConversationSubject | null {
   const personaId = key.slice(PERSONA_SUBJECT_PREFIX.length);
   return isPersonaId(personaId) ? { kind: "persona", personaId } : null;
 }
+
+/** CV-015.DS-001.US-1: the persona a key's conversation is with, or null for a Journey or an unreadable key. */
+export function personaOfSubject(key: string): string | null {
+  const subject = key ? readSubject(key) : null;
+  return subject?.kind === "persona" ? subject.personaId : null;
+}
