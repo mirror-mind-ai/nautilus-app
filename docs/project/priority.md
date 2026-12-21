@@ -5,21 +5,21 @@ on, in one table. The Navigator decides it and only he changes it; the canvas re
 `#2` on the roots of its tree. Status stays in [the refinement index](refinement/index.md) and
 [the roadmap](roadmap/index.md); this file holds only the order and the reason for it.
 
-**Status of this order: proposed on 2026-12-21, waiting for the Navigator's corrections.**
+**Status of this order: set by the Navigator on 2026-12-21.** The reasons in the table are the agent's first reading of 2026-12-21 and were not rewritten when he reordered.
 
 | # | Item | Why here | What it waits on |
 | --- | --- | --- | --- |
-| 1 | RS036 · Pi Fixes and Improvements | A person cannot pick a Claude model newer than the catalog compiled into the pinned Pi, and CR385 (refresh models from Settings) is small | nothing; CR386 and CR387 are large and come after CR383 to CR385 |
-| 2 | CV-015 · Personas Beside Journeys | The largest product bet left; part 1 needs no Core change and can start | four Core changes need their own authorization before part 2 |
-| 3 | RS035 · Chat Experience Improvements | Daily use of the conversation: the date of a turn is small, a tool failure shown is medium | nothing |
+| 1 | CV-015 · Personas Beside Journeys | The largest product bet left; part 1 needs no Core change and can start | four Core changes need their own authorization before part 2 |
+| 2 | RS034 · Mirror Home Fixes and Improvements | Adding and switching Mirrors serves few people today | nothing |
+| 3 | RS038 · Reading Past Conversations | Earlier chapters and reset generations; matters as conversations grow | nothing |
 | 4 | RS039 · Composer Improvements | Two keyboard gestures people expect (Escape, up arrow), cheap | nothing |
-| 5 | RS041 · Attention and Unread | Valuable, but five decisions are open and must be taken before it is built | the Navigator's decisions listed in the RS |
-| 6 | RS038 · Reading Past Conversations | Earlier chapters and reset generations; matters as conversations grow | nothing |
-| 7 | RS034 · Mirror Home Fixes and Improvements | Adding and switching Mirrors serves few people today | nothing |
-| 8 | RS033 · Voice Fixes and Improvements | Two of three CRs are large and platform specific (Linux, a service API) | privacy decisions of CR379 |
+| 5 | RS033 · Voice Fixes and Improvements | Two of three CRs are large and platform specific (Linux, a service API) | privacy decisions of CR379 |
+| 6 | RS041 · Attention and Unread | Valuable, but five decisions are open and must be taken before it is built | the Navigator's decisions listed in the RS |
+| 7 | RS035 · Chat Experience Improvements | Daily use of the conversation: the date of a turn is small, a tool failure shown is medium | nothing |
+| 8 | RS037 · Journey Fixes and Improvements | No case of a drifted folder has been seen | a real case |
 | 9 | RS030 · Nautilus on Linux Fixes and Improvements | Linux is a Preview; the CRs are small to medium | nothing |
-| 10 | RS037 · Journey Fixes and Improvements | No case of a drifted folder has been seen | a real case |
-| 11 | CV-009 · Trusted macOS Distribution | Not ordered by merit: blocked | Apple |
+| 10 | CV-009 · Trusted macOS Distribution | Not ordered by merit: blocked | Apple |
+| · | RS036 · Pi Fixes and Improvements | Left out of the Navigator's order of 2026-12-21; kept at the end until he places it | nothing; CR386 and CR387 are large and come after CR383 to CR385 |
 
 ## How to change it
 
@@ -29,3 +29,4 @@ redraws the canvas. A new open RS or CV enters at the bottom until the Navigator
 ## Log
 
 - 2026-12-21: first order proposed by the agent from what is open; not yet confirmed.
+- 2026-12-21: the Navigator set the order CV-015, RS034, RS038, RS039, RS033, RS041, RS035, RS037, RS030, CV-009. RS036 was not named and stays last, unnumbered, until he places it.
