@@ -2,9 +2,9 @@
 
 # CV-015.DS-001.TS-5 - The Journey Turn Stays as It Is
 
-**Status:** 🔵 In progress. The Journey regression is pinned on the branch
-`cv-015-ds-001-one-persona-end-to-end` (`819dbaa1`, 2026-12-21); the registry audit and the close
-wait for TS-4.
+**Status:** 🟠 Implemented. The Journey regression is pinned on the branch
+`cv-015-ds-001-one-persona-end-to-end` (`819dbaa1`) and stayed green through TS-4 (`0afef809`) and
+US-1 (`4c763104`); the registry audit is below (2026-12-21).
 **Type:** Technical Story (Part 1)
 
 ---
@@ -80,3 +80,24 @@ and only the gaps were filled.
 
 The registry audit (the second outcome) is written when TS-4 has put the persona key into the
 seams, since what it must show is that no Journey consumer receives that key.
+
+## Evidence: The Registry Audit (2026-12-21)
+
+Read in `src/app/App.tsx` once US-1 let a persona key become the selected conversation. Every lookup
+by key in the Journey registry was followed; these are the ones a persona key reaches, and what each
+now does:
+
+| Consumer | What a persona key would have done | Now |
+|----------|------------------------------------|-----|
+| `selectedJourneyItem` | fell back to the first Journey of the sidebar: its name, colour, language, folder and description | the persona's own name and nothing else, before any registry lookup |
+| Reload Journey tree and the reload after an administration act (`reconcileReloadedJourneyState`) | replaced the selection with a Journey | the persona stays selected |
+| `selectJourney` | wrote the key as the active Journey | a persona is not written; the app reopens on a Journey |
+| `recordAdmittedJourneyActivity` | marked the key recent and worked | returns for a persona |
+| projections (`loadJourneyProjections`) and the level briefing (`readJourneyBriefing`) | asked the Core about a Journey it does not hold | not read for a persona |
+| Set up again, setup offer, altitudes, briefing, canvas, artifacts, memory | Journey surfaces | not shown: the place is the conversation only |
+
+The rest reach no persona key or fall back safely: the start of the app restores only a registered
+Journey (`sanitizeJourneyPreferenceState`), Activity and Journeys list registry entries only, the drag,
+tree and administration paths take ids from Journey rows, and `classify_chat_local_reference` treats a
+key with no registered root as having none. Guards for each change are in
+`src/tests/cv015Ds001Us1PersonaPlace.test.tsx`.

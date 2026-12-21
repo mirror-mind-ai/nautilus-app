@@ -2,7 +2,8 @@
 
 # CV-015.DS-001.TS-4 - Run and Settle a Persona Turn
 
-**Status:** 🟡 Planned
+**Status:** 🟠 Implemented. Built on the branch `cv-015-ds-001-one-persona-end-to-end` (`0afef809`) on
+2026-12-21; not in `main`, since Part 1 never merges.
 **Type:** Technical Story (Part 1)
 
 ---
@@ -72,3 +73,34 @@ Pi session, the turn journal and the home's database.
 - **The context request has a seam.** `context_request` in `mirror_context.rs` builds what a turn
   sends to `deliverMirrorContext`; a persona turn sends `journeyId` null there, and the Journey case
   is pinned.
+
+## Evidence (2026-12-21)
+
+- **Prompt envelope.** `createMirrorRuntimePrompt` reads the key through `conversationSubject.ts`. A
+  persona's turn carries `[Nautilus Persona authority]`, naming the persona id and no Journey, saying
+  that "this Journey" names none and that the working folder is the desk. It never carries the key,
+  and a request that reads as a Journey synthesis is sent as plain words, not to
+  `ext-nautilus-synthesis`. A key with the prefix and no persona throws rather than being sent.
+- **The header is one the projection knows.** `project_dedicated_user_text_and_envelope` reads
+  `[Nautilus Persona authority]` as the app's own envelope, `nautilus`, so the visible request, the
+  stored `userPromptEnvelope` and the doorman's prompt are found after it as after a Journey's. No new
+  envelope value enters the persisted schemas. Checked to bite: renaming the header in the projection
+  turned its test red.
+- **Working folder.** `resolved_journey_workspace` answers a persona key with
+  `persona_desk::desk_workspace` before any Journey plan, so the raw key never becomes a
+  `~/Mirror Journeys` folder and the Journey rule that refuses a folder inside the Mirror home is not
+  touched. The desk is made only when a turn is about to use it (`ensure`), and only past the fence; a
+  preview names it and makes nothing. The compaction path and the Working in line go through the same
+  function.
+- **Mirror context.** `prepare_turn` asks `deliverMirrorContext` with `journeyId` null for a persona,
+  through `conversation_subject::context_journey`. Read in the pinned Core: it accepts null and passes
+  no Journey to the doorman. Whether the doorman then infers a Journey from the words is a Part 1 limit
+  seen at validation, beside the routing that TS-8 holds.
+- **Delivery** is TS-2's translation, unchanged here.
+- **Unchanged.** Run authority, correlation, process events, the turn journal, the outbox, steering,
+  cancellation and recovery carry the key as they carry a Journey id; no line of them changed.
+- **Learning and titles.** The learning pass reads Core Conversations by interface, so the fixture's
+  Conversation is learned from like any other, and its memories would carry the fixture Journey: a
+  Part 1 limit, harmless in a throwaway home, that C2 and DS-003 settle. Title suggestion runs on
+  Desktop Conversations only, which a persona does not have (TS-3), so it never meets the key.
+- **Not yet seen end to end**: the turn in the dev app is read at US-1's validation.
