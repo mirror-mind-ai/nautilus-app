@@ -2,8 +2,10 @@
 
 # CV-015.DS-001.TS-9 - Prove the Fence Closes
 
-**Status:** 🟠 Implemented. Built on the branch `cv-015-ds-001-one-persona-end-to-end` (`2b8b19c6`) on
-2026-12-21; it never reaches `main`, which keeps the official pin.
+**Status:** ✅ Done as Part 2 of DS-001. Validated by the Navigator in the dev app on 2026-12-21, as the
+fence's property held through the persona conversation. Built on the branch
+`cv-015-ds-001-one-persona-end-to-end` (`2b8b19c6`); it never reaches `main`, which keeps the official
+pin.
 **Type:** Technical Story (Part 2)
 
 ---

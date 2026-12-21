@@ -97,6 +97,13 @@ Core's own personas, so the Strategist is `strategist`.
 
 Part 2 closes only on the Navigator's word after these steps.
 
+**Validation (2026-12-21, Part 2).** The Navigator ran the steps in the dev app bound to `~/Mirror Homes/cv015-personas-p2`
+on the dev pin: a medical question in the Strategist's conversation came signed `◇ strategist`, a
+finance question kept the Strategist, the turn settled with no error after the receipt fix
+(`d9000361`), and after restarting the app the question and the answer were there. The binding was
+restored to `~/Mirror Homes/cv017-ds002`; the rehearsal binding is kept beside as
+`runtime-home.v2.json.cv015-personas-p2`.
+
 ## Runs
 
 Every run in the worktree `~/.cache/nautilus-cv015`, clean environment, throwaway `HOME`, cargo with

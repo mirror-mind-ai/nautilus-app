@@ -2,8 +2,10 @@
 
 # CV-015.DS-001.TS-8 - Swap the Fixture for the Real Subject
 
-**Status:** 🟠 Implemented. Built on the branch `cv-015-ds-001-one-persona-end-to-end` (`e59f415a`) on
-2026-12-21; it never reaches `main`, which keeps the official pin.
+**Status:** ✅ Done as Part 2 of DS-001. Validated by the Navigator in the dev app on 2026-12-21, with
+the persona conversation settling on the real Core. Built on the branch
+`cv-015-ds-001-one-persona-end-to-end` (`e59f415a`); it never reaches `main`, which keeps the official
+pin.
 **Type:** Technical Story (Part 2)
 
 ---

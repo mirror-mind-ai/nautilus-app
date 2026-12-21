@@ -2,8 +2,12 @@
 
 # CV-015.DS-001.US-2 - The Persona Answers Every Turn
 
-**Status:** 🟠 Implemented. Built on the branch `cv-015-ds-001-one-persona-end-to-end` (`d9000361`) on
-2026-12-21; the Navigator's validation in the dev app remains before it closes.
+**Status:** ✅ Done as Part 2 of DS-001. Validated by the Navigator in the dev app on 2026-12-21: a
+medical question in the Strategist's conversation came signed `◇ strategist`, a finance question kept
+the Strategist, the turn settled with no error, and after restarting the app the question and its
+answer were there. The code lives on the branch `cv-015-ds-001-one-persona-end-to-end` (`d9000361`),
+which never reaches `main`; what it proved is carried by the official pin once the Core changes are
+released.
 **Type:** User Story (Part 2)
 
 ---
@@ -72,6 +76,15 @@ Strategist across subjects, restarts, and opens a Journey to see it unchanged.
   responsibility list in `docs/manual/technical/who-owns-what.md`, which is accurate and unchanged.
 - **Suites on the dev pin, clean environment:** cargo 751 passed, 21 ignored; 13 real-host tests
   green; vitest 4477 passed, 11 skipped; `tsc` clean; `vite build` green.
+
+## Validation (2026-12-21)
+
+The Navigator validated Part 2 in the dev app on the dev pin, bound to the fresh rehearsal home
+`~/Mirror Homes/cv015-personas-p2`: the Strategist held a medical question (signed `◇ strategist`),
+held a finance question, settled with no error after the receipt fix, and the same conversation came
+back after a restart. The binding was restored to `~/Mirror Homes/cv017-ds002` afterwards and the
+rehearsal binding kept beside as `runtime-home.v2.json.cv015-personas-p2`. DS-001 itself stays open
+on the branch until the Core changes are released and pinned officially.
 
 ## The Navigator's first pass found a defect (2026-12-21)
 
