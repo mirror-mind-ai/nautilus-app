@@ -41,7 +41,7 @@ The tree is a code block, because a table shows no hierarchy and the Navigator a
 
 ### Capabilities
 
-- One root line per Capability Value that is not Done: `emoji CV-0NN · Title · state fact`. A CV with no
+- One root line per Capability Value that is not Done: `emoji #N · CV-0NN · Title · state fact`. A CV with no
   open Delivery Story to show stays on one line. Done CVs do not appear, not even as a count.
 - Under the CV, one line per Delivery Story that is not Done, with `├─` and `└─` (the last branch uses
   `└─`).
@@ -52,16 +52,18 @@ The tree is a code block, because a table shows no hierarchy and the Navigator a
   "In progress" is the DS the Navigator is working on now, planning or running; when he changes DS, the
   canvas changes DS. The canvas never creates a TS or a US to fill the tree: the story exists as a folder
   in the roadmap before it appears here.
-- A blank line separates a CV from the next when the first has branches.
+- A blank line separates one root from the next when the first has branches.
 
 ### Refinement Stories and their open CRs
 
-After the capabilities and a blank line, one root per Refinement Story with an open CR, newest first:
-`emoji RS0NN · Title · N CRs open · difficulty ≈ level · short fact`. Under it, always, one branch per
+One root per Refinement Story with an open CR, placed among the capability roots by the priority order
+(see Order below), in the same form:
+`emoji #N · RS0NN · Title · N CRs open · difficulty ≈ level · short fact`. Under it, always, one branch per
 open CR: `CR380 · Title · status · small|medium|large`.
 
-- **Order.** The roots follow the order the Navigator decides, if he has decided one; if not, newest
-  first. An order is never invented.
+- **Order.** Capabilities and Refinement Stories are one list, ordered by `docs/project/priority.md`, which
+  the Navigator owns. Each root shows its place: `emoji #1 · RS036 · ...`. A root missing from that file
+  goes last with no number. An order is never invented here.
 - **Difficulty.** Each open CR carries in its file the line `**Difficulty (estimated):** small | medium |
   large`, an agent estimate from what the CR says it does not know and the work it names, which the
   Navigator corrects. The RS line shows the **greatest** difficulty of its CRs, with ≈. An open CR with no
