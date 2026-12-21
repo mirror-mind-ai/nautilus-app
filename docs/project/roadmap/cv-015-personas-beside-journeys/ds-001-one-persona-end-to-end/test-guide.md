@@ -71,5 +71,17 @@ exact command and the binding steps, and restores the previous binding afterward
 6. **Open a persona in a home without the marker.** Expect a plain refusal and nothing created.
    Fail: a conversation opens, or a fixture Journey appears.
 
-Results are recorded here per story as they run; Part 1 closes only on the Navigator's word after
-these steps.
+Part 1 closes only on the Navigator's word after these steps.
+
+## Runs
+
+Every run in the worktree `~/.cache/nautilus-cv015`, clean environment, throwaway `HOME`, cargo with
+`CARGO_TARGET_DIR=~/.cache/nautilus-cv015-target` and the person's `CARGO_HOME` and `RUSTUP_HOME`
+passed through (with `HOME` alone thrown away, rustup finds no toolchain).
+
+| When | What | Frontend (vitest) | `tsc` | Cargo | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-21 | Baseline at `8868d470`, before any change | 505 files, 4417 passed, 13 skipped | clean | 719 passed, 15 ignored, 3 warnings | `vite build` green |
+| 2026-12-21 | TS-1 at `0905441e` | 506 files, 4456 passed, 13 skipped | clean | 722 passed, 15 ignored, 3 warnings | +39 frontend, +3 Rust; no new warning; production `front-door.log` and `backups/` unchanged since 2026-12-20 |
+
+The cargo run with `--features persona-skeleton` starts at TS-2, which declares the feature.

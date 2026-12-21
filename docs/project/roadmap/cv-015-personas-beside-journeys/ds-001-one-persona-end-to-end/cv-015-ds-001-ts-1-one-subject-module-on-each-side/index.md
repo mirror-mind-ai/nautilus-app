@@ -2,7 +2,8 @@
 
 # CV-015.DS-001.TS-1 - One Subject Module on Each Side
 
-**Status:** 🔵 In progress
+**Status:** 🟠 Implemented. Built on the branch `cv-015-ds-001-one-persona-end-to-end` (`0905441e`) on
+2026-12-21; not in `main`, since Part 1 never merges.
 **Type:** Technical Story (Part 1)
 
 ---
@@ -68,3 +69,26 @@ Then it is not found
 ## Validation
 
 Vitest and Cargo in a clean environment with a throwaway `HOME`.
+
+## Evidence (2026-12-21)
+
+- **Where.** `src/domain/conversationSubject.ts` and `src-tauri/src/conversation_subject.rs`, both
+  reading `src/domain/conversationSubject.cases.json` (17 cases of making a key, 16 of reading one);
+  tests in `src/tests/conversationSubject.test.ts` and the Rust module's own tests.
+- **The contract, as built.** A persona id is a key only in the Core's grammar for a new persona id
+  (`isKebabSlug`: lowercase letters and digits in runs joined by single hyphens) and only while the
+  whole key fits 80 characters, the longest Journey id the frontend's patterns take; so the longest
+  persona id is 71. A key without the prefix reads as the Journey it always was, unvalidated, as
+  before. A key with the prefix and no valid persona id after it is refused, never read as a Journey.
+  `fixture-persona-<id>` and `persona-<id>` (one hyphen) read as Journeys.
+- **Production ids fit.** The 30 persona ids of the production home, read without changing it, are
+  all kebab slugs, the longest of 19 characters.
+- **Fit.** Every key made passes `sanitize_journey_id` (Rust) and both frontend `JOURNEY_ID` patterns,
+  which the test reads from their source.
+- **The guard.** It reads `src/`, `src-tauri/src/` and `mirror-host/` (`.ts`, `.tsx`, `.rs`, `.mjs`,
+  outside `tests/` and `node_modules/`). Checked to bite: a `persona--` comment added to
+  `mirror_host_bridge.rs` made it fail naming that file, and the file was restored.
+- **Red, then green.** Both sides failed first against empty functions (39 frontend cases, 3 Rust
+  tests), then passed.
+- **The Rust module** carries `#![allow(dead_code)]` until TS-3 calls it, as `mirror_home.rs` did
+  while its slices landed.

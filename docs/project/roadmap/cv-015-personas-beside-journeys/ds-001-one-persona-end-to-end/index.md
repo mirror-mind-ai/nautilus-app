@@ -70,7 +70,7 @@ three rules:
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| [CV-015.DS-001.TS-1](cv-015-ds-001-ts-1-one-subject-module-on-each-side/index.md) | One Subject Module on Each Side | Technical Story | One TypeScript and one Rust module are the only code that knows the reserved prefix: they make a persona key and read any key as a Journey or a persona | 🔵 In progress |
+| [CV-015.DS-001.TS-1](cv-015-ds-001-ts-1-one-subject-module-on-each-side/index.md) | One Subject Module on Each Side | Technical Story | One TypeScript and one Rust module are the only code that knows the reserved prefix: they make a persona key and read any key as a Journey or a persona | 🟠 Implemented |
 | [CV-015.DS-001.TS-2](cv-015-ds-001-ts-2-a-fixture-journey-in-a-rehearsal-home/index.md) | A Fixture Journey in a Rehearsal Home | Technical Story | Behind a dev-only feature and in a rehearsal home, a fixture Journey stands in for the persona subject at the host bridge, the only place that translates, and the Journey list hides it | 🟡 Planned |
 | [CV-015.DS-001.TS-3](cv-015-ds-001-ts-3-provision-a-persona-conversation/index.md) | Provision a Persona Conversation | Technical Story | Opening a persona's conversation the first time makes its bare desk, its thread and catalog under the persona key, and one Mirror Conversation through the bridge | 🟡 Planned |
 | [CV-015.DS-001.TS-4](cv-015-ds-001-ts-4-run-and-settle-a-persona-turn/index.md) | Run and Settle a Persona Turn | Technical Story | A persona turn runs at the desk with the persona envelope and a context with no Journey layer, and settles in Pi, the journal and the Mirror through the same outbox | 🟡 Planned |
