@@ -1397,6 +1397,207 @@ mod tests {
         }
     }
 
+    /// CV-015.DS-001.TS-9: a fresh marked home with its seeded Journey, and the runtime the
+    /// embedded Core runs from.
+    fn fence_home(label: &str) -> (PathBuf, MirrorHost, MarkedHome, String, PathBuf) {
+        let runtime = PathBuf::from(std::env::var("MIRROR_HOST_RUNTIME").expect("MIRROR_HOST_RUNTIME"));
+        let parent = std::env::temp_dir().join(format!("mirror-fence-{label}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&parent);
+        std::fs::create_dir_all(&parent).unwrap();
+        let parent = parent.canonicalize().unwrap();
+        let mut host = MirrorHost::new(MirrorHostConfig::for_runtime(runtime.clone()));
+        host.request("createMarkedHome", json!({"request": {"homePath": parent.join("ana"), "userName": "ana"}})).unwrap();
+        let home = MarkedHome::open(&parent.join("ana")).unwrap();
+        let tree = host.request_for_home(&home, "readJourneyTree", json!({})).unwrap();
+        let journey = tree["roots"][0]["id"].as_str().expect("a seeded home has a Journey").to_string();
+        (parent, host, home, journey, runtime)
+    }
+
+    /// The embedded Core's own CLI on a home, with nothing of the app's environment reaching it.
+    fn fence_cli(runtime: &Path, home: &MarkedHome, args: &[&str]) -> std::process::Output {
+        let mut command = std::process::Command::new(crate::platform::runtime_node_bin(runtime));
+        crate::platform::without_console(&mut command);
+        command
+            .arg(crate::journey_briefing::embedded_mirror_script(runtime))
+            .args(args)
+            .current_dir(&home.home_path)
+            .env_clear()
+            .env("MIRROR_HOME", &home.home_path)
+            .env("MIRROR_USER", home.home_path.file_name().unwrap_or_default())
+            .env("DB_PATH", &home.db_path)
+            .env("XDG_CONFIG_HOME", home.home_path.join(".mirror-desktop").join("no-user-configuration"));
+        crate::platform::system_environment(&mut command);
+        command.output().unwrap()
+    }
+
+    /// CV-015.DS-001.TS-9, against the real Core on both pins:
+    /// `MIRROR_HOST_RUNTIME=<runtime> cargo test -- --ignored real_host_refuses_a_persona_key`.
+    ///
+    /// A persona key sent as if it were a Journey id, on a seam that does not branch. The Core
+    /// refuses it, the app says so, and no Journey gains a conversation, a message or a memory.
+    #[test]
+    #[ignore]
+    fn real_host_refuses_a_persona_key_sent_as_a_journey_on_provisioning_and_append() {
+        let (parent, mut host, home, journey, _runtime) = fence_home("provision");
+        let key = crate::conversation_subject::persona_subject_key("strategist").unwrap();
+        assert!(matches!(crate::conversation_subject::read_subject(&key), Ok(ConversationSubject::Persona(id)) if id == "strategist"));
+        let tree_before = host.request_for_home(&home, "readJourneyTree", json!({})).unwrap();
+        let memories_before = host.request_for_home(&home, "listJourneyMemories", json!({"request": {"journeyId": journey}})).unwrap();
+
+        // A Journey conversation exists, so the append seam has something it could write to.
+        let conversation = ensure_conversation_using("s-journey", &ConversationSubject::Journey(journey.clone()), "Journey", |params| {
+            host.request_for_home(&home, "ensureConversation", params).map_err(describe)
+        }).unwrap();
+
+        // Provisioning: the persona key sent as a Journey id. The Core refuses it and the app
+        // reports the refusal.
+        let refused = ensure_conversation_using("s-fence", &ConversationSubject::Journey(key.clone()), "Fence", |params| {
+            host.request_for_home(&home, "ensureConversation", params).map_err(describe)
+        }).unwrap_err();
+        assert!(refused.starts_with("Mirror conversation provisioning did not complete."), "{refused}");
+        assert!(refused.contains("unknown_journey"), "{refused}");
+        assert_eq!(host.request_for_home(&home, "readJourneyTree", json!({})).unwrap(), tree_before, "no Journey was made");
+        assert_eq!(host.request_for_home(&home, "listJourneyConversations", json!({"request": {"journeyId": journey, "limit": 100}})).unwrap().as_array().map(Vec::len), Some(1),
+            "no conversation was made for the seeded Journey");
+
+        // Append: the persona key sent as a Journey id in the 1.0.0 envelope the unbranched path
+        // builds. The Core refuses it with journey_mismatch.
+        let messages = json!([
+            {"id": "user-fence-0001", "role": "user", "content": "olá", "createdAt": "2026-12-21T12:00:00Z"},
+            {"id": "assistant-fence-0001", "role": "assistant", "content": "oi", "createdAt": "2026-12-21T12:00:01Z"},
+        ]);
+        let raw = json!({
+            "schemaVersion": "1.0.0", "conversationId": conversation, "journeyId": key,
+            "sourceInterface": "nautilus", "messages": messages,
+        });
+        let rejected = host.request_for_home(&home, "appendConversationMessages", json!({"request": raw})).unwrap();
+        assert_eq!(rejected["status"], "rejected");
+        assert_eq!(rejected["reason"], "journey_mismatch");
+
+        // The app reports a Core append refusal by its named reason: a real Journey item whose
+        // Conversation belongs to another Journey is refused the same way and recorded.
+        host.request_for_home(&home, "addJourney", json!({"request": {"slug": "outra-journey", "name": "Outra", "description": "A place to move the conversation to, with a description as long as a real one.", "parentId": null, "position": 0}})).unwrap();
+        let failures = parent.join("failures.jsonl");
+        let mismatched = json!(
+            {"itemId": "turn-other", "runId": "run-other", "journeyId": "outra-journey", "conversationId": conversation, "sourceInterface": "nautilus", "messages": messages}
+        );
+        assert_eq!(crate::run_explicit_mirror_append_using(&mismatched, |payload| {
+            host.request_for_home(&home, "appendConversationMessages", json!({"request": payload}))
+        }, &failures).unwrap_err(), "mirror_append_journey_mismatch");
+        assert!(failures.exists(), "the refusal was recorded");
+
+        // Nothing was written: the proper append finds the conversation empty and inserts both.
+        let item = json!(
+            {"itemId": "turn-journey", "runId": "run-journey", "journeyId": journey, "conversationId": conversation, "sourceInterface": "nautilus", "messages": messages}
+        );
+        let accepted = crate::run_explicit_mirror_append_using(&item, |payload| {
+            host.request_for_home(&home, "appendConversationMessages", json!({"request": payload}))
+        }, &failures).unwrap();
+        assert_eq!((accepted["insertedCount"].as_u64(), accepted["existingCount"].as_u64()), (Some(2), Some(0)));
+        assert_eq!(host.request_for_home(&home, "listJourneyMemories", json!({"request": {"journeyId": journey}})).unwrap(), memories_before,
+            "the refused seam wrote no memory to any Journey");
+        assert!(host.request_for_home(&home, "listJourneyMemories", json!({"request": {"journeyId": key}})).unwrap()["memories"].as_array().is_some_and(Vec::is_empty));
+        assert!(!tree_contains(&host.request_for_home(&home, "readJourneyTree", json!({})).unwrap()["roots"], &key));
+        let _ = std::fs::remove_dir_all(&parent);
+    }
+
+    /// CV-015.DS-001.TS-9 on the dev pin (C1 to C4): a persona conversation is held to its persona
+    /// and no missed seam moves it onto a Journey or writes into it.
+    /// `MIRROR_HOST_RUNTIME=<runtime> cargo test -- --ignored real_host_keeps_a_persona_conversation`.
+    #[test]
+    #[ignore]
+    fn real_host_keeps_a_persona_conversation_off_every_journey_when_a_seam_misses() {
+        let (parent, mut host, home, journey, _runtime) = fence_home("held");
+        let key = crate::conversation_subject::persona_subject_key("strategist").unwrap();
+        let subject = ConversationSubject::Persona("strategist".to_string());
+        let conversation = ensure_conversation_using("s-held", &subject, "Strategist", |params| {
+            host.request_for_home(&home, "ensureConversation", params).map_err(describe)
+        }).unwrap();
+        let messages = json!([
+            {"id": "user-held-0001", "role": "user", "content": "olá", "createdAt": "2026-12-21T12:00:00Z"},
+            {"id": "assistant-held-0001", "role": "assistant", "content": "oi", "createdAt": "2026-12-21T12:00:01Z"},
+        ]);
+
+        // The persona key sent as a Journey id into the held Conversation is refused.
+        let raw = json!({
+            "schemaVersion": "1.0.0", "conversationId": conversation, "journeyId": key,
+            "sourceInterface": "nautilus", "messages": messages,
+        });
+        let rejected = host.request_for_home(&home, "appendConversationMessages", json!({"request": raw})).unwrap();
+        assert_eq!((rejected["status"].as_str(), rejected["reason"].as_str()), (Some("rejected"), Some("journey_mismatch")));
+
+        // The Core refuses to rebind a persona Conversation onto a real Journey; the app's catalog
+        // refuses the persona key before any call.
+        assert!(host.request_for_home(&home, "rebindConversationJourney", json!({"request": {"conversationId": conversation, "journeyId": journey}})).is_err(),
+            "a persona Conversation is not moved onto a Journey");
+        let mut sent = false;
+        let refused = conversation_catalog_using("rebind-journey", &key, &subject, &["--conversation-id", &conversation], |_, _| {
+            sent = true;
+            Ok(json!({}))
+        });
+        assert_eq!(refused, Err(CATALOG_REJECTED.to_string()));
+        assert!(!sent, "the app never sends a persona key to a Journey catalog call");
+
+        // Nothing was written by any of it: the proper append inserts both messages.
+        let item = json!(
+            {"itemId": "turn-held", "runId": "run-held", "journeyId": key, "conversationId": conversation, "sourceInterface": "nautilus", "messages": messages}
+        );
+        let failures = parent.join("failures.jsonl");
+        let accepted = crate::run_explicit_mirror_append_using(&item, |payload| {
+            host.request_for_home(&home, "appendConversationMessages", json!({"request": payload}))
+        }, &failures).unwrap();
+        assert_eq!((accepted["insertedCount"].as_u64(), accepted["existingCount"].as_u64()), (Some(2), Some(0)));
+
+        let found = host.request_for_home(&home, "inspectConversation", json!({"request": {"conversationId": conversation}})).unwrap();
+        assert!(found["journeyId"].is_null(), "the persona Conversation has no Journey: {found}");
+        assert_eq!(found["messageCount"], 2);
+        assert!(host.request_for_home(&home, "listJourneyConversations", json!({"request": {"journeyId": journey, "limit": 100}})).unwrap().as_array().is_some_and(Vec::is_empty));
+        let memories = host.request_for_home(&home, "listJourneyMemories", json!({"request": {"journeyId": journey}})).unwrap();
+        assert!(memories["memories"].as_array().is_some_and(Vec::is_empty));
+        assert!(!tree_contains(&host.request_for_home(&home, "readJourneyTree", json!({})).unwrap()["roots"], &key));
+        let _ = std::fs::remove_dir_all(&parent);
+    }
+
+    /// CV-015.DS-001.TS-9, against the real Core on both pins: a Journey slug beginning with the
+    /// reserved prefix is refused on creation and rename, and nothing is written.
+    /// `MIRROR_HOST_RUNTIME=<runtime> cargo test -- --ignored real_host_refuses_the_reserved_prefix`.
+    #[test]
+    #[ignore]
+    fn real_host_refuses_the_reserved_prefix_as_a_journey_slug_on_creation_and_rename() {
+        let (parent, mut host, home, _journey, runtime) = fence_home("slug");
+        let key = crate::conversation_subject::persona_subject_key("strategist").unwrap();
+        let description = "A Journey under the reserved prefix, which the Core refuses to make.";
+        let tree_before = host.request_for_home(&home, "readJourneyTree", json!({})).unwrap();
+
+        // The app's own creation path.
+        let refused = host.request_for_home(&home, "addJourney", json!({"request": {"slug": key, "name": "Raw", "description": description, "parentId": null, "position": 0}}))
+            .map_err(describe_journey_refusal).unwrap_err();
+        assert_eq!(refused, "Journey slug is invalid or already exists.");
+        assert_eq!(host.request_for_home(&home, "readJourneyTree", json!({})).unwrap(), tree_before);
+
+        // The terminal's own creation and rename, on the embedded Core.
+        let created = fence_cli(&runtime, &home, &["journey", "create", &key, "--description", description]);
+        assert!(!created.status.success(), "journey create refused the reserved prefix");
+        assert!(!String::from_utf8_lossy(&created.stderr).trim().is_empty());
+        assert_eq!(host.request_for_home(&home, "readJourneyTree", json!({})).unwrap(), tree_before);
+        host.request_for_home(&home, "addJourney", json!({"request": {"slug": "kobana-billing", "name": "Billing", "description": "A real Journey that a rename will try to put under the reserved prefix.", "parentId": null, "position": 0}})).unwrap();
+        let with_journey = host.request_for_home(&home, "readJourneyTree", json!({})).unwrap();
+        let renamed = fence_cli(&runtime, &home, &["journey", "rename", "kobana-billing", &key]);
+        assert!(!renamed.status.success(), "journey rename refused the reserved prefix");
+        assert!(!String::from_utf8_lossy(&renamed.stderr).trim().is_empty());
+        assert_eq!(host.request_for_home(&home, "readJourneyTree", json!({})).unwrap(), with_journey);
+
+        // The app's briefing write, which sets a Journey identity under the key it is given.
+        let refused = crate::journey_briefing::run_briefing_write(
+            crate::journey_briefing::briefing_write_command(&runtime, &home, &key),
+            "# Estrategista\n",
+            crate::journey_briefing::WRITE_JOURNEY_BRIEFING_WAIT,
+        ).unwrap_err();
+        assert!(refused.starts_with("Mirror refused to write the briefing"), "{refused}");
+        assert_eq!(host.request_for_home(&home, "readJourneyTree", json!({})).unwrap(), with_journey);
+        let _ = std::fs::remove_dir_all(&parent);
+    }
+
     #[test]
     fn a_host_that_never_got_the_request_refuses_and_one_that_lost_it_does_not_know() {
         assert!(matches!(deleting(Err(MirrorHostError::Unavailable { failures: 3 })), Err(ConversationDeletionFailure::Refused(_))));
