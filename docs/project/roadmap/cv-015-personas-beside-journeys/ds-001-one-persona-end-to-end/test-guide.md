@@ -53,6 +53,10 @@ any red test, any count that dropped, or a baseline that was not green before th
   audit shows no consumer receives a persona key.
 - **US-1**: the persona click opens Conversation beside Prompt; outside the fence Conversation says it
   is not available yet; `renderToStaticMarkup` tests cover both.
+- **TS-9**: a persona key sent as a Journey id is refused by the real Core on provisioning and on the
+  append, the app reports it and no Journey gains a conversation, message or memory; a held persona
+  conversation is not rebound onto a Journey; the reserved prefix is refused as a Journey slug on
+  creation and rename, on both pins.
 
 ## Navigator Validation
 
@@ -93,6 +97,7 @@ passed through (with `HOME` alone thrown away, rustup finds no toolchain).
 | 2026-12-21 | TS-3 at `26e54f7d` | 507 files, 4463 passed, 11 skipped | clean | 744 passed, 15 ignored, 3 warnings; with `--features persona-skeleton`, 751 passed, 17 ignored, 3 warnings | +10 Rust; 9 real-host tests green with the feature; no frontend change, so no `vite build`; production `front-door.log` unchanged since 09:23:03 and no `personas/` there |
 | 2026-12-21 | TS-4 at `0afef809` | 507 files, 4467 passed, 11 skipped | clean | 751 passed, 15 ignored, 3 warnings; with `--features persona-skeleton`, 758 passed, 17 ignored, 3 warnings | +4 frontend, +7 Rust; 9 real-host tests green; `vite build` green |
 | 2026-12-21 | TS-7 at `e38ea9c7` | 508 files, 4478 passed, 11 skipped | clean | 751 passed, 15 ignored, 3 warnings; with `--features persona-skeleton`, 758 passed, 17 ignored, 3 warnings | dev pin to the Core branch `5fc756ac`; +2 test edits and the vendored branch tarball; 9 real-host tests green on the branch runtime; `requireReleasedCore` refuses the pin |
+| 2026-12-21 | TS-9 at `2b8b19c6` | 507 files, 4473 passed, 11 skipped | clean | 751 passed, 20 ignored, 3 warnings | +3 ignored real-host fence tests; 12 real-host tests green on the dev pin; the two pin-neutral fence tests green on the official pin (`e0cf10c`) too; `vite build` green |
 | 2026-12-21 | TS-8 at `e59f415a` | 507 files, 4473 passed, 11 skipped | clean | 751 passed, 17 ignored, 3 warnings | the swap on the dev pin; the `persona-skeleton` feature, fixture module and rehearsal fence deleted; 9 real-host tests green with no feature, including the persona conversation held to the seeded `strategist` |
 | 2026-12-21 | US-1 at `4c763104` | 508 files, 4478 passed, 11 skipped | clean | no Rust change; `cargo check --features persona-skeleton` green | +11 frontend; the dev app built and launched with the feature, bound to `~/Mirror Homes/cv015-personas`; production `front-door.log` gained an `identity` write with its backup at 14:25 that no agent command made (see the note below) |
 
