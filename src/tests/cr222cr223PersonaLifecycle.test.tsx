@@ -48,8 +48,14 @@ describe("CR222: the Core that creates and deletes a persona", () => {
     const [major, minor] = pin.core.version.split(".").map(Number);
     expect(major).toBe(0);
     expect(minor).toBeGreaterThanOrEqual(44);
-    expect(pin.core.release).toBe(`v${pin.core.version}`);
-    expect(pin.core.tarball).toBe(`vendor/mirror-host/mirror-mind-${pin.core.version}.tgz`);
+    if (pin.core.release !== undefined) {
+      expect(pin.core.release).toBe(`v${pin.core.version}`);
+      expect(pin.core.tarball).toBe(`vendor/mirror-host/mirror-mind-${pin.core.version}.tgz`);
+    } else {
+      // CV-015.DS-001.TS-7: packed from a Core branch for development, at least as new as the release.
+      expect(pin.core.branch).toMatch(/\S/);
+      expect(pin.core.tarball).toBe(`vendor/mirror-host/mirror-mind-${pin.core.version}-${pin.core.commit.slice(0, 8)}.tgz`);
+    }
   });
 
   it("lets the host call createPersona, previewPersonaDeletion and deletePersona", () => {
