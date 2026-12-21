@@ -1,6 +1,6 @@
 [< Story](index.md)
 
-# Test Guide - CV-015.DS-001, Part 1
+# Test Guide - CV-015.DS-001
 
 Part 1 changes behavior, so it is built test first. What the agent proves is in the automated section;
 what only the Navigator can see is in the Navigator section. Nothing here runs against the production
@@ -28,14 +28,14 @@ policy requires. The first run is taken before any change, as the baseline.
 T=$(mktemp -d); env -i PATH=$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=$T TMPDIR=$T npx vitest run
 T=$(mktemp -d); env -i PATH=$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=$T TMPDIR=$T npx tsc --noEmit -p .
 (cd src-tauri && T=$(mktemp -d); env -i PATH=$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=$T TMPDIR=$T cargo test)
-(cd src-tauri && T=$(mktemp -d); env -i PATH=$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=$T TMPDIR=$T cargo test --features persona-skeleton)
 env -i PATH="/usr/local/bin:/usr/bin:/bin" HOME="$(mktemp -d)" npm run -s roadmap:check
 ```
 
 The frontend build (`npx vite build`) runs before `cargo test`, and the two suites never run at the
-same time. Pass: every suite green in both cargo runs, `roadmap:check` ready, and the counts at the
-end are the baseline plus the tests Part 1 added. Fail: any red test, any count that dropped, or a
-baseline that was not green before the first change.
+same time. From TS-7 the worktree embeds the Core branch through the dev pin, and TS-8 deletes the
+`persona-skeleton` feature, so there is one cargo run, not two. Pass: every suite green on the dev pin,
+`roadmap:check` ready, and the counts at the end are the baseline plus the tests both parts added. Fail:
+any red test, any count that dropped, or a baseline that was not green before the first change.
 
 **The test each story starts with.**
 
@@ -66,13 +66,13 @@ exact command and the binding steps, and restores the previous binding afterward
    error, or a turn that never settles.
 3. **Read the three bodies.** Expect the desk `<home>/personas/estrategista/` as the Pi session's `cwd`
    (the session itself stays in the app's `pi-sessions/`), a `settled` journal record, and the
-   Conversation under `fixture-persona-estrategista` in the home's database.
-   Fail: any body missing, or anything written to another Journey.
+   Conversation with `journey` empty and `persona` `estrategista` in the home's database. Fail: any
+   body missing, or anything written to a Journey.
 4. **Restart the app and click the Strategist.** Expect the same conversation. Fail: a new empty one.
 5. **Open a Journey and send a message.** Expect today's behavior exactly. Fail: any difference.
-6. **Open a persona in a home without the marker.** With `rehearsal-home.json` renamed, click another
-   persona (the Coach) and Start. Expect a plain refusal and nothing created. Fail: a conversation
-   opens, or a fixture Journey appears.
+6. **The fail-closed fence** is TS-9's test, not a Navigator step now: a persona key sent through an
+   unbranched seam is refused by the Core and writes nothing to any Journey. The rehearsal marker and
+   its refusal left with TS-8.
 
 Part 1 closes only on the Navigator's word after these steps.
 
@@ -93,15 +93,15 @@ passed through (with `HOME` alone thrown away, rustup finds no toolchain).
 | 2026-12-21 | TS-3 at `26e54f7d` | 507 files, 4463 passed, 11 skipped | clean | 744 passed, 15 ignored, 3 warnings; with `--features persona-skeleton`, 751 passed, 17 ignored, 3 warnings | +10 Rust; 9 real-host tests green with the feature; no frontend change, so no `vite build`; production `front-door.log` unchanged since 09:23:03 and no `personas/` there |
 | 2026-12-21 | TS-4 at `0afef809` | 507 files, 4467 passed, 11 skipped | clean | 751 passed, 15 ignored, 3 warnings; with `--features persona-skeleton`, 758 passed, 17 ignored, 3 warnings | +4 frontend, +7 Rust; 9 real-host tests green; `vite build` green |
 | 2026-12-21 | TS-7 at `e38ea9c7` | 508 files, 4478 passed, 11 skipped | clean | 751 passed, 15 ignored, 3 warnings; with `--features persona-skeleton`, 758 passed, 17 ignored, 3 warnings | dev pin to the Core branch `5fc756ac`; +2 test edits and the vendored branch tarball; 9 real-host tests green on the branch runtime; `requireReleasedCore` refuses the pin |
+| 2026-12-21 | TS-8 at `e59f415a` | 507 files, 4473 passed, 11 skipped | clean | 751 passed, 17 ignored, 3 warnings | the swap on the dev pin; the `persona-skeleton` feature, fixture module and rehearsal fence deleted; 9 real-host tests green with no feature, including the persona conversation held to the seeded `strategist` |
 | 2026-12-21 | US-1 at `4c763104` | 508 files, 4478 passed, 11 skipped | clean | no Rust change; `cargo check --features persona-skeleton` green | +11 frontend; the dev app built and launched with the feature, bound to `~/Mirror Homes/cv015-personas`; production `front-door.log` gained an `identity` write with its backup at 14:25 that no agent command made (see the note below) |
 
-The cargo run with `--features persona-skeleton` starts at TS-2, which declares the feature. The
-real-host test runs with
-`MIRROR_HOST_RUNTIME=~/.cache/nautilus-cv015/.mirror-host/runtime/darwin-x64 cargo test -- --ignored real_host_feeds`
-after `node scripts/mirror_host_pin.mjs materialize`, in the same clean environment; with
-`--features persona-skeleton` the same command also runs
-`real_host_holds_a_persona_conversation_under_its_fixture_journey` and
-`real_host_prepares_a_known_persona_and_refuses_an_unknown_one`.
+The real-host test runs with
+`MIRROR_HOST_RUNTIME=~/.cache/nautilus-cv015/.mirror-host/runtime/darwin-x64 cargo test -- --ignored real_host`
+after `node scripts/mirror_host_pin.mjs materialize`, in the same clean environment. From TS-8 the
+persona real-host tests run without any feature: `real_host_holds_a_persona_conversation` and
+`real_host_prepares_a_known_persona_and_refuses_an_unknown_one`. The dev app opens with plain
+`npm run tauri:dev`; the `--features persona-skeleton` suffix left with the feature.
 
 **Note on production (2026-12-21).** The production `front-door.log` gained three `identity` reads at
 09:22 and 09:23, and at 14:25 an `identity` write that archived `memory_20261221_142550.zip` and
