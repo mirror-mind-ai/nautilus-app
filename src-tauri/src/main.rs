@@ -10,6 +10,7 @@ mod journey_ground;
 mod journey_memory;
 mod pasted_image;
 mod clipboard_files;
+mod conversation_subject;
 mod journey_workspace;
 mod home_state;
 mod journey_appearance;
