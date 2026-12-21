@@ -21,8 +21,22 @@ The tab draws `canvas.html` in an isolated frame: no script runs, nothing loads 
 `https:` or `data:` images, styles apply only from a `<style>` element or `style` attributes, and links
 open in the person's browser. Write colours with the theme variables, each with a fallback
 (`var(--mirror-text, #222)`; also `--mirror-background`, `--mirror-surface`, `--mirror-muted`,
-`--mirror-accent`, `--mirror-border`), and leave the page background transparent. Do not use links: the
-canvas does not need them.
+`--mirror-accent`, `--mirror-border`), and leave the page background transparent. Links are allowed (they open in the browser) and are used only in the top row of sites and in the figures
+of the side panel.
+
+## The links row and the side panel (the Navigator, 2026-12-21)
+
+Above the tree, one row of links to the sites of the Mirror and Nautilus ecosystem: this app's repository and
+releases, the Mirror Mind site, the Mirror Core repository, the organization and Pi. To the right of the tree,
+a side panel "At a glance" with figures: open pull requests (a link to the pull requests page of the app's
+repository), open Change Requests, Refinement Stories and capabilities, the latest published release, and the
+Core, Pi and Node versions of `mirror-host/pin.json`. The panel drops below the tree on a narrow window.
+
+- The counts of CRs, RSs and capabilities are counted from the tree being drawn, never typed.
+- The open pull requests come from GitHub (`gh pr list --state open`), not from a file of this Journey, and
+  the latest release from `gh release list`: the only figures read outside the files. If GitHub cannot be read,
+  the panel says "not read" instead of a number.
+- A site is added to the row only after it answers.
 
 ## What the canvas shows (since 2026-11-03)
 
@@ -33,7 +47,7 @@ The canvas has one section, `Roadmap`, which since 2026-12-21 also carries the W
 tree. There is no section of pending items.
 
 **The canvas is a board only.** No opening lines, focus, `Next step`, narrative or prose section. Apart
-from the section heading, all content lives inside the tree. A paragraph in the canvas is a defect. Each
+from the section heading, the links row and the side panel, all content lives inside the tree. A paragraph in the canvas is a defect. Each
 line is a **short state fact**: status, what is missing, the order. No evidence, justification or history.
 
 The tree is a code block, because a table shows no hierarchy and the Navigator asked for one (2026-12-08:

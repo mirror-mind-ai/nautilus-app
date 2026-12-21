@@ -5,19 +5,25 @@
 <title>Nautilus App · position</title>
 <style>
   body { background: transparent; color: var(--mirror-text, #222); font: 14px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; margin: 0; padding: 16px 20px; }
-  h1 { font-size: 20px; margin: 0 0 16px; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
   h2 { font-size: 15px; margin: 0 0 8px; color: var(--mirror-accent, #3a6ea5); }
-  section { background: var(--mirror-surface, #f6f6f4); border: 1px solid var(--mirror-border, #ddd); border-radius: 8px; padding: 12px 14px; margin: 0 0 16px; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-top: 1px solid var(--mirror-border, #ddd); }
-  thead th { border-top: none; color: var(--mirror-muted, #777); font-weight: 600; font-size: 12px; }
-  tbody th { font-weight: 600; white-space: nowrap; }
+  a { color: var(--mirror-accent, #3a6ea5); }
+  nav { color: var(--mirror-muted, #777); margin: 0 0 16px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  section, aside { background: var(--mirror-surface, #f6f6f4); border: 1px solid var(--mirror-border, #ddd); border-radius: 8px; padding: 12px 14px; }
+  .stat { padding: 8px 0; border-top: 1px solid var(--mirror-border, #ddd); }
+  .stat:first-of-type { border-top: none; padding-top: 0; }
+  .num { font-size: 22px; font-weight: 600; line-height: 1.2; }
+  .what { color: var(--mirror-muted, #777); font-size: 12.5px; }
   pre { margin: 0; font: 12.5px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre; overflow-x: auto; }
 </style>
 </head>
 <body>
 <h1>Nautilus App · position</h1>
+<nav><a href="https://github.com/mirror-mind-ai/nautilus-app">Nautilus App on GitHub</a> · <a href="https://github.com/mirror-mind-ai/nautilus-app/releases">Releases</a> · <a href="https://mirrormind.sh">Mirror Mind site</a> · <a href="https://github.com/mirror-mind-ai/mirror">Mirror Core on GitHub</a> · <a href="https://github.com/mirror-mind-ai">mirror-mind-ai on GitHub</a> · <a href="https://pi.dev">Pi</a></nav>
 
+<div class="layout">
 <section>
   <h2>Roadmap</h2>
 <pre>🔵 #1 · CV-015 · Personas Beside Journeys · in progress · part 1 needs no Core · 4 Core changes to authorize
@@ -94,5 +100,18 @@
  ├─ 🟡 DS-002 · Signed macOS Release Runner
  └─ 🟡 DS-003 · Notarized Artifact Verification and Promotion</pre>
 </section>
+
+<aside>
+  <h2>At a glance</h2>
+    <div class="stat"><div class="num">0</div><div class="what">open pull requests, not integrated · <a href="https://github.com/mirror-mind-ai/nautilus-app/pulls">see on GitHub</a></div></div>
+    <div class="stat"><div class="num">31</div><div class="what">open Change Requests</div></div>
+    <div class="stat"><div class="num">10</div><div class="what">open Refinement Stories</div></div>
+    <div class="stat"><div class="num">2</div><div class="what">open capabilities</div></div>
+    <div class="stat"><div class="num">v0.4.0-alpha.44</div><div class="what">latest published release, 2026-12-21 · <a href="https://github.com/mirror-mind-ai/nautilus-app/releases">releases</a></div></div>
+    <div class="stat"><div class="num">0.45.0-next.1</div><div class="what">embedded Mirror Core</div></div>
+    <div class="stat"><div class="num">1.4.0</div><div class="what">pinned Pi</div></div>
+    <div class="stat"><div class="num">24.22.2</div><div class="what">Node</div></div>
+</aside>
+</div>
 </body>
 </html>
