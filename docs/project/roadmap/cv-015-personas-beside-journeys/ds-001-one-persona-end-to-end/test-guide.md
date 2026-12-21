@@ -80,6 +80,23 @@ exact command and the binding steps, and restores the previous binding afterward
 
 Part 1 closes only on the Navigator's word after these steps.
 
+## Navigator Validation - Part 2 (US-2)
+
+In the dev app on the dev pin, bound to a fresh rehearsal home (the validating turn prepares it and
+gives the command; the Part 1 home keeps its fixture leftovers and is not reused). The home seeds the
+Core's own personas, so the Strategist is `strategist`.
+
+1. **Click the Strategist in the Personas tab, then Start.** Expect its place with Conversation and
+   Prompt, and a plain Start the first time.
+2. **Ask across subjects.** Send a question another persona would be routed to, like a money or a
+   health question. Expect every answer to come from the Strategist, signed `◇ strategist`, whatever
+   the subject. Fail: an answer signed by another persona, or a turn routed to a Journey.
+3. **Restart and click the Strategist again.** Expect the same conversation. Fail: a new empty one.
+4. **Open a Journey and send a message.** Expect today's behavior exactly, with the doorman routing
+   personas there as it always has. Fail: any difference.
+
+Part 2 closes only on the Navigator's word after these steps.
+
 ## Runs
 
 Every run in the worktree `~/.cache/nautilus-cv015`, clean environment, throwaway `HOME`, cargo with
