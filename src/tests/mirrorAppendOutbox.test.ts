@@ -7,6 +7,7 @@ import {
   classifyMirrorAppendMessagePair,
   classifyPendingMirrorAppend,
   createMirrorAppendOutboxItem,
+  mirrorAppendReceiptSubjectKey,
   parseMirrorAppendReceipt,
 } from "../domain/mirrorAppendOutbox";
 import { createJourneySettlementAuthority } from "../domain/journeySettlementAuthority";
@@ -62,6 +63,55 @@ describe("Mirror append outbox domain", () => {
     expect(classifyPendingMirrorAppend("legacy_absent", false)).toBe("legacy_gap");
     expect(classifyPendingMirrorAppend("legacy_absent", true)).toBe("outbox_retry");
     expect(classifyPendingMirrorAppend("invalid", false)).toBe("enqueue_required");
+  });
+
+  it("accepts a persona receipt and reads its subject as the persona key", () => {
+    const persona = parseMirrorAppendReceipt({
+      schemaVersion: "1.1.0", status: "accepted", conversationId: "mirror-one", personaId: "strategist",
+      insertedCount: 0, existingCount: 2,
+      messages: [{ id: "user-one", state: "existing" }, { id: "assistant-one", state: "existing" }],
+    });
+    expect(persona?.status).toBe("accepted");
+    expect(mirrorAppendReceiptSubjectKey(persona!)).toBe("persona--strategist");
+    expect(parseMirrorAppendReceipt({ ...persona, personaId: "Strategist" })).toBeUndefined();
+    expect(parseMirrorAppendReceipt({
+      schemaVersion: "1.1.0", status: "accepted", conversationId: "mirror-one", journeyId: "journey-one",
+      insertedCount: 2, existingCount: 0,
+      messages: [{ id: "user-one", state: "inserted" }, { id: "assistant-one", state: "inserted" }],
+    })).toBeUndefined();
+  });
+
+  it("marks the exact persona reconciliation turn committed from a persona receipt", () => {
+    const thread = readyThread("persona--strategist");
+    thread.generations[0].mirrorConversationId = "mirror-strategist";
+    thread.generations[0].activationReceipt!.mirrorConversationId = "mirror-strategist";
+    let conversation = createDedicatedJourneyConversation({ thread, initialMessages: [] });
+    const correlation = createTurnCorrelation({
+      conversation, runId: "run-persona", turnId: "turn-persona",
+      userMessageId: "user-persona", assistantMessageId: "assistant-persona",
+    });
+    conversation = stageCorrelatedTurn(conversation, correlation,
+      { id: "user-persona", role: "user", content: "hello", createdAt: "2026-08-30T10:00:00Z" },
+      { id: "assistant-persona", role: "assistant", content: "hi", createdAt: "2026-08-30T10:00:01Z" },
+    );
+    conversation = applyPiExecutionEvidence(conversation, correlation, {
+      userEntryId: "pi-user", assistantEntryId: "pi-assistant", leafEntryId: "pi-assistant",
+      entryCount: 2, sessionFile: "/app/pi.jsonl", committedAt: "2026-08-30T10:00:02Z",
+    });
+    conversation = commitHarnessTurn(conversation, correlation, "2026-08-30T10:00:03Z");
+    const authority = createJourneySettlementAuthority(
+      createRunAuthority(correlation, conversation.liveIdentity, thread.generations[0]),
+    );
+    expect(authority.journeyId).toBe("persona--strategist");
+    const settled = applyMirrorAppendReceipt(conversation, authority, {
+      schemaVersion: "1.1.0", status: "accepted", conversationId: "mirror-strategist", personaId: "strategist",
+      insertedCount: 0, existingCount: 2,
+      messages: [{ id: "user-persona", state: "existing" }, { id: "assistant-persona", state: "existing" }],
+    }, "2026-08-30T10:00:05Z");
+    expect(settled.reconciliation.classification).toBe("in_sync");
+    expect(settled.reconciliation.turns[0].mirror).toMatchObject({
+      state: "committed", userMessageId: "user-persona", assistantMessageId: "assistant-persona",
+    });
   });
 
   it("accepts only bounded receipts for the exact destination and message ids", () => {
