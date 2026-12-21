@@ -2,7 +2,10 @@
 
 # CV-015.DS-001.TS-6 - The Core Holds a Persona Conversation
 
-**Status:** 🟡 Planned. Needs the Navigator's authorization for the Core work before it starts.
+**Status:** 🟠 Implemented on the Core branch `rs012-persona-conversations` (cut from `main` `96496287`),
+built as three changes, one commit each, by the Core's agent on 2026-12-21. Not merged; the merge
+waits on the Mantenedor C notice (the draft is in the Core's `notas/`, unsent), and only the Navigator
+closes it `done`.
 **Type:** Technical Story (Part 2, built in the Mirror Core; can start in parallel with Part 1)
 
 ---
@@ -82,3 +85,21 @@ the `persona` column, which holds the last persona that answered; C3 also turns 
 search (session, pinned, similarity) and the writing of global patterns; and a third refusal, moving a
 persona Conversation into a Journey, joins C1 and C2. The acceptance cases above stay; the Core adds its
 own for the three corrections.
+
+## Evidence: The Core Branch (2026-12-21)
+
+The Core's agent read [the request](../core-request-c1-c4.md) against `main` (`96496287`) and built the
+four changes on the branch `rs012-persona-conversations`, one commit per slice, no merge, no push:
+
+| Commit | Change | What it delivers |
+|--------|--------|------------------|
+| `b6f61bc6` | CR235 (C4) | The `persona--` prefix refused in `addJourney`, rename, `journey create`, `journey rename`, `identity set journey` and seed. Tests only, validated by mutation. |
+| `a1714910` | CR236 (C1 and C2) | `ensureConversation` accepts `personaId`, refuses `unknown_persona` and `subject_mismatch`; the Conversation has `journey` empty and `held_persona` in its metadata, beside the host authority mark; append gains `schemaVersion` 1.1.0 with `persona_mismatch`; `rebindConversationJourney` refuses a persona Conversation. |
+| `5fc756ac` | CR237 (C3) | `deliverMirrorContext` accepts `personaId`, refuses `persona_mismatch` before writing; a full turn holds the persona, resolves no Journey and writes no global patterns; the doorman runs and decides identity and shadow, and the delta does not route. |
+
+The branch head `5fc756ac` is the commit the app's TS-7 pins. The Core's suite in a clean environment ran
+4099 tests: 4095 pass and one fails, pre-existing and unrelated (`ts/test/runtime/diagnose.test.ts:320`,
+on a newer Node). `DESKTOP_API_VERSION` stays 1: fields were added, none changed meaning. The three
+corrections from [the request's amendment](../core-request-c1-c4.md) are in the plan the Core recorded,
+and each shows in the commits above: the held persona is metadata, not the last-responder column; C3 turns
+off the Journey search and the global patterns; and moving a persona Conversation into a Journey is refused.
