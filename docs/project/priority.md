@@ -10,7 +10,7 @@ on, in one table. The Navigator decides it and only he changes it; the canvas re
 | # | Item | Why here | What it waits on |
 | --- | --- | --- | --- |
 | 1 | CV-015 · Personas Beside Journeys | The largest product bet left; part 1 needs no Core change and can start | four Core changes need their own authorization before part 2 |
-| 2 | RS034 · Mirror Home Fixes and Improvements | Adding and switching Mirrors serves few people today | nothing |
+| 2 | RS034 · New User Onboarding Improvements | Retitled by the Navigator on 2026-12-21 (before: Mirror Home Fixes and Improvements); the reason was written for the old scope | nothing |
 | 3 | RS038 · Reading Past Conversations | Earlier chapters and reset generations; matters as conversations grow | nothing |
 | 4 | RS039 · Composer Improvements | Two keyboard gestures people expect (Escape, up arrow), cheap | nothing |
 | 5 | RS033 · Voice Fixes and Improvements | Two of three CRs are large and platform specific (Linux, a service API) | privacy decisions of CR379 |
@@ -31,3 +31,4 @@ redraws the canvas. A new open RS or CV enters at the bottom until the Navigator
 - 2026-12-21: first order proposed by the agent from what is open; not yet confirmed.
 - 2026-12-21: the Navigator set the order CV-015, RS034, RS038, RS039, RS033, RS041, RS035, RS037, RS030, CV-009. RS036 was not named and stays last, unnumbered, until he places it.
 - 2026-12-21: the Navigator placed RS036 after RS033. The order is now CV-015, RS034, RS038, RS039, RS033, RS036, RS041, RS035, RS037, RS030, CV-009.
+- 2026-12-21: RS034 was retitled New User Onboarding Improvements and gained CR404 to CR406; its place in the order did not change.
