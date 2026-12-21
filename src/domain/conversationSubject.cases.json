@@ -87,10 +87,6 @@
       "journey": "persona-estrategista"
     },
     {
-      "key": "fixture-persona-estrategista",
-      "journey": "fixture-persona-estrategista"
-    },
-    {
       "key": "persona--estrategista",
       "persona": "estrategista"
     },

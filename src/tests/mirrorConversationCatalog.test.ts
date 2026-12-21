@@ -12,8 +12,9 @@ describe("Mirror conversation catalog on the 0.3 line", () => {
     for (const method of ["listJourneyConversations", "inspectConversation", "renameConversation", "rebindConversationJourney"]) {
       expect(bridgeSource).toContain(`"${method}"`);
     }
-    // CV-015.DS-001.TS-2: checked against the Journey the Core holds the key's conversations under.
-    expect(bridgeSource).toContain('found.get("journeyId").and_then(Value::as_str) != Some(core_journey_id)');
+    // CV-015.DS-001.TS-8: checked against the subject's Journey; a persona key is refused before any call.
+    expect(bridgeSource).toContain('found.get("journeyId").and_then(Value::as_str) != Some(subject_journey_id)');
+    expect(bridgeSource).toContain('ConversationSubject::Persona(_) => return Err(CATALOG_REJECTED.to_string())');
     expect(bridgeSource).toContain("filter(|id| is_mirror_identifier(id))");
     // CR363: deletion is no longer a catalog route; it goes to the Core's own `deleteConversation`.
     expect(bridgeSource).not.toContain('"delete" =>');

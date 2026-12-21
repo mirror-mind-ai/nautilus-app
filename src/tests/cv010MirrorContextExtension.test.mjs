@@ -105,6 +105,9 @@ describe("the turn that carries it", () => {
     expect(contextSource).toContain('receipt.pointer("/mirrorContext/sha256")');
     // Decision 3: no key is said once per Conversation; failures every time.
     expect(contextSource).toContain("note_to_show(&context, session_id, told.get_or_insert_with(Default::default))");
-    expect(contextSource).toContain('json!({"request": {"sessionId": session_id, "prompt": prompt, "journeyId": journey_id}, "apiKey": key})');
+    // CV-015.DS-001.TS-8: the request carries the subject, a Journey's id or a persona's.
+    expect(contextSource).toContain('json!({"sessionId": session_id, "prompt": prompt, "journeyId": journey_id})');
+    expect(contextSource).toContain('json!({"sessionId": session_id, "prompt": prompt, "personaId": persona_id})');
+    expect(contextSource).toContain('json!({"request": request, "apiKey": key})');
   });
 });

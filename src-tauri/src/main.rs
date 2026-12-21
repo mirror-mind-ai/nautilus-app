@@ -2024,8 +2024,8 @@ fn refuse_persona_desktop_conversation(key: &str) -> Result<(), String> {
     }
 }
 
-/// CV-015.DS-001.TS-3: nothing for a Journey; for a persona, the fence, the Core's persona and its
-/// bare desk in the bound home, each before the next.
+/// CV-015.DS-001.TS-3: nothing for a Journey; for a persona, the Core's persona and its bare desk
+/// in the bound home, each before the next.
 fn prepare_conversation_subject(app: &AppHandle, key: &str) -> Result<Option<PathBuf>, String> {
     if let crate::conversation_subject::ConversationSubject::Journey(_) = crate::conversation_subject::read_subject(key)? {
         return Ok(None);
@@ -2034,7 +2034,6 @@ fn prepare_conversation_subject(app: &AppHandle, key: &str) -> Result<Option<Pat
     persona_desk::prepare_subject_using(
         key,
         &home.home_path,
-        |key| mirror_host_bridge::core_journey_for(app, key),
         |persona| {
             let call = persona_admin::persona_read_call(persona)?;
             mirror_host_bridge::request_for(app, &home, "readPersona", json!({ "request": call }))
@@ -8205,36 +8204,16 @@ fn legacy_timestamp_compatibility_item(item: &Value) -> Result<Value, String> {
 fn run_explicit_mirror_append(app: &AppHandle, item: &Value, failures_path: &Path) -> Result<Value, String> {
     // CV-010.DS-005 slice 2d-2: delivered by the Mirror host to the bound 0.3 home. CR163's bound is
     // the supervisor's append deadline (30 s), which kills the host's whole process group.
-    let append = |candidate: &Value| run_explicit_mirror_append_using(candidate, |payload| {
+    // CV-015.DS-001.TS-8: the subject is read from the key the machinery treats as a Journey id;
+    // a persona's item is sent with `personaId` (schema 1.1.0), a Journey's unchanged.
+    let key = item.get("journeyId").and_then(Value::as_str)
+        .ok_or_else(|| "mirror_append_item_invalid".to_string())?;
+    crate::conversation_subject::read_subject(key)
+        .map_err(|_| "mirror_append_item_invalid".to_string())?;
+    run_explicit_mirror_append_using(item, |payload| {
         let home = mirror_host_bridge::active_home(app).map_err(mirror_host::MirrorHostError::HomeNotMarked)?;
         mirror_host_bridge::request_for(app, &home, "appendConversationMessages", json!({"request": payload}))
-    }, failures_path);
-    match item.get("journeyId").and_then(Value::as_str) {
-        Some(key) => {
-            let core_journey_id = mirror_host_bridge::core_journey_for(app, key)
-                .map_err(|_| "mirror_append_journey_unavailable".to_string())?;
-            append_about_core_journey(item, &core_journey_id, append)
-        }
-        None => append(item),
-    }
-}
-
-/// CV-015.DS-001.TS-2: `append` sent about the Core's Journey for the item's key, and its receipt
-/// read back under the key, which the outbox compares with the turn's authority. A Journey's item
-/// goes as it is.
-fn append_about_core_journey(
-    item: &Value,
-    core_journey_id: &str,
-    append: impl FnOnce(&Value) -> Result<Value, String>,
-) -> Result<Value, String> {
-    if item.get("journeyId").and_then(Value::as_str) == Some(core_journey_id) {
-        return append(item);
-    }
-    let mut sent = item.clone();
-    sent["journeyId"] = json!(core_journey_id);
-    let mut receipt = append(&sent)?;
-    receipt["journeyId"] = item["journeyId"].clone();
-    Ok(receipt)
+    }, failures_path)
 }
 
 /// CR163, through the host: the append with its transport injected, so the bound and the failure
@@ -8248,10 +8227,21 @@ where
     F: FnOnce(Value) -> Result<Value, mirror_host::MirrorHostError>,
 {
     use mirror_host::MirrorHostError;
-    let payload = json!({
-        "schemaVersion":"1.0.0", "conversationId":item["conversationId"], "journeyId":item["journeyId"],
-        "sourceInterface":item["sourceInterface"], "messages":item["messages"]
-    });
+    // CV-015.DS-001.TS-8: a persona's item is sent with `personaId` and schema 1.1.0 (C2); a
+    // Journey's stays 1.0.0. The key is the subject key the machinery treats as a Journey id.
+    let subject = crate::conversation_subject::read_subject(
+        item.get("journeyId").and_then(Value::as_str).ok_or_else(|| "mirror_append_item_invalid".to_string())?,
+    ).map_err(|_| "mirror_append_item_invalid".to_string())?;
+    let payload = match &subject {
+        crate::conversation_subject::ConversationSubject::Journey(_) => json!({
+            "schemaVersion":"1.0.0", "conversationId":item["conversationId"], "journeyId":item["journeyId"],
+            "sourceInterface":item["sourceInterface"], "messages":item["messages"]
+        }),
+        crate::conversation_subject::ConversationSubject::Persona(persona_id) => json!({
+            "schemaVersion":"1.1.0", "conversationId":item["conversationId"], "personaId":persona_id,
+            "sourceInterface":item["sourceInterface"], "messages":item["messages"]
+        }),
+    };
     let size = serde_json::to_vec(&payload).map_err(|_| "mirror_append_item_invalid".to_string())?.len();
     if size > 262_144 {
         return Err("mirror_append_item_oversized".to_string());
@@ -8291,12 +8281,20 @@ where
         .ok_or_else(|| "mirror_append_invalid_receipt".to_string())?;
     let inserted_count = messages.iter().filter(|message| message.get("state").and_then(Value::as_str) == Some("inserted")).count() as u64;
     let existing_count = messages.iter().filter(|message| message.get("state").and_then(Value::as_str) == Some("existing")).count() as u64;
-    if receipt.get("schemaVersion").and_then(Value::as_str) != Some("1.0.0")
+    let subject_matches = match &subject {
+        crate::conversation_subject::ConversationSubject::Journey(_) => receipt.get("journeyId") == item.get("journeyId"),
+        crate::conversation_subject::ConversationSubject::Persona(persona_id) => receipt.get("personaId").and_then(Value::as_str) == Some(persona_id.as_str()),
+    };
+    let expected_schema = match &subject {
+        crate::conversation_subject::ConversationSubject::Journey(_) => "1.0.0",
+        crate::conversation_subject::ConversationSubject::Persona(_) => "1.1.0",
+    };
+    if receipt.get("schemaVersion").and_then(Value::as_str) != Some(expected_schema)
         || receipt.get("status").and_then(Value::as_str) != Some("accepted")
         || receipt.get("insertedCount").and_then(Value::as_u64) != Some(inserted_count)
         || receipt.get("existingCount").and_then(Value::as_u64) != Some(existing_count)
         || receipt.get("conversationId") != item.get("conversationId")
-        || receipt.get("journeyId") != item.get("journeyId")
+        || !subject_matches
         || messages
             .iter()
             .zip(item["messages"].as_array().unwrap())
@@ -17698,38 +17696,49 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         assert_eq!(sanitize_journey_id(&key).unwrap(), key);
     }
 
-    /// CV-015.DS-001.TS-2: a persona's turn is appended to its fixture Journey and its receipt read
-    /// back under the persona's key, which the outbox compares with the turn's authority.
+    /// CV-015.DS-001.TS-8: a persona's turn is appended with `personaId` and schema 1.1.0, and its
+    /// receipt names the persona; a Journey's is sent as before.
     #[test]
-    fn an_append_is_sent_about_the_cores_journey_and_its_receipt_returned_under_the_key() {
+    fn an_append_is_sent_with_the_subject_the_key_reads_as() {
         let key = crate::conversation_subject::persona_subject_key("estrategista").unwrap();
         let mut persona_item = item();
         persona_item["journeyId"] = json!(key);
         let mut sent = None;
-        let receipt = append_about_core_journey(&persona_item, "fixture-persona-estrategista", |candidate| {
-            sent = Some(candidate.clone());
-            Ok(json!({"status": "accepted", "journeyId": "fixture-persona-estrategista", "conversationId": "mirror-one"}))
-        }).unwrap();
+        let receipt = run_explicit_mirror_append_using(&persona_item, |payload| {
+            sent = Some(payload);
+            Ok(json!({"schemaVersion":"1.1.0", "status": "accepted", "personaId": "estrategista",
+                "conversationId": "mirror-one", "insertedCount": 2, "existingCount": 0,
+                "messages":[
+                    {"id":"user-2026-10-22T13:34:35.721Z","state":"inserted"},
+                    {"id":"assistant-2026-10-22T13:34:35.721Z","state":"inserted"}
+                ]}))
+        }, &failures_at(&scratch("persona-append"))).unwrap();
         let sent = sent.unwrap();
-        assert_eq!(sent["journeyId"], "fixture-persona-estrategista");
+        assert_eq!(sent["schemaVersion"], "1.1.0");
+        assert_eq!(sent["personaId"], "estrategista");
+        assert!(sent.get("journeyId").is_none(), "a persona is never sent as a Journey");
         assert_eq!(sent["messages"], persona_item["messages"]);
-        assert_eq!(receipt["journeyId"], key.as_str());
+        assert_eq!(receipt["personaId"], "estrategista");
 
+        // A Journey's item is unchanged.
         let mut journey_sent = None;
-        let journey_receipt = append_about_core_journey(&item(), "journey-one", |candidate| {
-            journey_sent = Some(candidate.clone());
-            Ok(json!({"status": "accepted", "journeyId": "journey-one"}))
-        }).unwrap();
-        assert_eq!(journey_sent, Some(item()));
+        let journey_receipt = run_explicit_mirror_append_using(&item(), |payload| {
+            journey_sent = Some(payload);
+            Ok(json!({"schemaVersion":"1.0.0", "status": "accepted", "journeyId": "journey-one",
+                "conversationId": "mirror-one", "insertedCount": 2, "existingCount": 0,
+                "messages":[
+                    {"id":"user-2026-10-22T13:34:35.721Z","state":"inserted"},
+                    {"id":"assistant-2026-10-22T13:34:35.721Z","state":"inserted"}
+                ]}))
+        }, &failures_at(&scratch("journey-append"))).unwrap();
+        assert_eq!(journey_sent.unwrap()["journeyId"], "journey-one");
         assert_eq!(journey_receipt["journeyId"], "journey-one");
-        assert_eq!(append_about_core_journey(&item(), "journey-one", |_| Err("mirror_append_timed_out".to_string())),
-            Err("mirror_append_timed_out".to_string()));
     }
 
-    /// CV-015.DS-001.TS-5: a receipt that names another Journey, or another Conversation, is not
+    /// CV-015.DS-001.TS-5: a receipt that names another subject, or another Conversation, is not
     /// this turn's, however accepted it says it is.
     #[test]
-    fn a_receipt_for_another_journey_or_conversation_is_refused_as_invalid() {
+    fn a_receipt_for_another_subject_or_conversation_is_refused_as_invalid() {
         let directory = scratch("another-subject");
         let accepted: Value = serde_json::from_str(&json!({
             "schemaVersion":"1.0.0", "status":"accepted", "insertedCount":2, "existingCount":0,
@@ -17747,6 +17756,28 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
             let mut receipt = accepted.clone();
             receipt[field] = other;
             assert_eq!(answering(receipt).unwrap_err(), "mirror_append_invalid_receipt", "{field}");
+        }
+
+        // A persona's receipt must name the persona and carry schema 1.1.0.
+        let key = crate::conversation_subject::persona_subject_key("estrategista").unwrap();
+        let mut persona_item = item();
+        persona_item["journeyId"] = json!(key);
+        let persona_accepted: Value = serde_json::from_str(&json!({
+            "schemaVersion":"1.1.0", "status":"accepted", "insertedCount":2, "existingCount":0,
+            "conversationId":"mirror-one", "personaId":"estrategista",
+            "messages":[
+                {"id":"user-2026-10-22T13:34:35.721Z","state":"inserted"},
+                {"id":"assistant-2026-10-22T13:34:35.721Z","state":"inserted"}
+            ]
+        }).to_string()).unwrap();
+        let answering_persona = |receipt: Value| {
+            run_explicit_mirror_append_using(&persona_item, |_| Ok(receipt), &failures_at(&directory))
+        };
+        assert_eq!(answering_persona(persona_accepted.clone()).unwrap()["personaId"], "estrategista");
+        for (field, other) in [("personaId", json!("coach")), ("personaId", Value::Null), ("schemaVersion", json!("1.0.0"))] {
+            let mut receipt = persona_accepted.clone();
+            receipt[field] = other;
+            assert_eq!(answering_persona(receipt).unwrap_err(), "mirror_append_invalid_receipt", "{field}");
         }
     }
 

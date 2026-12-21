@@ -1,10 +1,11 @@
 //! CV-015.DS-001.TS-3: what a persona's conversation needs before it is provisioned, and nothing for
-//! a Journey's. For a persona key: the conversation may run here (TS-2's fence in Part 1), the Core
-//! keeps the persona, and its desk exists, bare, inside the bound Mirror home. Each is checked before
-//! the next is made, so a refusal leaves nothing behind.
+//! a Journey's. For a persona key: the Core keeps the persona, and its desk exists, bare, inside the
+//! bound Mirror home. The persona is read before the desk is made, so a refusal leaves nothing behind.
+//! TS-8 removed the fixture fence: a persona conversation works in any home bound to a Core with
+//! C1 to C3.
 //!
-//! The skeleton's desk is `<home>/personas/<persona-id>/`; where desks finally live, and what a
-//! desk is set up with, is DS-002's.
+//! The desk is `<home>/personas/<persona-id>/`; where desks finally live, and what a desk is set up
+//! with, is DS-002's.
 
 use std::path::{Path, PathBuf};
 
@@ -12,25 +13,22 @@ use serde_json::Value;
 
 use crate::conversation_subject::{read_subject, ConversationSubject};
 
-/// The folder of the bound Mirror home that holds the skeleton's desks.
+/// The folder of the bound Mirror home that holds the desks.
 pub(crate) const DESKS_FOLDER: &str = "personas";
 const DESK_UNSAFE: &str = "The persona's desk could not be made inside the Mirror home.";
 const PERSONA_UNKNOWN: &str = "Mirror does not keep this persona, so its conversation was not opened.";
 
-/// Prepares the subject of `key` in `home`: `None` for a Journey, untouched; for a persona, the desk.
-/// `core_journey` is the fence (the Journey the Core is asked about); `read_persona` is the Core's
-/// reading of the persona, or its refusal.
+/// Prepares the subject of `key` in `home`: `None` for a Journey, untouched; for a persona, the
+/// Core's reading of the persona (which refuses an unknown one) and then its desk.
 pub(crate) fn prepare_subject_using(
     key: &str,
     home: &Path,
-    core_journey: impl FnOnce(&str) -> Result<String, String>,
     read_persona: impl FnOnce(&str) -> Result<Value, String>,
 ) -> Result<Option<PathBuf>, String> {
     let persona_id = match read_subject(key)? {
         ConversationSubject::Journey(_) => return Ok(None),
         ConversationSubject::Persona(persona_id) => persona_id,
     };
-    core_journey(key)?;
     let persona = read_persona(&persona_id)?;
     if persona.get("id").and_then(Value::as_str) != Some(persona_id.as_str()) {
         return Err(PERSONA_UNKNOWN.to_string());
@@ -62,24 +60,21 @@ pub(crate) fn ensure_desk(home: &Path, persona_id: &str) -> Result<PathBuf, Stri
 }
 
 /// CV-015.DS-001.TS-4: the folder a persona's turn works in, its desk; `None` for a Journey. Made
-/// only when a turn is about to use it (`ensure`), and then only past the fence; a preview names it
-/// and makes nothing.
+/// only when a turn is about to use it (`ensure`); a preview names it and makes nothing.
 pub(crate) fn desk_workspace(key: &str, home: &Path, ensure: bool) -> Result<Option<crate::journey_workspace::JourneyWorkspace>, String> {
-    desk_workspace_using(key, home, ensure, |key| crate::conversation_subject::core_journey_id(key, home))
+    desk_workspace_using(key, home, ensure)
 }
 
 fn desk_workspace_using(
     key: &str,
     home: &Path,
     ensure: bool,
-    fence: impl FnOnce(&str) -> Result<String, String>,
 ) -> Result<Option<crate::journey_workspace::JourneyWorkspace>, String> {
     let persona_id = match read_subject(key)? {
         ConversationSubject::Journey(_) => return Ok(None),
         ConversationSubject::Persona(persona_id) => persona_id,
     };
     let path = if ensure {
-        fence(key)?;
         ensure_desk(home, &persona_id)?
     } else {
         home.canonicalize().unwrap_or_else(|_| home.to_path_buf()).join(DESKS_FOLDER).join(&persona_id)
@@ -162,51 +157,45 @@ mod tests {
     fn a_journey_is_prepared_by_doing_nothing() {
         let home = home();
         let prepared = prepare_subject_using("mirror-desktop", &home,
-            |_| panic!("a Journey asks no fence"), |_| panic!("a Journey reads no persona"));
+            |_| panic!("a Journey reads no persona"));
         assert_eq!(prepared, Ok(None));
         assert!(entries(&home).is_empty());
     }
 
     #[test]
-    fn a_persona_passes_the_fence_then_is_read_then_gets_its_desk() {
+    fn a_persona_is_read_then_gets_its_desk() {
         let home = home();
         let key = persona_subject_key("estrategista").unwrap();
         let order = RefCell::new(Vec::new());
         let prepared = prepare_subject_using(&key, &home,
-            |asked| { order.borrow_mut().push(format!("fence {}", asked == key)); Ok("fixture-persona-estrategista".to_string()) },
             |persona| { order.borrow_mut().push(format!("read {persona}")); Ok(json!({"id": "estrategista", "prompt": "p", "updatedAt": "t"})) });
         assert_eq!(prepared, Ok(Some(home.join("personas").join("estrategista"))));
-        assert_eq!(order.into_inner(), vec!["fence true", "read estrategista"]);
+        assert_eq!(order.into_inner(), vec!["read estrategista"]);
     }
 
     #[test]
     fn a_refused_persona_leaves_nothing_behind() {
         let key = persona_subject_key("estrategista").unwrap();
-        let fenced = home();
-        assert_eq!(prepare_subject_using(&key, &fenced, |_| Err("not here".to_string()), |_| panic!("read after a refused fence")),
-            Err("not here".to_string()));
-        assert!(entries(&fenced).is_empty());
-
         let unknown = home();
-        assert_eq!(prepare_subject_using(&key, &unknown, |_| Ok("f".to_string()), |_| Err(PERSONA_UNKNOWN.to_string())),
+        assert_eq!(prepare_subject_using(&key, &unknown, |_| Err(PERSONA_UNKNOWN.to_string())),
             Err(PERSONA_UNKNOWN.to_string()));
         assert!(entries(&unknown).is_empty());
 
         let other = home();
-        assert_eq!(prepare_subject_using(&key, &other, |_| Ok("f".to_string()), |_| Ok(json!({"id": "coach"}))),
+        assert_eq!(prepare_subject_using(&key, &other, |_| Ok(json!({"id": "coach"}))),
             Err(PERSONA_UNKNOWN.to_string()));
         assert!(entries(&other).is_empty());
 
         let malformed = home();
         assert!(prepare_subject_using(crate::conversation_subject::PERSONA_SUBJECT_PREFIX, &malformed,
-            |_| panic!("fence"), |_| panic!("read")).is_err());
+            |_| panic!("read")).is_err());
         assert!(entries(&malformed).is_empty());
     }
 
     #[test]
     fn a_journey_has_no_desk_to_work_at() {
         let home = home();
-        assert_eq!(desk_workspace_using("mirror-desktop", &home, true, |_| panic!("no fence for a Journey")), Ok(None));
+        assert_eq!(desk_workspace_using("mirror-desktop", &home, true), Ok(None));
         assert!(entries(&home).is_empty());
     }
 
@@ -215,23 +204,19 @@ mod tests {
         let home = home();
         let key = persona_subject_key("estrategista").unwrap();
         let desk = home.join("personas").join("estrategista");
-        let previewed = desk_workspace_using(&key, &home, false, |_| panic!("a preview asks no fence")).unwrap().unwrap();
+        let previewed = desk_workspace_using(&key, &home, false).unwrap().unwrap();
         assert_eq!((previewed.path.as_path(), previewed.note), (desk.as_path(), None));
         assert!(entries(&home).is_empty(), "a preview makes nothing");
-        let fenced = std::cell::Cell::new(false);
-        let used = desk_workspace_using(&key, &home, true, |asked| { fenced.set(asked == key); Ok("f".to_string()) }).unwrap().unwrap();
-        assert!(fenced.get());
+        let used = desk_workspace_using(&key, &home, true).unwrap().unwrap();
         assert_eq!(used.path, desk);
         assert!(desk.is_dir());
     }
 
     #[test]
-    fn a_persona_turn_outside_the_fence_makes_no_desk() {
+    fn a_malformed_key_makes_no_desk() {
         let home = home();
-        let key = persona_subject_key("estrategista").unwrap();
-        assert_eq!(desk_workspace_using(&key, &home, true, |_| Err("not here".to_string())), Err("not here".to_string()));
+        assert!(desk_workspace_using(crate::conversation_subject::PERSONA_SUBJECT_PREFIX, &home, true).is_err());
         assert!(entries(&home).is_empty());
-        assert!(desk_workspace_using(crate::conversation_subject::PERSONA_SUBJECT_PREFIX, &home, true, |_| panic!("fence")).is_err());
     }
 
     #[test]
@@ -242,9 +227,8 @@ mod tests {
         assert_eq!(describe_unread_persona(refusal), PERSONA_UNKNOWN);
     }
 
-    /// Against the real Core, in a rehearsal home:
-    /// `MIRROR_HOST_RUNTIME=<runtime> cargo test --features persona-skeleton -- --ignored real_host_prepares`.
-    #[cfg(feature = "persona-skeleton")]
+    /// Against the real Core (C1 to C3), no rehearsal marker:
+    /// `MIRROR_HOST_RUNTIME=<runtime> cargo test -- --ignored real_host_prepares`.
     #[test]
     #[ignore]
     fn real_host_prepares_a_known_persona_and_refuses_an_unknown_one() {
@@ -255,11 +239,9 @@ mod tests {
         let mut host = MirrorHost::new(MirrorHostConfig::for_runtime(runtime));
         host.request("createMarkedHome", json!({"request": {"homePath": parent.join("ana"), "userName": "ana"}})).unwrap();
         let home = MarkedHome::open(&parent.join("ana")).unwrap();
-        std::fs::write(home.home_path.join(crate::conversation_subject::fixture::REHEARSAL_MARKER), r#"{"rehearsal": true}"#).unwrap();
         let mut prepare = |persona: &str| {
             let key = persona_subject_key(persona).unwrap();
             prepare_subject_using(&key, &home.home_path,
-                |key| crate::conversation_subject::core_journey_id(key, &home.home_path),
                 |persona| host.request_for_home(&home, "readPersona",
                     json!({"request": crate::persona_admin::persona_read_call(persona).unwrap()})).map_err(describe_unread_persona))
         };
