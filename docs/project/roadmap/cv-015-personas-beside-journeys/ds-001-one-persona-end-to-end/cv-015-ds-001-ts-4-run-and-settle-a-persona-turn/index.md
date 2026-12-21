@@ -61,3 +61,14 @@ Then recovery settles or reports the turn as it does for a Journey
 
 Vitest and Cargo in a clean environment; a turn in the dev app bound to a rehearsal home, read in the
 Pi session, the turn journal and the home's database.
+
+## Found While Pinning the Journey Turn (TS-5, 2026-12-21)
+
+- **The visible request is found by the envelope's header.** `project_dedicated_user_text_and_envelope`
+  (`main.rs`) strips the envelope only after a first line of the form `[... Journey authority]`; any
+  other header leaves the whole prompt as the person's words. A persona envelope must either keep a
+  header this function recognizes or be taught to it in this story, with its own case beside the
+  three it knows.
+- **The context request has a seam.** `context_request` in `mirror_context.rs` builds what a turn
+  sends to `deliverMirrorContext`; a persona turn sends `journeyId` null there, and the Journey case
+  is pinned.

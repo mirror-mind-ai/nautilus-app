@@ -63,3 +63,12 @@ Then it is not listed
 
 Cargo with and without the feature, in a clean environment; the rehearsal home's database read after
 the dev app opened a persona.
+
+## Found While Pinning the Journey Turn (TS-5, 2026-12-21)
+
+- The append checks the receipt's `journeyId` against the item's (`run_explicit_mirror_append_using`),
+  as `ensure_conversation` checks the Journey the Core returns. The translation must apply at both
+  ends of each call, request and answer, and TS-5's tests that refuse another Journey must stay green
+  for Journey keys.
+- Both calls now have a testable seam: `ensure_conversation_using` in `mirror_host_bridge.rs`, and
+  `run_explicit_mirror_append_using` in `main.rs`, which already had one.
