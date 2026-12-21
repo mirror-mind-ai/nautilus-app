@@ -11,6 +11,7 @@ mod journey_memory;
 mod pasted_image;
 mod clipboard_files;
 mod conversation_subject;
+mod persona_desk;
 mod journey_workspace;
 mod home_state;
 mod journey_appearance;
@@ -1676,6 +1677,7 @@ async fn create_desktop_conversation(
     source_message_limit: Option<u16>,
 ) -> Result<Value, String> {
     sanitize_journey_id(&journey_id)?;
+    refuse_persona_desktop_conversation(&journey_id)?;
     let title = title.split_whitespace().collect::<Vec<_>>().join(" ");
     let journey_name = journey_name.split_whitespace().collect::<Vec<_>>().join(" ");
     if title.is_empty() || title.chars().count() > 160 {
@@ -2011,6 +2013,36 @@ fn pi_turns_idle(app: &AppHandle) -> bool {
     app.state::<PiProcessState>().registry.lock().map(|registry| registry.is_idle()).unwrap_or(false)
 }
 
+const PERSONA_HAS_ONE_CONVERSATION: &str = "A persona has one conversation for now.";
+
+/// CV-015.DS-001.TS-3: specific conversations under a persona are DS-005's; until then its one
+/// conversation is the thread `provision_journey_thread` makes.
+fn refuse_persona_desktop_conversation(key: &str) -> Result<(), String> {
+    match crate::conversation_subject::read_subject(key)? {
+        crate::conversation_subject::ConversationSubject::Journey(_) => Ok(()),
+        crate::conversation_subject::ConversationSubject::Persona(_) => Err(PERSONA_HAS_ONE_CONVERSATION.to_string()),
+    }
+}
+
+/// CV-015.DS-001.TS-3: nothing for a Journey; for a persona, the fence, the Core's persona and its
+/// bare desk in the bound home, each before the next.
+fn prepare_conversation_subject(app: &AppHandle, key: &str) -> Result<Option<PathBuf>, String> {
+    if let crate::conversation_subject::ConversationSubject::Journey(_) = crate::conversation_subject::read_subject(key)? {
+        return Ok(None);
+    }
+    let home = mirror_host_bridge::active_home(app)?;
+    persona_desk::prepare_subject_using(
+        key,
+        &home.home_path,
+        |key| mirror_host_bridge::core_journey_for(app, key),
+        |persona| {
+            let call = persona_admin::persona_read_call(persona)?;
+            mirror_host_bridge::request_for(app, &home, "readPersona", json!({ "request": call }))
+                .map_err(persona_desk::describe_unread_persona)
+        },
+    )
+}
+
 fn provision_mirror_conversation(app: &AppHandle, session_file: &str, journey_id: &str, title: &str) -> Result<String, String> {
     // CV-010.DS-005 slice 2d-2: `ensureConversation` through the Mirror host.
     mirror_host_bridge::ensure_conversation(app, session_file, journey_id, title)
@@ -2041,6 +2073,10 @@ async fn provision_journey_thread(
         validate_thread_runtime_channel(thread)?;
         return Ok(thread.clone());
     }
+    let subject_app = app.clone();
+    let subject_key = journey_id.clone();
+    tauri::async_runtime::spawn_blocking(move || prepare_conversation_subject(&subject_app, &subject_key))
+        .await.map_err(|error| format!("Journey thread provisioning task failed: {}", error))??;
     let operation_path = journey_thread_operation_path(&app, &journey_id)?;
     let requested_pi_id = if operation_path.exists() {
         let operation: Value = serde_json::from_str(&fs::read_to_string(&operation_path)
@@ -17598,6 +17634,47 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
             &answer(r#"{"schemaVersion":"1.0.0","status":"rejected","reason":"../Bad Reason","message":"m"}"#),
             Duration::from_secs(10));
         assert_eq!(append_through(&mut host, &failures_at(&directory)).unwrap_err(), "mirror_append_rejected");
+    }
+
+    /// CV-015.DS-001.TS-3: a persona's subject is prepared before anything of its conversation is
+    /// reserved or made, so a refusal leaves no operation, no Pi session and no Mirror Conversation.
+    #[test]
+    fn a_persona_thread_is_prepared_before_anything_is_reserved_or_made() {
+        let source = include_str!("main.rs");
+        let body = |signature: &str| {
+            let start = source.find(signature).unwrap();
+            let end = start + source[start..].find("\n}\n").unwrap();
+            &source[start..end]
+        };
+        let provision = body("async fn provision_journey_thread(");
+        let prepared = provision.find("prepare_conversation_subject(").expect("provision prepares the subject");
+        for later in ["fs::write(&operation_path", "provision_pi_session(", "provision_mirror_conversation("] {
+            assert!(prepared < provision.find(later).unwrap(), "{later} before the subject is prepared");
+        }
+        assert!(provision.find("if path.exists()").unwrap() < prepared, "a ready thread is resumed as it is");
+
+        let create = body("async fn create_desktop_conversation(");
+        let refused = create.find("refuse_persona_desktop_conversation(").expect("create refuses a persona");
+        for later in ["run_mirror_conversation_catalog(", "state.active.lock()", "write_desktop_conversation_creation("] {
+            assert!(refused < create.find(later).unwrap(), "{later} before a persona is refused");
+        }
+    }
+
+    #[test]
+    fn a_persona_has_one_conversation_until_ds_005() {
+        let key = crate::conversation_subject::persona_subject_key("estrategista").unwrap();
+        assert_eq!(refuse_persona_desktop_conversation(&key), Err(PERSONA_HAS_ONE_CONVERSATION.to_string()));
+        assert_eq!(refuse_persona_desktop_conversation("mirror-desktop"), Ok(()));
+        assert!(refuse_persona_desktop_conversation(crate::conversation_subject::PERSONA_SUBJECT_PREFIX).is_err());
+    }
+
+    /// The same files and schemas as a Journey's, under the persona's key.
+    #[test]
+    fn a_persona_thread_and_catalog_live_where_a_journeys_do_under_its_key() {
+        let key = crate::conversation_subject::persona_subject_key("estrategista").unwrap();
+        let root = Path::new("/state");
+        assert_eq!(journey_thread_path_at(root, &key).unwrap(), root.join("journey-threads").join(format!("{key}.json")));
+        assert_eq!(sanitize_journey_id(&key).unwrap(), key);
     }
 
     /// CV-015.DS-001.TS-2: a persona's turn is appended to its fixture Journey and its receipt read
