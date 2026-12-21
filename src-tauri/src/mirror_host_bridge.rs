@@ -235,7 +235,17 @@ pub(crate) const PREVIOUS_CONVERSATION_INTERFACE: &str = "nautilus_harness";
 /// `provision_mirror_conversation.py`, answered by `ensureConversation`: the Mirror Conversation
 /// bound to a Pi session.
 pub(crate) fn ensure_conversation(app: &AppHandle, session_id: &str, journey_id: &str, title: &str) -> Result<String, String> {
-    let result = request(app, "ensureConversation", json!({"request": {
+    ensure_conversation_using(session_id, journey_id, title, |params| request(app, "ensureConversation", params))
+}
+
+/// `ensure_conversation` with the host call injected.
+fn ensure_conversation_using(
+    session_id: &str,
+    journey_id: &str,
+    title: &str,
+    ask: impl FnOnce(Value) -> Result<Value, String>,
+) -> Result<String, String> {
+    let result = ask(json!({"request": {
         "sessionId": session_id, "journeyId": journey_id, "title": title, "interface": CONVERSATION_INTERFACE,
     }}))
     .map_err(|error| format!("Mirror conversation provisioning did not complete. {error}"))?;
@@ -608,6 +618,44 @@ pub(crate) fn conversation_catalog(app: &AppHandle, operation: &str, journey_id:
 mod tests {
     use super::*;
 
+    /// CV-015.DS-001.TS-5: a Journey's Mirror Conversation as it is ensured today, pinned before a
+    /// persona's is ensured beside it.
+    #[test]
+    fn a_journey_conversation_is_ensured_with_its_journey_and_the_nautilus_interface() {
+        let mut sent = None;
+        let ensured = ensure_conversation_using("/s/one.jsonl", "mirror-desktop", "Primeira", |params| {
+            sent = Some(params);
+            Ok(json!({"conversationId": "c-1", "journeyId": "mirror-desktop"}))
+        });
+        assert_eq!(ensured, Ok("c-1".to_string()));
+        assert_eq!(sent, Some(json!({"request": {
+            "sessionId": "/s/one.jsonl", "journeyId": "mirror-desktop", "title": "Primeira", "interface": "nautilus",
+        }})));
+    }
+
+    #[test]
+    fn a_conversation_the_core_binds_to_another_journey_or_to_none_is_refused() {
+        for answer in [
+            json!({"conversationId": "c-1", "journeyId": "another-journey"}),
+            json!({"conversationId": "c-1", "journeyId": null}),
+            json!({"conversationId": "c-1"}),
+            json!({"conversationId": "", "journeyId": "mirror-desktop"}),
+            json!({"journeyId": "mirror-desktop"}),
+        ] {
+            assert_eq!(
+                ensure_conversation_using("/s/one.jsonl", "mirror-desktop", "Primeira", |_| Ok(answer.clone())),
+                Err("Mirror did not return native conversation authority.".to_string()),
+                "{answer}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_refused_ensure_names_what_did_not_complete_and_keeps_the_cores_reason() {
+        let refused = ensure_conversation_using("/s/one.jsonl", "mirror-desktop", "Primeira", |_| Err("unknown_journey".to_string()));
+        assert_eq!(refused, Err("Mirror conversation provisioning did not complete. unknown_journey".to_string()));
+    }
+
     #[test]
     fn only_the_user_channel_adopts_a_home_where_the_terminal_homes_live() {
         let production = Path::new("/Users/ana/.mirror-minds/ana");
@@ -865,9 +913,9 @@ mod tests {
         let registry: Value = serde_json::from_str(&registry_from_tree(&tree, "2026-10-29T12:00:00Z").unwrap()).unwrap();
         let journey = registry["roots"][0]["id"].as_str().expect("a seeded home has a Journey").to_string();
 
-        let ensured = host.request_for_home(&home, "ensureConversation",
-            json!({"request": {"sessionId": "s-1", "journeyId": journey, "title": "Primeira", "interface": "mirror-desktop-ts"}})).unwrap();
-        let conversation = ensured["conversationId"].as_str().unwrap().to_string();
+        let conversation = ensure_conversation_using("s-1", &journey, "Primeira", |params| {
+            host.request_for_home(&home, "ensureConversation", params).map_err(describe)
+        }).unwrap();
         let rows = host.request_for_home(&home, "listJourneyConversations", json!({"request": {"journeyId": journey, "limit": 100}})).unwrap();
         let entries = catalog_entries(&rows).unwrap();
         assert_eq!(entries.len(), 1);

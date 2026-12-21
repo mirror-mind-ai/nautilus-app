@@ -17574,6 +17574,30 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         assert_eq!(append_through(&mut host, &failures_at(&directory)).unwrap_err(), "mirror_append_rejected");
     }
 
+    /// CV-015.DS-001.TS-5: a receipt that names another Journey, or another Conversation, is not
+    /// this turn's, however accepted it says it is.
+    #[test]
+    fn a_receipt_for_another_journey_or_conversation_is_refused_as_invalid() {
+        let directory = scratch("another-subject");
+        let accepted: Value = serde_json::from_str(&json!({
+            "schemaVersion":"1.0.0", "status":"accepted", "insertedCount":2, "existingCount":0,
+            "conversationId":"mirror-one", "journeyId":"journey-one",
+            "messages":[
+                {"id":"user-2026-10-22T13:34:35.721Z","state":"inserted"},
+                {"id":"assistant-2026-10-22T13:34:35.721Z","state":"inserted"}
+            ]
+        }).to_string()).unwrap();
+        let answering = |receipt: Value| {
+            run_explicit_mirror_append_using(&item(), |_| Ok(receipt), &failures_at(&directory))
+        };
+        assert_eq!(answering(accepted.clone()).unwrap()["status"], "accepted");
+        for (field, other) in [("journeyId", json!("journey-two")), ("journeyId", Value::Null), ("conversationId", json!("mirror-two"))] {
+            let mut receipt = accepted.clone();
+            receipt[field] = other;
+            assert_eq!(answering(receipt).unwrap_err(), "mirror_append_invalid_receipt", "{field}");
+        }
+    }
+
     #[cfg(unix)]
     #[test]
     fn a_receipt_in_the_wrong_shape_is_refused_as_invalid() {

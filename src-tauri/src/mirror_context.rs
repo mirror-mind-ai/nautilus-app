@@ -303,16 +303,17 @@ impl Drop for TurnContextGuard {
     }
 }
 
+/// What one turn asks `deliverMirrorContext` for.
+pub(crate) fn context_request(session_id: &str, prompt: &str, journey_id: &str, key: &str) -> Value {
+    json!({"request": {"sessionId": session_id, "prompt": prompt, "journeyId": journey_id}, "apiKey": key})
+}
+
 /// The context for one mediated turn, and the guard that cleans up after it.
 pub(crate) fn prepare_turn(app: &AppHandle, session_id: &str, prompt: &str, journey_id: &str) -> (TurnContext, TurnContextGuard) {
     let dir = crate::home_state::home_state_dir(app).map(|dir| dir.join(CONTEXT_DIR));
     let key = crate::openrouter_key::kept_key(app).map_err(|error| format!("the OpenRouter key could not be read ({error})."));
     let context = prepare_in(dir, key, |key| {
-        crate::mirror_host_bridge::request(
-            app,
-            "deliverMirrorContext",
-            json!({"request": {"sessionId": session_id, "prompt": prompt, "journeyId": journey_id}, "apiKey": key}),
-        )
+        crate::mirror_host_bridge::request(app, "deliverMirrorContext", context_request(session_id, prompt, journey_id, key))
     });
     // CR216: the name is kept for the Conversation read again; a name that cannot be kept costs
     // only that, never the turn.
@@ -581,5 +582,15 @@ mod tests {
         assert_eq!(context_extension(&runtime).unwrap(), runtime.join("mirror-context.mjs"));
         std::fs::write(runtime.join("mirror-context.mjs"), "export default () => { steal(); };").unwrap();
         assert!(context_extension(&runtime).is_err(), "changed after the receipt");
+    }
+
+    /// CV-015.DS-001.TS-5: the request a Journey turn sends today, pinned before a persona turn
+    /// branches beside it.
+    #[test]
+    fn a_journey_turn_asks_for_its_context_with_its_journey() {
+        assert_eq!(
+            context_request("/s/one.jsonl", "Olá", "mirror-desktop", "sk-or-k"),
+            json!({"request": {"sessionId": "/s/one.jsonl", "prompt": "Olá", "journeyId": "mirror-desktop"}, "apiKey": "sk-or-k"})
+        );
     }
 }
