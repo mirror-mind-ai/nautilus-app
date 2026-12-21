@@ -2,7 +2,7 @@
 
 # CV-015.DS-001.US-2 - The Persona Answers Every Turn
 
-**Status:** 🟠 Implemented. Built on the branch `cv-015-ds-001-one-persona-end-to-end` (`59c46051`) on
+**Status:** 🟠 Implemented. Built on the branch `cv-015-ds-001-one-persona-end-to-end` (`d9000361`) on
 2026-12-21; the Navigator's validation in the dev app remains before it closes.
 **Type:** User Story (Part 2)
 
@@ -71,4 +71,13 @@ Strategist across subjects, restarts, and opens a Journey to see it unchanged.
 - **The manual.** No page covers the persona conversation; the only mention of personas is the host's
   responsibility list in `docs/manual/technical/who-owns-what.md`, which is accurate and unchanged.
 - **Suites on the dev pin, clean environment:** cargo 751 passed, 21 ignored; 13 real-host tests
-  green; vitest, `tsc` and `vite build` unchanged (no frontend change).
+  green; vitest 4477 passed, 11 skipped; `tsc` clean; `vite build` green.
+
+## The Navigator's first pass found a defect (2026-12-21)
+
+The Strategist answered a medical question and signed `◇ strategist`, but the turn's durable Mirror
+delivery failed at the end with `mirror_append_invalid_receipt`. The Core had already written both
+messages and returned a persona receipt (schema 1.1.0, `personaId`, no `journeyId`), while the
+frontend's receipt pipeline still expected a Journey receipt, so it dropped the receipt and refused
+the delivery. Fixed in `d9000361`, test first: a persona receipt now reads its subject as the persona
+key through one helper, used by the parse, the two storage validations and `applyMirrorAppendReceipt`.
