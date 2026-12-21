@@ -57,6 +57,7 @@ referent when the plan was re-based on 0.3. DS-001's field check was retired, no
 - **RS030 opened (2026-12-06, Navigator), now Nautilus on Linux Fixes and Improvements:** it was Nautilus on Linux: the Shell and carries the small changes of CV-016.DS-003 (CR335 to CR340), one per story, on the branch `cv-016-nautilus-on-linux`. CR335 to CR340 are done (DS-003 closed and merged into `main` by `7e54b171` on 2026-12-06); CR345 is captured.
 - **RS030 and RS032 united (2026-12-18, Navigator):** one RS, "Nautilus on Linux Fixes and Improvements", keeps the number RS030 and carries CR335 to CR340, CR345 and CR352 to CR357 with their numbers and files; RS032's number is not reused. RS031 stays apart.
 - **RS033 opened (2026-12-19, Navigator):** Voice Fixes and Improvements carries CR326 (moved from RS016), CR378 (Voice on Linux, which was CV-016.DS-006) and CR379 (transcribe by a service API); all three captured, nothing built. The directories and every branch were listed first; CR377 was the last taken.
+- **RS042 opened (2026-12-21, Navigator):** Credit and Usage Indicators, with CR407 (say "out of credit" when it is), CR408 (what is left of the OpenRouter key, the cap per key being enough by the Navigator's decision), CR409 (the DeepSeek balance, with the options documented and the choice left to the build) and CR410 (warn before the credit runs out); all captured, nothing built. It comes after RS034 in the priority order.
 - **RS034 retitled and three CRs captured (2026-12-21, Navigator):** RS034 is now New User Onboarding Improvements, with CR364, CR369 and CR370 kept and CR404 (change the Journey a new Mirror starts with), CR405 (improve how a Journey is set up) and CR406 (draw a first canvas in a Journey just created) captured, nothing built. The directory was renamed.
 - **RS034 opened (2026-12-19, Navigator):** Mirror Home Fixes and Improvements carries CR364 (moved from RS016 and closed `done` on the Navigator's word, validated in production), CR369 and CR370 (moved from RS016, captured). The directories and every branch were listed first; CR379 was the last taken.
 - **RS035 opened and RS016 closed (2026-12-19, Navigator):** Chat Experience Improvements carries CR361 and CR372, moved from RS016, both captured. RS016, the umbrella of ongoing improvements, is closed: its CRs keep their files and their numbers, and new work enters through a story of its own. A second CR360, on the app's own manual skill, captured 2026-12-08, shared its number with the MCP CR360 promoted to CV-020; on 2026-12-19 the Navigator ruled it capability work, not refinement: it was withdrawn from the workbench and its content is now a Technical Story of CV-019.DS-001.
@@ -263,6 +264,7 @@ executes work.
 | 39 | [RS039](rs039-composer-improvements/index.md) | Composer Improvements | active |
 | 40 | [RS040](rs040-chambers/index.md) | Chambers | closed |
 | 41 | [RS041](rs041-attention-and-unread/index.md) | Attention and Unread | active |
+| 42 | [RS042](rs042-credit-and-usage-indicators/index.md) | Credit and Usage Indicators | active |
 
 ## Change Requests
 
@@ -336,6 +338,10 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR404](rs034-new-user-onboarding-improvements/cr404-change-the-journey-a-new-mirror-starts-with.md) | RS034 | Change the Journey a New Mirror Starts With | captured | Navigator | none yet |
 | — | [CR405](rs034-new-user-onboarding-improvements/cr405-improve-how-a-journey-is-set-up.md) | RS034 | Improve How a Journey Is Set Up | captured | Navigator | none yet |
 | — | [CR406](rs034-new-user-onboarding-improvements/cr406-draw-a-first-canvas-in-a-journey-just-created.md) | RS034 | Draw a First Canvas in a Journey Just Created | captured | Navigator | none yet |
+| — | [CR407](rs042-credit-and-usage-indicators/cr407-say-out-of-credit-when-it-is-out-of-credit.md) | RS042 | Say "Out of Credit" When It Is Out of Credit | captured | Navigator | none yet |
+| — | [CR408](rs042-credit-and-usage-indicators/cr408-show-what-is-left-of-the-openrouter-key.md) | RS042 | Show What Is Left of the OpenRouter Key | captured | Navigator | none yet |
+| — | [CR409](rs042-credit-and-usage-indicators/cr409-show-the-deepseek-balance.md) | RS042 | Show the DeepSeek Balance | captured | Navigator | none yet |
+| — | [CR410](rs042-credit-and-usage-indicators/cr410-warn-before-the-credit-runs-out.md) | RS042 | Warn Before the Credit Runs Out | captured | Navigator | none yet |
 | — | [CR379](rs033-voice-fixes-and-improvements/cr379-transcribe-by-a-service-api-gemini-or-openai-whisper.md) | RS033 | Transcribe by a Service API, Gemini or OpenAI Whisper | captured | Navigator | none yet; a decision is open |
 | — | [CR327](rs016-ongoing-product-improvements-and-adjustments/cr327-open-a-file-by-double-clicking-it-in-the-tree.md) | RS016 | Open a File by Double-Clicking It in the Tree | done | Navigator | merged into `main` as `89557f97`; validated by the Navigator in the dev app |
 | — | [CR341](rs016-ongoing-product-improvements-and-adjustments/cr341-keep-the-end-and-the-motion-of-a-turn-on-the-conversations-line-in-activity.md) | RS016 | Keep the End and the Motion of a Turn on the Conversation's Line in Activity | done | Navigator | merged into `main` as `795cffcf`; validated by the Navigator in the dev app |
