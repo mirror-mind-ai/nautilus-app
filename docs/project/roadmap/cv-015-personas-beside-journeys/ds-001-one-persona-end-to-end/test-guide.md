@@ -86,7 +86,11 @@ passed through (with `HOME` alone thrown away, rustup finds no toolchain).
 
 | 2026-12-21 | TS-5, the Journey regression, at `819dbaa1` | 506 files, 4459 passed, 11 skipped | clean | 727 passed, 15 ignored, 3 warnings | +1 frontend, +5 Rust; two tests of `privateAlphaPreflight.test.ts` now run instead of skipping, because the host runtime was materialized in the worktree for the real-host test; that ignored test ran green on its own against the pinned Core |
 
+| 2026-12-21 | TS-2 at `b017a1ba` | 507 files, 4463 passed, 11 skipped | clean | 734 passed, 15 ignored, 3 warnings; with `--features persona-skeleton`, 741 passed, 16 ignored, 3 warnings | +4 frontend, +7 Rust without the feature, +6 more with it; the 8 real-host tests ran green with the feature; production `front-door.log` gained three `identity` reads at 09:22 and 09:23 that the agent's runs did not make (identical runs from 09:26 to 09:30 left nothing) |
+
 The cargo run with `--features persona-skeleton` starts at TS-2, which declares the feature. The
 real-host test runs with
 `MIRROR_HOST_RUNTIME=~/.cache/nautilus-cv015/.mirror-host/runtime/darwin-x64 cargo test -- --ignored real_host_feeds`
-after `node scripts/mirror_host_pin.mjs materialize`, in the same clean environment.
+after `node scripts/mirror_host_pin.mjs materialize`, in the same clean environment; with
+`--features persona-skeleton` the same command also runs
+`real_host_holds_a_persona_conversation_under_its_fixture_journey`.
