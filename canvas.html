@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Mirror Desktop · posição</title>
+<title>Nautilus App · position</title>
 <style>
   body { background: transparent; color: var(--mirror-text, #222); font: 14px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; margin: 0; padding: 16px 20px; }
   h1 { font-size: 20px; margin: 0 0 16px; }
@@ -16,42 +16,74 @@
 </style>
 </head>
 <body>
-<h1>Mirror Desktop · posição</h1>
+<h1>Nautilus App · position</h1>
 
 <section>
   <h2>Roadmap</h2>
-<pre>🟡 CV-009 · Trusted macOS Distribution · aguarda a Apple
+<pre>🟡 CV-009 · Trusted macOS Distribution · waits on Apple
  ├─ 🟡 DS-001 · Software Zen Publisher and Credential Custody
  ├─ 🟡 DS-002 · Signed macOS Release Runner
  └─ 🟡 DS-003 · Notarized Artifact Verification and Promotion
 
-🟡 CV-015 · Personas Beside Journeys · planejado · parte 1 sem Core · 4 mudanças do Core a autorizar
- ├─ 🟡 DS-001 · One Persona, End to End · duas partes · plano a escrever, 6 decisões a confirmar
- │   ├─ 🟡 TS-1 · One Subject Module on Each Side · parte 1, planejada
- │   ├─ 🟡 TS-2 · A Fixture Journey in a Rehearsal Home · parte 1, planejada, temporária
- │   ├─ 🟡 TS-3 · Provision a Persona Conversation · parte 1, planejada
- │   ├─ 🟡 TS-4 · Run and Settle a Persona Turn · parte 1, planejada
- │   ├─ 🟡 TS-5 · The Journey Turn Stays as It Is · parte 1, planejada
- │   ├─ 🟡 US-1 · Talk With a Persona on the Skeleton · parte 1, fecha a parte
- │   ├─ 🟡 TS-6 · The Core Holds a Persona Conversation · parte 2, aguarda autorização do Core
- │   ├─ 🟡 TS-7 · The Core Reaches the App Through a Dev Pin · parte 2, depende da TS-6
- │   ├─ 🟡 TS-8 · Swap the Fixture for the Real Subject · parte 2, planejada
- │   ├─ 🟡 TS-9 · Prove the Fence Closes · parte 2, planejada
- │   └─ 🟡 US-2 · The Persona Answers Every Turn · parte 2, fecha a DS
+🟡 CV-015 · Personas Beside Journeys · planned · part 1 needs no Core · 4 Core changes to authorize
+ ├─ 🟡 DS-001 · One Persona, End to End · two parts · plan to write, 6 decisions to confirm
+ │   ├─ 🟡 TS-1 · One Subject Module on Each Side · part 1, planned
+ │   ├─ 🟡 TS-2 · A Fixture Journey in a Rehearsal Home · part 1, planned, temporary
+ │   ├─ 🟡 TS-3 · Provision a Persona Conversation · part 1, planned
+ │   ├─ 🟡 TS-4 · Run and Settle a Persona Turn · part 1, planned
+ │   ├─ 🟡 TS-5 · The Journey Turn Stays as It Is · part 1, planned
+ │   ├─ 🟡 US-1 · Talk With a Persona on the Skeleton · part 1, closes the part
+ │   ├─ 🟡 TS-6 · The Core Holds a Persona Conversation · part 2, waits on Core authorization
+ │   ├─ 🟡 TS-7 · The Core Reaches the App Through a Dev Pin · part 2, depends on TS-6
+ │   ├─ 🟡 TS-8 · Swap the Fixture for the Real Subject · part 2, planned
+ │   ├─ 🟡 TS-9 · Prove the Fence Closes · part 2, planned
+ │   └─ 🟡 US-2 · The Persona Answers Every Turn · part 2, closes the DS
  ├─ 🟡 DS-002 · The Desk
  ├─ 🟡 DS-003 · The Role Knows the Territory
  ├─ 🟡 DS-004 · The Persona's Views
  └─ 🟡 DS-005 · Specific Conversations and Carrying the Thread
 
-🟡 RS041 · Attention and Unread · 3 CRs captured · dificuldade ≈ média · decisões a tomar na implementação
-🟡 RS039 · Composer Improvements · 2 CRs captured · dificuldade ≈ média · o teclado do campo de mensagem
-🟡 RS038 · Reading Past Conversations · 2 CRs captured · dificuldade ≈ média · ler capítulos e gerações anteriores
-🟡 RS037 · Journey Fixes and Improvements · 1 CR captured · dificuldade ≈ média · sem caso de pasta fora do lugar visto
-🟡 RS036 · Pi Fixes and Improvements · 5 CRs captured · dificuldade ≈ grande · modelos novos e a versão do Pi
-🟡 RS035 · Chat Experience Improvements · 3 CRs captured · dificuldade ≈ média · a experiência dentro da conversa
-🟡 RS034 · Mirror Home Fixes and Improvements · 2 CRs captured · dificuldade ≈ média · adotar, adicionar outro e alternar
-🟡 RS033 · Voice Fixes and Improvements · 3 CRs captured · dificuldade ≈ grande · a voz no Apple chip, no Linux e por API
-🟡 RS030 · Nautilus on Linux Fixes and Improvements · 3 CRs captured · dificuldade ≈ média · o que falta ao Linux</pre>
+🟡 RS041 · Attention and Unread · 3 CRs open · difficulty ≈ medium · decisions to take at build
+ ├─ 🟡 CR398 · Keep an Unread Mark on Each Conversation · captured · medium
+ ├─ 🟡 CR399 · Show How Many Conversations of a Journey Are Unread · captured · small
+ └─ 🟡 CR400 · Mark a Conversation as Unread by Hand · captured · small
+
+🟡 RS039 · Composer Improvements · 2 CRs open · difficulty ≈ medium · the message field's keyboard
+ ├─ 🟡 CR391 · Cancel the Turn With Escape · captured · small
+ └─ 🟡 CR392 · Repeat Earlier Messages With the Up Arrow · captured · medium
+
+🟡 RS038 · Reading Past Conversations · 2 CRs open · difficulty ≈ medium · reading earlier chapters and generations
+ ├─ 🟡 CR388 · Load Earlier Chapters One at a Time · captured · medium
+ └─ 🟡 CR389 · Read the Generations Left Behind by a Reset · captured · medium
+
+🟡 RS037 · Journey Fixes and Improvements · 1 CR open · difficulty ≈ medium · no drifted folder seen yet
+ └─ 🟡 CR382 · See a Journey's Folder Drift and Decide · captured · medium
+
+🟡 RS036 · Pi Fixes and Improvements · 5 CRs open · difficulty ≈ large · new models and the Pi version
+ ├─ 🟡 CR383 · Say What the Turn Loads From the Person's Pi · captured · small
+ ├─ 🟡 CR384 · Let a New Claude Model Appear Without a Release · captured · medium
+ ├─ 🟡 CR385 · Refresh the Models From Settings · captured · small
+ ├─ 🟡 CR386 · Reinstall Pi by Itself When the App Moves Its Pin · captured · large
+ └─ 🟡 CR387 · Carry Pi Inside the Installer · captured · large
+
+🟡 RS035 · Chat Experience Improvements · 3 CRs open · difficulty ≈ medium · the experience inside the conversation
+ ├─ 🟡 CR390 · Show the Date of a Turn · captured · small
+ ├─ 🟡 CR361 · Show Why a Tool Failed in the Chat · captured · medium
+ └─ 🟡 CR372 · Return to the Point Where a Journey's Conversation Was Left · captured · medium
+
+🟡 RS034 · Mirror Home Fixes and Improvements · 2 CRs open · difficulty ≈ medium · adopt, add another, switch
+ ├─ 🟡 CR369 · Add Another Mirror from Inside the App · captured · medium
+ └─ 🟡 CR370 · Remember the Mirrors Opened and Switch Between Them · captured · medium
+
+🟡 RS033 · Voice Fixes and Improvements · 3 CRs open · difficulty ≈ large · voice on Apple chip, Linux and by API
+ ├─ 🟡 CR326 · Add the Voice Component to the arm64 Build · captured · small
+ ├─ 🟡 CR378 · Voice on Linux · captured · large
+ └─ 🟡 CR379 · Transcribe by a Service API, Gemini or OpenAI Whisper · captured · large
+
+🟡 RS030 · Nautilus on Linux Fixes and Improvements · 3 CRs open · difficulty ≈ medium · what Linux still lacks
+ ├─ 🟡 CR380 · Say What Linux Is · captured · small
+ ├─ 🟡 CR345 · Paste an Image on Linux Through the Native Clipboard · captured · medium
+ └─ 🟡 CR357 · Say Why a Linux Update Could Not Be Installed · captured · small</pre>
 </section>
 </body>
 </html>
