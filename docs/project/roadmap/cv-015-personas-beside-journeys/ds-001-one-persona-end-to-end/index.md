@@ -87,7 +87,7 @@ three rules:
 | [CV-015.DS-001.TS-7](cv-015-ds-001-ts-7-the-core-reaches-the-app-through-a-dev-pin/index.md) | The Core Reaches the App Through a Dev Pin | Technical Story | The worktree embeds the Core branch through a dev pin, the app's suites and Part 1's end-to-end tests pass on it unchanged, and a check refuses a dev pin on `main` | 🟠 Implemented |
 | [CV-015.DS-001.TS-8](cv-015-ds-001-ts-8-swap-the-fixture-for-the-real-subject/index.md) | Swap the Fixture for the Real Subject | Technical Story | The bridge sends the persona subject, the context holds the persona, the Mirror row has no Journey and the persona, and the fixture code is deleted | 🟠 Implemented |
 | [CV-015.DS-001.TS-9](cv-015-ds-001-ts-9-prove-the-fence-closes/index.md) | Prove the Fence Closes | Technical Story | A persona key sent through an unbranched seam is refused by the Core and writes nothing to any Journey | 🟠 Implemented |
-| [CV-015.DS-001.US-2](cv-015-ds-001-us-2-the-persona-answers-every-turn/index.md) | The Persona Answers Every Turn | User Story | Every answer in the persona's conversation comes from that persona, whatever the subject, and the conversation survives the swap | 🟡 Planned |
+| [CV-015.DS-001.US-2](cv-015-ds-001-us-2-the-persona-answers-every-turn/index.md) | The Persona Answers Every Turn | User Story | Every answer in the persona's conversation comes from that persona, whatever the subject, and the conversation survives the swap | 🟠 Implemented |
 
 ## Order
 

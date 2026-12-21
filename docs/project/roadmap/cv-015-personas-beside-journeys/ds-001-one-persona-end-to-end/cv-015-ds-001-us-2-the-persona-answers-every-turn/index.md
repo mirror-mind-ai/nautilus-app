@@ -2,7 +2,8 @@
 
 # CV-015.DS-001.US-2 - The Persona Answers Every Turn
 
-**Status:** 🟡 Planned
+**Status:** 🟠 Implemented. Built on the branch `cv-015-ds-001-one-persona-end-to-end` (`59c46051`) on
+2026-12-21; the Navigator's validation in the dev app remains before it closes.
 **Type:** User Story (Part 2)
 
 ---
@@ -51,3 +52,23 @@ Then the doorman routes personas there as today
 
 The Navigator opens the dev app on the dev pin, bound to a fresh rehearsal home, talks with the
 Strategist across subjects, restarts, and opens a Journey to see it unchanged.
+
+## Evidence (2026-12-21)
+
+- **The hold, against the real Core.** `real_host_a_persona_turn_holds_the_persona` (in
+  `mirror_context.rs`, on the dev pin) asks `deliverMirrorContext` for a persona turn's context
+  exactly as `prepare_turn` does, with `personaId`. The held persona passes the Core's held check to
+  the no-key boundary, a mismatched persona is refused by name (`persona_mismatch`) before anything
+  is written, and a Journey turn still asks for its Journey and reaches the same boundary, so the
+  doorman's routing in a Journey conversation is untouched.
+- **The signature.** The Core's own C3 test proves a persona's turn delivers a block that signs
+  `◇ estrategista` and makes no routing call; the app passes that block through unchanged, and the
+  persona envelope (TS-4) names the persona and no Journey.
+- **Restart.** `real_host_holds_a_persona_conversation` proves the same session finds the same
+  persona conversation, so a restart resumes it.
+- **No copy changed.** The swap (TS-8) and the fence (TS-9) changed no screen text; US-2 is the
+  validation of the already-built turn flow, so no English copy changed.
+- **The manual.** No page covers the persona conversation; the only mention of personas is the host's
+  responsibility list in `docs/manual/technical/who-owns-what.md`, which is accurate and unchanged.
+- **Suites on the dev pin, clean environment:** cargo 751 passed, 21 ignored; 13 real-host tests
+  green; vitest, `tsc` and `vite build` unchanged (no frontend change).
