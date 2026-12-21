@@ -1,6 +1,6 @@
 # Canvas instructions · Mirror Desktop
 
-`canvas.md` é a visão derivada da situação deste projeto. Mirror Desktop só a renderiza: não
+`canvas.html` é a visão derivada da situação deste projeto. Mirror Desktop só a renderiza: não
 interpreta o seu gênero, não acompanha arquivos e não preserva estado. As fontes abaixo são a
 autoridade; se o Canvas divergir delas, o Canvas está errado.
 
@@ -126,27 +126,27 @@ No fim de cada turno desta Journey, antes da resposta final:
 
 1. Verifique se houve neste turno uma mudança de status, foco, seleção, ordem ou entrega em qualquer
    fonte de Workbench ou Roadmap.
-2. Se não houve mudança, não toque em `canvas.md` e não alegue que ele foi atualizado.
+2. Se não houve mudança, não toque em `canvas.html` e não alegue que ele foi atualizado.
 3. Se houve, releia a fonte canônica afetada e edite somente as linhas de tabela que a mudança torna
    incorretas. Não reescreva o Canvas inteiro por conveniência.
 4. Quando um item passa a ser terminal, remova a sua linha; quando volta a abrir, ela volta. Recalcule
    as contagens da Story a partir da fonte, nunca incrementando a contagem anterior.
 5. Na resposta final, diga objetivamente qual linha do Canvas mudou e qual fonte o justificou.
 6. Se a solicitação do Navigator mudar o modelo de visualização, atualize estas instruções na mesma
-   operação antes de redesenhar `canvas.md`.
+   operação antes de redesenhar `canvas.html`.
 
 Este protocolo é por turno, não um watcher, polling ou processo em segundo plano. Ele não autoriza
 selecionar trabalho, editar as fontes, fazer commit, push, tag, release ou publicar.
 
 ## Limites de renderização
 
-Não use links: o renderer mostra Markdown de link como texto literal. Use títulos até nível três.
-`canvas.md` é derivado e descartável; estado e decisões vivem somente nas fontes canônicas.
+Não use links: num `canvas.html` eles abrem no navegador da pessoa, e o Canvas não precisa deles.
+`canvas.html` é derivado e descartável; estado e decisões vivem somente nas fontes canônicas.
 
 ## Which file, when to redraw, and the HTML convention (2026-12-21)
 
-The canvas is `canvas.md`, at the root of this Journey. If a `canvas.html` exists beside it, the Canvas tab shows that one instead. There is none today, and `canvas.md` is not converted to HTML without the Navigator's word.
+The canvas is `canvas.html`, at the root of this Journey (converted from `canvas.md` on the Navigator's word, 2026-12-21; the Markdown file was removed). If a `canvas.md` reappears beside it, the tab still shows the HTML.
 
 Besides the end-of-turn protocol above, when the Navigator asks for the state of this Journey, redraw the canvas from the sources instead of answering only in the conversation.
 
-If the canvas is ever `canvas.html`: the tab draws it in an isolated frame (no script, nothing from the network except `https:` or `data:` images, styles only from a `<style>` element or `style` attributes, links open in the browser). Write its colours with the theme variables, each with a fallback (`var(--mirror-text, #222)`; also `--mirror-background`, `--mirror-surface`, `--mirror-muted`, `--mirror-accent`, `--mirror-border`), and leave the page background transparent.
+The tab draws `canvas.html` in an isolated frame (no script, nothing from the network except `https:` or `data:` images, styles only from a `<style>` element or `style` attributes, links open in the browser). Write its colours with the theme variables, each with a fallback (`var(--mirror-text, #222)`; also `--mirror-background`, `--mirror-surface`, `--mirror-muted`, `--mirror-accent`, `--mirror-border`), and leave the page background transparent.
