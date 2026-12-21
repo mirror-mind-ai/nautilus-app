@@ -107,3 +107,5 @@ after `node scripts/mirror_host_pin.mjs materialize`, in the same clean environm
 refreshed `frontdoor-pre-write-backup.db`. No agent run made them: every suite ran with `env -i` and a
 throwaway `HOME`, no `mirror` command was run against production, and the same suites before and
 after left nothing. They match another session writing identity.
+
+**Validation (2026-12-21).** The Navigator ran the six steps in the dev app bound to `~/Mirror Homes/cv015-personas` and reported that everything worked: "Parte 1 Validada". Part 1 is closed. The dev app's binding was restored to `~/Mirror Homes/cv017-ds002`; the rehearsal binding is kept beside as `runtime-home.v2.json.cv015-personas`.

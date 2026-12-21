@@ -2,8 +2,8 @@
 
 # CV-015.DS-001.TS-2 - A Fixture Journey in a Rehearsal Home
 
-**Status:** 🟠 Implemented. Built on the branch `cv-015-ds-001-one-persona-end-to-end` (`b017a1ba`) on
-2026-12-21; not in `main`, since Part 1 never merges.
+**Status:** ✅ Done as Part 1 of DS-001. Validated by the Navigator in the dev app on 2026-12-21 ("Parte 1 Validada"), with the six steps of the test guide done. The code lives on the branch
+`cv-015-ds-001-one-persona-end-to-end`, which never reaches `main`; what it proved is carried by Part 2.
 **Type:** Technical Story (Part 1, temporary: deleted by TS-8)
 
 ---

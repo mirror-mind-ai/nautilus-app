@@ -11,7 +11,9 @@ ponta a ponta com uma persona"). Rewritten the same day in two parts, at the Nav
 esqueleto com a Journey de fixture num home de ensaio. Reescreva o DS-001 em duas partes: o esqueleto
 só no app, sem Core, e depois a troca pelas quatro mudanças reais." Pulled on 2026-12-21: Part 1 is
 planned in [the plan](plan.md) with [its test guide](test-guide.md), approved on 2026-12-21 with the
-six decisions as proposed; Part 2 enters the plan as an addendum when the Core work is authorized.
+six decisions as proposed, built and validated by the Navigator the same day; Part 2 enters the plan as
+an addendum when the Core work is authorized. The request for the Core is
+[core-request-c1-c4.md](core-request-c1-c4.md).
 
 ## Outcome
 
@@ -70,12 +72,12 @@ three rules:
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| [CV-015.DS-001.TS-1](cv-015-ds-001-ts-1-one-subject-module-on-each-side/index.md) | One Subject Module on Each Side | Technical Story | One TypeScript and one Rust module are the only code that knows the reserved prefix: they make a persona key and read any key as a Journey or a persona | 🟠 Implemented |
-| [CV-015.DS-001.TS-2](cv-015-ds-001-ts-2-a-fixture-journey-in-a-rehearsal-home/index.md) | A Fixture Journey in a Rehearsal Home | Technical Story | Behind a dev-only feature and in a rehearsal home, a fixture Journey stands in for the persona subject at the host bridge, the only place that translates, and the Journey list hides it | 🟠 Implemented |
-| [CV-015.DS-001.TS-3](cv-015-ds-001-ts-3-provision-a-persona-conversation/index.md) | Provision a Persona Conversation | Technical Story | Opening a persona's conversation the first time makes its bare desk, its thread and catalog under the persona key, and one Mirror Conversation through the bridge | 🟠 Implemented |
-| [CV-015.DS-001.TS-4](cv-015-ds-001-ts-4-run-and-settle-a-persona-turn/index.md) | Run and Settle a Persona Turn | Technical Story | A persona turn runs at the desk with the persona envelope and a context with no Journey layer, and settles in Pi, the journal and the Mirror through the same outbox | 🟠 Implemented |
-| [CV-015.DS-001.TS-5](cv-015-ds-001-ts-5-the-journey-turn-stays-as-it-is/index.md) | The Journey Turn Stays as It Is | Technical Story | Tests pin today's Journey turn before the persona code and stay green after it, and no Journey-registry consumer receives a persona key | 🟠 Implemented |
-| [CV-015.DS-001.US-1](cv-015-ds-001-us-1-talk-with-a-persona-on-the-skeleton/index.md) | Talk With a Persona on the Skeleton | User Story | In the dev app on a rehearsal home, clicking a persona opens its conversation beside its prompt, a turn streams and settles, and the conversation is there after a restart | 🟠 Implemented |
+| [CV-015.DS-001.TS-1](cv-015-ds-001-ts-1-one-subject-module-on-each-side/index.md) | One Subject Module on Each Side | Technical Story | One TypeScript and one Rust module are the only code that knows the reserved prefix: they make a persona key and read any key as a Journey or a persona | ✅ Done |
+| [CV-015.DS-001.TS-2](cv-015-ds-001-ts-2-a-fixture-journey-in-a-rehearsal-home/index.md) | A Fixture Journey in a Rehearsal Home | Technical Story | Behind a dev-only feature and in a rehearsal home, a fixture Journey stands in for the persona subject at the host bridge, the only place that translates, and the Journey list hides it | ✅ Done |
+| [CV-015.DS-001.TS-3](cv-015-ds-001-ts-3-provision-a-persona-conversation/index.md) | Provision a Persona Conversation | Technical Story | Opening a persona's conversation the first time makes its bare desk, its thread and catalog under the persona key, and one Mirror Conversation through the bridge | ✅ Done |
+| [CV-015.DS-001.TS-4](cv-015-ds-001-ts-4-run-and-settle-a-persona-turn/index.md) | Run and Settle a Persona Turn | Technical Story | A persona turn runs at the desk with the persona envelope and a context with no Journey layer, and settles in Pi, the journal and the Mirror through the same outbox | ✅ Done |
+| [CV-015.DS-001.TS-5](cv-015-ds-001-ts-5-the-journey-turn-stays-as-it-is/index.md) | The Journey Turn Stays as It Is | Technical Story | Tests pin today's Journey turn before the persona code and stay green after it, and no Journey-registry consumer receives a persona key | ✅ Done |
+| [CV-015.DS-001.US-1](cv-015-ds-001-us-1-talk-with-a-persona-on-the-skeleton/index.md) | Talk With a Persona on the Skeleton | User Story | In the dev app on a rehearsal home, clicking a persona opens its conversation beside its prompt, a turn streams and settles, and the conversation is there after a restart | ✅ Done |
 
 ### Part 2, the swap for the real Core changes
 
@@ -121,7 +123,7 @@ US-2 closes the story.
 
 ## Done Condition
 
-**Part 1 closes** when TS-1 to TS-5 and US-1 are done on the CV branch: in the dev app bound to a
+**Part 1 closed on 2026-12-21**, validated by the Navigator in the dev app: TS-1 to TS-5 and US-1 are done on the CV branch: in the dev app bound to a
 rehearsal home, a turn with the Strategist settles in the Pi session at the desk, in the turn journal
 and in the rehearsal home's database, the conversation resumes after a restart, and a Journey
 conversation in the same app turns exactly as before with the suites green. Part 1 does not reach

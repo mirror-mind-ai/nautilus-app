@@ -2,9 +2,8 @@
 
 # CV-015.DS-001.TS-5 - The Journey Turn Stays as It Is
 
-**Status:** 🟠 Implemented. The Journey regression is pinned on the branch
-`cv-015-ds-001-one-persona-end-to-end` (`819dbaa1`) and stayed green through TS-4 (`0afef809`) and
-US-1 (`4c763104`); the registry audit is below (2026-12-21).
+**Status:** ✅ Done as Part 1 of DS-001. Validated by the Navigator in the dev app on 2026-12-21 ("Parte 1 Validada"), with the six steps of the test guide done. The code lives on the branch
+`cv-015-ds-001-one-persona-end-to-end`, which never reaches `main`; what it proved is carried by Part 2.
 **Type:** Technical Story (Part 1)
 
 ---
