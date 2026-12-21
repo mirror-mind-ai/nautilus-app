@@ -9,7 +9,9 @@ Written on 2026-12-20 from the
 where it is the walking skeleton the Navigator chose to build first ("Escolho começar pela conversa de
 ponta a ponta com uma persona"). Rewritten the same day in two parts, at the Navigator's word: "Quero o
 esqueleto com a Journey de fixture num home de ensaio. Reescreva o DS-001 em duas partes: o esqueleto
-só no app, sem Core, e depois a troca pelas quatro mudanças reais." Not pulled yet.
+só no app, sem Core, e depois a troca pelas quatro mudanças reais." Pulled on 2026-12-21: Part 1 is
+planned in [the plan](plan.md) with [its test guide](test-guide.md), awaiting the Navigator's
+approval; Part 2 enters the plan as an addendum when the Core work is authorized.
 
 ## Outcome
 

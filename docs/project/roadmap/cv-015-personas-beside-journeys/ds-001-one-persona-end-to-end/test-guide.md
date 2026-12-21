@@ -1,0 +1,75 @@
+[< Story](index.md)
+
+# Test Guide - CV-015.DS-001, Part 1
+
+Part 1 changes behavior, so it is built test first. What the agent proves is in the automated section;
+what only the Navigator can see is in the Navigator section. Nothing here runs against the production
+Mirror home, any `~/.mirror-minds` path, or among the Navigator's real Journeys; every run binds a
+rehearsal home under a test folder, and the dev app's previous binding is kept beside and restored.
+
+## Aggregate Validation
+
+Part 1 passes when every child story below passes and the Part 1 close condition of
+[the story](index.md) holds in the dev app: a turn with the Strategist settles in the Pi session at
+`<home>/personas/estrategista/`, in the turn journal and in the rehearsal home's database under the
+fixture Journey; the conversation resumes after a restart; a Journey conversation turns exactly as
+before; and a release build or an unmarked home refuses the persona conversation.
+
+## Child Work Packages
+
+- CV-015.DS-001.TS-1, TS-2, TS-3, TS-4, TS-5, US-1
+
+## Automated Validation
+
+All commands run from the worktree `~/.cache/nautilus-cv015`, in a clean environment, as the machine
+policy requires. The first run is taken before any change, as the baseline.
+
+```bash
+T=$(mktemp -d); env -i PATH=$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=$T TMPDIR=$T npx vitest run
+T=$(mktemp -d); env -i PATH=$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=$T TMPDIR=$T npx tsc --noEmit -p .
+(cd src-tauri && T=$(mktemp -d); env -i PATH=$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=$T TMPDIR=$T cargo test)
+(cd src-tauri && T=$(mktemp -d); env -i PATH=$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=$T TMPDIR=$T cargo test --features persona-skeleton)
+env -i PATH="/usr/local/bin:/usr/bin:/bin" HOME="$(mktemp -d)" npm run -s roadmap:check
+```
+
+The frontend build (`npx vite build`) runs before `cargo test`, and the two suites never run at the
+same time. Pass: every suite green in both cargo runs, `roadmap:check` ready, and the counts at the
+end are the baseline plus the tests Part 1 added. Fail: any red test, any count that dropped, or a
+baseline that was not green before the first change.
+
+**The test each story starts with.**
+
+- **TS-1**: the two subject modules read `persona--estrategista` as a persona and any plain slug as a
+  Journey, refuse a malformed key, and are the only files that match the prefix in a source search.
+- **TS-2**: with the feature and a marked temporary home, the bridge registers
+  `fixture-persona-estrategista` once and translates both Core calls; without the feature or the
+  marker, provisioning refuses and creates nothing; the release profile compiles no fixture symbol.
+- **TS-3**: provisioning a persona key makes the desk, the thread, the catalog and one Mirror
+  Conversation in a temporary home, and a second call reuses them; a Journey key behaves byte for
+  byte as the pinned tests say.
+- **TS-4**: the envelope names the persona and no Journey; the cwd is the desk; `prepare_turn` sends a
+  null `journeyId`; the journal record reaches `settled` with the receipt `accepted`.
+- **TS-5**: the Journey-turn pinning tests, written before any persona code, stay green; the registry
+  audit shows no consumer receives a persona key.
+- **US-1**: the persona click opens Conversation beside Prompt; outside the fence Conversation says it
+  is not available yet; `renderToStaticMarkup` tests cover both.
+
+## Navigator Validation
+
+In the dev app opened from the worktree, bound to the rehearsal home (the validating turn gives the
+exact command and the binding steps, and restores the previous binding afterwards).
+
+1. **Click the Strategist in the Personas tab.** Expect its place with Conversation and Prompt, the
+   name and image in the header. Fail: a Journey view opens, or the persona screen replaces the place.
+2. **Send a message.** Expect streaming as in a Journey, then a settled turn. Fail: no stream, an
+   error, or a turn that never settles.
+3. **Read the three bodies.** Expect a session pair under `<home>/personas/estrategista/`, a `settled`
+   journal record, and the Conversation under `fixture-persona-estrategista` in the home's database.
+   Fail: any body missing, or anything written to another Journey.
+4. **Restart the app and click the Strategist.** Expect the same conversation. Fail: a new empty one.
+5. **Open a Journey and send a message.** Expect today's behavior exactly. Fail: any difference.
+6. **Open a persona in a home without the marker.** Expect a plain refusal and nothing created.
+   Fail: a conversation opens, or a fixture Journey appears.
+
+Results are recorded here per story as they run; Part 1 closes only on the Navigator's word after
+these steps.
