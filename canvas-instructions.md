@@ -142,3 +142,11 @@ selecionar trabalho, editar as fontes, fazer commit, push, tag, release ou publi
 
 Não use links: o renderer mostra Markdown de link como texto literal. Use títulos até nível três.
 `canvas.md` é derivado e descartável; estado e decisões vivem somente nas fontes canônicas.
+
+## Which file, when to redraw, and the HTML convention (2026-12-21)
+
+The canvas is `canvas.md`, at the root of this Journey. If a `canvas.html` exists beside it, the Canvas tab shows that one instead. There is none today, and `canvas.md` is not converted to HTML without the Navigator's word.
+
+Besides the end-of-turn protocol above, when the Navigator asks for the state of this Journey, redraw the canvas from the sources instead of answering only in the conversation.
+
+If the canvas is ever `canvas.html`: the tab draws it in an isolated frame (no script, nothing from the network except `https:` or `data:` images, styles only from a `<style>` element or `style` attributes, links open in the browser). Write its colours with the theme variables, each with a fallback (`var(--mirror-text, #222)`; also `--mirror-background`, `--mirror-surface`, `--mirror-muted`, `--mirror-accent`, `--mirror-border`), and leave the page background transparent.
