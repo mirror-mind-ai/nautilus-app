@@ -20,6 +20,14 @@ O Canvas tem três seções, nesta ordem (a terceira desde 2026-11-22, a pedido 
 qualquer seção em prosa. Fora dos títulos de seção, **todo conteúdo vive dentro de tabelas, ou, no
 Roadmap, dentro da árvore**. Um parágrafo no Canvas é um defeito. Workbench e Pendências usam `Item | Estado`.
 
+**Workbench dentro do Roadmap (o Navigator, 2026-12-21).** Workbench e Roadmap são uma visão só: a
+árvore do Roadmap, com as Capability Values abertas primeiro e, depois de uma linha em branco, uma raiz
+por Refinement Story com CR aberta, da mais nova para a mais antiga:
+`emoji RS0NN · Título · N CRs status · dificuldade ≈ nível · fato curto`. As regras de conteúdo do
+Workbench abaixo continuam valendo na forma da árvore: a RS fica numa linha só e só abre, com um ramo
+por CR aberta, quando tiver uma CR em andamento. A contagem por nível de dificuldade e a linha `Fila`
+saem do Canvas; a fila volta como primeira raiz se o Navigator decidir uma ordem.
+
 ### Células
 
 Cada célula é um **fato de estado curto**: status, o que falta, a ordem. Não escreva evidência,
