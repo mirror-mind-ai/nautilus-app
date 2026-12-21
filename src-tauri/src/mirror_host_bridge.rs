@@ -240,8 +240,9 @@ pub(crate) fn ensure_conversation(app: &AppHandle, session_id: &str, journey_id:
     ensure_conversation_using(session_id, &subject, title, |params| request(app, "ensureConversation", params))
 }
 
-/// `ensure_conversation` with the host call injected.
-fn ensure_conversation_using(
+/// `ensure_conversation` with the host call injected. `pub(crate)` for the real-host tests in
+/// `mirror_context` that prove a persona's turn holds the persona (CV-015.DS-001.US-2).
+pub(crate) fn ensure_conversation_using(
     session_id: &str,
     subject: &crate::conversation_subject::ConversationSubject,
     title: &str,
