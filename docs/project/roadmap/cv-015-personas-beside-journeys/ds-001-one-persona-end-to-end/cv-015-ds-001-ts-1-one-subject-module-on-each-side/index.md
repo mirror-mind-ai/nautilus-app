@@ -2,7 +2,7 @@
 
 # CV-015.DS-001.TS-1 - One Subject Module on Each Side
 
-**Status:** 🟡 Planned
+**Status:** 🔵 In progress
 **Type:** Technical Story (Part 1)
 
 ---

@@ -2,7 +2,7 @@
 
 # CV-015 - Personas Beside Journeys
 
-**Status:** 🟡 Planned. Captured from the Navigator on 2026-11-07 ("vamos remover essa DS-3 do CV-8 e
+**Status:** 🔵 In progress. DS-001 Part 1 approved and started on 2026-12-21. Captured from the Navigator on 2026-11-07 ("vamos remover essa DS-3 do CV-8 e
 criar um novo CV específico para falar com personas e gerenciá-las"). Designed in Explorer Mode on
 2026-12-19 and 2026-12-20 and handed off the same day
 ([exploration handoff](../../explorations/cv-015-personas-beside-journeys-the-persona-s-desk-and-its-conversation/index.md)).
@@ -122,7 +122,7 @@ the story that needs each call (C1, C2, C10).
 
 | Code | Delivery Story | Outcome | Core | Status |
 |------|----------------|---------|------|--------|
-| [CV-015.DS-001](ds-001-one-persona-end-to-end/index.md) | One Persona, End to End | The Strategist, opened from the Personas tab, holds one continuous conversation that settles in Pi, in the app's journal and in the Mirror like a Journey turn, with the persona held and a bare desk inside the home; Journey conversations do not move, and a missed seam is refused by the Core. Part 1 proves the sync on a fixture Journey in a rehearsal home with no Core change; Part 2 swaps in the real Core changes | Part 1 none; Part 2 C1 to C4 | 🟡 Planned |
+| [CV-015.DS-001](ds-001-one-persona-end-to-end/index.md) | One Persona, End to End | The Strategist, opened from the Personas tab, holds one continuous conversation that settles in Pi, in the app's journal and in the Mirror like a Journey turn, with the persona held and a bare desk inside the home; Journey conversations do not move, and a missed seam is refused by the Core. Part 1 proves the sync on a fixture Journey in a rehearsal home with no Core change; Part 2 swaps in the real Core changes | Part 1 none; Part 2 C1 to C4 | 🔵 In progress |
 | CV-015.DS-002 | The Desk | A persona's desk is born with its setup: Start and set up on first use with one idempotent message, `agreements.md`, `journal.md`, `dossier.md` and `work/`, a briefing in the Core whose fixed parts the app owns, and the desk's path recorded in the Core | C5, C6 | 🟡 Candidate |
 | CV-015.DS-003 | The Role Knows the Territory | The persona conversation sees the panorama of active Journeys, the persona is recorded per turn, and its memories are tagged by the Journey they concern and appear in that Journey's Memory view with persona and origin | C7, C8, C9 | 🟡 Candidate |
 | CV-015.DS-004 | The Persona's Views | The persona's place shows Conversation, Journal, Prompt and Settings, the Journal rendering `journal.md`, from a mockup the Navigator approved | none expected | 🟡 Candidate |

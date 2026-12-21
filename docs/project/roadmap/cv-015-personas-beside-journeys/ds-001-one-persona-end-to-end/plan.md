@@ -5,8 +5,9 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** proposal, written 2026-12-21; not approved. The six Part 1 stories are traceable work
-packages of this one plan; the Navigator validates at the end of the part, not after each one. Part 2
+**Status:** approved by the Navigator on 2026-12-21 with the six decisions as proposed ("Aprovo o
+plano da parte 1 com as seis decisões como propostas. Pode começar pela TS-1."). The six Part 1
+stories are traceable work packages of this one plan; the Navigator validates at the end of the part, not after each one. Part 2
 (TS-6 to TS-9, US-2) is planned in an addendum to this file when the Navigator authorizes the Core
 work, which is its own act.
 
