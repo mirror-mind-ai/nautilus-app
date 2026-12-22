@@ -999,6 +999,10 @@ textarea {
 .journey-ground-notes p { margin: 0; overflow-wrap: anywhere; }
 /* CV-017.DS-003.US-1: the Journey's language, a label like the dialog's others with its notes under it. */
 .journey-language-field { display: grid; gap: 5px; }
+/* CV-015.DS-002.US-1: the setup surface stacks the Folder box, the language field and the button; none of them has a gap of its own. */
+.persona-desk-setup .journey-ground-field,
+.persona-desk-setup .journey-language-field,
+.persona-desk-setup .journey-thread-actions { margin-top: 1.1rem; }
 .journey-language-field label,
 .journey-language-field-label { display: grid; gap: 5px; color: #a9bdc2; font-size: 0.76rem; font-weight: 620; }
 .journey-language-field small { color: #819399; font-size: 0.72rem; line-height: 1.4; }

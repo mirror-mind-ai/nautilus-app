@@ -1,4 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
+// @ts-expect-error Vitest runs in Node; production code has no Node dependency.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   deskPlanSentences,
@@ -159,5 +161,16 @@ describe("what the place holds back", () => {
     expect(personaDeskGate({ status: "loading" })).toBe("wait");
     expect(personaDeskGate({ status: "failed", reason: "x" })).toBe("failed");
     expect(deskReadFailure("Mirror is busy.")).toBe("Nautilus could not read this persona's desk: Mirror is busy.");
+  });
+});
+
+const appCss: string = readFileSync(new URL("../styles/app.css", import.meta.url), "utf8");
+
+describe("the surface breathes", () => {
+  it("separates the Folder box, the language field and the button by a vertical space", () => {
+    const rule = (selector: string) => new RegExp(`${selector.replace(/[.]/g, "\\.")}[^{]*\\{[^}]*margin-top:\\s*1(\\.\\d+)?rem`);
+    expect(appCss).toMatch(rule(".persona-desk-setup .journey-ground-field"));
+    expect(appCss).toMatch(rule(".persona-desk-setup .journey-language-field"));
+    expect(appCss).toMatch(rule(".persona-desk-setup .journey-thread-actions"));
   });
 });
