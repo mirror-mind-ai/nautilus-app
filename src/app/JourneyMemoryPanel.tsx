@@ -26,6 +26,11 @@ type JourneyMemoryPanelProps = {
   onReload: () => void;
   /** CR402: when the person last had this view open for the Journey; what came after is marked. */
   previousVisitAt?: string;
+  /** CV-015.DS-005.US-3: a persona's Memory names its subject and its empty state in its own words. */
+  lede?: string;
+  emptyText?: string;
+  /** CV-015.DS-005.US-3: tags a memory carries beside its date (its Journey, where it was learned). */
+  tagsOf?: (memory: JourneyMemory) => readonly string[];
   /** Explicit only in tests, where nothing can be clicked: the state a person would have reached. */
   initial?: { focusKind?: JourneyMemoryKind; selectedId?: string; onlyNew?: boolean };
   /** Explicit only in tests; production follows the reader's own locale. */
@@ -41,6 +46,7 @@ type JourneyMemoryPanelProps = {
  */
 export function JourneyMemoryPanel({
   journeyName, status, memories, truncated = false, error, conversationTargetOf, personaLabelOf, onOpenConversation, onReload, previousVisitAt, initial, locale,
+  lede, emptyText, tagsOf,
 }: JourneyMemoryPanelProps) {
   const [focusKind, setFocusKind] = useState<JourneyMemoryKind | undefined>(initial?.focusKind);
   const [selectedId, setSelectedId] = useState<string | undefined>(initial?.selectedId);
@@ -57,6 +63,7 @@ export function JourneyMemoryPanel({
     // CR394: a view beside the Field and the Canvas, drawn as they are: no card, no title of its own
     // (the tab says where the person is), the facts of the moment in a quiet line with the reload.
     <div className="journey-memory" aria-label={`Memory of ${journeyName}`}>
+      {lede ? <p className="journey-memory-lede">{lede}</p> : null}
       <header className="journey-memory-header">
         <p className="journey-memory-subject">
           {status === "loading" ? "Reading what Mirror kept…" : status === "failed" ? "Could not be read" : subjectLine(overview.total, overview.since, locale)}
@@ -81,8 +88,12 @@ export function JourneyMemoryPanel({
       ) : null}
       {status === "ready" && overview.total === 0 ? (
         <p className="journey-memory-empty">
-          Mirror has kept nothing from this Journey yet. It learns from Conversations after they rest.
-          {" "}These are the memories Mirror hands to the agent when a turn in this Journey calls for them.
+          {emptyText ?? (
+            <>
+              Mirror has kept nothing from this Journey yet. It learns from Conversations after they rest.
+              {" "}These are the memories Mirror hands to the agent when a turn in this Journey calls for them.
+            </>
+          )}
         </p>
       ) : null}
       {overview.total > 0 ? (
@@ -162,7 +173,8 @@ export function JourneyMemoryPanel({
             <MemoryDetail
               memory={selected}
               target={conversationTargetOf(selected)}
-              personaLabel={selected.persona ? (personaLabelOf?.(selected.persona) ?? selected.persona) : undefined}
+              personaLabel={selected.persona && !tagsOf ? (personaLabelOf?.(selected.persona) ?? selected.persona) : undefined}
+              tags={tagsOf?.(selected) ?? []}
               onOpenConversation={onOpenConversation}
               onClose={() => setSelectedId(undefined)}
               locale={locale}
@@ -200,9 +212,10 @@ function TitleRow({ memory, fresh, selected, onSelect }: {
   );
 }
 
-function MemoryDetail({ memory, target, personaLabel, onOpenConversation, onClose, locale }: {
+function MemoryDetail({ memory, target, personaLabel, tags, onOpenConversation, onClose, locale }: {
   memory: JourneyMemory;
   personaLabel?: string;
+  tags: readonly string[];
   target: MemoryConversationTarget | undefined;
   onOpenConversation: (memory: JourneyMemory, target: MemoryConversationTarget) => void;
   onClose: () => void;
@@ -217,7 +230,8 @@ function MemoryDetail({ memory, target, personaLabel, onOpenConversation, onClos
       <p className="journey-memory-content">{memory.content}</p>
       <div className="journey-memory-meta">
         <span>{formatMemoryDate(memory.createdAt, locale)}</span>
-        {memory.persona ? <span className="journey-memory-tag">{personaLabel ?? memory.persona}</span> : null}
+        {memory.persona && personaLabel ? <span className="journey-memory-tag">{personaLabel}</span> : null}
+        {tags.map((tag) => <span key={tag} className="journey-memory-tag">{tag}</span>)}
         {target ? (
           <button type="button" className="journey-memory-link" onClick={() => onOpenConversation(memory, target)}>Open the conversation</button>
         ) : null}

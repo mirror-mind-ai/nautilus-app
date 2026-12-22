@@ -11754,6 +11754,7 @@ fn main() {
             journey_briefing::read_journey_briefing,
             journey_briefing::write_journey_briefing,
             journey_memory::list_journey_memories,
+            journey_memory::list_persona_memories,
             save_dedicated_journey_conversation,
             load_dedicated_journey_conversation,
             load_dedicated_journey_conversation_metadata,

@@ -402,9 +402,9 @@ import {
 import { loadJourneyProjections } from "./journeyProjectionStorage";
 import { readJourneyCanvas } from "./journeyCanvasStorage";
 import { readJourneyBriefing, rewriteWorkingAgreement, writeWorkingAgreement } from "./journeyBriefingStorage";
-import { readJourneyMemories } from "./journeyMemoryStorage";
+import { readJourneyMemories, readPersonaMemories } from "./journeyMemoryStorage";
 import { JourneyMemoryPanel, type JourneyMemoryPanelStatus } from "./JourneyMemoryPanel";
-import { memoryConversationTarget, memoryPersonaLabel, type JourneyMemory, type MemoryConversationTarget, type PersonaThreadConversations } from "../domain/journeyMemory";
+import { memoryConversationTarget, memoryPersonaLabel, type JourneyMemory, type MemoryConversationTarget, type PersonaMemory, type PersonaOwnConversations, type PersonaThreadConversations } from "../domain/journeyMemory";
 import { PromptCacheNotice } from "./PromptCacheNotice";
 import { ModelUsageLimits } from "./ModelUsageLimits";
 import { UsageLimitsInline, UsageLimitsRing } from "./ComposerUsageLimits";
@@ -1574,6 +1574,12 @@ export function App({ model }: AppProps) {
   /** CV-015.DS-004.US-3: what has been read of the shown persona's briefing; in memory only. */
   const [personaBriefingRead, setPersonaBriefingRead] = useState<{ personaId: string; status: BriefingReadStatus; content: string; error?: string }>({ personaId: "", status: "loading", content: "" });
   const [personaBriefingNonce, setPersonaBriefingNonce] = useState(0);
+  // CV-015.DS-005.US-3: what Mirror learned with the persona, and the persona's own conversations that tell
+  // which memories were born at its desk.
+  const [personaMemoryRead, setPersonaMemoryRead] = useState<{ personaId: string; status: JourneyMemoryPanelStatus; memories: PersonaMemory[]; truncated: boolean; error?: string; own: PersonaOwnConversations }>(
+    { personaId: "", status: "loading", memories: [], truncated: false, own: { personaId: "", rootMirrorConversationIds: [], conversations: [] } },
+  );
+  const [personaMemoryNonce, setPersonaMemoryNonce] = useState(0);
   /** US-2: the persona whose desk the row's menu asked to set up again, until its place is open and read. */
   const [personaDeskAgain, setPersonaDeskAgain] = useState<string | undefined>();
   /** US-2: why Set up desk again placed nothing, shown in the persona's own place. */
@@ -1967,6 +1973,36 @@ export function App({ model }: AppProps) {
       cancelled = true;
     };
   }, [selectedPersonaId, personaSurface, personaBriefingNonce]);
+  // CV-015.DS-005.US-3: the persona's Memory, read when its view opens and on ↻; with it, the app's own reads of
+  // the persona's thread and catalog (they provision nothing), so a memory from its desk is told apart.
+  useEffect(() => {
+    const personaId = selectedPersonaId;
+    if (!runtimeBindingReady || !selectedPersonaId || personaSurface !== "memory") return;
+    const key = personaSubjectKey(selectedPersonaId);
+    if (!personaId || !key) return;
+    let cancelled = false;
+    const empty: PersonaOwnConversations = { personaId, rootMirrorConversationIds: [], conversations: [] };
+    setPersonaMemoryRead((current) => current.personaId === personaId ? { ...current, status: "loading" } : { personaId, status: "loading", memories: [], truncated: false, own: empty });
+    const ownRead = Promise.all([
+      loadNautilusJourneyThread(key).catch(() => undefined),
+      loadDesktopConversationCatalog(key).catch(() => []),
+    ]).then(([thread, entries]): PersonaOwnConversations => ({
+      personaId,
+      rootMirrorConversationIds: thread ? thread.generations.map((generation) => generation.mirrorConversationId) : [],
+      conversations: entries.flatMap((entry) => entry.kind === "desktop_conversation"
+        ? [{ conversationId: entry.conversationId, mirrorConversationIds: entry.authority.generations.map((generation) => generation.mirrorConversationId) }]
+        : []),
+    }));
+    Promise.all([readPersonaMemories(personaId), ownRead]).then(
+      ([read, own]) => { if (!cancelled) setPersonaMemoryRead({ personaId, status: "ready", memories: read.memories, truncated: read.truncated, own }); },
+      (error: unknown) => {
+        if (!cancelled) setPersonaMemoryRead({ personaId, status: "failed", memories: [], truncated: false, own: empty, error: error instanceof Error ? error.message : String(error) });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [runtimeBindingReady, selectedPersonaId, personaSurface, personaMemoryNonce]);
   const setupOffer = selectedPersonaId ? "plain" : journeySetupOffer({
     read: levelBriefingStatus,
     check: levelCheck,
@@ -7363,7 +7399,15 @@ export function App({ model }: AppProps) {
       // The way back from a memory leads to the conversation itself, whatever view the place was left on.
       showPersonaView(target.personaId, "chat");
       selectPersonaConversation(target.personaId);
+      // CV-015.DS-005.US-3: one of the persona's specific conversations, when that one held the memory.
+      const key = personaSubjectKey(target.personaId);
+      if (key && target.conversationId) dispatchConversationSelection({ type: "select_desktop", journeyId: key, conversationId: target.conversationId });
+      else if (key) dispatchConversationSelection({ type: "select_root", journeyId: key });
       showConversation();
+      return;
+    }
+    if (target.kind === "journey_conversation") {
+      void openPersonaMemoryConversation(target);
       return;
     }
     dispatchConversationSelection(target.kind === "desktop_conversation"
@@ -7372,6 +7416,32 @@ export function App({ model }: AppProps) {
         ? { type: "select_root", journeyId: selectedJourney }
         : { type: "select_mirror", journeyId: selectedJourney, conversationId: target.conversationId });
     showConversation();
+  }
+
+  /**
+   * CV-015.DS-005.US-3: from a persona's Memory, the conversation a memory came from. One of the persona's own
+   * opens in its place; a Journey's is found as the Journey's own Memory finds it, through the Journey's thread
+   * and catalog read once it is selected, and the Journey's own conversation when it is not found.
+   */
+  async function openPersonaMemoryConversation(target: MemoryConversationTarget) {
+    if (target.kind !== "journey_conversation") {
+      openJourneyMemoryConversation(target);
+      return;
+    }
+    const { journeyId, mirrorConversationId } = target;
+    selectJourney(journeyId, "pointer");
+    showConversation();
+    const [thread, entries] = await Promise.all([
+      loadNautilusJourneyThread(journeyId).catch(() => undefined),
+      expandJourneyConversations(journeyId, { disclose: false }),
+    ]);
+    if (selectedJourneyRef.current !== journeyId) return;
+    const found = memoryConversationTarget({ conversationId: mirrorConversationId }, entries ?? [], thread ? thread.generations.map((generation) => generation.mirrorConversationId) : []);
+    dispatchConversationSelection(found?.kind === "desktop_conversation"
+      ? { type: "select_desktop", journeyId, conversationId: found.conversationId }
+      : found?.kind === "mirror_history"
+        ? { type: "select_mirror", journeyId, conversationId: found.conversationId }
+        : { type: "select_root", journeyId });
   }
 
   function focusComposer() {
@@ -9052,7 +9122,19 @@ export function App({ model }: AppProps) {
             </section>
           )
         ) : null}
-        {selectedPersonaId && personaSurface === "memory" ? <PersonaMemoryView personaName={selectedJourneyItem.name} /> : null}
+        {selectedPersonaId && personaSurface === "memory" ? (
+          <PersonaMemoryView
+            personaName={selectedJourneyItem.name}
+            status={personaMemoryRead.personaId === selectedPersonaId ? personaMemoryRead.status : "loading"}
+            memories={personaMemoryRead.personaId === selectedPersonaId ? personaMemoryRead.memories : []}
+            truncated={personaMemoryRead.personaId === selectedPersonaId && personaMemoryRead.truncated}
+            {...(personaMemoryRead.personaId === selectedPersonaId && personaMemoryRead.error ? { error: personaMemoryRead.error } : {})}
+            own={personaMemoryRead.personaId === selectedPersonaId ? personaMemoryRead.own : { personaId: selectedPersonaId, rootMirrorConversationIds: [], conversations: [] }}
+            journeyNameOf={(journeyId) => findJourneyById(journeyRegistry, journeyId)?.name ?? journeyId}
+            onOpenConversation={(target) => void openPersonaMemoryConversation(target)}
+            onReload={() => setPersonaMemoryNonce((nonce) => nonce + 1)}
+          />
+        ) : null}
         {selectedPersonaId && personaSurface === "briefing" ? (
           selectedPersonaDesk?.status === "read" && selectedPersonaDesk.state.state !== "ready" ? (
             <PersonaDeskAbsent

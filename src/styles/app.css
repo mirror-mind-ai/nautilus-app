@@ -4251,6 +4251,12 @@ h3 {
   gap: 1rem;
 }
 
+/* CV-015.DS-005.US-3: a persona's Memory says whose it is, above the Journey's quiet line. */
+.journey-memory-lede {
+  color: var(--ui-text);
+  margin: 0 0 0.35rem;
+}
+
 .journey-memory-header {
   align-items: center;
   display: flex;

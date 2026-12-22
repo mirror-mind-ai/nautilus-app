@@ -22,6 +22,9 @@ covers:
   - src-tauri/src/persona_briefing.rs
   - src/domain/journeyMemory.ts
   - src/app/JourneyMemoryPanel.tsx
+  - src/app/journeyMemoryStorage.ts
+  - src-tauri/src/journey_memory.rs
+  - mirror-host/host.mjs
 ---
 
 <!-- Claims that rest on the Mirror Core and not on this repository's code: that a persona's desk path and its briefing are
@@ -37,7 +40,7 @@ Open the **Personas** tab in the sidebar and choose a persona. Its place opens o
 persona keeps with you, apart from every Journey. With the Field Chamber on (Settings, **Chambers**), **Desk**, **Journal**,
 **Memory** and **Briefing** stand beside it, where a Journey shows Field, Canvas, Memory and Briefing; coming back to a persona
 while the app is open shows the view you left it on. With the chamber off, the place shows the conversation alone. A persona's
-**Memory** says it is coming soon: what the Mirror learns with that persona, in any Journey, will be shown there. A persona a Journey's conversation calls on while you talk there is a
+**Memory** shows what the Mirror has learned with it, in any Journey (see below). A persona a Journey's conversation calls on while you talk there is a
 different thing: it answers inside that Journey and never gets a place or a desk of its own. Its name beside an answer takes you
 to that persona's place, on the view you last left it on, as its row in the Personas tab does; a persona no longer in Mirror
 stays a name.
@@ -125,3 +128,11 @@ As in a Journey, the Mirror learns from a persona's conversation once it has bee
 of your Journeys goes to that Journey, and you find it in the Journey's **Memory** view with the persona's name; **Open the
 conversation** takes you back to the persona's place. What concerns none of your Journeys stays with the persona, in the Mirror, and
 is not shown in any Journey.
+
+## What is in a persona's Memory?
+
+What the Mirror has learned in conversations where this persona answered: in its own conversation and in any Journey where it was
+the voice of a turn, newest first, drawn as a Journey's **Memory** is. Open a memory to read it: it shows the Journey it belongs to,
+or **No Journey**, and **At the desk** when it was learned in the persona's own conversation. **Open the conversation** takes you to
+where it was learned, the persona's place or the Journey's conversation. Only memories recorded under the persona's current id are
+shown; older ones the Mirror kept under another name are not.
