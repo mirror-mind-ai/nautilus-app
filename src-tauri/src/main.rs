@@ -2872,7 +2872,7 @@ struct JourneyDocumentationTree {
 
 #[derive(Clone, Serialize, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
-struct JourneyDocumentContent {
+pub(crate) struct JourneyDocumentContent {
     status: String,
     relative_path: String,
     preview_kind: String,
@@ -3114,7 +3114,7 @@ fn unavailable_document_content(
     }
 }
 
-fn read_journey_document_at(journey_root: &Path, relative_path: &str) -> Result<JourneyDocumentContent, String> {
+pub(crate) fn read_journey_document_at(journey_root: &Path, relative_path: &str) -> Result<JourneyDocumentContent, String> {
     let workspace_root = bounded_documentation_root(journey_root)?;
     let safe_relative = validate_document_relative_path(relative_path)?;
     let candidate = workspace_root.join(&safe_relative);
@@ -11521,7 +11521,7 @@ fn reveal_path(path: &Path) -> Result<(), String> {
         .map_err(|error| format!("Could not reveal the selected Artifact: {}", error))
 }
 
-fn open_path(path: &PathBuf) -> Result<(), String> {
+pub(crate) fn open_path(path: &PathBuf) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     let mut command = {
         let mut command = Command::new("open");
@@ -11740,6 +11740,8 @@ fn main() {
             persona_desk::plan_persona_desk,
             persona_desk::persona_desk_state,
             persona_desk::set_up_persona_desk,
+            persona_desk::read_persona_journal,
+            persona_desk::open_persona_desk,
             persona_admin::update_persona,
             journey_briefing::read_journey_briefing,
             journey_briefing::write_journey_briefing,
