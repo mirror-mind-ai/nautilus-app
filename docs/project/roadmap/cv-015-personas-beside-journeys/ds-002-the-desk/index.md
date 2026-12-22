@@ -2,7 +2,7 @@
 
 # CV-015.DS-002 - The Desk
 
-**Status:** 🟠 Implemented on 2026-12-22, waiting for the Navigator's validation in the dev app
+**Status:** ✅ Done on 2026-12-22. The Navigator validated it in the dev app and said to close it; the app merged into `main` as `81f4d57c` (with DS-001's code, which had waited on the branch), and the Core's RS013 (CR238, CR239) merged into the Core's `main` as `9c852ddc`. Neither is pushed or released; the dev pin follows the Core branch tarball until the Core is released. Implemented on 2026-12-22, validated by the Navigator in the dev app
 
 Pulled on 2026-12-21 at the Navigator's word ("puxe a DS-002 e planeje em detalhes"), after DS-001's
 two parts were validated and its Core branch merged into the Core's `main` (`18db7eb5`, not released).

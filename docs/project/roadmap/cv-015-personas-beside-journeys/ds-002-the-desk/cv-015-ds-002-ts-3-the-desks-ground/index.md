@@ -2,7 +2,7 @@
 
 # CV-015.DS-002.TS-3 - The Desk's Ground
 
-**Status:** 🟠 Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk` (`0cc031f7`, real-host proof `cdafe6c6`).
+**Status:** ✅ Done on 2026-12-22 (the Navigator validated it in the dev app and closed it with DS-002; merged in `81f4d57c`). Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk` (`0cc031f7`, real-host proof `cdafe6c6`).
 Tests written first and seen failing (15 of 19 against stubs). On the real Core a desk is set up and recorded, read
 back by `readPersona` and `listPersonas`, taken by one persona only, and refused as `desk_taken`,
 `desk_in_mirror_home`, `invalid_desk_path` and `persona_changed` with nothing written; preparing a persona makes

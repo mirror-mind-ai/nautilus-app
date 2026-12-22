@@ -2,7 +2,7 @@
 
 # CV-015.DS-002.TS-4 - The Desk's Briefing
 
-**Status:** 🟠 Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk` (`bae23367`, real-host proof `cdafe6c6`).
+**Status:** ✅ Done on 2026-12-22 (the Navigator validated it in the dev app and closed it with DS-002; merged in `81f4d57c`). Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk` (`bae23367`, real-host proof `cdafe6c6`).
 The frontend test holding the appendix's words was written first and seen failing; the native tests of
 `persona_briefing.rs` were written with the module, not seen failing first. The placement extracted from the
 Journey's module keeps TS-6's fixture and every CV-017 test green. On the real Core a briefing is written whole,

@@ -2,7 +2,7 @@
 
 # CV-015.DS-002.TS-2 - The Dev Pin Follows the Core's Desk Branch
 
-**Status:** 🟠 Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk` (`f0e06b4c`): the dev pin names
+**Status:** ✅ Done on 2026-12-22 (the Navigator validated it in the dev app and closed it with DS-002; merged in `81f4d57c`). Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk` (`f0e06b4c`): the dev pin names
 `rs013-persona-desks` at `ed5aaf5b`, tarball `mirror-mind-0.45.0-next.1-ed5aaf5b.tgz`, hashes verified. The
 fence that refuses a branch pin on the release path is unchanged. Real-host proof came with it (`cdafe6c6`).
 **Type:** Technical Story

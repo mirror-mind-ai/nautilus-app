@@ -2,7 +2,7 @@
 
 # CV-015.DS-002.TS-1 - The Core Keeps a Desk and Its Briefing
 
-**Status:** 🟠 Implemented in the Core on 2026-12-21, by the Journey `mirror-core`, on the branch
+**Status:** ✅ Done on 2026-12-22 (the Navigator validated it in the dev app and closed it with DS-002; merged in `81f4d57c`). Implemented in the Core on 2026-12-21, by the Journey `mirror-core`, on the branch
 `rs013-persona-desks` (RS013 "Persona Desks for the Host", CR238 the briefing, CR239 the desk path), commit
 `ed5aaf5b` on `main`'s `074072bb`. Not merged, not pushed, not released. The Core's gates in a clean
 environment: typecheck clean, lint its one existing warning, `git diff --check` clean, `npm test` 4,123 tests,

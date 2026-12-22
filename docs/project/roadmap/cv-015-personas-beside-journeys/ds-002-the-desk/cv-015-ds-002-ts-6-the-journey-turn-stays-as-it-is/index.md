@@ -2,7 +2,7 @@
 
 # CV-015.DS-002.TS-6 - The Journey Turn Stays as It Is
 
-**Status:** 🟠 Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk`: the pins first (`b355177e`, a
+**Status:** ✅ Done on 2026-12-22 (the Navigator validated it in the dev app and closed it with DS-002; merged in `81f4d57c`). Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk`: the pins first (`b355177e`, a
 fixture freezing a Journey briefing's output for eleven inputs, and a source pin on a Journey's subject and folder),
 the fences after (`4318b76e`). US-1 extends the registry audit to the setup surface it draws.
 **Type:** Technical Story

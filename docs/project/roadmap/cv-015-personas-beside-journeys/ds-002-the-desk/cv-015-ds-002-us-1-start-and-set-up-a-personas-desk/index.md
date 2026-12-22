@@ -2,7 +2,7 @@
 
 # CV-015.DS-002.US-1 - Start and Set Up a Persona's Desk
 
-**Status:** 🟠 Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk` (`e3f12fe1`), waiting for the Navigator's
+**Status:** ✅ Done on 2026-12-22 (the Navigator validated it in the dev app and closed it with DS-002; merged in `81f4d57c`). Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk` (`e3f12fe1`), waiting for the Navigator's
 validation in the dev app (steps 1 to 6 and 8 of the test guide). Tests written first and seen failing; two native
 reads back the surface (the plan accepts a chosen folder, and a desk state says none, ready or gone). The manual page
 `docs/manual/guide/personas.md` and its Portuguese pair are on the branch, listed current by `manual:translations`.
