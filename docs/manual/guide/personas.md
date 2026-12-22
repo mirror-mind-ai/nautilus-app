@@ -1,0 +1,74 @@
+---
+covers:
+  - src/app/PersonaPlaceHeader.tsx
+  - src/app/PersonaSidebarSection.tsx
+  - src/app/PersonaDeletionDialog.tsx
+  - src/app/PersonaDeskSetup.tsx
+  - src/app/PersonaDeskSetupView.tsx
+  - src/domain/personaDeskSetup.ts
+  - src/domain/personaDeskAgreement.ts
+  - src/domain/personaDeskOpeningMessage.ts
+  - src-tauri/src/persona_desk.rs
+  - src-tauri/src/persona_briefing.rs
+---
+
+<!-- Claims that rest on the Mirror Core and not on this repository's code: that a persona's desk path and its briefing are
+     kept by the Core in the Mirror home (CR238 and CR239 of the Core, read in the request DS-002 made of it), and that deleting
+     a persona never touches its folder (the Core's own rule, CR239). -->
+
+# Personas: Talking with One, and Its Desk
+
+## How do I talk with a persona?
+
+Open the **Personas** tab in the sidebar and choose a persona. Its place opens on **Conversation**, the one conversation that
+persona keeps with you, apart from every Journey. **Prompt** opens the persona's prompt, which you can read and edit. A persona
+a Journey's conversation calls on while you talk there is a different thing: it answers inside that Journey and never gets a
+place or a desk of its own.
+
+## What is a persona's desk?
+
+A desk is a plain folder on your computer where a persona works with you: its agreements with you, its journal, its dossier of
+what it knows about your territory, and the work it makes. It is the persona's standing office, the way a Journey's folder is the
+Journey's. A persona's turn always runs at its desk, so a persona with no desk cannot answer yet: its place shows the setup
+screen instead of the conversation.
+
+## How do I set up a desk?
+
+Open the persona. Its place shows **Set up** followed by the persona's name and "desk", with the folder the desk would be in, which rule chose it,
+and what is there now. Press **Start and set up**.
+
+- **Where it goes.** Beside the other desks of this Mirror, when they are in one folder, or in `~/Mirror Personas`, when this
+  Mirror has none yet, in a folder named after the persona. **Use an existing folder** lets you choose another one. A folder that
+  already holds files is accepted, and nothing in it is replaced. A link, a file, your Mirror home and anything inside it are
+  refused.
+- **Language.** The language of the desk's files and of the agent's replies there. It starts as the language a new Journey
+  starts with.
+- **What it makes.** The folder, with `agreements.md`, `journal.md`, `dossier.md` and an empty `work/`, each written only when
+  it is not there already. Mirror records the folder as the persona's desk and keeps the persona's briefing, the page that tells
+  the agent how the desk works.
+- **What it places.** A message in the composer, written for you to read, change and send. Nothing is sent for you. Once you
+  send it, the agent fills the desk and writes the rest of the briefing. From then on every turn with that persona runs there,
+  with the briefing.
+
+If the desk was made but the briefing could not be written, the screen says so and pressing **Start and set up** again finishes
+it without changing what is there.
+
+## How do I set a desk up again?
+
+In the Personas tab, right-click the persona's row (or press the keyboard's menu key on it) and choose **Set up desk again**. The app brings the two sections it owns in the
+persona's briefing up to the current version, in the language that briefing already names, and places the setup message in the
+composer. The message can be sent as many times as you like: the agent compares the desk with what a set-up desk holds, adds only
+what is missing and changes nothing else, and says so when nothing was missing. The message is placed only in an empty composer,
+never over your words, and the app tells you why when it cannot.
+
+## Where is the desk kept, and what happens when I delete the persona?
+
+The desk is an ordinary folder outside your Mirror home, so it is not in the home's backups; back it up as you do any folder. Mirror
+keeps only its path, per Mirror home, so another home or a test build never learns your desks. Deleting a persona removes its
+briefing and the recorded path from Mirror and leaves the folder and everything in it on disk; the confirmation says so, with the
+folder's path.
+
+## What if the desk folder is gone?
+
+If you move or delete the folder, the persona's turn does not run, and its place shows the setup screen again with the same
+folder proposed, saying that the desk is not there. Choose the folder again, or press **Start and set up** to make it anew.

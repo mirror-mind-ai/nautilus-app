@@ -84,7 +84,8 @@ export type PersonaDeletionPreview = {
   persona: string;
   heirs: string[];
   kept: { conversations: number; memories: number; runtime_sessions: number };
-  deleted: { descriptors: number; identity_integrations: number; extension_bindings: number };
+  /** `persona_briefings` is the Core's from CR238; an older Core does not send it. */
+  deleted: { descriptors: number; identity_integrations: number; extension_bindings: number; persona_briefings?: number };
   cleared: { journey_defaults: string[]; sticky_default: boolean };
   digest: string;
   image: boolean;
@@ -135,6 +136,7 @@ export function personaDeletionSummary(
   if (preview.deleted.extension_bindings > 0) {
     goes.push(counted(preview.deleted.extension_bindings, "extension binding", "extension bindings"));
   }
+  if ((preview.deleted.persona_briefings ?? 0) > 0) goes.push("Its briefing");
   if (preview.image) goes.push("Its image on this device");
   const cleared = preview.cleared.journey_defaults.map((journey) => `The default persona of ${nameOfJourney(journey)}`);
   if (preview.cleared.sticky_default) cleared.push("Mirror's remembered default persona");

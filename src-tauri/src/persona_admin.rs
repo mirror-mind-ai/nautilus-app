@@ -18,7 +18,7 @@ const PERSONA_UNREADABLE: &str = "Mirror answered without the persona.";
 const PERSONA_LIST_UNREADABLE: &str = "Mirror answered without its personas.";
 const MAX_LISTED_PERSONAS: usize = 512;
 /// The host method the command calls, named once so the real-host test proves the command's own.
-const LIST_PERSONAS_METHOD: &str = "listPersonas";
+pub(crate) const LIST_PERSONAS_METHOD: &str = "listPersonas";
 const CREATE_PERSONA_METHOD: &str = "createPersona";
 const PREVIEW_PERSONA_DELETION_METHOD: &str = "previewPersonaDeletion";
 const DELETE_PERSONA_METHOD: &str = "deletePersona";

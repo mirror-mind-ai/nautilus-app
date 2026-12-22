@@ -76,6 +76,7 @@ describe("the Mirror host", () => {
       "listJourneyMemories",
       "listPersonas", "readPersona", "updatePersona",
       "createPersona", "previewPersonaDeletion", "deletePersona",
+      "readPersonaBriefing", "writePersonaBriefing", "setPersonaDesk",
     ]);
     host.child.stdin.end();
     expect(await host.exited).toBe(0);
@@ -163,6 +164,15 @@ describe("the Mirror host", () => {
       id: 5, method: "updatePersona",
       params: { dbPath, request: { persona: "coach", expectedUpdatedAt: read.result.updatedAt, name: "Outra" } },
     })).toMatchObject({ id: 5, ok: false, error: { name: "PersonaCallRejectedError", reason: "persona_changed" } });
+    // CV-015.DS-002: the calls of Core CR238 and CR239: a briefing kept whole and a desk recorded.
+    const briefed = await host.send({ id: 40, method: "writePersonaBriefing", params: { dbPath, request: { persona: "coach", content: "## Language\n\nx", expectedUpdatedAt: null } } });
+    expect(briefed).toMatchObject({ ok: true, result: { persona: "coach", content: "## Language\n\nx" } });
+    expect(await host.send({ id: 41, method: "readPersonaBriefing", params: { dbPath, request: { persona: "coach" } } }))
+      .toMatchObject({ ok: true, result: { persona: "coach", content: "## Language\n\nx", updatedAt: briefed.result.updatedAt } });
+    expect(await host.send({ id: 42, method: "writePersonaBriefing", params: { dbPath, request: { persona: "nobody", content: "x", expectedUpdatedAt: null } } }))
+      .toMatchObject({ ok: false, error: { name: "PersonaCallRejectedError", reason: "unknown_persona" } });
+    expect(await host.send({ id: 43, method: "setPersonaDesk", params: { dbPath, request: { persona: "coach", deskPath: "relative", expectedUpdatedAt: "x" } } }))
+      .toMatchObject({ ok: false, error: { name: "PersonaCallRejectedError", reason: "invalid_desk_path" } });
     // CR222 and CR223: the calls of Core CR207 (mirror-mind 0.44.0).
     const made = await host.send({ id: 6, method: "createPersona", params: { dbPath, request: { persona: "gardener", name: "Gardener", prompt: "# Gardener" } } });
     expect(made).toMatchObject({ ok: true, result: { id: "gardener", name: "Gardener", prompt: "# Gardener" } });

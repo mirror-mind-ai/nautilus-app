@@ -426,7 +426,12 @@ describe("the 0.3 runtime pin", { timeout: 30_000 }, () => {
 
   it("records the pinned Node and Core commit in DS-005", () => {
     const ds = readFileSync(join(root, "docs/project/roadmap/cv-010-first-run-assistant/ds-005-speak-to-the-typescript-core/index.md"), "utf8");
-    expect(ds).toContain(pin.core.commit.slice(0, 8));
     expect(ds).toContain(`v${pin.node.version}`);
+    if (pin.core.release !== undefined) {
+      expect(ds).toContain(pin.core.commit.slice(0, 8));
+    } else {
+      // CV-015.DS-001.TS-7: a dev pin never rewrites DS-005, which records the released Core; the dev commit must not leak there.
+      expect(ds).not.toContain(pin.core.commit.slice(0, 8));
+    }
   });
 });

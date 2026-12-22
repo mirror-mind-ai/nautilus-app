@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { MirrorAppendOutboxItem, MirrorAppendReceipt } from "../domain/mirrorAppendOutbox";
-import { parseMirrorAppendReceipt } from "../domain/mirrorAppendOutbox";
+import { parseMirrorAppendReceipt, mirrorAppendReceiptSubjectKey } from "../domain/mirrorAppendOutbox";
 import type { JourneySettlementAuthority } from "../domain/journeySettlementAuthority";
 
 export type MirrorAppendOutboxSummary = {
@@ -69,7 +69,7 @@ export async function deliverPiBackedMirrorOutboxItem(
   const receipt = parseMirrorAppendReceipt(await invoke<unknown>("deliver_pi_backed_mirror_outbox_item", {
     itemId, journeyId,
   }));
-  if (!receipt || receipt.journeyId !== journeyId) {
+  if (!receipt || mirrorAppendReceiptSubjectKey(receipt) !== journeyId) {
     throw new Error("mirror_append_invalid_receipt");
   }
   return receipt;
@@ -85,7 +85,7 @@ export async function appendMirrorOutboxItem(
     runAuthority: authority.runAuthority,
   }));
   if (!receipt
-    || receipt.journeyId !== authority.journeyId
+    || mirrorAppendReceiptSubjectKey(receipt) !== authority.journeyId
     || receipt.conversationId !== authority.mirrorConversationId
     || receipt.messages[0]?.id !== authority.harnessUserMessageId
     || receipt.messages[1]?.id !== authority.harnessAssistantMessageId) {

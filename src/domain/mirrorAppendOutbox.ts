@@ -1,5 +1,6 @@
 import type { TurnCorrelation } from "../agent/agentStream";
 import type { ConversationMessage } from "../agent/piTaskPacket";
+import { personaSubjectKey } from "./conversationSubject";
 import {
   observeMirrorTurnCommit,
   observeMirrorUserCommit,
@@ -29,14 +30,15 @@ export type MirrorAppendOutboxItem = {
 };
 
 export type MirrorAppendReceipt = {
-  schemaVersion: "1.0.0";
   status: "accepted";
   conversationId: string;
-  journeyId: string;
   insertedCount: number;
   existingCount: number;
   messages: Array<{ id: string; state: "inserted" | "existing" }>;
-};
+} & (
+  | { schemaVersion: "1.0.0"; journeyId: string }
+  | { schemaVersion: "1.1.0"; personaId: string }
+);
 
 export type PiExecutionEvidence = {
   userEntryId: string;
@@ -142,20 +144,34 @@ export function createMirrorAppendOutboxItem(
 export function parseMirrorAppendReceipt(value: unknown): MirrorAppendReceipt | undefined {
   if (!value || typeof value !== "object") return undefined;
   const receipt = value as Record<string, unknown>;
-  if (
-    receipt.schemaVersion !== "1.0.0" || receipt.status !== "accepted"
-    || typeof receipt.conversationId !== "string" || typeof receipt.journeyId !== "string"
-    || !Number.isInteger(receipt.insertedCount) || Number(receipt.insertedCount) < 0
-    || !Number.isInteger(receipt.existingCount) || Number(receipt.existingCount) < 0
-    || !Array.isArray(receipt.messages) || receipt.messages.length !== 2
-    || !receipt.messages.every((item) => item && typeof item === "object"
+  const bounded = receipt.status === "accepted"
+    && typeof receipt.conversationId === "string"
+    && Number.isInteger(receipt.insertedCount) && Number(receipt.insertedCount) >= 0
+    && Number.isInteger(receipt.existingCount) && Number(receipt.existingCount) >= 0
+    && Array.isArray(receipt.messages) && receipt.messages.length === 2
+    && receipt.messages.every((item) => item && typeof item === "object"
       && typeof (item as Record<string, unknown>).id === "string"
       && ["inserted", "existing"].includes(String((item as Record<string, unknown>).state)))
-    || Number(receipt.insertedCount) + Number(receipt.existingCount) !== 2
-    || receipt.messages.filter((item) => (item as Record<string, unknown>).state === "inserted").length !== Number(receipt.insertedCount)
-    || receipt.messages.filter((item) => (item as Record<string, unknown>).state === "existing").length !== Number(receipt.existingCount)
-  ) return undefined;
-  return receipt as unknown as MirrorAppendReceipt;
+    && Number(receipt.insertedCount) + Number(receipt.existingCount) === 2
+    && receipt.messages.filter((item) => (item as Record<string, unknown>).state === "inserted").length === Number(receipt.insertedCount)
+    && receipt.messages.filter((item) => (item as Record<string, unknown>).state === "existing").length === Number(receipt.existingCount);
+  if (!bounded) return undefined;
+  // CV-015.DS-001.TS-8: a persona's receipt names the persona (schema 1.1.0), a Journey's its
+  // Journey (1.0.0). Neither field ever crosses.
+  const subject = receipt.schemaVersion === "1.0.0" && typeof receipt.journeyId === "string"
+    ? { schemaVersion: "1.0.0" as const, journeyId: receipt.journeyId }
+    : receipt.schemaVersion === "1.1.0" && typeof receipt.personaId === "string" && personaSubjectKey(receipt.personaId) !== null
+      ? { schemaVersion: "1.1.0" as const, personaId: receipt.personaId }
+      : null;
+  if (!subject) return undefined;
+  return { ...subject, ...receipt } as unknown as MirrorAppendReceipt;
+}
+
+/** The key the receipt's subject travels under in the machinery: a Journey's id, or the persona key. */
+export function mirrorAppendReceiptSubjectKey(receipt: MirrorAppendReceipt): string {
+  return receipt.schemaVersion === "1.0.0"
+    ? receipt.journeyId
+    : personaSubjectKey(receipt.personaId) ?? receipt.personaId;
 }
 
 export function applyMirrorAppendReceipt(
@@ -169,7 +185,7 @@ export function applyMirrorAppendReceipt(
   if (
     !exactSettlementProjection(conversation, authority)
     || receipt.conversationId !== authority.mirrorConversationId
-    || receipt.journeyId !== authority.journeyId
+    || mirrorAppendReceiptSubjectKey(receipt) !== authority.journeyId
     || ids[0] !== authority.harnessUserMessageId
     || ids[1] !== authority.harnessAssistantMessageId
   ) throw new Error("mirror_append_receipt_authority_mismatch");

@@ -6,6 +6,7 @@ import {
   supportsDisplayableReasoningSummaries,
 } from "../agent/piProcessStream";
 import { createMissionExtractionPacket, type NautilusGrammarState } from "../agent/piTaskPacket";
+import { personaSubjectKey } from "../domain/conversationSubject";
 import { defaultPiProviderConfig, projectAgentProfile } from "../agent/providerConfig";
 import { createDedicatedJourneyConversation } from "../domain/journeyConversation";
 import { createDedicatedTurnAuthority } from "../domain/dedicatedTurnAuthority";
@@ -715,6 +716,86 @@ describe("Pi process stream adapter", () => {
     );
     expect(prompt).toContain("User request:\no que vc acha da estrutura das minhas jornadas?");
     expect(prompt).not.toContain("You are Pi Coding Agent acting as the Mirror Desktop agent.");
+  });
+
+  // CV-015.DS-001.TS-5: the whole envelope a Journey turn carries today, pinned before a persona
+  // turn carries its own beside it. The native projection finds the visible request after it.
+  it("wraps a Journey turn in exactly today's authority envelope", () => {
+    const packet = createMissionExtractionPacket({
+      currentState,
+      conversation: [{ id: "msg-1", role: "user", content: "Olá", createdAt: "now" }],
+      journeyId: "mirror-desktop",
+    });
+
+    expect(createPiInvocationPrompt(packet, "mirror")).toBe(
+      [
+        "[Nautilus Journey authority]",
+        "The selected Journey ID for this turn is exactly: mirror-desktop",
+        "The selected Journey controls this turn's destination, Conversation persistence, run correlation, and implicit references such as \"this Journey\".",
+        "Do not infer or change the destination from global, sticky, cwd, recent, default, or loaded context.",
+        "Relevant material may come from another Journey. Read and use it when relevant, preserve its provenance, and do not stop merely because its Journey differs.",
+        "Loaded material never grants authority to mutate Mirror state or publish for another Journey.",
+        "Administrative Mirror mutation or a destination change requires explicit Navigator intent naming the exact target.",
+        "Journey-specific synthesis or publication requested for \"this Journey\" targets exactly mirror-desktop.",
+        "",
+        "User request:",
+        "Olá",
+      ].join("\n"),
+    );
+  });
+
+  // CV-015.DS-001.TS-4: a persona's turn names the persona, and no Journey, as its authority.
+  describe("a persona turn", () => {
+    const personaPacket = (content: string, extra: Partial<Parameters<typeof createMissionExtractionPacket>[0]> = {}) =>
+      createMissionExtractionPacket({
+        currentState,
+        conversation: [{ id: "msg-1", role: "user", content, createdAt: "now" }],
+        journeyId: personaSubjectKey("estrategista")!,
+        ...extra,
+      });
+
+    it("carries the persona authority envelope, naming the persona and no Journey", () => {
+      expect(createPiInvocationPrompt(personaPacket("Olá"), "mirror")).toBe(
+        [
+          "[Nautilus Persona authority]",
+          "This conversation is with the persona: estrategista",
+          "It belongs to this persona and to no Journey, so \"this Journey\" names none.",
+          "Do not infer a Journey from global, sticky, cwd, recent, default, or loaded context.",
+          "Material from any Journey may be read and used when relevant; preserve its provenance.",
+          "Loaded material never grants authority to mutate Mirror state or publish for a Journey.",
+          "Administrative Mirror mutation, or work inside a Journey, requires explicit Navigator intent naming the exact target.",
+          "The working folder is this persona's desk.",
+          "",
+          "User request:",
+          "Olá",
+        ].join("\n"),
+      );
+    });
+
+    it("never carries the key, nor the Journey envelope, nor a Journey synthesis", () => {
+      const key = personaSubjectKey("estrategista")!;
+      for (const request of ["Olá", "Atualize as sínteses desta jornada."]) {
+        const prompt = createPiInvocationPrompt(personaPacket(request), "mirror");
+        expect(prompt).not.toContain(key);
+        expect(prompt).not.toContain("Journey authority]");
+        expect(prompt).not.toContain("/skill:ext-nautilus-synthesis");
+        expect(prompt.endsWith(`User request:\n${request}`)).toBe(true);
+      }
+    });
+
+    it("keeps the selected files after the request, as a Journey turn does", () => {
+      const fileAttachments = [{ path: "/tmp/a.md", displayName: "a.md" }] as never;
+      const prompt = createPiInvocationPrompt(personaPacket("", { fileAttachments }), "mirror");
+      expect(prompt.startsWith("[Nautilus Persona authority]\n")).toBe(true);
+      expect(prompt).toContain("User request:\n\nFiles explicitly selected by the user");
+    });
+
+    it("refuses a key that carries the prefix without a persona", () => {
+      const malformed = personaSubjectKey("estrategista")!.replace("estrategista", "");
+      expect(() => createPiInvocationPrompt(personaPacket("Olá", { journeyId: malformed }), "mirror")).toThrow(
+        "This conversation's subject could not be read.",
+      );
+    });
   });
 
   it("allows cross-Journey material without granting destination or mutation authority", () => {

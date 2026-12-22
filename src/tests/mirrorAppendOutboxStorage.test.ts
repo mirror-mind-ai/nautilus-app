@@ -56,6 +56,20 @@ describe("Mirror append storage authority", () => {
     });
   });
 
+  it("delivers Pi-backed persona debt against its persona key", async () => {
+    invoke.mockResolvedValue({
+      schemaVersion: "1.1.0", status: "accepted", conversationId: "mirror-strategist",
+      personaId: "strategist", insertedCount: 0, existingCount: 2,
+      messages: [{ id: "user-one", state: "existing" }, { id: "assistant-one", state: "existing" }],
+    });
+
+    await expect(deliverPiBackedMirrorOutboxItem("turn-persona", "persona--strategist"))
+      .resolves.toMatchObject({ status: "accepted", personaId: "strategist" });
+    expect(invoke).toHaveBeenCalledWith("deliver_pi_backed_mirror_outbox_item", {
+      itemId: "turn-persona", journeyId: "persona--strategist",
+    });
+  });
+
   it("validates inserted/existing receipts against the complete authority", async () => {
     const exact = authority();
     invoke.mockResolvedValue({
@@ -76,5 +90,20 @@ describe("Mirror append storage authority", () => {
         { id: exact.harnessAssistantMessageId, state: "inserted" }],
     });
     await expect(appendMirrorOutboxItem(exact.turnId, exact)).rejects.toThrow("mirror_append_invalid_receipt");
+  });
+
+  it("validates a persona receipt against the persona authority", async () => {
+    const thread = readyThread("persona--strategist");
+    const conversation = createDedicatedJourneyConversation({ thread, initialMessages: [] });
+    const correlation = createDedicatedTurnAuthority(thread, "run-persona", "turn-persona", "user-persona", "assistant-persona");
+    const exact = createJourneySettlementAuthority(createRunAuthority(correlation, conversation.liveIdentity, thread.generations[0]));
+    expect(exact.journeyId).toBe("persona--strategist");
+    invoke.mockResolvedValue({
+      schemaVersion: "1.1.0", status: "accepted", conversationId: exact.mirrorConversationId,
+      personaId: "strategist", insertedCount: 0, existingCount: 2,
+      messages: [{ id: exact.harnessUserMessageId, state: "existing" },
+        { id: exact.harnessAssistantMessageId, state: "existing" }],
+    });
+    await expect(appendMirrorOutboxItem(exact.turnId, exact)).resolves.toMatchObject({ existingCount: 2 });
   });
 });

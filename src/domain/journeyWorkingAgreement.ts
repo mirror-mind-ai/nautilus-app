@@ -1,3 +1,4 @@
+import { withOwnedSections } from "./briefingSectionPlacement";
 import { briefingSections, type JourneyBriefing } from "./journeyBriefing";
 import { ENGLISH, type JourneyLanguage } from "./journeyLanguages";
 
@@ -112,51 +113,21 @@ export function fixedBriefingSections(slug: string, language: JourneyLanguage = 
   return `${languageSection(language)}\n\n${workingAgreementSection(slug, language)}`;
 }
 
-const blank = (line: string) => line.trim() === "";
-
 /**
  * `content` with the app's two sections in it. A section with the same name is replaced where it is;
  * a missing one goes before `## Current focus`, or at the end when there is none. Every other line
- * stays as it was, and so do the line endings.
+ * stays as it was, and so do the line endings. CV-015.DS-002.TS-4: the placement is shared with a
+ * persona's desk (`briefingSectionPlacement.ts`).
  */
 export function withFixedSections(content: string, slug: string, language: JourneyLanguage = DEFAULT_JOURNEY_LANGUAGE): string {
-  const windows = content.includes("\r\n");
-  const placed = placeFixedSections(windows ? content.replace(/\r\n/g, "\n") : content, slug, language);
-  return windows ? placed.replace(/\n/g, "\r\n") : placed;
-}
-
-function placeFixedSections(content: string, slug: string, language: JourneyLanguage): string {
-  if (blank(content)) return fixedBriefingSections(slug, language);
-  const owned: Array<[string, string]> = [
-    [LANGUAGE_HEADING, languageSection(language)],
-    [WORKING_AGREEMENT_HEADING, workingAgreementSection(slug, language)],
-  ];
-  let lines = content.split("\n");
-  const missing: string[] = [];
-  for (const [heading, text] of owned) {
-    const section = briefingSections(lines.join("\n")).find((each) => each.heading === heading);
-    if (!section) {
-      missing.push(text);
-      continue;
-    }
-    // The blank lines before the next heading are the separation, not the section.
-    let end = section.end;
-    while (end > section.start + 1 && blank(lines[end - 1])) end -= 1;
-    lines = [...lines.slice(0, section.start), ...text.split("\n"), ...lines.slice(end)];
-  }
-  if (missing.length === 0) return lines.join("\n");
-
-  const block = missing.join("\n\n").split("\n");
-  const focus = briefingSections(lines.join("\n")).find((each) => each.heading === CURRENT_FOCUS_HEADING);
-  if (focus) {
-    const before = lines.slice(0, focus.start);
-    const gap = before.length > 0 && !blank(before[before.length - 1]) ? [""] : [];
-    return [...before, ...gap, ...block, "", ...lines.slice(focus.start)].join("\n");
-  }
-  const endsWithNewline = content.endsWith("\n");
-  if (endsWithNewline) lines = lines.slice(0, -1);
-  const gap = lines.length > 0 && !blank(lines[lines.length - 1]) ? [""] : [];
-  return [...lines, ...gap, ...block, ...(endsWithNewline ? [""] : [])].join("\n");
+  return withOwnedSections(
+    content,
+    [
+      [LANGUAGE_HEADING, languageSection(language)],
+      [WORKING_AGREEMENT_HEADING, workingAgreementSection(slug, language)],
+    ],
+    CURRENT_FOCUS_HEADING,
+  );
 }
 
 /**
