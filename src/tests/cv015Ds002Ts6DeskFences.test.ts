@@ -3,6 +3,10 @@ import briefingPlacement from "../domain/briefingSectionPlacement.ts?raw";
 import journeyAgreement from "../domain/journeyWorkingAgreement.ts?raw";
 import deskAgreement from "../domain/personaDeskAgreement.ts?raw";
 import deskMessage from "../domain/personaDeskOpeningMessage.ts?raw";
+import deskSetupDomain from "../domain/personaDeskSetup.ts?raw";
+import deskSetupContainer from "../app/PersonaDeskSetup.tsx?raw";
+import deskSetupView from "../app/PersonaDeskSetupView.tsx?raw";
+import deskStorage from "../app/personaDeskStorage.ts?raw";
 import journeyBriefingRs from "../../src-tauri/src/journey_briefing.rs?raw";
 import mirrorContextRs from "../../src-tauri/src/mirror_context.rs?raw";
 import personaBriefingRs from "../../src-tauri/src/persona_briefing.rs?raw";
@@ -51,6 +55,10 @@ describe("the desk's modules read no Journey registry", () => {
     ["personaDeskAgreement.ts", deskAgreement],
     ["personaDeskOpeningMessage.ts", deskMessage],
     ["briefingSectionPlacement.ts", briefingPlacement],
+    ["personaDeskSetup.ts", deskSetupDomain],
+    ["PersonaDeskSetup.tsx", deskSetupContainer],
+    ["PersonaDeskSetupView.tsx", deskSetupView],
+    ["personaDeskStorage.ts", deskStorage],
     ["persona_desk.rs", production(personaDeskRs)],
     ["persona_briefing.rs", production(personaBriefingRs)],
   ] as const) {

@@ -11738,6 +11738,7 @@ fn main() {
             persona_briefing::read_persona_briefing,
             persona_briefing::write_persona_briefing,
             persona_desk::plan_persona_desk,
+            persona_desk::persona_desk_state,
             persona_desk::set_up_persona_desk,
             persona_admin::update_persona,
             journey_briefing::read_journey_briefing,

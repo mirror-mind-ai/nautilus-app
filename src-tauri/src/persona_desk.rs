@@ -35,6 +35,8 @@ pub(crate) enum DeskRule {
     /// The folder every other desk of this home sits in, when they agree.
     SharedRoot,
     DefaultRoot,
+    /// A folder the person chose, on the setup surface.
+    Chosen,
 }
 
 impl DeskRule {
@@ -43,6 +45,7 @@ impl DeskRule {
             DeskRule::Recorded => "recorded",
             DeskRule::SharedRoot => "shared_root",
             DeskRule::DefaultRoot => "default_root",
+            DeskRule::Chosen => "chosen",
         }
     }
 }
@@ -113,6 +116,16 @@ pub(crate) fn plan_desk(
             None => (user_home.join(DESKS_ROOT).join(persona_id), DeskRule::DefaultRoot),
         },
     };
+    plan_at(path, rule, mirror_home)
+}
+
+/// The folder the person chose for a desk, judged by the rules a proposed one is.
+pub(crate) fn plan_chosen_desk(persona_id: &str, folder: &Path, mirror_home: &Path) -> Result<DeskPlan, String> {
+    checked_persona_id(persona_id)?;
+    plan_at(folder.to_path_buf(), DeskRule::Chosen, mirror_home)
+}
+
+fn plan_at(path: PathBuf, rule: DeskRule, mirror_home: &Path) -> Result<DeskPlan, String> {
     if let Some(problem) = desk_folder_problem(&path, mirror_home) {
         return Err(problem);
     }
@@ -283,17 +296,42 @@ pub(crate) fn plan_transport(plan: &DeskPlan) -> Value {
 
 /// CV-015.DS-002.TS-3: where a persona's desk would be set up, read without writing anything.
 #[tauri::command(async)]
-pub(crate) fn plan_persona_desk(app: AppHandle, persona: String) -> Result<Value, String> {
+pub(crate) fn plan_persona_desk(app: AppHandle, persona: String, folder: Option<String>) -> Result<Value, String> {
     let _serialized = crate::native_command_serialization::acquire();
     checked_persona_id(&persona)?;
     let home = crate::mirror_host_bridge::active_home(&app)?;
     let profile = crate::active_runtime_channel()?;
+    if let Some(folder) = folder.as_deref().map(str::trim).filter(|folder| !folder.is_empty()) {
+        return plan_chosen_desk(&persona, Path::new(folder), &profile.mirror_home).map(|plan| plan_transport(&plan));
+    }
     let read = read_persona_in(&app, &home, &persona)?;
     let listed = crate::mirror_host_bridge::request_for(&app, &home, crate::persona_admin::LIST_PERSONAS_METHOD, json!({}))
         .map_err(crate::persona_admin::describe_persona_refusal)?;
     let recorded = recorded_desk(&read);
     let plan = plan_desk(&persona, recorded.as_deref(), &other_desks(&listed, &persona), &profile.mirror_home, &user_home(&app)?)?;
     Ok(plan_transport(&plan))
+}
+
+/// What the persona's place decides on: no desk recorded, a desk the disk has, or a recorded desk that is gone
+/// (missing, or inside the Mirror home, which a desk never is).
+pub(crate) fn desk_state(recorded: Option<&Path>, mirror_home: &Path) -> Value {
+    let Some(desk) = recorded else { return json!({"state": "none"}) };
+    let state = match journey_workspace::chosen_folder(desk, mirror_home) {
+        Ok(_) => "ready",
+        Err(_) => "gone",
+    };
+    json!({"state": state, "desk": desk.to_string_lossy()})
+}
+
+/// CV-015.DS-002.US-1: whether a persona has a desk, read without writing anything.
+#[tauri::command(async)]
+pub(crate) fn persona_desk_state(app: AppHandle, persona: String) -> Result<Value, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    checked_persona_id(&persona)?;
+    let home = crate::mirror_host_bridge::active_home(&app)?;
+    let profile = crate::active_runtime_channel()?;
+    let read = read_persona_in(&app, &home, &persona)?;
+    Ok(desk_state(recorded_desk(&read).as_deref(), &profile.mirror_home))
 }
 
 /// The record the Core is asked to keep: the persona, its desk, and the reading it was set up from.
@@ -727,6 +765,38 @@ mod tests {
         assert_eq!(reason(stale), "persona_changed");
         assert_eq!(read(&mut host, "strategist"), before, "a refusal writes nothing");
         let _ = fs::remove_dir_all(&parent);
+    }
+
+    /// US-1: a folder the person chooses is judged by the same rules, and says it was chosen.
+    #[test]
+    fn a_chosen_folder_is_planned_by_the_same_rules_and_named_chosen() {
+        let l = layout("chosen");
+        let folder = l.user_home.join("Elsewhere").join("coach-office");
+        let plan = plan_chosen_desk("coach", &folder, &l.mirror_home).unwrap();
+        assert_eq!((plan.path.clone(), plan.rule, plan.existing), (folder.clone(), DeskRule::Chosen, GroundExisting::Nothing));
+        assert_eq!(plan_transport(&plan)["rule"], json!("chosen"));
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("notes.md"), "mine").unwrap();
+        assert_eq!(plan_chosen_desk("coach", &folder, &l.mirror_home).unwrap().existing, GroundExisting::FolderWithFiles);
+        assert!(plan_chosen_desk("coach", &l.mirror_home.join("inside"), &l.mirror_home).is_err());
+        assert!(plan_chosen_desk("coach", Path::new("relative/desk"), &l.mirror_home).is_err());
+        assert!(plan_chosen_desk("../coach", &folder, &l.mirror_home).is_err());
+    }
+
+    /// US-1: what the surface decides on. A desk the Core records and the disk has is ready; one it records
+    /// and the disk lacks is gone, and says where it was; none is none.
+    #[test]
+    fn a_persona_desk_is_none_ready_or_gone() {
+        let l = layout("state");
+        let there = l.user_home.join("desks").join("coach");
+        fs::create_dir_all(&there).unwrap();
+        assert_eq!(desk_state(None, &l.mirror_home), json!({"state": "none"}));
+        assert_eq!(desk_state(Some(&there), &l.mirror_home), json!({"state": "ready", "desk": there.to_string_lossy()}));
+        let lost = l.user_home.join("desks").join("lost");
+        assert_eq!(desk_state(Some(&lost), &l.mirror_home), json!({"state": "gone", "desk": lost.to_string_lossy()}));
+        let inside = l.mirror_home.join("coach");
+        fs::create_dir_all(&inside).unwrap();
+        assert_eq!(desk_state(Some(&inside), &l.mirror_home)["state"], json!("gone"), "a desk inside the home is not a desk");
     }
 
     /// TS-6: DS-001's desk inside the Mirror home is gone, and nothing makes a desk on a turn.

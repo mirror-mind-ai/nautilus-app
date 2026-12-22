@@ -1,5 +1,5 @@
 ---
-source: ac821dee55a4cb3f8011f65a0054c6812dfa7af724cff6d7e39670c5729e9bd0
+source: 4ea5d5bdb5312587b9cea969f7a9aab03e9e56b2401052ac87a3e774a3aef0c3
 ---
 
 [English](../index.md) · Português
@@ -21,6 +21,7 @@ O que uma pessoa faz com o app, passo a passo.
 - [Journeys e conversas](guide/journeys-and-conversations.md): como uma Journey e uma conversa se diferenciam, como o Activity mostra o fim de um turno, compactar enquanto outra trabalha, o título como manchete do cabeçalho e o que o app lembra de onde você estava.
 - [Settings: provedores, voz, imagens e idioma](guide/settings.md): conectar um provedor de modelo e onde cada chave fica, o ditado por voz e se o áudio sai do computador, a imagem própria de uma Journey e o idioma dos textos iniciais dela.
 - [O Journey Field](guide/the-journey-field.md): o que é o Field, apontar o agente para um arquivo, Copy full path, abrir um arquivo ou a pasta dele, o que o visualizador mostra e as imagens coladas.
+- [Personas: conversar com uma e a sua mesa](guide/personas.md): conversar com uma persona pela aba Personas, o que é a mesa de uma persona, o que Start and set up cria e onde, e o que apagar uma persona deixa.
 - [O que o app faz e o que o Core faz](guide/what-the-app-and-the-core-do.md): o app, o Mirror Core e o Pi, e o que cada um tem sob sua responsabilidade.
 
 ## Referência
