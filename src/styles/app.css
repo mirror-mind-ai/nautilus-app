@@ -1420,6 +1420,9 @@ body.is-moving-journey * {
 
 /* The Activity card's measure: the same radius, padding and gap, a 30px visual, a 0.86rem name. */
 .persona-sidebar-row {
+  /* A right press would otherwise mark the name under the cursor, behind the menu it opens. */
+  -webkit-user-select: none;
+  user-select: none;
   align-items: center;
   background: transparent;
   border: 1px solid transparent;

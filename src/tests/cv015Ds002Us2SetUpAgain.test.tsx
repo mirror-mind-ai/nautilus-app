@@ -1,3 +1,5 @@
+// @ts-expect-error Vitest runs in Node; production code has no Node dependency.
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PersonaDeletionList } from "../app/PersonaDeletionDialog";
@@ -93,5 +95,14 @@ describe("setting the desk up again", () => {
   it("says why it placed nothing, in its words", () => {
     expect(DESK_AGAIN_COMPOSER_NOTE).toBe("Empty the composer first: the message is placed there, never over your words.");
     expect(deskAgainWriteFailure("The briefing changed.")).toBe("The briefing could not be brought up to date, so the setup message was not placed: The briefing changed.");
+  });
+});
+
+describe("the row does not mark its name when the context gesture falls on it", () => {
+  it("is not selectable text, as a Journey's row is not", () => {
+    const css: string = readFileSync(new URL("../styles/app.css", import.meta.url), "utf8");
+    const block = css.slice(css.indexOf(".persona-sidebar-row {"), css.indexOf("}", css.indexOf(".persona-sidebar-row {")));
+    expect(block).toContain("-webkit-user-select: none");
+    expect(block).toContain("user-select: none");
   });
 });
