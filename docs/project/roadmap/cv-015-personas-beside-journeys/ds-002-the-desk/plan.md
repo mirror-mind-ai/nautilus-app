@@ -5,7 +5,8 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** written on 2026-12-21, waiting for the Navigator's approval. The eight stories are
+**Status:** approved by the Navigator on 2026-12-21 with the eleven decisions and the appendix's words as
+proposed ("Plano aprovado. onze decisões e textos aprovados. Implemente."). The eight stories are
 traceable work packages of this one plan; the Navigator validates at the end of the story, not after
 each one. The Core part (TS-1) is its own act, authorized in the Journey `mirror-core`.
 

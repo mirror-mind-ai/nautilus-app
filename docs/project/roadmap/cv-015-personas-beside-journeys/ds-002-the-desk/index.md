@@ -2,13 +2,15 @@
 
 # CV-015.DS-002 - The Desk
 
-**Status:** 🟡 Planned
+**Status:** 🔵 In progress
 
 Pulled on 2026-12-21 at the Navigator's word ("puxe a DS-002 e planeje em detalhes"), after DS-001's
 two parts were validated and its Core branch merged into the Core's `main` (`18db7eb5`, not released).
 Planned in [the plan](plan.md), with [its test guide](test-guide.md) and the
-[request to the Core](core-request-c5-c6.md). Implementation waits on the Navigator's approval of the
-plan; the Core part waits on its own authorization, given in the Journey `mirror-core`.
+[request to the Core](core-request-c5-c6.md). The Navigator approved the plan, the eleven decisions and the
+appendix's words on 2026-12-21 ("Plano aprovado. onze decisões e textos aprovados. Implemente."). The
+app's pure stories were built the same day on the branch `cv-015-ds-002-the-desk`; the Core part (TS-1)
+waits on its own authorization, given in the Journey `mirror-core`, and TS-2, US-1 and US-2 wait on it.
 
 ---
 
@@ -29,12 +31,12 @@ A Journey conversation, and a persona routed inside one, behave exactly as befor
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| [CV-015.DS-002.TS-1](cv-015-ds-002-ts-1-the-core-keeps-a-desk-and-its-briefing/index.md) | The Core Keeps a Desk and Its Briefing | Technical Story (Core) | A persona has a briefing layer, read and written by calls and delivered only on a turn that holds that persona, and a recorded desk path set by a call; both go with the persona when it is deleted (C5, C6) | 🟡 Planned |
-| [CV-015.DS-002.TS-2](cv-015-ds-002-ts-2-the-dev-pin-follows-the-cores-desk-branch/index.md) | The Dev Pin Follows the Core's Desk Branch | Technical Story | The worktree embeds the Core branch of TS-1 through the dev pin, and every suite and DS-001's real-host tests pass on it unchanged | 🟡 Planned |
-| [CV-015.DS-002.TS-3](cv-015-ds-002-ts-3-the-desks-ground/index.md) | The Desk's Ground | Technical Story | A desk's folder is planned without writing, made outside the Mirror home, recorded in the Core and given its starting files without overwriting; every persona turn runs at the recorded desk or is refused, and DS-001's desk inside the home is gone | 🟡 Planned |
-| [CV-015.DS-002.TS-4](cv-015-ds-002-ts-4-the-desks-briefing/index.md) | The Desk's Briefing | Technical Story | The app composes the desk's Language and Working Agreement sections in English and Brazilian Portuguese and writes them into the persona's briefing through the Core, keeping every other line | 🟡 Planned |
-| [CV-015.DS-002.TS-5](cv-015-ds-002-ts-5-the-desks-setup-message/index.md) | The Desk's Setup Message | Technical Story | One setup message, idempotent by inspection as CR375's, in English and Brazilian Portuguese, that the app places and never sends | 🟡 Planned |
-| [CV-015.DS-002.TS-6](cv-015-ds-002-ts-6-the-journey-turn-stays-as-it-is/index.md) | The Journey Turn Stays as It Is | Technical Story | Tests show a Journey turn and a routed persona never receive a desk's briefing or folder, a persona with no desk runs no turn and makes nothing, and no Journey-registry consumer receives a persona key | 🟡 Planned |
+| [CV-015.DS-002.TS-1](cv-015-ds-002-ts-1-the-core-keeps-a-desk-and-its-briefing/index.md) | The Core Keeps a Desk and Its Briefing | Technical Story (Core) | A persona has a briefing layer, read and written by calls and delivered only on a turn that holds that persona, and a recorded desk path set by a call; both go with the persona when it is deleted (C5, C6) | 🟡 Planned, waiting for its authorization in `mirror-core` |
+| [CV-015.DS-002.TS-2](cv-015-ds-002-ts-2-the-dev-pin-follows-the-cores-desk-branch/index.md) | The Dev Pin Follows the Core's Desk Branch | Technical Story | The worktree embeds the Core branch of TS-1 through the dev pin, and every suite and DS-001's real-host tests pass on it unchanged | 🟡 Planned, after TS-1 |
+| [CV-015.DS-002.TS-3](cv-015-ds-002-ts-3-the-desks-ground/index.md) | The Desk's Ground | Technical Story | A desk's folder is planned without writing, made outside the Mirror home, recorded in the Core and given its starting files without overwriting; every persona turn runs at the recorded desk or is refused, and DS-001's desk inside the home is gone | 🟠 Implemented on fakes (`0cc031f7`); real-host proof after TS-2 |
+| [CV-015.DS-002.TS-4](cv-015-ds-002-ts-4-the-desks-briefing/index.md) | The Desk's Briefing | Technical Story | The app composes the desk's Language and Working Agreement sections in English and Brazilian Portuguese and writes them into the persona's briefing through the Core, keeping every other line | 🟠 Implemented on fakes (`bae23367`); real-host proof after TS-2 |
+| [CV-015.DS-002.TS-5](cv-015-ds-002-ts-5-the-desks-setup-message/index.md) | The Desk's Setup Message | Technical Story | One setup message, idempotent by inspection as CR375's, in English and Brazilian Portuguese, that the app places and never sends | 🟠 Implemented (`a2d40862`) |
+| [CV-015.DS-002.TS-6](cv-015-ds-002-ts-6-the-journey-turn-stays-as-it-is/index.md) | The Journey Turn Stays as It Is | Technical Story | Tests show a Journey turn and a routed persona never receive a desk's briefing or folder, a persona with no desk runs no turn and makes nothing, and no Journey-registry consumer receives a persona key | 🟠 Implemented (`b355177e`, `4318b76e`); US-1 extends the audit to its surface |
 | [CV-015.DS-002.US-1](cv-015-ds-002-us-1-start-and-set-up-a-personas-desk/index.md) | Start and Set Up a Persona's Desk | User Story | In the dev app, a persona with no desk opens on Start and set up; the desk is made where the person chose, the message fills it, and the persona answers knowing its desk | 🟡 Planned |
 | [CV-015.DS-002.US-2](cv-015-ds-002-us-2-set-the-desk-up-again-and-keep-it-when-the-persona-goes/index.md) | Set the Desk Up Again, and Keep It When the Persona Goes | User Story | Set up again from the persona's menu changes nothing when nothing is missing; deleting a persona says its desk stays, and leaves it | 🟡 Planned |
 

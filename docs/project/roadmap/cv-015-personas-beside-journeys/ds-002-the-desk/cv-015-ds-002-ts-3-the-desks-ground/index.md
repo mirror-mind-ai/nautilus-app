@@ -2,7 +2,10 @@
 
 # CV-015.DS-002.TS-3 - The Desk's Ground
 
-**Status:** 🟡 Planned
+**Status:** 🟠 Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk` (`0cc031f7`), proven on fakes of
+`setPersonaDesk` and `readPersona`'s `deskPath`, which the Core does not have yet (C6, TS-1). Tests written first
+and seen failing (15 of 19 against stubs). DS-001's real-host test of preparing a persona passes on the dev pin
+with no desk made in the home. The real-host test recording a desk comes after TS-2.
 **Type:** Technical Story
 
 ---

@@ -4,7 +4,8 @@
 
 **From:** the Journey `mirror-desktop` (Nautilus App), CV-015.DS-002, TS-1.
 **To:** the Journey `mirror-core`.
-**Written:** 2026-12-21, with DS-002's plan, before its approval.
+**Written:** 2026-12-21, with DS-002's plan. Amended the same day, while building TS-3: `listPersonas` carries
+`deskPath` too, which the shared-root proposal needs.
 **Authority:** this file is a request, not a change. The Navigator takes it to `mirror-core` and gives
 the word there. Nothing in the Core was touched from the app's Journey.
 
@@ -22,7 +23,7 @@ production's desks.
 | # | Change | Today, on the Core's `main` at `074072bb` |
 |---|--------|--------------------------------------------|
 | C5 | A persona briefing: an identity layer `persona_briefing`, keyed by the persona's id. `readPersonaBriefing(dbPath, { persona })` answers `{ persona, content, updatedAt }` (empty content and null `updatedAt` when none; `unknown_persona` when no persona has the id). `writePersonaBriefing(dbPath, { persona, content, expectedUpdatedAt })` writes it whole, refusing an unknown persona, empty content, and a read that is no longer current (`expectedUpdatedAt` null meaning "none yet"). `mirror identity set persona_briefing <id>` refuses an id no persona has. On a turn that holds the persona (CR237), the context carries `persona_briefing/<id>` right after `persona/<id>` on a full load, and again on a delta only when new or revised, by fingerprint as the persona's prompt is. Never on a Journey turn, never for a persona the doorman routes, never on a turn with neither subject. `deletePersona` deletes the row and `previewPersonaDeletion` counts it. | No such layer. `identity set` accepts any layer and guards only `journey` and `persona` keys (`ts/src/identity/identityKey.ts`). `loadMirrorContext` adds `persona/<id>` and `journey/<id>` (`ts/src/mirror/context.ts`); the delta tracks persona prompts under `doorman_personas` (`ts/src/mirror/doorman.ts`). Older homes hold a metadata `briefing` on some personas that nothing reads (`personaCalls.ts` says so). |
-| C6 | A desk path per persona: a metadata key `desk_path` on the persona row. `setPersonaDesk(dbPath, { persona, deskPath, expectedUpdatedAt })` records it after checking an absolute path to an existing folder, not the Mirror home or inside it, and not the desk of another persona of the same home; it refuses a stale read with `persona_changed`. `readPersona` answers `deskPath` (null when none). `updatePersona` keeps the key. It goes with the row when the persona is deleted; the folder itself is never touched. No default is computed: the host proposes the folder and the Core records it. | `readPersona` answers id, name, description, prompt, keywords, default model, inheritance and `updatedAt`; `updatePersona` keeps every metadata key it does not write (`ts/src/persona/personaCalls.ts`). |
+| C6 | A desk path per persona: a metadata key `desk_path` on the persona row. `setPersonaDesk(dbPath, { persona, deskPath, expectedUpdatedAt })` records it after checking an absolute path to an existing folder, not the Mirror home or inside it, and not the desk of another persona of the same home; it refuses a stale read with `persona_changed`. `readPersona` answers `deskPath` (null when none), and `listPersonas` answers it for each persona, so the host can propose a new desk beside the others with one call. `updatePersona` keeps the key. It goes with the row when the persona is deleted; the folder itself is never touched. No default is computed: the host proposes the folder and the Core records it. | `readPersona` answers id, name, description, prompt, keywords, default model, inheritance and `updatedAt`; `updatePersona` keeps every metadata key it does not write (`ts/src/persona/personaCalls.ts`). |
 
 The CV's C6 line said "with a home-relative default". The app's plan (D2) asks the Navigator to read
 it as above, with the default proposed by the host per home, because a default computed in the Core
@@ -54,7 +55,7 @@ Then no persona_briefing section is in the context
 
 Given an existing persona and an existing folder outside the home
 When setPersonaDesk records it
-Then readPersona answers it as deskPath, and updatePersona leaves it as it was
+Then readPersona answers it as deskPath, listPersonas carries it for that persona, and updatePersona leaves it as it was
 
 Given a relative path, a missing folder, the home or a folder inside it, or another persona's desk
 When setPersonaDesk is called with it

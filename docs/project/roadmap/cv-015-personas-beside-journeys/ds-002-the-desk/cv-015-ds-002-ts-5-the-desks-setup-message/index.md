@@ -2,7 +2,8 @@
 
 # CV-015.DS-002.TS-5 - The Desk's Setup Message
 
-**Status:** 🟡 Planned
+**Status:** 🟠 Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk` (`a2d40862`). Test written first
+and seen failing; the message is the appendix's in each language, under 400 words.
 **Type:** Technical Story
 
 ---

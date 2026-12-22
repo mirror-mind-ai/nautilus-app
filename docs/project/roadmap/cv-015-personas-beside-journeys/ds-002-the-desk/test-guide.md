@@ -57,4 +57,11 @@ Personas` does not exist and that the production home's `front-door.log` did not
 
 ## Validation Evidence
 
-None yet: the plan waits for the Navigator's approval.
+**2026-12-21, baseline** on `cv-015-ds-002-the-desk` at `d9000361`, before any change, in a clean environment:
+`tsc` clean; vitest 507 files, 4,477 passed, 11 skipped (with `/usr/sbin` on the PATH; without it the four
+`cv010Phase5Rollback` tests cannot find `lsof`); cargo 751 passed, 21 ignored, 3 warnings.
+
+**2026-12-21, after TS-3 to TS-6** at `4318b76e`, on the dev pin `5fc756ac`, which has no C5 or C6: `tsc` clean;
+vitest 511 files, 4,512 passed, 11 skipped; `vite build` green; cargo 769 passed, 21 ignored, the same 3
+warnings; real host 13 passed (DS-001's, with the preparation test adapted to make no desk). The desk's setup
+and the persona briefing's calls are proven on fakes; their real-host tests wait on TS-1 and TS-2.
