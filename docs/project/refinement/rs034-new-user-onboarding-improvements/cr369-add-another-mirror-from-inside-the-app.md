@@ -48,3 +48,7 @@ Cancel leaves the binding, the data folder or the window in a different state th
 
 - Remembering the Mirrors and switching in one click is CR370.
 - A separate data folder per setup, with its own keys and model, is not part of this. It is recorded in CR370 as a candidate for its own Delivery Story, and not captured.
+
+## Raised by CV-015.DS-002 (2026-12-22)
+
+A persona's desk is proposed in `~/Mirror Personas/<id>`, one folder per machine, and the Core's check that a desk is not another persona's runs inside one home only. With several Mirrors on one computer, which this CR and CR370 make ordinary, the same persona id (`coach`, `strategist`, which every home seeds) proposes the same folder in each, so two Mirrors would share a desk without warning. The Navigator left the default as it is and gave the question to these CRs. One shape that costs nothing on the device: `~/Mirror Personas/<the Mirror home's folder name>/<id>`, which the app can read today, with CR370's list closing the case of two homes with the same folder name.

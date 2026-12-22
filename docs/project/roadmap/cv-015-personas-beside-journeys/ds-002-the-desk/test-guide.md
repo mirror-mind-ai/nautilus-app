@@ -90,6 +90,6 @@ passed; the setup surface needed vertical room between the Folder box and the la
 Set up desk again was found hidden behind a ⋯ shown only on hover, and the Navigator asked for the right button and
 no ⋯ (done, `2ad0f38f`, with the manual). The Coach's desk was made at `~/Mirror Personas/coach` because the default
 folder choice was left marked, not because the chosen folder was ignored: a new persona set up with **Use an existing
-folder** went to the chosen folder. Open for the Navigator, not decided here: the default root `~/Mirror Personas` is
+folder** went to the chosen folder. Decided by the Navigator the same day ("essa alteração no path é de responsabilidade das CRs 369 e 370. Vamos deixar do jeito que está"): the default stays `~/Mirror Personas`, and a root per Mirror belongs to CR369 and CR370. The concern, kept for them: the default root `~/Mirror Personas` is
 one per machine while CR369 and CR370 make several Mirrors one person's habit, and persona ids such as `coach` repeat
 across Mirrors.

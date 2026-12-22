@@ -43,3 +43,7 @@ Switching changes the Mirror that is left or the one that is opened beyond what 
 ## Not Done, and Not Captured
 
 **Profiles:** a whole data folder per setup, each with its own Pi, providers, keys, model and avatar, so that two people (or a demonstration and a real use) share nothing on one computer. It is a capability and not an adjustment: it touches secrets, the updater and what the app takes an installation to be, and it needs more than one day of demonstration to justify it. It is a candidate for its own Delivery Story, to be decided when the need shows beyond the person who has several Mirrors. Until then, the two setups can be kept by renaming the data folder, with the app closed.
+
+## Raised by CV-015.DS-002 (2026-12-22)
+
+A persona's desk is proposed in `~/Mirror Personas/<id>`, one folder per machine, and the Core's check that a desk is not another persona's runs inside one home only. With several Mirrors on one computer, which this CR and CR370 make ordinary, the same persona id (`coach`, `strategist`, which every home seeds) proposes the same folder in each, so two Mirrors would share a desk without warning. The Navigator left the default as it is and gave the question to these CRs. One shape that costs nothing on the device: `~/Mirror Personas/<the Mirror home's folder name>/<id>`, which the app can read today, with CR370's list closing the case of two homes with the same folder name.

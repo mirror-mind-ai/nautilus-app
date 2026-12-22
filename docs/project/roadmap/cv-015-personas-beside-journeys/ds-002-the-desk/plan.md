@@ -149,7 +149,7 @@ promise.
    makes per home (D3) and the Core only records, because a default computed in the Core would put
    desks inside the home or name a machine-wide folder the Core cannot tell apart between homes.
    Accepting D2 rewrites C6 as "a desk path per persona, recorded by a call". Proposed: yes.
-3. **D3, where a desk goes.** The app proposes `<root>/<persona-id>`, where the root is the folder the
+3. **D3, where a desk goes** (confirmed unchanged on 2026-12-22: a default root per Mirror, if wanted, is for CR369 and CR370). The app proposes `<root>/<persona-id>`, where the root is the folder the
    home's recorded desks share (`SharedRoot`) or else `~/Mirror Personas` (`DefaultRoot`), the rule
    `plan_journey_ground` uses for root Journeys. The person sees the folder, the rule and what is there
    now, and can choose another, as the New Journey form allows. Refused: the Mirror home and anything
