@@ -49,8 +49,10 @@ describe("the chapter on what stays on my machine", () => {
     expect(chapter()).not.toContain("Software Zen");
   });
 
-  it("gives no Windows path, since none was read", () => {
-    expect(chapter()).not.toMatch(/AppData|%APPDATA%|C:\\/i);
+  it("gives the Windows path, read on a Windows install: Tauri's app data folder is the roaming one, named after the identifier", () => {
+    const identifier = JSON.parse(read("src-tauri/tauri.conf.json")).identifier;
+    expect(chapter()).toContain(`- Windows: \`%APPDATA%\\${identifier}\\\``);
+    expect(chapter()).not.toContain("has not been read on a Windows machine");
   });
 
   it("says what the Mirror home screen says, in the screen's own words", () => {
