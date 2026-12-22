@@ -2,7 +2,7 @@
 
 # CV-015.DS-004.US-1 - Read What a Persona Has Lived With Me
 
-**Status:** 🟠 Implemented on 2026-12-22 (plan and mockup approved the same day) on the branch `cv-015-ds-004-the-personas-views`, waiting for the Navigator's validation
+**Status:** 🔵 In progress: built in the first round on 2026-12-22 and validated; revised the same day after the Navigator's validation, waiting for the Navigator's approval of the revision
 **Type:** User Story
 
 ---
@@ -16,30 +16,26 @@ So that its passages, kept at its desk in its voice, are in front of me beside i
 
 ## Outcome
 
-In the dev app, the Strategist's Journal draws its desk's `journal.md` as written, with the date the file changed, reads
-it again when a Strategist turn ends and on Reload, and opens the desk's folder; a persona without a desk, or with a gone
-one, says so with the appendix's words. The manual's question "What is a persona's journal?" is written with its
-Portuguese pair.
+Built in the first round (`c6505db1`) and validated: the Journal draws the desk's `journal.md` as written, with the date
+the file changed, and reads it again when a turn of the persona ends and on Reload. The revision lightens its bar: Reload is
+the ↻ icon the Briefing and Memory use, and Open desk folder goes, since the header's folder link opens the desk (D4). It
+is shown only while the Field Chamber is on. The manual's journal question takes the change.
 
 ## Acceptance Behavior
 
 ```text
-Given the Strategist's desk with a journal
-When the Navigator opens its Journal
-Then the file is drawn as written, with the date it changed
+Given the Strategist's Journal
+When the Navigator looks at its bar
+Then there is the ↻ icon and no Open desk folder
 
 Given a Strategist turn that adds a passage
 When the turn ends
 Then the Journal shows it without Reload
-
-Given a persona without a desk
-When the Navigator opens its Journal
-Then it says there is no desk yet and offers Start and set up
 ```
 
 ## Scope
 
-- The Journal view, its states, its reading after a turn, the manual's question and its pair.
+- The Journal's bar, its gate by the chamber, the manual's line and its pair.
 
 ## Out Of Scope
 
@@ -47,4 +43,4 @@ Then it says there is no desk yet and offers Start and set up
 
 ## Validation
 
-Vitest on the view; the Navigator's steps 1 to 3 and 8.
+Vitest on the view; the Navigator's steps 1, 5 and 8.

@@ -2,20 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>CV-015.DS-004 mockup: the persona's four views</title>
-<!-- A static mockup, not product code. Colours follow the app's dark tokens (src/styles/app.css), as cr221-mockup.html does. -->
+<title>CV-015.DS-004 mockup, revised: a persona's place in the Field Chamber</title>
+<!-- A static mockup, not product code. Colours follow the app's dark tokens (src/styles/app.css), as cr221-mockup.html does.
+     Revised on 2026-12-22 after the Navigator's validation of the first round; the first mockup is in git at 85635cfd. -->
 <style>
   :root { font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif; color-scheme: dark;
-    --canvas: #0b0d0e; --sidebar: rgba(13,16,17,.96); --text: #e6edf0; --muted: #9aa8ad; --faint: #6d7f85;
-    --border: rgba(255,255,255,.12); --soft: rgba(255,255,255,.06); --accent: #85dfd2; --persona: #c9a0f2; --danger: #f08a8a; }
+    --text: #e6edf0; --muted: #9aa8ad; --faint: #6d7f85; --border: rgba(255,255,255,.12); --accent: #85dfd2; --persona: #c9a0f2; --danger: #f08a8a; }
   body { margin: 0; background: #060808; color: var(--text); padding: 22px; }
   h1 { font-size: 15px; margin: 0 0 4px; } .lede { color: var(--muted); margin: 0 0 18px; max-width: 1080px; }
   .frames { display: flex; flex-direction: column; gap: 28px; }
   .caption { font: 600 11px/1.4 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
   .caption small { display: block; text-transform: none; letter-spacing: 0; color: var(--muted); font: 12px/1.4 ui-sans-serif, system-ui; margin-top: 3px; max-width: 1080px; }
-  .app { display: flex; width: 1120px; height: 640px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  .grammar { border-collapse: collapse; margin: 0 0 22px; font-size: 12.5px; }
+  .grammar th, .grammar td { border: 1px solid var(--border); padding: 6px 12px; text-align: left; }
+  .grammar th { color: var(--accent); font-weight: 600; } .grammar td.same { color: var(--faint); }
+  .app { position: relative; display: flex; width: 1120px; height: 600px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
     background: radial-gradient(circle at 70% 0%, rgba(193,138,240,.12), transparent 60%), linear-gradient(160deg, #0b0d0e, #101516 50%, #101b1f); }
-  .side { width: 250px; background: var(--sidebar); border-right: 1px solid var(--border); padding: 14px 12px; box-sizing: border-box; flex: 0 0 auto; }
+  .app.short { height: 400px; }
+  .side { width: 240px; background: rgba(13,16,17,.96); border-right: 1px solid var(--border); padding: 14px 12px; box-sizing: border-box; flex: 0 0 auto; }
   .tabs3 { display: flex; border: 1px solid var(--border); border-radius: 10px; padding: 3px; margin-bottom: 10px; }
   .tabs3 span { flex: 1; text-align: center; padding: 5px 0; border-radius: 7px; color: var(--muted); font-size: 12px; }
   .tabs3 span.on { background: rgba(133,223,210,.16); color: var(--text); font-weight: 600; }
@@ -23,79 +27,144 @@
   .p { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; }
   .p i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; background: rgba(193,138,240,.18); color: var(--persona); }
   .p.sel { outline: 1px solid rgba(193,138,240,.55); background: rgba(193,138,240,.08); }
+  .p.j i { border-radius: 6px; background: rgba(133,223,210,.16); color: var(--accent); }
   .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .head { padding: 14px 22px 0; border-bottom: 1px solid var(--border); }
+  .head { padding: 14px 22px 12px; border-bottom: 1px solid var(--border); position: relative; }
   .title { display: flex; align-items: center; gap: 12px; }
-  .mark { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(193,138,240,.2); color: var(--persona); font-size: 18px; }
-  .title b { font-size: 16px; } .title small { display: block; color: var(--faint); font: 11.5px/1.4 "JetBrains Mono", ui-monospace, monospace; }
-  .views { display: flex; gap: 4px; margin: 12px 0 0; }
-  .views span { padding: 7px 14px; color: var(--muted); border-bottom: 2px solid transparent; }
-  .views span.on { color: var(--text); border-bottom-color: var(--persona); font-weight: 600; }
-  .views span .dot { padding: 0; border: 0; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--persona); margin-left: 6px; vertical-align: middle; }
-  .body { flex: 1; overflow: hidden; padding: 20px 22px; box-sizing: border-box; }
+  .mark { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: rgba(193,138,240,.2); color: var(--persona); font-size: 18px; }
+  .mark.j { background: rgba(133,223,210,.16); color: var(--accent); }
+  .title b { font-size: 16px; } .title small { display: block; color: var(--faint); font-size: 11.5px; }
+  .title small u { color: var(--muted); }
+  .more { position: absolute; right: 22px; top: 18px; border: 1px solid var(--border); border-radius: 8px; padding: 2px 10px; color: var(--muted); }
+  .views { display: flex; gap: 6px; margin: 12px 0 0; }
+  .views span { padding: 5px 13px; color: var(--muted); border-radius: 999px; font-weight: 600; font-size: 12.5px; }
+  .views span em { font-style: normal; margin-right: 6px; color: var(--faint); }
+  .views span.on { color: var(--text); background: rgba(255,255,255,.1); }
+  .body { flex: 1; overflow: hidden; padding: 18px 22px; box-sizing: border-box; }
   .column { max-width: 720px; margin: 0 auto; }
-  .bar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
   .bar h2 { font-size: 14px; margin: 0; } .bar p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+  .icon { border: 1px solid var(--border); border-radius: 8px; width: 28px; height: 26px; display: grid; place-items: center; color: var(--muted); }
   .btn { border: 1px solid var(--border); border-radius: 8px; padding: 5px 11px; color: var(--muted); font-size: 12px; white-space: nowrap; display: inline-block; }
-  .btn.primary { border-color: var(--accent); color: var(--accent); } .btn.danger { border-color: rgba(240,138,138,.5); color: var(--danger); }
-  .btns { display: flex; gap: 8px; }
+  .btn.primary { border-color: var(--accent); color: var(--accent); }
   .doc { border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; background: rgba(255,255,255,.02); }
-  .doc h3 { margin: 0 0 10px; font-size: 15px; } .doc ul { margin: 0; padding-left: 18px; } .doc li { margin: 0 0 9px; }
+  .doc h3 { margin: 0 0 10px; font-size: 15px; } .doc h4 { margin: 12px 0 4px; font-size: 13px; } .doc p { margin: 0 0 8px; color: #cfd8dc; }
+  .doc ul { margin: 0; padding-left: 18px; } .doc li { margin: 0 0 8px; }
   .doc code { font: 12px "JetBrains Mono", ui-monospace, monospace; color: var(--accent); }
   .meta { color: var(--faint); font-size: 11.5px; margin-top: 10px; }
   .empty { text-align: center; padding: 70px 20px; color: var(--muted); } .empty b { display: block; color: var(--text); font-size: 14px; margin-bottom: 6px; }
-  label { display: block; color: var(--muted); font-size: 12px; margin: 12px 0 4px; }
-  .field { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; color: var(--text); background: rgba(0,0,0,.2); }
-  .field.tall { height: 360px; overflow: hidden; font: 12.5px/1.55 "JetBrains Mono", ui-monospace, monospace; color: #cfd8dc; white-space: pre-wrap; }
-  .field.mid { height: 54px; overflow: hidden; }
-  .note { color: var(--faint); font-size: 11.5px; margin-top: 4px; }
-  .section { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 16px; }
-  .section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
-  .section h4 { margin: 0 0 4px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
-  .row { display: flex; gap: 14px; align-items: center; }
-  .imgbox { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(193,138,240,.2); color: var(--persona); font-size: 22px; flex: 0 0 auto; }
-  .path { font: 12px "JetBrains Mono", ui-monospace, monospace; color: var(--text); }
-  .brief { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; height: 120px; overflow: hidden; color: #cfd8dc; font-size: 12.5px; }
-  .brief b { color: var(--text); }
-  .scroll { height: 100%; overflow: hidden; }
-  .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+  .field { display: flex; gap: 0; height: 100%; }
+  .tree { width: 270px; border-right: 1px solid var(--border); padding-right: 12px; font: 12.5px/1.9 ui-sans-serif, system-ui; }
+  .tree .root { color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .tree div { padding-left: 4px; border-radius: 6px; } .tree .in { padding-left: 22px; } .tree .sel { background: rgba(133,223,210,.12); color: var(--text); }
+  .tree span { color: var(--faint); margin-right: 6px; }
+  .preview { flex: 1; padding-left: 18px; }
+  .preview .ph { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: var(--muted); font-size: 12px; }
+  .chat { max-width: 680px; margin: 0 auto; }
+  .msg { border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
+  .msg.me { background: rgba(255,255,255,.06); margin-left: 120px; }
+  .msg.it { border: 1px solid var(--border); }
+  .msg .who { color: var(--persona); font-size: 11.5px; font-weight: 600; margin-bottom: 3px; }
+  .msg a { color: var(--accent); text-decoration: underline; }
+  .composer { position: absolute; left: 262px; right: 22px; bottom: 16px; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; color: var(--faint); }
+  .menu { position: absolute; background: #141a1c; border: 1px solid var(--border); border-radius: 10px; padding: 5px; min-width: 210px; box-shadow: 0 10px 30px rgba(0,0,0,.5); z-index: 2; }
+  .menu div { padding: 6px 10px; border-radius: 6px; color: var(--text); }
+  .menu div.hi { background: rgba(133,223,210,.14); }
+  .menu div.new::after { content: "new"; float: right; color: var(--accent); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; margin-left: 12px; }
+  .menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
+  .settings { width: 100%; display: flex; }
+  .settings nav { width: 200px; border-right: 1px solid var(--border); padding: 16px 12px; box-sizing: border-box; }
+  .settings nav div { padding: 6px 10px; border-radius: 7px; color: var(--muted); } .settings nav div.on { background: rgba(133,223,210,.14); color: var(--text); }
+  .settings section { padding: 18px 26px; max-width: 640px; }
+  .settings h3 { margin: 0 0 6px; font-size: 14px; } .settings p { color: var(--muted); margin: 0 0 14px; }
+  .card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .toggle { display: inline-block; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 3px 12px; margin-top: 6px; }
+  .note { color: var(--faint); font-size: 11.5px; position: absolute; right: 14px; bottom: 10px; max-width: 320px; text-align: right; }
 </style>
 </head>
 <body>
-<h1>CV-015.DS-004: the persona's place, with its four views</h1>
-<p class="lede">The place opens on Conversation, as it does today (DS-001), and is not drawn again here. The views sit where a
-Journey's altitudes do. Journal shows the desk's <code>journal.md</code> as the persona wrote it; Prompt is the prompt alone;
-Settings holds the rest of the persona and its desk. The same Strategist in the rehearsal home, its desk in Portuguese; its real journal has the first line only, and the two after it are illustrative.</p>
+<h1>CV-015.DS-004, revised: a persona's place in the Field Chamber</h1>
+<p class="lede">Journeys and personas are where you go; chambers are what you see there. A persona's place draws the switcher a
+Journey's does, in the same positions and with the same icons, each named for what it holds in a Role. With the Field Chamber
+off, both places show the conversation alone. The persona is changed through the Journey's two doors, never in a view. The
+same Strategist of the rehearsal home, its desk in Portuguese; the journal's two lines after the first are illustrative.</p>
+
+<table class="grammar">
+  <tr><th>Position</th><th>A Journey</th><th>A persona</th></tr>
+  <tr><td>◌ Conversation</td><td>Conversation</td><td class="same">Conversation</td></tr>
+  <tr><td>▱ Field</td><td>Field, its working folder</td><td><b>Desk</b>, its desk folder</td></tr>
+  <tr><td>▤ Record</td><td>Canvas, the drawn state of a project</td><td><b>Journal</b>, the Role's own account</td></tr>
+  <tr><td>◇ Memory</td><td>Memory</td><td class="same">later (plan, D10)</td></tr>
+  <tr><td>◈ Briefing</td><td>Briefing</td><td class="same">Briefing</td></tr>
+  <tr><td>Doors</td><td>Edit… in the row's menu · Set up this Journey again… in ⋯</td><td>Edit… in the row's menu · Set up desk again… in ⋯</td></tr>
+</table>
 
 <div class="frames">
 
 <!-- Frame A -->
 <div>
-  <p class="caption">A. Journal<small>Read from the desk the Core recorded, as written, in the file's order. Read only: the
-  journal is the persona's voice, and the person changes it by asking the persona. Read again when the view opens, when a
-  turn of this persona ends, and on Reload.</small></p>
+  <p class="caption">A. Desk<small>The Field's own browser, rooted at the desk the Core recorded: the tree, the preview, open,
+  reveal, copy path and take to the composer, as in a Journey. The folders left open are remembered for the session.</small></p>
   <div class="app">
     <div class="side">
       <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
       <div class="search">Search</div>
       <div class="p"><i>◇</i>Coach</div>
       <div class="p sel"><i>◇</i>Strategist</div>
-      <div class="p"><i>◇</i>Tesoureira</div>
+      <div class="p"><i>◇</i>Writer</div>
     </div>
     <div class="main">
       <div class="head">
-        <div class="title"><span class="mark">◇</span><div><b>Strategist</b><small>~/Mirror Personas/strategist</small></div></div>
-        <div class="views"><span>Conversation</span><span class="on">Journal</span><span>Prompt</span><span>Settings</span></div>
+        <div class="title"><span class="mark">◇</span><div><b>Strategist</b><small>Working in <u>~/Mirror Personas/strategist</u></small></div></div>
+        <span class="more">⋯</span>
+        <div class="views"><span><em>◌</em>Conversation</span><span class="on"><em>▱</em>Desk</span><span><em>▤</em>Journal</span><span><em>◈</em>Briefing</span></div>
+      </div>
+      <div class="body"><div class="field">
+        <div class="tree">
+          <div class="root">Strategist's desk</div>
+          <div><span>▸</span>agreements.md</div>
+          <div><span>▸</span>dossier.md</div>
+          <div><span>▸</span>journal.md</div>
+          <div><span>▾</span>work</div>
+          <div class="in sel"><span>▸</span>financas-pessoais-economia-mensal.md</div>
+        </div>
+        <div class="preview">
+          <div class="ph"><span>work/financas-pessoais-economia-mensal.md</span><span class="btns"><span class="btn">Take to composer</span> <span class="btn">Open</span></span></div>
+          <div class="doc">
+            <h3>Finanças pessoais: economia mensal</h3>
+            <p>Três movimentos para reduzir o gasto do mês sem mexer no que sustenta o trabalho.</p>
+            <h4>O que fica</h4>
+            <p>Assinaturas de ferramentas que o trabalho usa toda semana.</p>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Frame B -->
+<div>
+  <p class="caption">B. Journal, lighter<small>As validated in the first round, with ↻ for Reload and no Open desk folder: the
+  link under the name opens the desk.</small></p>
+  <div class="app short">
+    <div class="side">
+      <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
+      <div class="p sel"><i>◇</i>Strategist</div>
+    </div>
+    <div class="main">
+      <div class="head">
+        <div class="title"><span class="mark">◇</span><div><b>Strategist</b><small>Working in <u>~/Mirror Personas/strategist</u></small></div></div>
+        <span class="more">⋯</span>
+        <div class="views"><span><em>◌</em>Conversation</span><span><em>▱</em>Desk</span><span class="on"><em>▤</em>Journal</span><span><em>◈</em>Briefing</span></div>
       </div>
       <div class="body"><div class="column">
         <div class="bar"><div><h2>Journal</h2><p>Strategist's own record of where it has been with you, kept at its desk.</p></div>
-          <div class="btns"><span class="btn">Reload</span><span class="btn">Open desk folder</span></div></div>
+          <span class="icon" title="Reload the journal">↻</span></div>
         <div class="doc">
           <h3>Diário</h3>
           <ul>
             <li>2026-12-22: A mesa foi montada. Aconteceu nesta mesa, sem Journey.</li>
-            <li>2026-12-22: Orientação de finanças pessoais registrada em <code>work/financas-pessoais-economia-mensal.md</code>, a pedido, nesta mesa.</li>
-            <li>2026-12-22: Pesamos Maestro contra O Espelho. Maestro está mais perto de render, mas depende da evidência do piloto do Espelho; a decisão ficou na Journey <code>maestro</code>.</li>
+            <li>2026-12-22: Orientação de finanças pessoais registrada em <code>work/financas-pessoais-economia-mensal.md</code>, a pedido.</li>
           </ul>
         </div>
         <p class="meta">journal.md · changed today at 13:20</p>
@@ -104,57 +173,30 @@ Settings holds the rest of the persona and its desk. The same Strategist in the 
   </div>
 </div>
 
-<!-- Frame B -->
-<div>
-  <p class="caption">B. Journal, before the desk exists<small>The persona's Prompt and Settings work without a desk (they are the
-  Mirror's persona); its Journal says there is none yet and leads to the setup Conversation already offers. When the recorded
-  folder is gone, it says so with the path it had.</small></p>
-  <div class="app" style="height: 380px">
-    <div class="side">
-      <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
-      <div class="search">Search</div>
-      <div class="p"><i>◇</i>Coach</div>
-      <div class="p"><i>◇</i>Strategist</div>
-      <div class="p sel"><i>◇</i>Tesoureira</div>
-    </div>
-    <div class="main">
-      <div class="head">
-        <div class="title"><span class="mark">◇</span><div><b>Tesoureira</b><small>no desk yet</small></div></div>
-        <div class="views"><span>Conversation</span><span class="on">Journal</span><span>Prompt</span><span>Settings</span></div>
-      </div>
-      <div class="body"><div class="empty"><b>Tesoureira has no desk yet</b>Its journal is kept at its desk, and begins on the day
-        the desk is set up.<br><br><span class="btn primary">Start and set up</span></div></div>
-    </div>
-  </div>
-</div>
-
 <!-- Frame C -->
 <div>
-  <p class="caption">C. Prompt<small>The prompt alone, the full height of the place, saved with Save and dropped with Discard.
-  An unsaved change survives a switch to another view while the app is open, and the tab shows a dot.</small></p>
-  <div class="app">
+  <p class="caption">C. Briefing<small>The Journey's briefing document, read only, with the persona's words. The Journey's checks
+  (Status, Stage, language) are not drawn: they are a Journey's. Set up desk again does what the row's menu does.</small></p>
+  <div class="app short">
     <div class="side">
       <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
-      <div class="search">Search</div>
-      <div class="p"><i>◇</i>Coach</div>
       <div class="p sel"><i>◇</i>Strategist</div>
-      <div class="p"><i>◇</i>Tesoureira</div>
     </div>
     <div class="main">
       <div class="head">
-        <div class="title"><span class="mark">◇</span><div><b>Strategist</b><small>~/Mirror Personas/strategist</small></div></div>
-        <div class="views"><span>Conversation</span><span>Journal</span><span class="on">Prompt<span class="dot"></span></span><span>Settings</span></div>
+        <div class="title"><span class="mark">◇</span><div><b>Strategist</b><small>Working in <u>~/Mirror Personas/strategist</u></small></div></div>
+        <span class="more">⋯</span>
+        <div class="views"><span><em>◌</em>Conversation</span><span><em>▱</em>Desk</span><span><em>▤</em>Journal</span><span class="on"><em>◈</em>Briefing</span></div>
       </div>
       <div class="body"><div class="column">
-        <div class="bar"><div><h2>Prompt</h2><p>Who Strategist is. Mirror loads it on every turn Strategist answers.</p></div></div>
-        <div class="field tall">Você é a Strategist, a estrategista do Alisson.
-
-Seu papel é olhar as frentes em conjunto e ajudar a escolher onde pôr energia agora, sem perder de vista o runway.
-
-Pense em horizontes: o que rende neste trimestre, o que prepara o próximo ano, o que é obra de vida.
-Nomeie a tensão entre foco e frentes paralelas quando ela aparecer.
-...</div>
-        <div class="foot"><span class="note">Changed, not saved.</span><div class="btns"><span class="btn">Discard</span><span class="btn primary">Save</span></div></div>
+        <div class="bar"><p>Kept by Mirror for Strategist, written by the agent at its desk</p><span class="icon" title="Reload the briefing">↻</span></div>
+        <div class="doc">
+          <p style="color:var(--muted)">Places the setup message in the composer, brought up to date with this version of Nautilus, for you to read. <span class="btn">Set up desk again</span></p>
+          <h4>Description</h4>
+          <p>A mesa da Strategist: posicionamento, decisões maiores e trocas, atravessando as Journeys.</p>
+          <h4>Campo Agêntico</h4>
+          <p><code>agreements.md</code>, <code>dossier.md</code>, <code>journal.md</code>, <code>work/</code></p>
+        </div>
       </div></div>
     </div>
   </div>
@@ -162,52 +204,95 @@ Nomeie a tensão entre foco e frentes paralelas quando ela aparecer.
 
 <!-- Frame D -->
 <div>
-  <p class="caption">D. Settings<small>What CR217's screen held besides the prompt, and the desk. The image applies at once, as
-  today; name, description and routing keywords are saved together. The briefing is read only here: the agent writes it, and
-  Set up desk again brings it up to date. Delete stays at the end, behind the confirmation CR223 built.</small></p>
-  <div class="app" style="height: 1010px">
+  <p class="caption">D. The doors<small>The persona is changed where a Journey is. Edit… in the row's menu opens CR217's dialog,
+  unchanged (prompt, name, description, routing keywords, image, Delete); its name beside an answer opens the same. The header's
+  ⋯ holds Set up desk again… where a Journey's holds Set up this Journey again…. A link to a desk file opens in the Desk.</small></p>
+  <div class="app">
     <div class="side">
       <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
       <div class="search">Search</div>
       <div class="p"><i>◇</i>Coach</div>
       <div class="p sel"><i>◇</i>Strategist</div>
-      <div class="p"><i>◇</i>Tesoureira</div>
+      <div class="p"><i>◇</i>Writer</div>
+    </div>
+    <div class="menu" style="left: 120px; top: 150px;">
+      <div>Open</div><div class="hi new">Edit…</div><div>Set up desk again</div><hr><div style="color:var(--danger)">Delete…</div>
     </div>
     <div class="main">
       <div class="head">
-        <div class="title"><span class="mark">◇</span><div><b>Strategist</b><small>~/Mirror Personas/strategist</small></div></div>
-        <div class="views"><span>Conversation</span><span>Journal</span><span>Prompt</span><span class="on">Settings</span></div>
+        <div class="title"><span class="mark">◇</span><div><b>Strategist</b><small>Working in <u>~/Mirror Personas/strategist</u></small></div></div>
+        <span class="more">⋯</span>
+        <div class="views"><span class="on"><em>◌</em>Conversation</span><span><em>▱</em>Desk</span><span><em>▤</em>Journal</span><span><em>◈</em>Briefing</span></div>
       </div>
-      <div class="body"><div class="column">
-        <div class="section">
-          <h4>Persona</h4>
-          <div class="row"><span class="imgbox">◇</span><div class="btns"><span class="btn">Choose image…</span><span class="btn">Remove image</span></div></div>
-          <p class="note">The image is kept on this device, never in Mirror.</p>
-          <label>Name</label><div class="field">Strategist</div>
+      <div class="menu" style="right: 22px; top: 50px;">
+        <div>Chapters…</div><div class="hi new">Set up desk again…</div><hr><div>Reset agent context…</div>
+      </div>
+      <div class="body"><div class="chat">
+        <div class="msg me">Onde ficou o plano de economia que você escreveu?</div>
+        <div class="msg it"><div class="who">◇ Strategist</div>Está na mesa, em <a>work/financas-pessoais-economia-mensal.md</a>. Separei o que fica, o que sai e o que espera o piloto do Maestro.</div>
+      </div></div>
+    </div>
+    <div class="composer">Talk with Strategist…</div>
+  </div>
+</div>
+
+<!-- Frame E -->
+<div>
+  <p class="caption">E. The Field Chamber off, and its words<small>Off by default, as since CR393. Off, a persona's place shows its
+  conversation alone, as a Journey's does: a switcher with one tab is not drawn. Settings › Chambers names the chamber for what
+  it holds in both places; the stored id does not change.</small></p>
+  <div class="app short">
+    <div class="side">
+      <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
+      <div class="p sel"><i>◇</i>Strategist</div>
+    </div>
+    <div class="main">
+      <div class="head">
+        <div class="title"><span class="mark">◇</span><div><b>Strategist</b><small>Working in <u>~/Mirror Personas/strategist</u></small></div></div>
+        <span class="more">⋯</span>
+      </div>
+      <div class="body"><div class="chat">
+        <div class="msg it"><div class="who">◇ Strategist</div>A conversation alone, with no row of views, as a Journey shows with the chamber off.</div>
+      </div></div>
+    </div>
+  </div>
+  <div class="app short" style="margin-top: 14px;">
+    <div class="settings">
+      <nav><div>General</div><div>Appearance</div><div class="on">Chambers</div><div>Extensions</div></nav>
+      <section>
+        <h3>Chambers</h3>
+        <p>A chamber is a set of views the app has grown beside the conversation, in every Journey and every persona. Turn a chamber on to see its views in every place, or off to keep only the conversation.</p>
+        <div class="card">
+          <h3>Field Chamber</h3>
+          <p>The views beside every conversation: in a Journey, Field, the files of its folder; Canvas, the drawing its agent keeps; Memory, what Mirror kept from it; and Briefing, the text the agent reads every turn. In a persona, Desk, the files of its desk; Journal, its own record of where it has been with you; and Briefing.</p>
+          <span class="toggle">◆ On</span>
         </div>
-        <div class="section">
-          <h4>How Mirror chooses it</h4>
-          <label>Description</label><div class="field mid">Estrategista: olha as frentes em conjunto, pesa foco contra frentes paralelas e o runway.</div>
-          <p class="note">Mirror chooses a turn's persona by this description.</p>
-          <label>Routing keywords</label><div class="field">estratégia, prioridades, frentes, runway</div>
-          <p class="note">Separated by commas or lines.</p>
-          <div class="foot"><span></span><div class="btns"><span class="btn">Discard</span><span class="btn primary">Save</span></div></div>
-        </div>
-        <div class="section">
-          <h4>Desk</h4>
-          <p class="path">/Users/alissonvale/Mirror Personas/strategist</p>
-          <div class="btns" style="margin-top:8px"><span class="btn">Open desk folder</span><span class="btn">Set up desk again</span></div>
-        </div>
-        <div class="section">
-          <h4>Briefing</h4>
-          <div class="brief"><b>Description</b><br>A Strategist pesa as frentes do Alisson umas contra as outras e contra o runway, e a mesa guarda o
-            retrato desse território e o que o papel produz.<br><br><b>Desk</b><br>agreements.md, journal.md, dossier.md, work/ …</div>
-          <p class="note">Written by the agent at the desk's setup and as it works. Set up desk again brings it up to date.</p>
-        </div>
-        <div class="section">
-          <div class="btns"><span class="btn danger">Delete persona…</span></div>
-          <p class="note">The desk folder is kept.</p>
-        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Frame F -->
+<div>
+  <p class="caption">F. A persona without a desk<small>Writer, in the rehearsal home. Desk, Journal and Briefing each say there is
+  no desk yet and lead to the setup Conversation offers (DS-002); a gone desk is said with its last path. Edit… works without a
+  desk: the prompt and name are the Mirror's persona.</small></p>
+  <div class="app short">
+    <div class="side">
+      <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
+      <div class="p"><i>◇</i>Strategist</div>
+      <div class="p sel"><i>◇</i>Writer</div>
+    </div>
+    <div class="main">
+      <div class="head">
+        <div class="title"><span class="mark">◇</span><div><b>Writer</b><small>No desk yet</small></div></div>
+        <span class="more">⋯</span>
+        <div class="views"><span><em>◌</em>Conversation</span><span class="on"><em>▱</em>Desk</span><span><em>▤</em>Journal</span><span><em>◈</em>Briefing</span></div>
+      </div>
+      <div class="body"><div class="empty">
+        <b>Writer has no desk yet</b>
+        Its desk is a folder of its own, where it keeps its journal, its agreements and its work.<br><br>
+        <span class="btn primary">Start and set up</span>
       </div></div>
     </div>
   </div>

@@ -20,34 +20,37 @@ npm run -s roadmap:check
 npm run -s manual:translations
 ```
 
-What each story adds, as planned:
+What each story adds, in the revision:
 
 | Story | Tests |
 |-------|-------|
-| TS-1 | On temporary folders: the journal read from the recorded desk; no desk, a gone desk and a missing `journal.md` each answered in words; a `journal.md` that is a link out of the desk, an oversized file and a binary file refused as the bounded read refuses them; the answer carries the file's modification time; the command takes only the persona id; `open_persona_desk` refuses when there is no desk or it is gone |
-| TS-2 | The four views in order; the place opens on Conversation; what Journal and Settings show for a desk none, ready and gone; the view remembered per persona for the session; a draft kept across a switch and the unsaved mark; a save refused on a stale reading keeps the draft |
-| TS-3 | Written first: a Journey's altitude switcher and operational views, its view memory's keys, and the dialog opened by a persona's name beside an answer, pinned. After: no persona key reaches `journeyViewMemory`; the dialog keeps its fields and its doors; the place's Prompt no longer opens the dialog |
-| US-1 | The Journal view drawn for each state with the appendix's words (`renderToStaticMarkup`); it reads again when a turn of its persona ends and on Reload; the manual's new question and its Portuguese pair |
-| US-2 | The four tabs; Prompt edits the prompt alone and Save sends only it; Settings saves name, description and keywords together, applies the image at once, shows the desk's folder and its actions, the briefing read only and the deletion's door; the manual's changed and new questions and their pair |
+| TS-1 | On temporary desks: the Field's root resolved from a persona's subject key to the recorded desk; no desk and a gone desk answered in words; an escape from the desk refused; a Journey id resolved through the registry as before; the conversation's link classification resolving a desk file; `open_persona_desk` gone |
+| TS-2 | Labels by place; a persona's views by chamber (off: Conversation alone; on: Conversation, Desk, Journal, Briefing); never Memory or Ariad; the view and the Desk's tree remembered per persona for the session; the drafts gone |
+| TS-3 | Before: a Journey's switcher labels and order, its Field root and its remembered tree, pinned. After: no persona label, view or Desk tree reaches a Journey or the Journey view memory; CR217's dialog keeps its fields, words and doors |
+| US-1 | The Journal's bar with ↻ and without Open desk folder; shown only with the chamber on; the manual's line and its pair |
+| US-2 | The Desk drawn by `JourneyDocumentationBrowser` with the persona's root; its no-desk and gone states with the appendix's words; a desk link from the conversation opening in the Desk |
+| US-3 | The Briefing view from `BriefingDocument` with the persona's words and without the Journey's checks; Edit… in the row menu opening the dialog; Set up desk again… in the header's ⋯; no Prompt or Settings view; `PersonaScreen` as on `main`; the manual's questions and their pair |
+| US-4 | Settings › Chambers with the appendix's words; the persisted id unchanged; a persona's place without a row of views when the chamber is off; the manual's chamber question and its pair |
 
 ## Navigator Validation
 
-Prepared by the agent: the dev app built from the worktree, bound to `~/Mirror Homes/cv015-personas-p2`, the current
-binding kept beside and restored afterwards. The Strategist has a desk there (`~/Mirror Personas/strategist`); one persona
-of the home has none (the agent names which in the turn that asks for validation).
+Prepared by the agent: the dev app built from the worktree, bound to `~/Mirror Homes/cv015-personas-p2` (the binding read
+at launch, so a running `tauri:dev` is closed first), `cv017-ds002` kept beside and restored afterwards. The Strategist has
+a desk there (`~/Mirror Personas/strategist`); Writer has none. The Field Chamber is on, except in step 2.
 
 | Step | The Navigator does | Pass | Fail |
 |---|---|---|---|
-| 1 | Opens the Strategist from the Personas tab | Its place opens on Conversation, with Conversation, Journal, Prompt and Settings beside each other | Fewer views, another order, or a dialog opens |
-| 2 | Opens Journal | The desk's `journal.md` is drawn as the file has it, with the date it changed and the line under the title | Another file, an empty view while the file has lines, or a path the person did not set |
-| 3 | Back in Conversation, tells the Strategist something worth a passage (a decision about Maestro with its reason), waits for the turn to end, opens Journal | The new passage is there without Reload, if the persona wrote one; if it wrote none, Reload shows the file as it is and the turn's last line says nothing was told | The view shows an older file than the disk's |
-| 4 | Opens Prompt, changes a word, opens Settings and returns | The change is still there and the Prompt tab is marked unsaved; Discard brings the prompt back | The change is lost, or saved without Save |
-| 5 | In Settings, changes the description and saves | It is saved; reopening Prompt shows the prompt untouched; the dialog from a name beside an answer shows the new description | The prompt changed, or the save asks for nothing changed |
-| 6 | In Settings, uses Open desk folder | The desk's folder opens in Finder | Another folder, or nothing |
-| 7 | Reads Settings' Briefing | The briefing the agent wrote, read only, with the line saying who writes it | An editor, or a Journey's briefing |
-| 8 | Opens the persona without a desk, its Journal and its Settings | Journal says there is no desk yet with Start and set up; Settings shows Prompt's fields and the desk as none | An error, or Prompt and Settings refused |
-| 9 | Opens a Journey | Its altitudes and views are as before, on the view it was left on | A persona's view, or the Journey's view memory lost |
-| 10 | In a Journey conversation where a persona answered, clicks the persona's name | CR217's dialog opens over the conversation | The app leaves the Journey for the persona's place |
+| 1 | Opens the Strategist from the Personas tab | Conversation, Desk, Journal and Briefing stand where a Journey's views stand, with the Journey's icons, opening on Conversation | Another order, a Prompt or Settings tab, or a dialog opens |
+| 2 | Turns the Field Chamber off in Settings, opens the Strategist and a Journey, turns it back on | Both show their conversation alone, with no row of views; the card says Field Chamber and names the views of both places | The persona keeps its views, or the words still name only Journeys |
+| 3 | Opens Desk, expands `work/`, opens the file there and takes it to the composer | It behaves as a Journey's Field, rooted at the desk | Another folder, an error, or an action missing |
+| 4 | In Conversation, clicks a link the Strategist wrote to a file at its desk (ask it for one if none) | The file opens in the Desk | Nothing, an error, or the Finder only |
+| 5 | Opens Journal | The journal as written, the date it changed, ↻ in the bar and no Open desk folder | A text button, or Open desk folder |
+| 6 | Opens Briefing | The briefing the agent wrote, read only, with ↻ and Set up desk again | An editor, the Journey's checks, or a Journey's briefing |
+| 7 | Right-clicks the Strategist's row and chooses Edit…, changes the description, saves | CR217's dialog, with prompt, name, description, keywords, image and Delete; the save is kept | No Edit…, or a field missing |
+| 8 | Opens Writer's Desk, Journal and Briefing | Each says there is no desk yet and offers Start and set up | An error, or an empty view without words |
+| 9 | Opens a Journey | Its altitudes, views, Field and the tab it was left on are as before | A persona's label or view in a Journey |
+| 10 | Opens the header's ⋯ in the Strategist's place | Set up desk again… where a Journey shows Set up this Journey again… | Missing, or a Journey's words |
+| 11 | In a Journey conversation where a persona answered, clicks the persona's name | CR217's dialog opens over the conversation | The app leaves the Journey |
 
 ## Evidence
 
@@ -79,9 +82,10 @@ Found while building, and what was done:
 Prepared for validation: the dev binding is `~/Mirror Homes/cv015-personas-p2` (the previous one, `cv017-ds002`, kept as
 `runtime-home.v2.json.before-cv015-ds004`). The persona without a desk for step 8 is **Writer**.
 
-**The Navigator's result, 2026-12-22.** Steps 1 to 10 passed in the dev app, the light themes included, after a contrast
+**The Navigator's result, 2026-12-22.** The first round's steps 1 to 10 (their table is in this file at `deaa249d`) passed in the dev app, the light themes included, after a contrast
 fix found on the way (`e528edf9`: the tabs had joined the light themes' white ink for transparent buttons). Using the views,
 the Navigator asked for three changes before the story closes: the Desk should be what a Journey's Field is; the prompt
 belongs in Settings and the briefing deserves its own tab; Journal's Reload should be an icon, and its Open desk folder is
 not needed beside the folder link in the header. They also asked why a Journey is a chamber turned on in Settings and a
-persona is not. The design that answers them is being reorganized before any change; the story stays open.
+persona is not. The revision that answers them, agreed in direction by the Navigator the same day with the chamber named Field Chamber,
+is in [the plan](plan.md) and [the mockup](mockup.html), waiting for approval; the story stays open.

@@ -2,49 +2,45 @@
 
 # CV-015.DS-004.TS-3 - A Journey's Place Stays as It Is
 
-**Status:** 🟠 Implemented on 2026-12-22 (plan and mockup approved the same day) on the branch `cv-015-ds-004-the-personas-views`, waiting for the Navigator's validation
+**Status:** 🔵 In progress: built in the first round on 2026-12-22 and validated; revised the same day after the Navigator's validation, waiting for the Navigator's approval of the revision
 **Type:** Technical Story
 
 ---
 
 ## Technical Story
 
-In order that giving a persona four views takes nothing from a Journey,
-As the app's frontend,
-I want a Journey's altitudes, its view memory and the outside doors to CR217's dialog pinned before any change and fenced after,
-So that the persona's place grows beside the Journey's, not into it.
+In order that a persona's views never move what a Journey shows,
+As the app,
+I want tests that pin a Journey's place before the revision and fence it after,
+So that a Journey keeps its altitudes, its views, its Field and its view memory as they are.
 
 ## Outcome
 
-Written first: tests that pin a Journey's altitude switcher and operational views when no persona is selected, the keys
-`journeyViewMemory` keeps, and the dialog that a persona's name beside an answer opens. After US-2: a fence that no persona
-key reaches `journeyViewMemory`, that the dialog keeps its fields and doors, and that the place's Prompt no longer opens
-it.
+The pins and fences of the first round (`784ba2fc`, `84695055`) stay. New pins, written before any change and green on the
+current code: a Journey's switcher labels and order, its Field rooted at the registered folder and its tree remembered in
+the Journey view memory. New fences after: the switcher's persona labels never reach a Journey; a persona's Desk tree is
+never written to the Journey view memory; CR217's dialog keeps its fields, words and doors.
 
 ## Acceptance Behavior
 
 ```text
-Given a Journey selected
-When its header is drawn
-Then its altitudes and operational views are as before
+Given a Journey with the Field Chamber on
+When its place is drawn after the revision
+Then its views, labels, Field and remembered tree are as pinned before it
 
-Given a persona's name beside an answer in a Journey conversation
-When it is clicked
-Then CR217's dialog opens, before and after this story
-
-Given the persona's views used
-When the Journey view memory is read
-Then it holds only Journey ids
+Given a persona's Desk with folders open
+When the person leaves the place
+Then nothing of it is written to the Journey view memory
 ```
 
 ## Scope
 
-- The pinning tests and the fences.
+- Pins before the revision, fences after.
 
 ## Out Of Scope
 
-- Any change to a Journey's views or to the dialog's behaviour.
+- A Journey's behaviour.
 
 ## Validation
 
-Vitest; the pinning tests fail on no line of today's code.
+Vitest; the Navigator's step 9.
