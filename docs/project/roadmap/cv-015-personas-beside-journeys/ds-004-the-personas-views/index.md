@@ -2,7 +2,7 @@
 
 # CV-015.DS-004 - The Persona's Views
 
-**Status:** 🔵 In progress: the first round was built and validated by the Navigator on 2026-12-22 (steps 1 to 10 passed); revised the same day at their request, with [a new mockup](mockup.html), waiting for the Navigator's approval of the revision
+**Status:** 🔵 In progress: the first round was built and validated by the Navigator on 2026-12-22 (steps 1 to 10 passed); revised the same day at their request, with [a new mockup](mockup.html); the revision approved by the Navigator the same day with corrections to D6, D7 and D10 ([plan](plan.md)), being built
 
 Pulled on 2026-12-22 at the Navigator's word ("Planeje em detalhes a DS-004 da CV-015"), the same day DS-003 closed
 `done`. Planned in [the plan](plan.md), drawn in [the mockup](mockup.html), with [its test guide](test-guide.md). No
@@ -13,11 +13,11 @@ request to the Core: the story needs nothing of it.
 ## Outcome
 
 A persona's place shows the views a Journey's shows, from the same switcher and in the same positions, named for what they
-hold in a Role: Conversation; Desk, the desk's files, drawn by the Field's own browser; Journal, the persona's record; and
-Briefing. One chamber, the Field Chamber, governs both places: off, each shows its conversation alone. The persona is
-changed through the Journey's two doors, Edit… in its row's menu and Set up desk again… in the header's ⋯, which open
-CR217's dialog and the setup. A Journey's place, its Field, its view memory and the dialog's doors stay as they are. A
-persona's Memory comes later (plan, D10).
+hold in a Role: Conversation; Desk, the desk's files, drawn by the Field's own browser; Journal, the persona's record;
+Memory, ready and saying it is coming soon; and Briefing. One chamber, the Field Chamber, governs both places: off, each shows its conversation alone. The persona is
+changed through the Journey's two doors, Edit… on its row's right-click and Set up desk again… in the header's ⋯; one
+form creates and edits a persona, as one creates and edits a Journey. A persona's name beside an answer leads to its place. A Journey's place, its Field, its view memory and the dialog's doors stay as they are. A
+persona's memories are read later (plan, D10).
 
 ## Candidate Stories
 
@@ -26,9 +26,9 @@ persona's Memory comes later (plan, D10).
 | [CV-015.DS-004.TS-1](cv-015-ds-004-ts-1-the-desk-is-read-from-where-the-core-recorded-it/index.md) | The Desk Is Read From Where the Core Recorded It | Technical Story | The journal and every Field command resolve a persona's subject key to the desk the Core recorded; `open_persona_desk` goes | 🔵 In progress |
 | [CV-015.DS-004.TS-2](cv-015-ds-004-ts-2-the-place-draws-the-chambers-views/index.md) | The Place Draws the Chamber's Views | Technical Story | One pure model of the views a place shows by its kind, the chamber and the desk, and the session's memory of a persona's view | 🔵 In progress |
 | [CV-015.DS-004.TS-3](cv-015-ds-004-ts-3-a-journeys-place-stays-as-it-is/index.md) | A Journey's Place Stays as It Is | Technical Story | A Journey's views, Field, view memory and the dialog's doors pinned before the revision and fenced after | 🔵 In progress |
-| [CV-015.DS-004.US-1](cv-015-ds-004-us-1-read-what-a-persona-has-lived-with-me/index.md) | Read What a Persona Has Lived With Me | User Story | The Journal as validated, with ↻ for Reload and no Open desk folder | 🔵 In progress |
+| [CV-015.DS-004.US-1](cv-015-ds-004-us-1-read-what-a-persona-has-lived-with-me/index.md) | Read What a Persona Has Lived With Me | User Story | The Journal as validated, with ↻ for Reload and no Open desk folder; Memory ready and coming soon | 🔵 In progress |
 | [CV-015.DS-004.US-2](cv-015-ds-004-us-2-work-at-a-personas-desk/index.md) | Work at a Persona's Desk | User Story | The Desk is the Field's browser rooted at the desk; a link in the persona's conversation opens there | 🟡 Planned |
-| [CV-015.DS-004.US-3](cv-015-ds-004-us-3-the-briefing-in-view-the-rest-behind-a-door/index.md) | The Briefing in View, the Rest Behind a Door | User Story | Briefing as a view; Edit… and Set up desk again… as the doors; Prompt and Settings removed | 🟡 Planned |
+| [CV-015.DS-004.US-3](cv-015-ds-004-us-3-the-briefing-in-view-the-rest-behind-a-door/index.md) | The Briefing in View, the Rest Behind a Door | User Story | Briefing as a view; Edit… and Set up desk again… as the doors; one form to create and edit; a persona's name leads to its place; Prompt and Settings removed | 🟡 Planned |
 | [CV-015.DS-004.US-4](cv-015-ds-004-us-4-one-field-chamber-for-journeys-and-personas/index.md) | One Field Chamber for Journeys and Personas | User Story | Settings names the Field Chamber, and its switch governs a persona's place as a Journey's | 🟡 Planned |
 
 ## Order

@@ -2,7 +2,7 @@
 
 # CV-015.DS-004.TS-3 - A Journey's Place Stays as It Is
 
-**Status:** 🔵 In progress: built in the first round on 2026-12-22 and validated; revised the same day after the Navigator's validation, waiting for the Navigator's approval of the revision
+**Status:** 🔵 In progress: built in the first round on 2026-12-22 and validated; its revision approved by the Navigator the same day
 **Type:** Technical Story
 
 ---

@@ -5,20 +5,26 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** revised on 2026-12-22 after the Navigator's validation of the first round, with [a new mockup](mockup.html),
-waiting for the Navigator's approval of the revision. The Navigator agreed with its grammar and with the administration as
-a door, named the chamber "Field Chamber" and left a persona's Memory for later ("Concordo com a gramática e com a
-administração como porta. Revise o plano e o mockup da DS-004 nessa direção, com a Memory da persona para depois do pedido
-ao Core. O nome da câmara pode ser “Field Chamber”."). The seven stories are traceable work packages of this one plan;
-the Navigator validates at the end of the story, not after each one.
+**Status:** approved by the Navigator on 2026-12-22 with corrections to D6, D7 and D10, written into the decisions below
+("Aprovo a revisão da DS-004 como proposta. Pode implementar. Sobre as decisões: D1 a D5 -> ok. D6 -> a porta para o
+settings deve ser semelhante ao "Edit Journey" de uma jornada. Acessível via click com a direita na sidebar. Assim como na
+journey, vamos usar o mesmo form para criar ou editar uma persona. D7 -> clique no nome da persona nas conversas da journey
+deve abrir a conversa com a persona (ou o último lugar/tab em que o usuário esteve no ambito da persona, ou seja, é o
+equivalente a clicar no icone da persona na sidebar). D8,D9 -> ok. D10 -> Deixa a aba de memória pronta para quando vierem
+os dados reais do core. Mostre um conteúdo "coming soon" enquanto nao temos os dados. D11, D12 -> ok"). The revision
+followed the Navigator's validation of the first round, with [a new mockup](mockup.html): they agreed with its grammar and
+with the administration as a door, named the chamber "Field Chamber" and left a persona's Memory for later. The seven
+stories are traceable work packages of this one plan; the Navigator validates at the end of the story, not after each one.
 
 ## Delivery Story
 
 The Persona's Views. A persona's place shows the views a Journey's shows, in the same positions and from the same
 switcher, each named for what it holds in a Role: Conversation; Desk, the files of the persona's desk, where a Journey has
-its Field; Journal, the persona's own record, where a Journey has its Canvas; and Briefing. Journeys and personas are
+its Field; Journal, the persona's own record, where a Journey has its Canvas; Memory, ready and saying it is coming soon;
+and Briefing. Journeys and personas are
 places the person goes to; a chamber is the set of views that grows in every place beside the conversation, turned on or
-off in Settings for all of them. The persona itself is changed through a door, as a Journey is, never in a view.
+off in Settings for all of them. The persona itself is changed through a door, as a Journey is, never in a view: one
+form creates and edits it, as one form creates and edits a Journey.
 
 ## Pull
 
@@ -32,10 +38,11 @@ Settings and a persona is not? This revision answers both, and the Navigator agr
 ## Objective
 
 In the dev app bound to the rehearsal home `~/Mirror Homes/cv015-personas-p2`, with the Field Chamber on, the person opens
-the Strategist and finds Conversation, Desk, Journal and Briefing in the row where a Journey shows Conversation, Field,
+the Strategist and finds Conversation, Desk, Journal, Memory and Briefing in the row where a Journey shows Conversation, Field,
 Canvas, Memory and Briefing; browses its desk exactly as a Journey's Field, takes a file to the composer and opens a desk
-file named in the conversation; reads the journal and the briefing; changes the prompt, name or keywords through the row's
-Edit…; sets the desk up again from the header's ⋯. With the Field Chamber off, a persona's place, like a Journey's, shows
+file named in the conversation; reads the journal and the briefing; sees that Memory is coming soon; changes the prompt, name or keywords through the
+right-click Edit…, in the form that ＋ opens to create one; clicks a persona's name in a Journey's conversation and lands
+in its place; sets the desk up again from the header's ⋯. With the Field Chamber off, a persona's place, like a Journey's, shows
 the conversation alone. Settings says what a chamber is in words that hold for both places.
 
 ## Child Work Packages
@@ -61,11 +68,12 @@ a different kind of thing.
 | Conversation | Conversation | Conversation | nothing |
 | Field | Field, the Journey's working folder | Desk, the persona's desk folder | only the root; one browser draws both |
 | Record | Canvas, the drawn state of a project with an arc | Journal, the dated account of a Role without one | the kind of document, on purpose |
-| Memory | Memory, what Mirror kept about the Journey | Memory, what Mirror learned with this persona, in any Journey (later, D10) | only the filter |
+| Memory | Memory, what Mirror kept about the Journey | Memory, what Mirror learned with this persona, in any Journey; coming soon until its data is read (D10) | only the filter |
 | Briefing | Briefing | Briefing | nothing |
 
 Administration is not a position: it is a door. A Journey is changed through Edit… in its row's menu and set up again from
-its header's ⋯; a persona is changed and set up again through the same two doors. Ariad, a Journey's method, has no
+its header's ⋯; a persona is changed and set up again through the same two doors. One form creates and edits a Journey;
+one form creates and edits a persona. Ariad, a Journey's method, has no
 position in a persona's place: the method serves projects with an arc, and a Role has none.
 
 ## Prepare
@@ -105,12 +113,12 @@ What stays of it, what changes and what goes is D9.
   "The Journey's views beside its conversation: Field, …". The code's comment already says the Journey is the field
   where chambers grow, not one of them. The manual does not mention chambers yet (RS040 is unreleased).
 - **A Journey's Memory is read by the app's host, not by the Core.** `listJourneyMemories` (`mirror-host/host.mjs`) reads
-  the home's database read only, `WHERE journey = ?`. A persona's Memory would be the same read by `persona` (D10).
+  the home's database read only, `WHERE journey = ?`. A persona's Memory may be the same read by `persona`, if the memories record it (D10).
 
 ## Decisions to Confirm Before Implementation
 
 1. **D1, the grammar above.** Journeys and personas are places; a chamber grows in every place. The persona's place draws
-   the Journey's `OperationalWorkspaceSwitcher`, with the labels of the place: Conversation, Desk, Journal, Briefing, in
+   the Journey's `OperationalWorkspaceSwitcher`, with the labels of the place: Conversation, Desk, Journal, Memory, Briefing, in
    the Journey's order and with the Journey's icons for each position, so the position reads at a glance.
    `PersonaPlaceViews` goes. The place opens on Conversation.
 2. **D2, one Field Chamber.** Settings › Chambers names it **Field Chamber** and says what it holds in both places (the
@@ -129,13 +137,17 @@ What stays of it, what changes and what goes is D9.
 5. **D5, the Briefing has its own view.** Drawn by `BriefingDocument`, read only, with ↻, the line saying the agent writes
    it, and the Set up again action reading Set up desk again, which does what the row's menu does. The Journey's briefing
    check (its Status, Stage and language findings) is not drawn for a persona: those findings are a Journey's.
-6. **D6, the administration is a door, the Journey's two.** The persona's row menu gains Edit…, which opens CR217's
-   dialog, unchanged: name, description, prompt, routing keywords, image and Delete. The header's ⋯ shows Set up desk
-   again… where a Journey's shows Set up this Journey again…. A persona's name beside an answer still opens the dialog. No
-   Prompt or Settings view.
-7. **D7, the doors keep their place.** A persona's name beside an answer, in a Journey's conversation or in the place,
-   opens the dialog over the conversation, so a Journey's conversation is never left to read a persona. Creation stays the
-   dialog it is.
+6. **D6, the administration is a door, the Journey's two (corrected by the Navigator).** Right-clicking a persona's row
+   offers Edit…, as right-clicking a Journey offers Edit Journey…, and it opens the persona's form. One form creates and
+   edits a persona, as one form creates and edits a Journey: CR217's edit and CR222's creation become one dialog with two
+   modes. Both carry name, id, description, prompt and routing keywords; creating, the id is typed and the image waits for
+   the persona to exist; editing, the id is read only with a note saying why, and the image and Delete are there. The
+   Personas tab's ＋ opens it to create. The header's ⋯ shows Set up desk again… where a Journey's shows Set up this
+   Journey again…. No Prompt or Settings view.
+7. **D7, a persona's name is a way to its place (corrected by the Navigator).** A persona's name beside an answer, in a
+   Journey's conversation, opens the persona's place on the view it was last on in the session (Conversation at a
+   launch), exactly as clicking its row in the sidebar does. The form is reached only through Edit…. A name whose persona
+   is no longer in Mirror stays a name, with nothing to open.
 8. **D8, the view is remembered for the session only.** Returning to a persona while the app is open shows the view it was
    on and, in the Desk, the folders it had open; a launch opens on Conversation. Nothing of a persona is written to the
    Journey view memory or to any file (TS-3's fence, kept).
@@ -143,14 +155,15 @@ What stays of it, what changes and what goes is D9.
    lightened (D4); TS-3's pins and fences; the tabs' ink fix, which moves with the switcher. Changed: TS-2's model, which
    loses the four views and the drafts and gains the labels by place and the gate by chamber and desk. Removed:
    `PersonaPlaceViews`, `PersonaPlaceEditor.tsx` (Prompt and Settings), the drafts and their stale-save words,
-   `open_persona_desk` (no view uses it), and the split of `PersonaScreen` into shared fields, which returns to its form on
-   `main` since the dialog is again its only frame; CR224's test returns with it. The manual's two questions written for
+   `open_persona_desk` (no view uses it), and the split of `PersonaScreen` into fields shared with the views; the dialog
+   becomes the one form of D6, which creates and edits, and CR224's test returns to its form on `main`. The manual's two questions written for
    Prompt and Settings are rewritten. New commits on the same branch; the history keeps both rounds.
-10. **D10, a persona's Memory comes later.** It takes the Memory position when it exists, as the Navigator decided.
-    Finding for that decision: it needs no request to the Core, because the Journey's Memory is read by the app's own host
-    (`listJourneyMemories`), and a persona's would be the same read filtered by `persona`. It can be its own Change Request
-    or a story added here; the Navigator chooses.
-11. **D11, nothing else.** No Core change. No Ariad and no Canvas for a persona. No edit of the journal, the briefing,
+10. **D10, a persona's Memory is ready and coming soon (corrected by the Navigator).** The Memory position stands in a
+    persona's place now, under the Field Chamber, and says it is coming soon until the data of what Mirror learned with
+    that persona is read; reading it is later work. Finding for that work: the Journey's Memory is read by the app's own
+    host (`listJourneyMemories`), so a persona's may be the same read filtered by `persona`, if the memories record the
+    persona; this is to be confirmed with the Core when the data is asked for.
+11. **D11, nothing else.** No Core change. No Ariad and no Canvas for a persona; no read of a persona's memories. No edit of the journal, the briefing,
     `agreements.md` or `dossier.md` from the app (the Desk previews them as the Field previews any file). The Working
     Agreement's end-of-turn words are not changed here (the thin journal found in the first plan stays a separate
     question).
@@ -164,7 +177,8 @@ What stays of it, what changes and what goes is D9.
 - The pure model: labels by place, the views shown by chamber and desk, the session's memory of the view and the Desk's
   tree (TS-2).
 - Fences: a Journey's place, its Field, its view memory and the dialog's doors as before (TS-3).
-- Journal lightened (US-1); the Desk view (US-2); the Briefing view and the two doors, Prompt and Settings removed (US-3);
+- Journal lightened and Memory coming soon (US-1); the Desk view (US-2); the Briefing view, the two doors, one form to
+  create and edit, a persona's name leading to its place, Prompt and Settings removed (US-3);
   the Field Chamber's words and its gate on a persona's place (US-4).
 - The manual: `docs/manual/guide/personas.md` and its pair rewritten for the new views and doors; a chamber question
   where the manual speaks of Settings, and its pair (US-1 to US-4).
@@ -172,9 +186,9 @@ What stays of it, what changes and what goes is D9.
 ## Non-Goals
 
 - Any change in the Mirror Core, the persona's record or the desk's starting files.
-- A persona's Memory (D10), Ariad or Canvas.
+- Reading a persona's memories (D10), Ariad or Canvas.
 - A switch per view in Settings (CR393 keeps it for later), a second chamber.
-- The dialog's own fields, words or behaviour.
+- The persona's fields themselves, beyond joining creation and edit in one form.
 - The Working Agreement's words.
 
 ## Acceptance Behavior
@@ -182,7 +196,7 @@ What stays of it, what changes and what goes is D9.
 ```text
 Given the Field Chamber on and the Strategist with a desk
 When the person opens its place
-Then Conversation, Desk, Journal and Briefing stand where a Journey's views stand, opening on Conversation
+Then Conversation, Desk, Journal, Memory and Briefing stand where a Journey's views stand, opening on Conversation
 
 Given the Field Chamber off
 When the person opens the Strategist, then a Journey
@@ -200,9 +214,17 @@ Given the Strategist's Journal
 When the person looks at its bar
 Then it has the ↻ icon and no Open desk folder
 
-Given the Strategist's row menu
+Given the Strategist's row, right-clicked
 When the person chooses Edit…
-Then CR217's dialog opens with the prompt, name, description, keywords, image and Delete
+Then the persona's form opens to edit, the one ＋ opens to create, with its id read only, the image and Delete
+
+Given the Strategist's Memory
+When the person opens it
+Then it says it is coming soon
+
+Given a Journey conversation where the Strategist answered
+When the person clicks its name beside the answer
+Then the Strategist's place opens on the view it was last on
 
 Given a persona with no desk
 When the person opens its Desk, Journal or Briefing
@@ -246,7 +268,7 @@ launch.
 Stop and ask the Navigator if: the suites are not green before the revision starts; the dev app is found bound to the
 production home; any step would write outside the rehearsal home, the worktree or a test's temporary folder; the Field
 cannot be rooted at a desk without changing how a Journey's root resolves; the switcher cannot draw a persona's labels
-without changing a Journey's; the dialog cannot keep its fields and doors; a departure from the mockup is needed; or the
+without changing a Journey's; creation and edit cannot share one form without losing a field; a departure from the mockup is needed; or the
 scope no longer fits what is found.
 
 ## Approval Gate
@@ -266,7 +288,14 @@ display name.
 ### The views
 
 A Journey: `Conversation` · `Field` · `Canvas` · `Memory` · `Briefing` (unchanged). A persona: `Conversation` · `Desk` ·
-`Journal` · `Briefing`.
+`Journal` · `Memory` · `Briefing`.
+
+### Memory
+
+| Where | Words |
+|---|---|
+| Title and line | `Memory` · `Coming soon` |
+| Body | `What Mirror learns with <Name>, in any Journey, will be here.` |
 
 ### Desk
 
@@ -300,8 +329,18 @@ The Field's own words, with these where the root is named:
 
 | Where | Words |
 |---|---|
-| Row menu | `Open` · `Edit…` · `Set up desk again` · `Delete…` |
+| Row menu (right-click) | `Open` · `Edit…` · `Set up desk again` · `Delete…` |
 | Header ⋯ | `Chapters…` · `Set up desk again…` · `Reset agent context…` |
+
+### The form, to create and to edit
+
+| Where | Words |
+|---|---|
+| Title | `New persona` creating; `<Name>` editing; eyebrow `Persona` |
+| Id | `Id`; creating, `Cannot be changed once the persona is created.`; editing, read only, `The id is this persona's id in Mirror. Its Conversation and memories are kept under it, so it cannot be changed here.` |
+| Image | creating, `An image can be chosen once the persona is created.`; editing, CR218's control as it is |
+| Actions | creating, `Cancel` · `Create persona`; editing, `Delete persona…` · `Close`/`Discard` · `Save` |
+| Other fields | as they are today: `Name`, `Description`, `Prompt`, `Routing keywords` and their notes |
 
 ### Settings › Chambers
 
@@ -314,11 +353,13 @@ The Field's own words, with these where the root is named:
 
 - **How do I talk with a persona?** (rewritten) Open the Personas tab and choose a persona. Its place opens on
   Conversation, the one conversation that persona keeps with you, apart from every Journey. With the Field Chamber on,
-  Desk, Journal and Briefing stand beside it, where a Journey shows Field, Canvas, Memory and Briefing.
+  Desk, Journal, Memory and Briefing stand beside it, where a Journey shows Field, Canvas, Memory and Briefing. A persona's
+Memory says it is coming soon.
 - **What is a persona's journal?** (kept, one line changed) Its Reload is the ↻ icon, and the desk's folder opens from the
   link under the persona's name.
 - **Where do I change a persona's prompt, name or desk?** (rewritten) Right-click the persona's row and choose Edit…: the
-  prompt, name, description, routing keywords and image are there, and Delete. Its name beside an answer opens the same.
+  prompt, name, description, routing keywords and image are there, and Delete. It is the same form ＋ opens to create a
+  persona. A persona's name beside an answer in a Journey takes you to its place.
   Set up desk again is in the row's menu, in the ⋯ menu above the conversation and in its Briefing.
 - **What is a chamber?** (new, where the manual speaks of Settings) Journeys and personas are where you go; a chamber is
   what you see there. The Field Chamber holds the views beside the conversation in every place. With it off, every

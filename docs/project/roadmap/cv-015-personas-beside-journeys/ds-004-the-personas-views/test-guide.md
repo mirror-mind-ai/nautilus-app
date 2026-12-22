@@ -25,11 +25,11 @@ What each story adds, in the revision:
 | Story | Tests |
 |-------|-------|
 | TS-1 | On temporary desks: the Field's root resolved from a persona's subject key to the recorded desk; no desk and a gone desk answered in words; an escape from the desk refused; a Journey id resolved through the registry as before; the conversation's link classification resolving a desk file; `open_persona_desk` gone |
-| TS-2 | Labels by place; a persona's views by chamber (off: Conversation alone; on: Conversation, Desk, Journal, Briefing); never Memory or Ariad; the view and the Desk's tree remembered per persona for the session; the drafts gone |
+| TS-2 | Labels by place; a persona's views by chamber (off: Conversation alone; on: Conversation, Desk, Journal, Memory, Briefing); never Ariad; the view and the Desk's tree remembered per persona for the session; the drafts gone |
 | TS-3 | Before: a Journey's switcher labels and order, its Field root and its remembered tree, pinned. After: no persona label, view or Desk tree reaches a Journey or the Journey view memory; CR217's dialog keeps its fields, words and doors |
-| US-1 | The Journal's bar with ↻ and without Open desk folder; shown only with the chamber on; the manual's line and its pair |
+| US-1 | The Journal's bar with ↻ and without Open desk folder; shown only with the chamber on; Memory saying it is coming soon with the appendix's words; the manual's line and its pair |
 | US-2 | The Desk drawn by `JourneyDocumentationBrowser` with the persona's root; its no-desk and gone states with the appendix's words; a desk link from the conversation opening in the Desk |
-| US-3 | The Briefing view from `BriefingDocument` with the persona's words and without the Journey's checks; Edit… in the row menu opening the dialog; Set up desk again… in the header's ⋯; no Prompt or Settings view; `PersonaScreen` as on `main`; the manual's questions and their pair |
+| US-3 | The Briefing view from `BriefingDocument` with the persona's words and without the Journey's checks; Edit… on the row's right-click opening the form to edit; ＋ opening the same form to create; the id read only when editing; Set up desk again… in the header's ⋯; a persona's name beside an answer selecting its place on its last view; no Prompt or Settings view; the manual's questions and their pair |
 | US-4 | Settings › Chambers with the appendix's words; the persisted id unchanged; a persona's place without a row of views when the chamber is off; the manual's chamber question and its pair |
 
 ## Navigator Validation
@@ -40,17 +40,18 @@ a desk there (`~/Mirror Personas/strategist`); Writer has none. The Field Chambe
 
 | Step | The Navigator does | Pass | Fail |
 |---|---|---|---|
-| 1 | Opens the Strategist from the Personas tab | Conversation, Desk, Journal and Briefing stand where a Journey's views stand, with the Journey's icons, opening on Conversation | Another order, a Prompt or Settings tab, or a dialog opens |
+| 1 | Opens the Strategist from the Personas tab | Conversation, Desk, Journal, Memory and Briefing stand where a Journey's views stand, with the Journey's icons, opening on Conversation | Another order, a Prompt or Settings tab, or a dialog opens |
 | 2 | Turns the Field Chamber off in Settings, opens the Strategist and a Journey, turns it back on | Both show their conversation alone, with no row of views; the card says Field Chamber and names the views of both places | The persona keeps its views, or the words still name only Journeys |
 | 3 | Opens Desk, expands `work/`, opens the file there and takes it to the composer | It behaves as a Journey's Field, rooted at the desk | Another folder, an error, or an action missing |
 | 4 | In Conversation, clicks a link the Strategist wrote to a file at its desk (ask it for one if none) | The file opens in the Desk | Nothing, an error, or the Finder only |
 | 5 | Opens Journal | The journal as written, the date it changed, ↻ in the bar and no Open desk folder | A text button, or Open desk folder |
 | 6 | Opens Briefing | The briefing the agent wrote, read only, with ↻ and Set up desk again | An editor, the Journey's checks, or a Journey's briefing |
-| 7 | Right-clicks the Strategist's row and chooses Edit…, changes the description, saves | CR217's dialog, with prompt, name, description, keywords, image and Delete; the save is kept | No Edit…, or a field missing |
+| 7 | Right-clicks the Strategist's row and chooses Edit…, changes the description, saves; then clicks ＋ in the Personas tab and cancels | The persona's form, with the id read only, prompt, name, description, keywords, image and Delete; the save is kept; ＋ opens the same form to create, the id typed, the image waiting | No Edit…, a field missing, or two different forms |
 | 8 | Opens Writer's Desk, Journal and Briefing | Each says there is no desk yet and offers Start and set up | An error, or an empty view without words |
 | 9 | Opens a Journey | Its altitudes, views, Field and the tab it was left on are as before | A persona's label or view in a Journey |
 | 10 | Opens the header's ⋯ in the Strategist's place | Set up desk again… where a Journey shows Set up this Journey again… | Missing, or a Journey's words |
-| 11 | In a Journey conversation where a persona answered, clicks the persona's name | CR217's dialog opens over the conversation | The app leaves the Journey |
+| 11 | Leaves the Strategist on Journal, opens a Journey conversation where the Strategist answered, clicks its name beside the answer | The Strategist's place opens on Journal, as its row in the sidebar would | A dialog opens, or the place opens on another view |
+| 12 | Opens the Strategist's Memory | It says it is coming soon: what Mirror learns with Strategist, in any Journey, will be here | An error, or a Journey's memories |
 
 ## Evidence
 

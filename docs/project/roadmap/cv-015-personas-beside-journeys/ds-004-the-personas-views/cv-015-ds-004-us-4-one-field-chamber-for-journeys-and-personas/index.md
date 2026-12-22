@@ -2,7 +2,7 @@
 
 # CV-015.DS-004.US-4 - One Field Chamber for Journeys and Personas
 
-**Status:** 🟡 Planned on 2026-12-22 in the revision after the Navigator's validation, waiting for the Navigator's approval
+**Status:** 🟡 Planned: revision approved by the Navigator on 2026-12-22 with corrections to D6, D7 and D10
 **Type:** User Story
 
 ---
