@@ -12130,7 +12130,7 @@ body.is-resizing-sidebar .app-shell { transition: none; }
   width: 100%;
 }
 
-/* CV-015.DS-004: a persona's own views, Desk's absence, Journal and Memory, in one reading column. */
+/* CV-015.DS-004: a persona's own views, Desk's absence, Journal and Memory, across the tab's width as the Briefing's are. */
 .persona-view-surface {
   display: flex;
   flex: 1 1 auto;
@@ -12144,8 +12144,6 @@ body.is-resizing-sidebar .app-shell { transition: none; }
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  margin: 0 auto;
-  max-width: 760px;
   min-width: 0;
   width: 100%;
 }

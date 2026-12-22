@@ -104,3 +104,13 @@ describe("a persona's Memory", () => {
     expect(appSource).toMatch(/const memorySurfaceSelected = !selectedPersonaId && /);
   });
 });
+
+describe("the Journal fills its tab", () => {
+  it("has no width cap on its column, as the Briefing's has none", () => {
+    // @ts-expect-error Vitest runs in Node; production code has no Node dependency.
+    const css = (require("node:fs").readFileSync(new URL("../styles/app.css", import.meta.url), "utf8")) as string;
+    const rule = css.slice(css.indexOf(".persona-view-column {"), css.indexOf("}", css.indexOf(".persona-view-column {")));
+    expect(rule).not.toContain("max-width");
+    expect(rule).not.toContain("margin: 0 auto");
+  });
+});
