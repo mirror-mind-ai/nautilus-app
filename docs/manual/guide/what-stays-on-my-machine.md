@@ -53,12 +53,12 @@ identifier. For the release app the identifier is `ai.mirrormind.nautilus`, and 
 
 - macOS: `~/Library/Application Support/ai.mirrormind.nautilus/`
 - Linux: `~/.local/share/ai.mirrormind.nautilus/`
+- Windows: `%APPDATA%\ai.mirrormind.nautilus\`, in the roaming application data under your user folder
 
 Inside it, `homes/<home id>/` holds one folder per Mirror home the app has bound, and in it the state of your Journeys'
 Conversations, in folders such as `pi-sessions/`, `journey-threads/` and `dedicated-journey-conversations/`.
 
-This manual does not give the Windows path, because it has not been read on a Windows machine. And the folders named here are
-where the app keeps its state, not a statement of which one is the only record of what was said.
+The folders named here are where the app keeps its state, not a statement of which one is the only record of what was said.
 
 ## What is a Mirror home, and why does the app show "Create your Mirror"?
 
