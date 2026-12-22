@@ -1,6 +1,16 @@
 ---
 covers:
   - src/app/PersonaPlaceHeader.tsx
+  - src/app/PersonaJournalView.tsx
+  - src/app/PersonaDeskView.tsx
+  - src/app/PersonaMemoryView.tsx
+  - src/app/OperationalWorkspaceSwitcher.tsx
+  - src/app/PersonaBriefingView.tsx
+  - src/app/PersonaContextMenu.tsx
+  - src/app/personaOpener.ts
+  - src/app/PersonaScreen.tsx
+  - src/domain/personaPlace.ts
+  - src/domain/personaJournal.ts
   - src/app/PersonaSidebarSection.tsx
   - src/app/PersonaDeletionDialog.tsx
   - src/app/PersonaDeskSetup.tsx
@@ -24,9 +34,24 @@ covers:
 ## How do I talk with a persona?
 
 Open the **Personas** tab in the sidebar and choose a persona. Its place opens on **Conversation**, the one conversation that
-persona keeps with you, apart from every Journey. **Prompt** opens the persona's prompt, which you can read and edit. A persona
-a Journey's conversation calls on while you talk there is a different thing: it answers inside that Journey and never gets a
-place or a desk of its own.
+persona keeps with you, apart from every Journey. With the Field Chamber on (Settings, **Chambers**), **Desk**, **Journal**,
+**Memory** and **Briefing** stand beside it, where a Journey shows Field, Canvas, Memory and Briefing; coming back to a persona
+while the app is open shows the view you left it on. With the chamber off, the place shows the conversation alone. A persona's
+**Memory** says it is coming soon: what the Mirror learns with that persona, in any Journey, will be shown there. A persona a Journey's conversation calls on while you talk there is a
+different thing: it answers inside that Journey and never gets a place or a desk of its own. Its name beside an answer takes you
+to that persona's place, on the view you last left it on, as its row in the Personas tab does; a persona no longer in Mirror
+stays a name.
+
+## Where do I change a persona's prompt, name or desk?
+
+Right-click the persona's row and choose **Edit…** (or press the keyboard's menu key on the row), as **Edit Journey…** opens a
+Journey's form. The image, the name, the description and routing keywords the Mirror chooses the persona by, and the prompt are
+there, with **Delete persona…**, which keeps the folder. It is the same form **＋** opens to create a persona; editing, it shows
+the persona's id and does not let it change, since its conversation and memories are kept under it. The image is kept at once;
+the rest is kept with **Save**.
+
+The briefing the agent wrote is in the persona's **Briefing** view, to read, with its ↻ and **Set up desk again**; it is not
+edited there. The desk's folder opens from the link under the persona's name.
 
 ## What is a persona's desk?
 
@@ -34,6 +59,17 @@ A desk is a plain folder on your computer where a persona works with you: its ag
 what it knows about your territory, and the work it makes. It is the persona's standing office, the way a Journey's folder is the
 Journey's. A persona's turn always runs at its desk, so a persona with no desk cannot answer yet: its place shows the setup
 screen instead of the conversation.
+
+Choose **Desk** in its place to see the desk's files as a Journey's **Field** shows its folder: the tree, the preview, opening a
+file or its folder, copying a path, and taking a file to the composer. A link the persona writes to a file at its desk opens it
+there. With no desk yet, or a desk that is gone, the Desk says so and leads to the setup.
+
+## What is a persona's journal?
+
+The persona's own record of where it has been with you, kept in `journal.md` at its desk and written by the persona at the end of
+a turn when something worth telling happened. Open the persona and choose **Journal**: it shows the file as written, with when it
+last changed, and reads it again when a turn with the persona ends; its ↻ reads it at once, and the folder link under the persona's
+name shows the desk in your file manager. The view does not edit it: to change it, ask the persona. It is not your own journal in the Mirror.
 
 ## How do I set up a desk?
 
@@ -58,7 +94,7 @@ it without changing what is there.
 
 ## How do I set a desk up again?
 
-In the Personas tab, right-click the persona's row (or press the keyboard's menu key on it) and choose **Set up desk again**. The app brings the two sections it owns in the
+Choose **Set up desk again…** in the ⋯ menu above the persona's conversation, or **Set up desk again** in its **Briefing** view, or in the Personas tab right-click the persona's row (or press the keyboard's menu key on it) and choose it there. The app brings the two sections it owns in the
 persona's briefing up to the current version, in the language that briefing already names, and places the setup message in the
 composer. The message can be sent as many times as you like: the agent compares the desk with what a set-up desk holds, adds only
 what is missing and changes nothing else, and says so when nothing was missing. The message is placed only in an empty composer,

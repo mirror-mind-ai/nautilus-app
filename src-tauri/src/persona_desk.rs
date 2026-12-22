@@ -334,6 +334,73 @@ pub(crate) fn persona_desk_state(app: AppHandle, persona: String) -> Result<Valu
     Ok(desk_state(recorded_desk(&read).as_deref(), &profile.mirror_home))
 }
 
+/// CV-015.DS-004.TS-1: the file the Journal view shows, the persona's own record at its desk.
+pub(crate) const JOURNAL_FILE: &str = "journal.md";
+
+/// The journal of the desk the Core recorded, read through the same bounded read as a Journey's documents:
+/// none, gone, missing (a desk without the file), unreadable (refused, with why), or read (the document,
+/// which may itself be unavailable, oversized or not text). Nothing is made.
+pub(crate) fn journal_answer(recorded: Option<&Path>, mirror_home: &Path) -> Value {
+    let Some(desk) = recorded else { return json!({"state": "none"}) };
+    let shown = desk.to_string_lossy();
+    let Ok(folder) = journey_workspace::chosen_folder(desk, mirror_home) else {
+        return json!({"state": "gone", "desk": shown});
+    };
+    if let Err(error) = fs::symlink_metadata(folder.join(JOURNAL_FILE)) {
+        if error.kind() == std::io::ErrorKind::NotFound {
+            return json!({"state": "missing", "desk": shown});
+        }
+    }
+    match crate::read_journey_document_at(&folder, JOURNAL_FILE) {
+        Ok(document) => match serde_json::to_value(document) {
+            Ok(document) => json!({"state": "read", "desk": shown, "document": document}),
+            Err(_) => json!({"state": "unreadable", "desk": shown, "reason": "the journal could not be prepared"}),
+        },
+        Err(reason) => json!({"state": "unreadable", "desk": shown, "reason": reason}),
+    }
+}
+
+/// The recorded desk, only when it is there; with no desk, or one that is gone, why not, in words.
+pub(crate) fn desk_to_open(recorded: Option<&Path>, mirror_home: &Path, name: &str) -> Result<PathBuf, String> {
+    let Some(desk) = recorded else { return Err(format!("{name} has no desk yet.")) };
+    journey_workspace::chosen_folder(desk, mirror_home).map_err(|_| format!("{name}'s desk at {} is not there.", desk.display()))
+}
+
+/// CV-015.DS-004.TS-1, revised: the folder a persona's Desk is drawn from, the desk the Core recorded, for the
+/// Field's own commands under the persona's subject key; `None` for anything else, a Journey reading no persona.
+/// No desk and a gone desk are refused in words, and nothing is made.
+pub(crate) fn desk_root(
+    key: &str,
+    mirror_home: &Path,
+    read_persona: impl FnOnce(&str) -> Result<Value, String>,
+) -> Result<Option<PathBuf>, String> {
+    let Ok(ConversationSubject::Persona(persona_id)) = read_subject(key) else { return Ok(None) };
+    let persona = read_matching(&persona_id, read_persona)?;
+    let name = persona.get("name").and_then(Value::as_str).filter(|name| !name.trim().is_empty()).unwrap_or(&persona_id);
+    desk_to_open(recorded_desk(&persona).as_deref(), mirror_home, name).map(Some)
+}
+
+/// `desk_root` read through the Core, and only for a persona's key: a Journey's Field calls nothing here.
+pub(crate) fn persona_desk_root(app: &AppHandle, key: &str) -> Result<Option<PathBuf>, String> {
+    if !matches!(read_subject(key), Ok(ConversationSubject::Persona(_))) {
+        return Ok(None);
+    }
+    let home = crate::mirror_host_bridge::active_home(app)?;
+    let profile = crate::active_runtime_channel()?;
+    desk_root(key, &profile.mirror_home, |persona| read_persona_in(app, &home, persona))
+}
+
+/// CV-015.DS-004.TS-1: the persona's journal, from the desk the Core recorded; the frontend names no path.
+#[tauri::command(async)]
+pub(crate) fn read_persona_journal(app: AppHandle, persona: String) -> Result<Value, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    checked_persona_id(&persona)?;
+    let home = crate::mirror_host_bridge::active_home(&app)?;
+    let profile = crate::active_runtime_channel()?;
+    let read = read_persona_in(&app, &home, &persona)?;
+    Ok(journal_answer(recorded_desk(&read).as_deref(), &profile.mirror_home))
+}
+
 /// The record the Core is asked to keep: the persona, its desk, and the reading it was set up from.
 pub(crate) fn persona_desk_call(persona_id: &str, desk: &Path, expected_updated_at: &str) -> Value {
     json!({ "persona": persona_id, "deskPath": desk.to_string_lossy(), "expectedUpdatedAt": expected_updated_at })
@@ -845,5 +912,133 @@ mod tests {
         for gone in [concat!("DESKS_", "FOLDER"), concat!("fn ensure", "_desk"), concat!("\"per", "sonas\"")] {
             assert!(!production.contains(gone), "{gone} is still here");
         }
+    }
+
+    /// CV-015.DS-004.TS-1: a desk with its journal, made in a scratch home.
+    fn desk_with(label: &str, journal: Option<&[u8]>) -> (Layout, PathBuf) {
+        let layout = layout(label);
+        let desk = layout.user_home.join("Mirror Personas").join("strategist");
+        fs::create_dir_all(&desk).unwrap();
+        if let Some(bytes) = journal {
+            fs::write(desk.join(JOURNAL_FILE), bytes).unwrap();
+        }
+        (layout, desk)
+    }
+
+    #[test]
+    fn the_journal_is_read_from_the_recorded_desk_with_when_it_changed() {
+        let (layout, desk) = desk_with("journal-read", Some("# Diário\n\n- 2026-12-22: A mesa foi montada.\n".as_bytes()));
+        let answer = journal_answer(Some(&desk), &layout.mirror_home);
+        assert_eq!(answer["state"], "read");
+        assert_eq!(answer["desk"], desk.to_string_lossy().as_ref());
+        assert_eq!(answer["document"]["status"], "ready");
+        assert_eq!(answer["document"]["previewKind"], "markdown");
+        assert_eq!(answer["document"]["content"], "# Diário\n\n- 2026-12-22: A mesa foi montada.\n");
+        assert!(answer["document"]["modifiedAt"].as_u64().unwrap() > 0);
+        let _ = fs::remove_dir_all(&layout.user_home);
+    }
+
+    #[test]
+    fn no_desk_a_gone_desk_and_a_desk_without_its_journal_are_each_said_and_nothing_is_made() {
+        let (layout, desk) = desk_with("journal-states", None);
+        assert_eq!(journal_answer(None, &layout.mirror_home), json!({"state": "none"}));
+        let before = tree(&layout.user_home);
+        assert_eq!(journal_answer(Some(&desk), &layout.mirror_home), json!({"state": "missing", "desk": desk.to_string_lossy()}));
+        let gone = layout.user_home.join("Mirror Personas").join("coach");
+        assert_eq!(journal_answer(Some(&gone), &layout.mirror_home), json!({"state": "gone", "desk": gone.to_string_lossy()}));
+        let inside = layout.mirror_home.join("desk");
+        fs::create_dir_all(&inside).unwrap();
+        assert_eq!(journal_answer(Some(&inside), &layout.mirror_home)["state"], "gone", "a desk is never inside the Mirror home");
+        fs::remove_dir_all(&inside).unwrap();
+        assert_eq!(tree(&layout.user_home), before, "reading made nothing");
+        let _ = fs::remove_dir_all(&layout.user_home);
+    }
+
+    #[test]
+    fn an_oversized_or_unreadable_journal_is_refused_as_the_bounded_read_refuses_it() {
+        let (layout, desk) = desk_with("journal-oversized", Some(&vec![b'a'; 1024 * 1024 + 1]));
+        let answer = journal_answer(Some(&desk), &layout.mirror_home);
+        assert_eq!((answer["state"].as_str(), answer["document"]["status"].as_str(), answer["document"]["reason"].as_str()),
+            (Some("read"), Some("unavailable"), Some("oversized")));
+        fs::write(desk.join(JOURNAL_FILE), [0xff, 0xfe, 0x00, 0x41]).unwrap();
+        assert_eq!(journal_answer(Some(&desk), &layout.mirror_home)["document"]["reason"], "invalid_utf8");
+        let _ = fs::remove_dir_all(&layout.user_home);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_journal_that_links_out_of_the_desk_is_not_read() {
+        let (layout, desk) = desk_with("journal-link", None);
+        let outside = layout.user_home.join("secret.md");
+        fs::write(&outside, "not the persona's").unwrap();
+        std::os::unix::fs::symlink(&outside, desk.join(JOURNAL_FILE)).unwrap();
+        let answer = journal_answer(Some(&desk), &layout.mirror_home);
+        assert_eq!(answer["state"], "unreadable");
+        assert!(answer.get("document").is_none());
+        assert!(!answer.to_string().contains("not the persona's"));
+        let _ = fs::remove_dir_all(&layout.user_home);
+    }
+
+    #[test]
+    fn only_a_desk_that_is_there_is_opened() {
+        let (layout, desk) = desk_with("desk-open", None);
+        assert_eq!(desk_to_open(Some(&desk), &layout.mirror_home, "Strategist").unwrap(), desk);
+        assert_eq!(desk_to_open(None, &layout.mirror_home, "Strategist").unwrap_err(), "Strategist has no desk yet.");
+        let gone = layout.user_home.join("nowhere");
+        assert_eq!(desk_to_open(Some(&gone), &layout.mirror_home, "Strategist").unwrap_err(),
+            format!("Strategist's desk at {} is not there.", gone.display()));
+        let _ = fs::remove_dir_all(&layout.user_home);
+    }
+
+    /// CV-015.DS-004.TS-1, revised: the Desk is the Field rooted at the desk the Core recorded.
+    fn strategist_at(desk: Option<&Path>) -> Value {
+        json!({"id": "strategist", "name": "Strategist", "deskPath": desk.map(|desk| desk.to_string_lossy().into_owned())})
+    }
+
+    #[test]
+    fn a_persona_field_starts_at_its_recorded_desk_and_a_journey_reads_no_persona() {
+        let (layout, desk) = desk_with("field-root", None);
+        let key = persona_subject_key("strategist").unwrap();
+        assert_eq!(desk_root("mirror-desktop", &layout.mirror_home, |_| panic!("a Journey reads no persona")), Ok(None));
+        assert_eq!(desk_root(&key, &layout.mirror_home, |_| Ok(strategist_at(Some(&desk)))), Ok(Some(desk.clone())));
+        let before = tree(&layout.user_home);
+        assert_eq!(desk_root(&key, &layout.mirror_home, |_| Ok(strategist_at(None))).unwrap_err(), "Strategist has no desk yet.");
+        let gone = layout.user_home.join("nowhere");
+        assert_eq!(desk_root(&key, &layout.mirror_home, |_| Ok(strategist_at(Some(&gone)))).unwrap_err(),
+            format!("Strategist's desk at {} is not there.", gone.display()));
+        let inside = layout.mirror_home.join("desk");
+        fs::create_dir_all(&inside).unwrap();
+        assert!(desk_root(&key, &layout.mirror_home, |_| Ok(strategist_at(Some(&inside)))).is_err(), "a desk is never inside the Mirror home");
+        fs::remove_dir_all(&inside).unwrap();
+        assert_eq!(desk_root(&key, &layout.mirror_home, |_| Ok(json!({"id": "writer"}))), Err(PERSONA_UNKNOWN.to_string()));
+        assert_eq!(tree(&layout.user_home), before, "resolving made nothing");
+        let _ = fs::remove_dir_all(&layout.user_home);
+    }
+
+    #[test]
+    fn the_desk_is_listed_and_read_through_the_fields_own_bounded_reads() {
+        let (layout, desk) = desk_with("field-list", Some(b"# Journal\n"));
+        fs::create_dir_all(desk.join("work")).unwrap();
+        fs::write(desk.join("work").join("plano.md"), "# Plano\n").unwrap();
+        fs::write(layout.user_home.join("secret.md"), "not the persona's").unwrap();
+        let key = persona_subject_key("strategist").unwrap();
+        let root = desk_root(&key, &layout.mirror_home, |_| Ok(strategist_at(Some(&desk)))).unwrap().unwrap();
+        let listed = crate::list_journey_documentation_at(&root, None).unwrap();
+        let names: Vec<&str> = listed.items.iter().map(|item| item.name.as_str()).collect();
+        assert!(names.contains(&"journal.md") && names.contains(&"work"), "{names:?}");
+        assert_eq!(crate::read_journey_document_at(&root, "work/plano.md").unwrap().content.as_deref(), Some("# Plano\n"));
+        assert!(crate::read_journey_document_at(&root, "../secret.md").is_err(), "nothing outside the desk is read");
+        let _ = fs::remove_dir_all(&layout.user_home);
+    }
+
+    #[test]
+    fn the_journal_is_reached_by_the_persona_id_alone_and_no_view_opens_the_desk() {
+        let source = include_str!("persona_desk.rs");
+        let production = &source[..source.find("#[cfg(test)]").unwrap()];
+        assert!(production.contains("pub(crate) fn read_persona_journal(app: AppHandle, persona: String) -> Result<Value, String>"));
+        // CV-015.DS-004, revised (D9): the header's folder link opens the desk, so no command of its own does.
+        assert!(!production.contains(concat!("fn open_persona", "_desk(")));
+        let main = include_str!("main.rs");
+        assert!(main.contains("persona_desk::read_persona_journal,") && !main.contains(concat!("persona_desk::open_persona", "_desk,")));
     }
 }

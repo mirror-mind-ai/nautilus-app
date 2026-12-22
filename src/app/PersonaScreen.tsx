@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import {
   draftFromPersona,
   personaChanges,
@@ -52,6 +52,80 @@ function PersonaFields({ draft, onDraft, promptNote }: { draft: PersonaDraft; on
 }
 
 /**
+ * CV-015.DS-004.US-3: one form creates and edits a persona, as one form creates and edits a Journey (D6, as the
+ * Navigator corrected it). The frame draws the same fields in the same order in both modes; what differs is said:
+ * the image waits for a persona to exist, and an id, once Mirror keeps it, is read only.
+ */
+function PersonaFormFrame({
+  ariaLabel,
+  title,
+  saving,
+  onSubmit,
+  onClose,
+  image,
+  name,
+  id,
+  fields,
+  messages,
+  actions,
+}: {
+  ariaLabel: string;
+  title: string;
+  saving: boolean;
+  onSubmit: () => void;
+  onClose: () => void;
+  image: ReactNode;
+  name: { value: string; onChange: (value: string) => void; placeholder?: string; autoFocus?: boolean };
+  id: { value: string; onChange?: (value: string) => void; note: string };
+  fields: { draft: PersonaDraft; onDraft: (draft: PersonaDraft) => void; promptNote: string };
+  messages: ReactNode;
+  actions: ReactNode;
+}) {
+  return (
+    <form
+      className="settings-window journey-admin-dialog persona-screen"
+      role="dialog"
+      aria-modal="true"
+      aria-label={ariaLabel}
+      onSubmit={(event: FormEvent) => {
+        event.preventDefault();
+        onSubmit();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !saving) onClose();
+      }}
+    >
+      <div className="settings-header">
+        <div>
+          <p className="eyebrow">Persona</p>
+          <h2>{title}</h2>
+        </div>
+        <button type="button" aria-label="Close" onClick={onClose} disabled={saving}>×</button>
+      </div>
+      {image}
+      <label>Name<input
+        value={name.value}
+        onChange={(event) => name.onChange(event.target.value)}
+        maxLength={160}
+        {...(name.placeholder ? { placeholder: name.placeholder } : {})}
+        {...(name.autoFocus ? { autoFocus: true } : {})}
+      /></label>
+      <label>Id<input
+        value={id.value}
+        {...(id.onChange ? { onChange: (event: { target: { value: string } }) => id.onChange?.(event.target.value) } : { readOnly: true })}
+        maxLength={80}
+        spellCheck={false}
+        aria-describedby="persona-id-note"
+      /></label>
+      <small id="persona-id-note" className="journey-admin-immutable-note persona-screen-note">{id.note}</small>
+      <PersonaFields {...fields} />
+      {messages}
+      <div className="settings-actions">{actions}</div>
+    </form>
+  );
+}
+
+/**
  * CR217: a persona's name, description, prompt and routing keywords, edited. CR218: its image,
  * applied at once and kept on this device, never in Mirror.
  */
@@ -96,65 +170,57 @@ export function PersonaForm({
   const problem = personaDraftProblem(draft);
   const changed = Object.keys(personaChanges(persona, draft)).length > 0;
   const saving = state === "saving";
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (changed && !problem && !saving) onSave();
-  };
   return (
-    <form
-      className="settings-window journey-admin-dialog persona-screen"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Persona"
-      onSubmit={submit}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && !saving) onClose();
+    <PersonaFormFrame
+      ariaLabel="Persona"
+      title={label}
+      saving={saving}
+      onSubmit={() => {
+        if (changed && !problem && !saving) onSave();
       }}
-    >
-      <div className="settings-header">
-        <div>
-          <p className="eyebrow">Persona</p>
-          <h2>{persona.name ?? persona.id}</h2>
+      onClose={onClose}
+      image={<>
+        <div className="persona-image-control" style={colour}>
+          <span className={`persona-image-preview${displayedImage ? " has-image" : ""}`}>
+            {displayedImage ? <img src={displayedImage} alt={`The image of ${label}`} /> : <span aria-hidden="true">◇</span>}
+          </span>
+          <div className="persona-image-actions">
+            <button type="button" className="secondary-button" onClick={onChooseImage} disabled={imageBusy}>
+              {imageBusy ? "Importing…" : image ? "Replace image…" : "Choose image…"}
+            </button>
+            <button type="button" className="secondary-button" onClick={onRemoveImage} disabled={imageBusy || !image}>Remove image</button>
+            <small className="journey-admin-immutable-note">Kept on this device, not in Mirror. Saved as soon as you choose it, apart from the Save below.</small>
+          </div>
         </div>
-        <button type="button" aria-label="Close" onClick={onClose} disabled={saving}>×</button>
-      </div>
-      <div className="persona-image-control" style={colour}>
-        <span className={`persona-image-preview${displayedImage ? " has-image" : ""}`}>
-          {displayedImage ? <img src={displayedImage} alt={`The image of ${label}`} /> : <span aria-hidden="true">◇</span>}
-        </span>
-        <div className="persona-image-actions">
-          <button type="button" className="secondary-button" onClick={onChooseImage} disabled={imageBusy}>
-            {imageBusy ? "Importing…" : image ? "Replace image…" : "Choose image…"}
-          </button>
-          <button type="button" className="secondary-button" onClick={onRemoveImage} disabled={imageBusy || !image}>Remove image</button>
-          <small className="journey-admin-immutable-note">Kept on this device, not in Mirror. Saved as soon as you choose it, apart from the Save below.</small>
-        </div>
-      </div>
-      {onChooseMedal ? <div className="persona-medal-choice">
-        <small className="journey-admin-immutable-note">Built-in medals · choose one to replace this persona's image.</small>
-        <div className="persona-medal-gallery" role="group" aria-label="Built-in persona medals">
-        {MEDAL_IDS.map((id) => <button key={id} type="button" disabled={imageBusy} title={id.replaceAll("-", " ")}
-          aria-label={`Choose ${id.replaceAll("-", " ").replace(/\b\w/g, (letter) => letter.toUpperCase())} medal`}
-          onClick={() => onChooseMedal(id)}><img src={builtInPersonaMedal(id)} alt="" /></button>)}
-        </div>
-      </div> : null}
-      {imageMessage ? <p className="settings-error" role="alert">{imageMessage}</p> : null}
-      {imageSaved && !imageMessage ? <p className="persona-image-saved" role="status">Image saved.</p> : null}
-      <label>Name<input value={draft.name} onChange={(event) => onDraft({ ...draft, name: event.target.value })} maxLength={160} placeholder={persona.id} /></label>
-      <PersonaFields
-        draft={draft}
-        onDraft={onDraft}
-        promptNote="A changed prompt reaches each Conversation the next time this persona speaks there, open ones included."
-      />
-      {problem ? <p className="settings-error">{problem}</p> : null}
-      {state === "error" && message ? <p className="settings-error" role="alert">{message}</p> : null}
-      {state === "saved" ? <p className="journey-admin-immutable-note" role="status">Saved.</p> : null}
-      <div className="settings-actions">
+        {onChooseMedal ? <div className="persona-medal-choice">
+          <small className="journey-admin-immutable-note">Built-in medals · choose one to replace this persona's image.</small>
+          <div className="persona-medal-gallery" role="group" aria-label="Built-in persona medals">
+          {MEDAL_IDS.map((id) => <button key={id} type="button" disabled={imageBusy} title={id.replaceAll("-", " ")}
+            aria-label={`Choose ${id.replaceAll("-", " ").replace(/\b\w/g, (letter) => letter.toUpperCase())} medal`}
+            onClick={() => onChooseMedal(id)}><img src={builtInPersonaMedal(id)} alt="" /></button>)}
+          </div>
+        </div> : null}
+        {imageMessage ? <p className="settings-error" role="alert">{imageMessage}</p> : null}
+        {imageSaved && !imageMessage ? <p className="persona-image-saved" role="status">Image saved.</p> : null}
+      </>}
+      name={{ value: draft.name, onChange: (name) => onDraft({ ...draft, name }), placeholder: persona.id }}
+      id={{ value: persona.id, note: "The id is this persona's id in Mirror. Its Conversation and memories are kept under it, so it cannot be changed here." }}
+      fields={{
+        draft,
+        onDraft,
+        promptNote: "A changed prompt reaches each Conversation the next time this persona speaks there, open ones included.",
+      }}
+      messages={<>
+        {problem ? <p className="settings-error">{problem}</p> : null}
+        {state === "error" && message ? <p className="settings-error" role="alert">{message}</p> : null}
+        {state === "saved" ? <p className="journey-admin-immutable-note" role="status">Saved.</p> : null}
+      </>}
+      actions={<>
         {onDelete ? <button type="button" className="persona-screen-delete" onClick={onDelete} disabled={saving}>Delete persona…</button> : null}
         <button type="button" onClick={onClose} disabled={saving}>{changed ? "Discard" : "Close"}</button>
         <button type="submit" disabled={!changed || Boolean(problem) || saving}>{saving ? "Saving…" : "Save"}</button>
-      </div>
-    </form>
+      </>}
+    />
   );
 }
 
@@ -302,50 +368,32 @@ export function NewPersonaForm({
   const problem = personaCreationProblem(draft);
   const saving = state === "saving";
   const touched = Boolean(draft.name || draft.id || draft.prompt);
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!problem && !saving) onCreate();
-  };
   return (
-    <form
-      className="settings-window journey-admin-dialog persona-screen"
-      role="dialog"
-      aria-modal="true"
-      aria-label="New persona"
-      onSubmit={submit}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && !saving) onClose();
+    <PersonaFormFrame
+      ariaLabel="New persona"
+      title="New persona"
+      saving={saving}
+      onSubmit={() => {
+        if (!problem && !saving) onCreate();
       }}
-    >
-      <div className="settings-header">
-        <div>
-          <p className="eyebrow">Persona</p>
-          <h2>New persona</h2>
-        </div>
-        <button type="button" aria-label="Close" onClick={onClose} disabled={saving}>×</button>
-      </div>
-      <small className="journey-admin-immutable-note">An image can be chosen once the persona is created.</small>
-      <label>Name<input value={draft.name} onChange={(event) => onDraft(newPersonaDraftWithName(draft, event.target.value))} maxLength={160} autoFocus /></label>
-      <label>Id<input
-        value={draft.id}
-        onChange={(event) => onDraft(newPersonaDraftWithId(draft, event.target.value))}
-        maxLength={80}
-        spellCheck={false}
-        aria-describedby="persona-id-note"
-      /></label>
-      <small id="persona-id-note" className="journey-admin-immutable-note persona-screen-note">Cannot be changed once the persona is created.</small>
-      <PersonaFields
-        draft={draft}
-        onDraft={(fields) => onDraft({ ...draft, ...fields })}
-        promptNote="What the persona is told each time it speaks."
-      />
-      {touched && problem ? <p className="settings-error">{problem}</p> : null}
-      {state === "error" && message ? <p className="settings-error" role="alert">{message}</p> : null}
-      <div className="settings-actions">
+      onClose={onClose}
+      image={<small className="journey-admin-immutable-note">An image can be chosen once the persona is created.</small>}
+      name={{ value: draft.name, onChange: (name) => onDraft(newPersonaDraftWithName(draft, name)), autoFocus: true }}
+      id={{ value: draft.id, onChange: (id) => onDraft(newPersonaDraftWithId(draft, id)), note: "Cannot be changed once the persona is created." }}
+      fields={{
+        draft,
+        onDraft: (fields) => onDraft({ ...draft, ...fields }),
+        promptNote: "What the persona is told each time it speaks.",
+      }}
+      messages={<>
+        {touched && problem ? <p className="settings-error">{problem}</p> : null}
+        {state === "error" && message ? <p className="settings-error" role="alert">{message}</p> : null}
+      </>}
+      actions={<>
         <button type="button" onClick={onClose} disabled={saving}>Cancel</button>
         <button type="submit" disabled={Boolean(problem) || saving}>{saving ? "Creating…" : "Create persona"}</button>
-      </div>
-    </form>
+      </>}
+    />
   );
 }
 

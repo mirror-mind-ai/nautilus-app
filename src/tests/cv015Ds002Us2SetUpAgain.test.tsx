@@ -12,14 +12,14 @@ import { DESK_AGAIN_COMPOSER_NOTE, deskAgainWriteFailure, deskStaysLine } from "
 /** CV-015.DS-002.US-2: set the desk up again, and keep it when the persona goes; the words are the plan's appendix. */
 describe("the row's context menu", () => {
   it("offers Set up desk again beside Delete", () => {
-    const html = renderToStaticMarkup(<PersonaContextMenu personaId="coach" label="Coach" x={10} y={20} returnFocusTo={null} onOpen={() => {}} onSetUpDeskAgain={() => {}} onDelete={() => {}} onDismiss={() => {}} />);
+    const html = renderToStaticMarkup(<PersonaContextMenu personaId="coach" label="Coach" x={10} y={20} returnFocusTo={null} onOpen={() => {}} onEdit={() => {}} onSetUpDeskAgain={() => {}} onDelete={() => {}} onDismiss={() => {}} />);
     expect(html).toMatch(/role="menuitem"[^>]*>Set up desk again<\/button>/);
     expect(html.indexOf("Set up desk again")).toBeLessThan(html.indexOf("Delete persona…"));
     expect(html).toMatch(/danger-menu-item[^>]*>Delete persona…/);
   });
 
   it("floats where the gesture was, like the Journey's menu, and does not sit in the list's flow", () => {
-    const html = renderToStaticMarkup(<PersonaContextMenu personaId="coach" label="Coach" x={120} y={340} returnFocusTo={null} onOpen={() => {}} onSetUpDeskAgain={() => {}} onDelete={() => {}} onDismiss={() => {}} />);
+    const html = renderToStaticMarkup(<PersonaContextMenu personaId="coach" label="Coach" x={120} y={340} returnFocusTo={null} onOpen={() => {}} onEdit={() => {}} onSetUpDeskAgain={() => {}} onDelete={() => {}} onDismiss={() => {}} />);
     expect(html).toContain("journey-item-context-menu");
     expect(html).toContain("left:120px");
     expect(html).toContain("top:340px");

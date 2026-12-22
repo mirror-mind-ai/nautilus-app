@@ -13,6 +13,9 @@ covers:
   - src/app/JourneyLanguageField.tsx
   - src/domain/journeyWorkingAgreement.ts
   - docs/privacy.md
+  - src/app/ChambersSettings.tsx
+  - src/domain/appChambers.ts
+  - src/app/OperationalWorkspaceSwitcher.tsx
   - docs/releases/v0.4.0-alpha.29.md
   - docs/releases/v0.4.0-alpha.36.md
   - docs/releases/v0.4.0-alpha.38.md
@@ -79,3 +82,14 @@ of the starting messages stay in English.
 
 A Journey created before this, or on another device, may have no language kept by the app; its form then says so and leaves its
 briefing as it is.
+
+## What is a chamber?
+
+Journeys and personas are where you go; a chamber is what you see there, a set of views the app has grown beside the
+conversation. There is one, the **Field Chamber**. In a Journey it holds **Field**, the files of its folder; **Canvas**, the
+drawing its agent keeps; **Memory**, what Mirror kept from it; and **Briefing**, the text the agent reads every turn. In a
+persona it holds **Desk**, the files of its desk; **Journal**, its own record of where it has been with you; **Memory**, which
+says it is coming soon; and **Briefing**.
+
+Turn it on or off in Settings, on the **Chambers** tab. It starts off: with it off, every Journey and every persona shows its
+conversation alone.

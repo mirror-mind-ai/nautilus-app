@@ -2872,7 +2872,7 @@ struct JourneyDocumentationTree {
 
 #[derive(Clone, Serialize, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
-struct JourneyDocumentContent {
+pub(crate) struct JourneyDocumentContent {
     status: String,
     relative_path: String,
     preview_kind: String,
@@ -3114,7 +3114,7 @@ fn unavailable_document_content(
     }
 }
 
-fn read_journey_document_at(journey_root: &Path, relative_path: &str) -> Result<JourneyDocumentContent, String> {
+pub(crate) fn read_journey_document_at(journey_root: &Path, relative_path: &str) -> Result<JourneyDocumentContent, String> {
     let workspace_root = bounded_documentation_root(journey_root)?;
     let safe_relative = validate_document_relative_path(relative_path)?;
     let candidate = workspace_root.join(&safe_relative);
@@ -3456,6 +3456,15 @@ fn registered_journey_root(app: &AppHandle, journey_id: &str) -> Result<PathBuf,
         .ok_or_else(|| "The selected Journey has no configured workspace path.".to_string())
 }
 
+/// CV-015.DS-004.TS-1, revised: where the Field's commands start. A persona's subject key is its Desk, the desk
+/// the Core recorded; any other id is a Journey, its registered folder as before. No path comes from the frontend.
+fn field_root(app: &AppHandle, journey_id: &str) -> Result<PathBuf, String> {
+    if let Some(desk) = persona_desk::persona_desk_root(app, journey_id)? {
+        return Ok(desk);
+    }
+    registered_journey_root(app, journey_id)
+}
+
 const PROJECTION_MANIFEST_MAX_BYTES: u64 = 1024 * 1024;
 
 #[derive(Clone, Serialize, Debug, PartialEq)]
@@ -3549,14 +3558,14 @@ fn list_journey_documentation(
     relative_path: Option<String>,
 ) -> Result<JourneyDocumentationTree, String> {
     let _serialized = crate::native_command_serialization::acquire();
-    let journey_root = registered_journey_root(&app, &journey_id)?;
+    let journey_root = field_root(&app, &journey_id)?;
     list_journey_documentation_at(&journey_root, relative_path.as_deref())
 }
 
 #[tauri::command(async)]
 fn read_journey_document(app: AppHandle, journey_id: String, relative_path: String) -> Result<JourneyDocumentContent, String> {
     let _serialized = crate::native_command_serialization::acquire();
-    let journey_root = registered_journey_root(&app, &journey_id)?;
+    let journey_root = field_root(&app, &journey_id)?;
     read_journey_document_at(&journey_root, &relative_path)
 }
 
@@ -3841,7 +3850,7 @@ fn classify_chat_local_reference(
     path: String,
 ) -> Result<ChatLocalReferenceDisposition, String> {
     let _serialized = crate::native_command_serialization::acquire();
-    let journey_root = match registered_journey_root(&app, &journey_id) {
+    let journey_root = match field_root(&app, &journey_id) {
         Ok(root) => root,
         Err(no_root) => {
             let home_directory = if path.trim().starts_with("~/") { current_user_home_directory()? } else { PathBuf::new() };
@@ -3853,14 +3862,14 @@ fn classify_chat_local_reference(
 
 #[tauri::command]
 fn open_journey_document(app: AppHandle, journey_id: String, relative_path: String) -> Result<(), String> {
-    let journey_root = registered_journey_root(&app, &journey_id)?;
+    let journey_root = field_root(&app, &journey_id)?;
     let (path, _) = resolve_journey_document_file_at(&journey_root, &relative_path)?;
     open_path(&path)
 }
 
 #[tauri::command]
 fn open_journey_folder(app: AppHandle, journey_id: String, relative_path: String) -> Result<(), String> {
-    let journey_root = registered_journey_root(&app, &journey_id)?;
+    let journey_root = field_root(&app, &journey_id)?;
     let path = resolve_journey_folder_at(&journey_root, &relative_path)?;
     open_path(&path)
 }
@@ -3876,7 +3885,7 @@ fn resolve_journey_reveal_target_at(journey_root: &Path, relative_path: &str) ->
 
 #[tauri::command]
 fn reveal_journey_artifact(app: AppHandle, journey_id: String, relative_path: String) -> Result<(), String> {
-    let journey_root = registered_journey_root(&app, &journey_id)?;
+    let journey_root = field_root(&app, &journey_id)?;
     let path = resolve_journey_reveal_target_at(&journey_root, &relative_path)?;
     reveal_path(&path)
 }
@@ -11521,7 +11530,7 @@ fn reveal_path(path: &Path) -> Result<(), String> {
         .map_err(|error| format!("Could not reveal the selected Artifact: {}", error))
 }
 
-fn open_path(path: &PathBuf) -> Result<(), String> {
+pub(crate) fn open_path(path: &PathBuf) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     let mut command = {
         let mut command = Command::new("open");
@@ -11740,6 +11749,7 @@ fn main() {
             persona_desk::plan_persona_desk,
             persona_desk::persona_desk_state,
             persona_desk::set_up_persona_desk,
+            persona_desk::read_persona_journal,
             persona_admin::update_persona,
             journey_briefing::read_journey_briefing,
             journey_briefing::write_journey_briefing,
@@ -17709,6 +17719,31 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         let registry = resolve.find("registered_journey_root(app, journey_id)").expect("a Journey's folder from the registry");
         assert!(persona < registry, "{resolve}");
         assert!(resolve.contains("journey_workspace::resolve_journey_workspace(journey_id, registered.as_deref(), &profile.mirror_home, &user_home)"), "{resolve}");
+    }
+
+    /// CV-015.DS-004.TS-1, revised: the Field's commands start from `field_root`, which answers a persona's
+    /// recorded desk before a Journey's registered folder; the Canvas and the projections stay a Journey's.
+    #[test]
+    fn the_fields_commands_start_from_the_desk_for_a_persona_and_the_registry_for_a_journey() {
+        let source = include_str!("main.rs");
+        let production = &source[..source.find("#[cfg(test)]").unwrap()];
+        let body = |signature: &str| {
+            let start = production.find(signature).unwrap_or_else(|| panic!("{signature}"));
+            let end = start + production[start..].find("\n}\n").unwrap();
+            &production[start..end]
+        };
+        let root = body("fn field_root(");
+        let persona = root.find("persona_desk::persona_desk_root(app, journey_id)").expect("the persona's desk");
+        let registry = root.find("registered_journey_root(app, journey_id)").expect("a Journey's folder");
+        assert!(persona < registry, "{root}");
+        for command in ["fn list_journey_documentation(", "fn read_journey_document(", "fn classify_chat_local_reference(",
+            "fn open_journey_document(", "fn open_journey_folder(", "fn reveal_journey_artifact("] {
+            let command = body(command);
+            assert!(command.contains("field_root(&app, &journey_id)") && !command.contains("registered_journey_root("), "{command}");
+        }
+        for journey_only in ["fn read_journey_canvas(", "async fn load_journey_projections("] {
+            assert!(body(journey_only).contains("registered_journey_root(&app, &journey_id)"), "{journey_only}");
+        }
     }
 
     #[test]

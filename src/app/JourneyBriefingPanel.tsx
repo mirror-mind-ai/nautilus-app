@@ -49,7 +49,7 @@ export function JourneyBriefingPanel({ journeyId, briefing, status, error, langu
 // CR156 iteration 3: the briefing rendered in the same viewer as a file, as markdown, with no
 // presence marker and none of the old admitted-context notes. Its content lives in the Journey
 // registry, not in a workspace file, so it is selected from its own entry rather than the tree.
-export function BriefingDocument({ journeyId, briefing, status, error, language, levelLine, setUpAgain }: { journeyId?: string; briefing?: string; status: BriefingReadStatus; error?: string; language?: JourneyLanguage; levelLine?: string; setUpAgain?: BriefingSetUpAgain }) {
+export function BriefingDocument({ journeyId, briefing, status, error, language, levelLine, setUpAgain, emptyText = "This Journey records no briefing text yet." }: { journeyId?: string; briefing?: string; status: BriefingReadStatus; error?: string; language?: JourneyLanguage; levelLine?: string; setUpAgain?: BriefingSetUpAgain; /** CV-015.DS-004.US-3: what an empty briefing says in a persona's place. */ emptyText?: string }) {
   // CR263: the whole content, minus the title, Status and Stage the app shows elsewhere.
   const body = briefing ? briefingBodyOf(briefing) : "";
   return (
@@ -63,24 +63,25 @@ export function BriefingDocument({ journeyId, briefing, status, error, language,
             ? <p className="journey-documentation-briefing-empty" role="alert">Mirror could not give this briefing. {error ?? "Use Reload to try again."}</p>
             : body
               ? <ArtifactMarkdown content={body} />
-              : <p className="journey-documentation-briefing-empty">This Journey records no briefing text yet.</p>}
+              : <p className="journey-documentation-briefing-empty">{emptyText}</p>}
       </div>
     </article>
   );
 }
 
 /** CR375: setting the Journey up again from its briefing, and why it cannot now, when it cannot. */
-export type BriefingSetUpAgain = { onSetUpAgain: () => void; refusal?: string };
+export type BriefingSetUpAgain = { onSetUpAgain: () => void; refusal?: string; /** CV-015.DS-004.US-3: a persona's desk, set up again. */ subject?: "journey" | "desk" };
 
 // CR375 (CV-017.DS-006.US-1): what the gesture does, said before the click, like Start and set up.
-function BriefingSetUpAgainAction({ onSetUpAgain, refusal }: BriefingSetUpAgain) {
+function BriefingSetUpAgainAction({ onSetUpAgain, refusal, subject = "journey" }: BriefingSetUpAgain) {
+  const label = subject === "desk" ? "Set up desk again" : "Set up this Journey again";
   return (
-    <section className="journey-briefing-setup-again" aria-label="Set up this Journey again">
+    <section className="journey-briefing-setup-again" aria-label={label}>
       <p>
         Places the setup message in the composer, brought up to date with this version of Nautilus, for you to read,
-        change and send. The agent compares it with what this Journey already has and changes only what differs.
+        change and send. The agent compares it with what this {subject === "desk" ? "desk" : "Journey"} already has and changes only what differs.
       </p>
-      <button type="button" className="secondary-button" disabled={Boolean(refusal)} onClick={onSetUpAgain}>Set up this Journey again</button>
+      <button type="button" className="secondary-button" disabled={Boolean(refusal)} onClick={onSetUpAgain}>{label}</button>
       {refusal ? <p className="journey-briefing-setup-again-refusal" role="status">{refusal}</p> : null}
     </section>
   );

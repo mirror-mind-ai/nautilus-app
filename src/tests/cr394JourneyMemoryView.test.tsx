@@ -91,7 +91,8 @@ describe("CR394 the view's drawing", () => {
 describe("CR394 how the app is wired to the view", () => {
   it("reads the memory only while the view is shown, and no longer keeps a panel flag", () => {
     expect(appSource).not.toContain("journeyMemoryOpen");
-    expect(appSource).toMatch(/const memorySurfaceSelected = presentedAltitude === "operational"\s*&& presentedOperationalSurface === "memory";/);
+    // CV-015.DS-004: a persona's Memory is its own view, so the Journey's read never runs under a persona's key.
+    expect(appSource).toMatch(/const memorySurfaceSelected = !selectedPersonaId && presentedAltitude === "operational"\s*&& presentedOperationalSurface === "memory";/);
     expect(appSource).toContain("if (!runtimeBindingReady || !selectedJourney || !registryLoaded || !memorySurfaceSelected) return;");
   });
 

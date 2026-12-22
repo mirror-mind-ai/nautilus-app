@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import appSource from "../app/App.tsx?raw";
-import { PersonaPlaceMark, PersonaPlaceViews } from "../app/PersonaPlaceHeader";
+import { PersonaPlaceMark } from "../app/PersonaPlaceHeader";
 import { personaOfSubject, personaSubjectKey } from "../domain/conversationSubject";
 
 const cssSource: string = readFileSync(new URL("../styles/app.css", import.meta.url), "utf8");
@@ -34,18 +34,9 @@ describe("CV-015.DS-001.US-1: the persona's place", () => {
     expect(bare).not.toContain("<img");
   });
 
-  it("offers two views, Conversation selected and Prompt beside it", () => {
-    const html = renderToStaticMarkup(<PersonaPlaceViews personaName="Estrategista" onOpenPrompt={() => undefined} />);
-    expect(html).toContain('role="tablist"');
-    expect(html).toContain('aria-label="Estrategista views"');
-    expect(html).toMatch(/<button[^>]*role="tab"[^>]*aria-selected="true"[^>]*>Conversation<\/button>/);
-    expect(html).toMatch(/<button[^>]*role="tab"[^>]*aria-selected="false"[^>]*>Prompt<\/button>/);
-  });
-
-  it("is drawn with the theme's own text colours", () => {
-    const rules = cssSource.slice(cssSource.indexOf(".persona-place-views"));
-    expect(rules).toContain("var(--ui-text)");
-    expect(rules).toContain("var(--ui-muted)");
+  // CV-015.DS-004, revised: its views are the Journey's own switcher (CV-015.DS-004.US-4), so it has no tabs of its own.
+  it("draws no tabs of its own", () => {
+    expect(cssSource).not.toContain(".persona-place-views");
   });
 });
 
@@ -66,9 +57,10 @@ describe("CV-015.DS-001.US-1: the app opens a persona's conversation on a Journe
     expect(appSource).toMatch(/const selectedPersonaEntry = selectedPersonaId\s*\?/);
   });
 
-  it("shows only the conversation, with the persona's views in place of the altitudes", () => {
-    expect(appSource).toMatch(/const presentedJourneySurface = selectedPersonaId\s*\? PERSONA_PLACE_SURFACE/);
-    expect(appSource).toContain("{selectedPersonaId ? (\n                <PersonaPlaceViews");
+  // CV-015.DS-004, revised: the persona's place draws the Field Chamber's views where a Journey's stand.
+  it("shows the persona's own views in place of the altitudes, decided by the chamber", () => {
+    expect(appSource).toMatch(/const presentedJourneySurface = personaSurface\s*\? \{ altitude: "operational" as const, operationalSurface: personaSurface \}/);
+    expect(appSource).toContain("{selectedPersonaId ? null : (\n              <JourneyAltitudeSwitcher");
     expect(appSource).toContain("const setupOffer = selectedPersonaId ? \"plain\" : journeySetupOffer(");
   });
 
@@ -90,7 +82,8 @@ describe("CV-015.DS-001.US-1: the app opens a persona's conversation on a Journe
     expect(appSource).toContain("if (!runtimeBindingReady || !selectedJourney || !registryLoaded || !levelBriefingWanted || selectedPersonaId) return;");
   });
 
+  // CV-015.DS-004.US-3: the persona's menu sets its desk up again where a Journey's sets the Journey up again.
   it("offers no Journey setup in the persona's menu", () => {
-    expect(appSource).toMatch(/\{selectedPersonaId \? null : \(\s*<button\s*type="button"\s*role="menuitem"\s*onClick=\{\(\) => \{ setJourneyMenuOpen\(false\); void setUpJourneyAgain\(\); \}\}/);
+    expect(appSource).toMatch(/\{selectedPersonaId \? \(\s*<button\s*type="button"\s*role="menuitem"\s*onClick=\{\(\) => \{ setJourneyMenuOpen\(false\); setUpPersonaDeskAgain\(selectedPersonaId\); \}\}/);
   });
 });

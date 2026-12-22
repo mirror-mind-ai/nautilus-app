@@ -1,5 +1,5 @@
 ---
-source: 51a80d86060a826a83ee2bb5362fbe6c8ce50747a9c5d975dde4aac36f615113
+source: 45f748523de7039e6c6882187df570551eaf3195f5a4a0ba54d56e26260c5a8d
 ---
 
 [English](../../guide/settings.md) · Português
@@ -40,3 +40,9 @@ Sim. Abra **Edit Journey…** no menu da Journey e, em **Journey appearance**, e
 No idioma da Journey, desde a alpha.38. O idioma é escolhido no formulário da Journey (**Language**, ao criá-la ou em **Edit Journey…**). O Nautilus escreve os próprios textos em inglês e em português do Brasil: uma Journey em português do Brasil os recebe em português, e uma Journey em outro idioma os recebe em inglês, com o idioma dela nomeado para o agente. Os rótulos das mensagens iniciais ficam em inglês.
 
 Uma Journey criada antes disso, ou em outro aparelho, pode não ter idioma guardado pelo app; o formulário dela então diz isso e deixa o briefing como está.
+
+## O que é uma câmara?
+
+Journeys e personas são para onde você vai; uma câmara é o que você vê lá, um conjunto de vistas que o app fez crescer ao lado da conversa. Existe uma, a **Field Chamber**. Numa Journey ela reúne **Field**, os arquivos da pasta dela; **Canvas**, o desenho que o agente dela mantém; **Memory**, o que o Mirror guardou dela; e **Briefing**, o texto que o agente lê a cada turno. Numa persona ela reúne **Desk**, os arquivos da mesa dela; **Journal**, o registro dela própria de por onde andou com você; **Memory**, que diz que vem em breve; e **Briefing**.
+
+Ligue ou desligue a câmara em Settings, na aba **Chambers**. Ela começa desligada: assim, cada Journey e cada persona mostra só a sua conversa.

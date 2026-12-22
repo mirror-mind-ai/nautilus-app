@@ -1,5 +1,5 @@
 ---
-source: 4235818ea7c168eef0ef8827118f55d6327d912d7e8cc100dc5cd6e8e53e2805
+source: f14222b432230d8daf7f0b8b00ad71accb3f2fc88d41949d4958a23e084b5142
 ---
 
 [English](../../guide/personas.md) · Português
@@ -8,11 +8,23 @@ source: 4235818ea7c168eef0ef8827118f55d6327d912d7e8cc100dc5cd6e8e53e2805
 
 ## Como converso com uma persona?
 
-Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a única conversa que essa persona mantém com você, separada de qualquer Journey. **Prompt** abre o prompt da persona, que você pode ler e editar. Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios.
+Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a única conversa que essa persona mantém com você, separada de qualquer Journey. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona diz que vem em breve: ali vai aparecer o que o Mirror aprende com essa persona, em qualquer Journey. Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta leva você ao lugar dessa persona, na vista em que você a deixou por último, como a linha dela na aba Personas faz; uma persona que não está mais no Mirror fica só como nome.
+
+## Onde mudo o prompt, o nome ou a mesa de uma persona?
+
+Na aba Personas, clique com o botão direito na linha da persona e escolha **Edit…** (ou aperte a tecla de menu do teclado na linha), como **Edit Journey…** abre o formulário de uma Journey. Ali ficam a imagem, o nome, a descrição e as palavras-chave pelas quais o Mirror escolhe a persona, e o prompt, com **Delete persona…**, que mantém a pasta. É o mesmo formulário que o **＋** abre para criar uma persona; ao editar, ele mostra o id da persona e não deixa mudá-lo, porque a conversa e as memórias dela ficam guardadas sob ele. A imagem é guardada na hora; o resto, com **Save**.
+
+O briefing que o agente escreveu fica na vista **Briefing** da persona, para ler, com o ↻ dela e **Set up desk again**; ali ele não é editado. A pasta da mesa abre pelo link sob o nome da persona.
 
 ## O que é a mesa de uma persona?
 
 Uma mesa é uma pasta comum no seu computador onde uma persona trabalha com você: os acordos dela com você, o seu diário, o seu dossiê do que ela sabe do seu território e o trabalho que ela faz. É o escritório permanente da persona, como a pasta de uma Journey é a da Journey. O turno de uma persona sempre roda na mesa dela, então uma persona sem mesa ainda não pode responder: o lugar dela mostra a tela de configuração no lugar da conversa.
+
+Escolha **Desk** no lugar dela para ver os arquivos da mesa como o **Field** de uma Journey mostra a pasta dela: a árvore, a prévia, abrir um arquivo ou a pasta dele, copiar um caminho e levar um arquivo ao composer. Um link que a persona escreve para um arquivo da mesa o abre ali. Sem mesa ainda, ou com uma mesa que sumiu, a Desk diz isso e leva à configuração.
+
+## O que é o diário de uma persona?
+
+É o registro próprio da persona de onde ela esteve com você, guardado em `journal.md` na mesa dela e escrito pela própria persona ao fim de um turno em que algo valeu ser contado. Abra a persona e escolha **Journal**: a vista mostra o arquivo como foi escrito, com a última vez em que mudou, e o lê de novo quando termina um turno com a persona; o ↻ dela o lê na hora, e o link da pasta sob o nome da persona mostra a mesa no gerenciador de arquivos. A vista não o edita: para mudá-lo, peça à persona. Não é o seu próprio diário no Mirror.
 
 ## Como monto uma mesa?
 
@@ -27,7 +39,7 @@ Se a mesa foi criada mas o briefing não pôde ser escrito, a tela diz isso, e p
 
 ## Como monto a mesa de novo?
 
-Na aba Personas, clique com o botão direito na linha da persona (ou aperte a tecla de menu do teclado nela) e escolha **Set up desk again**. O app leva as duas seções que ele mantém no briefing da persona à versão atual, no idioma que o próprio briefing já nomeia, e coloca a mensagem de configuração no composer. A mensagem pode ser enviada quantas vezes você quiser: o agente compara a mesa com o que uma mesa montada guarda, acrescenta só o que falta e não muda mais nada, e diz isso quando nada faltava. A mensagem só é colocada num composer vazio, nunca sobre as suas palavras, e o app diz por quê quando não consegue.
+Escolha **Set up desk again…** no menu ⋯ acima da conversa da persona, ou **Set up desk again** na vista **Briefing** dela, ou na aba Personas clique com o botão direito na linha da persona (ou aperte a tecla de menu do teclado nela) e escolha ali. O app leva as duas seções que ele mantém no briefing da persona à versão atual, no idioma que o próprio briefing já nomeia, e coloca a mensagem de configuração no composer. A mensagem pode ser enviada quantas vezes você quiser: o agente compara a mesa com o que uma mesa montada guarda, acrescenta só o que falta e não muda mais nada, e diz isso quando nada faltava. A mensagem só é colocada num composer vazio, nunca sobre as suas palavras, e o app diz por quê quando não consegue.
 
 ## Onde a mesa fica guardada, e o que acontece quando apago a persona?
 

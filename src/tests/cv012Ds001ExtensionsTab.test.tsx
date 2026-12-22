@@ -49,7 +49,8 @@ describe("CV-012.DS-001 the tabs beside Conversation, through the Journey Chambe
 
   it("are wired to the person's chambers, and the Canvas is read only while it is shown", () => {
     expect(appSource).toContain("normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, chambers)");
-    expect(appSource).toMatch(/<OperationalWorkspaceSwitcher[\s\S]{0,200}chambers=\{chambers\}/);
-    expect(appSource).toMatch(/const canvasSurfaceSelected = presentedAltitude === "operational"\s*&& presentedOperationalSurface === "canvas";/);
+    expect(appSource).toMatch(/<OperationalWorkspaceSwitcher[\s\S]{0,600}chambers=\{chambers\}/);
+    // CV-015.DS-004: a persona's place draws its own view in the Canvas's position, so the flag is a Journey's.
+    expect(appSource).toMatch(/const canvasSurfaceSelected = !selectedPersonaId && presentedAltitude === "operational"\s*&& presentedOperationalSurface === "canvas";/);
   });
 });
