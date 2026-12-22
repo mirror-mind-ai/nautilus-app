@@ -1,5 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+// @ts-expect-error Vitest runs in Node; production code has no Node dependency.
+import { readFileSync } from "node:fs";
 import appSource from "../app/App.tsx?raw";
 import speechSource from "../app/Speech.tsx?raw";
 import { PersonaForm } from "../app/PersonaScreen";
@@ -102,5 +104,12 @@ describe("the persona's views stay out of a Journey's", () => {
 
   it("no longer open the dialog from the place's own tabs", () => {
     expect(appSource).not.toContain("onOpenPrompt");
+  });
+
+  it("keep their own ink in the light themes, where a transparent button is painted white unless it opts out", () => {
+    // @ts-expect-error Vitest runs in Node
+    const css = readFileSync(new URL("../styles/app.css", import.meta.url), "utf8") as string;
+    const white = css.slice(css.indexOf(') :where(button:not(.secondary-button'), css.indexOf("{", css.indexOf(') :where(button:not(.secondary-button')));
+    expect(white).toContain(".persona-place-view,");
   });
 });
