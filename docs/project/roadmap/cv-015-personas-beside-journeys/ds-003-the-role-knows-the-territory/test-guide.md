@@ -97,4 +97,18 @@ Recorded on 2026-12-22, in a clean environment with a throwaway `HOME`, from the
   previous one is kept as `runtime-home.v2.json.before-cv015-ds003`.
 - **Not seen by the agent:** the app running, the panorama in an answer, a learning run. Those are the Navigator's steps.
 
-The Navigator's result for each step is recorded here after validation.
+**The Navigator's result, 2026-12-22.** Steps 1 to 4 passed in the dev app, with the panorama read from the Strategist's
+Pi transcript (full on the first turn, absent on the unchanged second, revised on the third, none in the Maestro Journey's).
+Step 2 passed with a reservation: the Strategist neither said the subject belongs to no Journey nor asked where it belongs;
+it named Personal Growth as the nearest and left the decision to the person. Step 5 was observed up to the learning run
+itself: the pass selected the Strategist's and the Maestro's conversations after the Core's 30 idle minutes and called the
+extractor, which answered nothing for messages that held nothing to keep. **Steps 6 to 8 were not observed**: no memory
+was created, so the Memory view's persona name, the way back to the persona's place, the filing under a Journey from the
+panorama, the absence of a memory in a wrong Journey and the unchanged Journey memory were seen only in the tests (the
+panel, the target and the label on fakes; the learning pass's selection on the real host). The Navigator, not waiting
+another half hour, accepted the story as validated **with the reservation that the real creation of a memory from a
+persona's conversation is still to be observed**, which they will do in production after the Core's release and the
+official pin. The corrected step 5 stays in this guide for that observation: a decision with its reason and a personal
+commitment said to a persona, then half an hour of quiet.
+
+

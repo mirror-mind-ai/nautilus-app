@@ -48,6 +48,14 @@ from (D6); each memory's Journey chosen from the list, or none (D7); the way bac
 (D8); the manual (D9); the Core's delivery as RS014, merged without a release (D10); and the branch
 (D11).
 
+## Open Reservation
+
+Validated by the Navigator on 2026-12-22 with one reservation: no memory was created in the dev run, so a memory born
+in a persona's conversation, filed under a Journey from the panorama and shown in that Journey's Memory view with the
+persona's name and the way back, has not been observed. It is to be observed in production after the Core's release and
+the official pin (the corrected step 5 of the test guide is the way). The story is not closed: closing it, and the merges
+of the app branch `cv-015-ds-003-the-territory` and the Core's `rs014-the-territory`, wait for the Navigator's word.
+
 ## Done Condition
 
 In the dev app on the dev pin, bound to the rehearsal home with the Journeys the agent prepared, the
