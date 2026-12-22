@@ -2,6 +2,8 @@
 covers:
   - src/app/PersonaPlaceHeader.tsx
   - src/app/PersonaJournalView.tsx
+  - src/app/PersonaDeskView.tsx
+  - src/app/OperationalWorkspaceSwitcher.tsx
   - src/app/PersonaPlaceEditor.tsx
   - src/app/PersonaScreen.tsx
   - src/domain/personaPlace.ts
@@ -29,8 +31,9 @@ covers:
 ## How do I talk with a persona?
 
 Open the **Personas** tab in the sidebar and choose a persona. Its place opens on **Conversation**, the one conversation that
-persona keeps with you, apart from every Journey. Beside it are **Journal**, **Prompt** and **Settings**; coming back to a persona
-while the app is open shows the view you left it on. A persona a Journey's conversation calls on while you talk there is a
+persona keeps with you, apart from every Journey. With the Field Chamber on (Settings, **Chambers**), **Desk**, **Journal**,
+**Memory** and **Briefing** stand beside it, where a Journey shows Field, Canvas, Memory and Briefing; coming back to a persona
+while the app is open shows the view you left it on. With the chamber off, the place shows the conversation alone. A persona a Journey's conversation calls on while you talk there is a
 different thing: it answers inside that Journey and never gets a place or a desk of its own. Its name beside an answer opens the
 persona in a dialog, so you stay in the Journey.
 
@@ -49,6 +52,10 @@ A desk is a plain folder on your computer where a persona works with you: its ag
 what it knows about your territory, and the work it makes. It is the persona's standing office, the way a Journey's folder is the
 Journey's. A persona's turn always runs at its desk, so a persona with no desk cannot answer yet: its place shows the setup
 screen instead of the conversation.
+
+Choose **Desk** in its place to see the desk's files as a Journey's **Field** shows its folder: the tree, the preview, opening a
+file or its folder, copying a path, and taking a file to the composer. A link the persona writes to a file at its desk opens it
+there. With no desk yet, or a desk that is gone, the Desk says so and leads to the setup.
 
 ## What is a persona's journal?
 

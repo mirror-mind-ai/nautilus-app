@@ -1,5 +1,5 @@
 ---
-source: 47a3c0206cf038f63e61432bec99bcff61afcce8de4d98ec71b2ece2e7ca08fa
+source: 60b8651ef9ad0a30e8eeff76f68c0ba2b3da0e45073c4db691b5504b226bc5cc
 ---
 
 [English](../../guide/personas.md) · Português
@@ -8,7 +8,7 @@ source: 47a3c0206cf038f63e61432bec99bcff61afcce8de4d98ec71b2ece2e7ca08fa
 
 ## Como converso com uma persona?
 
-Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a única conversa que essa persona mantém com você, separada de qualquer Journey. Ao lado ficam **Journal**, **Prompt** e **Settings**; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta abre a persona num diálogo, para você continuar na Journey.
+Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a única conversa que essa persona mantém com você, separada de qualquer Journey. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta abre a persona num diálogo, para você continuar na Journey.
 
 ## Onde mudo o prompt, o nome ou a mesa de uma persona?
 
@@ -17,6 +17,8 @@ No lugar dela. **Prompt** guarda só o prompt. **Settings** guarda a imagem, o n
 ## O que é a mesa de uma persona?
 
 Uma mesa é uma pasta comum no seu computador onde uma persona trabalha com você: os acordos dela com você, o seu diário, o seu dossiê do que ela sabe do seu território e o trabalho que ela faz. É o escritório permanente da persona, como a pasta de uma Journey é a da Journey. O turno de uma persona sempre roda na mesa dela, então uma persona sem mesa ainda não pode responder: o lugar dela mostra a tela de configuração no lugar da conversa.
+
+Escolha **Desk** no lugar dela para ver os arquivos da mesa como o **Field** de uma Journey mostra a pasta dela: a árvore, a prévia, abrir um arquivo ou a pasta dele, copiar um caminho e levar um arquivo ao composer. Um link que a persona escreve para um arquivo da mesa o abre ali. Sem mesa ainda, ou com uma mesa que sumiu, a Desk diz isso e leva à configuração.
 
 ## O que é o diário de uma persona?
 

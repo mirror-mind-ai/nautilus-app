@@ -745,11 +745,14 @@ import { PersonaPlaceMark } from "./PersonaPlaceHeader";
 import { PersonaDeskSetup } from "./PersonaDeskSetup";
 import { openPersonaDesk, personaDeskState, readPersonaBriefing, readPersonaJournal, writePersonaBriefing } from "./personaDeskStorage";
 import { PersonaJournalView, type PersonaJournalReading } from "./PersonaJournalView";
+import { PersonaDeskAbsent } from "./PersonaDeskView";
 import {
   deskSectionOf,
   EMPTY_PERSONA_PLACE_MEMORY,
   isPersonaSurface,
+  personaFieldOf,
   personaSurfaceToPresent,
+  rememberPersonaField,
   rememberPersonaSurface,
   type PersonaSurface,
 } from "../domain/personaPlace";
@@ -906,6 +909,11 @@ export function App({ model }: AppProps) {
   const previousJourneyRef = useRef<string | undefined>(undefined);
   const rememberFieldView = useCallback((journeyId: string, field: RememberedFieldView) => {
     setJourneyViewMemory((current) => rememberJourneyView(current, journeyId, { field }));
+  }, []);
+  // CV-015.DS-004.US-2: a persona's Desk tree, kept with its view for the session only, never in the file above.
+  const rememberDeskView = useCallback((key: string, field: RememberedFieldView) => {
+    const personaId = personaOfSubject(key);
+    if (personaId) setPersonaPlaceMemory((current) => rememberPersonaField(current, personaId, field));
   }, []);
   const [artifactNavigationRequest, setArtifactNavigationRequest] = useState<{
     journeyId: string;
@@ -1911,6 +1919,15 @@ export function App({ model }: AppProps) {
   // CV-015.DS-002.US-1: a persona's turn runs at its desk, so its place shows the setup surface, not the
   // conversation and its composer, until the Core records a desk the disk has.
   const personaDeskGateNow = selectedPersonaId ? personaDeskGate(personaDesks[selectedPersonaId] ?? { status: "loading" }) : "open";
+  // CV-015.DS-004.US-2: what the Desk knows of the desk, and its folder while it is there, for the path bar and
+  // for a file taken to the composer. The native side resolves the same desk again for every Field command.
+  const selectedPersonaDesk = selectedPersonaId ? personaDesks[selectedPersonaId] : undefined;
+  const selectedPersonaDeskFolder = selectedPersonaDesk?.status === "read" && selectedPersonaDesk.state.state === "ready"
+    ? selectedPersonaDesk.state.desk
+    : undefined;
+  const selectedFieldFolder = selectedPersonaId ? selectedPersonaDeskFolder : selectedJourneyItem?.projectPath;
+  const personaDeskFolderRef = useRef(selectedPersonaDeskFolder);
+  personaDeskFolderRef.current = selectedPersonaDeskFolder;
 
   // CV-015.DS-004.US-1: the persona's journal, read when its view opens, again when a turn of the persona
   // ends (the runtime is no longer busy), and on Reload. What was read stays shown while a turn runs.
@@ -7265,7 +7282,9 @@ export function App({ model }: AppProps) {
 
   const handleChatLocalPath = useCallback(async (path: string) => {
     const ownerJourneyId = selectedJourneyRef.current;
-    const ownerBasePath = findJourneyById(journeyRegistry, ownerJourneyId)?.projectPath;
+    // CV-015.DS-004.US-2: in a persona's conversation, a desk file opens in its Desk, as a Journey's in its Field.
+    const ownerPersonaId = personaOfSubject(ownerJourneyId);
+    const ownerBasePath = ownerPersonaId ? personaDeskFolderRef.current : findJourneyById(journeyRegistry, ownerJourneyId)?.projectPath;
     setLocalReferenceError(undefined);
     try {
       const disposition = await classifyChatLocalReference(ownerJourneyId, path);
@@ -7273,8 +7292,11 @@ export function App({ model }: AppProps) {
       // CV-012.DS-001, CR393: with the Field not shown there is no surface to show it in, so the
       // document opens outside the app like any other local reference.
       if (disposition.kind === "journey_document" && isJourneyChamberViewShown(chambersRef.current, "artifacts")) {
-        setSelectedAltitude("operational");
-        setSelectedOperationalSurface("artifacts");
+        if (ownerPersonaId) showPersonaView(ownerPersonaId, "artifacts");
+        else {
+          setSelectedAltitude("operational");
+          setSelectedOperationalSurface("artifacts");
+        }
         setArtifactNavigationRequest({
           journeyId: ownerJourneyId,
           relativePath: disposition.relativePath,
@@ -7289,7 +7311,7 @@ export function App({ model }: AppProps) {
         setLocalReferenceError(error instanceof Error ? error.message : String(error));
       }
     }
-  }, [journeyRegistry]);
+  }, [journeyRegistry, showPersonaView]);
 
   function revealConversationEnd() {
     chatAutoFollowRef.current = nextConversationAutoFollow(
@@ -7304,15 +7326,18 @@ export function App({ model }: AppProps) {
   // as a dropped file is, by its whole path, and the Conversation is shown so the person sees it
   // there. The tree's menu has already said when the Composer would refuse it.
   function takeFieldFileToComposer(relativePath: string) {
-    const whole = documentationLocation(selectedJourneyItem?.projectPath, relativePath, homeDirectory).full;
+    const whole = documentationLocation(selectedFieldFolder, relativePath, homeDirectory).full;
     if (!whole) return;
     showConversation();
     void attachDroppedFiles([whole]);
   }
 
   function showConversation() {
-    setSelectedAltitude("operational");
-    setSelectedOperationalSurface("chat");
+    if (selectedPersonaId) showPersonaView(selectedPersonaId, "chat");
+    else {
+      setSelectedAltitude("operational");
+      setSelectedOperationalSurface("chat");
+    }
     revealConversationEnd();
   }
 
@@ -8948,6 +8973,51 @@ export function App({ model }: AppProps) {
                 ? undefined
                 : current)}
           />
+        ) : null}
+        {/* CV-015.DS-004.US-2: the Desk, the Field's own browser at the desk the Core recorded. */}
+        {selectedPersonaId && personaSurface === "artifacts" ? (
+          selectedPersonaDesk?.status === "read" && selectedPersonaDesk.state.state !== "ready" ? (
+            <PersonaDeskAbsent
+              personaName={selectedJourneyItem.name}
+              desk={selectedPersonaDesk.state.state === "none" ? { state: "none" } : { state: "gone", desk: selectedPersonaDesk.state.desk }}
+              onSetUp={() => showPersonaView(selectedPersonaId, "chat")}
+            />
+          ) : selectedPersonaDeskFolder ? (
+            <JourneyDocumentationBrowser
+              key={selectedPersonaId}
+              journeyId={selectedJourneyItem.id}
+              journeyName={selectedJourneyItem.name}
+              rootLabel={`${selectedJourneyItem.name}'s desk`}
+              workspaceRoot={selectedPersonaDeskFolder}
+              homeDirectory={homeDirectory}
+              storageChannel={runtimeChannel?.channel ?? "checking"}
+              onTakeToComposer={takeFieldFileToComposer}
+              composerRefusal={composerRefusalFor({
+                threadReady: journeyThreadState.kind === "ready",
+                busy: selectedRuntimeBusy,
+                reloading: isJourneyReloading,
+              })}
+              rememberedView={personaFieldOf(personaPlaceMemory, selectedPersonaId)}
+              onViewChange={rememberDeskView}
+              requestedRelativePath={artifactNavigationRequest?.journeyId === selectedJourneyItem.id
+                ? artifactNavigationRequest.relativePath
+                : undefined}
+              requestId={artifactNavigationRequest?.journeyId === selectedJourneyItem.id
+                ? artifactNavigationRequest.requestId
+                : undefined}
+              expandPreviewOnReveal={artifactNavigationRequest?.journeyId === selectedJourneyItem.id
+                ? artifactNavigationRequest.expandPreview
+                : false}
+              onNavigationRequestSettled={(requestId) => setArtifactNavigationRequest((current) =>
+                current?.journeyId === selectedJourneyItem.id && current.requestId === requestId
+                  ? undefined
+                  : current)}
+            />
+          ) : (
+            <section className="persona-view-surface" role="tabpanel" aria-label={`${selectedJourneyItem.name} Desk`}>
+              <div className="persona-view-column"><p className="persona-view-note">Reading {selectedJourneyItem.name}'s desk…</p></div>
+            </section>
+          )
         ) : null}
         {canvasSurfaceSelected ? (
           <JourneyCanvasSurface
