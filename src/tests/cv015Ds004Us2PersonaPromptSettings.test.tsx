@@ -127,8 +127,4 @@ describe("each view sends only what it holds", () => {
     expect(editorSource).toContain("updatePersona(persona.id, persona.updatedAt, settingsChanges(persona, draft))");
   });
 
-  it("is drawn in the place for Prompt and Settings, and Prompt no longer opens the dialog", () => {
-    expect(appSource).toContain('{selectedPersonaId && (personaPlaceView === "prompt" || personaPlaceView === "settings") ? (');
-    expect(appSource).not.toContain("onOpenPrompt={() => openPersona(selectedPersonaId)}");
-  });
 });

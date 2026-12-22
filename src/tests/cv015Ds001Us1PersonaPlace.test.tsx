@@ -67,9 +67,10 @@ describe("CV-015.DS-001.US-1: the app opens a persona's conversation on a Journe
     expect(appSource).toMatch(/const selectedPersonaEntry = selectedPersonaId\s*\?/);
   });
 
-  it("shows only the conversation, with the persona's views in place of the altitudes", () => {
-    expect(appSource).toMatch(/const presentedJourneySurface = selectedPersonaId\s*\? PERSONA_PLACE_SURFACE/);
-    expect(appSource).toContain("{selectedPersonaId ? (\n                <PersonaPlaceViews");
+  // CV-015.DS-004, revised: the persona's place draws the Field Chamber's views where a Journey's stand.
+  it("shows the persona's own views in place of the altitudes, decided by the chamber", () => {
+    expect(appSource).toMatch(/const presentedJourneySurface = personaSurface\s*\? \{ altitude: "operational" as const, operationalSurface: personaSurface \}/);
+    expect(appSource).toContain("{selectedPersonaId ? null : (\n              <JourneyAltitudeSwitcher");
     expect(appSource).toContain("const setupOffer = selectedPersonaId ? \"plain\" : journeySetupOffer(");
   });
 

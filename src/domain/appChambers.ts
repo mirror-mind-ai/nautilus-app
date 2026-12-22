@@ -1,13 +1,15 @@
 /**
- * CR393 (RS040): a chamber is a capacity the app has grown, always of a Journey; the Journey is the
- * field where chambers grow, not one of them. Today there is one, the Journey Chamber, holding the
- * views beside the Conversation. The person turns a whole chamber on or off in Settings › Chambers;
+ * CR393 (RS040): a chamber is a set of views the app has grown beside the conversation; Journeys and
+ * personas are the places where chambers grow, not chambers themselves (CV-015.DS-004.US-4). Today
+ * there is one, the Field Chamber, holding the views beside the Conversation in every place: Field,
+ * Canvas, Memory and Briefing in a Journey; Desk, Journal, Memory and Briefing in a persona. Its stored
+ * id stays `journey`, so no saved preference is migrated. The person turns a whole chamber on or off in Settings › Chambers;
  * underneath, each view keeps a switch of its own, so showing or hiding a single view later is a
  * new control, not a new model. It replaces CV-012.DS-001's two extension switches.
  */
 import type { OperationalSurface } from "../app/OperationalWorkspaceSwitcher";
 
-/** The Journey Chamber's views, in the order of the tab row. Their ids are persisted surface ids. */
+/** The Field Chamber's views, in the order of the tab row. Their ids are persisted surface ids. */
 export const JOURNEY_CHAMBER_VIEWS = ["artifacts", "canvas", "memory", "briefing"] as const satisfies readonly OperationalSurface[];
 
 export type JourneyChamberView = (typeof JOURNEY_CHAMBER_VIEWS)[number];

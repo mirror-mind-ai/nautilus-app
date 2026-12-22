@@ -39,10 +39,11 @@ function dialogMarkup(): string {
 }
 
 describe("a Journey's header stays as it is", () => {
+  // Revised with the plan (2026-12-22): a persona's place now draws the same switcher, named for a Role.
   it("draws the altitudes and the operational views when no persona is selected", () => {
-    expect(appSource).toMatch(/\) : \(\s*<JourneyAltitudeSwitcher\s+value=\{presentedAltitude\}/);
-    expect(appSource).toContain('{presentedAltitude === "operational" && !selectedPersonaId ? (');
-    expect(appSource).toMatch(/!selectedPersonaId \? \(\s*<OperationalWorkspaceSwitcher/);
+    expect(appSource).toMatch(/\{selectedPersonaId \? null : \(\s*<JourneyAltitudeSwitcher\s+value=\{presentedAltitude\}/);
+    expect(appSource).toMatch(/<OperationalWorkspaceSwitcher\s+place=\{selectedPersonaId \? "persona" : "journey"\}/);
+    expect(appSource).toContain("if (!selectedPersonaId) setSelectedOperationalSurface(surface);");
   });
 
   it("presents a Journey's own altitude and surface, never the persona place's", () => {
@@ -78,8 +79,10 @@ describe("where the person was in each Journey is remembered as before", () => {
     const start = appSource.indexOf("Leaving a Journey keeps the tab it was on");
     const effect = appSource.slice(start, appSource.indexOf("}, [selectedJourney, preferencesLoaded]);", start));
     expect(effect).toContain("rememberJourneyView(memory, leaving, {");
-    expect(effect).toContain("altitude: presentedAltitude,");
-    expect(effect).toContain("operationalSurface: presentedOperationalSurface,");
+    // The Journey's own tab, never what a persona's place presents on the render that arrives at it.
+    expect(effect).toContain("altitude: journeyOwnSurface.altitude,");
+    expect(effect).toContain("operationalSurface: journeyOwnSurface.operationalSurface,");
+    expect(appSource).toContain("const journeyOwnSurface = normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, chambers);");
   });
 });
 
@@ -116,9 +119,9 @@ describe("the persona's views stay out of a Journey's", () => {
   });
 
   it("keep the persona's view in its own memory, never written to a file", () => {
-    expect(appSource).toContain("const [personaViewMemory, setPersonaViewMemory] = useState(EMPTY_PERSONA_VIEW_MEMORY);");
-    expect(appSource).not.toMatch(/personaViewMemory[^;\n]*(journeyViewById|savePreferences|persist)/);
-    expect(appSource).not.toMatch(/rememberJourneyView\([^)]*personaPlaceView/);
+    expect(appSource).toContain("const [personaPlaceMemory, setPersonaPlaceMemory] = useState(EMPTY_PERSONA_PLACE_MEMORY);");
+    expect(appSource).not.toMatch(/personaPlaceMemory[^;\n]*(journeyViewById|savePreferences|persist)/);
+    expect(appSource).not.toMatch(/rememberJourneyView\([^)]*personaSurface/);
   });
 
   it("no longer open the dialog from the place's own tabs", () => {

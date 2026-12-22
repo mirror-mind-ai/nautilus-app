@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { isOperationalSurfaceShown } from "./journeySurfaceAvailability";
 import { DEFAULT_APP_CHAMBERS, type AppChambers } from "../domain/appChambers";
+import { isPersonaSurface, personaSurfaceLabel } from "../domain/personaPlace";
 
 export type OperationalSurface = "chat" | "briefing" | "artifacts" | "canvas" | "memory" | "ariad";
 
@@ -12,7 +13,14 @@ type OperationalWorkspaceSwitcherProps = {
   chambers?: Readonly<AppChambers>;
   /** CR395: the compact layout keeps three tabs in the row and puts the rest behind More. */
   compact?: boolean;
+  /**
+   * CV-015.DS-004: whose place the views are of. A persona's shows the same positions, named for a Role
+   * (Desk, Journal), and has no Ariad.
+   */
+  place?: OperationalPlace;
 };
+
+export type OperationalPlace = "journey" | "persona";
 
 const operationalSurfaces = [
   { id: "chat", label: "Conversation", icon: "◌", iconName: "conversation" },
@@ -45,8 +53,14 @@ const operationalSurfaces = [
 // CR395 (RS040): how many tabs the compact layout keeps in the row before the rest go behind More.
 const COMPACT_ROW_TABS = 3;
 
-export function splitOperationalRow(chambers: Readonly<AppChambers>, compact: boolean) {
+function surfacesOf(place: OperationalPlace, chambers: Readonly<AppChambers>) {
   const shown = operationalSurfaces.filter(({ id }) => isOperationalSurfaceShown(id, chambers));
+  if (place === "journey") return shown;
+  return shown.flatMap((surface) => isPersonaSurface(surface.id) ? [{ ...surface, label: personaSurfaceLabel(surface.id) }] : []);
+}
+
+export function splitOperationalRow(chambers: Readonly<AppChambers>, compact: boolean, place: OperationalPlace = "journey") {
+  const shown = surfacesOf(place, chambers);
   if (!compact) return { row: shown, more: [] as typeof shown };
   return { row: shown.slice(0, COMPACT_ROW_TABS), more: shown.slice(COMPACT_ROW_TABS) };
 }
@@ -57,6 +71,7 @@ export function OperationalWorkspaceSwitcher({
   disabled = false,
   chambers = DEFAULT_APP_CHAMBERS,
   compact = false,
+  place = "journey",
 }: OperationalWorkspaceSwitcherProps) {
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
@@ -72,11 +87,11 @@ export function OperationalWorkspaceSwitcher({
     (items.find((item) => item.getAttribute("aria-checked") === "true") ?? items[0])?.focus();
     return () => document.removeEventListener("mousedown", closeOnOutsidePointer);
   }, [moreOpen]);
-  const shown = operationalSurfaces.filter(({ id }) => isOperationalSurfaceShown(id, chambers));
+  const shown = surfacesOf(place, chambers);
   // CV-012.DS-001: a switcher with one tab offers no choice, so it is not drawn.
   if (shown.length <= 1) return null;
-  const selectedValue = isOperationalSurfaceShown(value, chambers) ? value : "chat";
-  const { row, more } = splitOperationalRow(chambers, compact);
+  const selectedValue = shown.some(({ id }) => id === value) ? value : "chat";
+  const { row, more } = splitOperationalRow(chambers, compact, place);
   // While a view behind More is open, More takes its name: the views carry no title of their own.
   const openBehindMore = more.find(({ id }) => id === selectedValue);
   const walkMenu = (event: KeyboardEvent<HTMLDivElement>) => {

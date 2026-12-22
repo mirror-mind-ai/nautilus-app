@@ -70,17 +70,17 @@ describe("the Journal view", () => {
 
 describe("the Journal in the place", () => {
   const start = appSource.indexOf("CV-015.DS-004.US-1: the persona's journal");
-  const effect = appSource.slice(start, appSource.indexOf("}, [selectedPersonaId, personaPlaceView, selectedRuntimeBusy, personaJournalNonce]);", start));
+  const effect = appSource.slice(start, appSource.indexOf("}, [selectedPersonaId, personaSurface, selectedRuntimeBusy, personaJournalNonce]);", start));
 
   it("is read when the view opens, again when a turn of the persona ends, and on Reload", () => {
     expect(effect.length).toBeGreaterThan(100);
-    expect(effect).toContain('personaPlaceView !== "journal"');
+    expect(effect).toContain('personaSurface !== "canvas"');
     expect(effect).toContain("selectedRuntimeBusy");
     expect(effect).toContain("readPersonaJournal(personaId)");
     expect(appSource).toContain("onReload={() => setPersonaJournalNonce((nonce) => nonce + 1)}");
   });
 
   it("hides the conversation and its composer while another view is shown", () => {
-    expect(appSource).toMatch(/const operationalChatSelected = presentedAltitude === "operational" && presentedOperationalSurface === "chat"\s*&& \(personaPlaceView === null \|\| personaPlaceView === "conversation"\);/);
+    expect(appSource).toContain('const operationalChatSelected = presentedAltitude === "operational" && presentedOperationalSurface === "chat";');
   });
 });

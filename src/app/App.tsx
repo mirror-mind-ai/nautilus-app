@@ -741,19 +741,17 @@ import { claimOnboardingName, forgetOnboardingName, rememberOnboardingName } fro
 import { importUserAvatar, loadUserAvatar, removeUserAvatar } from "./userAvatarStorage";
 import { loadPersonaNames, type PersonaNames } from "./personaNameStorage";
 import { PersonaOpenerContext } from "./personaOpener";
-import { PersonaPlaceMark, PersonaPlaceViews } from "./PersonaPlaceHeader";
+import { PersonaPlaceMark } from "./PersonaPlaceHeader";
 import { PersonaDeskSetup } from "./PersonaDeskSetup";
 import { openPersonaDesk, personaDeskState, readPersonaBriefing, readPersonaJournal, writePersonaBriefing } from "./personaDeskStorage";
 import { PersonaJournalView, type PersonaJournalReading } from "./PersonaJournalView";
-import { PersonaPlaceEditor } from "./PersonaPlaceEditor";
 import {
   deskSectionOf,
-  EMPTY_PERSONA_PLACE_DRAFTS,
-  EMPTY_PERSONA_VIEW_MEMORY,
-  personaViewToPresent,
-  rememberPersonaView,
-  unsavedViews,
-  type PersonaPlaceView,
+  EMPTY_PERSONA_PLACE_MEMORY,
+  isPersonaSurface,
+  personaSurfaceToPresent,
+  rememberPersonaSurface,
+  type PersonaSurface,
 } from "../domain/personaPlace";
 import { bringDeskUpToDate } from "../domain/personaDeskAgreement";
 import { DESK_AGAIN_COMPOSER_NOTE, deskAgainWriteFailure, deskReadFailure, personaDeskGate, type PersonaDeskRead } from "../domain/personaDeskSetup";
@@ -853,7 +851,6 @@ function waitForCatalogLoadingFeedbackPaint(): Promise<void> {
 }
 
 /** CV-015.DS-001.US-1: a persona's place shows its conversation and nothing of a Journey's altitudes. */
-const PERSONA_PLACE_SURFACE: ReturnType<typeof normalizeJourneySurfaceSelection> = { altitude: "operational", operationalSurface: "chat" };
 
 export function App({ model }: AppProps) {
   const [selectedJourney, setSelectedJourney] = useState(defaultJourneyPreferenceState.activeJourneyId ?? "");
@@ -884,17 +881,20 @@ export function App({ model }: AppProps) {
   // CV-015.DS-001.US-1: the persona the selected conversation is with, when it is one; its place shows
   // only the conversation.
   const selectedPersonaId = personaOfSubject(selectedJourney);
-  // CV-015.DS-004: the view of the persona's place, remembered per persona while the app is open (D9).
-  const [personaViewMemory, setPersonaViewMemory] = useState(EMPTY_PERSONA_VIEW_MEMORY);
-  const personaPlaceView: PersonaPlaceView | null = selectedPersonaId ? personaViewToPresent(personaViewMemory, selectedPersonaId) : null;
-  /** D7: what Prompt and Settings hold, not yet saved, per persona, while the app is open. */
-  const [personaPlaceDrafts, setPersonaPlaceDrafts] = useState(EMPTY_PERSONA_PLACE_DRAFTS);
-  const showPersonaView = useCallback((personaId: string, view: PersonaPlaceView) => {
-    setPersonaViewMemory((current) => rememberPersonaView(current, personaId, view));
+  // CV-015.DS-004: where the person was in each persona's place, its view and its Desk's tree, remembered
+  // while the app is open (D8), never in a file nor in the Journey view memory.
+  const [personaPlaceMemory, setPersonaPlaceMemory] = useState(EMPTY_PERSONA_PLACE_MEMORY);
+  const showPersonaView = useCallback((personaId: string, surface: PersonaSurface) => {
+    setPersonaPlaceMemory((current) => rememberPersonaSurface(current, personaId, surface));
   }, []);
-  const presentedJourneySurface = selectedPersonaId
-    ? PERSONA_PLACE_SURFACE
-    : normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, chambers);
+  // The Journey's own altitude and surface, kept apart from what a persona's place presents, so leaving a
+  // Journey for a persona remembers the Journey's tab and not the persona's.
+  const journeyOwnSurface = normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, chambers);
+  // CV-015.DS-004, revised: a persona's place draws the Field Chamber's views as a Journey's does.
+  const personaSurface: PersonaSurface | null = selectedPersonaId ? personaSurfaceToPresent(personaPlaceMemory, selectedPersonaId, chambers) : null;
+  const presentedJourneySurface = personaSurface
+    ? { altitude: "operational" as const, operationalSurface: personaSurface }
+    : journeyOwnSurface;
   const presentedAltitude = presentedJourneySurface.altitude;
   const presentedOperationalSurface = presentedJourneySurface.operationalSurface;
   // CR320: where the person was in each Journey. It is kept in the preference file, so closing the
@@ -1513,8 +1513,8 @@ export function App({ model }: AppProps) {
     // never enters this one, which the preference file keeps.
     if (leaving && !personaOfSubject(leaving)) {
       memory = rememberJourneyView(memory, leaving, {
-        altitude: presentedAltitude,
-        operationalSurface: presentedOperationalSurface,
+        altitude: journeyOwnSurface.altitude,
+        operationalSurface: journeyOwnSurface.operationalSurface,
       });
       journeyViewMemoryRef.current = memory;
       setJourneyViewMemory(memory);
@@ -1916,7 +1916,7 @@ export function App({ model }: AppProps) {
   // ends (the runtime is no longer busy), and on Reload. What was read stays shown while a turn runs.
   useEffect(() => {
     const personaId = selectedPersonaId;
-    if (!personaId || personaPlaceView !== "journal" || selectedRuntimeBusy) return;
+    if (!personaId || personaSurface !== "canvas" || selectedRuntimeBusy) return;
     let cancelled = false;
     setPersonaJournalRead((current) => current.personaId === personaId ? current : { personaId, reading: { status: "loading" } });
     readPersonaJournal(personaId).then(
@@ -1928,7 +1928,7 @@ export function App({ model }: AppProps) {
     return () => {
       cancelled = true;
     };
-  }, [selectedPersonaId, personaPlaceView, selectedRuntimeBusy, personaJournalNonce]);
+  }, [selectedPersonaId, personaSurface, selectedRuntimeBusy, personaJournalNonce]);
   const setupOffer = selectedPersonaId ? "plain" : journeySetupOffer({
     read: levelBriefingStatus,
     check: levelCheck,
@@ -2299,8 +2299,7 @@ export function App({ model }: AppProps) {
     releaseCompactionQueue(selectedQueueKey);
   }, [selectedQueueKey, selectedQueue, queueCanLeave, compactionInFlight, fileAttachmentBusy]);
   const altitudeSwitchDisabled = isJourneyReloading || projectionLoadStatus === "loading";
-  const operationalChatSelected = presentedAltitude === "operational" && presentedOperationalSurface === "chat"
-    && (personaPlaceView === null || personaPlaceView === "conversation");
+  const operationalChatSelected = presentedAltitude === "operational" && presentedOperationalSurface === "chat";
   // CR092: the floating recenter control lives in a viewport wrapping the scroller, so the
   // viewport must disappear under exactly the same condition as the Conversation surface.
   const conversationSurfaceHidden = !operationalChatSelected
@@ -3191,10 +3190,11 @@ export function App({ model }: AppProps) {
    */
   // CV-012.DS-001: the presented surface, so a remembered Canvas selection does not read the
   // drawing while the Canvas is not shown.
-  const canvasSurfaceSelected = presentedAltitude === "operational"
+  // CV-015.DS-004: a persona's place draws its own views in these positions; a Journey's reads stay a Journey's.
+  const canvasSurfaceSelected = !selectedPersonaId && presentedAltitude === "operational"
     && presentedOperationalSurface === "canvas";
   // CR394: the Journey's memory is read while its view is shown, as the Canvas is.
-  const memorySurfaceSelected = presentedAltitude === "operational"
+  const memorySurfaceSelected = !selectedPersonaId && presentedAltitude === "operational"
     && presentedOperationalSurface === "memory";
   // CR402: entering the view reads the visit before it and records this one. A first visit has none,
   // so nothing is marked; leaving and coming back marks what arrived in between.
@@ -3233,10 +3233,10 @@ export function App({ model }: AppProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedJourney, registryLoaded, runtimeBindingReady, canvasSurfaceSelected, journeyCanvasReadNonce]);
 
-  const artifactsSurfaceSelected = presentedAltitude === "operational"
+  const artifactsSurfaceSelected = !selectedPersonaId && presentedAltitude === "operational"
     && presentedOperationalSurface === "artifacts";
   // CR401: the briefing is a view of its own; it is read when it or the Field is shown.
-  const briefingSurfaceSelected = presentedAltitude === "operational"
+  const briefingSurfaceSelected = !selectedPersonaId && presentedAltitude === "operational"
     && presentedOperationalSurface === "briefing";
 
   useEffect(() => {
@@ -5276,7 +5276,7 @@ export function App({ model }: AppProps) {
     setPersonaDeskNote(undefined);
     setPersonaDeskAgain(personaId);
     setPersonaDeskNonce((nonce) => nonce + 1);
-    showPersonaView(personaId, "conversation");
+    showPersonaView(personaId, "chat");
     selectPersonaConversation(personaId);
   }
 
@@ -7322,7 +7322,7 @@ export function App({ model }: AppProps) {
     // CV-015.DS-003.US-2: a memory born at a persona's desk opens that persona's place.
     if (target.kind === "persona_conversation") {
       // The way back from a memory leads to the conversation itself, whatever view the place was left on.
-      showPersonaView(target.personaId, "conversation");
+      showPersonaView(target.personaId, "chat");
       selectPersonaConversation(target.personaId);
       showConversation();
       return;
@@ -8869,24 +8869,22 @@ export function App({ model }: AppProps) {
               </div>
             </div>
             <div className="journey-altitude-row">
-              {selectedPersonaId ? (
-                <PersonaPlaceViews
-                  personaName={selectedJourneyItem.name}
-                  view={personaPlaceView ?? "conversation"}
-                  onView={(view) => showPersonaView(selectedPersonaId, view)}
-                  unsaved={unsavedViews(personaPlaceDrafts, selectedPersonaId)}
-                />
-              ) : (
+              {selectedPersonaId ? null : (
               <JourneyAltitudeSwitcher
                 value={presentedAltitude}
                 onChange={setSelectedAltitude}
                 disabled={altitudeSwitchDisabled}
               />
               )}
-              {presentedAltitude === "operational" && !selectedPersonaId ? (
+              {/* CV-015.DS-004, revised: one switcher for both places; a persona's names its positions for a Role. */}
+              {presentedAltitude === "operational" ? (
                 <OperationalWorkspaceSwitcher
+                  place={selectedPersonaId ? "persona" : "journey"}
                   value={presentedOperationalSurface}
-                  onChange={setSelectedOperationalSurface}
+                  onChange={(surface) => {
+                    if (!selectedPersonaId) setSelectedOperationalSurface(surface);
+                    else if (isPersonaSurface(surface)) showPersonaView(selectedPersonaId, surface);
+                  }}
                   disabled={altitudeSwitchDisabled}
                   chambers={chambers}
                   compact={applicationLayout === "compact"}
@@ -8896,7 +8894,7 @@ export function App({ model }: AppProps) {
           </div>
         </header>
 
-        {selectedPersonaId && personaPlaceView === "journal" ? (
+        {selectedPersonaId && personaSurface === "canvas" ? (
           <PersonaJournalView
             personaName={selectedJourneyItem.name}
             reading={personaJournalRead.personaId === selectedPersonaId ? personaJournalRead.reading : { status: "loading" }}
@@ -8904,26 +8902,7 @@ export function App({ model }: AppProps) {
             {...(personaFolderMessage?.personaId === selectedPersonaId ? { folderMessage: personaFolderMessage.message } : {})}
             onReload={() => setPersonaJournalNonce((nonce) => nonce + 1)}
             onOpenFolder={() => openSelectedPersonaDesk(selectedPersonaId)}
-            onSetUp={() => showPersonaView(selectedPersonaId, "conversation")}
-          />
-        ) : null}
-        {selectedPersonaId && (personaPlaceView === "prompt" || personaPlaceView === "settings") ? (
-          <PersonaPlaceEditor
-            key={selectedPersonaId}
-            personaId={selectedPersonaId}
-            personaName={selectedJourneyItem.name}
-            view={personaPlaceView}
-            drafts={personaPlaceDrafts}
-            onDrafts={setPersonaPlaceDrafts}
-            {...(personaImages[selectedPersonaId] ? { image: personaImages[selectedPersonaId] } : {})}
-            onImageChanged={(personaId, image) => setPersonaImages((current) => imagesAfterChange(current, personaId, image))}
-            onSaved={afterPersonaSaved}
-            desk={deskSectionOf(personaDesks[selectedPersonaId])}
-            {...(personaFolderMessage?.personaId === selectedPersonaId ? { folderMessage: personaFolderMessage.message } : {})}
-            onOpenFolder={() => openSelectedPersonaDesk(selectedPersonaId)}
-            onSetUpAgain={() => setUpPersonaDeskAgain(selectedPersonaId)}
-            onStartSetup={() => showPersonaView(selectedPersonaId, "conversation")}
-            onDelete={() => setPersonaDeletionTarget(selectedPersonaId)}
+            onSetUp={() => showPersonaView(selectedPersonaId, "chat")}
           />
         ) : null}
         {briefingSurfaceSelected ? (
@@ -8940,7 +8919,7 @@ export function App({ model }: AppProps) {
             />
           </section>
         ) : null}
-        {presentedAltitude === "operational" && presentedOperationalSurface === "artifacts" ? (
+        {artifactsSurfaceSelected ? (
           <JourneyDocumentationBrowser
             journeyId={selectedJourneyItem.id}
             journeyName={selectedJourneyItem.name}
@@ -8970,7 +8949,7 @@ export function App({ model }: AppProps) {
                 : current)}
           />
         ) : null}
-        {presentedAltitude === "operational" && presentedOperationalSurface === "canvas" ? (
+        {canvasSurfaceSelected ? (
           <JourneyCanvasSurface
             journeyName={selectedJourneyItem.name}
             // Only the language anchor for the composed prompts. It is never rendered here.
