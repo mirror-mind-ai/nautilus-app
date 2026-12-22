@@ -5,7 +5,7 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** proposed on 2026-12-22 with [the mockup](mockup.html), waiting for the Navigator's approval. The five stories are
+**Status:** approved by the Navigator on 2026-12-22 with D1 to D11, [the mockup](mockup.html) and the appendix as proposed ("Aprovo o plano e o mockup da DS-004 como propostos. Pode implementar."), built the same day, waiting for the Navigator's validation. The branch was cut from local `main` at `85635cfd`, the commit that holds this plan, one documentation commit after the `00a2d9c9` D11 names. The five stories are
 traceable work packages of this one plan; the Navigator validates at the end of the story, not after each one.
 
 ## Delivery Story

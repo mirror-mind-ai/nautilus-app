@@ -2,7 +2,7 @@
 
 # CV-015.DS-004.TS-2 - The Place Knows Its Four Views
 
-**Status:** 🟡 Planned on 2026-12-22, waiting for the Navigator's approval of the plan and the mockup
+**Status:** 🟠 Implemented on 2026-12-22 (plan and mockup approved the same day) on the branch `cv-015-ds-004-the-personas-views`, waiting for the Navigator's validation
 **Type:** Technical Story
 
 ---
