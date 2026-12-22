@@ -79,4 +79,9 @@ Found while building, and what was done:
 Prepared for validation: the dev binding is `~/Mirror Homes/cv015-personas-p2` (the previous one, `cv017-ds002`, kept as
 `runtime-home.v2.json.before-cv015-ds004`). The persona without a desk for step 8 is **Writer**.
 
-The Navigator's result for each step is recorded here after validation.
+**The Navigator's result, 2026-12-22.** Steps 1 to 10 passed in the dev app, the light themes included, after a contrast
+fix found on the way (`e528edf9`: the tabs had joined the light themes' white ink for transparent buttons). Using the views,
+the Navigator asked for three changes before the story closes: the Desk should be what a Journey's Field is; the prompt
+belongs in Settings and the briefing deserves its own tab; Journal's Reload should be an icon, and its Open desk folder is
+not needed beside the folder link in the header. They also asked why a Journey is a chamber turned on in Settings and a
+persona is not. The design that answers them is being reorganized before any change; the story stays open.
