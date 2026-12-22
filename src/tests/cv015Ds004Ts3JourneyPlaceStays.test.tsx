@@ -1,0 +1,86 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import appSource from "../app/App.tsx?raw";
+import speechSource from "../app/Speech.tsx?raw";
+import { PersonaForm } from "../app/PersonaScreen";
+import { draftFromPersona, type Persona } from "../domain/personaEditing";
+import { rememberJourneyView, surfaceToPresentForJourney, EMPTY_JOURNEY_VIEW_MEMORY } from "../domain/journeyViewMemory";
+
+// CV-015.DS-004.TS-3: giving a persona four views takes nothing from a Journey. Pinned before any change:
+// a Journey's header, the memory of where the person was in each Journey, and the dialog a persona's name opens.
+
+const strategist: Persona = {
+  id: "strategist",
+  name: "Strategist",
+  description: "Weighs the fronts against each other.",
+  prompt: "You are the Strategist.",
+  routingKeywords: ["strategy", "runway"],
+  updatedAt: "2026-12-22T10:00:00Z",
+};
+
+function dialogMarkup(): string {
+  return renderToStaticMarkup(
+    <PersonaForm
+      persona={strategist}
+      draft={draftFromPersona(strategist)}
+      state="idle"
+      onDraft={() => undefined}
+      onSave={() => undefined}
+      onClose={() => undefined}
+      onChooseImage={() => undefined}
+      onRemoveImage={() => undefined}
+      onDelete={() => undefined}
+    />,
+  );
+}
+
+describe("a Journey's header stays as it is", () => {
+  it("draws the altitudes and the operational views when no persona is selected", () => {
+    expect(appSource).toMatch(/\) : \(\s*<JourneyAltitudeSwitcher\s+value=\{presentedAltitude\}/);
+    expect(appSource).toContain('{presentedAltitude === "operational" && !selectedPersonaId ? (');
+    expect(appSource).toMatch(/!selectedPersonaId \? \(\s*<OperationalWorkspaceSwitcher/);
+  });
+
+  it("presents a Journey's own altitude and surface, never the persona place's", () => {
+    expect(appSource).toContain("normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, chambers)");
+  });
+});
+
+describe("where the person was in each Journey is remembered as before", () => {
+  it("keeps a Journey's altitude and surface and gives them back", () => {
+    const memory = rememberJourneyView(EMPTY_JOURNEY_VIEW_MEMORY, "maestro", { altitude: "operational", operationalSurface: "memory" });
+    expect(surfaceToPresentForJourney(memory, "maestro")).toEqual({ altitude: "operational", operationalSurface: "memory" });
+    expect(surfaceToPresentForJourney(memory, "o-espelho")).toEqual({ altitude: "operational", operationalSurface: "chat" });
+  });
+
+  it("remembers the Journey being left, on its way out", () => {
+    const start = appSource.indexOf("Leaving a Journey keeps the tab it was on");
+    const effect = appSource.slice(start, appSource.indexOf("}, [selectedJourney, preferencesLoaded]);", start));
+    expect(effect).toContain("rememberJourneyView(memory, leaving, {");
+    expect(effect).toContain("altitude: presentedAltitude,");
+    expect(effect).toContain("operationalSurface: presentedOperationalSurface,");
+  });
+});
+
+describe("a persona's name opens CR217's dialog, as before", () => {
+  it("is offered to every answer through the opener, which opens the dialog", () => {
+    expect(speechSource).toContain("PersonaOpenerContext");
+    expect(appSource).toContain("<PersonaOpenerContext.Provider value={openPersona}>");
+    expect(appSource).toContain("const openPersona = useCallback((personaId: string) => setOpenPersonaId(personaId), []);");
+    expect(appSource).toMatch(/\{openPersonaId \? \(\s*<PersonaScreen/);
+  });
+
+  it("keeps the dialog's fields, in their order, its notes and its actions", () => {
+    const markup = dialogMarkup();
+    const order = ["Name", "Description", "Prompt", "Routing keywords"].map((label) => markup.indexOf(`<label>${label}<`));
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect([...order].sort((left, right) => left - right)).toEqual(order);
+    expect(markup).toContain('role="dialog"');
+    expect(markup).toContain("Mirror chooses a turn&#x27;s persona by this description.");
+    expect(markup).toContain("A changed prompt reaches each Conversation the next time this persona speaks there, open ones included.");
+    expect(markup).toContain("Separated by commas or lines.");
+    expect(markup).toContain("Kept on this device, not in Mirror. Saved as soon as you choose it, apart from the Save below.");
+    expect(markup).toContain("Delete persona…");
+    expect(markup).toContain(">Save<");
+  });
+});
