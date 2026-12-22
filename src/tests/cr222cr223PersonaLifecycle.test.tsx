@@ -186,7 +186,7 @@ describe("CR222 and CR223: the Personas section", () => {
   });
 
   it("the row's menu opens and deletes", () => {
-    const html = renderToStaticMarkup(<PersonaContextMenu personaId="coach" label="Coach" x={10} y={20} returnFocusTo={null} onOpen={() => {}} onSetUpDeskAgain={() => {}} onDelete={() => {}} onDismiss={() => {}} />);
+    const html = renderToStaticMarkup(<PersonaContextMenu personaId="coach" label="Coach" x={10} y={20} returnFocusTo={null} onOpen={() => {}} onEdit={() => {}} onSetUpDeskAgain={() => {}} onDelete={() => {}} onDismiss={() => {}} />);
     expect(html).toContain('role="menu"');
     expect(html).toContain('aria-label="Coach options"');
     expect(html).toMatch(/role="menuitem"[^>]*>Open<\/button>/);

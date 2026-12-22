@@ -1,5 +1,5 @@
 ---
-source: 75b9f05556764c33bb2337980b0b659abdba1431cdabaea3668b2ff765fac671
+source: f14222b432230d8daf7f0b8b00ad71accb3f2fc88d41949d4958a23e084b5142
 ---
 
 [English](../../guide/personas.md) · Português
@@ -8,11 +8,13 @@ source: 75b9f05556764c33bb2337980b0b659abdba1431cdabaea3668b2ff765fac671
 
 ## Como converso com uma persona?
 
-Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a única conversa que essa persona mantém com você, separada de qualquer Journey. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona diz que vem em breve: ali vai aparecer o que o Mirror aprende com essa persona, em qualquer Journey. Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta abre a persona num diálogo, para você continuar na Journey.
+Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a única conversa que essa persona mantém com você, separada de qualquer Journey. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona diz que vem em breve: ali vai aparecer o que o Mirror aprende com essa persona, em qualquer Journey. Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta leva você ao lugar dessa persona, na vista em que você a deixou por último, como a linha dela na aba Personas faz; uma persona que não está mais no Mirror fica só como nome.
 
 ## Onde mudo o prompt, o nome ou a mesa de uma persona?
 
-No lugar dela. **Prompt** guarda só o prompt. **Settings** guarda a imagem, o nome, a descrição e as palavras-chave pelas quais o Mirror escolhe a persona, a pasta da mesa com **Open desk folder** e **Set up desk again**, o briefing que o agente escreveu (para ler, não para editar) e **Delete persona**, que mantém a pasta. A imagem é guardada na hora; o prompt, e o nome, a descrição e as palavras-chave juntos, são guardados com **Save**. Uma mudança ainda não salva fica enquanto você olha outra vista, e a aba dela mostra um ponto; sair do app a descarta. Se a persona foi mudada em outro lugar nesse meio-tempo, o salvamento é recusado e **Read again** mostra a mudança antes de você salvar a sua.
+Na aba Personas, clique com o botão direito na linha da persona e escolha **Edit…** (ou aperte a tecla de menu do teclado na linha), como **Edit Journey…** abre o formulário de uma Journey. Ali ficam a imagem, o nome, a descrição e as palavras-chave pelas quais o Mirror escolhe a persona, e o prompt, com **Delete persona…**, que mantém a pasta. É o mesmo formulário que o **＋** abre para criar uma persona; ao editar, ele mostra o id da persona e não deixa mudá-lo, porque a conversa e as memórias dela ficam guardadas sob ele. A imagem é guardada na hora; o resto, com **Save**.
+
+O briefing que o agente escreveu fica na vista **Briefing** da persona, para ler, com o ↻ dela e **Set up desk again**; ali ele não é editado. A pasta da mesa abre pelo link sob o nome da persona.
 
 ## O que é a mesa de uma persona?
 
@@ -37,7 +39,7 @@ Se a mesa foi criada mas o briefing não pôde ser escrito, a tela diz isso, e p
 
 ## Como monto a mesa de novo?
 
-Em **Settings** da persona, aperte **Set up desk again**, ou na aba Personas clique com o botão direito na linha da persona (ou aperte a tecla de menu do teclado nela) e escolha ali. O app leva as duas seções que ele mantém no briefing da persona à versão atual, no idioma que o próprio briefing já nomeia, e coloca a mensagem de configuração no composer. A mensagem pode ser enviada quantas vezes você quiser: o agente compara a mesa com o que uma mesa montada guarda, acrescenta só o que falta e não muda mais nada, e diz isso quando nada faltava. A mensagem só é colocada num composer vazio, nunca sobre as suas palavras, e o app diz por quê quando não consegue.
+Escolha **Set up desk again…** no menu ⋯ acima da conversa da persona, ou **Set up desk again** na vista **Briefing** dela, ou na aba Personas clique com o botão direito na linha da persona (ou aperte a tecla de menu do teclado nela) e escolha ali. O app leva as duas seções que ele mantém no briefing da persona à versão atual, no idioma que o próprio briefing já nomeia, e coloca a mensagem de configuração no composer. A mensagem pode ser enviada quantas vezes você quiser: o agente compara a mesa com o que uma mesa montada guarda, acrescenta só o que falta e não muda mais nada, e diz isso quando nada faltava. A mensagem só é colocada num composer vazio, nunca sobre as suas palavras, e o app diz por quê quando não consegue.
 
 ## Onde a mesa fica guardada, e o que acontece quando apago a persona?
 

@@ -740,15 +740,15 @@ import { displayNameFromMirrorUser, normalizeDisplayName, resolvePerson } from "
 import { claimOnboardingName, forgetOnboardingName, rememberOnboardingName } from "./onboardingNameHandoff";
 import { importUserAvatar, loadUserAvatar, removeUserAvatar } from "./userAvatarStorage";
 import { loadPersonaNames, type PersonaNames } from "./personaNameStorage";
-import { PersonaOpenerContext } from "./personaOpener";
+import { PersonaOpenableContext, PersonaOpenerContext } from "./personaOpener";
 import { PersonaPlaceMark } from "./PersonaPlaceHeader";
 import { PersonaDeskSetup } from "./PersonaDeskSetup";
-import { openPersonaDesk, personaDeskState, readPersonaBriefing, readPersonaJournal, writePersonaBriefing } from "./personaDeskStorage";
+import { personaDeskState, readPersonaBriefing, readPersonaJournal, writePersonaBriefing } from "./personaDeskStorage";
 import { PersonaJournalView, type PersonaJournalReading } from "./PersonaJournalView";
 import { PersonaDeskAbsent } from "./PersonaDeskView";
 import { PersonaMemoryView } from "./PersonaMemoryView";
+import { PersonaBriefingView } from "./PersonaBriefingView";
 import {
-  deskSectionOf,
   EMPTY_PERSONA_PLACE_MEMORY,
   isPersonaSurface,
   personaFieldOf,
@@ -870,7 +870,10 @@ export function App({ model }: AppProps) {
   const [openPersonaId, setOpenPersonaId] = useState<string | null>(null);
   // CR218: the images Nautilus keeps for this home's personas.
   const [personaImages, setPersonaImages] = useState<PersonaImages>({});
-  const openPersona = useCallback((personaId: string) => setOpenPersonaId(personaId), []);
+  // CV-015.DS-004.US-3 (D7, as the Navigator corrected it): a persona's name beside an answer leads to its place,
+  // on the view it was last on, as its row does; the form opens only from Edit….
+  const selectPersonaConversationRef = useRef<(personaId: string) => void>(() => undefined);
+  const openPersona = useCallback((personaId: string) => selectPersonaConversationRef.current(personaId), []);
   // CR222: the screen for a new persona, from the Personas section's ＋.
   const [creatingPersona, setCreatingPersona] = useState(false);
   // CR223: the persona whose deletion is being confirmed, from its screen or its row's ⋯.
@@ -1568,8 +1571,9 @@ export function App({ model }: AppProps) {
   /** CV-015.DS-004.US-1: what has been read of the shown persona's journal; in memory only. */
   const [personaJournalRead, setPersonaJournalRead] = useState<{ personaId: string; reading: PersonaJournalReading }>({ personaId: "", reading: { status: "loading" } });
   const [personaJournalNonce, setPersonaJournalNonce] = useState(0);
-  /** Why Open desk folder opened nothing, in the persona's own place. */
-  const [personaFolderMessage, setPersonaFolderMessage] = useState<{ personaId: string; message: string } | undefined>();
+  /** CV-015.DS-004.US-3: what has been read of the shown persona's briefing; in memory only. */
+  const [personaBriefingRead, setPersonaBriefingRead] = useState<{ personaId: string; status: BriefingReadStatus; content: string; error?: string }>({ personaId: "", status: "loading", content: "" });
+  const [personaBriefingNonce, setPersonaBriefingNonce] = useState(0);
   /** US-2: the persona whose desk the row's menu asked to set up again, until its place is open and read. */
   const [personaDeskAgain, setPersonaDeskAgain] = useState<string | undefined>();
   /** US-2: why Set up desk again placed nothing, shown in the persona's own place. */
@@ -1947,6 +1951,22 @@ export function App({ model }: AppProps) {
       cancelled = true;
     };
   }, [selectedPersonaId, personaSurface, selectedRuntimeBusy, personaJournalNonce]);
+  // CV-015.DS-004.US-3: the persona's briefing, read when its view opens and on ↻, as a Journey's is.
+  useEffect(() => {
+    const personaId = selectedPersonaId;
+    if (!personaId || personaSurface !== "briefing") return;
+    let cancelled = false;
+    setPersonaBriefingRead({ personaId, status: "loading", content: "" });
+    readPersonaBriefing(personaId).then(
+      (briefing) => { if (!cancelled) setPersonaBriefingRead({ personaId, status: "ready", content: briefing.content }); },
+      (error: unknown) => {
+        if (!cancelled) setPersonaBriefingRead({ personaId, status: "failed", content: "", error: error instanceof Error ? error.message : String(error) });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedPersonaId, personaSurface, personaBriefingNonce]);
   const setupOffer = selectedPersonaId ? "plain" : journeySetupOffer({
     read: levelBriefingStatus,
     check: levelCheck,
@@ -5298,14 +5318,6 @@ export function App({ model }: AppProps) {
     selectPersonaConversation(personaId);
   }
 
-  // CV-015.DS-004: the recorded desk in the file manager; why it opened nothing is said in the place.
-  function openSelectedPersonaDesk(personaId: string) {
-    setPersonaFolderMessage(undefined);
-    openPersonaDesk(personaId).catch((error: unknown) => {
-      setPersonaFolderMessage({ personaId, message: error instanceof Error ? error.message : String(error) });
-    });
-  }
-
   // CR375: the app's Language and Working Agreement sections, in this version's text and in the language the
   // Journey already has (the one this device keeps, else the one its Language section names, else the
   // default for new Journeys), written before any setup message that relies on them. A Journey that never
@@ -6474,6 +6486,7 @@ export function App({ model }: AppProps) {
     setOpenPersonaId(null);
     selectJourney(key);
   }
+  selectPersonaConversationRef.current = selectPersonaConversation;
 
   function openJourneyTreeMenu(
     button: HTMLButtonElement,
@@ -8144,9 +8157,14 @@ export function App({ model }: AppProps) {
   const journeyAdminTargetName = journeyAdminDialog?.journeyId
     ? findJourneyById(journeyRegistry, journeyAdminDialog.journeyId)?.name ?? journeyAdminDialog.journeyId
     : undefined;
+  // CV-015.DS-004.US-3: once Mirror's list is read, a name whose persona is gone stays a name.
+  const personaOpenable = personaListReading.state === "ready"
+    ? (personaId: string) => personaListReading.personas.some((persona) => persona.id === personaId)
+    : null;
 
   return (
     <PersonaOpenerContext.Provider value={openPersona}>
+    <PersonaOpenableContext.Provider value={personaOpenable}>
     <PersonaImagesContext.Provider value={personaImages}>
     <main
       className={`app-shell altitude-${presentedAltitude} channel-${runtimeChannel?.channel ?? "checking"} ${sidebarCompact ? "sidebar-compact" : ""} ${isJourneyReloading ? "is-busy" : ""}`}
@@ -8710,6 +8728,7 @@ export function App({ model }: AppProps) {
             y={personaMenu.y}
             returnFocusTo={personaMenuTriggerRef.current}
             onOpen={selectPersonaConversation}
+            onEdit={(personaId) => { setPersonaMenu(null); setOpenPersonaId(personaId); }}
             onSetUpDeskAgain={setUpPersonaDeskAgain}
             onDelete={(personaId) => { setPersonaMenu(null); setPersonaDeletionTarget(personaId); }}
             onDismiss={() => setPersonaMenu(null)}
@@ -8855,7 +8874,22 @@ export function App({ model }: AppProps) {
                         ) : null}
                       </button>
                       {/* CR375 (CV-017.DS-006.US-1): the setup message again, after the app has changed. */}
-                      {selectedPersonaId ? null : (
+                      {/* CV-015.DS-004.US-3: a persona's desk is set up again from the same place. */}
+                      {selectedPersonaId ? (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => { setJourneyMenuOpen(false); setUpPersonaDeskAgain(selectedPersonaId); }}
+                        disabled={!draftBlank || selectedRuntimeBusy}
+                      >
+                        Set up desk again…
+                        {!draftBlank ? (
+                          <small className="journey-menu-reason">
+                            Empty the composer first: the message is placed there, never over your words.
+                          </small>
+                        ) : null}
+                      </button>
+                      ) : (
                       <button
                         type="button"
                         role="menuitem"
@@ -9019,6 +9053,30 @@ export function App({ model }: AppProps) {
           )
         ) : null}
         {selectedPersonaId && personaSurface === "memory" ? <PersonaMemoryView personaName={selectedJourneyItem.name} /> : null}
+        {selectedPersonaId && personaSurface === "briefing" ? (
+          selectedPersonaDesk?.status === "read" && selectedPersonaDesk.state.state !== "ready" ? (
+            <PersonaDeskAbsent
+              view="Briefing"
+              personaName={selectedJourneyItem.name}
+              desk={selectedPersonaDesk.state.state === "none" ? { state: "none" } : { state: "gone", desk: selectedPersonaDesk.state.desk }}
+              onSetUp={() => showPersonaView(selectedPersonaId, "chat")}
+            />
+          ) : (
+            <PersonaBriefingView
+              personaName={selectedJourneyItem.name}
+              briefing={personaBriefingRead.personaId === selectedPersonaId ? personaBriefingRead.content : ""}
+              status={personaBriefingRead.personaId === selectedPersonaId ? personaBriefingRead.status : "loading"}
+              {...(personaBriefingRead.personaId === selectedPersonaId && personaBriefingRead.error ? { error: personaBriefingRead.error } : {})}
+              setUpAgain={{
+                onSetUpAgain: () => setUpPersonaDeskAgain(selectedPersonaId),
+                ...(!draftBlank
+                  ? { refusal: "Empty the composer first: the message is placed there, never over your words." }
+                  : selectedRuntimeBusy ? { refusal: "Wait until the agent has finished this turn." } : {}),
+              }}
+              onReload={() => setPersonaBriefingNonce((nonce) => nonce + 1)}
+            />
+          )
+        ) : null}
         {canvasSurfaceSelected ? (
           <JourneyCanvasSurface
             journeyName={selectedJourneyItem.name}
@@ -10685,6 +10743,7 @@ export function App({ model }: AppProps) {
       ) : null}
     </main>
     </PersonaImagesContext.Provider>
+    </PersonaOpenableContext.Provider>
     </PersonaOpenerContext.Provider>
   );
 }

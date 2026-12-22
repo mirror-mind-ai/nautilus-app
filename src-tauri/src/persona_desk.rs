@@ -401,21 +401,6 @@ pub(crate) fn read_persona_journal(app: AppHandle, persona: String) -> Result<Va
     Ok(journal_answer(recorded_desk(&read).as_deref(), &profile.mirror_home))
 }
 
-/// CV-015.DS-004.TS-1: the recorded desk, opened in the system's file manager.
-#[tauri::command(async)]
-pub(crate) fn open_persona_desk(app: AppHandle, persona: String) -> Result<(), String> {
-    let folder = {
-        let _serialized = crate::native_command_serialization::acquire();
-        checked_persona_id(&persona)?;
-        let home = crate::mirror_host_bridge::active_home(&app)?;
-        let profile = crate::active_runtime_channel()?;
-        let read = read_persona_in(&app, &home, &persona)?;
-        let name = read.get("name").and_then(Value::as_str).filter(|name| !name.trim().is_empty()).unwrap_or(&persona).to_string();
-        desk_to_open(recorded_desk(&read).as_deref(), &profile.mirror_home, &name)?
-    };
-    crate::open_path(&folder)
-}
-
 /// The record the Core is asked to keep: the persona, its desk, and the reading it was set up from.
 pub(crate) fn persona_desk_call(persona_id: &str, desk: &Path, expected_updated_at: &str) -> Value {
     json!({ "persona": persona_id, "deskPath": desk.to_string_lossy(), "expectedUpdatedAt": expected_updated_at })
@@ -1047,12 +1032,13 @@ mod tests {
     }
 
     #[test]
-    fn the_journal_and_the_folder_are_reached_by_the_persona_id_alone() {
+    fn the_journal_is_reached_by_the_persona_id_alone_and_no_view_opens_the_desk() {
         let source = include_str!("persona_desk.rs");
         let production = &source[..source.find("#[cfg(test)]").unwrap()];
         assert!(production.contains("pub(crate) fn read_persona_journal(app: AppHandle, persona: String) -> Result<Value, String>"));
-        assert!(production.contains("pub(crate) fn open_persona_desk(app: AppHandle, persona: String) -> Result<(), String>"));
+        // CV-015.DS-004, revised (D9): the header's folder link opens the desk, so no command of its own does.
+        assert!(!production.contains(concat!("fn open_persona", "_desk(")));
         let main = include_str!("main.rs");
-        assert!(main.contains("persona_desk::read_persona_journal,") && main.contains("persona_desk::open_persona_desk,"));
+        assert!(main.contains("persona_desk::read_persona_journal,") && !main.contains(concat!("persona_desk::open_persona", "_desk,")));
     }
 }

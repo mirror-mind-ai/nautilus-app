@@ -86,11 +86,12 @@ describe("where the person was in each Journey is remembered as before", () => {
   });
 });
 
-describe("a persona's name opens CR217's dialog, as before", () => {
-  it("is offered to every answer through the opener, which opens the dialog", () => {
+// Revised with the plan (D7, as the Navigator corrected it): a persona's name leads to its place, and the dialog
+// opens from Edit…; the dialog's fields, notes and actions stay as they were.
+describe("CR217's dialog keeps its fields and doors", () => {
+  it("is offered to every answer through the opener, and the dialog opens from the row's Edit…", () => {
     expect(speechSource).toContain("PersonaOpenerContext");
     expect(appSource).toContain("<PersonaOpenerContext.Provider value={openPersona}>");
-    expect(appSource).toContain("const openPersona = useCallback((personaId: string) => setOpenPersonaId(personaId), []);");
     expect(appSource).toMatch(/\{openPersonaId \? \(\s*<PersonaScreen/);
   });
 
@@ -128,9 +129,15 @@ describe("the persona's views stay out of a Journey's", () => {
     expect(appSource).not.toContain("onOpenPrompt");
   });
 
-  it("keep their own ink in the light themes, where a transparent button is painted white unless it opts out", () => {
+  // Revised: the persona's tabs are the Journey's switcher, with the switcher's own ink in every theme.
+  it("are the Journey's switcher, with no tabs of their own to paint", () => {
     const css = readFileSync(new URL("../styles/app.css", import.meta.url), "utf8") as string;
-    const white = css.slice(css.indexOf(') :where(button:not(.secondary-button'), css.indexOf("{", css.indexOf(') :where(button:not(.secondary-button')));
-    expect(white).toContain(".persona-place-view,");
+    expect(css).not.toContain(".persona-place-view");
+    expect(appSource).not.toContain("<PersonaPlaceViews");
+  });
+
+  it("never write a persona's Desk tree to the Journey view memory", () => {
+    expect(appSource).toContain("onViewChange={rememberDeskView}");
+    expect(appSource).not.toMatch(/rememberDeskView[\s\S]{0,300}setJourneyViewMemory/);
   });
 });

@@ -6,13 +6,16 @@ export function PersonaDeskAbsent({
   personaName,
   desk,
   onSetUp,
+  view = "Desk",
 }: {
   personaName: string;
+  /** CV-015.DS-004.US-3: the Briefing says the same while there is no desk to set it up from. */
+  view?: "Desk" | "Briefing";
   desk: { state: "none" } | { state: "gone"; desk: string };
   onSetUp: () => void;
 }) {
   return (
-    <section id="operational-artifacts-panel" className="persona-view-surface" role="tabpanel" aria-label={`${personaName} Desk`}>
+    <section id={view === "Desk" ? "operational-artifacts-panel" : "operational-briefing-panel"} className="persona-view-surface" role="tabpanel" aria-label={`${personaName} ${view}`}>
       <div className="persona-view-column">
         {desk.state === "none" ? (
           <div className="persona-view-empty">

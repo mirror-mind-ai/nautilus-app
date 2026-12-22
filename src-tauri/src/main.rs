@@ -11750,7 +11750,6 @@ fn main() {
             persona_desk::persona_desk_state,
             persona_desk::set_up_persona_desk,
             persona_desk::read_persona_journal,
-            persona_desk::open_persona_desk,
             persona_admin::update_persona,
             journey_briefing::read_journey_briefing,
             journey_briefing::write_journey_briefing,

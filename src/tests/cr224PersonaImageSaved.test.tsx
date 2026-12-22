@@ -38,12 +38,10 @@ describe("CR224: a persona's image says it was saved, where it was chosen", () =
   });
 
   it("is said after a choice or a removal, not after a closed dialog, and leaves on the next edit or image action", () => {
-    // CV-015.DS-004 moved the change into `usePersonaImageChange`, which the persona's Settings view shares.
-    const hook = screenSource.slice(screenSource.indexOf("export function usePersonaImageChange"));
-    const change = hook.slice(hook.indexOf("const change"), hook.indexOf("return {"));
-    expect(change).toContain("setSaved(false);");
-    expect(change).toMatch(/if \(next !== null\) \{\s*onImageChanged\(personaId, next\);\s*setSaved\(true\);/);
-    expect(screenSource).toMatch(/onDraft=\{\(next\) => \{\s*imageChange\.clearSaved\(\);/);
-    expect(screenSource).toContain("imageSaved={imageChange.saved}");
+    const change = screenSource.slice(screenSource.indexOf("const changeImage"), screenSource.indexOf("const [persona, setPersona]"));
+    expect(change).toContain("setImageSaved(false);");
+    expect(change).toMatch(/if \(next !== null\) \{\s*onImageChanged\(personaId, next\);\s*setImageSaved\(true\);/);
+    expect(screenSource).toMatch(/onDraft=\{\(next\) => \{\s*setImageSaved\(false\);/);
+    expect(screenSource).toContain("imageSaved={imageSaved}");
   });
 });

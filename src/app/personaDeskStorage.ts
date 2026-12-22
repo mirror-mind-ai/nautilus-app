@@ -49,8 +49,3 @@ export async function readPersonaJournal(persona: string): Promise<PersonaJourna
   if (!answer) throw new Error(JOURNAL_UNREADABLE);
   return answer;
 }
-
-/** The recorded desk, opened in the system's file manager; refused in words when it is not there. */
-export async function openPersonaDesk(persona: string): Promise<void> {
-  await invoke("open_persona_desk", { persona });
-}
