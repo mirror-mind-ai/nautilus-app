@@ -18,7 +18,7 @@ So that a desk is never left under an old agreement and never lost without my wo
 
 ## Outcome
 
-`Set up desk again` in the persona row's ⋯ menu rewrites the app's sections and places the message
+`Set up desk again` in the persona row's context menu rewrites the app's sections and places the message
 only into an empty composer; sent on a desk that meets every point, the agent changes nothing and says
 so. The deletion dialog says `Its desk at <desk> stays on disk.`; after the deletion the folder is there
 and the briefing is gone.

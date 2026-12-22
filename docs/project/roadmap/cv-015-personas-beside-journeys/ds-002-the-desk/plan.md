@@ -73,7 +73,7 @@ briefing appear.
   only what differs, move and delete nothing, change nothing when nothing is missing); placed only into
   an empty composer (`placeOpeningOver`), never sent by the app.
 - **The persona's place** (DS-001.US-1) has two views, Conversation and Prompt
-  (`PersonaPlaceHeader.tsx`); the Personas tab's row has a ⋯ menu with Delete (CR223,
+  (`PersonaPlaceHeader.tsx`); the Personas tab's row has a menu with Delete (CR223, a ⋯ then,
   `PersonaSidebarSection.tsx`), and deletion shows the Core's preview (`PersonaDeletionDialog.tsx`).
 - **The Core.** A persona is one `identity` row (`layer = 'persona'`); `content` is its prompt and its
   metadata the rest; `updatePersona` writes name, prompt, description and keywords and keeps every
@@ -177,7 +177,7 @@ promise.
    to the default for new Journeys; Set up again reads it from the briefing's own `## Language`
    section, as CR375 does for a Journey. Nothing is kept on the device, so no Journey-registry consumer
    sees a persona key. Proposed: yes.
-8. **D8, where Set up again lives.** In the persona row's ⋯ menu in the Personas tab, beside Delete.
+8. **D8, where Set up again lives.** In the persona row's menu in the Personas tab, opened by right-clicking the row (amended 2026-12-22, after the Navigator found the ⋯ hidden; the ⋯ is gone), beside Delete.
    Like CR375's, it rewrites the app's sections in the current version, then places the message only
    into an empty composer and says why when it cannot. DS-004's Settings view will carry it too.
    Proposed: yes.
@@ -228,7 +228,7 @@ promise.
   failure's sentence), places the message, opens the conversation at the desk afterwards, and writes
   the manual page. English copy, light themes through `--ui-text` and `--ui-muted`, macOS 12 floor,
   tests with `renderToStaticMarkup`.
-- **US-2** adds Set up again to the persona row's ⋯ menu (D8) and the desk's line to the deletion
+- **US-2** adds Set up again to the persona row's context menu (D8) and the desk's line to the deletion
   dialog ("Its desk at <path> stays on disk."), and proves the idempotence probe and the deletion with
   a real-host test.
 

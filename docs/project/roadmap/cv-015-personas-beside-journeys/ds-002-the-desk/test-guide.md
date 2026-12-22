@@ -33,7 +33,7 @@ What each story adds, as planned:
 | TS-5 | The message's words in each language; the facts in it; under 400 words; nothing sent |
 | TS-6 | Written first: today's Journey turn pinned (folder, envelope, context request); after: no desk folder and no briefing for a Journey key, a persona with no desk runs no turn and makes nothing, no Journey-registry consumer receives a persona key |
 | US-1 | The setup surface for a persona with no desk (`renderToStaticMarkup`); Start and set up calls the desk, then the sections, then places the message only into an empty composer; the failure sentences; the manual page and its Portuguese pair listed by `npm run manual:translations` as current |
-| US-2 | Set up desk again in the ⋯ menu; the deletion dialog's desk line; a real-host test deleting a persona with a desk and a briefing |
+| US-2 | Set up desk again in the row's context menu; the deletion dialog's desk line; a real-host test deleting a persona with a desk and a briefing |
 
 ## Navigator Validation
 
@@ -51,9 +51,9 @@ Personas` does not exist and that the production home's `front-door.log` did not
 | 4 | Asks the Coach where it keeps what the two of them agreed | It names `agreements.md` at its desk | It does not know its desk |
 | 5 | Opens the Strategist (it has a conversation from DS-001 and no desk) | The setup surface proposes `~/Mirror Homes/cv015-desks/strategist` with the shared-root line | It proposes `~/Mirror Personas` or the home |
 | 6 | Sets it up, then continues its conversation | The earlier messages are there and the next turn runs at the new desk | The conversation is lost or the turn runs inside the home |
-| 7 | Chooses Set up desk again on the Coach and sends the message | The agent says nothing is missing and changes nothing | Files or the briefing change with nothing missing |
+| 7 | Right-clicks the Coach's row, chooses Set up desk again and sends the message | The agent says nothing is missing and changes nothing | Files or the briefing change with nothing missing |
 | 8 | Opens a Journey and sends a message | It turns as before, at its own folder | Anything of a desk appears there |
-| 9 | Creates a test persona with ＋, sets up its desk, deletes it | The dialog says its desk stays at its path; afterwards the folder is on disk and its briefing is gone | The folder is deleted, or the briefing remains |
+| 9 | Creates a test persona with ＋, sets up its desk, deletes it from its context menu | The dialog says its desk stays at its path; afterwards the folder is on disk and its briefing is gone | The folder is deleted, or the briefing remains |
 
 ## Validation Evidence
 
@@ -84,3 +84,12 @@ forwards, and the three new ones were added to it (`cdafe6c6`).
 `~/Mirror Homes/cv015-desks` was made empty. `~/Mirror Personas` does not exist. The production home's `front-door.log`
 gained two read entries at 10:15 UTC (`journey ts`, `identity ts`, no archive made), the context this very conversation
 loads; the home has no `personas/` folder and its `backups/` has no new file.
+
+**2026-12-22, the Navigator's first validation run** (dev app, rehearsal home `cv015-personas-p2`): steps 1 to 6, 8 and 9
+passed; the setup surface needed vertical room between the Folder box and the language field (fixed, `f8afc687`);
+Set up desk again was found hidden behind a ⋯ shown only on hover, and the Navigator asked for the right button and
+no ⋯ (done, `2ad0f38f`, with the manual). The Coach's desk was made at `~/Mirror Personas/coach` because the default
+folder choice was left marked, not because the chosen folder was ignored: a new persona set up with **Use an existing
+folder** went to the chosen folder. Open for the Navigator, not decided here: the default root `~/Mirror Personas` is
+one per machine while CR369 and CR370 make several Mirrors one person's habit, and persona ids such as `coach` repeat
+across Mirrors.
