@@ -1,6 +1,8 @@
 ---
 covers:
   - src/app/PersonaPlaceHeader.tsx
+  - src/app/PersonaJournalView.tsx
+  - src/domain/personaJournal.ts
   - src/app/PersonaSidebarSection.tsx
   - src/app/PersonaDeletionDialog.tsx
   - src/app/PersonaDeskSetup.tsx
@@ -34,6 +36,13 @@ A desk is a plain folder on your computer where a persona works with you: its ag
 what it knows about your territory, and the work it makes. It is the persona's standing office, the way a Journey's folder is the
 Journey's. A persona's turn always runs at its desk, so a persona with no desk cannot answer yet: its place shows the setup
 screen instead of the conversation.
+
+## What is a persona's journal?
+
+The persona's own record of where it has been with you, kept in `journal.md` at its desk and written by the persona at the end of
+a turn when something worth telling happened. Open the persona and choose **Journal**: it shows the file as written, with when it
+last changed, and reads it again when a turn with the persona ends; **Reload** reads it at once and **Open desk folder** shows the
+desk in your file manager. The view does not edit it: to change it, ask the persona. It is not your own journal in the Mirror.
 
 ## How do I set up a desk?
 

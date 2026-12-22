@@ -4,7 +4,8 @@
  */
 export type PersonaJournal =
   | { state: "none" }
-  | { state: "gone" | "missing"; desk: string }
+  | { state: "gone"; desk: string }
+  | { state: "missing"; desk: string }
   | { state: "unreadable"; desk: string; reason: string }
   | { state: "ready"; desk: string; text: string; modifiedAt?: number };
 
@@ -24,7 +25,8 @@ export function parsePersonaJournal(value: unknown): PersonaJournal | undefined 
   const { state, desk } = value;
   if (state === "none") return { state };
   if (typeof desk !== "string" || desk === "") return undefined;
-  if (state === "gone" || state === "missing") return { state, desk };
+  if (state === "gone") return { state, desk };
+  if (state === "missing") return { state, desk };
   if (state === "unreadable") return typeof value.reason === "string" ? { state, desk, reason: value.reason } : undefined;
   if (state !== "read" || !isRecord(value.document)) return undefined;
   const { status, previewKind, content, modifiedAt, reason } = value.document;

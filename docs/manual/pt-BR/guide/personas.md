@@ -1,5 +1,5 @@
 ---
-source: 4235818ea7c168eef0ef8827118f55d6327d912d7e8cc100dc5cd6e8e53e2805
+source: 25d87838778f486b1aca924dc268f714a66b3f3bbfcd04d648bcf05a5663f715
 ---
 
 [English](../../guide/personas.md) · Português
@@ -13,6 +13,10 @@ Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abr
 ## O que é a mesa de uma persona?
 
 Uma mesa é uma pasta comum no seu computador onde uma persona trabalha com você: os acordos dela com você, o seu diário, o seu dossiê do que ela sabe do seu território e o trabalho que ela faz. É o escritório permanente da persona, como a pasta de uma Journey é a da Journey. O turno de uma persona sempre roda na mesa dela, então uma persona sem mesa ainda não pode responder: o lugar dela mostra a tela de configuração no lugar da conversa.
+
+## O que é o diário de uma persona?
+
+É o registro próprio da persona de onde ela esteve com você, guardado em `journal.md` na mesa dela e escrito pela própria persona ao fim de um turno em que algo valeu ser contado. Abra a persona e escolha **Journal**: a vista mostra o arquivo como foi escrito, com a última vez em que mudou, e o lê de novo quando termina um turno com a persona; **Reload** o lê na hora e **Open desk folder** mostra a mesa no gerenciador de arquivos. A vista não o edita: para mudá-lo, peça à persona. Não é o seu próprio diário no Mirror.
 
 ## Como monto uma mesa?
 

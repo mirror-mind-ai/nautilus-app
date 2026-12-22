@@ -743,7 +743,14 @@ import { loadPersonaNames, type PersonaNames } from "./personaNameStorage";
 import { PersonaOpenerContext } from "./personaOpener";
 import { PersonaPlaceMark, PersonaPlaceViews } from "./PersonaPlaceHeader";
 import { PersonaDeskSetup } from "./PersonaDeskSetup";
-import { personaDeskState, readPersonaBriefing, writePersonaBriefing } from "./personaDeskStorage";
+import { openPersonaDesk, personaDeskState, readPersonaBriefing, readPersonaJournal, writePersonaBriefing } from "./personaDeskStorage";
+import { PersonaJournalView, type PersonaJournalReading } from "./PersonaJournalView";
+import {
+  EMPTY_PERSONA_VIEW_MEMORY,
+  personaViewToPresent,
+  rememberPersonaView,
+  type PersonaPlaceView,
+} from "../domain/personaPlace";
 import { bringDeskUpToDate } from "../domain/personaDeskAgreement";
 import { DESK_AGAIN_COMPOSER_NOTE, deskAgainWriteFailure, deskReadFailure, personaDeskGate, type PersonaDeskRead } from "../domain/personaDeskSetup";
 import { deskOpeningMessage } from "../domain/personaDeskOpeningMessage";
@@ -873,6 +880,12 @@ export function App({ model }: AppProps) {
   // CV-015.DS-001.US-1: the persona the selected conversation is with, when it is one; its place shows
   // only the conversation.
   const selectedPersonaId = personaOfSubject(selectedJourney);
+  // CV-015.DS-004: the view of the persona's place, remembered per persona while the app is open (D9).
+  const [personaViewMemory, setPersonaViewMemory] = useState(EMPTY_PERSONA_VIEW_MEMORY);
+  const personaPlaceView: PersonaPlaceView | null = selectedPersonaId ? personaViewToPresent(personaViewMemory, selectedPersonaId) : null;
+  const showPersonaView = useCallback((personaId: string, view: PersonaPlaceView) => {
+    setPersonaViewMemory((current) => rememberPersonaView(current, personaId, view));
+  }, []);
   const presentedJourneySurface = selectedPersonaId
     ? PERSONA_PLACE_SURFACE
     : normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, chambers);
@@ -1535,6 +1548,11 @@ export function App({ model }: AppProps) {
   /** CV-015.DS-002.US-1: what has been read of each persona's desk; in memory only, nothing is kept on the device. */
   const [personaDesks, setPersonaDesks] = useState<Record<string, PersonaDeskRead>>({});
   const [personaDeskNonce, setPersonaDeskNonce] = useState(0);
+  /** CV-015.DS-004.US-1: what has been read of the shown persona's journal; in memory only. */
+  const [personaJournalRead, setPersonaJournalRead] = useState<{ personaId: string; reading: PersonaJournalReading }>({ personaId: "", reading: { status: "loading" } });
+  const [personaJournalNonce, setPersonaJournalNonce] = useState(0);
+  /** Why Open desk folder opened nothing, in the persona's own place. */
+  const [personaFolderMessage, setPersonaFolderMessage] = useState<{ personaId: string; message: string } | undefined>();
   /** US-2: the persona whose desk the row's menu asked to set up again, until its place is open and read. */
   const [personaDeskAgain, setPersonaDeskAgain] = useState<string | undefined>();
   /** US-2: why Set up desk again placed nothing, shown in the persona's own place. */
@@ -1885,6 +1903,24 @@ export function App({ model }: AppProps) {
   // CV-015.DS-002.US-1: a persona's turn runs at its desk, so its place shows the setup surface, not the
   // conversation and its composer, until the Core records a desk the disk has.
   const personaDeskGateNow = selectedPersonaId ? personaDeskGate(personaDesks[selectedPersonaId] ?? { status: "loading" }) : "open";
+
+  // CV-015.DS-004.US-1: the persona's journal, read when its view opens, again when a turn of the persona
+  // ends (the runtime is no longer busy), and on Reload. What was read stays shown while a turn runs.
+  useEffect(() => {
+    const personaId = selectedPersonaId;
+    if (!personaId || personaPlaceView !== "journal" || selectedRuntimeBusy) return;
+    let cancelled = false;
+    setPersonaJournalRead((current) => current.personaId === personaId ? current : { personaId, reading: { status: "loading" } });
+    readPersonaJournal(personaId).then(
+      (journal) => { if (!cancelled) setPersonaJournalRead({ personaId, reading: { status: "read", journal } }); },
+      (error: unknown) => {
+        if (!cancelled) setPersonaJournalRead({ personaId, reading: { status: "failed", message: error instanceof Error ? error.message : String(error) } });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedPersonaId, personaPlaceView, selectedRuntimeBusy, personaJournalNonce]);
   const setupOffer = selectedPersonaId ? "plain" : journeySetupOffer({
     read: levelBriefingStatus,
     check: levelCheck,
@@ -2255,7 +2291,8 @@ export function App({ model }: AppProps) {
     releaseCompactionQueue(selectedQueueKey);
   }, [selectedQueueKey, selectedQueue, queueCanLeave, compactionInFlight, fileAttachmentBusy]);
   const altitudeSwitchDisabled = isJourneyReloading || projectionLoadStatus === "loading";
-  const operationalChatSelected = presentedAltitude === "operational" && presentedOperationalSurface === "chat";
+  const operationalChatSelected = presentedAltitude === "operational" && presentedOperationalSurface === "chat"
+    && (personaPlaceView === null || personaPlaceView === "conversation");
   // CR092: the floating recenter control lives in a viewport wrapping the scroller, so the
   // viewport must disappear under exactly the same condition as the Conversation surface.
   const conversationSurfaceHidden = !operationalChatSelected
@@ -5216,6 +5253,14 @@ export function App({ model }: AppProps) {
       description,
       folder: reading?.journeyId === journeyId ? reading.preview.path : undefined,
     }, keptJourneyLanguage(journeyLanguageById, journeyId));
+  }
+
+  // CV-015.DS-004: the recorded desk in the file manager; why it opened nothing is said in the place.
+  function openSelectedPersonaDesk(personaId: string) {
+    setPersonaFolderMessage(undefined);
+    openPersonaDesk(personaId).catch((error: unknown) => {
+      setPersonaFolderMessage({ personaId, message: error instanceof Error ? error.message : String(error) });
+    });
   }
 
   // CR375: the app's Language and Working Agreement sections, in this version's text and in the language the
@@ -8798,7 +8843,12 @@ export function App({ model }: AppProps) {
             </div>
             <div className="journey-altitude-row">
               {selectedPersonaId ? (
-                <PersonaPlaceViews personaName={selectedJourneyItem.name} onOpenPrompt={() => openPersona(selectedPersonaId)} />
+                <PersonaPlaceViews
+                  personaName={selectedJourneyItem.name}
+                  view={personaPlaceView ?? "conversation"}
+                  onView={(view) => showPersonaView(selectedPersonaId, view)}
+                  onOpenPrompt={() => openPersona(selectedPersonaId)}
+                />
               ) : (
               <JourneyAltitudeSwitcher
                 value={presentedAltitude}
@@ -8819,6 +8869,17 @@ export function App({ model }: AppProps) {
           </div>
         </header>
 
+        {selectedPersonaId && personaPlaceView === "journal" ? (
+          <PersonaJournalView
+            personaName={selectedJourneyItem.name}
+            reading={personaJournalRead.personaId === selectedPersonaId ? personaJournalRead.reading : { status: "loading" }}
+            now={new Date()}
+            {...(personaFolderMessage?.personaId === selectedPersonaId ? { folderMessage: personaFolderMessage.message } : {})}
+            onReload={() => setPersonaJournalNonce((nonce) => nonce + 1)}
+            onOpenFolder={() => openSelectedPersonaDesk(selectedPersonaId)}
+            onSetUp={() => showPersonaView(selectedPersonaId, "conversation")}
+          />
+        ) : null}
         {briefingSurfaceSelected ? (
           <section id="operational-briefing-panel" className="journey-briefing-surface" role="tabpanel" aria-label="Journey Briefing">
             <JourneyBriefingPanel
