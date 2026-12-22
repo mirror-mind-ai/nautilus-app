@@ -89,8 +89,7 @@ function section(overrides: Partial<Parameters<typeof PersonaSidebarSection>[0]>
       onOpenPersona={() => undefined}
       onRetry={() => undefined}
       onCreatePersona={() => undefined}
-      onDeletePersona={() => undefined}
-      onSetUpDeskAgain={() => undefined}
+      onPersonaMenu={() => undefined}
       {...overrides}
     />,
   );

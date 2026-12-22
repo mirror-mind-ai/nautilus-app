@@ -6,7 +6,8 @@ import appSource from "../app/App.tsx?raw";
 import { PersonaDeletionList } from "../app/PersonaDeletionDialog";
 import { NewPersonaForm, PersonaForm } from "../app/PersonaScreen";
 import sidebarSource from "../app/PersonaSidebarSection.tsx?raw";
-import { PersonaRowMenu, PersonaSidebarSection } from "../app/PersonaSidebarSection";
+import { PersonaContextMenu } from "../app/PersonaContextMenu";
+import { PersonaSidebarSection } from "../app/PersonaSidebarSection";
 import storageSource from "../app/personaStorage.ts?raw";
 import { draftFromPersona, type Persona } from "../domain/personaEditing";
 import {
@@ -165,8 +166,7 @@ describe("CR222 and CR223: the Personas section", () => {
         onOpenPersona={() => {}}
         onRetry={() => {}}
         onCreatePersona={() => {}}
-        onDeletePersona={() => {}}
-        onSetUpDeskAgain={() => {}}
+        onPersonaMenu={() => {}}
       />,
     );
 
@@ -182,12 +182,13 @@ describe("CR222 and CR223: the Personas section", () => {
     expect(html).not.toContain("persona-sidebar-more");
     expect(html).not.toMatch(/<button[^>]*persona-sidebar-row[^>]*>(?:(?!<\/button>).)*<button/s);
     expect(sidebarSource).toMatch(/className=\{`persona-sidebar-row[^`]*`\}[\s\S]{0,200}onContextMenu=/);
+    expect(sidebarSource).toMatch(/onKeyDown=[\s\S]{0,200}"ContextMenu"/);
   });
 
-  it("the row's ⋯ opens and deletes", () => {
-    const html = renderToStaticMarkup(<PersonaRowMenu label="Coach" onOpen={() => {}} onSetUpDeskAgain={() => {}} onDelete={() => {}} onDismiss={() => {}} />);
+  it("the row's menu opens and deletes", () => {
+    const html = renderToStaticMarkup(<PersonaContextMenu personaId="coach" label="Coach" x={10} y={20} returnFocusTo={null} onOpen={() => {}} onSetUpDeskAgain={() => {}} onDelete={() => {}} onDismiss={() => {}} />);
     expect(html).toContain('role="menu"');
-    expect(html).toContain('aria-label="Coach"');
+    expect(html).toContain('aria-label="Coach options"');
     expect(html).toMatch(/role="menuitem"[^>]*>Open<\/button>/);
     expect(html).toMatch(/role="menuitem"[^>]*>Delete persona…<\/button>/);
   });
@@ -315,7 +316,7 @@ describe("CR222 and CR223: the app", () => {
   });
 
   it("opens one confirmation from both doors", () => {
-    expect(appSource).toContain("onDeletePersona={setPersonaDeletionTarget}");
+    expect(appSource).toContain("onDelete={(personaId) => { setPersonaMenu(null); setPersonaDeletionTarget(personaId); }}");
     expect(appSource).toMatch(/onDelete=\{\(\) => \{\s*setOpenPersonaId\(null\);\s*setPersonaDeletionTarget\(openPersonaId\);/);
     expect(appSource).toContain("<PersonaDeletionDialog");
   });

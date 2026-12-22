@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { filterPersonaList, personaListLabel, type PersonaListEntry } from "../domain/personaList";
 import type { PersonaImages } from "../domain/personaImages";
 import { personaHue, personaLightColour } from "./personaColour";
@@ -21,8 +21,7 @@ export function PersonaSidebarSection({
   onOpenPersona,
   onRetry,
   onCreatePersona,
-  onDeletePersona,
-  onSetUpDeskAgain,
+  onPersonaMenu,
   notice,
 }: {
   reading: PersonaListReading;
@@ -33,23 +32,11 @@ export function PersonaSidebarSection({
   onOpenPersona: (personaId: string) => void;
   onRetry: () => void;
   onCreatePersona: () => void;
-  onDeletePersona: (personaId: string) => void;
-  /** CV-015.DS-002.US-2: bring the persona's desk up to date and place the setup message. */
-  onSetUpDeskAgain: (personaId: string) => void;
+  /** The row's context gesture: where it was, and the row to return the focus to. The menu is the app's (`PersonaContextMenu`). */
+  onPersonaMenu: (personaId: string, trigger: HTMLElement, x: number, y: number) => void;
   /** CR223: what Nautilus could not remove of its own after a deletion. */
   notice?: string;
 }) {
-  const [menuFor, setMenuFor] = useState<string | null>(null);
-  // CR223: a press anywhere but the open menu's row closes it. WebKit does not focus a pressed
-  // button, so a blur would not tell.
-  useEffect(() => {
-    if (menuFor === null) return undefined;
-    const close = (event: MouseEvent) => {
-      if (!(event.target instanceof Element && event.target.closest(".persona-sidebar-item.has-menu"))) setMenuFor(null);
-    };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, [menuFor]);
   const shown = filterPersonaList(reading.personas, query);
   return (
     <section className="persona-sidebar-section" aria-label="Personas">
@@ -80,21 +67,8 @@ export function PersonaSidebarSection({
             persona={persona}
             image={images[persona.id]}
             isOpen={persona.id === openPersonaId}
-            menuOpen={menuFor === persona.id}
-            onOpen={() => {
-              setMenuFor(null);
-              onOpenPersona(persona.id);
-            }}
-            onMenu={() => setMenuFor(persona.id)}
-            onSetUpDeskAgain={() => {
-              setMenuFor(null);
-              onSetUpDeskAgain(persona.id);
-            }}
-            onDelete={() => {
-              setMenuFor(null);
-              onDeletePersona(persona.id);
-            }}
-            onDismissMenu={() => setMenuFor(null)}
+            onOpen={() => onOpenPersona(persona.id)}
+            onMenu={(trigger, x, y) => onPersonaMenu(persona.id, trigger, x, y)}
           />
         ))}
       </div>
@@ -102,49 +76,23 @@ export function PersonaSidebarSection({
   );
 }
 
-/** CR223: the row's menu, opened by its context gesture: what can be done to the persona. */
-export function PersonaRowMenu({ label, onOpen, onSetUpDeskAgain, onDelete, onDismiss }: { label: string; onOpen: () => void; onSetUpDeskAgain: () => void; onDelete: () => void; onDismiss: () => void }) {
-  return (
-    <div
-      className="journey-item-context-menu persona-sidebar-menu"
-      role="menu"
-      aria-label={label}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") onDismiss();
-      }}
-    >
-      <button type="button" role="menuitem" onClick={onOpen}>Open</button>
-      <button type="button" role="menuitem" onClick={onSetUpDeskAgain}>Set up desk again</button>
-      <button type="button" role="menuitem" className="danger-menu-item" onClick={onDelete}>Delete persona…</button>
-    </div>
-  );
-}
-
 function PersonaRow({
   persona,
   image,
   isOpen,
-  menuOpen,
   onOpen,
   onMenu,
-  onSetUpDeskAgain,
-  onDelete,
-  onDismissMenu,
 }: {
   persona: PersonaListEntry;
   image: string | undefined;
   isOpen: boolean;
-  menuOpen: boolean;
   onOpen: () => void;
-  onMenu: () => void;
-  onSetUpDeskAgain: () => void;
-  onDelete: () => void;
-  onDismissMenu: () => void;
+  onMenu: (trigger: HTMLElement, x: number, y: number) => void;
 }) {
   const colour = { "--persona-hue": personaHue(persona.id), "--persona-light": personaLightColour(persona.id) } as CSSProperties;
   const label = personaListLabel(persona);
   return (
-    <div className={`persona-sidebar-item${menuOpen ? " has-menu" : ""}`}>
+    <div className="persona-sidebar-item">
       <button
         className={`persona-sidebar-row${isOpen ? " is-open" : ""}`}
         type="button"
@@ -152,8 +100,18 @@ function PersonaRow({
         onClick={onOpen}
         onContextMenu={(event) => {
           event.preventDefault();
-          onMenu();
+          event.stopPropagation();
+          onMenu(event.currentTarget, event.clientX, event.clientY);
         }}
+        onKeyDown={(event) => {
+          if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+            event.preventDefault();
+            event.stopPropagation();
+            const rect = event.currentTarget.getBoundingClientRect();
+            onMenu(event.currentTarget, rect.left + 24, rect.top + 24);
+          }
+        }}
+        aria-haspopup="menu"
         aria-current={isOpen ? "true" : undefined}
         title={persona.description ?? label}
       >
@@ -165,18 +123,6 @@ function PersonaRow({
           {persona.description ? <small>{persona.description}</small> : null}
         </span>
       </button>
-      {menuOpen ? (
-        <PersonaRowMenu
-          label={label}
-          onOpen={() => {
-            onDismissMenu();
-            onOpen();
-          }}
-          onSetUpDeskAgain={onSetUpDeskAgain}
-          onDelete={onDelete}
-          onDismiss={onDismissMenu}
-        />
-      ) : null}
     </div>
   );
 }

@@ -1418,15 +1418,6 @@ body.is-moving-journey * {
   position: relative;
 }
 
-/* Under its row, in the list's flow: the list scrolls, and a floating menu would be clipped by it. */
-.persona-sidebar-item .persona-sidebar-menu {
-  position: static;
-  grid-column: 1 / -1;
-  min-width: 0;
-  margin: 2px 0 6px;
-  box-shadow: none;
-}
-
 /* The Activity card's measure: the same radius, padding and gap, a 30px visual, a 0.86rem name. */
 .persona-sidebar-row {
   align-items: center;

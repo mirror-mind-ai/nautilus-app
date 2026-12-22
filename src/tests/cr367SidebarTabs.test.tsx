@@ -18,8 +18,7 @@ function personas(query = "", reading: Parameters<typeof PersonaSidebarSection>[
       onOpenPersona={() => undefined}
       onRetry={() => undefined}
       onCreatePersona={() => undefined}
-      onDeletePersona={() => undefined}
-      onSetUpDeskAgain={() => undefined}
+      onPersonaMenu={() => undefined}
     />,
   );
 }

@@ -1,19 +1,27 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PersonaDeletionList } from "../app/PersonaDeletionDialog";
-import { PersonaRowMenu } from "../app/PersonaSidebarSection";
+import { PersonaContextMenu } from "../app/PersonaContextMenu";
 import { ENGLISH, journeyLanguageByCode } from "../domain/journeyLanguages";
 import { personaDeletionSummary, type PersonaDeletionPreview } from "../domain/personaLifecycle";
 import { bringDeskUpToDate, type PersonaBriefing } from "../domain/personaDeskAgreement";
 import { DESK_AGAIN_COMPOSER_NOTE, deskAgainWriteFailure, deskStaysLine } from "../domain/personaDeskSetup";
 
 /** CV-015.DS-002.US-2: set the desk up again, and keep it when the persona goes; the words are the plan's appendix. */
-describe("the row's menu", () => {
+describe("the row's context menu", () => {
   it("offers Set up desk again beside Delete", () => {
-    const html = renderToStaticMarkup(<PersonaRowMenu label="Coach" onOpen={() => {}} onSetUpDeskAgain={() => {}} onDelete={() => {}} onDismiss={() => {}} />);
+    const html = renderToStaticMarkup(<PersonaContextMenu personaId="coach" label="Coach" x={10} y={20} returnFocusTo={null} onOpen={() => {}} onSetUpDeskAgain={() => {}} onDelete={() => {}} onDismiss={() => {}} />);
     expect(html).toMatch(/role="menuitem"[^>]*>Set up desk again<\/button>/);
     expect(html.indexOf("Set up desk again")).toBeLessThan(html.indexOf("Delete persona…"));
     expect(html).toMatch(/danger-menu-item[^>]*>Delete persona…/);
+  });
+
+  it("floats where the gesture was, like the Journey's menu, and does not sit in the list's flow", () => {
+    const html = renderToStaticMarkup(<PersonaContextMenu personaId="coach" label="Coach" x={120} y={340} returnFocusTo={null} onOpen={() => {}} onSetUpDeskAgain={() => {}} onDelete={() => {}} onDismiss={() => {}} />);
+    expect(html).toContain("journey-item-context-menu");
+    expect(html).toContain("left:120px");
+    expect(html).toContain("top:340px");
+    expect(html).toContain('aria-label="Coach options"');
   });
 });
 

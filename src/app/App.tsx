@@ -752,6 +752,7 @@ import { personaOfSubject, personaSubjectKey } from "../domain/conversationSubje
 import { NewPersonaScreen, PersonaScreen } from "./PersonaScreen";
 import { PersonaDeletionDialog } from "./PersonaDeletionDialog";
 import { PersonaSidebarSection, type PersonaListReading } from "./PersonaSidebarSection";
+import { PersonaContextMenu } from "./PersonaContextMenu";
 import { loadPersonaList } from "./personaListStorage";
 import { filterPersonaList, personaListAfterSave, personaListLabel } from "../domain/personaList";
 import { personaListAfterCreate, personaListAfterDelete } from "../domain/personaLifecycle";
@@ -862,6 +863,9 @@ export function App({ model }: AppProps) {
   const [creatingPersona, setCreatingPersona] = useState(false);
   // CR223: the persona whose deletion is being confirmed, from its screen or its row's ⋯.
   const [personaDeletionTarget, setPersonaDeletionTarget] = useState<string | null>(null);
+  /** The persona row's context menu: which persona, and where the gesture was. */
+  const [personaMenu, setPersonaMenu] = useState<{ personaId: string; x: number; y: number } | null>(null);
+  const personaMenuTriggerRef = useRef<HTMLElement | null>(null);
   // CR223: what Nautilus could not remove of its own after Mirror deleted a persona.
   const [personaNotice, setPersonaNotice] = useState<string>();
   const chambersRef = useRef(chambers);
@@ -8347,8 +8351,13 @@ export function App({ model }: AppProps) {
             onOpenPersona={selectPersonaConversation}
             onRetry={readPersonaList}
             onCreatePersona={() => setCreatingPersona(true)}
-            onDeletePersona={setPersonaDeletionTarget}
-            onSetUpDeskAgain={(personaId) => { setPersonaDeskNote(undefined); setPersonaDeskAgain(personaId); setPersonaDeskNonce((nonce) => nonce + 1); selectPersonaConversation(personaId); }}
+            onPersonaMenu={(personaId, trigger, x, y) => {
+              personaMenuTriggerRef.current = trigger;
+              setJourneyItemMenu(null);
+              setActivityConversationMenu(null);
+              setJourneyTreeMenuOpen(false);
+              setPersonaMenu({ personaId, x, y });
+            }}
             {...(personaNotice ? { notice: personaNotice } : {})}
           />
         ) : null}
@@ -8561,6 +8570,19 @@ export function App({ model }: AppProps) {
             onMove={openMoveJourney}
             onDelete={openDeleteJourney}
             onDismiss={() => setJourneyItemMenu(null)}
+          />
+        ) : null}
+        {personaMenu ? (
+          <PersonaContextMenu
+            personaId={personaMenu.personaId}
+            label={personaListLabel(personaListReading.personas.find((persona) => persona.id === personaMenu.personaId) ?? { id: personaMenu.personaId, name: personaNames[personaMenu.personaId] ?? null, description: null })}
+            x={personaMenu.x}
+            y={personaMenu.y}
+            returnFocusTo={personaMenuTriggerRef.current}
+            onOpen={selectPersonaConversation}
+            onSetUpDeskAgain={(personaId) => { setPersonaDeskNote(undefined); setPersonaDeskAgain(personaId); setPersonaDeskNonce((nonce) => nonce + 1); selectPersonaConversation(personaId); }}
+            onDelete={(personaId) => { setPersonaMenu(null); setPersonaDeletionTarget(personaId); }}
+            onDismiss={() => setPersonaMenu(null)}
           />
         ) : null}
         {activityConversationMenu ? (() => {
