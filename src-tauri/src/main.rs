@@ -11,6 +11,7 @@ mod journey_memory;
 mod pasted_image;
 mod clipboard_files;
 mod conversation_subject;
+mod persona_briefing;
 mod persona_desk;
 mod journey_workspace;
 mod home_state;
@@ -11734,6 +11735,8 @@ fn main() {
             persona_admin::preview_persona_deletion,
             persona_admin::delete_persona,
             persona_admin::read_persona,
+            persona_briefing::read_persona_briefing,
+            persona_briefing::write_persona_briefing,
             persona_desk::plan_persona_desk,
             persona_desk::set_up_persona_desk,
             persona_admin::update_persona,
