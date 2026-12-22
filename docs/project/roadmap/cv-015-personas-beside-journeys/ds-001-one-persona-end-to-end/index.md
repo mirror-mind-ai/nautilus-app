@@ -84,7 +84,7 @@ three rules:
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| [CV-015.DS-001.TS-6](cv-015-ds-001-ts-6-the-core-holds-a-persona-conversation/index.md) | The Core Holds a Persona Conversation | Technical Story (Core) | `ensureConversation`, `appendConversationMessages` and `deliverMirrorContext` accept a persona subject, and the reserved prefix's refusal as a Journey slug is pinned (C1 to C4) | 🟠 Implemented |
+| [CV-015.DS-001.TS-6](cv-015-ds-001-ts-6-the-core-holds-a-persona-conversation/index.md) | The Core Holds a Persona Conversation | Technical Story (Core) | `ensureConversation`, `appendConversationMessages` and `deliverMirrorContext` accept a persona subject, and the reserved prefix's refusal as a Journey slug is pinned (C1 to C4) | 🟠 Implemented, merged into the Core's `main` (`18db7eb5`), not released |
 | [CV-015.DS-001.TS-7](cv-015-ds-001-ts-7-the-core-reaches-the-app-through-a-dev-pin/index.md) | The Core Reaches the App Through a Dev Pin | Technical Story | The worktree embeds the Core branch through a dev pin, the app's suites and Part 1's end-to-end tests pass on it unchanged, and a check refuses a dev pin on `main` | 🟠 Implemented |
 | [CV-015.DS-001.TS-8](cv-015-ds-001-ts-8-swap-the-fixture-for-the-real-subject/index.md) | Swap the Fixture for the Real Subject | Technical Story | The bridge sends the persona subject, the context holds the persona, the Mirror row has no Journey and the persona, and the fixture code is deleted | ✅ Done |
 | [CV-015.DS-001.TS-9](cv-015-ds-001-ts-9-prove-the-fence-closes/index.md) | Prove the Fence Closes | Technical Story | A persona key sent through an unbranched seam is refused by the Core and writes nothing to any Journey | ✅ Done |
@@ -137,5 +137,5 @@ sent through an unbranched seam being refused by the Core and leaving no record 
 fixture code is gone. TS-7, TS-8, TS-9 and US-2 are done; TS-6 stays implemented on the Core branch.
 
 **The story closes** when the Core changes used are released and pinned officially before the story's
-work reaches `main`: the Core branch `rs012-persona-conversations` merges and releases, the pin returns
+work reaches `main`: the Core branch `rs012-persona-conversations` merged into the Core's `main` on 2026-12-21 (`18db7eb5`) and releases with C5 to C10, the pin returns
 to an official Core, and the CV branch merges.
