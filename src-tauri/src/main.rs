@@ -17679,6 +17679,29 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         }
     }
 
+    /// CV-015.DS-002.TS-6, written before the desk: a Journey's conversation is settled as a Journey
+    /// before the bound home is asked for or any persona is read, and its turn's folder is planned
+    /// from the registry after the persona branch, as before.
+    #[test]
+    fn a_journey_subject_is_settled_before_any_persona_or_desk_is_asked_for() {
+        let source = include_str!("main.rs");
+        let body = |signature: &str| {
+            let start = source.find(signature).unwrap();
+            let end = start + source[start..].find("\n}\n").unwrap();
+            &source[start..end]
+        };
+        let prepare = body("fn prepare_conversation_subject(");
+        let journey = prepare.find("ConversationSubject::Journey(_)").expect("a Journey is recognised");
+        assert!(journey < prepare.find("return Ok(").unwrap(), "{prepare}");
+        assert!(prepare.find("return Ok(").unwrap() < prepare.find("active_home(").unwrap(), "{prepare}");
+
+        let resolve = body("fn resolved_journey_workspace(");
+        let persona = resolve.find("persona_desk::desk_workspace(").expect("the persona branch");
+        let registry = resolve.find("registered_journey_root(app, journey_id)").expect("a Journey's folder from the registry");
+        assert!(persona < registry, "{resolve}");
+        assert!(resolve.contains("journey_workspace::resolve_journey_workspace(journey_id, registered.as_deref(), &profile.mirror_home, &user_home)"), "{resolve}");
+    }
+
     #[test]
     fn a_persona_has_one_conversation_until_ds_005() {
         let key = crate::conversation_subject::persona_subject_key("estrategista").unwrap();
