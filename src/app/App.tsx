@@ -745,10 +745,14 @@ import { PersonaPlaceMark, PersonaPlaceViews } from "./PersonaPlaceHeader";
 import { PersonaDeskSetup } from "./PersonaDeskSetup";
 import { openPersonaDesk, personaDeskState, readPersonaBriefing, readPersonaJournal, writePersonaBriefing } from "./personaDeskStorage";
 import { PersonaJournalView, type PersonaJournalReading } from "./PersonaJournalView";
+import { PersonaPlaceEditor } from "./PersonaPlaceEditor";
 import {
+  deskSectionOf,
+  EMPTY_PERSONA_PLACE_DRAFTS,
   EMPTY_PERSONA_VIEW_MEMORY,
   personaViewToPresent,
   rememberPersonaView,
+  unsavedViews,
   type PersonaPlaceView,
 } from "../domain/personaPlace";
 import { bringDeskUpToDate } from "../domain/personaDeskAgreement";
@@ -768,7 +772,7 @@ import { openRouterSetupNeeded, providerSetupNeeded } from "../domain/launchSetu
 import { PersonaImagesContext } from "./personaImageContext";
 import { loadPersonaImages } from "./personaImageStorage";
 import { imagesAfterChange, type PersonaImages } from "../domain/personaImages";
-import { namesAfterSave } from "../domain/personaEditing";
+import { namesAfterSave, type Persona } from "../domain/personaEditing";
 import { useDelayedVisibility } from "./useDelayedVisibility";
 
 type AppProps = {
@@ -883,6 +887,8 @@ export function App({ model }: AppProps) {
   // CV-015.DS-004: the view of the persona's place, remembered per persona while the app is open (D9).
   const [personaViewMemory, setPersonaViewMemory] = useState(EMPTY_PERSONA_VIEW_MEMORY);
   const personaPlaceView: PersonaPlaceView | null = selectedPersonaId ? personaViewToPresent(personaViewMemory, selectedPersonaId) : null;
+  /** D7: what Prompt and Settings hold, not yet saved, per persona, while the app is open. */
+  const [personaPlaceDrafts, setPersonaPlaceDrafts] = useState(EMPTY_PERSONA_PLACE_DRAFTS);
   const showPersonaView = useCallback((personaId: string, view: PersonaPlaceView) => {
     setPersonaViewMemory((current) => rememberPersonaView(current, personaId, view));
   }, []);
@@ -5255,6 +5261,23 @@ export function App({ model }: AppProps) {
     }, keptJourneyLanguage(journeyLanguageById, journeyId));
   }
 
+  // CR217: a saved name shows at once in every bubble of this persona, as CR216 keeps it, from the dialog or
+  // from the persona's own views (CV-015.DS-004).
+  function afterPersonaSaved(saved: Persona) {
+    setPersonaNames((current) => namesAfterSave(current, saved));
+    // CR221: the row of a saved persona shows its new name at once.
+    setPersonaListReading((current) => ({ ...current, personas: personaListAfterSave(current.personas, saved) }));
+  }
+
+  // DS-002.US-2: the setup message placed again in the persona's own composer, so its place shows Conversation.
+  function setUpPersonaDeskAgain(personaId: string) {
+    setPersonaDeskNote(undefined);
+    setPersonaDeskAgain(personaId);
+    setPersonaDeskNonce((nonce) => nonce + 1);
+    showPersonaView(personaId, "conversation");
+    selectPersonaConversation(personaId);
+  }
+
   // CV-015.DS-004: the recorded desk in the file manager; why it opened nothing is said in the place.
   function openSelectedPersonaDesk(personaId: string) {
     setPersonaFolderMessage(undefined);
@@ -7296,6 +7319,8 @@ export function App({ model }: AppProps) {
   function openJourneyMemoryConversation(target: MemoryConversationTarget) {
     // CV-015.DS-003.US-2: a memory born at a persona's desk opens that persona's place.
     if (target.kind === "persona_conversation") {
+      // The way back from a memory leads to the conversation itself, whatever view the place was left on.
+      showPersonaView(target.personaId, "conversation");
       selectPersonaConversation(target.personaId);
       showConversation();
       return;
@@ -8657,7 +8682,7 @@ export function App({ model }: AppProps) {
             y={personaMenu.y}
             returnFocusTo={personaMenuTriggerRef.current}
             onOpen={selectPersonaConversation}
-            onSetUpDeskAgain={(personaId) => { setPersonaDeskNote(undefined); setPersonaDeskAgain(personaId); setPersonaDeskNonce((nonce) => nonce + 1); selectPersonaConversation(personaId); }}
+            onSetUpDeskAgain={setUpPersonaDeskAgain}
             onDelete={(personaId) => { setPersonaMenu(null); setPersonaDeletionTarget(personaId); }}
             onDismiss={() => setPersonaMenu(null)}
           />
@@ -8847,7 +8872,7 @@ export function App({ model }: AppProps) {
                   personaName={selectedJourneyItem.name}
                   view={personaPlaceView ?? "conversation"}
                   onView={(view) => showPersonaView(selectedPersonaId, view)}
-                  onOpenPrompt={() => openPersona(selectedPersonaId)}
+                  unsaved={unsavedViews(personaPlaceDrafts, selectedPersonaId)}
                 />
               ) : (
               <JourneyAltitudeSwitcher
@@ -8878,6 +8903,25 @@ export function App({ model }: AppProps) {
             onReload={() => setPersonaJournalNonce((nonce) => nonce + 1)}
             onOpenFolder={() => openSelectedPersonaDesk(selectedPersonaId)}
             onSetUp={() => showPersonaView(selectedPersonaId, "conversation")}
+          />
+        ) : null}
+        {selectedPersonaId && (personaPlaceView === "prompt" || personaPlaceView === "settings") ? (
+          <PersonaPlaceEditor
+            key={selectedPersonaId}
+            personaId={selectedPersonaId}
+            personaName={selectedJourneyItem.name}
+            view={personaPlaceView}
+            drafts={personaPlaceDrafts}
+            onDrafts={setPersonaPlaceDrafts}
+            {...(personaImages[selectedPersonaId] ? { image: personaImages[selectedPersonaId] } : {})}
+            onImageChanged={(personaId, image) => setPersonaImages((current) => imagesAfterChange(current, personaId, image))}
+            onSaved={afterPersonaSaved}
+            desk={deskSectionOf(personaDesks[selectedPersonaId])}
+            {...(personaFolderMessage?.personaId === selectedPersonaId ? { folderMessage: personaFolderMessage.message } : {})}
+            onOpenFolder={() => openSelectedPersonaDesk(selectedPersonaId)}
+            onSetUpAgain={() => setUpPersonaDeskAgain(selectedPersonaId)}
+            onStartSetup={() => showPersonaView(selectedPersonaId, "conversation")}
+            onDelete={() => setPersonaDeletionTarget(selectedPersonaId)}
           />
         ) : null}
         {briefingSurfaceSelected ? (
@@ -9882,12 +9926,7 @@ export function App({ model }: AppProps) {
           {...(personaImages[openPersonaId] ? { image: personaImages[openPersonaId] } : {})}
           onClose={() => setOpenPersonaId(null)}
           onImageChanged={(personaId, image) => setPersonaImages((current) => imagesAfterChange(current, personaId, image))}
-          // CR217: a saved name shows at once in every bubble of this persona, as CR216 keeps it.
-          onSaved={(saved) => {
-            setPersonaNames((current) => namesAfterSave(current, saved));
-            // CR221: the row of a saved persona shows its new name at once.
-            setPersonaListReading((current) => ({ ...current, personas: personaListAfterSave(current.personas, saved) }));
-          }}
+          onSaved={afterPersonaSaved}
           onDelete={() => {
             setOpenPersonaId(null);
             setPersonaDeletionTarget(openPersonaId);

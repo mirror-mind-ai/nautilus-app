@@ -36,7 +36,7 @@ describe("CV-015.DS-001.US-1: the persona's place", () => {
 
   // CV-015.DS-004 gave the place more views; the one shown is selected, Prompt among the others.
   it("offers its views, the one shown selected and Prompt beside it", () => {
-    const html = renderToStaticMarkup(<PersonaPlaceViews personaName="Estrategista" view="conversation" onView={() => undefined} onOpenPrompt={() => undefined} />);
+    const html = renderToStaticMarkup(<PersonaPlaceViews personaName="Estrategista" view="conversation" onView={() => undefined} />);
     expect(html).toContain('role="tablist"');
     expect(html).toContain('aria-label="Estrategista views"');
     expect(html).toMatch(/<button[^>]*role="tab"[^>]*aria-selected="true"[^>]*>Conversation<\/button>/);

@@ -844,7 +844,8 @@ textarea {
 }
 
 .journey-admin-dialog > label,
-.journey-admin-dialog .settings-grid label {
+.journey-admin-dialog .settings-grid label,
+.persona-view-section label {
   display: grid;
   gap: 5px;
   color: #a9bdc2;
@@ -871,6 +872,25 @@ textarea {
   resize: vertical;
 }
 
+/* CV-015.DS-004: the persona's views draw CR217's fields, so they read like the dialog's. */
+.persona-view-column input,
+.persona-view-column textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(var(--ui-accent-rgb), 0.22);
+  border-radius: 8px;
+  background: rgba(7, 18, 22, 0.84);
+  color: #eef9fb;
+  font-size: 0.84rem;
+}
+
+.persona-view-column textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
 .journey-admin-dialog input[readonly] {
   color: #82959a;
   cursor: not-allowed;
@@ -889,7 +909,8 @@ textarea {
   overflow-y: auto;
 }
 
-.persona-screen .persona-screen-prompt {
+.persona-screen .persona-screen-prompt,
+.persona-prompt-view .persona-screen-prompt {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.8rem;
   line-height: 1.45;
@@ -1031,7 +1052,8 @@ textarea {
 .journey-admin-dialog.danger-dialog { border-color: rgba(226, 92, 92, 0.42); }
 .journey-admin-dialog .danger-button { background: #d85f5f; color: #190707; }
 /* CR223: the persona screen's door to deletion, at the start of its actions, quiet until reached. */
-.persona-screen .persona-screen-delete {
+.persona-screen .persona-screen-delete,
+.persona-settings-view .persona-screen-delete {
   background: transparent;
   border: 0;
   color: #f2a6a6;
@@ -9458,7 +9480,7 @@ dd {
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) :where(.journey-admin-dialog input, .journey-admin-dialog select, .journey-admin-dialog textarea) {
+) :where(.journey-admin-dialog input, .journey-admin-dialog select, .journey-admin-dialog textarea, .persona-view-column input, .persona-view-column textarea) {
   background: var(--light-surface);
   border-color: var(--light-border);
   color: var(--light-text);
@@ -10307,7 +10329,7 @@ dd {
   .app-shell[data-application-theme="daylight"],
   .app-shell[data-application-theme="mist"],
   .app-shell[data-application-theme="parchment"]
-) .persona-screen .persona-screen-delete {
+) :is(.persona-screen, .persona-settings-view) .persona-screen-delete {
   color: #b42318;
 }
 
@@ -12231,4 +12253,44 @@ body.is-resizing-sidebar .app-shell { transition: none; }
 
 .persona-view-empty p {
   margin: 0;
+}
+
+.persona-view-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.persona-view-section {
+  border-top: 1px solid rgba(var(--ui-accent-rgb), 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 1rem;
+}
+
+.persona-view-section h3 {
+  color: var(--ui-accent);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.persona-view-save {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.persona-view-path {
+  color: var(--ui-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.persona-prompt-view .persona-screen-prompt {
+  min-height: 55vh;
 }

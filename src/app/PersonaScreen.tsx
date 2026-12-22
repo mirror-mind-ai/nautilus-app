@@ -21,34 +21,148 @@ import { createPersona, readPersona, updatePersona } from "./personaStorage";
 
 type PersonaFormState = "idle" | "saving" | "saved" | "error";
 
-/** The fields an edit and a creation share: description, prompt and routing keywords. */
-function PersonaFields({ draft, onDraft, promptNote }: { draft: PersonaDraft; onDraft: (draft: PersonaDraft) => void; promptNote: string }) {
+/** CV-015.DS-004: each field on its own, so the dialog and the persona's views draw the same editor. */
+export function PersonaDescriptionField({ value, onChange, idPrefix = "persona" }: { value: string; onChange: (value: string) => void; idPrefix?: string }) {
   return (
     <>
       <label>Description<textarea
         className="persona-screen-description"
-        value={draft.description}
-        onChange={(event) => onDraft({ ...draft, description: event.target.value })}
-        aria-describedby="persona-description-note"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-describedby={`${idPrefix}-description-note`}
       /></label>
-      <small id="persona-description-note" className="journey-admin-immutable-note persona-screen-note">Mirror chooses a turn's persona by this description.</small>
-      <label>Prompt<textarea
-        className="persona-screen-prompt"
-        value={draft.prompt}
-        onChange={(event) => onDraft({ ...draft, prompt: event.target.value })}
-        spellCheck={false}
-        aria-describedby="persona-prompt-note"
-      /></label>
-      <small id="persona-prompt-note" className="journey-admin-immutable-note persona-screen-note">{promptNote}</small>
-      <label>Routing keywords<textarea
-        className="persona-screen-keywords"
-        value={draft.routingKeywords}
-        onChange={(event) => onDraft({ ...draft, routingKeywords: event.target.value })}
-        aria-describedby="persona-keywords-note"
-      /></label>
-      <small id="persona-keywords-note" className="journey-admin-immutable-note persona-screen-note">Separated by commas or lines.</small>
+      <small id={`${idPrefix}-description-note`} className="journey-admin-immutable-note persona-screen-note">Mirror chooses a turn's persona by this description.</small>
     </>
   );
+}
+
+export function PersonaPromptField({ value, onChange, note, idPrefix = "persona", label = "Prompt" }: { value: string; onChange: (value: string) => void; note?: string; idPrefix?: string; label?: string }) {
+  return (
+    <>
+      <label>{label}<textarea
+        className="persona-screen-prompt"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        spellCheck={false}
+        {...(label ? {} : { "aria-label": "Prompt" })}
+        {...(note ? { "aria-describedby": `${idPrefix}-prompt-note` } : {})}
+      /></label>
+      {note ? <small id={`${idPrefix}-prompt-note`} className="journey-admin-immutable-note persona-screen-note">{note}</small> : null}
+    </>
+  );
+}
+
+export function PersonaKeywordsField({ value, onChange, idPrefix = "persona" }: { value: string; onChange: (value: string) => void; idPrefix?: string }) {
+  return (
+    <>
+      <label>Routing keywords<textarea
+        className="persona-screen-keywords"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-describedby={`${idPrefix}-keywords-note`}
+      /></label>
+      <small id={`${idPrefix}-keywords-note`} className="journey-admin-immutable-note persona-screen-note">Separated by commas or lines.</small>
+    </>
+  );
+}
+
+/** The fields an edit and a creation share: description, prompt and routing keywords. */
+function PersonaFields({ draft, onDraft, promptNote }: { draft: PersonaDraft; onDraft: (draft: PersonaDraft) => void; promptNote: string }) {
+  return (
+    <>
+      <PersonaDescriptionField value={draft.description} onChange={(description) => onDraft({ ...draft, description })} />
+      <PersonaPromptField value={draft.prompt} onChange={(prompt) => onDraft({ ...draft, prompt })} note={promptNote} />
+      <PersonaKeywordsField value={draft.routingKeywords} onChange={(routingKeywords) => onDraft({ ...draft, routingKeywords })} />
+    </>
+  );
+}
+
+/** CR218 and CR224: the persona's image or medal, kept on this device at once, apart from any Save. */
+export function PersonaImageControl({
+  personaId,
+  label,
+  image,
+  busy,
+  message,
+  saved,
+  note,
+  onChooseImage,
+  onChooseMedal,
+  onRemoveImage,
+}: {
+  personaId: string;
+  label: string;
+  image?: string;
+  busy: boolean;
+  message?: string;
+  saved: boolean;
+  note: string;
+  onChooseImage: () => void;
+  onChooseMedal?: (medal: string) => void;
+  onRemoveImage: () => void;
+}) {
+  const colour = { "--persona-hue": personaHue(personaId), "--persona-light": personaLightColour(personaId) } as CSSProperties;
+  return (
+    <>
+      <div className="persona-image-control" style={colour}>
+        <span className={`persona-image-preview${image ? " has-image" : ""}`}>
+          {image ? <img src={image} alt={`The image of ${label}`} /> : <span aria-hidden="true">◇</span>}
+        </span>
+        <div className="persona-image-actions">
+          <button type="button" className="secondary-button" onClick={onChooseImage} disabled={busy}>
+            {busy ? "Importing…" : image ? "Replace image…" : "Choose image…"}
+          </button>
+          <button type="button" className="secondary-button" onClick={onRemoveImage} disabled={busy || !image}>Remove image</button>
+          <small className="journey-admin-immutable-note">{note}</small>
+        </div>
+      </div>
+      {onChooseMedal ? <div className="persona-medal-choice">
+        <small className="journey-admin-immutable-note">Built-in medals · choose one to replace this persona's image.</small>
+        <div className="persona-medal-gallery" role="group" aria-label="Built-in persona medals">
+        {MEDAL_IDS.map((id) => <button key={id} type="button" disabled={busy} title={id.replaceAll("-", " ")}
+          aria-label={`Choose ${id.replaceAll("-", " ").replace(/\b\w/g, (letter) => letter.toUpperCase())} medal`}
+          onClick={() => onChooseMedal(id)}><img src={builtInPersonaMedal(id)} alt="" /></button>)}
+        </div>
+      </div> : null}
+      {message ? <p className="settings-error" role="alert">{message}</p> : null}
+      {saved && !message ? <p className="persona-image-saved" role="status">Image saved.</p> : null}
+    </>
+  );
+}
+
+/** CR218: choosing, importing or removing the image, with what the control says meanwhile. */
+export function usePersonaImageChange(personaId: string, onImageChanged: (personaId: string, image: string | undefined) => void) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string>();
+  // CR224: the image is kept at once, apart from Save; the screen says so where it was chosen.
+  const [saved, setSaved] = useState(false);
+  const change = (run: () => Promise<string | undefined | null>) => {
+    setBusy(true);
+    setMessage(undefined);
+    setSaved(false);
+    run().then(
+      // null: the person closed the file dialog without choosing; nothing changes.
+      (next) => {
+        if (next !== null) {
+          onImageChanged(personaId, next);
+          setSaved(true);
+        }
+      },
+      (error: unknown) => setMessage(error instanceof Error ? error.message : String(error)),
+    ).finally(() => setBusy(false));
+  };
+  return {
+    busy,
+    message,
+    saved,
+    clearSaved: () => setSaved(false),
+    choose: () => change(async () => (await importPersonaImage(personaId)) ?? null),
+    chooseMedal: (medal: string) => change(() => choosePersonaMedal(personaId, medal)),
+    remove: () => change(async () => {
+      await removePersonaImage(personaId);
+      return undefined;
+    }),
+  };
 }
 
 /**
@@ -92,7 +206,6 @@ export function PersonaForm({
 }) {
   const label = persona.name ?? persona.id;
   const displayedImage = image;
-  const colour = { "--persona-hue": personaHue(persona.id), "--persona-light": personaLightColour(persona.id) } as CSSProperties;
   const problem = personaDraftProblem(draft);
   const changed = Object.keys(personaChanges(persona, draft)).length > 0;
   const saving = state === "saving";
@@ -118,28 +231,18 @@ export function PersonaForm({
         </div>
         <button type="button" aria-label="Close" onClick={onClose} disabled={saving}>×</button>
       </div>
-      <div className="persona-image-control" style={colour}>
-        <span className={`persona-image-preview${displayedImage ? " has-image" : ""}`}>
-          {displayedImage ? <img src={displayedImage} alt={`The image of ${label}`} /> : <span aria-hidden="true">◇</span>}
-        </span>
-        <div className="persona-image-actions">
-          <button type="button" className="secondary-button" onClick={onChooseImage} disabled={imageBusy}>
-            {imageBusy ? "Importing…" : image ? "Replace image…" : "Choose image…"}
-          </button>
-          <button type="button" className="secondary-button" onClick={onRemoveImage} disabled={imageBusy || !image}>Remove image</button>
-          <small className="journey-admin-immutable-note">Kept on this device, not in Mirror. Saved as soon as you choose it, apart from the Save below.</small>
-        </div>
-      </div>
-      {onChooseMedal ? <div className="persona-medal-choice">
-        <small className="journey-admin-immutable-note">Built-in medals · choose one to replace this persona's image.</small>
-        <div className="persona-medal-gallery" role="group" aria-label="Built-in persona medals">
-        {MEDAL_IDS.map((id) => <button key={id} type="button" disabled={imageBusy} title={id.replaceAll("-", " ")}
-          aria-label={`Choose ${id.replaceAll("-", " ").replace(/\b\w/g, (letter) => letter.toUpperCase())} medal`}
-          onClick={() => onChooseMedal(id)}><img src={builtInPersonaMedal(id)} alt="" /></button>)}
-        </div>
-      </div> : null}
-      {imageMessage ? <p className="settings-error" role="alert">{imageMessage}</p> : null}
-      {imageSaved && !imageMessage ? <p className="persona-image-saved" role="status">Image saved.</p> : null}
+      <PersonaImageControl
+        personaId={persona.id}
+        label={label}
+        {...(displayedImage ? { image: displayedImage } : {})}
+        busy={imageBusy}
+        {...(imageMessage ? { message: imageMessage } : {})}
+        saved={imageSaved}
+        note="Kept on this device, not in Mirror. Saved as soon as you choose it, apart from the Save below."
+        onChooseImage={onChooseImage}
+        {...(onChooseMedal ? { onChooseMedal } : {})}
+        onRemoveImage={onRemoveImage}
+      />
       <label>Name<input value={draft.name} onChange={(event) => onDraft({ ...draft, name: event.target.value })} maxLength={160} placeholder={persona.id} /></label>
       <PersonaFields
         draft={draft}
@@ -175,25 +278,7 @@ export function PersonaScreen({
   /** CR218: the persona's image now, undefined once removed. */
   onImageChanged: (personaId: string, image: string | undefined) => void;
 }) {
-  const [imageBusy, setImageBusy] = useState(false);
-  const [imageMessage, setImageMessage] = useState<string>();
-  // CR224: the image is kept at once, apart from Save; the screen says so where it was chosen.
-  const [imageSaved, setImageSaved] = useState(false);
-  const changeImage = (change: () => Promise<string | undefined | null>) => {
-    setImageBusy(true);
-    setImageMessage(undefined);
-    setImageSaved(false);
-    change().then(
-      // null: the person closed the file dialog without choosing; nothing changes.
-      (next) => {
-        if (next !== null) {
-          onImageChanged(personaId, next);
-          setImageSaved(true);
-        }
-      },
-      (error: unknown) => setImageMessage(error instanceof Error ? error.message : String(error)),
-    ).finally(() => setImageBusy(false));
-  };
+  const imageChange = usePersonaImageChange(personaId, onImageChanged);
   const [persona, setPersona] = useState<Persona | null>(null);
   const [draft, setDraft] = useState<PersonaDraft | null>(null);
   const [state, setState] = useState<PersonaFormState>("idle");
@@ -249,22 +334,19 @@ export function PersonaScreen({
           state={state}
           {...(message ? { message } : {})}
           onDraft={(next) => {
-            setImageSaved(false);
+            imageChange.clearSaved();
             setDraft(next);
             if (state === "saved" || state === "error") setState("idle");
           }}
           onSave={save}
           onClose={onClose}
           {...(image ? { image } : {})}
-          imageBusy={imageBusy}
-          {...(imageMessage ? { imageMessage } : {})}
-          imageSaved={imageSaved}
-          onChooseImage={() => changeImage(async () => (await importPersonaImage(personaId)) ?? null)}
-          onChooseMedal={(medal) => changeImage(() => choosePersonaMedal(personaId, medal))}
-          onRemoveImage={() => changeImage(async () => {
-            await removePersonaImage(personaId);
-            return undefined;
-          })}
+          imageBusy={imageChange.busy}
+          {...(imageChange.message ? { imageMessage: imageChange.message } : {})}
+          imageSaved={imageChange.saved}
+          onChooseImage={imageChange.choose}
+          onChooseMedal={imageChange.chooseMedal}
+          onRemoveImage={imageChange.remove}
           {...(onDelete ? { onDelete } : {})}
         />
       ) : (

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { personaHue, personaLightColour } from "./personaColour";
-import { personaPlaceViewLabel, type PersonaPlaceView } from "../domain/personaPlace";
+import { PERSONA_PLACE_VIEWS, personaPlaceViewLabel, type PersonaPlaceView } from "../domain/personaPlace";
 
 /**
  * CV-015.DS-001.US-1: the head of a persona's place. Its conversation is drawn on the surface a
@@ -20,30 +20,31 @@ export function PersonaPlaceViews({
   personaName,
   view,
   onView,
-  onOpenPrompt,
+  unsaved = { prompt: false, settings: false },
 }: {
   personaName: string;
   view: PersonaPlaceView;
   onView: (view: PersonaPlaceView) => void;
-  onOpenPrompt: () => void;
+  /** D7: the views holding a change not yet saved. */
+  unsaved?: { prompt: boolean; settings: boolean };
 }) {
-  const tab = (shown: PersonaPlaceView, onClick: () => void) => (
-    <button
-      key={shown}
-      className={`persona-place-view${view === shown ? " selected" : ""}`}
-      type="button"
-      role="tab"
-      aria-selected={view === shown}
-      onClick={onClick}
-    >
-      {personaPlaceViewLabel(shown)}
-    </button>
-  );
   return (
     <div className="persona-place-views" role="tablist" aria-label={`${personaName} views`}>
-      {tab("conversation", () => onView("conversation"))}
-      {tab("journal", () => onView("journal"))}
-      {tab("prompt", onOpenPrompt)}
+      {PERSONA_PLACE_VIEWS.map((shown) => (
+        <button
+          key={shown}
+          className={`persona-place-view${view === shown ? " selected" : ""}`}
+          type="button"
+          role="tab"
+          aria-selected={view === shown}
+          onClick={() => onView(shown)}
+        >
+          {personaPlaceViewLabel(shown)}
+          {(shown === "prompt" || shown === "settings") && unsaved[shown]
+            ? <span className="persona-place-view-unsaved" aria-label="not saved"></span>
+            : null}
+        </button>
+      ))}
     </div>
   );
 }
