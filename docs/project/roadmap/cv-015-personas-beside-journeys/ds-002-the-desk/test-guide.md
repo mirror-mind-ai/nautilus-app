@@ -93,3 +93,5 @@ folder choice was left marked, not because the chosen folder was ignored: a new 
 folder** went to the chosen folder. Decided by the Navigator the same day ("essa alteração no path é de responsabilidade das CRs 369 e 370. Vamos deixar do jeito que está"): the default stays `~/Mirror Personas`, and a root per Mirror belongs to CR369 and CR370. The concern, kept for them: the default root `~/Mirror Personas` is
 one per machine while CR369 and CR370 make several Mirrors one person's habit, and persona ids such as `coach` repeat
 across Mirrors.
+
+**2026-12-22, second validation note:** the first context menu opened inline under the row and pushed the list; it is now a floating menu at the cursor, like a Journey's (`cv-015-ds-002-the-desk`, after `2ad0f38f`). vitest 513 files, 4,547 passed, 11 skipped; `tsc` clean; `vite build` green.
