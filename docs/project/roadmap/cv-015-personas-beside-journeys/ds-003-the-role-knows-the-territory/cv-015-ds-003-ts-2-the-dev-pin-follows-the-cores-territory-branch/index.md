@@ -2,7 +2,7 @@
 
 # CV-015.DS-003.TS-2 - The Dev Pin Follows the Core's Territory Branch
 
-**Status:** 🟡 Planned on 2026-12-22, waiting for the Navigator's approval of [the plan](../plan.md)
+**Status:** 🟠 Implemented on 2026-12-22, plan approved the same day, waiting for the Navigator's validation of the story
 **Type:** Technical Story
 
 ---

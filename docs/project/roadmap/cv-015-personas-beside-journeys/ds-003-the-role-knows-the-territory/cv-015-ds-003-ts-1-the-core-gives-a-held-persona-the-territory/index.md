@@ -2,7 +2,7 @@
 
 # CV-015.DS-003.TS-1 - The Core Gives a Held Persona the Territory
 
-**Status:** 🟡 Planned on 2026-12-22, waiting for the Navigator's approval of [the plan](../plan.md)
+**Status:** 🟠 Implemented on 2026-12-22, plan approved the same day, waiting for the Navigator's validation of the story
 **Type:** Technical Story (Core)
 
 ---

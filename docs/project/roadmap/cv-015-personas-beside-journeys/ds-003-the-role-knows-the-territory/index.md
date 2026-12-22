@@ -2,11 +2,11 @@
 
 # CV-015.DS-003 - The Role Knows the Territory
 
-**Status:** 🟡 Planned on 2026-12-22, waiting for the Navigator's approval of the plan
+**Status:** 🟠 Implemented on 2026-12-22 (plan approved the same day), waiting for the Navigator's validation in the dev app
 
 Pulled on 2026-12-22 at the Navigator's word ("Planeje em detalhes a DS-003 da CV-015"), the same day
 DS-002 closed `done`. Planned in [the plan](plan.md), with [its test guide](test-guide.md) and the
-[request to the Core](core-request-c7-c9.md). No code has changed, and no Core change is authorized yet.
+[request to the Core](core-request-c7-c9.md). Built on 2026-12-22: the Core's RS014 on the branch `rs014-the-territory` (`665061c1`, not merged), the app on `cv-015-ds-003-the-territory` (worktree `~/.cache/nautilus-cv015`, `f585f686`).
 
 ---
 
@@ -25,12 +25,12 @@ conversation. A Journey conversation, its memories and the persona routed inside
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| [CV-015.DS-003.TS-1](cv-015-ds-003-ts-1-the-core-gives-a-held-persona-the-territory/index.md) | The Core Gives a Held Persona the Territory | Technical Story (Core) | A held persona's turn carries the panorama of the Journeys in motion, on its full load and again only when revised; the learning pass learns from a held persona's conversation and files each memory under the Journey it concerns from that list, or none (C7, C9) | 🟡 Planned |
-| [CV-015.DS-003.TS-2](cv-015-ds-003-ts-2-the-dev-pin-follows-the-cores-territory-branch/index.md) | The Dev Pin Follows the Core's Territory Branch | Technical Story | The worktree embeds the Core branch of TS-1 through the dev pin, and every suite and the real-host tests pass on it unchanged | 🟡 Planned |
-| [CV-015.DS-003.TS-3](cv-015-ds-003-ts-3-the-journey-turn-and-its-memories-stay-as-they-are/index.md) | The Journey Turn and Its Memories Stay as They Are | Technical Story | Tests pin the Journey's turn request, the learning request and the Memory view's targets before any change, and fence persona keys away from every Journey-registry consumer after | 🟡 Planned |
-| [CV-015.DS-003.TS-4](cv-015-ds-003-ts-4-the-way-back-from-a-memory-to-its-persona/index.md) | The Way Back From a Memory to Its Persona | Technical Story | A memory born in a persona's conversation finds that persona's place through the subject module, and every memory's persona is shown by its name | 🟡 Planned |
-| [CV-015.DS-003.US-1](cv-015-ds-003-us-1-the-persona-answers-knowing-the-territory/index.md) | The Persona Answers Knowing the Territory | User Story | In the dev app, a persona at its desk names the Journeys in motion and their stage without being told, and proposes a Journey for a subject that has none | 🟡 Planned |
-| [CV-015.DS-003.US-2](cv-015-ds-003-us-2-what-a-persona-learns-returns-to-its-journey/index.md) | What a Persona Learns Returns to Its Journey | User Story | In the dev app, a memory from a persona's conversation appears in the Memory view of the Journey it concerns, with the persona's name, and opens the persona's place | 🟡 Planned |
+| [CV-015.DS-003.TS-1](cv-015-ds-003-ts-1-the-core-gives-a-held-persona-the-territory/index.md) | The Core Gives a Held Persona the Territory | Technical Story (Core) | A held persona's turn carries the panorama of the Journeys in motion, on its full load and again only when revised; the learning pass learns from a held persona's conversation and files each memory under the Journey it concerns from that list, or none (C7, C9) | 🟠 Implemented |
+| [CV-015.DS-003.TS-2](cv-015-ds-003-ts-2-the-dev-pin-follows-the-cores-territory-branch/index.md) | The Dev Pin Follows the Core's Territory Branch | Technical Story | The worktree embeds the Core branch of TS-1 through the dev pin, and every suite and the real-host tests pass on it unchanged | 🟠 Implemented |
+| [CV-015.DS-003.TS-3](cv-015-ds-003-ts-3-the-journey-turn-and-its-memories-stay-as-they-are/index.md) | The Journey Turn and Its Memories Stay as They Are | Technical Story | Tests pin the Journey's turn request, the learning request and the Memory view's targets before any change, and fence persona keys away from every Journey-registry consumer after | 🟠 Implemented |
+| [CV-015.DS-003.TS-4](cv-015-ds-003-ts-4-the-way-back-from-a-memory-to-its-persona/index.md) | The Way Back From a Memory to Its Persona | Technical Story | A memory born in a persona's conversation finds that persona's place through the subject module, and every memory's persona is shown by its name | 🟠 Implemented |
+| [CV-015.DS-003.US-1](cv-015-ds-003-us-1-the-persona-answers-knowing-the-territory/index.md) | The Persona Answers Knowing the Territory | User Story | In the dev app, a persona at its desk names the Journeys in motion and their stage without being told, and proposes a Journey for a subject that has none | 🟠 Implemented |
+| [CV-015.DS-003.US-2](cv-015-ds-003-us-2-what-a-persona-learns-returns-to-its-journey/index.md) | What a Persona Learns Returns to Its Journey | User Story | In the dev app, a memory from a persona's conversation appears in the Memory view of the Journey it concerns, with the persona's name, and opens the persona's place | 🟠 Implemented |
 
 ## Order
 

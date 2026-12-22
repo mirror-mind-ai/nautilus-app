@@ -65,5 +65,26 @@ production home's `front-door.log` did not change.
 
 ## Evidence
 
-Recorded here as each story lands: baselines, counts, commits, the real-host output, and the
-Navigator's result for each step.
+Recorded on 2026-12-22, in a clean environment with a throwaway `HOME`, from the worktree.
+
+- **Core (TS-1), read from the Core agent's report, not re-run here:** branch `rs014-the-territory` from `9c852ddc`;
+  RS014 with CR240 (C7, the panorama, `b7b436ba`) and CR241 (C9, the learning, `665061c1`); 13 new tests; the Journey's
+  extraction prompts pinned by SHA-256 before the change and unchanged after; Core `npm test` 4,136 tests, 4,132 passing,
+  3 skipped, 1 failing (`ts/test/runtime/diagnose.test.ts:320`, the one known failure). Beyond the appendix, the Core
+  also gave the task prompt the same list, and made the duplicate check `journey IS ?`. Not merged, not pushed.
+- **TS-2 (`fef88a29`):** dev pin on `665061c1`, tarball packed from the Core's worktree of the branch, SHA-256
+  `0224261a...16d2`, `mirror_host_pin.mjs verify` READY, runtime materialized (`mirror-mind@0.45.0-next.1 from 665061c1`).
+  `tsc` clean; vitest 514 files, 4,557 passed, 11 skipped; `vite build` green; cargo 771 passed, 24 ignored;
+  16 real-host tests passed.
+- **TS-4 and the wiring of US-2 (`f99a76d3`), TS-3 (`ea2ffb6f`, `6f8dae50`), the manual (`2cfc3b4f`):** tests written and
+  seen failing first where new behavior (the persona target and label); the pinning tests of the Journey side already
+  existed (`journeyMemory.test.ts`, `learning_params`) and stayed green; two fences added.
+- **Real host (`f585f686`):** `real_host_finds_work_in_a_persona_conversation_and_asks_for_a_key` passes on the dev pin
+  and fails on the previous Core (`ed5aaf5b`) with `learned`, so it proves the difference.
+- **Rehearsal home** `~/Mirror Homes/cv015-personas-p2`: `vida-empreendedora` (active, Starting), `maestro` and
+  `o-espelho` under it (the second with no Status line), `livro-pausado` (paused), each read back with the Core's
+  `journey` command; the production `front-door.log` unchanged. The dev app's binding was switched to this home; the
+  previous one is kept as `runtime-home.v2.json.before-cv015-ds003`.
+- **Not seen by the agent:** the app running, the panorama in an answer, a learning run. Those are the Navigator's steps.
+
+The Navigator's result for each step is recorded here after validation.
