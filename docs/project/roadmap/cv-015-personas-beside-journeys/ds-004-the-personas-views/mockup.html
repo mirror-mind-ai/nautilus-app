@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CV-015.DS-004 mockup: the persona's four views</title>
+<!-- A static mockup, not product code. Colours follow the app's dark tokens (src/styles/app.css), as cr221-mockup.html does. -->
+<style>
+  :root { font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif; color-scheme: dark;
+    --canvas: #0b0d0e; --sidebar: rgba(13,16,17,.96); --text: #e6edf0; --muted: #9aa8ad; --faint: #6d7f85;
+    --border: rgba(255,255,255,.12); --soft: rgba(255,255,255,.06); --accent: #85dfd2; --persona: #c9a0f2; --danger: #f08a8a; }
+  body { margin: 0; background: #060808; color: var(--text); padding: 22px; }
+  h1 { font-size: 15px; margin: 0 0 4px; } .lede { color: var(--muted); margin: 0 0 18px; max-width: 1080px; }
+  .frames { display: flex; flex-direction: column; gap: 28px; }
+  .caption { font: 600 11px/1.4 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+  .caption small { display: block; text-transform: none; letter-spacing: 0; color: var(--muted); font: 12px/1.4 ui-sans-serif, system-ui; margin-top: 3px; max-width: 1080px; }
+  .app { display: flex; width: 1120px; height: 640px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    background: radial-gradient(circle at 70% 0%, rgba(193,138,240,.12), transparent 60%), linear-gradient(160deg, #0b0d0e, #101516 50%, #101b1f); }
+  .side { width: 250px; background: var(--sidebar); border-right: 1px solid var(--border); padding: 14px 12px; box-sizing: border-box; flex: 0 0 auto; }
+  .tabs3 { display: flex; border: 1px solid var(--border); border-radius: 10px; padding: 3px; margin-bottom: 10px; }
+  .tabs3 span { flex: 1; text-align: center; padding: 5px 0; border-radius: 7px; color: var(--muted); font-size: 12px; }
+  .tabs3 span.on { background: rgba(133,223,210,.16); color: var(--text); font-weight: 600; }
+  .search { border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px; color: var(--faint); margin-bottom: 10px; }
+  .p { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; }
+  .p i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; background: rgba(193,138,240,.18); color: var(--persona); }
+  .p.sel { outline: 1px solid rgba(193,138,240,.55); background: rgba(193,138,240,.08); }
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .head { padding: 14px 22px 0; border-bottom: 1px solid var(--border); }
+  .title { display: flex; align-items: center; gap: 12px; }
+  .mark { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(193,138,240,.2); color: var(--persona); font-size: 18px; }
+  .title b { font-size: 16px; } .title small { display: block; color: var(--faint); font: 11.5px/1.4 "JetBrains Mono", ui-monospace, monospace; }
+  .views { display: flex; gap: 4px; margin: 12px 0 0; }
+  .views span { padding: 7px 14px; color: var(--muted); border-bottom: 2px solid transparent; }
+  .views span.on { color: var(--text); border-bottom-color: var(--persona); font-weight: 600; }
+  .views span .dot { padding: 0; border: 0; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--persona); margin-left: 6px; vertical-align: middle; }
+  .body { flex: 1; overflow: hidden; padding: 20px 22px; box-sizing: border-box; }
+  .column { max-width: 720px; margin: 0 auto; }
+  .bar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .bar h2 { font-size: 14px; margin: 0; } .bar p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+  .btn { border: 1px solid var(--border); border-radius: 8px; padding: 5px 11px; color: var(--muted); font-size: 12px; white-space: nowrap; display: inline-block; }
+  .btn.primary { border-color: var(--accent); color: var(--accent); } .btn.danger { border-color: rgba(240,138,138,.5); color: var(--danger); }
+  .btns { display: flex; gap: 8px; }
+  .doc { border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; background: rgba(255,255,255,.02); }
+  .doc h3 { margin: 0 0 10px; font-size: 15px; } .doc ul { margin: 0; padding-left: 18px; } .doc li { margin: 0 0 9px; }
+  .doc code { font: 12px "JetBrains Mono", ui-monospace, monospace; color: var(--accent); }
+  .meta { color: var(--faint); font-size: 11.5px; margin-top: 10px; }
+  .empty { text-align: center; padding: 70px 20px; color: var(--muted); } .empty b { display: block; color: var(--text); font-size: 14px; margin-bottom: 6px; }
+  label { display: block; color: var(--muted); font-size: 12px; margin: 12px 0 4px; }
+  .field { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; color: var(--text); background: rgba(0,0,0,.2); }
+  .field.tall { height: 360px; overflow: hidden; font: 12.5px/1.55 "JetBrains Mono", ui-monospace, monospace; color: #cfd8dc; white-space: pre-wrap; }
+  .field.mid { height: 54px; overflow: hidden; }
+  .note { color: var(--faint); font-size: 11.5px; margin-top: 4px; }
+  .section { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 16px; }
+  .section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+  .section h4 { margin: 0 0 4px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  .row { display: flex; gap: 14px; align-items: center; }
+  .imgbox { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(193,138,240,.2); color: var(--persona); font-size: 22px; flex: 0 0 auto; }
+  .path { font: 12px "JetBrains Mono", ui-monospace, monospace; color: var(--text); }
+  .brief { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; height: 120px; overflow: hidden; color: #cfd8dc; font-size: 12.5px; }
+  .brief b { color: var(--text); }
+  .scroll { height: 100%; overflow: hidden; }
+  .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+</style>
+</head>
+<body>
+<h1>CV-015.DS-004: the persona's place, with its four views</h1>
+<p class="lede">The place opens on Conversation, as it does today (DS-001), and is not drawn again here. The views sit where a
+Journey's altitudes do. Journal shows the desk's <code>journal.md</code> as the persona wrote it; Prompt is the prompt alone;
+Settings holds the rest of the persona and its desk. The same Strategist in the rehearsal home, its desk in Portuguese; its real journal has the first line only, and the two after it are illustrative.</p>
+
+<div class="frames">
+
+<!-- Frame A -->
+<div>
+  <p class="caption">A. Journal<small>Read from the desk the Core recorded, as written, in the file's order. Read only: the
+  journal is the persona's voice, and the person changes it by asking the persona. Read again when the view opens, when a
+  turn of this persona ends, and on Reload.</small></p>
+  <div class="app">
+    <div class="side">
+      <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
+      <div class="search">Search</div>
+      <div class="p"><i>◇</i>Coach</div>
+      <div class="p sel"><i>◇</i>Strategist</div>
+      <div class="p"><i>◇</i>Tesoureira</div>
+    </div>
+    <div class="main">
+      <div class="head">
+        <div class="title"><span class="mark">◇</span><div><b>Strategist</b><small>~/Mirror Personas/strategist</small></div></div>
+        <div class="views"><span>Conversation</span><span class="on">Journal</span><span>Prompt</span><span>Settings</span></div>
+      </div>
+      <div class="body"><div class="column">
+        <div class="bar"><div><h2>Journal</h2><p>Strategist's own record of where it has been with you, kept at its desk.</p></div>
+          <div class="btns"><span class="btn">Reload</span><span class="btn">Open desk folder</span></div></div>
+        <div class="doc">
+          <h3>Diário</h3>
+          <ul>
+            <li>2026-12-22: A mesa foi montada. Aconteceu nesta mesa, sem Journey.</li>
+            <li>2026-12-22: Orientação de finanças pessoais registrada em <code>work/financas-pessoais-economia-mensal.md</code>, a pedido, nesta mesa.</li>
+            <li>2026-12-22: Pesamos Maestro contra O Espelho. Maestro está mais perto de render, mas depende da evidência do piloto do Espelho; a decisão ficou na Journey <code>maestro</code>.</li>
+          </ul>
+        </div>
+        <p class="meta">journal.md · changed today at 13:20</p>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Frame B -->
+<div>
+  <p class="caption">B. Journal, before the desk exists<small>The persona's Prompt and Settings work without a desk (they are the
+  Mirror's persona); its Journal says there is none yet and leads to the setup Conversation already offers. When the recorded
+  folder is gone, it says so with the path it had.</small></p>
+  <div class="app" style="height: 380px">
+    <div class="side">
+      <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
+      <div class="search">Search</div>
+      <div class="p"><i>◇</i>Coach</div>
+      <div class="p"><i>◇</i>Strategist</div>
+      <div class="p sel"><i>◇</i>Tesoureira</div>
+    </div>
+    <div class="main">
+      <div class="head">
+        <div class="title"><span class="mark">◇</span><div><b>Tesoureira</b><small>no desk yet</small></div></div>
+        <div class="views"><span>Conversation</span><span class="on">Journal</span><span>Prompt</span><span>Settings</span></div>
+      </div>
+      <div class="body"><div class="empty"><b>Tesoureira has no desk yet</b>Its journal is kept at its desk, and begins on the day
+        the desk is set up.<br><br><span class="btn primary">Start and set up</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Frame C -->
+<div>
+  <p class="caption">C. Prompt<small>The prompt alone, the full height of the place, saved with Save and dropped with Discard.
+  An unsaved change survives a switch to another view while the app is open, and the tab shows a dot.</small></p>
+  <div class="app">
+    <div class="side">
+      <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
+      <div class="search">Search</div>
+      <div class="p"><i>◇</i>Coach</div>
+      <div class="p sel"><i>◇</i>Strategist</div>
+      <div class="p"><i>◇</i>Tesoureira</div>
+    </div>
+    <div class="main">
+      <div class="head">
+        <div class="title"><span class="mark">◇</span><div><b>Strategist</b><small>~/Mirror Personas/strategist</small></div></div>
+        <div class="views"><span>Conversation</span><span>Journal</span><span class="on">Prompt<span class="dot"></span></span><span>Settings</span></div>
+      </div>
+      <div class="body"><div class="column">
+        <div class="bar"><div><h2>Prompt</h2><p>Who Strategist is. Mirror loads it on every turn Strategist answers.</p></div></div>
+        <div class="field tall">Você é a Strategist, a estrategista do Alisson.
+
+Seu papel é olhar as frentes em conjunto e ajudar a escolher onde pôr energia agora, sem perder de vista o runway.
+
+Pense em horizontes: o que rende neste trimestre, o que prepara o próximo ano, o que é obra de vida.
+Nomeie a tensão entre foco e frentes paralelas quando ela aparecer.
+...</div>
+        <div class="foot"><span class="note">Changed, not saved.</span><div class="btns"><span class="btn">Discard</span><span class="btn primary">Save</span></div></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Frame D -->
+<div>
+  <p class="caption">D. Settings<small>What CR217's screen held besides the prompt, and the desk. The image applies at once, as
+  today; name, description and routing keywords are saved together. The briefing is read only here: the agent writes it, and
+  Set up desk again brings it up to date. Delete stays at the end, behind the confirmation CR223 built.</small></p>
+  <div class="app" style="height: 1010px">
+    <div class="side">
+      <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
+      <div class="search">Search</div>
+      <div class="p"><i>◇</i>Coach</div>
+      <div class="p sel"><i>◇</i>Strategist</div>
+      <div class="p"><i>◇</i>Tesoureira</div>
+    </div>
+    <div class="main">
+      <div class="head">
+        <div class="title"><span class="mark">◇</span><div><b>Strategist</b><small>~/Mirror Personas/strategist</small></div></div>
+        <div class="views"><span>Conversation</span><span>Journal</span><span>Prompt</span><span class="on">Settings</span></div>
+      </div>
+      <div class="body"><div class="column">
+        <div class="section">
+          <h4>Persona</h4>
+          <div class="row"><span class="imgbox">◇</span><div class="btns"><span class="btn">Choose image…</span><span class="btn">Remove image</span></div></div>
+          <p class="note">The image is kept on this device, never in Mirror.</p>
+          <label>Name</label><div class="field">Strategist</div>
+        </div>
+        <div class="section">
+          <h4>How Mirror chooses it</h4>
+          <label>Description</label><div class="field mid">Estrategista: olha as frentes em conjunto, pesa foco contra frentes paralelas e o runway.</div>
+          <p class="note">Mirror chooses a turn's persona by this description.</p>
+          <label>Routing keywords</label><div class="field">estratégia, prioridades, frentes, runway</div>
+          <p class="note">Separated by commas or lines.</p>
+          <div class="foot"><span></span><div class="btns"><span class="btn">Discard</span><span class="btn primary">Save</span></div></div>
+        </div>
+        <div class="section">
+          <h4>Desk</h4>
+          <p class="path">/Users/alissonvale/Mirror Personas/strategist</p>
+          <div class="btns" style="margin-top:8px"><span class="btn">Open desk folder</span><span class="btn">Set up desk again</span></div>
+        </div>
+        <div class="section">
+          <h4>Briefing</h4>
+          <div class="brief"><b>Description</b><br>A Strategist pesa as frentes do Alisson umas contra as outras e contra o runway, e a mesa guarda o
+            retrato desse território e o que o papel produz.<br><br><b>Desk</b><br>agreements.md, journal.md, dossier.md, work/ …</div>
+          <p class="note">Written by the agent at the desk's setup and as it works. Set up desk again brings it up to date.</p>
+        </div>
+        <div class="section">
+          <div class="btns"><span class="btn danger">Delete persona…</span></div>
+          <p class="note">The desk folder is kept.</p>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
