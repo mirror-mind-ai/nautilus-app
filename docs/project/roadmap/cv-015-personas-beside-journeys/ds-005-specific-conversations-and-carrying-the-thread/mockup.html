@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CV-015.DS-005 mockup: specific conversations, carrying the thread, a persona's Memory</title>
+<!-- A static mockup, not product code. Colours follow the app's dark tokens (src/styles/app.css), as DS-004's mockup does.
+     Proposed with DS-005's plan on 2026-12-22. -->
+<style>
+  :root { font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif; color-scheme: dark;
+    --text: #e6edf0; --muted: #9aa8ad; --faint: #6d7f85; --border: rgba(255,255,255,.12); --accent: #85dfd2; --persona: #c9a0f2; --danger: #f08a8a; }
+  body { margin: 0; background: #060808; color: var(--text); padding: 22px; }
+  h1 { font-size: 15px; margin: 0 0 4px; } .lede { color: var(--muted); margin: 0 0 18px; max-width: 1080px; }
+  .frames { display: flex; flex-direction: column; gap: 28px; }
+  .caption { font: 600 11px/1.4 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+  .caption small { display: block; text-transform: none; letter-spacing: 0; color: var(--muted); font: 12px/1.4 ui-sans-serif, system-ui; margin-top: 3px; max-width: 1080px; }
+  .grammar { border-collapse: collapse; margin: 0 0 22px; font-size: 12.5px; }
+  .grammar th, .grammar td { border: 1px solid var(--border); padding: 6px 12px; text-align: left; }
+  .grammar th { color: var(--accent); font-weight: 600; } .grammar td.same { color: var(--faint); }
+  .app { position: relative; display: flex; width: 1120px; height: 600px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    background: radial-gradient(circle at 70% 0%, rgba(193,138,240,.12), transparent 60%), linear-gradient(160deg, #0b0d0e, #101516 50%, #101b1f); }
+  .app.short { height: 400px; }
+  .side { width: 240px; background: rgba(13,16,17,.96); border-right: 1px solid var(--border); padding: 14px 12px; box-sizing: border-box; flex: 0 0 auto; }
+  .tabs3 { display: flex; border: 1px solid var(--border); border-radius: 10px; padding: 3px; margin-bottom: 10px; }
+  .tabs3 span { flex: 1; text-align: center; padding: 5px 0; border-radius: 7px; color: var(--muted); font-size: 12px; }
+  .tabs3 span.on { background: rgba(133,223,210,.16); color: var(--text); font-weight: 600; }
+  .search { border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px; color: var(--faint); margin-bottom: 10px; }
+  .p { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; }
+  .p i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; background: rgba(193,138,240,.18); color: var(--persona); }
+  .p.sel { outline: 1px solid rgba(193,138,240,.55); background: rgba(193,138,240,.08); }
+  .p.j i { border-radius: 6px; background: rgba(133,223,210,.16); color: var(--accent); }
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .head { padding: 14px 22px 12px; border-bottom: 1px solid var(--border); position: relative; }
+  .title { display: flex; align-items: center; gap: 12px; }
+  .mark { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: rgba(193,138,240,.2); color: var(--persona); font-size: 18px; }
+  .mark.j { background: rgba(133,223,210,.16); color: var(--accent); }
+  .title b { font-size: 16px; } .title small { display: block; color: var(--faint); font-size: 11.5px; }
+  .title small u { color: var(--muted); }
+  .more { position: absolute; right: 22px; top: 18px; border: 1px solid var(--border); border-radius: 8px; padding: 2px 10px; color: var(--muted); }
+  .views { display: flex; gap: 6px; margin: 12px 0 0; }
+  .views span { padding: 5px 13px; color: var(--muted); border-radius: 999px; font-weight: 600; font-size: 12.5px; }
+  .views span em { font-style: normal; margin-right: 6px; color: var(--faint); }
+  .views span.on { color: var(--text); background: rgba(255,255,255,.1); }
+  .body { flex: 1; overflow: hidden; padding: 18px 22px; box-sizing: border-box; }
+  .column { max-width: 720px; margin: 0 auto; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .bar h2 { font-size: 14px; margin: 0; } .bar p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+  .icon { border: 1px solid var(--border); border-radius: 8px; width: 28px; height: 26px; display: grid; place-items: center; color: var(--muted); }
+  .btn { border: 1px solid var(--border); border-radius: 8px; padding: 5px 11px; color: var(--muted); font-size: 12px; white-space: nowrap; display: inline-block; }
+  .btn.primary { border-color: var(--accent); color: var(--accent); }
+  .doc { border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; background: rgba(255,255,255,.02); }
+  .doc h3 { margin: 0 0 10px; font-size: 15px; } .doc h4 { margin: 12px 0 4px; font-size: 13px; } .doc p { margin: 0 0 8px; color: #cfd8dc; }
+  .doc ul { margin: 0; padding-left: 18px; } .doc li { margin: 0 0 8px; }
+  .doc code { font: 12px "JetBrains Mono", ui-monospace, monospace; color: var(--accent); }
+  .meta { color: var(--faint); font-size: 11.5px; margin-top: 10px; }
+  .empty { text-align: center; padding: 70px 20px; color: var(--muted); } .empty b { display: block; color: var(--text); font-size: 14px; margin-bottom: 6px; }
+  .field { display: flex; gap: 0; height: 100%; }
+  .tree { width: 270px; border-right: 1px solid var(--border); padding-right: 12px; font: 12.5px/1.9 ui-sans-serif, system-ui; }
+  .tree .root { color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .tree div { padding-left: 4px; border-radius: 6px; } .tree .in { padding-left: 22px; } .tree .sel { background: rgba(133,223,210,.12); color: var(--text); }
+  .tree span { color: var(--faint); margin-right: 6px; }
+  .preview { flex: 1; padding-left: 18px; }
+  .preview .ph { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: var(--muted); font-size: 12px; }
+  .chat { max-width: 680px; margin: 0 auto; }
+  .msg { border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
+  .msg.me { background: rgba(255,255,255,.06); margin-left: 120px; }
+  .msg.it { border: 1px solid var(--border); }
+  .msg .who { color: var(--persona); font-size: 11.5px; font-weight: 600; margin-bottom: 3px; }
+  .msg a { color: var(--accent); text-decoration: underline; }
+  .composer { position: absolute; left: 262px; right: 22px; bottom: 16px; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; color: var(--faint); }
+  .menu { position: absolute; background: #141a1c; border: 1px solid var(--border); border-radius: 10px; padding: 5px; min-width: 210px; box-shadow: 0 10px 30px rgba(0,0,0,.5); z-index: 2; }
+  .menu div { padding: 6px 10px; border-radius: 6px; color: var(--text); }
+  .menu div.hi { background: rgba(133,223,210,.14); }
+  .menu div.new::after { content: "new"; float: right; color: var(--accent); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; margin-left: 12px; }
+  .menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
+  .settings { width: 100%; display: flex; }
+  .settings nav { width: 200px; border-right: 1px solid var(--border); padding: 16px 12px; box-sizing: border-box; }
+  .settings nav div { padding: 6px 10px; border-radius: 7px; color: var(--muted); } .settings nav div.on { background: rgba(133,223,210,.14); color: var(--text); }
+  .settings section { padding: 18px 26px; max-width: 640px; }
+  .settings h3 { margin: 0 0 6px; font-size: 14px; } .settings p { color: var(--muted); margin: 0 0 14px; }
+  .card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .toggle { display: inline-block; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 3px 12px; margin-top: 6px; }
+  .note { color: var(--faint); font-size: 11.5px; position: absolute; right: 14px; bottom: 10px; max-width: 320px; text-align: right; }
+
+  .group { margin: 2px 0 6px 18px; border-left: 1px solid var(--border); padding-left: 8px; }
+  .group .new { color: var(--accent); padding: 4px 8px; font-size: 12px; }
+  .group .c { padding: 5px 8px; border-radius: 7px; color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; }
+  .group .c.sel { background: rgba(193,138,240,.10); color: var(--text); }
+  .group .c small { color: var(--faint); }
+  .p .chev { color: var(--faint); margin-left: auto; font-size: 11px; }
+  .title .over { display: block; color: var(--persona); font-size: 11.5px; font-weight: 600; letter-spacing: .02em; }
+  .dialog { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 460px; background: #11171a; border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.6); z-index: 3; }
+  .dialog h3 { margin: 0 0 6px; font-size: 15px; } .dialog p { margin: 0 0 12px; color: var(--muted); }
+  .dialog label { display: block; color: var(--muted); font-size: 11.5px; margin: 10px 0 4px; }
+  .dialog .input { border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; color: var(--text); }
+  .dialog .list { border: 1px solid var(--border); border-radius: 8px; margin-top: 6px; max-height: 150px; overflow: hidden; }
+  .dialog .list div { padding: 6px 10px; display: flex; gap: 8px; align-items: center; } .dialog .list div.hi { background: rgba(133,223,210,.12); }
+  .dialog .list i { width: 16px; height: 16px; border-radius: 5px; background: rgba(133,223,210,.16); color: var(--accent); font-size: 10px; display: grid; place-items: center; font-style: normal; }
+  .dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.45); z-index: 2; }
+  .origin { border: 1px dashed rgba(193,138,240,.45); border-radius: 10px; padding: 8px 12px; color: var(--muted); margin-bottom: 14px; font-size: 12.5px; }
+  .origin b { color: var(--persona); font-weight: 600; } .origin a { color: var(--accent); margin-left: 8px; text-decoration: underline; }
+  .composer.filled { color: var(--text); font-size: 12px; line-height: 1.5; max-height: 92px; overflow: hidden; }
+  .mem { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
+  .mem .top { display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--faint); margin-bottom: 4px; }
+  .tag { border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; color: var(--muted); }
+  .tag.j { border-color: rgba(133,223,210,.4); color: var(--accent); } .tag.desk { border-color: rgba(193,138,240,.45); color: var(--persona); }
+  .mem b { display: block; margin-bottom: 3px; } .mem p { margin: 0 0 4px; color: #cfd8dc; } .mem a { color: var(--accent); font-size: 12px; text-decoration: underline; }
+  .counts { color: var(--faint); font-size: 12px; margin: -6px 0 12px; }
+</style>
+</head>
+<body>
+<h1>CV-015.DS-005: specific conversations, carrying the thread, a persona's Memory</h1>
+<p class="lede">A persona's conversations sit under its row as a Journey's sit under its own; the continuous conversation is the
+row. A conversation is carried into a Journey as a new one prepared from it, which leads back. The Memory shows what Mirror
+learned with the persona, in any Journey. The Strategist of the rehearsal home; the conversation titles, messages and memories
+are illustrative.</p>
+
+<div class="frames">
+
+<!-- Frame A -->
+<div>
+  <p class="caption">A. Under the row<small>The row's disclosure opens ＋ New conversation and the persona's own conversations,
+  newest first; the continuous conversation is the row itself (D1). A conversation's menu has the Journey's Rename and Delete (D3).</small></p>
+  <div class="app short">
+    <div class="side">
+      <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
+      <div class="search">Search</div>
+      <div class="p"><i>◇</i>Coach<span class="chev">▸</span></div>
+      <div class="p"><i>◇</i>Strategist<span class="chev">▾</span></div>
+      <div class="group">
+        <div class="new">＋ New conversation</div>
+        <div class="c sel">Pricing the residency</div>
+      </div>
+      <div class="p"><i>◇</i>Writer<span class="chev">▸</span></div>
+    </div>
+    <div class="main">
+      <div class="head">
+        <div class="title"><span class="mark">◇</span><div><span class="over">Strategist</span><b>Pricing the residency</b><small>Working in <u>~/Mirror Personas/strategist</u></small></div></div>
+        <span class="more">⋯</span>
+        <div class="views"><span class="on"><em>◌</em>Conversation</span><span class=""><em>▱</em>Desk</span><span class=""><em>▤</em>Journal</span><span class=""><em>◇</em>Memory</span><span class=""><em>◈</em>Briefing</span></div>
+      </div>
+      <div class="body"><div class="chat">
+        <div class="msg me">Quanto cobrar pela residência do Maestro no primeiro grupo?</div>
+        <div class="msg it"><div class="who">◇ Strategist</div>Olhando o runway e o Maestro ainda em formação, eu começaria pelo preço que o primeiro grupo pode validar...</div>
+      </div></div>
+    </div>
+    <div class="menu" style="left:214px; top:150px; min-width:190px"><div class="hi">Rename Conversation…</div><div>Delete Conversation…</div></div>
+  </div>
+</div>
+
+<!-- Frame B -->
+<div>
+  <p class="caption">B. The door to carry<small>The header's ⋯ in a persona's place, on the conversation in view, continuous or
+  specific: Carry to a Journey… beside Set up desk again… (D5).</small></p>
+  <div class="app short">
+    <div class="side">
+      <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
+      <div class="search">Search</div>
+      <div class="p"><i>◇</i>Coach<span class="chev">▸</span></div>
+      <div class="p sel"><i>◇</i>Strategist<span class="chev">▾</span></div>
+      <div class="group">
+        <div class="new">＋ New conversation</div>
+        <div class="c">Pricing the residency</div>
+      </div>
+      <div class="p"><i>◇</i>Writer<span class="chev">▸</span></div>
+    </div>
+    <div class="main">
+      <div class="head">
+        <div class="title"><span class="mark">◇</span><div><b>Strategist</b><small>Working in <u>~/Mirror Personas/strategist</u></small></div></div>
+        <span class="more">⋯</span>
+        <div class="views"><span class="on"><em>◌</em>Conversation</span><span class=""><em>▱</em>Desk</span><span class=""><em>▤</em>Journal</span><span class=""><em>◇</em>Memory</span><span class=""><em>◈</em>Briefing</span></div>
+      </div>
+      <div class="body"><div class="chat">
+        <div class="msg me">Acho que a landing do Maestro precisa mudar antes do primeiro grupo.</div>
+        <div class="msg it"><div class="who">◇ Strategist</div>Isso já é trabalho do projeto: pertence à Journey Maestro. Se quiser, leve esta conversa para lá e continue com o agente dela.</div>
+      </div></div>
+    </div>
+    <div class="menu" style="right:22px; top:52px"><div>Set up desk again…</div><hr><div class="hi new">Carry to a Journey…</div></div>
+  </div>
+</div>
+
+<!-- Frame C -->
+<div>
+  <p class="caption">C. Carry to a Journey<small>The Journeys with the sidebar's Search, and the new conversation's title, prefilled.
+  Nothing is written to this conversation, its session or the desk (D5).</small></p>
+  <div class="app short">
+    <div class="side">
+      <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
+      <div class="search">Search</div>
+      <div class="p"><i>◇</i>Coach<span class="chev">▸</span></div>
+      <div class="p sel"><i>◇</i>Strategist<span class="chev">▾</span></div>
+      <div class="group">
+        <div class="new">＋ New conversation</div>
+        <div class="c">Pricing the residency</div>
+      </div>
+      <div class="p"><i>◇</i>Writer<span class="chev">▸</span></div>
+    </div>
+    <div class="main"><div class="head">
+        <div class="title"><span class="mark">◇</span><div><b>Strategist</b><small>Working in <u>~/Mirror Personas/strategist</u></small></div></div>
+        <span class="more">⋯</span>
+        <div class="views"><span class="on"><em>◌</em>Conversation</span><span class=""><em>▱</em>Desk</span><span class=""><em>▤</em>Journal</span><span class=""><em>◇</em>Memory</span><span class=""><em>◈</em>Briefing</span></div>
+      </div><div class="body"></div></div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <h3>Carry to a Journey</h3>
+      <p>A new conversation opens in the Journey you choose, prepared from this one. This conversation stays here, as it is.</p>
+      <div class="input" style="color:var(--faint)">Search Journeys</div>
+      <div class="list">
+        <div><i>◆</i>Espelho</div><div class="hi"><i>◆</i>Maestro</div><div><i>◆</i>Personal Growth</div>
+      </div>
+      <label>Title of the new conversation</label>
+      <div class="input">From Strategist: Strategist</div>
+      <div class="actions"><span class="btn">Cancel</span><span class="btn primary">Carry</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Frame D -->
+<div>
+  <p class="caption">D. Where the thread lands<small>The Journey opens on the new conversation: a line on top leads back to the
+  persona's conversation (D7), and the prepared message waits in the composer, unsent; the first turn is the person's (D6).</small></p>
+  <div class="app short">
+    <div class="side">
+      <div class="tabs3"><span>Activity</span><span class="on">Journeys</span><span>Personas</span></div>
+      <div class="search">Search</div>
+      <div class="p j"><i>◆</i>Maestro<span class="chev">▾</span></div>
+      <div class="group"><div class="new">＋ New conversation</div><div class="c sel">From Strategist: Strategist</div><div class="c">Landing review</div></div>
+    </div>
+    <div class="main">
+      <div class="head">
+        <div class="title"><span class="mark j">◆</span><div><span class="over" style="color:var(--accent)">Maestro</span><b>From Strategist: Strategist</b><small>Working in <u>~/…/maestro</u></small></div></div>
+        <span class="more">⋯</span>
+      </div>
+      <div class="body"><div class="chat">
+        <div class="origin">Carried from <b>Strategist</b>'s conversation "Strategist"<a>Open it</a></div>
+      </div></div>
+    </div>
+    <div class="composer filled">Prepare this new conversation from Mirror conversation 3f2a9c41, held to the persona strategist at its desk, which the person carried into Journey maestro. Recall at most 30 recent messages through the validated Mirror runtime…</div>
+  </div>
+</div>
+
+<!-- Frame E -->
+<div>
+  <p class="caption">E. Memory<small>What Mirror learned with the persona, in any Journey: each memory with its Journey, those born in
+  the persona's own conversations marked At the desk, each opening where it was learned (D9). Replaces DS-004's coming soon.</small></p>
+  <div class="app">
+    <div class="side">
+      <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
+      <div class="search">Search</div>
+      <div class="p"><i>◇</i>Coach<span class="chev">▸</span></div>
+      <div class="p sel"><i>◇</i>Strategist<span class="chev">▾</span></div>
+      <div class="group">
+        <div class="new">＋ New conversation</div>
+        <div class="c">Pricing the residency</div>
+      </div>
+      <div class="p"><i>◇</i>Writer<span class="chev">▸</span></div>
+    </div>
+    <div class="main">
+      <div class="head">
+        <div class="title"><span class="mark">◇</span><div><b>Strategist</b><small>Working in <u>~/Mirror Personas/strategist</u></small></div></div>
+        <span class="more">⋯</span>
+        <div class="views"><span class=""><em>◌</em>Conversation</span><span class=""><em>▱</em>Desk</span><span class=""><em>▤</em>Journal</span><span class="on"><em>◇</em>Memory</span><span class=""><em>◈</em>Briefing</span></div>
+      </div>
+      <div class="body" style="overflow:hidden"><div class="column" style="max-width:none">
+        <div class="bar"><div><h2>Memory</h2><p>What Mirror learned with Strategist, in any Journey.</p></div><span class="icon">↻</span></div>
+        <p class="counts">2 decisions · 1 insight · 1 idea</p>
+        <div class="mem"><div class="top"><span>decision</span><span class="tag j">Maestro</span><span class="tag desk">At the desk</span><span>today</span></div>
+          <b>Primeiro grupo do Maestro com preço de validação</b><p>O preço da residência começa pelo que o primeiro grupo pode validar, revisto depois de três turmas.</p><a>Open the conversation</a></div>
+        <div class="mem"><div class="top"><span>insight</span><span class="tag j">Maestro</span><span class="tag desk">At the desk</span><span>today</span></div>
+          <b>Landing antes do grupo</b><p>A landing muda antes da primeira turma; o trabalho foi levado para a Journey.</p><a>Open the conversation</a></div>
+        <div class="mem"><div class="top"><span>decision</span><span class="tag j">Personal Growth</span><span>last week</span></div>
+          <b>Uma frente por manhã</b><p>As manhãs ficam com uma frente só; as outras esperam a tarde.</p><a>Open the conversation</a></div>
+        <div class="mem"><div class="top"><span>idea</span><span class="tag">No Journey</span><span class="tag desk">At the desk</span><span>last week</span></div>
+          <b>Revisar o panorama toda segunda</b><a>Open the conversation</a></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
