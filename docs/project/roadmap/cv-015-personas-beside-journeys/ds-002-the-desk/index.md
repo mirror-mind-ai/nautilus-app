@@ -2,7 +2,7 @@
 
 # CV-015.DS-002 - The Desk
 
-**Status:** 🔵 In progress
+**Status:** 🟠 Implemented on 2026-12-22, waiting for the Navigator's validation in the dev app
 
 Pulled on 2026-12-21 at the Navigator's word ("puxe a DS-002 e planeje em detalhes"), after DS-001's
 two parts were validated and its Core branch merged into the Core's `main` (`18db7eb5`, not released).
@@ -10,7 +10,7 @@ Planned in [the plan](plan.md), with [its test guide](test-guide.md) and the
 [request to the Core](core-request-c5-c6.md). The Navigator approved the plan, the eleven decisions and the
 appendix's words on 2026-12-21 ("Plano aprovado. onze decisões e textos aprovados. Implemente."). The
 app's pure stories were built the same day on the branch `cv-015-ds-002-the-desk`; the Core part (TS-1)
-was authorized in the Journey `mirror-core` and built there the same day (RS013, branch `rs013-persona-desks`, `ed5aaf5b`), and TS-2 pinned it for the dev app. US-1 and US-2, the surfaces, remain.
+was authorized in the Journey `mirror-core` and built there the same day (RS013, branch `rs013-persona-desks`, `ed5aaf5b`), and TS-2 pinned it for the dev app. US-1 and US-2, the surfaces, were built on 2026-12-21 and 2026-12-22, and the dev app is bound to the rehearsal home for the Navigator to validate.
 
 ---
 
@@ -37,8 +37,8 @@ A Journey conversation, and a persona routed inside one, behave exactly as befor
 | [CV-015.DS-002.TS-4](cv-015-ds-002-ts-4-the-desks-briefing/index.md) | The Desk's Briefing | Technical Story | The app composes the desk's Language and Working Agreement sections in English and Brazilian Portuguese and writes them into the persona's briefing through the Core, keeping every other line | 🟠 Implemented (`bae23367`, `cdafe6c6`), proven on the real Core |
 | [CV-015.DS-002.TS-5](cv-015-ds-002-ts-5-the-desks-setup-message/index.md) | The Desk's Setup Message | Technical Story | One setup message, idempotent by inspection as CR375's, in English and Brazilian Portuguese, that the app places and never sends | 🟠 Implemented (`a2d40862`) |
 | [CV-015.DS-002.TS-6](cv-015-ds-002-ts-6-the-journey-turn-stays-as-it-is/index.md) | The Journey Turn Stays as It Is | Technical Story | Tests show a Journey turn and a routed persona never receive a desk's briefing or folder, a persona with no desk runs no turn and makes nothing, and no Journey-registry consumer receives a persona key | 🟠 Implemented (`b355177e`, `4318b76e`); US-1 extends the audit to its surface |
-| [CV-015.DS-002.US-1](cv-015-ds-002-us-1-start-and-set-up-a-personas-desk/index.md) | Start and Set Up a Persona's Desk | User Story | In the dev app, a persona with no desk opens on Start and set up; the desk is made where the person chose, the message fills it, and the persona answers knowing its desk | 🟡 Planned |
-| [CV-015.DS-002.US-2](cv-015-ds-002-us-2-set-the-desk-up-again-and-keep-it-when-the-persona-goes/index.md) | Set the Desk Up Again, and Keep It When the Persona Goes | User Story | Set up again from the persona's menu changes nothing when nothing is missing; deleting a persona says its desk stays, and leaves it | 🟡 Planned |
+| [CV-015.DS-002.US-1](cv-015-ds-002-us-1-start-and-set-up-a-personas-desk/index.md) | Start and Set Up a Persona's Desk | User Story | In the dev app, a persona with no desk opens on Start and set up; the desk is made where the person chose, the message fills it, and the persona answers knowing its desk | 🟠 Implemented (`e3f12fe1`) |
+| [CV-015.DS-002.US-2](cv-015-ds-002-us-2-set-the-desk-up-again-and-keep-it-when-the-persona-goes/index.md) | Set the Desk Up Again, and Keep It When the Persona Goes | User Story | Set up again from the persona's menu changes nothing when nothing is missing; deleting a persona says its desk stays, and leaves it | 🟠 Implemented (`fe8625d8`) |
 
 ## Order
 

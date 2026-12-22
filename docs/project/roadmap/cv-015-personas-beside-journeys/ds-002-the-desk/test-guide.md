@@ -71,3 +71,16 @@ and the persona briefing's calls were proven on fakes at that point.
 ones proving the desk and the briefing on the real Core. Finding, in the host and not in the Core: the Node host
 forwards only the methods it lists, so the three new calls answered `unknown_method` until listed; the fakes could
 not show it, the real-host run did.
+
+**2026-12-22, all seven stories** at `fe8625d8` on `cv-015-ds-002-the-desk`, dev pin `ed5aaf5b`, in a clean environment: `tsc` clean;
+vitest 513 files, 4,545 passed, 11 skipped; `vite build` green; cargo 771 passed, 24 ignored; real host 16 passed (the
+desk, the briefing, and the deletion that leaves the desk). A run before the last one met two timeouts of 5 s in
+`linuxReleaseRoute` and `linuxUpdateRehearsal` (signing keys made under load); both passed alone and in the next
+full run, and nothing of this work touches them. Two earlier findings stand: the Node host lists the methods it
+forwards, and the three new ones were added to it (`cdafe6c6`).
+
+**Before the Navigator's validation, 2026-12-22:** the dev app's binding was `~/Mirror Homes/cv017-ds002`, kept as
+`runtime-home.v2.json.before-cv015-ds002`, and now points to `~/Mirror Homes/cv015-personas-p2`;
+`~/Mirror Homes/cv015-desks` was made empty. `~/Mirror Personas` does not exist. The production home's `front-door.log`
+gained two read entries at 10:15 UTC (`journey ts`, `identity ts`, no archive made), the context this very conversation
+loads; the home has no `personas/` folder and its `backups/` has no new file.

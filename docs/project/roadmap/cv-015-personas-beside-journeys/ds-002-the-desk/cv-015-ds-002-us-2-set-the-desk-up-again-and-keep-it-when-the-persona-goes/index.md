@@ -2,7 +2,10 @@
 
 # CV-015.DS-002.US-2 - Set the Desk Up Again, and Keep It When the Persona Goes
 
-**Status:** 🟡 Planned
+**Status:** 🟠 Implemented on 2026-12-22 on the branch `cv-015-ds-002-the-desk` (`fe8625d8`), waiting for the Navigator's
+validation in the dev app (steps 7 and 9 of the test guide). Tests written first and seen failing; a real-host test
+deletes a persona with a desk and a briefing and finds the folder and its files untouched, the briefing counted in the
+preview and refused as unknown afterwards. The manual page gains both.
 **Type:** User Story
 
 ---
