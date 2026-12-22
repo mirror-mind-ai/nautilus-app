@@ -236,7 +236,7 @@ pub(crate) fn plan_journey_ground(
 
 /// The folder every sibling's folder sits in, only when there is at least one, each is an absolute
 /// path, and all of them agree on a folder that exists and is not the Mirror home or inside it.
-fn shared_root(siblings: &[PathBuf], mirror_home: &Path) -> Option<PathBuf> {
+pub(crate) fn shared_root(siblings: &[PathBuf], mirror_home: &Path) -> Option<PathBuf> {
     let mut shared: Option<PathBuf> = None;
     for sibling in siblings {
         if !sibling.is_absolute() {

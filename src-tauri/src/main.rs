@@ -2024,22 +2024,21 @@ fn refuse_persona_desktop_conversation(key: &str) -> Result<(), String> {
     }
 }
 
-/// CV-015.DS-001.TS-3: nothing for a Journey; for a persona, the Core's persona and its bare desk
-/// in the bound home, each before the next.
-fn prepare_conversation_subject(app: &AppHandle, key: &str) -> Result<Option<PathBuf>, String> {
+/// CV-015.DS-001.TS-3: nothing for a Journey; for a persona, that the Core keeps it. CV-015.DS-002.TS-3:
+/// no desk is made here any more; a desk is set up from the persona's place, and a turn works at it.
+fn prepare_conversation_subject(app: &AppHandle, key: &str) -> Result<(), String> {
     if let crate::conversation_subject::ConversationSubject::Journey(_) = crate::conversation_subject::read_subject(key)? {
-        return Ok(None);
+        return Ok(());
     }
     let home = mirror_host_bridge::active_home(app)?;
-    persona_desk::prepare_subject_using(
-        key,
-        &home.home_path,
-        |persona| {
-            let call = persona_admin::persona_read_call(persona)?;
-            mirror_host_bridge::request_for(app, &home, "readPersona", json!({ "request": call }))
-                .map_err(persona_desk::describe_unread_persona)
-        },
-    )
+    persona_desk::prepare_subject_using(key, |persona| read_persona_for_subject(app, &home, persona))
+}
+
+/// The Core's reading of one persona, for a conversation's subject or its turn's folder.
+fn read_persona_for_subject(app: &AppHandle, home: &crate::mirror_home::MarkedHome, persona: &str) -> Result<Value, String> {
+    let call = persona_admin::persona_read_call(persona)?;
+    mirror_host_bridge::request_for(app, home, "readPersona", json!({ "request": call }))
+        .map_err(persona_desk::describe_unread_persona)
 }
 
 fn provision_mirror_conversation(app: &AppHandle, session_file: &str, journey_id: &str, title: &str) -> Result<String, String> {
@@ -8635,7 +8634,11 @@ fn resolved_journey_workspace(
     ensure: bool,
 ) -> Result<journey_workspace::JourneyWorkspace, String> {
     // CV-015.DS-001.TS-4: a persona's conversation works at its desk, never in a Journey's folder.
-    if let Some(desk) = persona_desk::desk_workspace(journey_id, &profile.mirror_home, ensure)? {
+    // CV-015.DS-002.TS-3: the desk the Core records, read only for a persona; one that is missing is
+    // refused, never made, so a preview and a turn read the same answer.
+    if let Some(desk) = persona_desk::desk_workspace(journey_id, &profile.mirror_home, |persona| {
+        read_persona_for_subject(app, &mirror_host_bridge::active_home(app)?, persona)
+    })? {
         return Ok(desk);
     }
     let user_home = app.path().home_dir().map_err(|error| format!("Could not resolve your home folder: {error}"))?;
@@ -11731,6 +11734,8 @@ fn main() {
             persona_admin::preview_persona_deletion,
             persona_admin::delete_persona,
             persona_admin::read_persona,
+            persona_desk::plan_persona_desk,
+            persona_desk::set_up_persona_desk,
             persona_admin::update_persona,
             journey_briefing::read_journey_briefing,
             journey_briefing::write_journey_briefing,
@@ -18109,7 +18114,7 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         let resolve = body_of(&source, "fn resolved_journey_workspace(");
         let desk = resolve.find("persona_desk::desk_workspace(").expect("a persona's folder is its desk");
         assert!(desk < resolve.find("journey_workspace::plan_journey_workspace(").unwrap(), "{resolve}");
-        assert!(resolve.contains("&profile.mirror_home, ensure"), "{resolve}");
+        assert!(resolve.contains("persona_desk::desk_workspace(journey_id, &profile.mirror_home, |persona|"), "{resolve}");
     }
 
     #[test]
