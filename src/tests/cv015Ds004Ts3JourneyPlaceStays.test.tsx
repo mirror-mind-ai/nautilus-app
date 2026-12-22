@@ -7,6 +7,8 @@ import speechSource from "../app/Speech.tsx?raw";
 import { PersonaForm } from "../app/PersonaScreen";
 import { draftFromPersona, type Persona } from "../domain/personaEditing";
 import { rememberJourneyView, surfaceToPresentForJourney, EMPTY_JOURNEY_VIEW_MEMORY } from "../domain/journeyViewMemory";
+import { OperationalWorkspaceSwitcher } from "../app/OperationalWorkspaceSwitcher";
+import { DEFAULT_APP_CHAMBERS, withChamberOn } from "../domain/appChambers";
 
 // CV-015.DS-004.TS-3: giving a persona four views takes nothing from a Journey. Pinned before any change:
 // a Journey's header, the memory of where the person was in each Journey, and the dialog a persona's name opens.
@@ -45,6 +47,23 @@ describe("a Journey's header stays as it is", () => {
 
   it("presents a Journey's own altitude and surface, never the persona place's", () => {
     expect(appSource).toContain("normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, chambers)");
+  });
+});
+
+// Pinned before the revision (2026-12-22): a Journey's switcher and its Field, which a persona's place now shares.
+describe("a Journey's views and Field stay as they are", () => {
+  const tabs = (markup: string) => [...markup.matchAll(/role="tab"[^>]*>.*?<span>([^<]+)<\/span><\/button>/g)].map((match) => match[1]);
+
+  it("draws Conversation, Field, Canvas, Memory and Briefing with the Field Chamber on, and nothing with it off", () => {
+    const on = renderToStaticMarkup(<OperationalWorkspaceSwitcher value="chat" onChange={() => undefined} chambers={withChamberOn(DEFAULT_APP_CHAMBERS, "journey", true)} />);
+    expect(tabs(on)).toEqual(["Conversation", "Field", "Canvas", "Memory", "Briefing"]);
+    expect(renderToStaticMarkup(<OperationalWorkspaceSwitcher value="chat" onChange={() => undefined} chambers={DEFAULT_APP_CHAMBERS} />)).toBe("");
+  });
+
+  it("roots a Journey's Field at the Journey and remembers its tree in the Journey view memory", () => {
+    expect(appSource).toContain("rememberedView={recallJourneyView(journeyViewMemory, selectedJourneyItem.id)?.field}");
+    expect(appSource).toContain("onViewChange={rememberFieldView}");
+    expect(appSource).toContain("setJourneyViewMemory((current) => rememberJourneyView(current, journeyId, { field }));");
   });
 });
 
