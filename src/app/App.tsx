@@ -743,8 +743,9 @@ import { loadPersonaNames, type PersonaNames } from "./personaNameStorage";
 import { PersonaOpenerContext } from "./personaOpener";
 import { PersonaPlaceMark, PersonaPlaceViews } from "./PersonaPlaceHeader";
 import { PersonaDeskSetup } from "./PersonaDeskSetup";
-import { personaDeskState } from "./personaDeskStorage";
-import { deskReadFailure, personaDeskGate, type PersonaDeskRead } from "../domain/personaDeskSetup";
+import { personaDeskState, readPersonaBriefing, writePersonaBriefing } from "./personaDeskStorage";
+import { bringDeskUpToDate } from "../domain/personaDeskAgreement";
+import { DESK_AGAIN_COMPOSER_NOTE, deskAgainWriteFailure, deskReadFailure, personaDeskGate, type PersonaDeskRead } from "../domain/personaDeskSetup";
 import { deskOpeningMessage } from "../domain/personaDeskOpeningMessage";
 import type { JourneyLanguage } from "../domain/journeyLanguages";
 import { personaOfSubject, personaSubjectKey } from "../domain/conversationSubject";
@@ -1527,6 +1528,10 @@ export function App({ model }: AppProps) {
   /** CV-015.DS-002.US-1: what has been read of each persona's desk; in memory only, nothing is kept on the device. */
   const [personaDesks, setPersonaDesks] = useState<Record<string, PersonaDeskRead>>({});
   const [personaDeskNonce, setPersonaDeskNonce] = useState(0);
+  /** US-2: the persona whose desk the row's menu asked to set up again, until its place is open and read. */
+  const [personaDeskAgain, setPersonaDeskAgain] = useState<string | undefined>();
+  /** US-2: why Set up desk again placed nothing, shown in the persona's own place. */
+  const [personaDeskNote, setPersonaDeskNote] = useState<{ personaId: string; message: string } | undefined>();
   const [levelBriefingRead, setLevelBriefingRead] = useState<{ journeyId: string; status: BriefingReadStatus; content: string }>(
     { journeyId: "", status: "loading", content: "" },
   );
@@ -5143,6 +5148,33 @@ export function App({ model }: AppProps) {
     await startSelectedJourney(false, message);
   }
 
+  // US-2: Set up desk again, from the row's menu. The persona's place opens first; once its desk is read, the app's
+  // sections are brought up to this version's text, in the language the briefing names, and the same message as
+  // Start and set up is placed, never over the person's own words. A desk with none is the setup surface already.
+  useEffect(() => {
+    if (!personaDeskAgain || selectedPersonaId !== personaDeskAgain || personaDeskGateNow === "wait") return;
+    const personaId = personaDeskAgain;
+    const read = personaDesks[personaId];
+    setPersonaDeskAgain(undefined);
+    if (personaDeskGateNow !== "open" || read?.status !== "read" || read.state.state !== "ready") return;
+    const desk = read.state.desk;
+    const name = selectedJourneyItem.name;
+    setPersonaDeskNote(undefined);
+    void (async () => {
+      if (!placeOpeningOver(draftRef.current)) {
+        setPersonaDeskNote({ personaId, message: DESK_AGAIN_COMPOSER_NOTE });
+        return;
+      }
+      try {
+        const done = await bringDeskUpToDate({ read: readPersonaBriefing, write: writePersonaBriefing }, { id: personaId, name }, newJourneyDefault);
+        if (personaOfSubject(selectedJourneyRef.current) !== personaId || !placeOpeningOver(draftRef.current)) return;
+        await afterDeskSetUp(personaId, name, desk, done.language);
+      } catch (error) {
+        setPersonaDeskNote({ personaId, message: deskAgainWriteFailure(error instanceof Error ? error.message : String(error)) });
+      }
+    })();
+  }, [personaDeskAgain, selectedPersonaId, personaDeskGateNow, personaDesks]);
+
   // CV-017.DS-004.TS-1: the message of "Start and set up", from the facts the app knows now. The folder is
   // the one read for the Journey's turns, so what the message says is what Pi receives.
   function setupMessageFor(journeyId: string, journeyName: string, description: string | undefined): string {
@@ -8316,6 +8348,7 @@ export function App({ model }: AppProps) {
             onRetry={readPersonaList}
             onCreatePersona={() => setCreatingPersona(true)}
             onDeletePersona={setPersonaDeletionTarget}
+            onSetUpDeskAgain={(personaId) => { setPersonaDeskNote(undefined); setPersonaDeskAgain(personaId); setPersonaDeskNonce((nonce) => nonce + 1); selectPersonaConversation(personaId); }}
             {...(personaNotice ? { notice: personaNotice } : {})}
           />
         ) : null}
@@ -9195,6 +9228,9 @@ export function App({ model }: AppProps) {
             />
           ) : null}
           {fileAttachmentError ? <p className="context-attachment-error" role="alert">{fileAttachmentError}</p> : null}
+          {personaDeskNote && personaDeskNote.personaId === selectedPersonaId ? (
+            <section className="dedicated-turn-notice" role="alert">{personaDeskNote.message}</section>
+          ) : null}
           {setupWriteError?.journeyId === selectedJourney ? (
             <section className="dedicated-turn-notice" role="alert">
               The briefing could not be brought up to date, so the setup message was not placed: {setupWriteError.message}

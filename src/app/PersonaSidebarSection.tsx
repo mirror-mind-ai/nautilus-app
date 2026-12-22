@@ -22,6 +22,7 @@ export function PersonaSidebarSection({
   onRetry,
   onCreatePersona,
   onDeletePersona,
+  onSetUpDeskAgain,
   notice,
 }: {
   reading: PersonaListReading;
@@ -33,6 +34,8 @@ export function PersonaSidebarSection({
   onRetry: () => void;
   onCreatePersona: () => void;
   onDeletePersona: (personaId: string) => void;
+  /** CV-015.DS-002.US-2: bring the persona's desk up to date and place the setup message. */
+  onSetUpDeskAgain: (personaId: string) => void;
   /** CR223: what Nautilus could not remove of its own after a deletion. */
   notice?: string;
 }) {
@@ -80,6 +83,10 @@ export function PersonaSidebarSection({
             menuOpen={menuFor === persona.id}
             onOpen={() => onOpenPersona(persona.id)}
             onMenu={() => setMenuFor((current) => (current === persona.id ? null : persona.id))}
+            onSetUpDeskAgain={() => {
+              setMenuFor(null);
+              onSetUpDeskAgain(persona.id);
+            }}
             onDelete={() => {
               setMenuFor(null);
               onDeletePersona(persona.id);
@@ -93,7 +100,7 @@ export function PersonaSidebarSection({
 }
 
 /** CR223: the row's ⋯, a menu of what can be done to the persona. */
-export function PersonaRowMenu({ label, onOpen, onDelete, onDismiss }: { label: string; onOpen: () => void; onDelete: () => void; onDismiss: () => void }) {
+export function PersonaRowMenu({ label, onOpen, onSetUpDeskAgain, onDelete, onDismiss }: { label: string; onOpen: () => void; onSetUpDeskAgain: () => void; onDelete: () => void; onDismiss: () => void }) {
   return (
     <div
       className="journey-item-context-menu persona-sidebar-menu"
@@ -104,6 +111,7 @@ export function PersonaRowMenu({ label, onOpen, onDelete, onDismiss }: { label: 
       }}
     >
       <button type="button" role="menuitem" onClick={onOpen}>Open</button>
+      <button type="button" role="menuitem" onClick={onSetUpDeskAgain}>Set up desk again</button>
       <button type="button" role="menuitem" className="danger-menu-item" onClick={onDelete}>Delete persona…</button>
     </div>
   );
@@ -116,6 +124,7 @@ function PersonaRow({
   menuOpen,
   onOpen,
   onMenu,
+  onSetUpDeskAgain,
   onDelete,
   onDismissMenu,
 }: {
@@ -125,6 +134,7 @@ function PersonaRow({
   menuOpen: boolean;
   onOpen: () => void;
   onMenu: () => void;
+  onSetUpDeskAgain: () => void;
   onDelete: () => void;
   onDismissMenu: () => void;
 }) {
@@ -164,6 +174,7 @@ function PersonaRow({
             onDismissMenu();
             onOpen();
           }}
+          onSetUpDeskAgain={onSetUpDeskAgain}
           onDelete={onDelete}
           onDismiss={onDismissMenu}
         />

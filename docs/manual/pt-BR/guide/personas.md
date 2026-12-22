@@ -1,5 +1,5 @@
 ---
-source: d3d0f154537daf0db5fd8d158c40828b8278f9822ebcddb13d6adfd87ebbc2f6
+source: 07f68d86193dc930eb93e310e5443c04fe69654870f3a5010f7659c67fe3f44b
 ---
 
 [English](../../guide/personas.md) · Português
@@ -25,9 +25,13 @@ Abra a persona. O lugar dela mostra **Set up** seguido do nome da persona e de "
 
 Se a mesa foi criada mas o briefing não pôde ser escrito, a tela diz isso, e pressionar **Start and set up** de novo termina o trabalho sem mudar o que já está lá.
 
+## Como monto a mesa de novo?
+
+Na aba Personas, abra o **⋯** ao lado da persona e escolha **Set up desk again**. O app leva as duas seções que ele mantém no briefing da persona à versão atual, no idioma que o próprio briefing já nomeia, e coloca a mensagem de configuração no composer. A mensagem pode ser enviada quantas vezes você quiser: o agente compara a mesa com o que uma mesa montada guarda, acrescenta só o que falta e não muda mais nada, e diz isso quando nada faltava. A mensagem só é colocada num composer vazio, nunca sobre as suas palavras, e o app diz por quê quando não consegue.
+
 ## Onde a mesa fica guardada, e o que acontece quando apago a persona?
 
-A mesa é uma pasta comum fora do seu Mirror home, então não está nos backups do home; faça o backup dela como de qualquer pasta. O Mirror guarda só o caminho dela, por Mirror home, então outro home ou uma build de teste nunca fica sabendo das suas mesas. Apagar uma persona remove do Mirror o briefing e o caminho registrado, e deixa no disco a pasta e tudo o que há nela.
+A mesa é uma pasta comum fora do seu Mirror home, então não está nos backups do home; faça o backup dela como de qualquer pasta. O Mirror guarda só o caminho dela, por Mirror home, então outro home ou uma build de teste nunca fica sabendo das suas mesas. Apagar uma persona remove do Mirror o briefing e o caminho registrado, e deixa no disco a pasta e tudo o que há nela; a confirmação diz isso, com o caminho da pasta.
 
 ## E se a pasta da mesa sumiu?
 

@@ -161,3 +161,17 @@ export async function writeDeskSectionsWith(
   await io.write(facts.id, content, briefing.updatedAt);
   return "written";
 }
+
+/**
+ * CV-015.DS-002.US-2: Set up desk again. The app's sections are brought up to this version's text in the
+ * language the briefing itself names (D7: nothing is kept on the device), or `fallback` when it names none;
+ * every other line stays, and a briefing already as it should be is not written again.
+ */
+export async function bringDeskUpToDate(
+  io: Parameters<typeof writeDeskSectionsWith>[0],
+  facts: DeskFacts,
+  fallback: JourneyLanguage,
+): Promise<{ result: "written" | "unchanged"; language: JourneyLanguage }> {
+  const language = deskLanguageOf((await io.read(facts.id)).content) ?? fallback;
+  return { result: await writeDeskSectionsWith(io, facts, language), language };
+}

@@ -2,6 +2,7 @@
 covers:
   - src/app/PersonaPlaceHeader.tsx
   - src/app/PersonaSidebarSection.tsx
+  - src/app/PersonaDeletionDialog.tsx
   - src/app/PersonaDeskSetup.tsx
   - src/app/PersonaDeskSetupView.tsx
   - src/domain/personaDeskSetup.ts
@@ -52,11 +53,20 @@ and what is there now. Press **Start and set up**.
 If the desk was made but the briefing could not be written, the screen says so and pressing **Start and set up** again finishes
 it without changing what is there.
 
+## How do I set a desk up again?
+
+In the Personas tab, open the **⋯** beside the persona and choose **Set up desk again**. The app brings the two sections it owns in the
+persona's briefing up to the current version, in the language that briefing already names, and places the setup message in the
+composer. The message can be sent as many times as you like: the agent compares the desk with what a set-up desk holds, adds only
+what is missing and changes nothing else, and says so when nothing was missing. The message is placed only in an empty composer,
+never over your words, and the app tells you why when it cannot.
+
 ## Where is the desk kept, and what happens when I delete the persona?
 
 The desk is an ordinary folder outside your Mirror home, so it is not in the home's backups; back it up as you do any folder. Mirror
 keeps only its path, per Mirror home, so another home or a test build never learns your desks. Deleting a persona removes its
-briefing and the recorded path from Mirror and leaves the folder and everything in it on disk.
+briefing and the recorded path from Mirror and leaves the folder and everything in it on disk; the confirmation says so, with the
+folder's path.
 
 ## What if the desk folder is gone?
 

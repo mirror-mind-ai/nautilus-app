@@ -799,6 +799,44 @@ mod tests {
         assert_eq!(desk_state(Some(&inside), &l.mirror_home)["state"], json!("gone"), "a desk inside the home is not a desk");
     }
 
+    /// US-2 against the real Core (CR238, CR239): a persona with a desk and a briefing is deleted. The preview
+    /// counts the briefing, the deletion takes it and the recorded path, and the folder stays with its files.
+    #[test]
+    #[ignore]
+    fn real_host_deletes_a_persona_and_leaves_its_desk() {
+        use crate::mirror_home::MarkedHome;
+        use crate::mirror_host::{MirrorHost, MirrorHostConfig};
+        let runtime = PathBuf::from(std::env::var("MIRROR_HOST_RUNTIME").expect("MIRROR_HOST_RUNTIME"));
+        let parent = scratch("real-delete");
+        let mut host = MirrorHost::new(MirrorHostConfig::for_runtime(runtime));
+        host.request("createMarkedHome", json!({"request": {"homePath": parent.join("ana"), "userName": "ana"}})).unwrap();
+        let home = MarkedHome::open(&parent.join("ana")).unwrap();
+        let user_home = parent.join("user");
+        let desk = parent.join("desks").join("gardener");
+        fs::create_dir_all(parent.join("desks")).unwrap();
+        host.request_for_home(&home, "createPersona", json!({"request": {"persona": "gardener", "name": "Gardener", "prompt": "# Gardener"}})).unwrap();
+        let updated = host.request_for_home(&home, "readPersona", json!({"request": {"persona": "gardener"}})).unwrap()["updatedAt"].as_str().unwrap().to_string();
+        set_up_desk_using("gardener", &desk, TextLanguage::English, "2026-12-21", &home.home_path, &user_home, |folder| {
+            host.request_for_home(&home, SET_PERSONA_DESK_METHOD, json!({"request": persona_desk_call("gardener", folder, &updated)}))
+                .map(|_| ()).map_err(crate::persona_admin::describe_persona_refusal)
+        }).unwrap();
+        host.request_for_home(&home, "writePersonaBriefing", json!({"request": {"persona": "gardener", "content": "## Language\n\nx", "expectedUpdatedAt": null}})).unwrap();
+        fs::write(desk.join("work").join("plan.md"), "the gardener's own work").unwrap();
+
+        let preview = host.request_for_home(&home, "previewPersonaDeletion", json!({"request": {"persona": "gardener"}})).unwrap();
+        assert_eq!(preview["deleted"]["persona_briefings"], json!(1));
+        let digest = preview["digest"].as_str().unwrap();
+        host.request_for_home(&home, "deletePersona", json!({"request": crate::persona_admin::persona_deletion_call("gardener", digest).unwrap()})).unwrap();
+
+        assert!(desk.join("agreements.md").is_file() && desk.join("work").join("plan.md").is_file(), "the desk stays on disk");
+        let after = host.request_for_home(&home, "readPersonaBriefing", json!({"request": {"persona": "gardener"}})).unwrap_err();
+        match after {
+            crate::mirror_host::MirrorHostError::Rejected { reason, .. } => assert_eq!(reason, "unknown_persona"),
+            other => panic!("not a refusal: {other:?}"),
+        }
+        let _ = fs::remove_dir_all(&parent);
+    }
+
     /// TS-6: DS-001's desk inside the Mirror home is gone, and nothing makes a desk on a turn.
     #[test]
     fn no_desk_is_made_inside_the_home_any_more() {

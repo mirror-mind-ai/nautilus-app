@@ -122,3 +122,15 @@ export function personaDeskGate(read: PersonaDeskRead): PersonaDeskGate {
 export function deskReadFailure(reason: string): string {
   return `Nautilus could not read this persona's desk: ${reason.replace(/[.!?\s]+$/, "")}.`;
 }
+
+/** US-2: the line of the deletion's list that says the folder is not touched. */
+export function deskStaysLine(desk: string): string {
+  return `Its desk at ${desk} stays on disk.`;
+}
+
+/** US-2: Set up desk again places its message only where the person has written nothing. */
+export const DESK_AGAIN_COMPOSER_NOTE = "Empty the composer first: the message is placed there, never over your words.";
+
+export function deskAgainWriteFailure(reason: string): string {
+  return `The briefing could not be brought up to date, so the setup message was not placed: ${reason}`;
+}

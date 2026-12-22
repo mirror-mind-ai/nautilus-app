@@ -165,6 +165,7 @@ describe("CR222 and CR223: the Personas section", () => {
         onRetry={() => {}}
         onCreatePersona={() => {}}
         onDeletePersona={() => {}}
+        onSetUpDeskAgain={() => {}}
       />,
     );
 
@@ -179,7 +180,7 @@ describe("CR222 and CR223: the Personas section", () => {
   });
 
   it("the row's ⋯ opens and deletes", () => {
-    const html = renderToStaticMarkup(<PersonaRowMenu label="Coach" onOpen={() => {}} onDelete={() => {}} onDismiss={() => {}} />);
+    const html = renderToStaticMarkup(<PersonaRowMenu label="Coach" onOpen={() => {}} onSetUpDeskAgain={() => {}} onDelete={() => {}} onDismiss={() => {}} />);
     expect(html).toContain('role="menu"');
     expect(html).toContain('aria-label="Coach"');
     expect(html).toMatch(/role="menuitem"[^>]*>Open<\/button>/);
