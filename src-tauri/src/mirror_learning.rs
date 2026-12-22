@@ -184,6 +184,17 @@ mod tests {
     }
 
     #[test]
+    fn the_request_names_no_subject_so_a_persona_conversation_is_learned_as_a_journey_one_is() {
+        // CV-015.DS-003.TS-3: which conversations are learned from is the Core's to decide (a Journey's,
+        // and a held persona's with CR241). The app asks by interface and limit alone; a subject field
+        // here would make the app the one choosing, and would split the two cases.
+        let params = learning_params(LEARNED_INTERFACES[0], PIECES_PER_RUN, Some("k"));
+        let mut fields: Vec<&str> = params["request"].as_object().unwrap().keys().map(String::as_str).collect();
+        fields.sort_unstable();
+        assert_eq!(fields, ["interface", "limit"]);
+    }
+
+    #[test]
     fn one_run_shares_its_pieces_between_the_labels_and_sums_their_counts() {
         assert_eq!(remaining_pieces(&[]), PIECES_PER_RUN);
         assert_eq!(remaining_pieces(&[learned(4, 1)]), PIECES_PER_RUN - 4);
