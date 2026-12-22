@@ -667,6 +667,68 @@ mod tests {
         let _ = fs::remove_dir_all(&parent);
     }
 
+    /// TS-3 against the real Core (C6, CR239): a desk is recorded, read back by `readPersona` and
+    /// `listPersonas`, taken by one persona only, and refused where the Core's rules say.
+    #[test]
+    #[ignore]
+    fn real_host_records_a_desk_and_refuses_the_ones_it_must() {
+        use crate::mirror_home::MarkedHome;
+        use crate::mirror_host::{MirrorHost, MirrorHostConfig};
+        let runtime = PathBuf::from(std::env::var("MIRROR_HOST_RUNTIME").expect("MIRROR_HOST_RUNTIME"));
+        let parent = scratch("real-desk");
+        let mut host = MirrorHost::new(MirrorHostConfig::for_runtime(runtime));
+        host.request("createMarkedHome", json!({"request": {"homePath": parent.join("ana"), "userName": "ana"}})).unwrap();
+        let home = MarkedHome::open(&parent.join("ana")).unwrap();
+        let user_home = parent.join("user");
+        let desks = parent.join("desks");
+        fs::create_dir_all(&desks).unwrap();
+        let mut read = |host: &mut MirrorHost, persona: &str| {
+            host.request_for_home(&home, "readPersona", json!({"request": crate::persona_admin::persona_read_call(persona).unwrap()})).unwrap()
+        };
+        let list = |host: &mut MirrorHost| host.request_for_home(&home, "listPersonas", json!({"request": {}})).unwrap();
+        let reason = |error: crate::mirror_host::MirrorHostError| match error {
+            crate::mirror_host::MirrorHostError::Rejected { reason, .. } => reason,
+            other => panic!("not a refusal: {other:?}"),
+        };
+
+        assert_eq!(read(&mut host, "coach")["deskPath"], Value::Null);
+        assert!(list(&mut host).as_array().unwrap().iter().all(|entry| entry["deskPath"].is_null()));
+
+        // Set up through the app's own function, recording through the real Core.
+        let desk = desks.join("coach");
+        let updated = read(&mut host, "coach")["updatedAt"].as_str().unwrap().to_string();
+        let done = set_up_desk_using("coach", &desk, TextLanguage::English, "2026-12-21", &home.home_path, &user_home, |folder| {
+            host.request_for_home(&home, SET_PERSONA_DESK_METHOD, json!({"request": persona_desk_call("coach", folder, &updated)}))
+                .map(|_| ()).map_err(crate::persona_admin::describe_persona_refusal)
+        }).unwrap();
+        assert_eq!(done.created.len(), 4);
+        let recorded = PathBuf::from(read(&mut host, "coach")["deskPath"].as_str().unwrap());
+        assert_eq!(recorded.canonicalize().unwrap(), desk.canonicalize().unwrap());
+        let listed = list(&mut host);
+        let coach = listed.as_array().unwrap().iter().find(|entry| entry["id"] == "coach").unwrap();
+        assert_eq!(coach["deskPath"], read(&mut host, "coach")["deskPath"]);
+        assert_eq!(other_desks(&listed, "strategist"), vec![recorded.clone()]);
+
+        // A turn prepares the persona now, and the desk is where it runs.
+        let key = persona_subject_key("coach").unwrap();
+        assert_eq!(prepare_subject_using(&key, |persona| host.request_for_home(&home, "readPersona",
+            json!({"request": crate::persona_admin::persona_read_call(persona).unwrap()})).map_err(describe_unread_persona)), Ok(()));
+
+        // Refusals, in the Core's own reasons; none writes.
+        let before = read(&mut host, "strategist");
+        let at = |host: &mut MirrorHost, path: &Path| host.request_for_home(&home, SET_PERSONA_DESK_METHOD,
+            json!({"request": persona_desk_call("strategist", path, before["updatedAt"].as_str().unwrap())}));
+        assert_eq!(reason(at(&mut host, &desk).unwrap_err()), "desk_taken");
+        assert_eq!(reason(at(&mut host, &home.home_path).unwrap_err()), "desk_in_mirror_home");
+        assert_eq!(reason(at(&mut host, &desks.join("missing")).unwrap_err()), "invalid_desk_path");
+        assert_eq!(reason(at(&mut host, Path::new("relative/desk")).unwrap_err()), "invalid_desk_path");
+        let stale = host.request_for_home(&home, SET_PERSONA_DESK_METHOD,
+            json!({"request": persona_desk_call("strategist", &desks, "2000-01-01T00:00:00.000Z")})).unwrap_err();
+        assert_eq!(reason(stale), "persona_changed");
+        assert_eq!(read(&mut host, "strategist"), before, "a refusal writes nothing");
+        let _ = fs::remove_dir_all(&parent);
+    }
+
     /// TS-6: DS-001's desk inside the Mirror home is gone, and nothing makes a desk on a turn.
     #[test]
     fn no_desk_is_made_inside_the_home_any_more() {

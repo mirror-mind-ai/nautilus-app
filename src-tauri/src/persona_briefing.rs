@@ -178,4 +178,56 @@ mod tests {
         let silent = write_with(|| Ok(held("", None)), || Ok(()), "new", None);
         assert_eq!(silent.unwrap_err(), BRIEFING_NOT_KEPT);
     }
+
+    /// Against the real Core (C5, CR238): `MIRROR_HOST_RUNTIME=<runtime> cargo test -- --ignored real_host_writes_a_persona_briefing`.
+    #[test]
+    #[ignore]
+    fn real_host_writes_a_persona_briefing_and_refuses_the_stale_and_the_unknown() {
+        use crate::mirror_home::MarkedHome;
+        use crate::mirror_host::{MirrorHost, MirrorHostConfig};
+        use std::cell::RefCell;
+        let runtime = std::path::PathBuf::from(std::env::var("MIRROR_HOST_RUNTIME").expect("MIRROR_HOST_RUNTIME"));
+        let parent = std::env::temp_dir().join(format!("persona-briefing-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&parent);
+        std::fs::create_dir_all(&parent).unwrap();
+        let parent = parent.canonicalize().unwrap();
+        let host = RefCell::new(MirrorHost::new(MirrorHostConfig::for_runtime(runtime)));
+        host.borrow_mut().request("createMarkedHome", json!({"request": {"homePath": parent.join("ana"), "userName": "ana"}})).unwrap();
+        let home = MarkedHome::open(&parent.join("ana")).unwrap();
+        let read = |persona: &str| -> Result<Value, String> {
+            let result = host.borrow_mut().request_for_home(&home, READ_PERSONA_BRIEFING_METHOD, json!({"request": read_call(persona)?}))
+                .map_err(crate::persona_admin::describe_persona_refusal)?;
+            briefing_answer(&result)
+        };
+        let write = |persona: &str, content: &str, expected: Option<&str>| -> Result<Value, String> {
+            let call = write_call(persona, content, expected)?;
+            write_with(|| read(persona), || host.borrow_mut().request_for_home(&home, WRITE_PERSONA_BRIEFING_METHOD, json!({"request": call}))
+                .map(|_| ()).map_err(crate::persona_admin::describe_persona_refusal), content, expected)
+        };
+
+        let none = read("coach").unwrap();
+        assert_eq!((none["content"].as_str(), none["updatedAt"].is_null()), (Some(""), true));
+        let first = write("coach", "## Language\n\nOne.", None).unwrap();
+        assert_eq!((first["content"].as_str(), first["written"].as_bool()), (Some("## Language\n\nOne."), Some(true)));
+        let t1 = first["updatedAt"].as_str().unwrap().to_string();
+        let second = write("coach", "## Language\n\nTwo.", Some(&t1)).unwrap();
+        let t2 = second["updatedAt"].as_str().unwrap().to_string();
+        assert_ne!(t1, t2, "the stamp moves on every write");
+        assert_eq!(write("coach", "## Language\n\nTwo.", Some(&t2)).unwrap()["written"], json!(false));
+
+        // A third write from the first reading is refused and changes nothing, by the app's check and by the Core's.
+        assert_eq!(write("coach", "stale", Some(&t1)).unwrap_err(), BRIEFING_CHANGED);
+        let direct = host.borrow_mut().request_for_home(&home, WRITE_PERSONA_BRIEFING_METHOD, json!({"request": write_call("coach", "stale", Some(&t1)).unwrap()}));
+        match direct.unwrap_err() {
+            crate::mirror_host::MirrorHostError::Rejected { reason, .. } => assert_eq!(reason, "persona_changed"),
+            other => panic!("not a refusal: {other:?}"),
+        }
+        assert_eq!(read("coach").unwrap()["content"], json!("## Language\n\nTwo."));
+
+        // An unknown persona and an empty text are refused; nothing is written.
+        assert!(read("nobody-here").is_err());
+        assert!(write("nobody-here", "text", None).is_err());
+        assert_eq!(write("coach", " \n", Some(&t2)).unwrap_err(), BRIEFING_EMPTY);
+        let _ = std::fs::remove_dir_all(&parent);
+    }
 }

@@ -101,6 +101,10 @@ const CALLS = {
   createPersona: (d, p) => d.createPersona(p.dbPath, p.request),
   previewPersonaDeletion: (d, p) => d.previewPersonaDeletion(p.dbPath, p.request),
   deletePersona: (d, p) => d.deletePersona(p.dbPath, p.request),
+  // CV-015.DS-002 / Core CR238 and CR239: a persona's briefing, read and written whole, and where its desk is.
+  readPersonaBriefing: (d, p) => d.readPersonaBriefing(p.dbPath, p.request),
+  writePersonaBriefing: (d, p) => d.writePersonaBriefing(p.dbPath, p.request),
+  setPersonaDesk: (d, p) => d.setPersonaDesk(p.dbPath, p.request),
 };
 export const HOST_METHODS = Object.keys(CALLS);
 
