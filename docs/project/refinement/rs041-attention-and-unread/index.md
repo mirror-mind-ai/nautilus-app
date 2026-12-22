@@ -27,3 +27,4 @@ Taken when the CRs are planned; each CR says which ones it needs.
 | 398 | [CR398](cr398-keep-an-unread-mark-on-each-conversation.md): Keep an Unread Mark on Each Conversation | captured | three decisions pending |
 | 399 | [CR399](cr399-show-how-many-conversations-of-a-journey-are-unread.md): Show How Many Conversations of a Journey Are Unread | captured | after CR398 |
 | 400 | [CR400](cr400-mark-a-conversation-as-unread-by-hand.md): Mark a Conversation as Unread by Hand | captured | the part that serves what is pending on purpose |
+| 411 | [CR411](cr411-mark-a-draft-in-the-tree.md): Mark a Draft in the Tree | captured | from the user's report, 2026-12-22 |

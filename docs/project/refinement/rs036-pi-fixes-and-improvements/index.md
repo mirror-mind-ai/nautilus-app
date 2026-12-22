@@ -20,3 +20,4 @@ Opened on 2026-12-19 for what left the closed capabilities, and narrowed the sam
 | 385 | [CR385](cr385-refresh-the-models-from-settings.md): Refresh the Models From Settings | captured | `pi update --models`, never `pi update` |
 | 386 | [CR386](cr386-reinstall-pi-by-itself-when-the-app-moves-its-pin.md): Reinstall Pi by Itself When the App Moves Its Pin | captured | the pin as a routine of each release |
 | 387 | [CR387](cr387-carry-pi-inside-the-installer.md): Carry Pi Inside the Installer | captured | was CV-011, discarded; pulled only if the first-run install fails |
+| 417 | [CR417](cr417-warn-when-the-pi-transport-hides-usage.md): Warn When the Pi Transport Hides Usage | captured | from the user's report, 2026-12-22 |

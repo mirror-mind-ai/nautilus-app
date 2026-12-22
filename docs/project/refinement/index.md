@@ -57,6 +57,7 @@ referent when the plan was re-based on 0.3. DS-001's field check was retired, no
 - **RS030 opened (2026-12-06, Navigator), now Nautilus on Linux Fixes and Improvements:** it was Nautilus on Linux: the Shell and carries the small changes of CV-016.DS-003 (CR335 to CR340), one per story, on the branch `cv-016-nautilus-on-linux`. CR335 to CR340 are done (DS-003 closed and merged into `main` by `7e54b171` on 2026-12-06); CR345 is captured.
 - **RS030 and RS032 united (2026-12-18, Navigator):** one RS, "Nautilus on Linux Fixes and Improvements", keeps the number RS030 and carries CR335 to CR340, CR345 and CR352 to CR357 with their numbers and files; RS032's number is not reused. RS031 stays apart.
 - **RS033 opened (2026-12-19, Navigator):** Voice Fixes and Improvements carries CR326 (moved from RS016), CR378 (Voice on Linux, which was CV-016.DS-006) and CR379 (transcribe by a service API); all three captured, nothing built. The directories and every branch were listed first; CR377 was the last taken.
+- **RS043 and RS044 opened, and CR411 to CR417 captured (2026-12-22, Navigator):** from a user's report: CR411 (a draft mark in RS041), CR412 (send Pi slash commands raw, RS039), CR413 (a suggested next step put in the composer, RS039), CR414 (links in the Markdown preview, RS043), CR415 (zoom, RS043), CR416 (an update that did not finish, RS044) and CR417 (usage transport warning, RS036). Nothing built.
 - **RS042 opened (2026-12-21, Navigator):** Credit and Usage Indicators, with CR407 (say "out of credit" when it is), CR408 (what is left of the OpenRouter key, the cap per key being enough by the Navigator's decision), CR409 (the DeepSeek balance, with the options documented and the choice left to the build) and CR410 (warn before the credit runs out); all captured, nothing built. It comes after RS034 in the priority order.
 - **RS034 retitled and three CRs captured (2026-12-21, Navigator):** RS034 is now New User Onboarding Improvements, with CR364, CR369 and CR370 kept and CR404 (change the Journey a new Mirror starts with), CR405 (improve how a Journey is set up) and CR406 (draw a first canvas in a Journey just created) captured, nothing built. The directory was renamed.
 - **RS034 opened (2026-12-19, Navigator):** Mirror Home Fixes and Improvements carries CR364 (moved from RS016 and closed `done` on the Navigator's word, validated in production), CR369 and CR370 (moved from RS016, captured). The directories and every branch were listed first; CR379 was the last taken.
@@ -264,6 +265,8 @@ executes work.
 | 39 | [RS039](rs039-composer-improvements/index.md) | Composer Improvements | active |
 | 40 | [RS040](rs040-chambers/index.md) | Chambers | closed |
 | 41 | [RS041](rs041-attention-and-unread/index.md) | Attention and Unread | active |
+| 43 | [RS043](rs043-reading-and-writing-surfaces/index.md) | Reading and Writing Surfaces | active |
+| 44 | [RS044](rs044-updates/index.md) | Updates | active |
 | 42 | [RS042](rs042-credit-and-usage-indicators/index.md) | Credit and Usage Indicators | active |
 
 ## Change Requests
@@ -342,6 +345,13 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR408](rs042-credit-and-usage-indicators/cr408-show-what-is-left-of-the-openrouter-key.md) | RS042 | Show What Is Left of the OpenRouter Key | captured | Navigator | none yet |
 | — | [CR409](rs042-credit-and-usage-indicators/cr409-show-the-deepseek-balance.md) | RS042 | Show the DeepSeek Balance | captured | Navigator | none yet |
 | — | [CR410](rs042-credit-and-usage-indicators/cr410-warn-before-the-credit-runs-out.md) | RS042 | Warn Before the Credit Runs Out | captured | Navigator | none yet |
+| — | [CR411](rs041-attention-and-unread/cr411-mark-a-draft-in-the-tree.md) | RS041 | Mark a Draft in the Tree | captured | Navigator | none yet |
+| — | [CR412](rs039-composer-improvements/cr412-send-pi-slash-commands-raw.md) | RS039 | Send Pi Slash Commands Without the Journey Header | captured | Navigator | none yet |
+| — | [CR413](rs039-composer-improvements/cr413-use-a-clickable-suggestion-in-the-composer.md) | RS039 | Put the Suggested Next Step in the Composer | captured | Navigator | none yet |
+| — | [CR414](rs043-reading-and-writing-surfaces/cr414-open-links-in-a-markdown-preview.md) | RS043 | Open Links in a Markdown Preview | captured | Navigator | none yet |
+| — | [CR415](rs043-reading-and-writing-surfaces/cr415-zoom-the-interface-and-remember-it.md) | RS043 | Let the Person Zoom the Interface and Remember It | captured | Navigator | none yet |
+| — | [CR416](rs044-updates/cr416-say-when-an-update-did-not-finish.md) | RS044 | Say When an Update Did Not Finish | captured | Navigator | none yet |
+| — | [CR417](rs036-pi-fixes-and-improvements/cr417-warn-when-the-pi-transport-hides-usage.md) | RS036 | Warn When the Pi Transport Hides Usage | captured | Navigator | none yet |
 | — | [CR379](rs033-voice-fixes-and-improvements/cr379-transcribe-by-a-service-api-gemini-or-openai-whisper.md) | RS033 | Transcribe by a Service API, Gemini or OpenAI Whisper | captured | Navigator | none yet; a decision is open |
 | — | [CR327](rs016-ongoing-product-improvements-and-adjustments/cr327-open-a-file-by-double-clicking-it-in-the-tree.md) | RS016 | Open a File by Double-Clicking It in the Tree | done | Navigator | merged into `main` as `89557f97`; validated by the Navigator in the dev app |
 | — | [CR341](rs016-ongoing-product-improvements-and-adjustments/cr341-keep-the-end-and-the-motion-of-a-turn-on-the-conversations-line-in-activity.md) | RS016 | Keep the End and the Motion of a Turn on the Conversation's Line in Activity | done | Navigator | merged into `main` as `795cffcf`; validated by the Navigator in the dev app |

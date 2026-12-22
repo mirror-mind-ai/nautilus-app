@@ -34,3 +34,4 @@ redraws the canvas. A new open RS or CV enters at the bottom until the Navigator
 - 2026-12-21: the Navigator placed RS036 after RS033. The order is now CV-015, RS034, RS038, RS039, RS033, RS036, RS041, RS035, RS037, RS030, CV-009.
 - 2026-12-21: RS034 was retitled New User Onboarding Improvements and gained CR404 to CR406; its place in the order did not change.
 - 2026-12-21: RS042 was opened and placed right after RS034, as #3; the items below moved down by one.
+- 2026-12-22: RS043 (Reading and Writing Surfaces) and RS044 (Updates) were opened from a user's report and are not placed; they enter at the bottom until the Navigator places them. CR411 to CR417 were added to RS041, RS039, RS043, RS044 and RS036.
