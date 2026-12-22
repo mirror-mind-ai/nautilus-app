@@ -17,8 +17,8 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 45
     env:
-      WHISPER_VERSION: v1.8.3
-      WHISPER_COMMIT: 2eeeba56e9edd762b4b38467bab96c2517163158
+      WHISPER_VERSION: v1.9.6
+      WHISPER_COMMIT: 96ec4d9823e9d0211944172da35f9f29134af990
       MODEL_URL: https://updates.mirrormind.sh/mirror-desktop/voice/ggml-base-q5_1.bin
       MODEL_SHA256: 422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898
     steps:

@@ -649,10 +649,23 @@ fn component_relative(component_root: &Path, path: &Path) -> String {
     path.strip_prefix(component_root).unwrap_or(path).to_string_lossy().into_owned()
 }
 
-/// Argument vector for the pinned whisper.cpp command-line component: fixed, plus the audio context
-/// the recording's length allows. Paths are relative to `component_root`, the process's working
-/// directory.
-pub fn transcription_arguments(component_root: &Path, model_path: &Path, wav_path: &Path, language: &str, audio_seconds: u32) -> Vec<String> {
+/// How many threads whisper computes with: half the processors, never below whisper-cli's own
+/// default of min(4, processors) and never above 8. Measured on a 16-processor laptop, 8 threads
+/// cut the wait by about a third and 12 were slower than 8; at 8 processors or fewer nothing changes.
+pub fn transcription_threads(processors: usize) -> usize {
+    (processors / 2).min(8).max(processors.min(4))
+}
+
+/// The threads to ask for, or none for whisper-cli's own default: only the Windows component newer
+/// than 1.8.3 was measured with more threads. On 1.8.3 eight threads were at times slower than four.
+pub fn transcription_threads_for(windows: bool, component_version: &str, processors: usize) -> Option<usize> {
+    (windows && component_version != "1.8.3").then(|| transcription_threads(processors))
+}
+
+/// Argument vector for the pinned whisper.cpp command-line component: fixed, plus the threads and
+/// the audio context the recording's length allows. Paths are relative to `component_root`, the
+/// process's working directory.
+pub fn transcription_arguments(component_root: &Path, model_path: &Path, wav_path: &Path, language: &str, audio_seconds: u32, threads: Option<usize>) -> Vec<String> {
     let mut args = vec![
         "--model".to_string(),
         component_relative(component_root, model_path),
@@ -663,6 +676,10 @@ pub fn transcription_arguments(component_root: &Path, model_path: &Path, wav_pat
         "--no-timestamps".to_string(),
         "--no-prints".to_string(),
     ];
+    if let Some(threads) = threads {
+        args.push("--threads".to_string());
+        args.push(threads.to_string());
+    }
     if let Some(context) = audio_context_for(audio_seconds) {
         args.push("--audio-ctx".to_string());
         args.push(context.to_string());
@@ -776,6 +793,7 @@ fn run_transcription(
     wav: &[u8],
     language: &str,
     audio_seconds: u32,
+    threads: Option<usize>,
     timeout: Duration,
 ) -> Result<(String, u64), String> {
     let directory = temp_dir(app_data_root);
@@ -789,7 +807,14 @@ fn run_transcription(
     crate::platform::without_console(&mut command);
     let mut child = command
         .current_dir(&component)
-        .args(transcription_arguments(&component, model, &temp.0, language, audio_seconds))
+        .args(transcription_arguments(
+            &component,
+            model,
+            &temp.0,
+            language,
+            audio_seconds,
+            threads,
+        ))
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -925,8 +950,10 @@ pub async fn voice_transcription_transcribe(app: AppHandle, wav: Vec<u8>, langua
         .ok_or_else(|| "voice_component_not_installed".to_string())?;
     let model_id = component.model_id.clone();
     let component_version = component.component_version.clone();
+    let processors = std::thread::available_parallelism().map(|count| count.get()).unwrap_or(4);
+    let threads = transcription_threads_for(cfg!(windows), &component_version, processors);
     let (text, duration_ms) = tauri::async_runtime::spawn_blocking(move || {
-        run_transcription(&root, &component.executable_path, &component.model_path, &wav, &language, audio_seconds, TRANSCRIPTION_TIMEOUT)
+        run_transcription(&root, &component.executable_path, &component.model_path, &wav, &language, audio_seconds, threads, TRANSCRIPTION_TIMEOUT)
     })
     .await
     .map_err(|_| "voice_transcription_failed".to_string())??;
@@ -1082,10 +1109,38 @@ mod tests {
     #[test]
     fn builds_fixed_transcription_arguments() {
         let outside = Path::new("/elsewhere");
-        let args = transcription_arguments(outside, Path::new("/m/model.bin"), Path::new("/t/a.wav"), "auto", 30);
+        let args = transcription_arguments(outside, Path::new("/m/model.bin"), Path::new("/t/a.wav"), "auto", 30, None);
         assert_eq!(args, vec!["--model", "/m/model.bin", "--file", "/t/a.wav", "--language", "auto", "--no-timestamps", "--no-prints"]);
-        let short = transcription_arguments(outside, Path::new("/m/model.bin"), Path::new("/t/a.wav"), "pt", 8);
+        let short = transcription_arguments(outside, Path::new("/m/model.bin"), Path::new("/t/a.wav"), "pt", 8, None);
         assert_eq!(&short[8..], &["--audio-ctx", "464"]);
+        let threaded = transcription_arguments(outside, Path::new("/m/model.bin"), Path::new("/t/a.wav"), "pt", 8, Some(8));
+        assert_eq!(&threaded[8..], &["--threads", "8", "--audio-ctx", "464"]);
+    }
+
+    // Only the Windows component built from whisper.cpp 1.9.6 was measured with more threads. On
+    // 1.8.3 eight threads were sometimes slower than four (its beam search decode slowed under load),
+    // and macOS was not measured, so both keep whisper-cli's own default.
+    #[test]
+    fn sets_threads_only_for_a_windows_component_newer_than_1_8_3() {
+        assert_eq!(transcription_threads_for(true, "1.9.6", 16), Some(8));
+        assert_eq!(transcription_threads_for(true, "1.9.6", 8), Some(4));
+        assert_eq!(transcription_threads_for(true, "1.8.3", 16), None);
+        assert_eq!(transcription_threads_for(false, "1.9.6", 16), None);
+    }
+
+    // whisper-cli takes min(4, processors) threads unless told. On a 16-processor laptop (4 performance
+    // cores with two threads each, 8 efficiency cores) 8 threads cut a 20 s and a 45 s recording's
+    // wait by about a third, and 12 were slower than 8. Half the processors, between whisper's own
+    // default and 8, keeps every machine of 8 processors or fewer exactly where it was.
+    #[test]
+    fn gives_whisper_half_the_processors_between_its_own_default_and_eight() {
+        assert_eq!(transcription_threads(1), 1);
+        assert_eq!(transcription_threads(2), 2);
+        assert_eq!(transcription_threads(4), 4);
+        assert_eq!(transcription_threads(8), 4);
+        assert_eq!(transcription_threads(12), 6);
+        assert_eq!(transcription_threads(16), 8);
+        assert_eq!(transcription_threads(32), 8);
     }
 
     // On the pt-BR VM the published whisper-cli crashed (0xC0000409) whenever --model or --file
@@ -1099,7 +1154,7 @@ mod tests {
         let component = component_root(root);
         let model = current_dir(root).join("ggml-small-q5_1.bin");
         let wav = temp_dir(root).join("abc123.wav");
-        let args = transcription_arguments(&component, &model, &wav, "pt", 30);
+        let args = transcription_arguments(&component, &model, &wav, "pt", 30, Some(4));
         assert_eq!(args[1], Path::new(CURRENT_DIR).join("ggml-small-q5_1.bin").to_string_lossy());
         assert_eq!(args[3], Path::new(TEMP_DIR).join("abc123.wav").to_string_lossy());
         assert!(args.iter().all(|argument| argument.is_ascii()), "{args:?}");
@@ -1175,7 +1230,7 @@ mod tests {
         let language = std::env::var("MIRROR_DESKTOP_VOICE_SPIKE_LANGUAGE").unwrap_or_else(|_| "auto".to_string());
         let root = temp_root("real-spike");
         let seconds = validate_wav(&wav).unwrap();
-        let (text, duration_ms) = run_transcription(&root, &executable, &model, &wav, &language, 5, TRANSCRIPTION_TIMEOUT).unwrap();
+        let (text, duration_ms) = run_transcription(&root, &executable, &model, &wav, &language, 5, None, TRANSCRIPTION_TIMEOUT).unwrap();
         println!("audio_seconds={seconds} duration_ms={duration_ms} transcript={text:?}");
         assert!(!text.is_empty());
         assert!(fs::read_dir(temp_dir(&root)).unwrap().next().is_none(), "temporary audio must be deleted");
@@ -1207,7 +1262,7 @@ mod tests {
         if let Ok(wav_path) = std::env::var("MIRROR_DESKTOP_VOICE_SPIKE_WAV") {
             let component = installed_component(&root, platform, architecture).unwrap().unwrap();
             let wav = fs::read(wav_path).unwrap();
-            let (text, duration_ms) = run_transcription(&root, &component.executable_path, &component.model_path, &wav, "auto", 5, TRANSCRIPTION_TIMEOUT).unwrap();
+            let (text, duration_ms) = run_transcription(&root, &component.executable_path, &component.model_path, &wav, "auto", 5, None, TRANSCRIPTION_TIMEOUT).unwrap();
             println!("installed component transcript duration_ms={duration_ms} text={text:?}");
             assert!(!text.is_empty());
         }
@@ -1228,7 +1283,7 @@ mod tests {
         let audio = wav(1, 1, 16_000, 16);
         // The script checks `-f "$4"`: the audio path it receives is relative to the component
         // folder, so this also proves the component is run from that folder.
-        let (text, _) = run_transcription(&root, &script, &model, &audio, "auto", 5, Duration::from_secs(10)).unwrap();
+        let (text, _) = run_transcription(&root, &script, &model, &audio, "auto", 5, None, Duration::from_secs(10)).unwrap();
         assert_eq!(text, "transcript ok");
         let leftovers: Vec<_> = fs::read_dir(temp_dir(&root)).unwrap().collect();
         assert!(leftovers.is_empty(), "temporary audio must be deleted");
@@ -1236,7 +1291,7 @@ mod tests {
         let slow = root.join("slow-whisper");
         fs::write(&slow, "#!/bin/sh\nsleep 5\n").unwrap();
         mark_executable(&slow).unwrap();
-        let error = run_transcription(&root, &slow, &model, &audio, "auto", 5, Duration::from_millis(200)).unwrap_err();
+        let error = run_transcription(&root, &slow, &model, &audio, "auto", 5, None, Duration::from_millis(200)).unwrap_err();
         assert_eq!(error, "voice_transcription_timeout");
         let leftovers: Vec<_> = fs::read_dir(temp_dir(&root)).unwrap().collect();
         assert!(leftovers.is_empty(), "temporary audio must be deleted after timeout");
@@ -1244,7 +1299,7 @@ mod tests {
         let failing = root.join("failing-whisper");
         fs::write(&failing, "#!/bin/sh\nif [ \"$1\" = \"-h\" ]; then exit 0; fi\nexit 3\n").unwrap();
         mark_executable(&failing).unwrap();
-        assert_eq!(run_transcription(&root, &failing, &model, &audio, "auto", 5, Duration::from_secs(5)).unwrap_err(), "voice_transcription_failed");
+        assert_eq!(run_transcription(&root, &failing, &model, &audio, "auto", 5, None, Duration::from_secs(5)).unwrap_err(), "voice_transcription_failed");
         let _ = fs::remove_dir_all(root);
     }
 
@@ -1289,9 +1344,9 @@ mod tests {
         let aborted = script(&root, "aborted", "kill -ABRT $$");
         let wrong = script(&root, "wrong", "if [ \"$1\" = \"-h\" ]; then exit 0; fi\nexit 3");
         let timeout = Duration::from_secs(5);
-        assert_eq!(run_transcription(&root, &aborted, &model, &audio, "auto", 5, timeout).unwrap_err(), "voice_component_cannot_start");
-        assert_eq!(run_transcription(&root, &wrong, &model, &audio, "auto", 5, timeout).unwrap_err(), "voice_transcription_failed");
-        assert_eq!(run_transcription(&root, &root.join("missing"), &model, &audio, "auto", 5, timeout).unwrap_err(), "voice_component_cannot_start");
+        assert_eq!(run_transcription(&root, &aborted, &model, &audio, "auto", 5, None, timeout).unwrap_err(), "voice_component_cannot_start");
+        assert_eq!(run_transcription(&root, &wrong, &model, &audio, "auto", 5, None, timeout).unwrap_err(), "voice_transcription_failed");
+        assert_eq!(run_transcription(&root, &root.join("missing"), &model, &audio, "auto", 5, None, timeout).unwrap_err(), "voice_component_cannot_start");
         let leftovers: Vec<_> = fs::read_dir(temp_dir(&root)).unwrap().collect();
         assert!(leftovers.is_empty(), "temporary audio must be deleted whatever the cause");
         let _ = fs::remove_dir_all(root);

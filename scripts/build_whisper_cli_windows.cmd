@@ -4,7 +4,7 @@ rem statically linked executable: no DLLs beside it, the C runtime linked in, so
 rem manifest entry holds. Run from a Developer Command Prompt or any shell: it finds the Visual
 rem Studio 2022 Build Tools, their CMake and Ninja, on its own.
 rem
-rem   scripts\build_whisper_cli_windows.cmd [version]      default: v1.8.3 (the manifest's componentVersion)
+rem   scripts\build_whisper_cli_windows.cmd [version]      default: v1.9.6 (the Windows component; the macOS one stays on v1.8.3)
 rem
 rem Output: build\whisper-cli-<version>-windows-x64.exe and its sha256, ready for the manifest:
 rem   {"platform":"windows","architecture":"x64","fileName":"whisper-cli-<version>-windows-x64.exe",
@@ -17,7 +17,7 @@ rem ignored without a word: the binary then needs VCRUNTIME140.dll and MSVCP140.
 rem set new so the C runtime is really linked in (CR240; the CI job checks the imports).
 setlocal
 set VERSION=%1
-if "%VERSION%"=="" set VERSION=v1.8.3
+if "%VERSION%"=="" set VERSION=v1.9.6
 rem VS may come from the caller (the CI job finds it with vswhere); otherwise the usual places.
 if not defined VS set VS=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools
 if not exist "%VS%\VC\Auxiliary\Build\vcvars64.bat" set VS=C:\Program Files\Microsoft Visual Studio\2022\Community
