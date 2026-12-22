@@ -17746,6 +17746,20 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         }
     }
 
+    /// CV-015.DS-005.TS-3, written before any change: a Journey's handoff from its Mirror history checks
+    /// its source with the Journey's catalog inspect, under the Journey's own key, before anything is reserved.
+    #[test]
+    fn a_journeys_handoff_is_checked_in_its_own_catalog_before_anything_is_reserved() {
+        let source = include_str!("main.rs");
+        let production = &source[..source.find("#[cfg(test)]").unwrap()];
+        let start = production.find("async fn create_desktop_conversation(").unwrap();
+        let create = &production[start..start + production[start..].find("\n}\n").unwrap()];
+        let inspected = create.find("run_mirror_conversation_catalog(\n                &app, \"inspect\", &journey_id, &[\"--conversation-id\", source_id],")
+            .expect("a Journey's source is inspected under its key");
+        assert!(inspected < create.find("state.active.lock()").unwrap(), "{create}");
+        assert!(inspected < create.find("write_desktop_conversation_creation(").unwrap(), "{create}");
+    }
+
     #[test]
     fn a_persona_has_one_conversation_until_ds_005() {
         let key = crate::conversation_subject::persona_subject_key("estrategista").unwrap();
