@@ -2,8 +2,12 @@
 
 # CV-015.DS-002.TS-1 - The Core Keeps a Desk and Its Briefing
 
-**Status:** 🟡 Planned. Needs its own authorization, given by the Navigator in the Journey
-`mirror-core`; the request is [core-request-c5-c6.md](../core-request-c5-c6.md).
+**Status:** 🟠 Implemented in the Core on 2026-12-21, by the Journey `mirror-core`, on the branch
+`rs013-persona-desks` (RS013 "Persona Desks for the Host", CR238 the briefing, CR239 the desk path), commit
+`ed5aaf5b` on `main`'s `074072bb`. Not merged, not pushed, not released. The Core's gates in a clean
+environment: typecheck clean, lint its one existing warning, `git diff --check` clean, `npm test` 4,123 tests,
+4,119 passed, 3 skipped, 1 failed (`diagnose.test.ts:320`, the standing one, on Node 24.22.2). Five existing
+assertions that spell out an exact answer gained the new fields and nothing else.
 **Type:** Technical Story (built in the Mirror Core)
 
 ---

@@ -2,11 +2,11 @@
 
 # CV-015.DS-002.TS-4 - The Desk's Briefing
 
-**Status:** 🟠 Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk` (`bae23367`). The frontend test
-holding the appendix's words was written first and seen failing; the six native tests of `persona_briefing.rs`
-were written together with the module, after `journey_briefing.rs`'s tested shape, not seen failing first. The
-placement extracted from the Journey's module keeps TS-6's fixture and every CV-017 test green. The real-host
-test writing and reading a persona briefing comes after TS-2 (C5 does not exist yet).
+**Status:** 🟠 Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk` (`bae23367`, real-host proof `cdafe6c6`).
+The frontend test holding the appendix's words was written first and seen failing; the native tests of
+`persona_briefing.rs` were written with the module, not seen failing first. The placement extracted from the
+Journey's module keeps TS-6's fixture and every CV-017 test green. On the real Core a briefing is written whole,
+read back, refused when stale (`persona_changed`), unknown or empty, and its stamp moves on every write.
 **Type:** Technical Story
 
 ---

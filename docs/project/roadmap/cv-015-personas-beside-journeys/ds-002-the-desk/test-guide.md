@@ -64,4 +64,10 @@ Personas` does not exist and that the production home's `front-door.log` did not
 **2026-12-21, after TS-3 to TS-6** at `4318b76e`, on the dev pin `5fc756ac`, which has no C5 or C6: `tsc` clean;
 vitest 511 files, 4,512 passed, 11 skipped; `vite build` green; cargo 769 passed, 21 ignored, the same 3
 warnings; real host 13 passed (DS-001's, with the preparation test adapted to make no desk). The desk's setup
-and the persona briefing's calls are proven on fakes; their real-host tests wait on TS-1 and TS-2.
+and the persona briefing's calls were proven on fakes at that point.
+
+**2026-12-21, after TS-1 and TS-2** at `cdafe6c6`, on the dev pin `ed5aaf5b` (RS013): `tsc` clean; vitest 511 files,
+4,512 passed, 11 skipped; `vite build` green; cargo 769 passed, 23 ignored; real host 15 passed, the two new
+ones proving the desk and the briefing on the real Core. Finding, in the host and not in the Core: the Node host
+forwards only the methods it lists, so the three new calls answered `unknown_method` until listed; the fakes could
+not show it, the real-host run did.

@@ -2,10 +2,11 @@
 
 # CV-015.DS-002.TS-3 - The Desk's Ground
 
-**Status:** 🟠 Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk` (`0cc031f7`), proven on fakes of
-`setPersonaDesk` and `readPersona`'s `deskPath`, which the Core does not have yet (C6, TS-1). Tests written first
-and seen failing (15 of 19 against stubs). DS-001's real-host test of preparing a persona passes on the dev pin
-with no desk made in the home. The real-host test recording a desk comes after TS-2.
+**Status:** 🟠 Implemented on 2026-12-21 on the branch `cv-015-ds-002-the-desk` (`0cc031f7`, real-host proof `cdafe6c6`).
+Tests written first and seen failing (15 of 19 against stubs). On the real Core a desk is set up and recorded, read
+back by `readPersona` and `listPersonas`, taken by one persona only, and refused as `desk_taken`,
+`desk_in_mirror_home`, `invalid_desk_path` and `persona_changed` with nothing written; preparing a persona makes
+no desk in the home.
 **Type:** Technical Story
 
 ---
