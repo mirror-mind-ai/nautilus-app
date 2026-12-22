@@ -111,4 +111,7 @@ persona's conversation is still to be observed**, which they will do in producti
 official pin. The corrected step 5 stays in this guide for that observation: a decision with its reason and a personal
 commitment said to a persona, then half an hour of quiet.
 
-
+Closed `done` on 2026-12-22 on the Navigator's word. The app branch was merged as `fa0a3f19` and the Core's `rs014-the-territory`
+as `61d44307`. On the merged results: app `tsc` clean, vitest 514 files and 4,557 passed (11 skipped), `vite build` green, cargo
+772 passed (25 ignored), 17 real-host tests passed on the runtime materialized at `665061c1`; Core `typecheck` clean, lint with its
+old warning, `git diff --check` clean, `npm test` 4,136 tests, 4,132 passed, 3 skipped, 1 failed (`diagnose.test.ts:320`, the known one).

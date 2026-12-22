@@ -2,7 +2,7 @@
 
 # CV-015.DS-003.US-1 - The Persona Answers Knowing the Territory
 
-**Status:** 🟠 Implemented on 2026-12-22, plan approved the same day, waiting for the Navigator's validation of the story
+**Status:** ✅ Done on 2026-12-22, validated by the Navigator with one reservation (see the DS), merged into `main` as `fa0a3f19` and the Core's RS014 into its `main` as `61d44307`, not released
 **Type:** User Story
 
 ---

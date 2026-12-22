@@ -2,7 +2,7 @@
 
 # CV-015.DS-003 - The Role Knows the Territory
 
-**Status:** 🟠 Implemented on 2026-12-22 (plan approved the same day), waiting for the Navigator's validation in the dev app
+**Status:** ✅ Done on 2026-12-22: validated by the Navigator with one reservation, merged into `main` as `fa0a3f19` and the Core's RS014 (CR240, CR241) into its `main` as `61d44307`; neither pushed nor released
 
 Pulled on 2026-12-22 at the Navigator's word ("Planeje em detalhes a DS-003 da CV-015"), the same day
 DS-002 closed `done`. Planned in [the plan](plan.md), with [its test guide](test-guide.md) and the
@@ -25,12 +25,12 @@ conversation. A Journey conversation, its memories and the persona routed inside
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| [CV-015.DS-003.TS-1](cv-015-ds-003-ts-1-the-core-gives-a-held-persona-the-territory/index.md) | The Core Gives a Held Persona the Territory | Technical Story (Core) | A held persona's turn carries the panorama of the Journeys in motion, on its full load and again only when revised; the learning pass learns from a held persona's conversation and files each memory under the Journey it concerns from that list, or none (C7, C9) | 🟠 Implemented |
-| [CV-015.DS-003.TS-2](cv-015-ds-003-ts-2-the-dev-pin-follows-the-cores-territory-branch/index.md) | The Dev Pin Follows the Core's Territory Branch | Technical Story | The worktree embeds the Core branch of TS-1 through the dev pin, and every suite and the real-host tests pass on it unchanged | 🟠 Implemented |
-| [CV-015.DS-003.TS-3](cv-015-ds-003-ts-3-the-journey-turn-and-its-memories-stay-as-they-are/index.md) | The Journey Turn and Its Memories Stay as They Are | Technical Story | Tests pin the Journey's turn request, the learning request and the Memory view's targets before any change, and fence persona keys away from every Journey-registry consumer after | 🟠 Implemented |
-| [CV-015.DS-003.TS-4](cv-015-ds-003-ts-4-the-way-back-from-a-memory-to-its-persona/index.md) | The Way Back From a Memory to Its Persona | Technical Story | A memory born in a persona's conversation finds that persona's place through the subject module, and every memory's persona is shown by its name | 🟠 Implemented |
-| [CV-015.DS-003.US-1](cv-015-ds-003-us-1-the-persona-answers-knowing-the-territory/index.md) | The Persona Answers Knowing the Territory | User Story | In the dev app, a persona at its desk names the Journeys in motion and their stage without being told, and proposes a Journey for a subject that has none | 🟠 Implemented |
-| [CV-015.DS-003.US-2](cv-015-ds-003-us-2-what-a-persona-learns-returns-to-its-journey/index.md) | What a Persona Learns Returns to Its Journey | User Story | In the dev app, a memory from a persona's conversation appears in the Memory view of the Journey it concerns, with the persona's name, and opens the persona's place | 🟠 Implemented |
+| [CV-015.DS-003.TS-1](cv-015-ds-003-ts-1-the-core-gives-a-held-persona-the-territory/index.md) | The Core Gives a Held Persona the Territory | Technical Story (Core) | A held persona's turn carries the panorama of the Journeys in motion, on its full load and again only when revised; the learning pass learns from a held persona's conversation and files each memory under the Journey it concerns from that list, or none (C7, C9) | ✅ Done |
+| [CV-015.DS-003.TS-2](cv-015-ds-003-ts-2-the-dev-pin-follows-the-cores-territory-branch/index.md) | The Dev Pin Follows the Core's Territory Branch | Technical Story | The worktree embeds the Core branch of TS-1 through the dev pin, and every suite and the real-host tests pass on it unchanged | ✅ Done |
+| [CV-015.DS-003.TS-3](cv-015-ds-003-ts-3-the-journey-turn-and-its-memories-stay-as-they-are/index.md) | The Journey Turn and Its Memories Stay as They Are | Technical Story | Tests pin the Journey's turn request, the learning request and the Memory view's targets before any change, and fence persona keys away from every Journey-registry consumer after | ✅ Done |
+| [CV-015.DS-003.TS-4](cv-015-ds-003-ts-4-the-way-back-from-a-memory-to-its-persona/index.md) | The Way Back From a Memory to Its Persona | Technical Story | A memory born in a persona's conversation finds that persona's place through the subject module, and every memory's persona is shown by its name | ✅ Done |
+| [CV-015.DS-003.US-1](cv-015-ds-003-us-1-the-persona-answers-knowing-the-territory/index.md) | The Persona Answers Knowing the Territory | User Story | In the dev app, a persona at its desk names the Journeys in motion and their stage without being told, and proposes a Journey for a subject that has none | ✅ Done |
+| [CV-015.DS-003.US-2](cv-015-ds-003-us-2-what-a-persona-learns-returns-to-its-journey/index.md) | What a Persona Learns Returns to Its Journey | User Story | In the dev app, a memory from a persona's conversation appears in the Memory view of the Journey it concerns, with the persona's name, and opens the persona's place | ✅ Done |
 
 ## Order
 
@@ -53,8 +53,10 @@ from (D6); each memory's Journey chosen from the list, or none (D7); the way bac
 Validated by the Navigator on 2026-12-22 with one reservation: no memory was created in the dev run, so a memory born
 in a persona's conversation, filed under a Journey from the panorama and shown in that Journey's Memory view with the
 persona's name and the way back, has not been observed. It is to be observed in production after the Core's release and
-the official pin (the corrected step 5 of the test guide is the way). The story is not closed: closing it, and the merges
-of the app branch `cv-015-ds-003-the-territory` and the Core's `rs014-the-territory`, wait for the Navigator's word.
+the official pin (the corrected step 5 of the test guide is the way). The story was closed `done` on the Navigator's word with the reservation open: the app branch `cv-015-ds-003-the-territory`
+was merged `--no-ff` into `main` as `fa0a3f19` and the Core's `rs014-the-territory` into its `main` as `61d44307`, with every
+suite green on the merged results (app: tsc, vitest 4,557 passed, vite build, cargo 772 passed, 17 real-host tests; Core:
+typecheck, lint with its old warning, 4,132 of 4,136 tests with the one known failure at `diagnose.test.ts:320`).
 
 ## Done Condition
 

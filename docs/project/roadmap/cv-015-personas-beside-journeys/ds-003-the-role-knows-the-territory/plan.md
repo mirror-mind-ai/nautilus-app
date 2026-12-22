@@ -5,7 +5,7 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** approved by the Navigator on 2026-12-22 with D1 to D11 and the appendix as proposed, built the same day, waiting for the Navigator's validation. The six stories are traceable
+**Status:** approved by the Navigator on 2026-12-22 with D1 to D11 and the appendix as proposed, built the same day, validated with one reservation and closed `done` the same day (app merge `fa0a3f19`, Core merge `61d44307`). The six stories are traceable
 work packages of this one plan; the Navigator validates at the end of the story, not after each one.
 The Core part (TS-1) is its own act, authorized in the Journey `mirror-core`.
 
