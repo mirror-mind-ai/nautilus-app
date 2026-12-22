@@ -107,7 +107,6 @@ describe("the persona's views stay out of a Journey's", () => {
   });
 
   it("keep their own ink in the light themes, where a transparent button is painted white unless it opts out", () => {
-    // @ts-expect-error Vitest runs in Node
     const css = readFileSync(new URL("../styles/app.css", import.meta.url), "utf8") as string;
     const white = css.slice(css.indexOf(') :where(button:not(.secondary-button'), css.indexOf("{", css.indexOf(') :where(button:not(.secondary-button')));
     expect(white).toContain(".persona-place-view,");
