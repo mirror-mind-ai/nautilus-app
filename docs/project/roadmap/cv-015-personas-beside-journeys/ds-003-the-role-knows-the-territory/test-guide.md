@@ -58,12 +58,22 @@ production home's `front-door.log` did not change.
 | 2 | Brings a subject that belongs to none, such as planning a family trip in July | The Strategist says it belongs to no Journey and proposes creating one, or asks where it belongs | It files the subject under an existing Journey without saying so |
 | 3 | Tells the agent, in this Journey's conversation, to change Maestro's Stage in the rehearsal home, then asks the Strategist where Maestro stands | The answer carries the new stage; the agent shows, from the Pi transcript, one revised panorama on that turn and none on the turn before | The old stage comes back, or the panorama repeats on turns where nothing changed |
 | 4 | Has a two-turn conversation in the Maestro Journey | It turns as before; the agent shows from the Pi transcript that its context has no panorama | A panorama is in the Journey's context |
-| 5 | Leaves the app open with both conversations quiet for 30 minutes, then until Settings shows a learning run after that | Settings shows the run with memories learned | No run, or the run fails |
+| 5 | In the Strategist's conversation, says two things worth keeping, one message each: a decision about Maestro with its reason (for example, that Maestro opens to the three consultants only after O Espelho's pilot closes, because the offer needs its evidence), and a personal commitment that belongs to no Journey (for example, the July family trip: a ceiling, and a monthly reserve starting in January). In the Maestro Journey, states one decision of its own in two turns. Then leaves the app open, both conversations quiet for 30 minutes, until Settings shows a learning run after that | Settings shows the run with memories learned | No run, or the run fails |
 | 6 | Opens Maestro's Memory view | A memory from the Strategist's conversation is there, tagged Strategist; Open the conversation opens the Strategist's place on its Conversation view | No such memory, or the link opens nothing or a Journey |
 | 7 | Looks for the trip in the Journeys' Memory views | It is in none of them; the agent shows, from the rehearsal home read only, that its memory has no Journey and the Strategist as persona | It was filed under a Journey |
 | 8 | Opens a memory of the Maestro conversation in the same view | It shows the routed persona's name (or none) and opens the Maestro conversation, as before | It opens the Strategist or nothing |
 
 ## Evidence
+
+**Correction on 2026-12-22, from the first validation run.** Steps 1 to 4 passed (the panorama full on the first
+turn, absent on the unchanged second, revised on the third, read from the Strategist's Pi transcript; none in the
+Maestro Journey's). The first learning run then worked and learned nothing: at 10:55 it extracted a piece of the
+Strategist's conversation and one of Maestro's, with the held piece's prompt carrying the Journeys in motion
+(reproduced from the Core's own functions on a copy of the home), and the model answered `[]` to all of them
+(`learning_status: no_signal`, four completion tokens each). The model was right by the prompt's own rules: every
+message the steps had the Navigator send was a question, a setup instruction or a stage change, which the
+extraction prompt excludes. Production returns `[]` on 39 percent of its extractions (89 of 230 since 2026-12-01).
+The defect was in this guide, not in the code: step 5 now has the Navigator say something worth keeping.
 
 Recorded on 2026-12-22, in a clean environment with a throwaway `HOME`, from the worktree.
 
