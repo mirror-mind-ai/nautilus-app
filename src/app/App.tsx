@@ -1509,7 +1509,9 @@ export function App({ model }: AppProps) {
     if (leaving === selectedJourney) return;
     previousJourneyRef.current = selectedJourney;
     let memory = journeyViewMemoryRef.current;
-    if (leaving) {
+    // CV-015.DS-004.TS-3: a persona's place keeps its view in its own memory, for the session only; its key
+    // never enters this one, which the preference file keeps.
+    if (leaving && !personaOfSubject(leaving)) {
       memory = rememberJourneyView(memory, leaving, {
         altitude: presentedAltitude,
         operationalSurface: presentedOperationalSurface,

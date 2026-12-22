@@ -84,3 +84,23 @@ describe("a persona's name opens CR217's dialog, as before", () => {
     expect(markup).toContain(">Save<");
   });
 });
+
+// After the views were built: the fences.
+describe("the persona's views stay out of a Journey's", () => {
+  const start = appSource.indexOf("Leaving a Journey keeps the tab it was on");
+  const effect = appSource.slice(start, appSource.indexOf("}, [selectedJourney, preferencesLoaded]);", start));
+
+  it("never remember a persona's key in the Journey view memory, which is kept in the preference file", () => {
+    expect(effect).toContain("if (leaving && !personaOfSubject(leaving)) {");
+  });
+
+  it("keep the persona's view in its own memory, never written to a file", () => {
+    expect(appSource).toContain("const [personaViewMemory, setPersonaViewMemory] = useState(EMPTY_PERSONA_VIEW_MEMORY);");
+    expect(appSource).not.toMatch(/personaViewMemory[^;\n]*(journeyViewById|savePreferences|persist)/);
+    expect(appSource).not.toMatch(/rememberJourneyView\([^)]*personaPlaceView/);
+  });
+
+  it("no longer open the dialog from the place's own tabs", () => {
+    expect(appSource).not.toContain("onOpenPrompt");
+  });
+});
