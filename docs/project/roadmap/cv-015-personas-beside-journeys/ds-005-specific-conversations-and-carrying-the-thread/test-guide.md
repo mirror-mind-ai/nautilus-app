@@ -31,7 +31,7 @@ What each story adds, as planned:
 | TS-2 | The pin records the branch and commit; DS-001 to DS-003's real-host tests pass on it; two new real-host tests (delete by persona, inspect with the holder); the release path refuses the pin |
 | TS-3 | Written first: a Journey's catalog requests, creation with and without a source, catalog rename, deletion's `journeyId` per generation, `createAgentHandoffPrompt`'s bytes. After: no persona key reaches `listJourneyConversations`, `renameConversation` or `rebindConversationJourney`; a carry refused when the Core names another holder or the persona's thread does not name the source; the two Memory reads never cross keys |
 | US-1 | The persona row's disclosure and list (`renderToStaticMarkup`); creation for a persona key allowed and provisioned with `personaId`; deletion sending `personaId` per generation; the place's heading for a specific conversation; the manual's first question and its pair |
-| US-2 | The ⋯ item only in a persona's place; the dialog's words, its Search and its prefilled title; the source checks; the prepared message's bytes; `sourcePersonaId` in the entry and the origin line; the pending passage written, carried in the next envelope and cleared on admission; the manual's second question and its pair |
+| US-2 | The ⋯ item only in a persona's place; the dialog's words, its Search, Into (new, the Journey's own, its Desktop conversations, no Mirror history) and the title only for a new conversation; an existing conversation's draft written under its key, refused when it holds a draft or is in motion, the waiting line kept and cleared on send or clear; the source checks; the prepared message's bytes in both forms; `sourcePersonaId` in the entry and the origin line; the pending passage written, carried in the next envelope and cleared on admission; the manual's second question and its pair |
 | US-3 | `listPersonaMemories` on a throwaway database (exact id, order, limit, counts, old ids left out); the view's tags, marker and way back; empty and failed reads; the manual's rewritten question and its pair |
 
 ## Navigator Validation
@@ -53,9 +53,12 @@ one through the Core's command line with the home named explicitly, and the comm
 | 7 | Clicks Open it on the line | The Strategist's place opens on the conversation the thread came from | A dialog, or another conversation |
 | 8 | Sends a message to the Strategist there, then opens Journal | The journal holds a passage naming the Journey the thread went to | No passage after the turn |
 | 9 | Opens a new conversation with ＋ and, before sending anything, chooses Carry to a Journey… | The dialog says there is nothing to carry yet | A conversation created in the Journey |
-| 10 | Opens the Strategist's Memory | Its memories, each with its Journey, those from its own conversation marked At the desk; Open the conversation leads where each was learned | Coming soon, a Journey's memories alone, or an error |
-| 11 | Opens Writer's Memory | The empty words of the appendix | An error |
-| 12 | In a Journey, creates a conversation, renames it, deletes it, and prepares one from Mirror history | Each as before | Any change |
+| 10 | Back in the continuous conversation, carries again to the same Journey, Into its own conversation, its composer empty | The Journey opens on its own conversation with the prepared message unsent and the line Carrying from Strategist's conversation above the composer; no new conversation in the list | A conversation created, or the message sent |
+| 11 | Sends it | The agent relates what it recalled to the work already in that conversation, and the line goes | It treats the conversation as new, or the line stays |
+| 12 | Writes a few words in a Journey conversation's composer without sending, then carries Into that conversation | The dialog says it has a draft, and the words are still there | The draft replaced |
+| 13 | Opens the Strategist's Memory | Its memories, each with its Journey, those from its own conversation marked At the desk; Open the conversation leads where each was learned | Coming soon, a Journey's memories alone, or an error |
+| 14 | Opens Writer's Memory | The empty words of the appendix | An error |
+| 15 | In a Journey, creates a conversation, renames it, deletes it, and prepares one from Mirror history | Each as before | Any change |
 
 ## Evidence
 

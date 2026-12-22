@@ -94,6 +94,9 @@
   .dialog label { display: block; color: var(--muted); font-size: 11.5px; margin: 10px 0 4px; }
   .dialog .input { border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; color: var(--text); }
   .dialog .list { border: 1px solid var(--border); border-radius: 8px; margin-top: 6px; max-height: 150px; overflow: hidden; }
+  .dialog .list div { padding: 5px 10px; }
+  .waiting { border: 1px dashed rgba(193,138,240,.45); border-radius: 8px 8px 0 0; border-bottom: 0; padding: 6px 12px; color: var(--muted); font-size: 12px; margin: 0 22px; position: absolute; left: 232px; right: 0; bottom: 104px; }
+  .waiting b { color: var(--persona); font-weight: 600; } .waiting a { color: var(--accent); margin-left: 8px; text-decoration: underline; }
   .dialog .list div { padding: 6px 10px; display: flex; gap: 8px; align-items: center; } .dialog .list div.hi { background: rgba(133,223,210,.12); }
   .dialog .list i { width: 16px; height: 16px; border-radius: 5px; background: rgba(133,223,210,.16); color: var(--accent); font-size: 10px; display: grid; place-items: center; font-style: normal; }
   .dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
@@ -112,7 +115,8 @@
 <body>
 <h1>CV-015.DS-005: specific conversations, carrying the thread, a persona's Memory</h1>
 <p class="lede">A persona's conversations sit under its row as a Journey's sit under its own; the continuous conversation is the
-row. A conversation is carried into a Journey as a new one prepared from it, which leads back. The Memory shows what Mirror
+row. A conversation is carried into a Journey, into a new
+conversation or one already there, prepared from it and leading back. The Memory shows what Mirror
 learned with the persona, in any Journey. The Strategist of the rehearsal home; the conversation titles, messages and memories
 are illustrative.</p>
 
@@ -182,9 +186,10 @@ are illustrative.</p>
 
 <!-- Frame C -->
 <div>
-  <p class="caption">C. Carry to a Journey<small>The Journeys with the sidebar's Search, and the new conversation's title, prefilled.
-  Nothing is written to this conversation, its session or the desk (D5).</small></p>
-  <div class="app short">
+  <p class="caption">C. Carry to a Journey<small>The Journeys with the sidebar's Search, then Into: a new conversation (the default,
+  with its title prefilled), the Journey's own conversation or one of its Desktop conversations. Nothing is written to this
+  conversation, its session or the desk (D5).</small></p>
+  <div class="app">
     <div class="side">
       <div class="tabs3"><span>Activity</span><span>Journeys</span><span class="on">Personas</span></div>
       <div class="search">Search</div>
@@ -204,10 +209,14 @@ are illustrative.</p>
     <div class="scrim"></div>
     <div class="dialog">
       <h3>Carry to a Journey</h3>
-      <p>A new conversation opens in the Journey you choose, prepared from this one. This conversation stays here, as it is.</p>
+      <p>The Journey you choose picks this conversation up, in a new conversation or one already there. This conversation stays here, as it is.</p>
       <div class="input" style="color:var(--faint)">Search Journeys</div>
       <div class="list">
         <div><i>◆</i>Espelho</div><div class="hi"><i>◆</i>Maestro</div><div><i>◆</i>Personal Growth</div>
+      </div>
+      <label>Into</label>
+      <div class="list">
+        <div class="hi">A new conversation</div><div>Maestro's own conversation</div><div>Landing review</div>
       </div>
       <label>Title of the new conversation</label>
       <div class="input">From Strategist: Strategist</div>
@@ -237,6 +246,33 @@ are illustrative.</p>
       </div></div>
     </div>
     <div class="composer filled">Prepare this new conversation from Mirror conversation 3f2a9c41, held to the persona strategist at its desk, which the person carried into Journey maestro. Recall at most 30 recent messages through the validated Mirror runtime…</div>
+  </div>
+</div>
+
+<!-- Frame D2 -->
+<div>
+  <p class="caption">D2. Into a conversation already there<small>Carried into the Journey's own conversation: nothing is created; the
+  prepared message waits in its composer, unsent, under a line that leads back, gone once it is sent (D5, D7). A conversation with a
+  draft in its composer is refused, so nothing the person wrote is lost.</small></p>
+  <div class="app short">
+    <div class="side">
+      <div class="tabs3"><span>Activity</span><span class="on">Journeys</span><span>Personas</span></div>
+      <div class="search">Search</div>
+      <div class="p j sel"><i>◆</i>Maestro<span class="chev">▾</span></div>
+      <div class="group"><div class="new">＋ New conversation</div><div class="c">Landing review</div></div>
+    </div>
+    <div class="main">
+      <div class="head">
+        <div class="title"><span class="mark j">◆</span><div><b>Maestro</b><small>Working in <u>~/…/maestro</u></small></div></div>
+        <span class="more">⋯</span>
+      </div>
+      <div class="body"><div class="chat">
+        <div class="msg me">Vamos fechar a estrutura da residência esta semana.</div>
+        <div class="msg it"><div class="who">◆ Maestro</div>Combinado. Deixei o esboço das três turmas em residencia.md...</div>
+      </div></div>
+    </div>
+    <div class="waiting">Carrying from <b>Strategist</b>'s conversation "Strategist"<a>Open it</a></div>
+    <div class="composer filled">Bring into this conversation the thread of Mirror conversation 3f2a9c41, held to the persona strategist at its desk, which the person carried into Journey maestro. Recall at most 30 recent messages through the validated Mirror runtime…</div>
   </div>
 </div>
 
