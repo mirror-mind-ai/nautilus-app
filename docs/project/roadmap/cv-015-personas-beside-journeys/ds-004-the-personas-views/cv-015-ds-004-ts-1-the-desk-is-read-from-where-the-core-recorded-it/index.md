@@ -2,7 +2,7 @@
 
 # CV-015.DS-004.TS-1 - The Desk Is Read From Where the Core Recorded It
 
-**Status:** 🔵 In progress: built in the first round on 2026-12-22 and validated; its revision approved by the Navigator the same day
+**Status:** 🟠 Implemented: revision built on 2026-12-22 on the branch `cv-015-ds-004-the-personas-views`, waiting for the Navigator's validation (`01428b16`)
 **Type:** Technical Story
 
 ---

@@ -347,7 +347,7 @@ The Field's own words, with these where the root is named:
 | Where | Words |
 |---|---|
 | Intro | `A chamber is a set of views the app has grown beside the conversation, in every Journey and every persona. Turn a chamber on to see its views in every place, or off to keep only the conversation.` |
-| Card | `Field Chamber` · `The views beside every conversation: in a Journey, Field, the files of its folder; Canvas, the drawing its agent keeps; Memory, what Mirror kept from it; and Briefing, the text the agent reads every turn. In a persona, Desk, the files of its desk; Journal, its own record of where it has been with you; and Briefing.` |
+| Card | `Field Chamber` · `The views beside every conversation: in a Journey, Field, the files of its folder; Canvas, the drawing its agent keeps; Memory, what Mirror kept from it; and Briefing, the text the agent reads every turn. In a persona, Desk, the files of its desk; Journal, its own record of where it has been with you; Memory; and Briefing.` (Memory named in a persona since the Navigator's correction to D10) |
 
 ### The manual (English; the Portuguese pair follows them)
 

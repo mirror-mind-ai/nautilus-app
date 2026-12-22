@@ -89,4 +89,34 @@ the Navigator asked for three changes before the story closes: the Desk should b
 belongs in Settings and the briefing deserves its own tab; Journal's Reload should be an icon, and its Open desk folder is
 not needed beside the folder link in the header. They also asked why a Journey is a chamber turned on in Settings and a
 persona is not. The revision that answers them, agreed in direction by the Navigator the same day with the chamber named Field Chamber,
-is in [the plan](plan.md) and [the mockup](mockup.html), waiting for approval; the story stays open.
+is in [the plan](plan.md) and [the mockup](mockup.html), approved by the Navigator the same day with corrections to D6, D7
+and D10.
+
+**The revision, built on 2026-12-22** on the same branch, on top of `1627724e`, one commit per story: `e352c324` TS-3's new
+pins (written first, green on the code before any change), `6fb97fd0` TS-2, `01428b16` TS-1, `b4f9bcc9` US-4 (with the
+manual's chamber question), `c9842dfe` US-2, `f0a5a9c1` US-1, `e833393e` US-3 (with TS-3's new fences and the manual's
+rewritten questions). In a clean environment with a throwaway `HOME`, on the dev pin's runtime (`665061c1`): `tsc` clean;
+vitest 521 files, 4,619 passed (11 skipped); `vite build` green; cargo 781 passed (25 ignored); 17 real-host tests passed;
+`npm run manual:translations` shows no Portuguese page behind.
+
+Found while building the revision, and what was done:
+
+- **Leaving a Journey for a persona would have remembered the persona's tab for the Journey.** The effect that keeps each
+  Journey's last tab read the presented surface, which is now the persona's on the render that arrives at it. It reads the
+  Journey's own surface instead (`journeyOwnSurface`), and TS-3 pins it.
+- **A Journey's reads never run under a persona's key.** Field, Canvas, Memory and Briefing each have a persona's own view in
+  the same position, so the Journey's flags that start their reads now hold only without a persona; two older tests (CV-012
+  and CR394) take the guard.
+- **The chamber's card names Memory in a persona too**, since the Navigator's correction put Memory there; the appendix and
+  the mockup's frame E say the same.
+- **The Desk names its root for the persona** (`Strategist's desk`) through a new optional root label on the Field's browser;
+  a Journey's root keeps its folder's name.
+- **A persona's name stays a name once the persona is gone**, decided against Mirror's list once it is read; before that,
+  every name leads to its place.
+- **What the first round removed** (D9): `PersonaPlaceEditor.tsx`, the four views, the drafts and their stale-save words,
+  the place's own tabs and their CSS (with the light-theme opt-out the contrast fix had added), and `open_persona_desk`.
+  `PersonaScreen` came back to its form on `main` and then became the one form of D6; CR224's test came back to `main`'s.
+
+Prepared for validation: the dev binding is still `~/Mirror Homes/cv015-personas-p2` (`cv017-ds002` kept as
+`runtime-home.v2.json.before-cv015-ds004`). The persona without a desk for step 8 is **Writer**. A running `tauri:dev` must be
+closed before opening, since the binding is read at launch.

@@ -2,7 +2,7 @@
 
 # CV-015.DS-004.US-3 - The Briefing in View, the Rest Behind a Door
 
-**Status:** 🟡 Planned: revision approved by the Navigator on 2026-12-22 with corrections to D6, D7 and D10
+**Status:** 🟠 Implemented: revision built on 2026-12-22 on the branch `cv-015-ds-004-the-personas-views`, waiting for the Navigator's validation (`e833393e`)
 **Type:** User Story
 
 ---

@@ -2,7 +2,7 @@
 
 # CV-015.DS-004.TS-3 - A Journey's Place Stays as It Is
 
-**Status:** 🔵 In progress: built in the first round on 2026-12-22 and validated; its revision approved by the Navigator the same day
+**Status:** 🟠 Implemented: revision built on 2026-12-22 on the branch `cv-015-ds-004-the-personas-views`, waiting for the Navigator's validation (`e352c324` (pins), fences in `e833393e`)
 **Type:** Technical Story
 
 ---
