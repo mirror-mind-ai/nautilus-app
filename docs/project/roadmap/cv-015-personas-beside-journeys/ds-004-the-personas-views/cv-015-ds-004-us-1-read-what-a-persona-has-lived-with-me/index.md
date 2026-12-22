@@ -2,7 +2,7 @@
 
 # CV-015.DS-004.US-1 - Read What a Persona Has Lived With Me
 
-**Status:** 🟠 Implemented: revision built on 2026-12-22 on the branch `cv-015-ds-004-the-personas-views`, waiting for the Navigator's validation (`f0a5a9c1`)
+**Status:** ✅ Done: validated by the Navigator on 2026-12-22 (all 12 steps of the revision) and merged into `main` as `dcb1fec7`
 **Type:** User Story
 
 ---

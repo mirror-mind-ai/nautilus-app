@@ -120,3 +120,8 @@ Found while building the revision, and what was done:
 Prepared for validation: the dev binding is still `~/Mirror Homes/cv015-personas-p2` (`cv017-ds002` kept as
 `runtime-home.v2.json.before-cv015-ds004`). The persona without a desk for step 8 is **Writer**. A running `tauri:dev` must be
 closed before opening, since the binding is read at launch.
+
+**The Navigator's result on the revision, 2026-12-22.** All 12 steps passed in the dev app. One finding on the way: the
+Journal sat in a 760px centred column while the Briefing uses the tab's width; the cap went (`8d537462`) and the Navigator
+validated it. Closed `done` by the Navigator's word, merged into `main` as `dcb1fec7` with `--no-ff`; the suite on the merged
+result passed in a clean environment (521 files, 4,620 tests). Not pushed or released.

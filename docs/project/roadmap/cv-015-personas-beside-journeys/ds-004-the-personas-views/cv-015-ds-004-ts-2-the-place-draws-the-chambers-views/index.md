@@ -2,7 +2,7 @@
 
 # CV-015.DS-004.TS-2 - The Place Draws the Chamber's Views
 
-**Status:** 🟠 Implemented: revision built on 2026-12-22 on the branch `cv-015-ds-004-the-personas-views`, waiting for the Navigator's validation (`6fb97fd0`)
+**Status:** ✅ Done: validated by the Navigator on 2026-12-22 (all 12 steps of the revision) and merged into `main` as `dcb1fec7`
 **Type:** Technical Story
 
 ---
