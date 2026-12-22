@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import appSource from "../app/App.tsx?raw";
 import { PersonaDeletionList } from "../app/PersonaDeletionDialog";
 import { NewPersonaForm, PersonaForm } from "../app/PersonaScreen";
+import sidebarSource from "../app/PersonaSidebarSection.tsx?raw";
 import { PersonaRowMenu, PersonaSidebarSection } from "../app/PersonaSidebarSection";
 import storageSource from "../app/personaStorage.ts?raw";
 import { draftFromPersona, type Persona } from "../domain/personaEditing";
@@ -173,10 +174,14 @@ describe("CR222 and CR223: the Personas section", () => {
     expect(section()).toContain('aria-label="New persona"');
   });
 
-  it("gives each row a ⋯ beside it, not inside it", () => {
+  // CV-015.DS-002 (the Navigator, 2026-12-22): the ⋯ was hidden and unintuitive; the menu opens on the row's
+  // context gesture (right button, or the keyboard's menu key) and the ⋯ is gone.
+  it("opens a row's menu with the context gesture, and draws no ⋯", () => {
     const html = section();
-    expect(html).toContain('aria-label="More for Coach"');
+    expect(html).not.toContain("More for");
+    expect(html).not.toContain("persona-sidebar-more");
     expect(html).not.toMatch(/<button[^>]*persona-sidebar-row[^>]*>(?:(?!<\/button>).)*<button/s);
+    expect(sidebarSource).toMatch(/className=\{`persona-sidebar-row[^`]*`\}[\s\S]{0,200}onContextMenu=/);
   });
 
   it("the row's ⋯ opens and deletes", () => {

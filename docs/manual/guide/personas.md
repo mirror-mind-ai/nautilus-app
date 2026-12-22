@@ -55,7 +55,7 @@ it without changing what is there.
 
 ## How do I set a desk up again?
 
-In the Personas tab, open the **⋯** beside the persona and choose **Set up desk again**. The app brings the two sections it owns in the
+In the Personas tab, right-click the persona's row (or press the keyboard's menu key on it) and choose **Set up desk again**. The app brings the two sections it owns in the
 persona's briefing up to the current version, in the language that briefing already names, and places the setup message in the
 composer. The message can be sent as many times as you like: the agent compares the desk with what a set-up desk holds, adds only
 what is missing and changes nothing else, and says so when nothing was missing. The message is placed only in an empty composer,

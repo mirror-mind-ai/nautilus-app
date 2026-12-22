@@ -11,7 +11,7 @@ export type PersonaListReading =
 /**
  * CR221: the personas the Mirror keeps. CR367 moved them from a fold under the Journeys to a view of
  * their own beside them, always open, filtered by the sidebar's one search. A click opens the persona
- * screen CR217 built; CR222 added the ＋; CR223, the row's ⋯ with Delete.
+ * screen CR217 built; CR222 added the ＋; CR223, the row's menu with Delete, which CV-015.DS-002 moved from a ⋯ to the context gesture.
  */
 export function PersonaSidebarSection({
   reading,
@@ -81,8 +81,11 @@ export function PersonaSidebarSection({
             image={images[persona.id]}
             isOpen={persona.id === openPersonaId}
             menuOpen={menuFor === persona.id}
-            onOpen={() => onOpenPersona(persona.id)}
-            onMenu={() => setMenuFor((current) => (current === persona.id ? null : persona.id))}
+            onOpen={() => {
+              setMenuFor(null);
+              onOpenPersona(persona.id);
+            }}
+            onMenu={() => setMenuFor(persona.id)}
             onSetUpDeskAgain={() => {
               setMenuFor(null);
               onSetUpDeskAgain(persona.id);
@@ -99,7 +102,7 @@ export function PersonaSidebarSection({
   );
 }
 
-/** CR223: the row's ⋯, a menu of what can be done to the persona. */
+/** CR223: the row's menu, opened by its context gesture: what can be done to the persona. */
 export function PersonaRowMenu({ label, onOpen, onSetUpDeskAgain, onDelete, onDismiss }: { label: string; onOpen: () => void; onSetUpDeskAgain: () => void; onDelete: () => void; onDismiss: () => void }) {
   return (
     <div
@@ -147,6 +150,10 @@ function PersonaRow({
         type="button"
         style={colour}
         onClick={onOpen}
+        onContextMenu={(event) => {
+          event.preventDefault();
+          onMenu();
+        }}
         aria-current={isOpen ? "true" : undefined}
         title={persona.description ?? label}
       >
@@ -158,15 +165,6 @@ function PersonaRow({
           {persona.description ? <small>{persona.description}</small> : null}
         </span>
       </button>
-      <button
-        className="persona-sidebar-more"
-        type="button"
-        onClick={onMenu}
-        aria-label={`More for ${label}`}
-        aria-haspopup="menu"
-        aria-expanded={menuOpen}
-        title="More"
-      >⋯</button>
       {menuOpen ? (
         <PersonaRowMenu
           label={label}

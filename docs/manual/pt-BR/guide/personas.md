@@ -1,5 +1,5 @@
 ---
-source: 07f68d86193dc930eb93e310e5443c04fe69654870f3a5010f7659c67fe3f44b
+source: 08b33ee93dd3a223e5a5a60388623dd968165e6c92ae1b14b29d87ecf167d69c
 ---
 
 [English](../../guide/personas.md) · Português
@@ -27,7 +27,7 @@ Se a mesa foi criada mas o briefing não pôde ser escrito, a tela diz isso, e p
 
 ## Como monto a mesa de novo?
 
-Na aba Personas, abra o **⋯** ao lado da persona e escolha **Set up desk again**. O app leva as duas seções que ele mantém no briefing da persona à versão atual, no idioma que o próprio briefing já nomeia, e coloca a mensagem de configuração no composer. A mensagem pode ser enviada quantas vezes você quiser: o agente compara a mesa com o que uma mesa montada guarda, acrescenta só o que falta e não muda mais nada, e diz isso quando nada faltava. A mensagem só é colocada num composer vazio, nunca sobre as suas palavras, e o app diz por quê quando não consegue.
+Na aba Personas, clique com o botão direito na linha da persona (ou aperte a tecla de menu do teclado nela) e escolha **Set up desk again**. O app leva as duas seções que ele mantém no briefing da persona à versão atual, no idioma que o próprio briefing já nomeia, e coloca a mensagem de configuração no composer. A mensagem pode ser enviada quantas vezes você quiser: o agente compara a mesa com o que uma mesa montada guarda, acrescenta só o que falta e não muda mais nada, e diz isso quando nada faltava. A mensagem só é colocada num composer vazio, nunca sobre as suas palavras, e o app diz por quê quando não consegue.
 
 ## Onde a mesa fica guardada, e o que acontece quando apago a persona?
 
