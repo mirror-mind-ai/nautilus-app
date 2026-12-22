@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import appSource from "../app/App.tsx?raw";
 import { PersonaJournalView, type PersonaJournalReading } from "../app/PersonaJournalView";
+import { PersonaMemoryView } from "../app/PersonaMemoryView";
 
 // CV-015.DS-004.US-1: the persona's Journal, drawn from its desk's journal.md as written, in the words the
 // plan's appendix holds.
@@ -15,7 +16,6 @@ function draw(reading: PersonaJournalReading): string {
       reading={reading}
       now={now}
       onReload={() => undefined}
-      onOpenFolder={() => undefined}
       onSetUp={() => undefined}
     />,
   );
@@ -30,8 +30,12 @@ describe("the Journal view", () => {
     expect(markup).toContain('role="tabpanel"');
     expect(markup).toContain("<h2>Journal</h2>");
     expect(markup).toContain("Strategist&#x27;s own record of where it has been with you, kept at its desk.");
-    expect(markup).toContain(">Reload<");
-    expect(markup).toContain(">Open desk folder<");
+    // Revised (D4): Reload is the ↻ the Briefing and Memory use, and the header's link opens the desk.
+    expect(markup).toContain('aria-label="Reload the journal"');
+    expect(markup).toContain('title="Reload the journal"');
+    expect(markup).toContain('<span aria-hidden="true">↻</span>');
+    expect(markup).not.toContain(">Reload<");
+    expect(markup).not.toContain("Open desk folder");
     expect(markup).toContain("Diário");
     expect(markup).toContain("2026-12-22: A mesa foi montada.");
     expect(markup).toContain("journal.md · changed today at 13:20");
@@ -56,7 +60,7 @@ describe("the Journal view", () => {
     const markup = draw({ status: "read", journal: { state: "missing", desk: "/d/strategist" } });
     expect(markup).toContain("Strategist&#x27;s desk has no journal.md yet.");
     expect(markup).toContain("It is written at the end of a turn when something worth telling happened.");
-    expect(markup).toContain(">Open desk folder<");
+    expect(markup).toContain('aria-label="Reload the journal"');
   });
 
   it("says why a journal could not be read, and offers to try again", () => {
@@ -82,5 +86,21 @@ describe("the Journal in the place", () => {
 
   it("hides the conversation and its composer while another view is shown", () => {
     expect(appSource).toContain('const operationalChatSelected = presentedAltitude === "operational" && presentedOperationalSurface === "chat";');
+  });
+});
+
+// D10, as the Navigator corrected it: the Memory position stands ready, saying it is coming soon.
+describe("a persona's Memory", () => {
+  it("says it is coming soon, with the appendix's words", () => {
+    const markup = renderToStaticMarkup(<PersonaMemoryView personaName="Strategist" />);
+    expect(markup).toContain('role="tabpanel"');
+    expect(markup).toContain('id="operational-memory-panel"');
+    expect(markup).toContain("<h2>Coming soon</h2>");
+    expect(markup).toContain("What Mirror learns with Strategist, in any Journey, will be here.");
+  });
+
+  it("is drawn in the persona's Memory position, and the Journey's memory is never read for it", () => {
+    expect(appSource).toContain('{selectedPersonaId && personaSurface === "memory" ? <PersonaMemoryView personaName={selectedJourneyItem.name} /> : null}');
+    expect(appSource).toMatch(/const memorySurfaceSelected = !selectedPersonaId && /);
   });
 });

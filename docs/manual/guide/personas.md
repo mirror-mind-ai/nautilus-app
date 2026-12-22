@@ -3,6 +3,7 @@ covers:
   - src/app/PersonaPlaceHeader.tsx
   - src/app/PersonaJournalView.tsx
   - src/app/PersonaDeskView.tsx
+  - src/app/PersonaMemoryView.tsx
   - src/app/OperationalWorkspaceSwitcher.tsx
   - src/app/PersonaPlaceEditor.tsx
   - src/app/PersonaScreen.tsx
@@ -33,7 +34,8 @@ covers:
 Open the **Personas** tab in the sidebar and choose a persona. Its place opens on **Conversation**, the one conversation that
 persona keeps with you, apart from every Journey. With the Field Chamber on (Settings, **Chambers**), **Desk**, **Journal**,
 **Memory** and **Briefing** stand beside it, where a Journey shows Field, Canvas, Memory and Briefing; coming back to a persona
-while the app is open shows the view you left it on. With the chamber off, the place shows the conversation alone. A persona a Journey's conversation calls on while you talk there is a
+while the app is open shows the view you left it on. With the chamber off, the place shows the conversation alone. A persona's
+**Memory** says it is coming soon: what the Mirror learns with that persona, in any Journey, will be shown there. A persona a Journey's conversation calls on while you talk there is a
 different thing: it answers inside that Journey and never gets a place or a desk of its own. Its name beside an answer opens the
 persona in a dialog, so you stay in the Journey.
 
@@ -61,8 +63,8 @@ there. With no desk yet, or a desk that is gone, the Desk says so and leads to t
 
 The persona's own record of where it has been with you, kept in `journal.md` at its desk and written by the persona at the end of
 a turn when something worth telling happened. Open the persona and choose **Journal**: it shows the file as written, with when it
-last changed, and reads it again when a turn with the persona ends; **Reload** reads it at once and **Open desk folder** shows the
-desk in your file manager. The view does not edit it: to change it, ask the persona. It is not your own journal in the Mirror.
+last changed, and reads it again when a turn with the persona ends; its ↻ reads it at once, and the folder link under the persona's
+name shows the desk in your file manager. The view does not edit it: to change it, ask the persona. It is not your own journal in the Mirror.
 
 ## How do I set up a desk?
 

@@ -746,6 +746,7 @@ import { PersonaDeskSetup } from "./PersonaDeskSetup";
 import { openPersonaDesk, personaDeskState, readPersonaBriefing, readPersonaJournal, writePersonaBriefing } from "./personaDeskStorage";
 import { PersonaJournalView, type PersonaJournalReading } from "./PersonaJournalView";
 import { PersonaDeskAbsent } from "./PersonaDeskView";
+import { PersonaMemoryView } from "./PersonaMemoryView";
 import {
   deskSectionOf,
   EMPTY_PERSONA_PLACE_MEMORY,
@@ -8924,9 +8925,7 @@ export function App({ model }: AppProps) {
             personaName={selectedJourneyItem.name}
             reading={personaJournalRead.personaId === selectedPersonaId ? personaJournalRead.reading : { status: "loading" }}
             now={new Date()}
-            {...(personaFolderMessage?.personaId === selectedPersonaId ? { folderMessage: personaFolderMessage.message } : {})}
             onReload={() => setPersonaJournalNonce((nonce) => nonce + 1)}
-            onOpenFolder={() => openSelectedPersonaDesk(selectedPersonaId)}
             onSetUp={() => showPersonaView(selectedPersonaId, "chat")}
           />
         ) : null}
@@ -9019,6 +9018,7 @@ export function App({ model }: AppProps) {
             </section>
           )
         ) : null}
+        {selectedPersonaId && personaSurface === "memory" ? <PersonaMemoryView personaName={selectedJourneyItem.name} /> : null}
         {canvasSurfaceSelected ? (
           <JourneyCanvasSurface
             journeyName={selectedJourneyItem.name}

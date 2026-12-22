@@ -20,18 +20,13 @@ export function PersonaJournalView({
   personaName,
   reading,
   now,
-  folderMessage,
   onReload,
-  onOpenFolder,
   onSetUp,
 }: {
   personaName: string;
   reading: PersonaJournalReading;
   now: Date;
-  /** Why Open desk folder opened nothing, when it did not. */
-  folderMessage?: string;
   onReload: () => void;
-  onOpenFolder: () => void;
   /** To the setup the Conversation view offers. */
   onSetUp: () => void;
 }) {
@@ -41,10 +36,16 @@ export function PersonaJournalView({
         <h2>Journal</h2>
         <p>{personaName}'s own record of where it has been with you, kept at its desk.</p>
       </div>
-      <div className="persona-view-actions">
-        <button type="button" className="secondary-button" onClick={onReload}>Reload</button>
-        <button type="button" className="secondary-button" onClick={onOpenFolder}>Open desk folder</button>
-      </div>
+      {/* Revised (D4): the ↻ the Briefing and Memory use; the folder link under the persona's name opens the desk. */}
+      <button
+        type="button"
+        className="journey-memory-reload"
+        onClick={onReload}
+        aria-label="Reload the journal"
+        title="Reload the journal"
+      >
+        <span aria-hidden="true">↻</span>
+      </button>
     </div>
   );
   const unreadable = (reason: string) => (
@@ -110,7 +111,6 @@ export function PersonaJournalView({
     <section className="persona-view-surface" role="tabpanel" aria-label={`${personaName} Journal`}>
       <div className="persona-view-column">
         {body}
-        {folderMessage ? <p className="settings-error" role="alert">{folderMessage}</p> : null}
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
 ---
-source: 60b8651ef9ad0a30e8eeff76f68c0ba2b3da0e45073c4db691b5504b226bc5cc
+source: 75b9f05556764c33bb2337980b0b659abdba1431cdabaea3668b2ff765fac671
 ---
 
 [English](../../guide/personas.md) · Português
@@ -8,7 +8,7 @@ source: 60b8651ef9ad0a30e8eeff76f68c0ba2b3da0e45073c4db691b5504b226bc5cc
 
 ## Como converso com uma persona?
 
-Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a única conversa que essa persona mantém com você, separada de qualquer Journey. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta abre a persona num diálogo, para você continuar na Journey.
+Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a única conversa que essa persona mantém com você, separada de qualquer Journey. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona diz que vem em breve: ali vai aparecer o que o Mirror aprende com essa persona, em qualquer Journey. Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta abre a persona num diálogo, para você continuar na Journey.
 
 ## Onde mudo o prompt, o nome ou a mesa de uma persona?
 
@@ -22,7 +22,7 @@ Escolha **Desk** no lugar dela para ver os arquivos da mesa como o **Field** de 
 
 ## O que é o diário de uma persona?
 
-É o registro próprio da persona de onde ela esteve com você, guardado em `journal.md` na mesa dela e escrito pela própria persona ao fim de um turno em que algo valeu ser contado. Abra a persona e escolha **Journal**: a vista mostra o arquivo como foi escrito, com a última vez em que mudou, e o lê de novo quando termina um turno com a persona; **Reload** o lê na hora e **Open desk folder** mostra a mesa no gerenciador de arquivos. A vista não o edita: para mudá-lo, peça à persona. Não é o seu próprio diário no Mirror.
+É o registro próprio da persona de onde ela esteve com você, guardado em `journal.md` na mesa dela e escrito pela própria persona ao fim de um turno em que algo valeu ser contado. Abra a persona e escolha **Journal**: a vista mostra o arquivo como foi escrito, com a última vez em que mudou, e o lê de novo quando termina um turno com a persona; o ↻ dela o lê na hora, e o link da pasta sob o nome da persona mostra a mesa no gerenciador de arquivos. A vista não o edita: para mudá-lo, peça à persona. Não é o seu próprio diário no Mirror.
 
 ## Como monto uma mesa?
 
