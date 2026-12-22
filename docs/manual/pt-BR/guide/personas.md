@@ -1,5 +1,5 @@
 ---
-source: 08b33ee93dd3a223e5a5a60388623dd968165e6c92ae1b14b29d87ecf167d69c
+source: 4235818ea7c168eef0ef8827118f55d6327d912d7e8cc100dc5cd6e8e53e2805
 ---
 
 [English](../../guide/personas.md) · Português
@@ -36,3 +36,11 @@ A mesa é uma pasta comum fora do seu Mirror home, então não está nos backups
 ## E se a pasta da mesa sumiu?
 
 Se você mover ou apagar a pasta, o turno da persona não roda, e o lugar dela mostra a tela de configuração de novo, com a mesma pasta proposta, dizendo que a mesa não está lá. Escolha a pasta outra vez, ou pressione **Start and set up** para criá-la de novo.
+
+## O que uma persona sabe das minhas Journeys?
+
+Na sua mesa, uma persona enxerga as Journeys que você tem em movimento: o nome de cada uma, o estágio e uma linha do que ela é, como os briefings das suas próprias Journeys dizem, desenhadas como a sua árvore. Ela enxerga todas, seja qual for a persona, e nada mais delas: nem as conversas, nem os arquivos, nem os briefings. Quando uma Journey muda, a persona vê a mudança no turno seguinte. Quando você traz algo que não pertence a nenhuma delas, ela diz isso e propõe criar uma, ou pergunta onde aquilo se encaixa.
+
+## Para onde vai o que uma persona aprende?
+
+Como numa Journey, o Mirror aprende com a conversa de uma persona depois que ela fica meia hora quieta. O que ele aprende sobre uma das suas Journeys vai para essa Journey, e você o encontra na vista **Memory** da Journey, com o nome da persona; **Open the conversation** leva você de volta ao lugar da persona. O que não diz respeito a nenhuma das suas Journeys fica com a persona, no Mirror, e não aparece em nenhuma Journey.

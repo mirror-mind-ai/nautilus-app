@@ -10,11 +10,14 @@ covers:
   - src/domain/personaDeskOpeningMessage.ts
   - src-tauri/src/persona_desk.rs
   - src-tauri/src/persona_briefing.rs
+  - src/domain/journeyMemory.ts
+  - src/app/JourneyMemoryPanel.tsx
 ---
 
 <!-- Claims that rest on the Mirror Core and not on this repository's code: that a persona's desk path and its briefing are
      kept by the Core in the Mirror home (CR238 and CR239 of the Core, read in the request DS-002 made of it), and that deleting
-     a persona never touches its folder (the Core's own rule, CR239). -->
+     a persona never touches its folder (the Core's own rule, CR239), and that a persona sees the Journeys in motion and the Mirror learns from its conversation
+     (CR240 and CR241 of the Core, read in the request DS-003 made of it). -->
 
 # Personas: Talking with One, and Its Desk
 
@@ -72,3 +75,17 @@ folder's path.
 
 If you move or delete the folder, the persona's turn does not run, and its place shows the setup screen again with the same
 folder proposed, saying that the desk is not there. Choose the folder again, or press **Start and set up** to make it anew.
+
+## What does a persona know of my Journeys?
+
+At its desk, a persona sees the Journeys you have in motion: each one's name, its stage and a line of what it is about, as your
+Journeys' own briefings say them, drawn as your tree. It sees all of them, whichever persona it is, and nothing more of them: not
+their conversations, files or briefings. When a Journey changes, the persona sees the change on its next turn. When you bring up
+something that belongs to none of them, it says so and proposes creating one, or asks you where it belongs.
+
+## Where does what a persona learns go?
+
+As in a Journey, the Mirror learns from a persona's conversation once it has been quiet for half an hour. What it learns about one
+of your Journeys goes to that Journey, and you find it in the Journey's **Memory** view with the persona's name; **Open the
+conversation** takes you back to the persona's place. What concerns none of your Journeys stays with the persona, in the Mirror, and
+is not shown in any Journey.

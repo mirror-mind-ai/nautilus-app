@@ -91,3 +91,19 @@ describe("how the app is wired to it", () => {
     expect(mainSource).toContain("journey_memory::list_journey_memories,");
   });
 });
+
+// CV-015.DS-003.US-2: a memory born at a persona's desk shows the persona by its name, and opens its place.
+describe("a memory from a persona's desk", () => {
+  const born = memory("p-9", { persona: "strategist", conversationId: "c-now" });
+
+  it("reads the persona by the name the Mirror knows it by, and by its id when it does not", () => {
+    const named = render({ memories: [born], initial: { selectedId: "p-9" }, personaLabelOf: (id) => (id === "strategist" ? "Strategist" : id) });
+    expect(named).toContain('<span class="journey-memory-tag">Strategist</span>');
+    expect(render({ memories: [born], initial: { selectedId: "p-9" } })).toContain('<span class="journey-memory-tag">strategist</span>');
+  });
+
+  it("offers the way back when the memory leads to the persona's place", () => {
+    const html = render({ memories: [born], initial: { selectedId: "p-9" }, conversationTargetOf: () => ({ kind: "persona_conversation", personaId: "strategist" }) });
+    expect(html).toContain("Open the conversation");
+  });
+});

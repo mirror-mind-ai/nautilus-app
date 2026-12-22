@@ -184,6 +184,17 @@ mod tests {
     }
 
     #[test]
+    fn the_request_names_no_subject_so_a_persona_conversation_is_learned_as_a_journey_one_is() {
+        // CV-015.DS-003.TS-3: which conversations are learned from is the Core's to decide (a Journey's,
+        // and a held persona's with CR241). The app asks by interface and limit alone; a subject field
+        // here would make the app the one choosing, and would split the two cases.
+        let params = learning_params(LEARNED_INTERFACES[0], PIECES_PER_RUN, Some("k"));
+        let mut fields: Vec<&str> = params["request"].as_object().unwrap().keys().map(String::as_str).collect();
+        fields.sort_unstable();
+        assert_eq!(fields, ["interface", "limit"]);
+    }
+
+    #[test]
     fn one_run_shares_its_pieces_between_the_labels_and_sums_their_counts() {
         assert_eq!(remaining_pieces(&[]), PIECES_PER_RUN);
         assert_eq!(remaining_pieces(&[learned(4, 1)]), PIECES_PER_RUN - 4);
@@ -266,6 +277,47 @@ mod tests {
 
         let waiting = classify("t", host.request_for_home(&home, "learnFromConversations", learning_params(LEARNED_INTERFACES[0], PIECES_PER_RUN, None)));
         assert_eq!(waiting.outcome, "no_key", "an idle stretch with no key is refused, not learned");
+        let _ = std::fs::remove_dir_all(&parent);
+    }
+
+    /// CV-015.DS-003.US-2, on the real host and core (CR241): a conversation held to a persona, quiet for
+    /// long, is work for the learning pass, as a Journey's is. Before the Core learned it, such a
+    /// conversation was never selected and the pass reported nothing to do.
+    #[test]
+    #[ignore]
+    fn real_host_finds_work_in_a_persona_conversation_and_asks_for_a_key() {
+        use crate::conversation_subject::{persona_subject_key, ConversationSubject};
+        use crate::mirror_home::MarkedHome;
+        use crate::mirror_host::MirrorHostConfig;
+        use crate::mirror_host_bridge::{describe, ensure_conversation_using};
+        let runtime = std::path::PathBuf::from(std::env::var("MIRROR_HOST_RUNTIME").expect("MIRROR_HOST_RUNTIME"));
+        let parent = std::env::temp_dir().join(format!("mirror-learning-persona-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&parent);
+        std::fs::create_dir_all(&parent).unwrap();
+        let parent = parent.canonicalize().unwrap();
+        let mut host = MirrorHost::new(MirrorHostConfig::for_runtime(runtime));
+        host.request("createMarkedHome", json!({"request": {"homePath": parent.join("ana"), "userName": "ana"}})).unwrap();
+        let home = MarkedHome::open(&parent.join("ana")).unwrap();
+        let key = persona_subject_key("strategist").unwrap();
+        let subject = ConversationSubject::Persona("strategist".to_string());
+        let mut ask = |method: &str, params: Value| host.request_for_home(&home, method, params).map_err(describe);
+        let conversation = ensure_conversation_using("s-persona", &subject, "Strategist", |params| ask("ensureConversation", params)).unwrap();
+        let failures = parent.join("failures.jsonl");
+        // The app appends one turn, a user and an assistant message, at a time; two turns make four.
+        for turn in 0..2 {
+            let message = |role: &str, second: u32| json!({
+                "id": format!("{role}-persona-{turn:04}"), "role": role,
+                "content": format!("mensagem {turn}"), "createdAt": format!("2026-10-29T12:0{turn}:0{second}Z"),
+            });
+            let item = json!({"itemId": format!("turn-{turn}"), "runId": format!("run-{turn}"), "journeyId": key, "conversationId": conversation,
+                "sourceInterface": "nautilus", "messages": [message("user", 0), message("assistant", 1)]});
+            crate::run_explicit_mirror_append_using(&item, |payload| {
+                host.request_for_home(&home, "appendConversationMessages", json!({"request": payload}))
+            }, &failures).unwrap();
+        }
+
+        let waiting = classify("t", host.request_for_home(&home, "learnFromConversations", learning_params(LEARNED_INTERFACES[0], PIECES_PER_RUN, None)));
+        assert_eq!(waiting.outcome, "no_key", "a quiet persona conversation is work, so the pass asks for a key");
         let _ = std::fs::remove_dir_all(&parent);
     }
 

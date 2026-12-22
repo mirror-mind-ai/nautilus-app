@@ -109,18 +109,24 @@ function countLabel(kind: JourneyMemoryKind, count: number): string {
 export type MemoryConversationTarget =
   | { kind: "desktop_conversation"; conversationId: string }
   | { kind: "journey_workspace" }
-  | { kind: "mirror_history"; conversationId: string };
+  | { kind: "mirror_history"; conversationId: string }
+  | { kind: "persona_conversation"; personaId: string };
+
+/** The Mirror Conversations a persona's own conversation has held, one per generation (CV-015.DS-003.TS-4). */
+export type PersonaThreadConversations = { personaId: string; mirrorConversationIds: readonly string[] };
 
 /**
  * Where "Open the conversation" leads: the Desktop conversation whose generation the memory's
  * Mirror Conversation belongs to, else the Journey's own conversation when one of its generations
- * is that Conversation, else the Mirror history entry with that id, else nowhere. The catalog and
- * the thread are the app's own reads of the Journey's conversations; nothing is guessed from ids.
+ * is that Conversation, else the place of the persona whose own conversation held it, else the Mirror
+ * history entry with that id, else nowhere. The catalog and the threads are the app's own reads of
+ * conversations; nothing is guessed from ids, and the persona's subject key is never built here.
  */
 export function memoryConversationTarget(
-  memory: Pick<JourneyMemory, "conversationId">,
+  memory: Pick<JourneyMemory, "conversationId"> & { persona?: string | null },
   entries: readonly ConversationCatalogEntry[],
   journeyMirrorConversationIds: readonly string[] = [],
+  personaThreads: readonly PersonaThreadConversations[] = [],
 ): MemoryConversationTarget | undefined {
   if (!memory.conversationId) return undefined;
   for (const entry of entries) {
@@ -129,12 +135,20 @@ export function memoryConversationTarget(
     }
   }
   if (journeyMirrorConversationIds.includes(memory.conversationId)) return { kind: "journey_workspace" };
+  const conversationId = memory.conversationId;
+  const persona = personaThreads.find((thread) => thread.personaId === memory.persona && thread.mirrorConversationIds.includes(conversationId));
+  if (persona) return { kind: "persona_conversation", personaId: persona.personaId };
   for (const entry of entries) {
     if (entry.kind === "mirror_history" && entry.conversationId === memory.conversationId && entry.availability === "available_in_mirror") {
       return { kind: "mirror_history", conversationId: entry.conversationId };
     }
   }
   return undefined;
+}
+
+/** The persona by its name when the Mirror's personas are known and list it, else by its id. */
+export function memoryPersonaLabel(personaId: string, personas: readonly { id: string; name: string }[]): string {
+  return personas.find((persona) => persona.id === personaId)?.name || personaId;
 }
 
 /** The memory's date as a person reads it; the text as stored when it is not a date. */

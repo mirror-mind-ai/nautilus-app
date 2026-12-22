@@ -20,6 +20,8 @@ type JourneyMemoryPanelProps = {
   error?: string;
   /** Where a memory's conversation can be opened, when the app knows the conversation. */
   conversationTargetOf: (memory: JourneyMemory) => MemoryConversationTarget | undefined;
+  /** A persona's name for its id (CV-015.DS-003); the id itself when this is not given or the persona is unknown. */
+  personaLabelOf?: (personaId: string) => string;
   onOpenConversation: (memory: JourneyMemory, target: MemoryConversationTarget) => void;
   onReload: () => void;
   /** CR402: when the person last had this view open for the Journey; what came after is marked. */
@@ -38,7 +40,7 @@ type JourneyMemoryPanelProps = {
  * it changes nothing (a memory that no longer holds is a matter for Mirror, not for this view).
  */
 export function JourneyMemoryPanel({
-  journeyName, status, memories, truncated = false, error, conversationTargetOf, onOpenConversation, onReload, previousVisitAt, initial, locale,
+  journeyName, status, memories, truncated = false, error, conversationTargetOf, personaLabelOf, onOpenConversation, onReload, previousVisitAt, initial, locale,
 }: JourneyMemoryPanelProps) {
   const [focusKind, setFocusKind] = useState<JourneyMemoryKind | undefined>(initial?.focusKind);
   const [selectedId, setSelectedId] = useState<string | undefined>(initial?.selectedId);
@@ -160,6 +162,7 @@ export function JourneyMemoryPanel({
             <MemoryDetail
               memory={selected}
               target={conversationTargetOf(selected)}
+              personaLabel={selected.persona ? (personaLabelOf?.(selected.persona) ?? selected.persona) : undefined}
               onOpenConversation={onOpenConversation}
               onClose={() => setSelectedId(undefined)}
               locale={locale}
@@ -197,8 +200,9 @@ function TitleRow({ memory, fresh, selected, onSelect }: {
   );
 }
 
-function MemoryDetail({ memory, target, onOpenConversation, onClose, locale }: {
+function MemoryDetail({ memory, target, personaLabel, onOpenConversation, onClose, locale }: {
   memory: JourneyMemory;
+  personaLabel?: string;
   target: MemoryConversationTarget | undefined;
   onOpenConversation: (memory: JourneyMemory, target: MemoryConversationTarget) => void;
   onClose: () => void;
@@ -213,7 +217,7 @@ function MemoryDetail({ memory, target, onOpenConversation, onClose, locale }: {
       <p className="journey-memory-content">{memory.content}</p>
       <div className="journey-memory-meta">
         <span>{formatMemoryDate(memory.createdAt, locale)}</span>
-        {memory.persona ? <span className="journey-memory-tag">{memory.persona}</span> : null}
+        {memory.persona ? <span className="journey-memory-tag">{personaLabel ?? memory.persona}</span> : null}
         {target ? (
           <button type="button" className="journey-memory-link" onClick={() => onOpenConversation(memory, target)}>Open the conversation</button>
         ) : null}
