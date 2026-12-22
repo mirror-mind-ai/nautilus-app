@@ -26,9 +26,9 @@
     "package": "mirror-mind",
     "version": "0.45.0-next.1",
     "repository": "https://github.com/mirror-mind-ai/mirror",
-    "commit": "5fc756acae3cc409a61928210b7447daabfbece8",
-    "tarball": "vendor/mirror-host/mirror-mind-0.45.0-next.1-5fc756ac.tgz",
-    "sha256": "88cb67fbb23c673e4ed05fecac6c674f7a112ddfb3d13cd30023bbb738f05661",
+    "commit": "ed5aaf5beeb542429040d41add04be3f0383817d",
+    "tarball": "vendor/mirror-host/mirror-mind-0.45.0-next.1-ed5aaf5b.tgz",
+    "sha256": "26139bcb764918eea27b22b3ba7987baa5844611b5dcf7802ecd545fed6b664c",
     "desktopApiVersion": 1,
     "dependencies": {
       "yaml": {
@@ -37,7 +37,7 @@
         "integrity": "sha512-2AvhNX3mb8zd6Zy7INTtSpl1F15HW6Wnqj0srWlkKLcpYl/gMIMJiyuGq2KeI2YFxUPjdlB+3Lc10seMLtL4cA=="
       }
     },
-    "branch": "rs012-persona-conversations"
+    "branch": "rs013-persona-desks"
   },
   "pi": {
     "package": "@earendil-works/pi-coding-agent",
