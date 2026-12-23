@@ -2,7 +2,7 @@
 
 # CV-015.DS-006.TS-1 - Pin the Activity and Find What Drops a Persona
 
-**Status:** 🟡 Planned
+**Status:** 🟠 Implemented: built on 2026-12-23 as `940f0c5b`, waiting for the Navigator's validation
 **Type:** Technical Story
 
 ---

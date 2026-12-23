@@ -2,7 +2,7 @@
 
 # CV-015.DS-006.US-1 - See a Persona at Work in Activity
 
-**Status:** 🟡 Planned
+**Status:** 🟠 Implemented: built on 2026-12-23 as `b04c79a0`, waiting for the Navigator's validation
 **Type:** User Story
 
 ---

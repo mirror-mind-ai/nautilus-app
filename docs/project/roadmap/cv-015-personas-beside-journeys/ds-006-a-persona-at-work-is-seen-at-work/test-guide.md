@@ -8,28 +8,48 @@
 (cd ~/.cache/nautilus-cv015 && T=$(mktemp -d) && env -i PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" HOME="$T" TMPDIR="$T" npx vitest run)
 ```
 
-The cargo suite and the real-host tests, in the clean environment the machine policy names, when TS-1 touches them.
+No Rust file changes in this Delivery Story, so the cargo suite and the real-host tests are not part of it.
+
+| Story | What its tests hold |
+|---|---|
+| TS-1 | Written first and green before any change: a Journey's Activity row in each state, exactly; its groups; its row's and its conversation line's markup; its last work and worked conversations across a relaunch; its recency; the Journeys' rail on Activity and Journeys. The send path keeps a turn's state under its owner's key with no persona guard and moves the sidebar to Activity |
+| US-1 | The one derivation gives a persona a row in each state, and a line for its specific conversation; a Journey's row is the same object with personas read beside it; D1's rule (shown when at work, waiting, failed, interrupted, holding a message or worked in the last day); a persona mixed among Journeys by state; the row's `is-persona` mark, its `Persona` line and its disclosure shut without a desk; the wiring to the persona's conversation and menu |
+| US-2 | The Personas tab's row draws each state, the quiet ring for an end in another conversation, and rest when nothing is known; the sanitizer keeps a persona's last work and worked conversations and still drops an unknown Journey's; a persona Mirror no longer keeps is forgotten; a persona never enters the Journeys' recency |
+| US-3 | The rail's tiles in the tab's order, with mark, state, open persona and search; the tile is a transparent button the light themes leave unfilled; the Journeys' rail stays on the other tabs |
+
+Run on 2026-12-23 at `7d7ddba6`: 536 files, 4697 tests passed (11 skipped); `tsc` clean; `vite build` clean. One earlier
+run had `cv010AdoptHome` time out at 275 s under a machine load near 70; alone it passed 12 of 12, and the next full run
+was green.
 
 ## Navigator Validation
 
-One validation at the end, in the dev app from the worktree that holds the work, bound to the rehearsal home (the
-command is given when the work is ready). One step at a time:
+The dev app runs from the worktree that holds the work:
 
-1. In the Personas tab, open a persona with a desk (Strategist or Coach) and send a message. Move to Activity. The persona is
-   under Working, with the running animation and what it does now, among the Journeys.
-2. While it runs, open the Personas tab: its row shows the same animated mark.
-3. When the turn ends and you are elsewhere, Activity shows the persona as Ready; open its answer and the mark clears.
-4. Send a turn in one of its specific conversations. Its line sits under the persona's row in Activity and opens it.
-5. Interrupt a turn, or make one fail if you can: the row says so, as a Journey's does.
-6. Choose the persona's row in Activity: its place opens on the continuous conversation.
-7. A persona with nothing running and nothing worked today is not in Activity.
-8. Relaunch the app: a persona worked today still has its conversations under its row.
-9. Collapse the sidebar with the Personas tab open: each persona's icon is on the rail, with its mark; a click opens it.
-10. Collapse it on the Activity or Journeys tab: the Journey tiles, as before.
-11. In a Journey, run a turn, create, rename and delete a conversation: Activity and the Journey's marks as before.
+```bash
+cd ~/.cache/nautilus-cv015 && npm run tauri:dev
+```
+
+It is bound to `~/Mirror Homes/cv017-ds002`, the home DS-005 was validated in: Coach and Strategist have desks, the Writer
+has none. Nothing is prepared beyond that. One step at a time, each waiting for the one before it:
+
+| Step | The Navigator does | Pass | Fail |
+|---|---|---|---|
+| 1 | Opens Activity before anything else | No persona is there, only the Journeys (no persona has a turn yet under this build) | A persona at rest in Activity |
+| 2 | In the Personas tab, opens the Strategist and sends a message | The sidebar moves to Activity and the Strategist is under Working, with its image or ◇, the running mark, what it does and its clock, among the Journeys | No Strategist row, or a row at rest |
+| 3 | While it runs, opens the Personas tab | The Strategist's row shows the same running mark | A mark at rest |
+| 4 | Opens a Journey and waits for the Strategist's turn to end | The Strategist is under Need you with Ready and "Finished. Open it to read the answer" | It stays Working, or leaves Activity |
+| 5 | Chooses the Strategist's row in Activity | Its place opens on the continuous conversation with the answer, and the Ready mark clears | Another conversation opens, or Ready stays |
+| 6 | Opens one of the Strategist's other conversations (or creates one) and sends a message, then looks at Activity | A line for that conversation under the Strategist's row, running; choosing it opens that conversation | The turn shown as the continuous conversation's, or no line |
+| 7 | Right-clicks the Strategist's row in Activity | The persona's menu (Edit…, Set up desk again…), not a Journey's | A Journey's menu |
+| 8 | Sends a message to the Coach and presses Stop while it runs | The Coach's row says the last turn was interrupted, as a Journey's does | No Coach row, or Ready |
+| 9 | Looks for the Writer in Activity | It is not there; it is in the Personas tab | The Writer at rest in Activity |
+| 10 | Quits the app and opens it again with the command above, then opens Activity | The Strategist is still there, worked today, with its other conversation under it | The Strategist gone after the relaunch |
+| 11 | In the Personas tab, collapses the sidebar | The narrow column shows each persona's image or ◇ with its mark; a click opens the persona, a right-click its menu | Journey tiles, or nothing |
+| 12 | Collapses the sidebar on Activity, then on Journeys | Journey tiles, as before | Persona tiles there |
+| 13 | In a Journey, sends a message, then opens Activity | The Journey's row and its marks as before | Anything of a Journey's row changed |
 
 Pass when each step shows what it says. Fail when a persona's state differs from a Journey's for the same situation, or a
-Journey's row changes.
+Journey's row changes. If a step fails, the steps after it that depend on it (4 and 5 on 2, 10 on 2 and 6) are not run.
 
 ## Validation Evidence
 

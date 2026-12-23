@@ -2,7 +2,7 @@
 
 # CV-015.DS-006.US-3 - The Collapsed Sidebar Shows the Personas
 
-**Status:** 🟡 Planned
+**Status:** 🟠 Implemented: built on 2026-12-23 as `7d7ddba6`, waiting for the Navigator's validation
 **Type:** User Story
 
 ---

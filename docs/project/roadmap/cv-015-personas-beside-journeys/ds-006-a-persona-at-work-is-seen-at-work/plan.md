@@ -5,7 +5,8 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** approved by the Navigator on 2026-12-23 with D1 as proposed ("Aprovo o plano da DS-006 com D1 como proposto. Pode implementar a DS completa."). Built on branch `cv-015-ds-006-a-persona-at-work`.
+**Status:** approved by the Navigator on 2026-12-23 with D1 as proposed ("Aprovo o plano da DS-006 com D1 como proposto. Pode implementar a DS completa."). Built on 2026-12-23 on branch `cv-015-ds-006-a-persona-at-work`
+(TS-1 `940f0c5b`, US-1 `b04c79a0`, US-2 `f557a5d6`, US-3 `7d7ddba6`), waiting for the Navigator's validation.
 
 ## Delivery Story
 
@@ -115,6 +116,24 @@ mixed into a Journey's recency (`markJourneyRecent` keeps its guard).
 **D7. The rail.** With the sidebar collapsed, the Personas tab shows one tile per persona (image or glyph, the state
 mark), in the Personas tab's order, opening the persona on click and with the persona's menu; the other tabs show the
 Journey tiles as now. The Search field is not on the rail.
+
+## What TS-1 Found (2026-12-23)
+
+- **Why the Navigator saw nothing.** Since CR290, sending a turn moves the sidebar to Activity, a persona's turn included
+  (`generatePacket`); Activity was derived from the Journey registry alone, so the persona had no row there.
+- **The state was already kept.** The send path registers the run, and marks its start and its finish, under the owner's
+  key, with no persona guard; the place's header already derived the persona's live mark from it. Nothing of the Core or the
+  runtime had to change.
+- **A departure from the plan, in how this was proven.** The plan asked for a real persona turn read by the agent. The
+  records Activity reads are the frontend's own state, which no real-host test can observe, so TS-1 pins the send path
+  instead, and the Core's settling of a persona turn stays covered by the real-host tests DS-001 left
+  (`real_host_a_persona_turn_holds_the_persona` and the bridge's). Seeing a real turn in Activity is the Navigator's step.
+- **What dropped a persona key**, each lifted by a story with its older pin changed in the same commit: the guard at the top
+  of `recordAdmittedJourneyActivity` (US-2), the sanitizers of last work and worked conversations (US-2), the fixed idle mark
+  (US-2), Activity's Journeys-only derivation (US-1) and the Journeys-only rail (US-3).
+- **The words.** A persona row's second line is `Persona` where a Journey shows its parents, as the appendix says; while a
+  turn runs it says what the turn does, as a Journey's does, so the mockup's `Persona · Reading 3 files` reads `Reading 3
+  files`. The rail's tile is named `Strategist, Working` (the state label the sidebar already uses).
 
 ## Implementation Approach
 
