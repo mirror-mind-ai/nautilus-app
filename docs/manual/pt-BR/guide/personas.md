@@ -1,5 +1,5 @@
 ---
-source: ab5ffd24231b986a1d429541225cf77e57a78d3a20cf0120a2ad24c27d78ca1e
+source: 90e0a7b35753674ab09b9d36c62bda4d636879b6c1bafc8e8094baabf7713cdd
 ---
 
 [English](../../guide/personas.md) · Português
@@ -14,6 +14,16 @@ Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abr
 ## Posso ter mais de uma conversa com uma persona?
 
 Sim. Abra a linha da persona na aba Personas pela seta à direita para ver as conversas dela (a seta fica esmaecida até a mesa da persona ser configurada, porque antes disso a única conversa dela é a configuração), e escolha **New conversation** para começar uma. Cada uma roda na mesa da persona, com as mesmas vistas, e guarda a própria história; a conversa contínua da persona continua sendo a própria linha, e escolher a linha traz você de volta a ela de qualquer uma das outras. A linha da persona leva a mesma marca de estado da de uma Journey, sempre em repouso por enquanto: ela ainda não acompanha o turno de uma persona. Renomeie ou apague uma conversa pelo menu dela, como numa Journey; apagar pergunta antes, espera enquanto a persona trabalha, e o Mirror guarda um backup da sua casa antes de apagar.
+## Onde acompanho uma persona trabalhando?
+
+Em **Activity**, como você acompanha uma Journey. Quando você envia uma mensagem a uma persona, a sidebar vai para Activity, e a
+persona aparece ali entre as Journeys: em **Working** enquanto o turno dela roda, com o que está fazendo e o relógio, e em **Need
+you** quando o turno terminou enquanto você estava em outro lugar, até você abrir a resposta, ou quando um turno falhou ou foi
+interrompido. Um turno numa das outras conversas dela aparece na linha dessa conversa, sob a linha da persona, que leva até lá.
+Escolher a linha leva à conversa contínua dela, e o clique direito abre o menu da persona. Uma persona fica em Activity por um dia
+depois da última vez que você trabalhou com ela; uma sem nada rodando e sem nada trabalhado no último dia não aparece ali, então
+todas as personas estão na aba Personas e só as que estão trabalhando, ou foram trabalhadas hoje, estão em Activity.
+
 ## Como levo uma conversa para uma Journey?
 
 Quando a conversa com uma persona vira trabalho de um projeto, escolha **Carry to a Journey…** no menu **⋯** do lugar da persona, escolha a Journey e, em **Into**, uma conversa nova ou uma que já existe, inclusive a própria conversa da Journey. A Journey abre nessa conversa com uma mensagem pronta que pede ao agente dela para ler a conversa da persona; você envia quando quiser. Uma conversa que já tem algo escrito no composer, ou que está trabalhando, não é usada, então nada seu se perde. A conversa da persona fica como estava. Uma conversa nova mostra no topo uma linha que leva você de volta a ela; uma que já existia mostra essa linha acima do composer enquanto a mensagem espera. No próximo turno na conversa de onde o fio saiu, a persona anota no diário para onde ele foi. Uma conversa sem nada enviado ainda não tem o que levar.

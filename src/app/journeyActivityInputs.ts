@@ -15,15 +15,24 @@ import { selectJourneyRuntimeEntries, selectJourneyRuntimeOwnerPhase, type Journ
 import { deriveJourneyWorkLocus, type JourneyWorkOwner } from "./journeyWorkLocus";
 import { isActivePiInvocationLease, type PiInvocationOccupancyState } from "./piInvocationOccupancy";
 
+/** CV-015.DS-006: a persona as Activity reads it: its subject key, under which its turns' state is kept, and its name. */
+export type ActivityPersona = { key: string; name: string };
+
+/** What a row is about: a Journey, with its parents as context, or a persona (D2: one derivation for both). */
+type ActivitySubject = { id: string; name: string; context?: string; persona?: true };
+
 /**
  * What the Activity view shows for every Journey, derived exactly as a Journey row of the sidebar
  * derives its status (the same functions, the same inputs), plus what a live run is doing now,
  * which conversation the row's state belongs to when it is not the Journey's own, and the
- * conversations drawn under the row (CR301).
+ * conversations drawn under the row (CR301). CV-015.DS-006: a persona's row is derived here too, by the same
+ * code, from the state its turns leave under its subject key; a Journey's row is what it was.
  * Kept out of App.tsx so the view adds no third derivation of the status there.
  */
 export function deriveJourneyActivityInputs(input: {
   journeys: readonly FlattenedJourney[];
+  /** CV-015.DS-006: the personas read beside the Journeys, after them; none for a view of Journeys alone. */
+  personas?: readonly ActivityPersona[];
   runtimeState: JourneyRuntimeState;
   occupancy: PiInvocationOccupancyState;
   rootThreadIdOf: (journeyId: string) => string | undefined;
@@ -43,7 +52,15 @@ export function deriveJourneyActivityInputs(input: {
   /** The time the last day of worked conversations is counted back from. */
   nowMs: number;
 }): JourneyActivityInput[] {
-  return input.journeys.map((journey) => {
+  const subjects: ActivitySubject[] = [
+    ...input.journeys.map((journey) => ({
+      id: journey.id,
+      name: journey.name,
+      context: journey.breadcrumb.length > 1 ? journey.breadcrumb.slice(0, -1).join(" / ") : undefined,
+    })),
+    ...(input.personas ?? []).map((persona) => ({ id: persona.key, name: persona.name, context: "Persona", persona: true as const })),
+  ];
+  return subjects.map((journey) => {
     const rootThreadId = input.rootThreadIdOf(journey.id);
     const runtimePhase = selectJourneyRuntimeOwnerPhase(input.runtimeState, journey.id);
     const work = deriveJourneyWorkLocus({
@@ -122,8 +139,9 @@ export function deriveJourneyActivityInputs(input: {
       startedAt: live?.agentRun.startedAt,
       doing: compacting ? "Compacting the conversation" : live ? describeRunningOperation(live.runtimeProjection.operations) : undefined,
       inside: owner ? { ...owner, title: input.conversationTitleOf(journey.id, owner.threadId) } : undefined,
-      context: journey.breadcrumb.length > 1 ? journey.breadcrumb.slice(0, -1).join(" / ") : undefined,
+      context: journey.context,
       conversations,
+      ...(journey.persona ? { persona: true as const } : {}),
     };
   });
 }

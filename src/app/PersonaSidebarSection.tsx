@@ -4,6 +4,19 @@ import type { PersonaImages } from "../domain/personaImages";
 import { personaHue, personaLightColour } from "./personaColour";
 import { JourneyAgentStatusIndicator } from "./JourneyAgentStatusIndicator";
 
+/**
+ * CV-015.DS-006: a persona's mark wherever the sidebar draws it beside a Journey's (Activity, the collapsed rail):
+ * its image, or its glyph, in its own colour, as its row in the Personas tab shows it.
+ */
+export function PersonaAvatar({ personaId, image, className }: { personaId: string; image?: string; className?: string }) {
+  const colour = { "--persona-hue": personaHue(personaId), "--persona-light": personaLightColour(personaId) } as CSSProperties;
+  return (
+    <span className={`persona-sidebar-avatar${image ? " has-image" : ""}${className ? ` ${className}` : ""}`} style={colour} aria-hidden="true">
+      {image ? <img src={image} alt="" /> : "◇"}
+    </span>
+  );
+}
+
 export type PersonaListReading =
   | { state: "loading"; personas: readonly PersonaListEntry[] }
   | { state: "ready"; personas: readonly PersonaListEntry[] }

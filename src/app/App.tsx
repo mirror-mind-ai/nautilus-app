@@ -596,6 +596,7 @@ import {
   withoutAncestorsOf,
   isInactiveJourney,
   flattenJourneyRegistry,
+  type FlattenedJourney,
   markJourneyRecent,
   orderSearchResults,
   journeyItemTitle,
@@ -691,9 +692,9 @@ import { ActiveJourneyHeading } from "./ActiveJourneyHeading";
 import { JourneyAgentStatusIndicator } from "./JourneyAgentStatusIndicator";
 import { JourneyActivityList } from "./JourneyActivityList";
 import { ActivityConversationContextMenu } from "./ActivityConversationContextMenu";
-import { conversationActivityGroupOf, type JourneyActivityConversationLine, type JourneyListSort } from "../domain/journeyActivity";
+import { activityRowsShown, conversationActivityGroupOf, type JourneyActivityConversationLine, type JourneyListSort } from "../domain/journeyActivity";
 import { conversationDeletionNotice, conversationDeletionPrompt, deletionMovesTheView } from "../domain/conversationDeletion";
-import { deriveJourneyActivityInputs } from "./journeyActivityInputs";
+import { deriveJourneyActivityInputs, type ActivityPersona } from "./journeyActivityInputs";
 import {
   loadApplicationLayout,
   loadJourneyListSort,
@@ -771,7 +772,7 @@ import type { JourneyLanguage } from "../domain/journeyLanguages";
 import { personaOfSubject, personaSubjectKey } from "../domain/conversationSubject";
 import { NewPersonaScreen, PersonaScreen } from "./PersonaScreen";
 import { PersonaDeletionDialog } from "./PersonaDeletionDialog";
-import { PersonaSidebarSection, type PersonaListReading } from "./PersonaSidebarSection";
+import { PersonaAvatar, PersonaSidebarSection, type PersonaListReading } from "./PersonaSidebarSection";
 import { PersonaContextMenu } from "./PersonaContextMenu";
 import { loadPersonaList } from "./personaListStorage";
 import { filterPersonaList, personaListAfterSave, personaListLabel } from "../domain/personaList";
@@ -6284,6 +6285,8 @@ export function App({ model }: AppProps) {
    * because that is where the work is attributed.
    */
   async function navigateToJourneyWorkOwner(owner: Pick<JourneyWorkOwner, "journeyId" | "threadId">) {
+    // CV-015.DS-006.US-1: a way into a persona's conversation leaves the persona's screen for its place.
+    if (personaOfSubject(owner.journeyId)) setOpenPersonaId(null);
     selectJourney(owner.journeyId, "pointer");
     const loaded = journeyCatalogState(conversationCatalogs, owner.journeyId);
     const rootThreadId = resolveJourneyRootThreadId(journeyRootThreadIds, loaded.rootThreadId, owner.journeyId);
@@ -7020,6 +7023,28 @@ export function App({ model }: AppProps) {
     setActivityConversationMenu(null);
     setJourneyTreeMenuOpen(false);
     setJourneyItemMenu({ journeyId, x, y });
+  }
+
+  // CV-015.DS-006.US-1: a persona's row in Activity opens the persona's menu, as its row in the Personas tab does.
+  function openActivityRowMenu(journeyId: string, trigger: HTMLElement, x: number, y: number) {
+    const personaId = personaOfSubject(journeyId);
+    if (!personaId) {
+      openJourneyItemMenu(journeyId, trigger, x, y);
+      return;
+    }
+    personaMenuTriggerRef.current = trigger;
+    setJourneyItemMenu(null);
+    setActivityConversationMenu(null);
+    setJourneyTreeMenuOpen(false);
+    setPersonaMenu({ personaId, x, y });
+  }
+
+  /** The name a row of the sidebar is drawn with: a Journey's, or a persona's as Mirror names it. */
+  function activityRowName(journeyId: string): string {
+    const personaId = personaOfSubject(journeyId);
+    if (!personaId) return findJourneyById(journeyRegistry, journeyId)?.name ?? journeyId;
+    const persona = personaListReading.personas.find((entry) => entry.id === personaId);
+    return persona ? personaListLabel(persona) : personaNames[personaId] ?? personaId;
   }
 
   // CV-017.DS-001.US-1: the folder the form would create, read as the person types. Read only; a late answer
@@ -8432,6 +8457,34 @@ export function App({ model }: AppProps) {
   const personaOpenable = personaListReading.state === "ready"
     ? (personaId: string) => personaListReading.personas.some((persona) => persona.id === personaId)
     : null;
+  // CV-015.DS-006.US-1: the personas Activity reads beside the Journeys, filtered by the sidebar's one search.
+  const activityPersonas: ActivityPersona[] = filterPersonaList(personaListReading.personas, journeySearch).flatMap((persona) => {
+    const key = personaSubjectKey(persona.id);
+    return key ? [{ key, name: personaListLabel(persona) }] : [];
+  });
+  /** CV-015.DS-006 (D2): the one derivation of the sidebar's rows, for the Journeys and the personas a view reads. */
+  function sidebarActivityInputs(journeys: readonly FlattenedJourney[], personas: readonly ActivityPersona[] = []) {
+    return deriveJourneyActivityInputs({
+      journeys,
+      personas,
+      runtimeState: journeyRuntimeState,
+      occupancy: piInvocationOccupancy,
+      rootThreadIdOf: (journeyId) => resolveJourneyRootThreadId(
+        journeyRootThreadIds, journeyCatalogState(conversationCatalogs, journeyId).rootThreadId, journeyId,
+      ),
+      finishedAttention: journeyFinishedAttention,
+      compactingJourneyIds: compactingJourneyIds(compactingConversations),
+      turnOutcomes: journeyTurnOutcomes,
+      turnOutcomeOwners: journeyTurnOutcomeOwners,
+      waitingCountOf: (journeyId) => waitingMessageCount(compactionQueues, journeyId),
+      pinnedJourneyIds: journeyPreferences.pinnedJourneyIds,
+      lastWorkedAtByJourneyId,
+      conversationTitleOf: (journeyId, threadId) => journeyCatalogState(conversationCatalogs, journeyId).entries
+        .find((entry) => entry.kind === "desktop_conversation" && entry.threadId === threadId)?.title,
+      workedConversations,
+      nowMs: relativeTimeNow,
+    });
+  }
 
   return (
     <PersonaOpenerContext.Provider value={openPersona}>
@@ -8679,35 +8732,25 @@ export function App({ model }: AppProps) {
         {activityShown || journeyCardsShown ? (
           <JourneyActivityList
             {...(journeyCardsShown ? { listSort: journeyListSort } : {})}
-            journeys={deriveJourneyActivityInputs({
-              journeys: journeySearch.trim()
+            // CV-015.DS-006.US-1: Activity reads the personas too, and shows those with something to report (D1);
+            // the Journeys tab's list reads the Journeys alone.
+            journeys={activityRowsShown(sidebarActivityInputs(
+              journeySearch.trim()
                 ? searchResults
                 : journeyCardsShown && hideInactiveJourneys
                   ? flattenJourneyRegistry(journeyRegistry).filter((journey) => !isInactiveJourney(journey))
                   : flattenJourneyRegistry(journeyRegistry),
-              runtimeState: journeyRuntimeState,
-              occupancy: piInvocationOccupancy,
-              rootThreadIdOf: (journeyId) => resolveJourneyRootThreadId(
-                journeyRootThreadIds, journeyCatalogState(conversationCatalogs, journeyId).rootThreadId, journeyId,
-              ),
-              finishedAttention: journeyFinishedAttention,
-              compactingJourneyIds: compactingJourneyIds(compactingConversations),
-              turnOutcomes: journeyTurnOutcomes,
-              turnOutcomeOwners: journeyTurnOutcomeOwners,
-              waitingCountOf: (journeyId) => waitingMessageCount(compactionQueues, journeyId),
-              pinnedJourneyIds: journeyPreferences.pinnedJourneyIds,
-              lastWorkedAtByJourneyId,
-              conversationTitleOf: (journeyId, threadId) => journeyCatalogState(conversationCatalogs, journeyId).entries
-                .find((entry) => entry.kind === "desktop_conversation" && entry.threadId === threadId)?.title,
-              workedConversations,
-              nowMs: relativeTimeNow,
-            })}
+              activityShown ? activityPersonas : [],
+            ), relativeTimeNow)}
             selectedJourneyId={selectedJourney}
             selectedThreadId={selectedThreadId}
             relativeTimeNow={relativeTimeNow}
-            renderVisual={(journeyId) => (
-              <JourneyVisualMark journeyId={journeyId} appearance={journeyAppearanceById[journeyId]} fallbackGlyph={journeyVisual(journeyId).icon} className="journey-icon" />
-            )}
+            renderVisual={(journeyId) => {
+              const personaId = personaOfSubject(journeyId);
+              return personaId
+                ? <PersonaAvatar personaId={personaId} {...(personaImages[personaId] ? { image: personaImages[personaId] } : {})} />
+                : <JourneyVisualMark journeyId={journeyId} appearance={journeyAppearanceById[journeyId]} fallbackGlyph={journeyVisual(journeyId).icon} className="journey-icon" />;
+            }}
             accentOf={(journeyId) => journeyVisual(journeyId).accent}
             // The mark still says the state is in a conversation; the conversation's own line leads there.
             renderStatus={(journey) => (
@@ -8726,22 +8769,27 @@ export function App({ model }: AppProps) {
             // conversation drawn under it has its own line, which leads there through CR134's route.
             onSelect={(journey, intent) => {
               if (consumeJourneyDragClick()) return;
-              dispatchConversationSelection({ type: "select_root", journeyId: journey.id });
-              selectJourney(journey.id, intent);
+              // CV-015.DS-006.US-1: a persona's row leads to its own conversation, as its row in the Personas tab does.
+              const personaId = personaOfSubject(journey.id);
+              if (personaId) selectPersonaConversation(personaId);
+              else {
+                dispatchConversationSelection({ type: "select_root", journeyId: journey.id });
+                selectJourney(journey.id, intent);
+              }
               dispatchJourneySearch({ type: "journey_selected", intent });
             }}
             onSelectConversation={(line, intent) => {
               void navigateToJourneyWorkOwner(line);
               dispatchJourneySearch({ type: "journey_selected", intent });
             }}
-            onOpenMenu={openJourneyItemMenu}
+            onOpenMenu={openActivityRowMenu}
             onOpenConversationMenu={(line, trigger, x, y) => {
               activityConversationTriggerRef.current = trigger;
               setJourneyItemMenu(null);
               setActivityConversationMenu({ line, x, y });
             }}
             menuThreadId={activityConversationMenu?.line.threadId}
-            menuJourneyId={journeyItemMenu?.journeyId}
+            menuJourneyId={journeyItemMenu?.journeyId ?? (personaMenu ? personaSubjectKey(personaMenu.personaId) ?? undefined : undefined)}
             pinnedJourneyIds={journeyCardsShown ? [] : journeyPreferences.pinnedJourneyIds}
             onPinnedPointerDown={(event, journeyId) => beginJourneyDrag(event, journeyId, true)}
             onPinnedPointerMove={continueJourneyDrag}
@@ -8754,9 +8802,12 @@ export function App({ model }: AppProps) {
             draggedJourneyId={draggedJourneyId ?? undefined}
             expandedConversationJourneyIds={expandedConversationJourneyIds}
             onToggleConversations={toggleJourneyConversations}
-            renderConversations={(journeyId) => renderJourneyConversations(
-              { id: journeyId, name: findJourneyById(journeyRegistry, journeyId)?.name ?? journeyId }, 0,
-            )}
+            renderConversations={(journeyId) => renderJourneyConversations({ id: journeyId, name: activityRowName(journeyId) }, 0)}
+            // CV-015.DS-005's rule, in Activity too: a persona has conversations beside its own once its desk is set up.
+            conversationsUnavailableTitle={(row) => {
+              const personaId = personaOfSubject(row.id);
+              return personaId && !personaHasDesk(personaDesks[personaId]) ? `Set up ${row.name}'s desk to give it more conversations.` : undefined;
+            }}
             emptyTitle={journeySearch.trim() ? "No Journey matches" : "No Journeys yet"}
             emptyHint={journeySearch.trim() ? "Clear the search to see every Journey." : journeyCardsShown ? "Create one with New Journey." : "Create a Journey from the Journeys view."}
           />
@@ -9027,7 +9078,7 @@ export function App({ model }: AppProps) {
               y={activityConversationMenu.y}
               inMotion={conversationActivityGroupOf(line) === "working"}
               renameDisabled={!entry}
-              unavailableReason="This conversation is not in the Journey's loaded list yet. Open the Journey once."
+              unavailableReason={personaOfSubject(line.journeyId) ? "This conversation is not in the persona's loaded list yet. Open the persona once." : "This conversation is not in the Journey's loaded list yet. Open the Journey once."}
               returnFocusTo={activityConversationTriggerRef.current}
               onOpen={() => { void navigateToJourneyWorkOwner(line); }}
               onRename={() => { if (entry) requestConversationRename(entry, line.journeyId); }}

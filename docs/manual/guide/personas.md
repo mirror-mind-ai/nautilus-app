@@ -30,6 +30,8 @@ covers:
   - src/domain/personaCarry.ts
   - src/app/personaCarryStorage.ts
   - src-tauri/src/persona_carry_state.rs
+  - src/domain/journeyActivity.ts
+  - src/app/journeyActivityInputs.ts
 ---
 
 <!-- Claims that rest on the Mirror Core and not on this repository's code: that a persona's desk path and its briefing are
@@ -56,6 +58,16 @@ Yes. Open the persona's row in the Personas tab with the arrow at its right to s
 conversation** to start one. Each runs at the persona's desk, with the same views, and keeps its own history; the persona's
 continuous conversation stays the row itself, and choosing the row brings you back to it from any of the others. A persona's row carries the same state mark as a Journey's, always at rest for now: it does not yet follow a persona's turn. Rename or delete a conversation from its menu, as in a Journey; deleting asks first,
 waits while the persona is working, and Mirror keeps a backup of your home before it deletes.
+
+## Where do I follow a persona at work?
+
+In **Activity**, as you follow a Journey. When you send a message to a persona the sidebar goes to Activity, and the persona is
+there among the Journeys: under **Working** while its turn runs, with what it is doing and its clock, and under **Need you** when
+the turn ended while you were elsewhere, until you open its answer, or when a turn failed or was interrupted. A turn in one of its
+other conversations shows on that conversation's line under the persona's row, which takes you there. Choosing the row takes you to
+its continuous conversation, and right-clicking it opens the persona's menu. A persona stays in Activity for a day after you last
+worked with it; one with nothing running and nothing worked in the last day is not listed there, so every persona is in the
+Personas tab and only those at work, or worked today, are in Activity.
 
 ## How do I take a conversation to a Journey?
 

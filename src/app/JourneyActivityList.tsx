@@ -52,6 +52,11 @@ type JourneyActivityListProps = {
   onToggleConversations: (journeyId: string) => void;
   /** CR365: every conversation of an open row, drawn as the Journeys view draws it. */
   renderConversations: (journeyId: string) => ReactNode;
+  /**
+   * CV-015.DS-006: why a row has no conversations to open, which shuts its disclosure with that hint (a persona whose
+   * desk is not set up, as in the Personas tab); undefined when it has.
+   */
+  conversationsUnavailableTitle?: (journey: JourneyActivityInput) => string | undefined;
   /** CR366: a pinned row can be dragged within the pin order, as the Pinned view's cards were. */
   onPinnedPointerDown?: (event: PointerEvent<HTMLElement>, journeyId: string) => void;
   onPinnedPointerMove?: (event: PointerEvent<HTMLElement>) => void;
@@ -89,7 +94,7 @@ const selectionIntentOf = (key: string): SelectionIntent | undefined => (
 export const JourneyActivityList = memo(function JourneyActivityList({
   journeys, pinnedJourneyIds = [], listSort, selectedJourneyId, selectedThreadId, relativeTimeNow, renderVisual, accentOf, renderStatus, renderConversationStatus,
   onSelect, onSelectConversation, onOpenMenu, onOpenConversationMenu, menuThreadId, menuJourneyId,
-  expandedConversationJourneyIds, onToggleConversations, renderConversations,
+  expandedConversationJourneyIds, onToggleConversations, renderConversations, conversationsUnavailableTitle,
   onPinnedPointerDown, onPinnedPointerMove, onPinnedPointerUp, onPinnedPointerCancel, onPinnedLostPointerCapture,
   pinnedDropClassOf, draggedJourneyId, emptyTitle, emptyHint,
 }: JourneyActivityListProps) {
@@ -133,11 +138,12 @@ export const JourneyActivityList = memo(function JourneyActivityList({
               ? journey.inside ? undefined : activityElapsedLabel(journey.startedAt, now)
               : activityAgoLabel(journey.lastWorkedAt, relativeTimeNow);
             const selected = journey.id === selectedJourneyId;
-            const conversationsExpanded = expandedConversationJourneyIds.has(journey.id);
+            const conversationsUnavailable = conversationsUnavailableTitle?.(journey);
+            const conversationsExpanded = !conversationsUnavailable && expandedConversationJourneyIds.has(journey.id);
             return (
               <Fragment key={journey.id}>
                 <div
-                  className={`journey-activity-row is-${state} accent-${accentOf(journey.id)} ${selected ? "selected" : ""} ${journey.pinned ? "is-pinned" : ""}${journey.inside ? " has-conversation-state" : ""}${conversationsExpanded ? " conversations-expanded" : ""}${pinnedRow ? ` ${pinnedDropClassOf?.(journey.id) ?? ""}${draggedJourneyId === journey.id ? " is-dragging" : ""}` : ""}`}
+                  className={`journey-activity-row is-${state} accent-${accentOf(journey.id)} ${selected ? "selected" : ""} ${journey.pinned ? "is-pinned" : ""}${journey.inside ? " has-conversation-state" : ""}${conversationsExpanded ? " conversations-expanded" : ""}${pinnedRow ? ` ${pinnedDropClassOf?.(journey.id) ?? ""}${draggedJourneyId === journey.id ? " is-dragging" : ""}` : ""}${journey.persona ? " is-persona" : ""}`}
                   role="button"
                   tabIndex={0}
                   data-journey-id={journey.id}
@@ -187,6 +193,7 @@ export const JourneyActivityList = memo(function JourneyActivityList({
                   <button
                     className="journey-conversation-toggle"
                     type="button"
+                    disabled={conversationsUnavailable !== undefined}
                     onClick={(event) => {
                       event.stopPropagation();
                       onToggleConversations(journey.id);
@@ -197,7 +204,7 @@ export const JourneyActivityList = memo(function JourneyActivityList({
                     }}
                     aria-label={`${conversationsExpanded ? "Collapse" : "Expand"} conversations for ${journey.name}`}
                     aria-expanded={conversationsExpanded}
-                    title={`${conversationsExpanded ? "Collapse" : "Expand"} conversations`}
+                    title={conversationsUnavailable ?? `${conversationsExpanded ? "Collapse" : "Expand"} conversations`}
                   >
                     <span aria-hidden="true">{conversationsExpanded ? "⌃" : "⌄"}</span>
                   </button>

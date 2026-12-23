@@ -39,6 +39,8 @@ export type JourneyActivityInput = {
   context?: string;
   /** CR301: the conversations drawn under the row, as `activityConversationsOf` chooses them. */
   conversations?: JourneyActivityConversationLine[];
+  /** CV-015.DS-006: the row is a persona's, whose `id` is its subject key. A Journey's row has no such key. */
+  persona?: true;
 };
 
 /** CR134's work owner, kept structural like the status, plus the conversation's title. */
@@ -78,6 +80,22 @@ export function activityGroupOf(journey: JourneyActivityInput): Exclude<JourneyA
   if (journey.status === "working" || journey.status === "finishing") return "working";
   if (journey.waitingCount > 0) return "needs_you";
   return statusGroupOf(journey.status, journey.answerSeen);
+}
+
+/**
+ * CV-015.DS-006 (D1, the Navigator's choice): a persona is in Activity when it has something to report: a
+ * turn running or ended and waiting for the person, a message held, or work in the last day, in its own
+ * conversation or in another. A Journey is always there; a dozen personas at rest would bury them.
+ */
+export function personaHasActivityToReport(row: JourneyActivityInput, nowMs: number): boolean {
+  if (activityGroupOf(row) !== "idle") return true;
+  if ((row.conversations?.length ?? 0) > 0) return true;
+  return nowMs - time(row.lastWorkedAt) < ACTIVITY_CONVERSATION_WINDOW_MS;
+}
+
+/** Every Journey's row, and the persona's rows that have something to report (D1). */
+export function activityRowsShown(rows: readonly JourneyActivityInput[], nowMs: number): JourneyActivityInput[] {
+  return rows.filter((row) => !row.persona || personaHasActivityToReport(row, nowMs));
 }
 
 /** A conversation's line reads its state as a row does; a queue belongs to the Journey, not to it. */

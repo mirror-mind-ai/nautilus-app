@@ -11217,6 +11217,13 @@ body.is-resizing-sidebar .app-shell { transition: none; }
   outline: none;
 }
 
+/* CV-015.DS-006: a persona whose desk is not set up has no conversations beside its own, in Activity as in
+   the Personas tab, so its disclosure is shown and cannot be used. */
+.journey-activity-row .journey-conversation-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 /* Light Journey Conversation expansion contrast contract. */
 :is(
   .app-shell[data-application-theme="daylight"],
