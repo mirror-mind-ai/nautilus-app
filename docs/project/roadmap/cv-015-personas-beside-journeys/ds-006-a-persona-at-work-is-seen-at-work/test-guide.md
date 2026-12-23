@@ -54,4 +54,23 @@ Journey's row changes. If a step fails, the steps after it that depend on it (4 
 
 ## Validation Evidence
 
-Not run yet.
+**Validation, 2026-12-23.** The Navigator ran the guide step by step in the dev app from the worktree, bound to
+`~/Mirror Homes/cv017-ds002` (Coach and Strategist with desks, the Writer and the Researcher without). The steps passed as
+follows, and each finding the run made was fixed test first on the branch before the step was repeated.
+
+| Steps | Result |
+|---|---|
+| 1 to 5 | Passed: no persona in Activity at the start; the Strategist under Working with its mark, and the same mark in the Personas tab; under Need you with Ready when its turn ended elsewhere; opening its answer cleared Ready |
+| 6 | Passed after a fix: the conversation's line showed no Ready in the full list opened by the row's arrow, because that list marked only work in motion (CR143). The full list now says Ready, Failed or Interrupted (`148b2bca`) |
+| 7, 9, 10 | Passed: the persona's menu on its row in Activity; the Writer, with nothing to report, not in Activity; the Strategist and its conversation still in Activity after a relaunch |
+| 8 | Passed after a fix: the interrupted Coach stayed Idle, in Activity and in its header, because a persona's turn journal was never read; it is now read for the personas worked with, the open one and those at work (`d90fae27`) |
+| 11, 12 | Passed after a decision: the collapsed rail answered a different question on each tab, so the Navigator chose one rail on every tab, the alive personas first and then the Journeys' tiles (`b73345fe`, D7 revised). Step 11 repeated and passed on the three tabs; the Journeys' tiles show on each |
+| 13 | Passed: a Journey went to Working, to Need you with Ready, and the mark cleared on opening, as before |
+
+Two more findings on the way, built test first: a persona's header said "Active journey", now "Active Persona"
+(`063ae8cf`); a persona with a desk and no continuous conversation was told "This Journey has not started" and offered
+"Start this Journey", now "Start conversation" in its own words (`d991296e`).
+
+**Reservation.** The Navigator reported once that the collapsed rail showed no Journey tiles on Activity and on Journeys.
+The agent did not find the cause in the code (no rule hides the list when collapsed, and the home's preferences hold eight
+recent Journeys); it did not recur once the rail became one. It is recorded here, not explained.
