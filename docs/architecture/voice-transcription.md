@@ -68,8 +68,10 @@ The voice manifest is independent from the self-update manifest. Updating the ap
 The frontend never sends paths, executable names or arguments. The argument vector is fixed:
 
 ```text
---model <current model> --file <temp wav> --language <auto|xx> --no-timestamps --no-prints
+--model <current model> --file <temp wav> --language <auto|xx> --no-timestamps --no-prints [--threads <n>] [--audio-ctx <n>]
 ```
+
+`--audio-ctx` sizes the encoder's window to a recording shorter than 28 s. `--threads` is set only on Windows with a component newer than 1.8.3: half the processors, never below whisper-cli's own default of min(4, processors) and never above 8. On a 16-processor laptop the Windows component built from whisper.cpp 1.9.6 with 8 threads waited 6.5–7.9 s for a 20 s recording and 17.9–22.0 s for a 45 s one, where 1.8.3 with its default 4 waited 9.9–12.6 s and 27.3–55.3 s. The transcripts were close, not identical: 0 of 18, 1 of 36, 4 of 81 and 5 of 156 words differed on recordings of 8, 20, 45 and 90 s. On 1.8.3, 8 threads were at times slower than 4, and macOS was not measured, so both keep the default.
 
 ## Model choice
 
