@@ -2,7 +2,7 @@
 
 # CV-015.DS-005 - Specific Conversations and Carrying the Thread
 
-**Status:** 🟡 Planned: proposed on 2026-12-22, waiting for the Navigator's approval
+**Status:** 🔵 In progress: approved on 2026-12-22; the app's stories TS-3, US-1, US-2 and US-3 are built on `cv-015-ds-005-specific-conversations`, and TS-1 (the Core) waits for its authorization in `mirror-core`
 
 Pulled on 2026-12-22 at the Navigator's word ("Vamos planejar a DS-005 e, junto, o pedido da C10 ao Core"), the same day
 DS-004 closed `done`, with the persona's Memory taken in as a story ("vamos tratar Memory como história da DS-005").
@@ -25,10 +25,10 @@ The persona's Memory shows what Mirror has learned with it, in any Journey. A Jo
 |------|-------|------|---------|--------|
 | [CV-015.DS-005.TS-1](cv-015-ds-005-ts-1-the-core-deletes-and-inspects-a-held-conversation/index.md) | The Core Deletes and Inspects a Held Conversation | Technical Story (Core) | `deleteConversation` deletes a Conversation held to a named persona behind the same backup, and `inspectConversation` says which persona holds a Conversation (C10) | 🟡 Planned |
 | [CV-015.DS-005.TS-2](cv-015-ds-005-ts-2-the-dev-pin-follows-the-cores-c10-branch/index.md) | The Dev Pin Follows the Core's C10 Branch | Technical Story | The worktree embeds TS-1's branch through the dev pin, and every suite and the real-host tests pass on it | 🟡 Planned |
-| [CV-015.DS-005.TS-3](cv-015-ds-005-ts-3-a-journeys-conversations-stay-as-they-are/index.md) | A Journey's Conversations Stay as They Are | Technical Story | Tests pin a Journey's conversation calls, creation, deletion and handoff before any change, and fence persona keys and carried sources after | 🟡 Planned |
-| [CV-015.DS-005.US-1](cv-015-ds-005-us-1-more-than-one-conversation-with-a-persona/index.md) | More Than One Conversation With a Persona | User Story | Under a persona's row, ＋ opens a conversation at its desk; it is renamed and deleted as a Journey's is | 🟡 Planned |
-| [CV-015.DS-005.US-2](cv-015-ds-005-us-2-carry-a-thread-into-a-journey/index.md) | Carry a Thread Into a Journey | User Story | Carry to a Journey… prepares a new or existing conversation of the chosen Journey that leads back to the persona's, and the persona's journal records the passage | 🟡 Planned |
-| [CV-015.DS-005.US-3](cv-015-ds-005-us-3-see-what-mirror-learned-with-a-persona/index.md) | See What Mirror Learned With a Persona | User Story | The persona's Memory lists what Mirror keeps with it, each memory with its Journey and its way back, those from its desk marked | 🟡 Planned |
+| [CV-015.DS-005.TS-3](cv-015-ds-005-ts-3-a-journeys-conversations-stay-as-they-are/index.md) | A Journey's Conversations Stay as They Are | Technical Story | Tests pin a Journey's conversation calls, creation, deletion and handoff before any change, and fence persona keys and carried sources after | 🟠 Implemented |
+| [CV-015.DS-005.US-1](cv-015-ds-005-us-1-more-than-one-conversation-with-a-persona/index.md) | More Than One Conversation With a Persona | User Story | Under a persona's row, ＋ opens a conversation at its desk; it is renamed and deleted as a Journey's is | 🟠 Implemented |
+| [CV-015.DS-005.US-2](cv-015-ds-005-us-2-carry-a-thread-into-a-journey/index.md) | Carry a Thread Into a Journey | User Story | Carry to a Journey… prepares a new or existing conversation of the chosen Journey that leads back to the persona's, and the persona's journal records the passage | 🟠 Implemented |
+| [CV-015.DS-005.US-3](cv-015-ds-005-us-3-see-what-mirror-learned-with-a-persona/index.md) | See What Mirror Learned With a Persona | User Story | The persona's Memory lists what Mirror keeps with it, each memory with its Journey and its way back, those from its desk marked | 🟠 Implemented |
 
 ## Order
 

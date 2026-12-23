@@ -2,7 +2,7 @@
 
 # CV-015.DS-005.TS-2 - The Dev Pin Follows the Core's C10 Branch
 
-**Status:** 🟡 Planned: proposed on 2026-12-22 with the DS's plan, waiting for the Navigator's approval
+**Status:** 🟡 Planned: waits for TS-1's commit
 **Type:** Technical Story
 
 ---

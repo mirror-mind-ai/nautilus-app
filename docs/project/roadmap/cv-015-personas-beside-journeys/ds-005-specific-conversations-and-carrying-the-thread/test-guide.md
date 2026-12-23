@@ -62,4 +62,25 @@ one through the Core's command line with the home named explicitly, and the comm
 
 ## Evidence
 
-Nothing yet: the plan waits for the Navigator's approval.
+**Baseline, 2026-12-22, before any change** (branch cut from `main` at `83f1b8f5`, clean environment, throwaway
+`HOME`): tsc clean; vitest 521 files, 4,620 passed and 11 skipped; cargo 781 passed and 25 ignored.
+
+**After the app's stories, 2026-12-22** (branch `cv-015-ds-005-specific-conversations` at `165adc70`, same
+environment): tsc clean; vitest 525 files, 4,648 passed and 11 skipped; `vite build` built; cargo 792 passed and 25
+ignored (the four warnings are older, none in a file this story touched); `manual:translations` 0 pairs behind.
+
+| Commit | Story |
+|--------|-------|
+| `22a0133a` | TS-3, the pins written before any change |
+| `5619c55a`, `971702b5` | US-3, the persona's Memory (`listPersonaMemories` in the host, its command, the view) and the command census |
+| `f6b315f6` | US-1, a persona's row opens on its conversations; creation lifted from DS-001's fence; deletion by persona |
+| `8edb9c4e` | US-2, Carry to a Journey… into a new or existing conversation, the way back, the passage; and US-1's holder check |
+| `165adc70` | TS-3, the fences after the stories |
+
+The runtime of the worktree was materialized again (`node scripts/mirror_host_pin.mjs materialize --replace`) for the
+host's new call; the private alpha preflight passes on it.
+
+**Not run yet, and why.** The real-host tests and the Navigator's steps need the Core's C10 in the dev pin (TS-1, then
+TS-2): without C10a the Core refuses a deletion by persona, and without C10b a persona's specific conversation cannot be
+confirmed after it is made, nor a carried source checked. US-3 (Memory) and the Journey's step 12 need nothing of the
+Core. The app has not been seen running in this story.

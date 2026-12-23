@@ -60,6 +60,10 @@ Then personaId is strategist, null and null, and every other field is as today
 - **C10b:** carrying a persona's conversation into a Journey checks that the Core names that persona as the holder of the
   source Conversation, beside the app's own check against the persona's thread, before the new conversation is created.
   The new conversation's agent then recalls the source by id, which the Core's recall already allows.
+- **C10b, found while building (2026-12-22):** a persona's own specific conversation is checked by its holder too. After
+  the app provisions a conversation, and after it resets one, it confirms the Mirror Conversation it was given; a
+  Journey's is confirmed in the Journey's catalog, which refuses a persona's key, so a persona's is confirmed by
+  `inspectConversation` naming the persona. Without C10b no specific conversation of a persona can be created.
 
 ## A finding beside the request
 

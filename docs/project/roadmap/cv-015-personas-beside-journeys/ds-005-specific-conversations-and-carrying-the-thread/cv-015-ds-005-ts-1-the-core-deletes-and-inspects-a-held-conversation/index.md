@@ -2,7 +2,7 @@
 
 # CV-015.DS-005.TS-1 - The Core Deletes and Inspects a Held Conversation
 
-**Status:** 🟡 Planned: proposed on 2026-12-22 with the DS's plan, waiting for the Navigator's approval
+**Status:** 🟡 Planned: approved with the DS's plan; waits for its authorization in `mirror-core`
 **Type:** Technical Story (Core)
 
 ---

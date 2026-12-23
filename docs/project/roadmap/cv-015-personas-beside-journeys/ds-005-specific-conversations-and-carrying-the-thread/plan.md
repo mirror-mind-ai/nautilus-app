@@ -5,9 +5,11 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** proposed on 2026-12-22, waiting for the Navigator's approval. The six stories are traceable work packages of
-this one plan; the Navigator validates at the end of the story, not after each one. The Core part (TS-1) is its own act,
-authorized in the Journey `mirror-core`.
+**Status:** approved by the Navigator on 2026-12-22 ("Aprovo o plano da DS-005 com a mudança. Pode implementar."), with
+the option of carrying into a conversation already in the Journey. The app's stories TS-3, US-1, US-2 and US-3 are built
+on the branch `cv-015-ds-005-specific-conversations`; TS-1 (the Core) waits for its authorization in `mirror-core`, and
+TS-2 for TS-1's commit. The six stories are traceable work packages of this one plan; the Navigator validates at the end
+of the story, not after each one.
 
 ## Delivery Story
 
@@ -330,6 +332,23 @@ production home; any step would write outside the rehearsal home or the worktree
 from D3, D4 or D5 in a way the app would have to follow; a Journey's handoff prompt or its catalog calls cannot stay as
 they are; a specific conversation cannot run at the desk without touching the continuous one's thread; or the scope no
 longer fits what is found.
+
+## What Building Changed
+
+Recorded on 2026-12-22, for the Navigator to see before validation.
+
+- **The persona's Memory is drawn by the Journey's Memory panel** (CR402's band, board and detail), as D9's words say,
+  not as the flat list of cards the mockup's frame E drew. The Journey a memory belongs to, `No Journey` and `At the
+  desk` are tags in the open memory, where a Journey's shows the persona's name; the bar's lede reads `What Mirror
+  learned with Strategist, in any Journey.` above the panel's own line. The empty words follow the Journey's on how
+  Mirror learns: `Nothing learned with Strategist yet. Mirror learns from conversations after they rest.`
+- **C10b is needed by US-1 too.** The app confirms each conversation it provisions or resets through the Journey's
+  catalog, which refuses a persona's key; a persona's is now confirmed by `inspectConversation` naming its holder. So a
+  persona's specific conversation cannot be created until TS-1 is in the dev pin. The request records it.
+- **In motion means the Journey at work.** A carry into a conversation already there is refused while any turn of that
+  Journey runs, as a deletion is, with the appendix's words.
+- **A persona's disclosure is remembered for the session.** It is the Journey's expansion under the persona's key; the
+  Journey preferences keep only registered Journeys, so it is not restored after a relaunch.
 
 ## Approval Gate
 

@@ -2,7 +2,7 @@
 
 # CV-015.DS-005.US-1 - More Than One Conversation With a Persona
 
-**Status:** 🟡 Planned: proposed on 2026-12-22 with the DS's plan, waiting for the Navigator's approval
+**Status:** 🟠 Implemented on 2026-12-22 on the app's side: `f6b315f6`, with the holder check in `8edb9c4e`; creating and deleting wait for TS-1 (C10a, C10b) in the dev pin
 **Type:** User Story
 
 ---
