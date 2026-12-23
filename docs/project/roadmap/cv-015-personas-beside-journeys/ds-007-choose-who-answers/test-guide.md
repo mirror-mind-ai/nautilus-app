@@ -16,9 +16,10 @@ The two never run at the same time.
 | Story | What its tests hold |
 |---|---|
 | TS-3 | Written first and green before any change: a Journey's turn starts with exactly `prompt`, `config` and `runAuthority`; one Rust path asks the doorman, with what was typed; a steer never does; the host passes the request through untouched; waiting messages are text and leave as one turn |
+| US-2 | The @ is read at the start of a word, by id or a name without spaces, letter case aside; an e-mail, an unknown name and a name with spaces stay text; the last @ counts; the list opens at an @ word and writes `@<id>`; the @ wins over the button for its message and is text in a persona's place; the textarea hands the list its keys and reports the caret; the list is never open on a steer, which says so |
 | US-1 | `context_request` names `namedPersona` for a Journey only when chosen, and never beside `personaId`; the turn command refuses anything but a persona's id; the choice is kept per conversation in `persona-choices.v1.json`, bounded and never through a symlink, and lets go of a persona that is gone; the waiting queue keeps the persona of the last message sent with one, in the draft store's 1.2.0 only while one exists; the button's two states, its words and the list's entries; the turn names the queue's persona, then the conversation's, and nothing in a persona's place |
 
-Run on 2026-12-23 at `9a5214df`: vitest 546 files, 4745 tests passed (11 skipped); cargo 803 passed (26 ignored); `tsc` clean;
+Run on 2026-12-23 at `9a5214df`: vitest 546 files, 4745 tests passed (11 skipped); cargo 803 passed (26 ignored); `tsc` clean. At `d372b5b3` (US-2, no Rust change): vitest 548 files, 4758 passed (11 skipped), `tsc` clean;
 `npm run manual:translations` reports nothing behind.
 
 ## What Can Be Seen Before the Core's C11
@@ -49,3 +50,18 @@ cd ~/.cache/nautilus-cv015 && npm run tauri:dev
    `<Persona> is no longer a persona.`
 7. Open a persona's own place: there is no button under its composer.
 8. In a light theme (Daylight, Mist or Parchment), the chip's name and × and the list are readable.
+
+## Manual Validation (US-2)
+
+In the same dev app, in a Journey's conversation:
+
+1. Type `@`. The personas open over the composer; type `co`, and the list narrows. The arrows move, Enter or Tab writes
+   `@coach ` in the text, Escape closes the list and keeps the text.
+2. Send `@coach what do you think of this?`: the Coach answers that message (needs TS-2); the next message follows the button.
+3. With the Strategist fixed on the button, send a message with `@coach`: the Coach answers it, and the next is the Strategist's
+   (needs TS-2).
+4. Send `write to voce@gmail.com` and `@someone said so`: no list stays open, and Mirror chooses (or the button's persona).
+5. Type `@coach and then @writer`: the Writer answers (needs TS-2).
+6. During a turn, write a correction with `@coach`: no list opens, and the composer reads `A steer goes to the persona already
+   answering.`
+7. In a persona's own place, `@` opens nothing.
