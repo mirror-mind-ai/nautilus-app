@@ -6,7 +6,7 @@
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
 **Status:** approved by the Navigator on 2026-12-23 with D1 as proposed ("Aprovo o plano da DS-006 com D1 como proposto. Pode implementar a DS completa."). Built on 2026-12-23 on branch `cv-015-ds-006-a-persona-at-work`
-(TS-1 `940f0c5b`, US-1 `b04c79a0`, US-2 `f557a5d6`, US-3 `7d7ddba6`), waiting for the Navigator's validation.
+(TS-1 `940f0c5b`, US-1 `b04c79a0`, US-2 `f557a5d6`, US-3 `7d7ddba6`, then five fixes the validation found, the last `b73345fe`), validated by the Navigator the same day and merged into `main` as `fb14e33c`, closed `done`.
 
 ## Delivery Story
 
