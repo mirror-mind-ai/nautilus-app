@@ -18,6 +18,23 @@ import { isActivePiInvocationLease, type PiInvocationOccupancyState } from "./pi
 /** CV-015.DS-006: a persona as Activity reads it: its subject key, under which its turns' state is kept, and its name. */
 export type ActivityPersona = { key: string; name: string };
 
+/**
+ * CV-015.DS-006: the personas whose turn journals are read for how their turns ended (interrupted, failed). A Journey's
+ * is read when the sidebar shows it; a persona is not in the Journeys' list, so it is read when someone has worked with
+ * it, when it is the open place, or when the runtime holds a turn of it, which keeps the cost to those, not to every
+ * persona Mirror lists.
+ */
+export function personaOutcomeSubjects(input: {
+  personaKeys: readonly string[];
+  lastWorkedAtByJourneyId: Readonly<Record<string, string | undefined>>;
+  selectedJourney: string;
+  runtimeKeys: readonly string[];
+}): string[] {
+  return input.personaKeys.filter((key) => (
+    input.lastWorkedAtByJourneyId[key] !== undefined || key === input.selectedJourney || input.runtimeKeys.includes(key)
+  ));
+}
+
 /** What a row is about: a Journey, with its parents as context, or a persona (D2: one derivation for both). */
 type ActivitySubject = { id: string; name: string; context?: string; persona?: true };
 

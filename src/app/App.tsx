@@ -694,7 +694,7 @@ import { JourneyActivityList } from "./JourneyActivityList";
 import { ActivityConversationContextMenu } from "./ActivityConversationContextMenu";
 import { activityRowsShown, conversationActivityGroupOf, type JourneyActivityConversationLine, type JourneyListSort } from "../domain/journeyActivity";
 import { conversationDeletionNotice, conversationDeletionPrompt, deletionMovesTheView } from "../domain/conversationDeletion";
-import { deriveJourneyActivityInputs, type ActivityPersona } from "./journeyActivityInputs";
+import { deriveJourneyActivityInputs, personaOutcomeSubjects, type ActivityPersona } from "./journeyActivityInputs";
 import {
   loadApplicationLayout,
   loadJourneyListSort,
@@ -1719,8 +1719,18 @@ export function App({ model }: AppProps) {
    * leaves `running`, the key changes, and that Journey's outcome is re-read. The cost is one
    * `list_turn_journal` per Journey on screen — pinned, active and recent — not per Journey known.
    */
-  const sidebarOutcomeKey = visibleSidebarJourneys
-    .map((journey) => `${journey.id}:${selectJourneyRuntimeOwnerPhase(journeyRuntimeState, journey.id)?.phase ?? "-"}`)
+  // CV-015.DS-006: a persona's journal is read too, or its interrupted and failed turns would never be known.
+  const outcomePersonas = personaOutcomeSubjects({
+    personaKeys: personaListReading.personas.flatMap((persona) => personaSubjectKey(persona.id) ?? []),
+    lastWorkedAtByJourneyId,
+    selectedJourney,
+    runtimeKeys: personaListReading.personas.flatMap((persona) => {
+      const key = personaSubjectKey(persona.id);
+      return key && selectJourneyRuntimeOwnerPhase(journeyRuntimeState, key) ? [key] : [];
+    }),
+  });
+  const sidebarOutcomeKey = [...visibleSidebarJourneys.map((journey) => journey.id), ...outcomePersonas]
+    .map((id) => `${id}:${selectJourneyRuntimeOwnerPhase(journeyRuntimeState, id)?.phase ?? "-"}`)
     .join("|");
   const [journeyTurnOutcomes, setJourneyTurnOutcomes] = useState<Record<string, JourneyTurnOutcome | undefined>>({});
   // Which conversation each of those outcomes is about, for the Activity view to lead there.
