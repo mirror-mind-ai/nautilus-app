@@ -5,7 +5,7 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** 🔵 In progress. Approved by the Navigator on 2026-12-23 with D1 to D8 as proposed ("Aprovo o plano da DS-007 com D1 a D8 como propostos. Pode começar pela TS-3 no app."). TS-3's pins are written on the branch `cv-015-ds-007-choose-who-answers` (worktree `~/.cache/nautilus-cv015`, cut from `main` at `da702c56`) as `98d9ee0c`; their findings are below, and one of them asks the Navigator to settle D5.
+**Status:** 🔵 In progress. Approved by the Navigator on 2026-12-23 with D1 to D8 as proposed ("Aprovo o plano da DS-007 com D1 a D8 como propostos. Pode começar pela TS-3 no app."). TS-3's pins are written on the branch `cv-015-ds-007-choose-who-answers` (worktree `~/.cache/nautilus-cv015`, cut from `main` at `da702c56`) as `98d9ee0c`; their findings are below, and the two points they raised (D4's token text, D5's joined turn) were settled by the Navigator the same day. US-1 started on the Navigator's word ("Pode seguir para a US-1"); the Core's C10 ignores a field it does not know, so US-1 is built and tested before C11, and its effect on a real turn waits for TS-1 and TS-2.
 
 ## Delivery Story
 
@@ -87,14 +87,18 @@ The choice is the app's: the Core is told per turn and keeps nothing between tur
 
 **D4. The `@`.** `@` at the start of a word followed by a persona's id or its name without spaces, letter case aside, names
 that persona for the turn it is sent in. Typing `@` opens the same list at the caret; choosing inserts a resolved token
-(the persona's name, drawn as a chip in the composer), which is how a name with spaces is named. An `@` inside a word
+written as `@<id>` (`@ai-engineer`) and drawn as the persona's name, so a message that returns to the composer reads
+back and resolves again (settled on the Navigator's word on 2026-12-23, after TS-3); a name with spaces is named that way. An `@` inside a word
 (`voce@gmail.com`) or followed by no persona stays text. One persona per turn: a second `@` replaces the first, and the
 token shows it. The text reaches the model as written. The `@` wins over the button for that turn only; the button is
 untouched.
 
-**D5. Messages that wait.** A message that waits (for a compaction, CR259, or any other queue TS-3 finds) carries the
-persona resolved when it was sent; the stored shape changes from a string to `{ text, persona }`, an old string read as
-Mirror choosing. A persona deleted before the message leaves: the app refuses to send it as is, keeps it, and says why.
+**D5. Messages that wait.** Revised on the Navigator's word on 2026-12-23, after TS-3 ("a persona do turno juntado é a
+da última mensagem que trouxe uma"). The messages waiting for a compaction (CR259, the only queue before a turn) leave as
+one turn, so the queue keeps one persona: the persona of the last message that was sent with one (by the button or an
+`@`); a message sent with Mirror choosing does not clear it. It is kept beside the queue in the composer store, and a store
+with none keeps today's shape. A persona deleted before the queue leaves: the app holds the queue, drops its persona and
+says why; sent again, it goes with the button as it is then.
 
 **D6. Where the button is not.** In a persona's place (its continuous or a specific conversation) the persona is already
 held, so the button is not drawn and `@` stays text. A steering message goes into a turn already answering: `@` there stays
@@ -129,12 +133,12 @@ alone) and for a persona (`personaId` alone).
   turn fails goes back to the composer as text (the unsent draft notice) and is resolved again when sent.
 - **The waiting messages leave as one turn.** `queueContent` joins them, written with no answer between them, into one
   prompt (CR259's reason: one intention). D5 said each message carries its persona; joined, two messages could carry two.
-  **Proposed for the Navigator:** the joined turn takes the persona of the last message that left with one, as D4's second
+  **Settled by the Navigator (D5 revised):** the joined turn takes the persona of the last message that left with one, as D4's second
   `@` replaces the first; the queue keeps one persona, replaced at each message, not one per message; and the composer's
-  waiting list shows it. Not built until settled.
+  waiting list shows it.
 - **A token's text.** A message that returns to the composer is plain text, so an `@` token inserted from the list should
   be written as `@<id>` (`@ai-engineer`), which reads back and resolves again, and drawn as the persona's name.
-  **Proposed for the Navigator** with D4, to settle before US-2.
+  **Settled by the Navigator** with D4.
 
 ## Implementation Approach
 

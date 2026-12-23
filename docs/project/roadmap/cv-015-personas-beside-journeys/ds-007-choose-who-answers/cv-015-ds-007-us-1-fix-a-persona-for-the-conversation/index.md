@@ -2,7 +2,7 @@
 
 # CV-015.DS-007.US-1 - Fix a Persona for the Conversation
 
-**Status:** 🟡 Planned
+**Status:** 🔵 In progress: started on 2026-12-23; its effect on a real turn waits for TS-1 and TS-2
 **Type:** User Story
 
 ---
