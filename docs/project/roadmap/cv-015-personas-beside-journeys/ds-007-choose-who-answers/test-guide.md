@@ -51,8 +51,9 @@ cd ~/.cache/nautilus-cv015 && npm run tauri:dev
 7. Open a persona's own place: there is no button under its composer.
 8. In a light theme (Daylight, Mist or Parchment), the chip's name and × and the list are readable.
 
-**Result (2026-12-23):** the Navigator ran steps 1, 2 and 4 to 8 in the dev app on the rehearsal home: all passed ("passos 1,
-2 e 4 a 8 tudo ok"). Step 3 waits for TS-2.
+**Result (2026-12-23):** the Navigator ran US-1's steps 1, 2 and 4 to 8 in the dev app on the rehearsal home: all passed. For
+US-2, steps 1, 4, 6 and 7 passed (the list, its keys, the line above the composer, Esc, and no list in a persona's place). Steps
+2, 3 and 5 wait for TS-1 and TS-2.
 
 ## Manual Validation (US-2)
 
