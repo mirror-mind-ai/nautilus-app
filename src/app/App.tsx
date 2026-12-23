@@ -7487,8 +7487,13 @@ export function App({ model }: AppProps) {
       selectPersonaConversation(target.personaId);
       // CV-015.DS-005.US-3: one of the persona's specific conversations, when that one held the memory.
       const key = personaSubjectKey(target.personaId);
-      if (key && target.conversationId) dispatchConversationSelection({ type: "select_desktop", journeyId: key, conversationId: target.conversationId });
-      else if (key) dispatchConversationSelection({ type: "select_root", journeyId: key });
+      if (key && target.conversationId) {
+        dispatchConversationSelection({ type: "select_desktop", journeyId: key, conversationId: target.conversationId });
+        // A specific conversation is shown selected in its list, so the list is open.
+        dispatchConversationExpansion({ type: "expand", journeyId: key });
+      } else if (key) dispatchConversationSelection({ type: "select_root", journeyId: key });
+      // The sidebar follows to where the conversation lives; the saved choice of tab is left as it was (CR290).
+      setSidebarView("personas");
       showConversation();
       return;
     }
@@ -7516,6 +7521,7 @@ export function App({ model }: AppProps) {
     }
     const { journeyId, mirrorConversationId } = target;
     selectJourney(journeyId, "pointer");
+    setSidebarView("journeys");
     showConversation();
     // Read only, as CR133 reads a Journey it does not disclose: its thread and its own catalog, never its list.
     let found: MemoryConversationTarget | undefined;
