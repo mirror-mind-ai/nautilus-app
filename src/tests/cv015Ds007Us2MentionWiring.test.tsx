@@ -1,0 +1,59 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { PersonaMentionList } from "../app/PersonaMentionList";
+import type { PersonaListEntry } from "../domain/personaList";
+import appSource from "../app/App.tsx?raw";
+import inputSource from "../app/ComposerDraftInput.tsx?raw";
+
+// CV-015.DS-007.US-2: the list an @ opens over the composer, the keys it takes from the textarea,
+// and the persona the @ names when the message is sent or waits.
+
+const personas: PersonaListEntry[] = [
+  { id: "coach", name: "Coach", description: "Practice and rhythm" },
+  { id: "software-engineer", name: "Software Engineer", description: null },
+];
+
+describe("CV-015.DS-007.US-2: the list at the @", () => {
+  it("offers each persona with the @ it writes, the active one marked", () => {
+    const html = renderToStaticMarkup(
+      <PersonaMentionList options={personas} images={{}} activeIndex={1} onActive={vi.fn()} onChoose={vi.fn()} />,
+    );
+    expect(html).toContain('role="listbox"');
+    expect(html).toContain('aria-label="Name a persona for this message"');
+    expect(html.match(/role="option"/g)).toHaveLength(2);
+    expect(html).toContain("Coach");
+    expect(html).toContain("@software-engineer");
+    expect(html).toMatch(/class="persona-choice-option active"[^>]*aria-selected="true"|aria-selected="true"[^>]*class="persona-choice-option active"/);
+  });
+
+  it("says when no persona matches", () => {
+    expect(renderToStaticMarkup(<PersonaMentionList options={[]} images={{}} activeIndex={0} onActive={vi.fn()} onChoose={vi.fn()} />))
+      .toContain("No persona by that name");
+  });
+});
+
+describe("CV-015.DS-007.US-2: the composer's textarea", () => {
+  it("lets the list take the keys first, and reports the caret on every change and move", () => {
+    expect(inputSource).toContain("if (onKeyIntercept?.(event)) return;");
+    expect(inputSource).toContain("onCaret?.(event.target.value, event.target.selectionStart ?? event.target.value.length)");
+    expect(inputSource).toContain("onSelect={(event) => onCaret?.(event.currentTarget.value, event.currentTarget.selectionStart ?? 0)}");
+  });
+});
+
+describe("CV-015.DS-007.US-2: the app's wiring", () => {
+  it("opens the list in a Journey's conversation only, never on a steer", () => {
+    expect(appSource).toContain("const mentionAllowed = !selectedPersonaId && !selectedCanSteer && personaListReading.personas.length > 0;");
+    expect(appSource).toContain("{mentionQuery && mentionAllowed ? (");
+    expect(appSource).toContain("insertMention(textarea.value, mentionQuery, personaId)");
+  });
+
+  it("names the @ of a message sent now, and gives a waiting message its @ before the button's", () => {
+    expect(appSource).toContain("const mentioned = queued ? undefined : turnMention(content, personaListReading.personas);");
+    expect(appSource).toContain("turnMention(draftRef.current, personaListReading.personas) ?? personaChoicesRef.current[key]");
+  });
+
+  it("says a steer goes to the persona already answering when one carries an @", () => {
+    expect(appSource).toContain("{selectedCanSteer && draftMention ? (");
+    expect(appSource).toContain("A steer goes to the persona already answering.");
+  });
+});

@@ -31,7 +31,7 @@ export function personaMentions(text: string, personas: readonly PersonaListEntr
 
 /** The persona a message names for itself: the last @ that names one. */
 export function turnMention(text: string, personas: readonly PersonaListEntry[]): string | undefined {
-  // Not `.at(-1)`: the WebKit macOS 12 first shipped has no `Array.prototype.at`.
+  // By index: the WebKit macOS 12 first shipped lacks the newer accessor (legacyWebKitSource.test.ts).
   const mentions = personaMentions(text, personas);
   return mentions[mentions.length - 1]?.personaId;
 }

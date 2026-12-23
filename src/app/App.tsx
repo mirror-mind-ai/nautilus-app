@@ -467,6 +467,8 @@ import { personaDisplayName, withCertifiedPersona } from "./conversationPresenta
 import { choicesAfterPersonaList, choosePersona, lastTurnPersona, turnNamedPersona, type PersonaChoices } from "../domain/personaChoice";
 import { loadPersonaChoices, savePersonaChoices } from "./personaChoiceStorage";
 import { PersonaChoiceButton } from "./PersonaChoiceButton";
+import { PersonaMentionList } from "./PersonaMentionList";
+import { insertMention, mentionOptions, mentionQueryAt, turnMention } from "../domain/personaMention";
 import {
   conversationArrivalKey,
   createJourneyConversationLoadCoordinator,
@@ -1604,6 +1606,12 @@ export function App({ model }: AppProps) {
   const [personaChoices, setPersonaChoices] = useState<PersonaChoices>({});
   const personaChoicesRef = useRef<PersonaChoices>({});
   const [gonePersonaChoices, setGonePersonaChoices] = useState<Record<string, string>>({});
+  // CV-015.DS-007.US-2: the @ word the caret is in, where the list opens, and the persona the
+  // draft names. Each is set only when it changes, so typing outside an @ renders nothing (CR113).
+  const [mentionQuery, setMentionQuery] = useState<{ start: number; end: number; query: string } | undefined>();
+  const mentionQueryRef = useRef<{ start: number; end: number; query: string } | undefined>(undefined);
+  const [mentionActive, setMentionActive] = useState(0);
+  const [draftMention, setDraftMention] = useState<string | undefined>();
   const [carryDialog, setCarryDialog] = useState<{
     personaId: string; personaName: string; sourceConversationId: string | null; sourceTitle: string; mirrorConversationId: string | undefined;
     query: string; journeyId?: string; destinations: CarryDestination[]; destinationsStatus: "idle" | "loading" | "ready" | "failed";
@@ -2457,6 +2465,8 @@ export function App({ model }: AppProps) {
   const selectedPersonaChoice = selectedQueueKey ? personaChoices[selectedQueueKey] : undefined;
   const selectedGonePersonaChoice = selectedQueueKey ? gonePersonaChoices[selectedQueueKey] : undefined;
   const selectedLastTurnPersona = lastTurnPersona(conversation.messages);
+  // CV-015.DS-007.US-2 (D6): the @ list is a Journey conversation's, and a steer's @ stays text.
+  const mentionAllowed = !selectedPersonaId && !selectedCanSteer && personaListReading.personas.length > 0;
   const queueTakesDraft = compactionInFlight || selectedQueue?.state === "waiting";
   const queueCanLeave = conversationAvailability.canSend && !runStartReservation;
   const sendButtonLabel = queueTakesDraft
@@ -4284,9 +4294,12 @@ export function App({ model }: AppProps) {
   }
 
   function enqueueComposerDraft(): boolean {
-    // CV-015.DS-007 (D5): the message waits with the persona fixed for its conversation, if any.
+    // CV-015.DS-007 (D5): the message waits with the persona its @ names, else the one fixed for its conversation.
     const key = currentComposerDraftKey();
-    const result = enqueueMessage(compactionQueuesRef.current, key, draftRef.current, personaChoicesRef.current[key]);
+    const persona = personaOfSubject(selectedJourneyRef.current)
+      ? undefined
+      : turnMention(draftRef.current, personaListReading.personas) ?? personaChoicesRef.current[key];
+    const result = enqueueMessage(compactionQueuesRef.current, key, draftRef.current, persona);
     if (result.refused) {
       const refused = result.refused;
       setUnsentDraftNotices((current) => recordUnsentDraft(current, selectedJourneyRef.current, refused));
@@ -4496,6 +4509,58 @@ export function App({ model }: AppProps) {
     draftRef.current = text;
     composerDraftHandleRef.current?.setText(text);
     setDraftBlank(!text.trim());
+    // CV-015.DS-007.US-2: text put in by the app closes the list and is read again for its @.
+    closeMentionList();
+    setDraftMention(turnMention(text, personaListReading.personas));
+  }
+
+  /** CV-015.DS-007.US-2: what the composer's text and caret say about an @. */
+  function readComposerMention(text: string, caret: number) {
+    const next = mentionQueryAt(text, caret);
+    const current = mentionQueryRef.current;
+    if (current?.start !== next?.start || current?.end !== next?.end || current?.query !== next?.query) {
+      mentionQueryRef.current = next;
+      setMentionQuery(next);
+      setMentionActive(0);
+    }
+    setDraftMention(turnMention(text, personaListReading.personas));
+  }
+
+  function closeMentionList() {
+    mentionQueryRef.current = undefined;
+    setMentionQuery(undefined);
+  }
+
+  function chooseMention(personaId: string) {
+    const textarea = composerInputRef.current;
+    if (!textarea || !mentionQuery) return;
+    const { text, caret } = insertMention(textarea.value, mentionQuery, personaId);
+    setJourneyComposerDraft(selectedJourney, text);
+    textarea.focus();
+    textarea.setSelectionRange(caret, caret);
+  }
+
+  /** The keys the list over the composer takes while it is open. */
+  function interceptMentionKey(event: ReactKeyboardEvent<HTMLTextAreaElement>): boolean {
+    if (!mentionQuery || !mentionAllowed) return false;
+    const options = mentionOptions(personaListReading.personas, mentionQuery.query);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeMentionList();
+      return true;
+    }
+    if (options.length === 0) return false;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setMentionActive((index) => Math.max(0, Math.min(options.length - 1, index + (event.key === "ArrowDown" ? 1 : -1))));
+      return true;
+    }
+    if ((event.key === "Enter" && !event.shiftKey) || event.key === "Tab") {
+      event.preventDefault();
+      chooseMention(options[Math.min(mentionActive, options.length - 1)].id);
+      return true;
+    }
+    return false;
   }
 
   function setJourneyComposerDraft(
@@ -4631,8 +4696,11 @@ export function App({ model }: AppProps) {
     const turnKey = queued?.key ?? currentComposerDraftKey();
     const queuedPersona = queued ? compactionQueuesRef.current[queued.key]?.persona : undefined;
     const chosenPersona = personaChoicesRef.current[turnKey];
+    // US-2: a message sent now names the persona its @ names; a queue carries its own (D5).
+    const mentioned = queued ? undefined : turnMention(content, personaListReading.personas);
     const turnPersona = turnNamedPersona({
       inPersonaPlace: Boolean(personaOfSubject(selectedJourney)),
+      ...(mentioned ? { mentioned } : {}),
       ...(queuedPersona ? { queuedPersona } : {}),
       ...(chosenPersona ? { chosen: chosenPersona } : {}),
       personaIds: personaListReading.state === "ready"
@@ -10078,8 +10146,20 @@ export function App({ model }: AppProps) {
 
           />
           {openingLineVisible({ placement: openingPlacement, selectedJourney, draftBlank, messageCount: messages.length }) ? <OpeningMessageLine /> : null}
+          {selectedCanSteer && draftMention ? (
+            <p className="composer-steer-note" role="note">A steer goes to the persona already answering.</p>
+          ) : null}
           <div className={`composer-input-wrap${fileDropActive ? " is-file-drop-active" : ""}`}>
             {fileDropActive ? <div className="file-drop-overlay" role="status">Drop files to attach</div> : null}
+            {mentionQuery && mentionAllowed ? (
+              <PersonaMentionList
+                options={mentionOptions(personaListReading.personas, mentionQuery.query)}
+                images={personaImages}
+                activeIndex={mentionActive}
+                onActive={setMentionActive}
+                onChoose={chooseMention}
+              />
+            ) : null}
             <ComposerDraftInput
               handleRef={composerDraftHandleRef}
               textareaRef={composerInputRef}
@@ -10089,6 +10169,8 @@ export function App({ model }: AppProps) {
               onTextChange={(text) => setJourneyComposerDraft(selectedJourney, text, false, "input")}
               onBlur={flushComposerDrafts}
               onPaste={handleComposerPaste}
+              onKeyIntercept={interceptMentionKey}
+              onCaret={readComposerMention}
               onEnter={(text, event) => {
                 event.preventDefault();
                 if (selectedCanSteer && text.trim()) {

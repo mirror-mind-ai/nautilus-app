@@ -5983,6 +5983,25 @@ input::placeholder {
   font-weight: 600;
 }
 
+/* CV-015.DS-007.US-2: the list an @ opens sits over the composer's text, from its left edge. */
+.persona-mention-list {
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: auto;
+}
+
+.persona-mention-empty {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin: 4px 6px;
+}
+
+.composer-steer-note {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin: 0 0 6px;
+}
+
 :is(
   [data-application-theme="daylight"],
   [data-application-theme="mist"],

@@ -48,7 +48,9 @@ describe("CV-015.DS-007.US-1: the app's wiring", () => {
   });
 
   it("gives a waiting message the persona fixed for its conversation, and keeps it with the queue", () => {
-    expect(appSource).toContain("enqueueMessage(compactionQueuesRef.current, key, draftRef.current, personaChoicesRef.current[key])");
+    // US-2 put the message's own @ before it.
+    expect(appSource).toContain("turnMention(draftRef.current, personaListReading.personas) ?? personaChoicesRef.current[key]");
+    expect(appSource).toContain("enqueueMessage(compactionQueuesRef.current, key, draftRef.current, persona)");
     expect(appSource).toContain("queuedPersonas: queuedPersonasForStorage(");
     expect(appSource).toContain("queuesRestoredAfterRestart(loadedComposerDrafts.queued, loadedComposerDrafts.queuedPersonas)");
   });
