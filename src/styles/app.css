@@ -1413,20 +1413,29 @@ body.is-moving-journey * {
 /* CR223: the row and its menu, which opens under it on the context gesture (the ⋯ is gone). */
 .persona-sidebar-item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+  column-gap: 6px;
   position: relative;
 }
 
 /* CV-015.DS-005.US-1: a persona's row opens on its conversations, the toggle beside it as on a Journey's row. */
+/* The row, the state mark and the disclosure share one line, as the top of a Journey's card does. */
 .persona-sidebar-item.has-conversations {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
 }
 
-.persona-conversation-toggle {
+.persona-sidebar-item .journey-agent-status {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* `.journey-conversation-toggle` comes later in the file with the same weight and names a grid area a
+   persona's item does not have, which dropped the toggle to an implicit second row. */
+.persona-sidebar-item .persona-conversation-toggle {
   align-self: center;
   grid-area: auto;
-  grid-column: 2;
+  grid-column: 3;
   grid-row: 1;
 }
 
@@ -1508,6 +1517,7 @@ body.is-moving-journey * {
 .persona-sidebar-copy small {
   color: var(--persona-sidebar-quiet);
   font-size: 0.68rem;
+  font-weight: 400;
 }
 
 .journey-item {

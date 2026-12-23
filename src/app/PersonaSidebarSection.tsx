@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { filterPersonaList, personaListLabel, type PersonaListEntry } from "../domain/personaList";
 import type { PersonaImages } from "../domain/personaImages";
 import { personaHue, personaLightColour } from "./personaColour";
+import { JourneyAgentStatusIndicator } from "./JourneyAgentStatusIndicator";
 
 export type PersonaListReading =
   | { state: "loading"; personas: readonly PersonaListEntry[] }
@@ -139,6 +140,9 @@ function PersonaRow({
           {persona.description ? <small>{persona.description}</small> : null}
         </span>
       </button>
+      {/* CV-015.DS-005: the Journey's own state mark. Idle is fixed until a persona's turn state reaches the
+          sidebar, which is its own story (the animation and icon that follow a turn). */}
+      <JourneyAgentStatusIndicator journeyName={label} status="idle" placement="sidebar" />
       {/* CV-015.DS-005.US-1: the persona's own conversations, opened as a Journey's row opens its own. */}
       {conversations ? (
         <button
