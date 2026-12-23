@@ -9566,6 +9566,7 @@ export function App({ model }: AppProps) {
         {operationalChatSelected && selectedConversationSpace.kind !== "mirror_history" && journeyThreadState.kind !== "ready" && personaDeskGateNow === "open" ? (
           <JourneyThreadState
             journeyName={selectedJourneyItem.name}
+            subject={selectedPersonaId ? "persona" : "journey"}
             state={journeyThreadState}
             starting={startingJourneyId === selectedJourney}
             startingPhase={journeyStartPhase}
