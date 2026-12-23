@@ -11321,6 +11321,9 @@ body.is-resizing-sidebar .app-shell { transition: none; }
 .focused-conversation-heading small { font-size: 0.68rem; }
 
 .focused-conversation-entry {
+  /* A right press would otherwise mark the title under the cursor, behind the menu it opens. */
+  -webkit-user-select: none;
+  user-select: none;
   border: 0;
   border-radius: 8px;
   background: transparent;
