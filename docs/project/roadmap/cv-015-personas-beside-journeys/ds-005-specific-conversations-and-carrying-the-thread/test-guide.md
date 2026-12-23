@@ -80,9 +80,17 @@ ignored (the four warnings are older, none in a file this story touched); `manua
 The runtime of the worktree was materialized again (`node scripts/mirror_host_pin.mjs materialize --replace`) for the
 host's new call; the private alpha preflight passes on it.
 
-**Validation, 2026-12-23.** Steps 1 and 2 passed. Step 3 failed: after a specific conversation, choosing the
-persona's row kept it, and the persona's own conversation could not be reached. The row now leads to it, as a
-Journey's row does (`e593f047`); step 3 runs again from the start.
+**Validation, 2026-12-23.** The Navigator ran the guide step by step in the dev app, bound to the rehearsal home
+`cv017-ds002` (not `cv015-personas-p2`; Coach and Strategist were used, and the personas of that home have desks).
+Steps 1 to 12, 14 and 15 passed, after these were found and fixed in the same session, each with a test that fails
+without it: the persona's row did not lead back to its own conversation (`e593f047`); a right press marked a
+conversation's title (`71abb935`); the deletion notice stayed on the window (`9abc598d`, `49cf351c`); after Carry the
+sidebar stayed on Personas and a new conversation looked like the Journey's own, so the header names an open
+conversation before its first message and the sidebar follows to the Journeys (`82e78e50`, `cf6dcf8f`); a carried title
+said "From Coach: Coach", now "From Coach" (`cf6dcf8f`); Open it left the sidebar where it was, now it follows to the
+Personas (`fc601aa9`). Step 13 (Memory with entries) was not validated: neither Coach nor Strategist had memories yet,
+probably because the Core extracts them when a persona's conversation closes; the Navigator validates it later. Step 16
+(the dimmed arrow of a persona without a desk) was not reported. The app has not been seen running by the agent.
 
 **A rule found validating, 2026-12-23.** A persona has conversations beside its own only once its desk is set up. The
 Navigator made a conversation in a persona before its desk and could no longer tell it from the persona's own. So the
