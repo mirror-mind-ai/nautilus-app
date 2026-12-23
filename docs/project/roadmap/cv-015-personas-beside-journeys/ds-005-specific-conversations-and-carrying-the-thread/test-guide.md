@@ -80,6 +80,10 @@ ignored (the four warnings are older, none in a file this story touched); `manua
 The runtime of the worktree was materialized again (`node scripts/mirror_host_pin.mjs materialize --replace`) for the
 host's new call; the private alpha preflight passes on it.
 
+**Validation, 2026-12-23.** Steps 1 and 2 passed. Step 3 failed: after a specific conversation, choosing the
+persona's row kept it, and the persona's own conversation could not be reached. The row now leads to it, as a
+Journey's row does (`e593f047`); step 3 runs again from the start.
+
 **A rule found validating, 2026-12-23.** A persona has conversations beside its own only once its desk is set up. The
 Navigator made a conversation in a persona before its desk and could no longer tell it from the persona's own. So the
 disclosure of a persona without a desk (Writer in the rehearsal home) is dimmed and disabled, and steps 1 to 12 use
