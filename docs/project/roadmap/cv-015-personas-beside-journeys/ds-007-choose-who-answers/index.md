@@ -2,7 +2,7 @@
 
 # CV-015.DS-007 - Choose Who Answers
 
-**Status:** 🔵 In progress. Approved on 2026-12-23 with D1 to D8 as proposed; TS-3's pins written (`98d9ee0c`); D4's token text and D5's joined turn settled the same day; US-1 and US-2 implemented on the branch (`9a5214df`, `d372b5b3`), not validated, the @ token's mark waiting for the Navigator, its effect on a real turn waiting for the Core's C11 (TS-1, TS-2). Planned in [the plan](plan.md), with [its test guide](test-guide.md).
+**Status:** 🔵 In progress. Approved on 2026-12-23 with D1 to D8 as proposed; TS-3's pins written (`98d9ee0c`); D4's token text and D5's joined turn settled the same day; US-1 and US-2 implemented on the branch (`9a5214df`, `9100b8b8`); US-1's steps 1, 2 and 4 to 8 passed in the Navigator's hands; the @'s mark is a line above the composer, as the Navigator accepted; its effect on a real turn waiting for the Core's C11 (TS-1, TS-2). Planned in [the plan](plan.md), with [its test guide](test-guide.md).
 
 Pulled on 2026-12-23 at the Navigator's word, right after DS-006 closed, and its design approved in the same conversation
 ("o botão fixa a persona na conversa até eu mudar, o × volta ao automático, e a @ resolvida pelo app vale para um turno").

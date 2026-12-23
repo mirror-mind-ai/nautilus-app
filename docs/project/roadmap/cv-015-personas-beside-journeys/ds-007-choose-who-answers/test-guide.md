@@ -51,13 +51,17 @@ cd ~/.cache/nautilus-cv015 && npm run tauri:dev
 7. Open a persona's own place: there is no button under its composer.
 8. In a light theme (Daylight, Mist or Parchment), the chip's name and × and the list are readable.
 
+**Result (2026-12-23):** the Navigator ran steps 1, 2 and 4 to 8 in the dev app on the rehearsal home: all passed ("passos 1,
+2 e 4 a 8 tudo ok"). Step 3 waits for TS-2.
+
 ## Manual Validation (US-2)
 
 In the same dev app, in a Journey's conversation:
 
 1. Type `@`. The personas open over the composer; type `co`, and the list narrows. The arrows move, Enter or Tab writes
    `@coach ` in the text, Escape closes the list and keeps the text.
-2. Send `@coach what do you think of this?`: the Coach answers that message (needs TS-2); the next message follows the button.
+2. With `@coach` in the text, a line above the composer reads `Coach answers this message` with the Coach's mark; with
+   `@coach and then @writer`, it names the Writer. Send `@coach what do you think of this?`: the Coach answers that message (needs TS-2); the next message follows the button.
 3. With the Strategist fixed on the button, send a message with `@coach`: the Coach answers it, and the next is the Strategist's
    (needs TS-2).
 4. Send `write to voce@gmail.com` and `@someone said so`: no list stays open, and Mirror chooses (or the button's persona).

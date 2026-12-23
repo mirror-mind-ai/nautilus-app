@@ -2,7 +2,7 @@
 
 # CV-015.DS-007.US-2 - Ask One Persona With an @
 
-**Status:** 🟠 Implemented on the branch on 2026-12-23 (`df83d549` to `d372b5b3`), not validated, but for the token's mark, which waits for the Navigator (the plan's "What US-2 Found"); its effect on a real turn waits for TS-1 and TS-2
+**Status:** 🟠 Implemented on the branch on 2026-12-23 (`df83d549` to `9100b8b8`), not validated; the @'s mark is a line above the composer, as the Navigator accepted (the plan's "What US-2 Found"); its effect on a real turn waits for TS-1 and TS-2
 **Type:** User Story
 
 ---

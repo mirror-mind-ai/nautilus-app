@@ -2,7 +2,7 @@
 
 # CV-015.DS-007.US-1 - Fix a Persona for the Conversation
 
-**Status:** 🟠 Implemented on the branch on 2026-12-23 (`0ba2eddc` to `9a5214df`), not validated; its effect on a real turn waits for TS-1 and TS-2. See the [test guide](../test-guide.md)
+**Status:** 🟠 Implemented on the branch on 2026-12-23 (`0ba2eddc` to `9a5214df`), steps 1, 2 and 4 to 8 checked by the Navigator in the dev app on 2026-12-23, all passed; step 3, who answers, waits for TS-1 and TS-2. See the [test guide](../test-guide.md)
 **Type:** User Story
 
 ---

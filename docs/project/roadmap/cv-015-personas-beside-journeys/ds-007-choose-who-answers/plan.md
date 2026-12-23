@@ -5,7 +5,7 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** 🔵 In progress. Approved by the Navigator on 2026-12-23 with D1 to D8 as proposed ("Aprovo o plano da DS-007 com D1 a D8 como propostos. Pode começar pela TS-3 no app."). TS-3's pins are written on the branch `cv-015-ds-007-choose-who-answers` (worktree `~/.cache/nautilus-cv015`, cut from `main` at `da702c56`) as `98d9ee0c`; their findings are below, and the two points they raised (D4's token text, D5's joined turn) were settled by the Navigator the same day. US-1 started on the Navigator's word ("Pode seguir para a US-1"); the Core's C10 ignores a field it does not know, so US-1 is built and tested before C11, and its effect on a real turn waits for TS-1 and TS-2. US-1 was implemented the same day on the branch, `0ba2eddc` to `9a5214df`, suites green (see the [test guide](test-guide.md)); the button, the list and the kept choice can be seen now, who answers only after TS-2. US-2 was implemented the same day, `df83d549` to `d372b5b3`, but for the token's mark, which waits for the Navigator (see "What US-2 Found").
+**Status:** 🔵 In progress. Approved by the Navigator on 2026-12-23 with D1 to D8 as proposed ("Aprovo o plano da DS-007 com D1 a D8 como propostos. Pode começar pela TS-3 no app."). TS-3's pins are written on the branch `cv-015-ds-007-choose-who-answers` (worktree `~/.cache/nautilus-cv015`, cut from `main` at `da702c56`) as `98d9ee0c`; their findings are below, and the two points they raised (D4's token text, D5's joined turn) were settled by the Navigator the same day. US-1 started on the Navigator's word ("Pode seguir para a US-1"); the Core's C10 ignores a field it does not know, so US-1 is built and tested before C11, and its effect on a real turn waits for TS-1 and TS-2. US-1 was implemented the same day on the branch, `0ba2eddc` to `9a5214df`, suites green (see the [test guide](test-guide.md)); the button, the list and the kept choice can be seen now, who answers only after TS-2. US-2 was implemented the same day, `df83d549` to `d372b5b3`, and its mark, a line above the composer, was accepted by the Navigator and built as `9100b8b8` (see "What US-2 Found"). The Navigator checked US-1's steps 1, 2 and 4 to 8 in the dev app the same day: all passed.
 
 ## Delivery Story
 
@@ -149,7 +149,7 @@ caret's pixel without measuring a hidden copy of the text on every keystroke, wh
 - **Built:** the @ read by the app (`src/domain/personaMention.ts`), the list over the composer from its left edge, the keys it
   takes while open, `@<id>` written by the list, the @ winning over the button for its message, a waiting message carrying its
   @, the steer note, the manual. The text keeps `@ai-engineer` as written, with no mark of its own.
-- **Proposed for the Navigator, not built:** while the draft names a persona, a line above the composer, where the steer note
+- **Accepted by the Navigator on 2026-12-23 ("aceito a linha") and built (`9100b8b8`):** while the draft names a persona, a line above the composer, where the steer note
   sits, reads `◇ Coach answers this message` with the persona's mark (the appendix's accessible name, made visible); with two
   @, it names the last. The list stays over the composer's left edge rather than at the caret.
 
