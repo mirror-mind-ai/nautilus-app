@@ -5,6 +5,8 @@
  * draft. Nothing kept is Mirror choosing, as before. The Core is told per turn and keeps nothing.
  */
 
+import { filterPersonaList, type PersonaListEntry } from "./personaList";
+
 /** Conversation key (the composer draft's) to the persona's id. */
 export type PersonaChoices = Readonly<Record<string, string>>;
 
@@ -80,4 +82,30 @@ export function whoAnswers(
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+export type PersonaChoiceOption =
+  | { kind: "mirror" }
+  | { kind: "keep"; personaId: string }
+  | { kind: "persona"; personaId: string };
+
+/**
+ * D2: what the list offers, top to bottom: Mirror choosing; keeping the last turn's persona, when it
+ * is a persona and not the one chosen; then the personas in the Personas tab's order. A search
+ * narrows the personas and leaves Mirror at the top.
+ */
+export function personaChoiceOptions(
+  personas: readonly PersonaListEntry[],
+  state: { chosen?: string; lastTurn?: string },
+  query: string,
+): PersonaChoiceOption[] {
+  const searching = query.trim().length > 0;
+  const keep = !searching && state.lastTurn && state.lastTurn !== state.chosen && personas.some((entry) => entry.id === state.lastTurn)
+    ? [{ kind: "keep" as const, personaId: state.lastTurn }]
+    : [];
+  return [
+    { kind: "mirror" },
+    ...keep,
+    ...filterPersonaList(personas, query).map((entry) => ({ kind: "persona" as const, personaId: entry.id })),
+  ];
 }
