@@ -2,7 +2,7 @@
 
 # CV-015.DS-006 - A Persona at Work Is Seen at Work
 
-**Status:** 🟡 Planned: proposed on 2026-12-23, waiting for the Navigator's approval
+**Status:** 🔵 In progress: plan approved on 2026-12-23 with D1 as proposed
 
 Pulled on 2026-12-23 at the Navigator's word, validating DS-005 ("Crie uma DS pra isso"). Planned in [the plan](plan.md),
 with [its mockup](mockup.html) and [its test guide](test-guide.md).

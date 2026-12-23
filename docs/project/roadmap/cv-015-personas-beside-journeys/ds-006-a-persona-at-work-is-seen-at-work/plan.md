@@ -5,7 +5,7 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** proposed on 2026-12-23, waiting for the Navigator's approval. Nothing is built.
+**Status:** approved by the Navigator on 2026-12-23 with D1 as proposed ("Aprovo o plano da DS-006 com D1 como proposto. Pode implementar a DS completa."). Built on branch `cv-015-ds-006-a-persona-at-work`.
 
 ## Delivery Story
 
