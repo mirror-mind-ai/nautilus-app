@@ -1,0 +1,83 @@
+/**
+ * CV-015.DS-007.US-1: who answers in a Journey's conversation. The person may fix a persona for a
+ * conversation (D3); it holds until they change it or give the choice back, and survives a
+ * relaunch in the home's state (`persona-choices.v1.json`), keyed like the conversation's composer
+ * draft. Nothing kept is Mirror choosing, as before. The Core is told per turn and keeps nothing.
+ */
+
+/** Conversation key (the composer draft's) to the persona's id. */
+export type PersonaChoices = Readonly<Record<string, string>>;
+
+export type PersistedPersonaChoices = { schemaVersion: "1.0.0"; choices: PersonaChoices };
+
+export const MAX_PERSONA_CHOICES = 512;
+
+const CONVERSATION_KEY = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+const PERSONA_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function choosePersona(choices: PersonaChoices, key: string, personaId: string | null): PersonaChoices {
+  const { [key]: _previous, ...rest } = choices;
+  return personaId === null ? rest : { ...rest, [key]: personaId };
+}
+
+export function persistedPersonaChoices(choices: PersonaChoices): PersistedPersonaChoices {
+  return { schemaVersion: "1.0.0", choices };
+}
+
+/** Only well-formed entries, at most the bound; anything else reads as nothing chosen. */
+export function parsePersonaChoices(value: unknown): PersonaChoices {
+  if (!isRecord(value) || value.schemaVersion !== "1.0.0" || !isRecord(value.choices)) return {};
+  const choices: Record<string, string> = {};
+  for (const [key, personaId] of Object.entries(value.choices).slice(0, MAX_PERSONA_CHOICES)) {
+    if (CONVERSATION_KEY.test(key) && typeof personaId === "string" && PERSONA_ID.test(personaId)) choices[key] = personaId;
+  }
+  return choices;
+}
+
+/** The choices whose persona is still a persona, and, by conversation, those that went back to Mirror. */
+export function choicesAfterPersonaList(
+  choices: PersonaChoices,
+  personaIds: readonly string[],
+): { choices: PersonaChoices; gone: Record<string, string> } {
+  const known = new Set(personaIds);
+  const kept: Record<string, string> = {};
+  const gone: Record<string, string> = {};
+  for (const [key, personaId] of Object.entries(choices)) {
+    if (known.has(personaId)) kept[key] = personaId;
+    else gone[key] = personaId;
+  }
+  return { choices: kept, gone };
+}
+
+const CERTIFIED_PERSONA = /^✦ Persona: ([a-z0-9]+(?:-[a-z0-9]+)*)\s/;
+
+/** The persona the Core certified for the conversation's last answer (CR188), if it had one. */
+export function lastTurnPersona(messages: readonly { role: string; content: string }[]): string | undefined {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    if (messages[index].role !== "assistant") continue;
+    return `${messages[index].content}\n`.match(CERTIFIED_PERSONA)?.[1];
+  }
+  return undefined;
+}
+
+export type WhoAnswers = { chosen: string | undefined; label: string; title: string };
+
+const MIRROR_CHOOSES = "Who answers: Mirror chooses";
+
+/** The button's words (the plan's appendix): the persona fixed, or Mirror choosing and why. */
+export function whoAnswers(
+  state: { chosen?: string; lastTurn?: string; gone?: string },
+  nameOf: (personaId: string) => string,
+): WhoAnswers {
+  if (state.chosen) {
+    const name = nameOf(state.chosen);
+    return { chosen: state.chosen, label: name, title: `${name} answers in this conversation` };
+  }
+  if (state.gone) return { chosen: undefined, label: MIRROR_CHOOSES, title: `${nameOf(state.gone)} is no longer a persona.` };
+  const title = state.lastTurn ? `${MIRROR_CHOOSES}\nLast turn: ${nameOf(state.lastTurn)}` : MIRROR_CHOOSES;
+  return { chosen: undefined, label: MIRROR_CHOOSES, title };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}

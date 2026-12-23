@@ -8,6 +8,7 @@ mod claude_sign_in;
 mod journey_briefing;
 mod journey_ground;
 mod persona_carry_state;
+mod persona_choice_state;
 mod journey_memory;
 mod pasted_image;
 mod clipboard_files;
@@ -11845,6 +11846,8 @@ fn main() {
             journey_memory::list_persona_memories,
             persona_carry_state::load_persona_carries,
             persona_carry_state::save_persona_carries,
+            persona_choice_state::load_persona_choices,
+            persona_choice_state::save_persona_choices,
             check_carried_source,
             save_dedicated_journey_conversation,
             load_dedicated_journey_conversation,
