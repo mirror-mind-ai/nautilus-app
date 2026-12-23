@@ -3,6 +3,7 @@ import { filterPersonaList, personaListLabel, type PersonaListEntry } from "../d
 import type { PersonaImages } from "../domain/personaImages";
 import { personaHue, personaLightColour } from "./personaColour";
 import { JourneyAgentStatusIndicator } from "./JourneyAgentStatusIndicator";
+import type { JourneyActivityStatus } from "../domain/journeyActivity";
 
 /**
  * CV-015.DS-006: a persona's mark wherever the sidebar draws it beside a Journey's (Activity, the collapsed rail):
@@ -16,6 +17,9 @@ export function PersonaAvatar({ personaId, image, className }: { personaId: stri
     </span>
   );
 }
+
+/** CV-015.DS-006.US-2: a persona's state as Activity derives it: its status, and whether it is in one of its other conversations. */
+export type PersonaSidebarState = { status: JourneyActivityStatus; inside?: boolean };
 
 export type PersonaListReading =
   | { state: "loading"; personas: readonly PersonaListEntry[] }
@@ -41,6 +45,7 @@ export function PersonaSidebarSection({
   onToggleConversations,
   renderConversations,
   canHaveConversations,
+  stateOf,
 }: {
   reading: PersonaListReading;
   images: PersonaImages;
@@ -60,6 +65,8 @@ export function PersonaSidebarSection({
   renderConversations?: (personaId: string, personaName: string) => ReactNode;
   /** CV-015.DS-005: false for a persona whose desk is not set up, whose disclosure then stays shut and disabled. */
   canHaveConversations?: (personaId: string) => boolean;
+  /** CV-015.DS-006.US-2: the persona's state, from the rows Activity reads; at rest when unknown. */
+  stateOf?: (personaId: string) => PersonaSidebarState | undefined;
 }) {
   const shown = filterPersonaList(reading.personas, query);
   return (
@@ -93,6 +100,7 @@ export function PersonaSidebarSection({
             isOpen={persona.id === openPersonaId}
             onOpen={() => onOpenPersona(persona.id)}
             onMenu={(trigger, x, y) => onPersonaMenu(persona.id, trigger, x, y)}
+            state={stateOf?.(persona.id)}
             {...(onToggleConversations ? {
               conversations: {
                 available: canHaveConversations?.(persona.id) ?? true,
@@ -115,6 +123,7 @@ function PersonaRow({
   onOpen,
   onMenu,
   conversations,
+  state,
 }: {
   persona: PersonaListEntry;
   image: string | undefined;
@@ -122,6 +131,7 @@ function PersonaRow({
   onOpen: () => void;
   onMenu: (trigger: HTMLElement, x: number, y: number) => void;
   conversations?: { available: boolean; expanded: boolean; onToggle: () => void; render: () => ReactNode };
+  state?: PersonaSidebarState | undefined;
 }) {
   const colour = { "--persona-hue": personaHue(persona.id), "--persona-light": personaLightColour(persona.id) } as CSSProperties;
   const label = personaListLabel(persona);
@@ -157,9 +167,15 @@ function PersonaRow({
           {persona.description ? <small>{persona.description}</small> : null}
         </span>
       </button>
-      {/* CV-015.DS-005: the Journey's own state mark. Idle is fixed until a persona's turn state reaches the
-          sidebar, which is its own story (the animation and icon that follow a turn). */}
-      <JourneyAgentStatusIndicator journeyName={label} status="idle" placement="sidebar" />
+      {/* CV-015.DS-005: the Journey's own state mark. CV-015.DS-006.US-2: it follows the persona's turn, drawn as its
+          Activity row draws it, the end of a turn in another conversation as the quiet ring. */}
+      <JourneyAgentStatusIndicator
+        journeyName={label}
+        status={state?.status ?? "idle"}
+        placement="sidebar"
+        locus={state?.inside ? "inside" : undefined}
+        quietEnd={state?.inside === true}
+      />
       {/* CV-015.DS-005.US-1: the persona's own conversations, opened as a Journey's row opens its own. */}
       {conversations ? (
         <button

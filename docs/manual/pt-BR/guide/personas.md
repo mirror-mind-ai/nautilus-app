@@ -1,5 +1,5 @@
 ---
-source: 90e0a7b35753674ab09b9d36c62bda4d636879b6c1bafc8e8094baabf7713cdd
+source: 5f685054c0f784f2efd3e7beb82f982604ffe8834300b505b1d10933f896149f
 ---
 
 [English](../../guide/personas.md) · Português
@@ -13,7 +13,7 @@ Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abr
 
 ## Posso ter mais de uma conversa com uma persona?
 
-Sim. Abra a linha da persona na aba Personas pela seta à direita para ver as conversas dela (a seta fica esmaecida até a mesa da persona ser configurada, porque antes disso a única conversa dela é a configuração), e escolha **New conversation** para começar uma. Cada uma roda na mesa da persona, com as mesmas vistas, e guarda a própria história; a conversa contínua da persona continua sendo a própria linha, e escolher a linha traz você de volta a ela de qualquer uma das outras. A linha da persona leva a mesma marca de estado da de uma Journey, sempre em repouso por enquanto: ela ainda não acompanha o turno de uma persona. Renomeie ou apague uma conversa pelo menu dela, como numa Journey; apagar pergunta antes, espera enquanto a persona trabalha, e o Mirror guarda um backup da sua casa antes de apagar.
+Sim. Abra a linha da persona na aba Personas pela seta à direita para ver as conversas dela (a seta fica esmaecida até a mesa da persona ser configurada, porque antes disso a única conversa dela é a configuração), e escolha **New conversation** para começar uma. Cada uma roda na mesa da persona, com as mesmas vistas, e guarda a própria história; a conversa contínua da persona continua sendo a própria linha, e escolher a linha traz você de volta a ela de qualquer uma das outras. A linha da persona leva a mesma marca de estado da de uma Journey, e ela acompanha os turnos da persona como a linha dela em Activity. Renomeie ou apague uma conversa pelo menu dela, como numa Journey; apagar pergunta antes, espera enquanto a persona trabalha, e o Mirror guarda um backup da sua casa antes de apagar.
 ## Onde acompanho uma persona trabalhando?
 
 Em **Activity**, como você acompanha uma Journey. Quando você envia uma mensagem a uma persona, a sidebar vai para Activity, e a
@@ -21,7 +21,7 @@ persona aparece ali entre as Journeys: em **Working** enquanto o turno dela roda
 you** quando o turno terminou enquanto você estava em outro lugar, até você abrir a resposta, ou quando um turno falhou ou foi
 interrompido. Um turno numa das outras conversas dela aparece na linha dessa conversa, sob a linha da persona, que leva até lá.
 Escolher a linha leva à conversa contínua dela, e o clique direito abre o menu da persona. Uma persona fica em Activity por um dia
-depois da última vez que você trabalhou com ela; uma sem nada rodando e sem nada trabalhado no último dia não aparece ali, então
+depois da última vez que você trabalhou com ela, também quando o app é reaberto; uma sem nada rodando e sem nada trabalhado no último dia não aparece ali, então
 todas as personas estão na aba Personas e só as que estão trabalhando, ou foram trabalhadas hoje, estão em Activity.
 
 ## Como levo uma conversa para uma Journey?

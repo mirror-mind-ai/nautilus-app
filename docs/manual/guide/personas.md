@@ -56,7 +56,7 @@ stays a name.
 
 Yes. Open the persona's row in the Personas tab with the arrow at its right to see its conversations (the arrow is dimmed until the persona's desk is set up, because before that its one conversation is the setup), and choose **New
 conversation** to start one. Each runs at the persona's desk, with the same views, and keeps its own history; the persona's
-continuous conversation stays the row itself, and choosing the row brings you back to it from any of the others. A persona's row carries the same state mark as a Journey's, always at rest for now: it does not yet follow a persona's turn. Rename or delete a conversation from its menu, as in a Journey; deleting asks first,
+continuous conversation stays the row itself, and choosing the row brings you back to it from any of the others. A persona's row carries the same state mark as a Journey's, and it follows the persona's turns as its row in Activity does. Rename or delete a conversation from its menu, as in a Journey; deleting asks first,
 waits while the persona is working, and Mirror keeps a backup of your home before it deletes.
 
 ## Where do I follow a persona at work?
@@ -66,7 +66,7 @@ there among the Journeys: under **Working** while its turn runs, with what it is
 the turn ended while you were elsewhere, until you open its answer, or when a turn failed or was interrupted. A turn in one of its
 other conversations shows on that conversation's line under the persona's row, which takes you there. Choosing the row takes you to
 its continuous conversation, and right-clicking it opens the persona's menu. A persona stays in Activity for a day after you last
-worked with it; one with nothing running and nothing worked in the last day is not listed there, so every persona is in the
+worked with it, also across a relaunch of the app; one with nothing running and nothing worked in the last day is not listed there, so every persona is in the
 Personas tab and only those at work, or worked today, are in Activity.
 
 ## How do I take a conversation to a Journey?

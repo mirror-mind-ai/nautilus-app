@@ -151,7 +151,8 @@ describe("TS-1: what a Journey's turn leaves, and where a persona's goes today",
   });
 
   it("drops a persona's key where the stories have to change it", () => {
-    expect(appSource).toContain("function recordAdmittedJourneyActivity(ownerJourneyId: string, admittedAt: string) {\n    if (personaOfSubject(ownerJourneyId)) return;");
+    // US-2 lifted the first: a persona's last work is kept under its key, still outside the Journeys' recency.
+    expect(appSource).not.toContain("function recordAdmittedJourneyActivity(ownerJourneyId: string, admittedAt: string) {\n    if (personaOfSubject(ownerJourneyId)) return;");
     // US-1 lifted the third: Activity's rows were derived from the Journeys alone.
     expect(appSource).not.toContain("journeys={deriveJourneyActivityInputs({\n              journeys: journeySearch.trim()");
     expect(appSource).toContain('const personasShown = sidebarView === "personas" && !sidebarCompact;');

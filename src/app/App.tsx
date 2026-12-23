@@ -541,7 +541,7 @@ import {
   resolveRestoredConversationSelection,
   type LastConversationSelectionByJourney,
 } from "../domain/conversationSelectionMemory";
-import { recordWorkedConversation, type WorkedConversation } from "../domain/workedConversations";
+import { forgetGonePersonaActivity, recordWorkedConversation, type WorkedConversation } from "../domain/workedConversations";
 import {
   EMPTY_JOURNEY_CONVERSATION_CATALOGS,
   beginJourneyCatalogLoad,
@@ -4511,9 +4511,19 @@ export function App({ model }: AppProps) {
     }
   }
 
+  // CV-015.DS-006.US-2 (D6): what a persona did is kept under its key until Mirror's list no longer names the persona.
+  useEffect(() => {
+    if (personaListReading.state !== "ready") return;
+    const known = new Set(personaListReading.personas.map((persona) => persona.id));
+    const kept = forgetGonePersonaActivity({ lastWorked: lastWorkedAtByJourneyId, worked: workedConversations }, known);
+    if (kept.lastWorked !== lastWorkedAtByJourneyId) setLastWorkedAtByJourneyId(kept.lastWorked);
+    if (kept.worked !== workedConversations) setWorkedConversations(kept.worked);
+  }, [personaListReading, lastWorkedAtByJourneyId, workedConversations]);
+
   function recordAdmittedJourneyActivity(ownerJourneyId: string, admittedAt: string) {
-    if (personaOfSubject(ownerJourneyId)) return;
     setLastWorkedAtByJourneyId((current) => recordJourneyLastWorked(current, ownerJourneyId, admittedAt));
+    // CV-015.DS-006.US-2: a persona's last work is kept for its row in Activity; it never enters the Journeys' recency.
+    if (personaOfSubject(ownerJourneyId)) return;
     setJourneyPreferences((preferences) => markJourneyRecent(preferences, ownerJourneyId));
     window.requestAnimationFrame(() => {
       followRecentJourneyAdmission(
@@ -8486,6 +8496,20 @@ export function App({ model }: AppProps) {
     });
   }
 
+  // CV-015.DS-006.US-2: every persona's state, from the rows Activity reads, for the Personas tab.
+  const sidebarPersonas: ActivityPersona[] = sidebarView === "personas"
+    ? personaListReading.personas.flatMap((persona) => {
+      const key = personaSubjectKey(persona.id);
+      return key ? [{ key, name: personaListLabel(persona) }] : [];
+    })
+    : [];
+  const personaStates = new Map(sidebarActivityInputs([], sidebarPersonas).map((row) => [row.id, row]));
+  const personaStateOf = (personaId: string) => {
+    const key = personaSubjectKey(personaId);
+    const row = key ? personaStates.get(key) : undefined;
+    return row ? { status: row.status, inside: row.inside !== undefined } : undefined;
+  };
+
   return (
     <PersonaOpenerContext.Provider value={openPersona}>
     <PersonaOpenableContext.Provider value={personaOpenable}>
@@ -8821,6 +8845,7 @@ export function App({ model }: AppProps) {
             onOpenPersona={selectPersonaConversation}
             expandedPersonaIds={expandedPersonaIds}
             canHaveConversations={(personaId) => personaHasDesk(personaDesks[personaId])}
+            stateOf={personaStateOf}
             onToggleConversations={(personaId) => { const key = personaSubjectKey(personaId); if (key) toggleJourneyConversations(key); }}
             renderConversations={(personaId, personaName) => {
               const key = personaSubjectKey(personaId);

@@ -31,7 +31,7 @@ function rule(selector: string): string {
 }
 
 describe("CV-015.DS-005: a persona's row carries a state, as a Journey's does", () => {
-  it("draws the Journey's own indicator, idle for now, between the row and its disclosure", () => {
+  it("draws the Journey's own indicator, idle when nothing is known, between the row and its disclosure", () => {
     const html = render();
     expect(html).toContain('class="journey-agent-status idle placement-sidebar"');
     expect(html).toContain('aria-label="Coach agent is idle"');
@@ -39,10 +39,11 @@ describe("CV-015.DS-005: a persona's row carries a state, as a Journey's does", 
     expect(html.indexOf("journey-agent-status")).toBeLessThan(html.indexOf("persona-conversation-toggle"));
   });
 
-  it("states it is fixed until a turn's state reaches personas", () => {
-    expect(readFileSync(new URL("../app/PersonaSidebarSection.tsx", import.meta.url), "utf8")).toMatch(
-      /Idle is fixed[\s\S]{0,400}status="idle"/,
-    );
+  // CV-015.DS-006.US-2 replaced the fixed idle mark with the persona's derived state.
+  it("follows the persona's turn instead of a fixed idle mark", () => {
+    const source = readFileSync(new URL("../app/PersonaSidebarSection.tsx", import.meta.url), "utf8");
+    expect(source).not.toMatch(/Idle is fixed/);
+    expect(source).toContain('status={state?.status ?? "idle"}');
   });
 });
 
