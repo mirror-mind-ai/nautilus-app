@@ -29,7 +29,10 @@ export async function loadComposerDrafts(): Promise<ComposerStore> {
   }
   const parsed = parsePersistedComposerDrafts(value);
   if (!parsed) throw new Error("Composer draft storage contains an invalid payload.");
-  return { drafts: parsed.drafts, queued: parsed.queued, queuedPersonas: parsed.queuedPersonas };
+  // A store with no waiting persona reads as it did before CV-015.DS-007.
+  return Object.keys(parsed.queuedPersonas).length
+    ? { drafts: parsed.drafts, queued: parsed.queued, queuedPersonas: parsed.queuedPersonas }
+    : { drafts: parsed.drafts, queued: parsed.queued };
 }
 
 export function saveComposerDrafts({ drafts, queued, queuedPersonas }: ComposerStore): Promise<void> {

@@ -109,3 +109,21 @@ export function personaChoiceOptions(
     ...filterPersonaList(personas, query).map((entry) => ({ kind: "persona" as const, personaId: entry.id })),
   ];
 }
+
+/**
+ * The persona a turn names (C11's `namedPersona`): none in a persona's own conversation, which
+ * holds its persona; the waiting messages' persona before the button's (D5); the button's while
+ * its persona is kept; else Mirror chooses. A waiting persona no longer kept is reported, so the
+ * queue is held and says why instead of leaving with another persona.
+ */
+export function turnNamedPersona(input: {
+  inPersonaPlace: boolean;
+  queuedPersona?: string;
+  chosen?: string;
+  personaIds: readonly string[];
+}): { namedPersona?: string; gone?: string } {
+  if (input.inPersonaPlace) return {};
+  const known = new Set(input.personaIds);
+  if (input.queuedPersona) return known.has(input.queuedPersona) ? { namedPersona: input.queuedPersona } : { gone: input.queuedPersona };
+  return input.chosen && known.has(input.chosen) ? { namedPersona: input.chosen } : {};
+}

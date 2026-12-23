@@ -18879,7 +18879,7 @@ mod cv015_ds007_turn_request_tests {
         assert_eq!(super::chosen_persona(None), Ok(None));
         assert_eq!(super::chosen_persona(Some("strategist".to_string())), Ok(Some("strategist".to_string())));
         assert_eq!(super::chosen_persona(Some("ai-engineer".to_string())), Ok(Some("ai-engineer".to_string())));
-        for bad in ["", "Strategist", "persona--x", "../x", "a b", &"x".repeat(129)] {
+        for bad in ["", "Strategist", "a--b", "../x", "a b", &"x".repeat(129)] {
             assert!(super::chosen_persona(Some(bad.to_string())).is_err(), "{bad}");
         }
     }
