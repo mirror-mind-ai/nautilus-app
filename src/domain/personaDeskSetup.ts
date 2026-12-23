@@ -119,6 +119,15 @@ export function personaDeskGate(read: PersonaDeskRead): PersonaDeskGate {
   return read.state.state === "ready" ? "open" : "setup";
 }
 
+/**
+ * CV-015.DS-005: a persona has conversations beside its own only once its desk is set up. Before that the one
+ * conversation is the setup, and a second one cannot be told from it. A desk not yet read, gone or unreadable
+ * does not count, so the disclosure stays shut rather than opening on a guess.
+ */
+export function personaHasDesk(read: PersonaDeskRead | undefined): boolean {
+  return read?.status === "read" && read.state.state === "ready";
+}
+
 export function deskReadFailure(reason: string): string {
   return `Nautilus could not read this persona's desk: ${reason.replace(/[.!?\s]+$/, "")}.`;
 }

@@ -27,6 +27,7 @@ export function PersonaSidebarSection({
   expandedPersonaIds,
   onToggleConversations,
   renderConversations,
+  canHaveConversations,
 }: {
   reading: PersonaListReading;
   images: PersonaImages;
@@ -44,6 +45,8 @@ export function PersonaSidebarSection({
   expandedPersonaIds?: ReadonlySet<string>;
   onToggleConversations?: (personaId: string) => void;
   renderConversations?: (personaId: string, personaName: string) => ReactNode;
+  /** CV-015.DS-005: false for a persona whose desk is not set up, whose disclosure then stays shut and disabled. */
+  canHaveConversations?: (personaId: string) => boolean;
 }) {
   const shown = filterPersonaList(reading.personas, query);
   return (
@@ -79,6 +82,7 @@ export function PersonaSidebarSection({
             onMenu={(trigger, x, y) => onPersonaMenu(persona.id, trigger, x, y)}
             {...(onToggleConversations ? {
               conversations: {
+                available: canHaveConversations?.(persona.id) ?? true,
                 expanded: expandedPersonaIds?.has(persona.id) === true,
                 onToggle: () => onToggleConversations(persona.id),
                 render: () => renderConversations?.(persona.id, personaListLabel(persona)) ?? null,
@@ -104,7 +108,7 @@ function PersonaRow({
   isOpen: boolean;
   onOpen: () => void;
   onMenu: (trigger: HTMLElement, x: number, y: number) => void;
-  conversations?: { expanded: boolean; onToggle: () => void; render: () => ReactNode };
+  conversations?: { available: boolean; expanded: boolean; onToggle: () => void; render: () => ReactNode };
 }) {
   const colour = { "--persona-hue": personaHue(persona.id), "--persona-light": personaLightColour(persona.id) } as CSSProperties;
   const label = personaListLabel(persona);
@@ -152,14 +156,17 @@ function PersonaRow({
             event.stopPropagation();
             conversations.onToggle();
           }}
+          disabled={!conversations.available}
           aria-label={`${conversations.expanded ? "Hide" : "Show"} ${label}'s conversations`}
           aria-expanded={conversations.expanded}
-          title={`${conversations.expanded ? "Hide" : "Show"} ${label}'s conversations`}
+          title={conversations.available
+            ? `${conversations.expanded ? "Hide" : "Show"} ${label}'s conversations`
+            : `Set up ${label}'s desk to give it more conversations.`}
         >
           <span aria-hidden="true">{conversations.expanded ? "⌃" : "⌄"}</span>
         </button>
       ) : null}
-      {conversations?.expanded ? <div className="persona-sidebar-conversations">{conversations.render()}</div> : null}
+      {conversations?.available && conversations.expanded ? <div className="persona-sidebar-conversations">{conversations.render()}</div> : null}
     </div>
   );
 }

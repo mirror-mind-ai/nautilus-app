@@ -765,7 +765,7 @@ import {
   type PersonaSurface,
 } from "../domain/personaPlace";
 import { bringDeskUpToDate } from "../domain/personaDeskAgreement";
-import { DESK_AGAIN_COMPOSER_NOTE, deskAgainWriteFailure, deskReadFailure, personaDeskGate, type PersonaDeskRead } from "../domain/personaDeskSetup";
+import { DESK_AGAIN_COMPOSER_NOTE, deskAgainWriteFailure, deskReadFailure, personaDeskGate, personaHasDesk, type PersonaDeskRead } from "../domain/personaDeskSetup";
 import { deskOpeningMessage } from "../domain/personaDeskOpeningMessage";
 import type { JourneyLanguage } from "../domain/journeyLanguages";
 import { personaOfSubject, personaSubjectKey } from "../domain/conversationSubject";
@@ -1650,8 +1650,9 @@ export function App({ model }: AppProps) {
   // CV-015.DS-005.US-1: a persona's disclosure is the same expansion as a Journey's, under the persona's key.
   const expandedPersonaIds = useMemo(() => new Set([...expandedConversationJourneyIds].flatMap((key) => {
     const personaId = personaOfSubject(key);
-    return personaId ? [personaId] : [];
-  })), [expandedConversationJourneyIds]);
+    // CV-015.DS-005: a persona whose desk is not set up has no conversations beside its own to show.
+    return personaId && personaHasDesk(personaDesks[personaId]) ? [personaId] : [];
+  })), [expandedConversationJourneyIds, personaDesks]);
   journeyRuntimeStateRef.current = journeyRuntimeState;
   journeyListPresentationRef.current = { order: journeyListOrder };
 
@@ -5333,6 +5334,24 @@ export function App({ model }: AppProps) {
     return () => { cancelled = true; };
   }, [runtimeBindingReady, selectedPersonaId, personaDeskNonce]);
 
+  // CV-015.DS-005: the sidebar needs to know which personas have a desk, so every listed persona's desk is read once
+  // (the open persona's is read again after a setup, above).
+  useEffect(() => {
+    if (!runtimeBindingReady || personaListReading.state !== "ready") return;
+    let cancelled = false;
+    for (const { id: personaId } of personaListReading.personas) {
+      if (personaDesks[personaId]) continue;
+      personaDeskState(personaId)
+        .then((state) => { if (!cancelled) setPersonaDesks((current) => ({ ...current, [personaId]: { status: "read", state } })); })
+        .catch((error) => {
+          if (!cancelled) setPersonaDesks((current) => ({ ...current, [personaId]: { status: "failed", reason: error instanceof Error ? error.message : String(error) } }));
+        });
+    }
+    return () => { cancelled = true; };
+    // `personaDesks` is read only for what is missing; reading again on each answer would loop.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runtimeBindingReady, personaListReading]);
+
   // CV-015.DS-002.US-1: the desk is made. The place opens its conversation there and the setup message waits in
   // the composer, written for the person to read, change and send; it never replaces what they had written.
   async function afterDeskSetUp(personaId: string, personaName: string, desk: string, language: JourneyLanguage) {
@@ -8731,6 +8750,7 @@ export function App({ model }: AppProps) {
             query={journeySearch}
             onOpenPersona={selectPersonaConversation}
             expandedPersonaIds={expandedPersonaIds}
+            canHaveConversations={(personaId) => personaHasDesk(personaDesks[personaId])}
             onToggleConversations={(personaId) => { const key = personaSubjectKey(personaId); if (key) toggleJourneyConversations(key); }}
             renderConversations={(personaId, personaName) => {
               const key = personaSubjectKey(personaId);

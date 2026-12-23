@@ -52,7 +52,7 @@ stays a name.
 
 ## Can I have more than one conversation with a persona?
 
-Yes. Open the persona's row in the Personas tab with the arrow at its right to see its conversations, and choose **New
+Yes. Open the persona's row in the Personas tab with the arrow at its right to see its conversations (the arrow is dimmed until the persona's desk is set up, because before that its one conversation is the setup), and choose **New
 conversation** to start one. Each runs at the persona's desk, with the same views, and keeps its own history; the persona's
 continuous conversation stays the row itself. A persona's row carries the same state mark as a Journey's, always at rest for now: it does not yet follow a persona's turn. Rename or delete a conversation from its menu, as in a Journey; deleting asks first,
 waits while the persona is working, and Mirror keeps a backup of your home before it deletes.

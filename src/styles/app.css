@@ -1420,6 +1420,12 @@ body.is-moving-journey * {
 }
 
 /* CV-015.DS-005.US-1: a persona's row opens on its conversations, the toggle beside it as on a Journey's row. */
+/* A persona whose desk is not set up has no conversations beside its own, so its disclosure is shown and cannot be used. */
+.persona-sidebar-item .persona-conversation-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 /* The row, the state mark and the disclosure share one line, as the top of a Journey's card does. */
 .persona-sidebar-item.has-conversations {
   grid-template-columns: minmax(0, 1fr) auto auto;
