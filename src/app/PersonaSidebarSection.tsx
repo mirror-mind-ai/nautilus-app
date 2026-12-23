@@ -3,6 +3,7 @@ import { filterPersonaList, personaListLabel, type PersonaListEntry } from "../d
 import type { PersonaImages } from "../domain/personaImages";
 import { personaHue, personaLightColour } from "./personaColour";
 import { JourneyAgentStatusIndicator } from "./JourneyAgentStatusIndicator";
+import { journeyAgentStatusLabel } from "./journeyAgentStatus";
 import type { JourneyActivityStatus } from "../domain/journeyActivity";
 
 /**
@@ -113,6 +114,77 @@ export function PersonaSidebarSection({
         ))}
       </div>
     </section>
+  );
+}
+
+/**
+ * CV-015.DS-006.US-3 (D7): the collapsed sidebar on the Personas tab, a rail of the personas as the other tabs keep
+ * one of the Journeys: one tile per persona in the tab's order, its mark and its state, opening the persona on a
+ * click and its menu on the context gesture. It follows the sidebar's search, as the Journeys' rail does.
+ */
+export function PersonaRail({
+  reading,
+  images,
+  openPersonaId,
+  query,
+  stateOf,
+  onOpenPersona,
+  onPersonaMenu,
+}: {
+  reading: PersonaListReading;
+  images: PersonaImages;
+  openPersonaId?: string | null;
+  query: string;
+  stateOf?: (personaId: string) => PersonaSidebarState | undefined;
+  onOpenPersona: (personaId: string) => void;
+  onPersonaMenu: (personaId: string, trigger: HTMLElement, x: number, y: number) => void;
+}) {
+  return (
+    <div className="persona-rail" aria-label="Personas">
+      {filterPersonaList(reading.personas, query).map((persona) => {
+        const label = personaListLabel(persona);
+        const state = stateOf?.(persona.id);
+        const status = state?.status ?? "idle";
+        const name = status === "idle" ? label : `${label}, ${journeyAgentStatusLabel(status)}`;
+        const isOpen = persona.id === openPersonaId;
+        const image = images[persona.id];
+        return (
+          <button
+            key={persona.id}
+            className={`persona-rail-tile${isOpen ? " is-open" : ""}`}
+            type="button"
+            data-persona-id={persona.id}
+            aria-haspopup="menu"
+            aria-current={isOpen ? "true" : undefined}
+            aria-label={name}
+            title={name}
+            onClick={() => onOpenPersona(persona.id)}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              onPersonaMenu(persona.id, event.currentTarget, event.clientX, event.clientY);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+                event.preventDefault();
+                event.stopPropagation();
+                const rect = event.currentTarget.getBoundingClientRect();
+                onPersonaMenu(persona.id, event.currentTarget, rect.left + 24, rect.top + 24);
+              }
+            }}
+          >
+            <PersonaAvatar personaId={persona.id} {...(image ? { image } : {})} />
+            <JourneyAgentStatusIndicator
+              journeyName={label}
+              status={status}
+              placement="sidebar"
+              locus={state?.inside ? "inside" : undefined}
+              quietEnd={state?.inside === true}
+            />
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

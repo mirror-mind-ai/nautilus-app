@@ -1498,6 +1498,50 @@ body.is-moving-journey * {
   width: 100%;
 }
 
+/* CV-015.DS-006.US-3: the collapsed sidebar on the Personas tab, tiles of the Journey rail's measure (CR082). The
+   state badge sits on the tile's corner through the compact sidebar's own rule for it. */
+.persona-rail {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.persona-rail-tile {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 15px;
+  cursor: pointer;
+  display: grid;
+  flex: 0 0 48px;
+  height: 48px;
+  justify-items: center;
+  padding: 4px;
+  position: relative;
+  width: 48px;
+}
+
+.persona-rail-tile:hover,
+.persona-rail-tile:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  outline: none;
+}
+
+.persona-rail-tile.is-open {
+  background: rgba(var(--ui-accent-rgb), 0.1);
+  border-color: rgba(var(--ui-accent-rgb), 0.4);
+}
+
+.persona-rail-tile .persona-sidebar-avatar {
+  border-radius: 12px;
+  flex-basis: 36px;
+  height: 36px;
+  width: 36px;
+}
+
 .persona-sidebar-row {
   min-width: 0;
 }
@@ -9406,7 +9450,7 @@ dd {
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) :where(button:not(.secondary-button, .settings-button, .icon-button, .menu-button, .theme-choice, .persona-sidebar-row, .persona-sidebar-retry, .persona-sidebar-create, .persona-sidebar-more, .persona-screen-delete, .journey-documentation-toggle, .journey-documentation-select, .journey-documentation-root, .journey-documentation-folder-entry, .agentic-field-nav-button, .agentic-field-path, .journey-tree-toggle, .journey-menu button, .journey-tree-context-menu button, .journey-item-context-menu button, .artifact-context-menu button, .settings-tab-list button, .agentic-map-territory button, .message-copy-action, .focused-conversation-entry, .focused-conversation-create, .focused-conversation-more, .active-journey-folder-path, .focused-conversation-kind-filter, .focused-conversation-hidden-toggle, .focused-conversation-reveal, .focused-conversation-reveal-all, .settings-sound-toggle, .settings-tone-choice, .speech-name-link, .journey-memory-link, .journey-memory-segment, .journey-memory-title, .journey-memory-detail-close, .carry-dialog-option, .carry-origin-link)) {
+) :where(button:not(.secondary-button, .settings-button, .icon-button, .menu-button, .theme-choice, .persona-sidebar-row, .persona-sidebar-retry, .persona-sidebar-create, .persona-sidebar-more, .persona-screen-delete, .journey-documentation-toggle, .journey-documentation-select, .journey-documentation-root, .journey-documentation-folder-entry, .agentic-field-nav-button, .agentic-field-path, .journey-tree-toggle, .journey-menu button, .journey-tree-context-menu button, .journey-item-context-menu button, .artifact-context-menu button, .settings-tab-list button, .agentic-map-territory button, .message-copy-action, .focused-conversation-entry, .focused-conversation-create, .focused-conversation-more, .active-journey-folder-path, .focused-conversation-kind-filter, .focused-conversation-hidden-toggle, .focused-conversation-reveal, .persona-rail-tile, .focused-conversation-reveal-all, .settings-sound-toggle, .settings-tone-choice, .speech-name-link, .journey-memory-link, .journey-memory-segment, .journey-memory-title, .journey-memory-detail-close, .carry-dialog-option, .carry-origin-link)) {
   /* White ink belongs to a filled button. A transparent text button that opts out of the fill
      must opt out here too, or it is painted white on a white surface — which is exactly how the
      CR105 territory names disappeared on Daylight while their counts stayed readable.
@@ -10308,7 +10352,7 @@ dd {
   .app-shell[data-application-theme="daylight"],
   .app-shell[data-application-theme="mist"],
   .app-shell[data-application-theme="parchment"]
-) .persona-sidebar-row:is(:hover, :focus-visible) {
+) :is(.persona-sidebar-row, .persona-rail-tile):is(:hover, :focus-visible) {
   background: var(--light-raised);
 }
 
@@ -10316,7 +10360,7 @@ dd {
   .app-shell[data-application-theme="daylight"],
   .app-shell[data-application-theme="mist"],
   .app-shell[data-application-theme="parchment"]
-) .persona-sidebar-row.is-open {
+) :is(.persona-sidebar-row, .persona-rail-tile).is-open {
   background: color-mix(in srgb, var(--light-accent) 8%, var(--light-surface));
   border-color: color-mix(in srgb, var(--light-accent) 40%, var(--light-border));
 }

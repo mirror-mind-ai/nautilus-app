@@ -772,7 +772,7 @@ import type { JourneyLanguage } from "../domain/journeyLanguages";
 import { personaOfSubject, personaSubjectKey } from "../domain/conversationSubject";
 import { NewPersonaScreen, PersonaScreen } from "./PersonaScreen";
 import { PersonaDeletionDialog } from "./PersonaDeletionDialog";
-import { PersonaAvatar, PersonaSidebarSection, type PersonaListReading } from "./PersonaSidebarSection";
+import { PersonaAvatar, PersonaRail, PersonaSidebarSection, type PersonaListReading } from "./PersonaSidebarSection";
 import { PersonaContextMenu } from "./PersonaContextMenu";
 import { loadPersonaList } from "./personaListStorage";
 import { filterPersonaList, personaListAfterSave, personaListLabel } from "../domain/personaList";
@@ -1689,6 +1689,8 @@ export function App({ model }: AppProps) {
   const activityShown = sidebarView === "activity" && !sidebarCompact;
   // CR367: the personas take the list's place as Activity does; the icons keep the Journeys.
   const personasShown = sidebarView === "personas" && !sidebarCompact;
+  // CV-015.DS-006.US-3 (D7): collapsed on the Personas tab, the rail is the personas'; on the other tabs, the Journeys'.
+  const personaRailShown = sidebarView === "personas" && sidebarCompact;
   // CR368: the Journeys tab drawn as a list takes the tree's place as Activity does; the tree stays mounted.
   const journeysShown = sidebarView === "journeys" && !sidebarCompact;
   const journeyCardsShown = journeysShown && journeysLayout === "list";
@@ -7035,18 +7037,20 @@ export function App({ model }: AppProps) {
     setJourneyItemMenu({ journeyId, x, y });
   }
 
-  // CV-015.DS-006.US-1: a persona's row in Activity opens the persona's menu, as its row in the Personas tab does.
-  function openActivityRowMenu(journeyId: string, trigger: HTMLElement, x: number, y: number) {
-    const personaId = personaOfSubject(journeyId);
-    if (!personaId) {
-      openJourneyItemMenu(journeyId, trigger, x, y);
-      return;
-    }
+  /** A persona's menu, where its row or its tile was: the Personas tab, Activity or the collapsed rail. */
+  function openPersonaRowMenu(personaId: string, trigger: HTMLElement, x: number, y: number) {
     personaMenuTriggerRef.current = trigger;
     setJourneyItemMenu(null);
     setActivityConversationMenu(null);
     setJourneyTreeMenuOpen(false);
     setPersonaMenu({ personaId, x, y });
+  }
+
+  // CV-015.DS-006.US-1: a persona's row in Activity opens the persona's menu, as its row in the Personas tab does.
+  function openActivityRowMenu(journeyId: string, trigger: HTMLElement, x: number, y: number) {
+    const personaId = personaOfSubject(journeyId);
+    if (personaId) openPersonaRowMenu(personaId, trigger, x, y);
+    else openJourneyItemMenu(journeyId, trigger, x, y);
   }
 
   /** The name a row of the sidebar is drawn with: a Journey's, or a persona's as Mirror names it. */
@@ -8496,7 +8500,7 @@ export function App({ model }: AppProps) {
     });
   }
 
-  // CV-015.DS-006.US-2: every persona's state, from the rows Activity reads, for the Personas tab.
+  // CV-015.DS-006.US-2: every persona's state, from the rows Activity reads, for the Personas tab and its rail.
   const sidebarPersonas: ActivityPersona[] = sidebarView === "personas"
     ? personaListReading.personas.flatMap((persona) => {
       const key = personaSubjectKey(persona.id);
@@ -8853,17 +8857,22 @@ export function App({ model }: AppProps) {
             }}
             onRetry={readPersonaList}
             onCreatePersona={() => setCreatingPersona(true)}
-            onPersonaMenu={(personaId, trigger, x, y) => {
-              personaMenuTriggerRef.current = trigger;
-              setJourneyItemMenu(null);
-              setActivityConversationMenu(null);
-              setJourneyTreeMenuOpen(false);
-              setPersonaMenu({ personaId, x, y });
-            }}
+            onPersonaMenu={openPersonaRowMenu}
             {...(personaNotice ? { notice: personaNotice } : {})}
           />
         ) : null}
-        <div ref={journeyListRef} className={`journey-list ${journeyListOrder === "tree" ? "tree-mode" : "card-mode"} ${activityShown ? "is-replaced-by-activity" : ""} ${personasShown ? "is-replaced-by-personas" : ""} ${journeyCardsShown ? "is-replaced-by-list" : ""}`}>
+        {personaRailShown ? (
+          <PersonaRail
+            reading={personaListReading}
+            images={personaImages}
+            openPersonaId={selectedPersonaId ?? openPersonaId}
+            query={journeySearch}
+            stateOf={personaStateOf}
+            onOpenPersona={selectPersonaConversation}
+            onPersonaMenu={openPersonaRowMenu}
+          />
+        ) : null}
+        <div ref={journeyListRef} className={`journey-list ${journeyListOrder === "tree" ? "tree-mode" : "card-mode"} ${activityShown ? "is-replaced-by-activity" : ""} ${personasShown || personaRailShown ? "is-replaced-by-personas" : ""} ${journeyCardsShown ? "is-replaced-by-list" : ""}`}>
           {visibleSidebarJourneys.length === 0 ? (
             <div className="journey-empty-state">
               {(() => {

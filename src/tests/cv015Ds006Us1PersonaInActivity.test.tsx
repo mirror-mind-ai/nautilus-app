@@ -178,8 +178,10 @@ describe("US-1: how the app wires a persona into Activity", () => {
     expect(activity).toContain("if (personaId) selectPersonaConversation(personaId);");
     expect(activity).toContain("onOpenMenu={openActivityRowMenu}");
     const menu = appSource.slice(appSource.indexOf("function openActivityRowMenu"), appSource.indexOf("function openActivityRowMenu") + 900);
-    expect(menu).toContain("setPersonaMenu({ personaId, x, y });");
-    expect(menu).toContain("openJourneyItemMenu(journeyId, trigger, x, y);");
+    expect(menu).toContain("if (personaId) openPersonaRowMenu(personaId, trigger, x, y);");
+    expect(menu).toContain("else openJourneyItemMenu(journeyId, trigger, x, y);");
+    const personaMenu = appSource.slice(appSource.indexOf("function openPersonaRowMenu"), appSource.indexOf("function openActivityRowMenu"));
+    expect(personaMenu).toContain("setPersonaMenu({ personaId, x, y });");
   });
 
   it("draws a persona's own mark, its desk's rule for more conversations, and its name in its conversations' list", () => {

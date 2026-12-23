@@ -1,5 +1,5 @@
 ---
-source: 5f685054c0f784f2efd3e7beb82f982604ffe8834300b505b1d10933f896149f
+source: a4b805bc4aa8aa5d7c432f69055322692fd2e392880a77ee42cd9b4e68d037ca
 ---
 
 [English](../../guide/personas.md) · Português
@@ -23,6 +23,10 @@ interrompido. Um turno numa das outras conversas dela aparece na linha dessa con
 Escolher a linha leva à conversa contínua dela, e o clique direito abre o menu da persona. Uma persona fica em Activity por um dia
 depois da última vez que você trabalhou com ela, também quando o app é reaberto; uma sem nada rodando e sem nada trabalhado no último dia não aparece ali, então
 todas as personas estão na aba Personas e só as que estão trabalhando, ou foram trabalhadas hoje, estão em Activity.
+
+Com a sidebar recolhida na aba Personas, a coluna estreita mostra a imagem de cada persona, ou o ◇ dela, com a mesma marca de
+estado; um clique abre a persona e o clique direito, o menu dela. Recolhida em Activity ou Journeys, ela mostra as Journeys, como
+antes.
 
 ## Como levo uma conversa para uma Journey?
 

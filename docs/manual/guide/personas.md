@@ -69,6 +69,9 @@ its continuous conversation, and right-clicking it opens the persona's menu. A p
 worked with it, also across a relaunch of the app; one with nothing running and nothing worked in the last day is not listed there, so every persona is in the
 Personas tab and only those at work, or worked today, are in Activity.
 
+With the sidebar collapsed on the Personas tab, the narrow column shows each persona's image, or its ◇, with the same state mark;
+a click opens the persona and a right-click its menu. Collapsed on Activity or Journeys, it shows the Journeys, as before.
+
 ## How do I take a conversation to a Journey?
 
 When a talk with a persona becomes a project's work, choose **Carry to a Journey…** in the **⋯** menu of the persona's place,

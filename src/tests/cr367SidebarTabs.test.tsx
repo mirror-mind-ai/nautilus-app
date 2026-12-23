@@ -42,7 +42,8 @@ describe("CR367: three views, Activity, Journeys and Personas", () => {
     expect(appSource).toContain('aria-label="Show personas"');
     expect(appSource).toMatch(/chooseSidebarView\("personas"\);\s+setSidebarCompact\(false\);/);
     expect(appSource).toContain('{personasShown ? (\n          <PersonaSidebarSection');
-    expect(appSource).toContain('${personasShown ? "is-replaced-by-personas" : ""}');
+    // CV-015.DS-006.US-3: collapsed on the Personas tab, the personas' rail replaces the Journeys' tiles too.
+    expect(appSource).toContain('${personasShown || personaRailShown ? "is-replaced-by-personas" : ""}');
   });
 });
 
