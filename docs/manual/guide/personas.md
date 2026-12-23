@@ -76,7 +76,7 @@ together as one turn, answered by the persona chosen for the last of them that h
 conversation goes back to Mirror choosing and the button says why. A persona's own place has no button: its persona answers there
 already.
 
-To ask one persona for a single message, write `@` and its id: `@coach what do you think of this?`. Typing `@` opens the list of
+To ask one persona for a single message, write `@` and its id before the message, as in `@coach` what do you think of this? Typing `@` opens the list of
 personas over the composer, narrowed as you type; the arrows and Enter (or Tab) choose, and the app writes `@` and the persona's
 id, which is how a persona whose name has spaces is named (`@software-engineer`). A persona whose name has no spaces can also be
 named by it, in any letter case. That message alone is that persona's; the next follows the button again. An `@` inside a word,
