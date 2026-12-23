@@ -4,12 +4,15 @@ import {
   parsePersistedComposerDrafts,
   type ComposerDraftMap,
   type ComposerQueuedMap,
+  type ComposerQueuedPersonaMap,
 } from "../domain/composerDrafts";
 
 /** What the draft file keeps: each conversation's draft and, CR259, its messages waiting for a compaction. */
 export type ComposerStore = {
   drafts: ComposerDraftMap;
   queued: ComposerQueuedMap;
+  /** CV-015.DS-007 (D5): the persona each waiting queue leaves with. */
+  queuedPersonas?: ComposerQueuedPersonaMap;
 };
 
 let saveChain: Promise<void> = Promise.resolve();
@@ -26,11 +29,11 @@ export async function loadComposerDrafts(): Promise<ComposerStore> {
   }
   const parsed = parsePersistedComposerDrafts(value);
   if (!parsed) throw new Error("Composer draft storage contains an invalid payload.");
-  return { drafts: parsed.drafts, queued: parsed.queued };
+  return { drafts: parsed.drafts, queued: parsed.queued, queuedPersonas: parsed.queuedPersonas };
 }
 
-export function saveComposerDrafts({ drafts, queued }: ComposerStore): Promise<void> {
-  const payload = JSON.stringify(createPersistedComposerDrafts(drafts, new Date(), queued), null, 2);
+export function saveComposerDrafts({ drafts, queued, queuedPersonas }: ComposerStore): Promise<void> {
+  const payload = JSON.stringify(createPersistedComposerDrafts(drafts, new Date(), queued, queuedPersonas), null, 2);
   const operation = saveChain
     .catch(() => undefined)
     .then(() => invoke<void>("save_composer_drafts", { payload }));

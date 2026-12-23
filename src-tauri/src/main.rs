@@ -2767,9 +2767,12 @@ fn validate_composer_drafts_payload(payload: &str) -> Result<Value, String> {
     let value: Value = serde_json::from_str(payload)
         .map_err(|_| "Composer draft storage is malformed.".to_string())?;
     // CR259: 1.1.0 is 1.0.0 with the messages waiting for a compaction, and only it carries them.
-    let with_queue = value.get("schemaVersion").and_then(Value::as_str) == Some("1.1.0");
+    // CV-015.DS-007: 1.2.0 is 1.1.0 with the persona each waiting queue leaves with.
+    let schema = value.get("schemaVersion").and_then(Value::as_str);
+    let with_personas = schema == Some("1.2.0");
+    let with_queue = schema == Some("1.1.0") || with_personas;
     let object = value.as_object()
-        .filter(|object| object.len() == if with_queue { 4 } else { 3 })
+        .filter(|object| object.len() == if with_personas { 5 } else if with_queue { 4 } else { 3 })
         .ok_or_else(|| "Composer draft storage has an invalid shape.".to_string())?;
     if !(with_queue || object.get("schemaVersion").and_then(Value::as_str) == Some("1.0.0"))
         || object.get("savedAt").and_then(Value::as_str).is_none_or(|saved_at| {
@@ -2798,6 +2801,16 @@ fn validate_composer_drafts_payload(payload: &str) -> Result<Value, String> {
         for (key, items) in queued {
             if !valid_composer_queue(key, items) {
                 return Err("Composer draft storage has an invalid queued message.".to_string());
+            }
+        }
+        if with_personas {
+            let personas = object.get("queuedPersonas").and_then(Value::as_object)
+                .filter(|personas| !personas.is_empty())
+                .ok_or_else(|| "Composer draft storage has an invalid queue persona.".to_string())?;
+            for (key, persona) in personas {
+                if !queued.contains_key(key) || chosen_persona(persona.as_str().map(str::to_string)).ok().flatten().is_none() {
+                    return Err("Composer draft storage has an invalid queue persona.".to_string());
+                }
             }
         }
     }
@@ -17477,6 +17490,26 @@ mod tests {
         }).to_string();
         assert!(validate_composer_drafts_payload(&oversized).is_err());
         assert!(validate_composer_drafts_payload("{bad-json").is_err());
+    }
+
+    // CV-015.DS-007.US-1: 1.2.0 is 1.1.0 with the persona each waiting queue leaves with (D5).
+    #[test]
+    fn validates_the_persona_a_waiting_queue_leaves_with() {
+        let with_personas = |schema: &str, personas: Value| json!({
+            "schemaVersion": schema,
+            "drafts": {},
+            "queued": {"journey-a": ["a"]},
+            "queuedPersonas": personas,
+            "savedAt": "2026-12-23T12:00:00Z"
+        }).to_string();
+        assert!(validate_composer_drafts_payload(&with_personas("1.2.0", json!({"journey-a": "strategist"}))).is_ok());
+        assert!(validate_composer_drafts_payload(&with_personas("1.1.0", json!({"journey-a": "strategist"}))).is_err());
+        assert!(validate_composer_drafts_payload(&with_personas("1.2.0", json!({}))).is_err());
+        assert!(validate_composer_drafts_payload(&with_personas("1.2.0", json!({"journey-b": "strategist"}))).is_err());
+        assert!(validate_composer_drafts_payload(&with_personas("1.2.0", json!({"journey-a": "Strategist"}))).is_err());
+        assert!(validate_composer_drafts_payload(&with_personas("1.2.0", json!({"journey-a": 3}))).is_err());
+        let without = json!({"schemaVersion": "1.2.0", "drafts": {}, "queued": {"journey-a": ["a"]}, "savedAt": "2026-12-23T12:00:00Z"}).to_string();
+        assert!(validate_composer_drafts_payload(&without).is_err());
     }
 
     // CR259: messages waiting for a compaction ride in the draft store, and only 1.1.0 carries them.
