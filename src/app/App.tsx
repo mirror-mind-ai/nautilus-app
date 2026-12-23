@@ -9044,7 +9044,7 @@ export function App({ model }: AppProps) {
                 )}
                 <ActiveJourneyHeading
                   journeyName={selectedJourneyItem.name}
-                  conversation={operationalChatSelected && messages.length > 0 && selectedConversationEntry
+                  conversation={operationalChatSelected && selectedConversationEntry
                     ? { kind: selectedConversationEntry.kind, title: selectedConversationEntry.title }
                     : undefined}
                   status={(

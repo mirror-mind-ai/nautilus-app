@@ -109,6 +109,8 @@ export function personaCarryInto(state: PersonaCarryState, journeyId: string, co
 
 /** The new conversation's title, prefilled (D5), within the catalog's bound. */
 export function carriedConversationTitle(personaName: string, sourceTitle: string): string {
+  // The continuous conversation is titled with the persona's name, which the title already says.
+  if (sourceTitle.trim().toLowerCase() === personaName.trim().toLowerCase()) return `From ${personaName}`.replace(/\s+/g, " ").trim().slice(0, 160);
   return `From ${personaName}: ${sourceTitle}`.replace(/\s+/g, " ").trim().slice(0, 160);
 }
 

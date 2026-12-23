@@ -61,6 +61,9 @@ describe("CV-015.DS-005.US-2: where a thread can go", () => {
       .toEqual(["A new conversation", "Maestro's own conversation", "Landing review", "Older"]);
     expect(carryDestinations({ name: "Maestro", started: false }, []).map((item) => item.into)).toEqual(["new"]);
     expect(carriedConversationTitle("Strategist", "Pricing  the residency")).toBe("From Strategist: Pricing the residency");
+    // The persona's own conversation is titled with its name, which "From Strategist:" already says.
+    expect(carriedConversationTitle("Coach", "Coach")).toBe("From Coach");
+    expect(carriedConversationTitle("Coach", "  coach ")).toBe("From Coach");
   });
 
   it("draws the dialog with Into, and the title only for a new conversation", () => {

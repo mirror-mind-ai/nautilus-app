@@ -106,7 +106,9 @@ describe("Journey runtime integration guardrails", () => {
     expect(appSource).toContain('<section className="chat-shell"');
     expect(appSource).not.toContain("has-conversation-detail");
     // CR342: the title is the headline of the header, drawn by ActiveJourneyHeading, for either kind of conversation.
-    expect(appSource).toContain("operationalChatSelected && messages.length > 0 && selectedConversationEntry");
+    expect(appSource).toContain("operationalChatSelected && selectedConversationEntry");
+    // CV-015.DS-005: a conversation with nothing in it yet already has its title in the header.
+    expect(appSource).not.toContain("operationalChatSelected && messages.length > 0 && selectedConversationEntry");
     expect(appSource).toContain("<ActiveJourneyHeading");
     expect(appSource).toContain("selectedConversationEntry.title");
     expect(appSource).toContain("<ConversationDetailHeader");
