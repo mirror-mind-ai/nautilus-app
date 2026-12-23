@@ -328,6 +328,7 @@ pub(crate) fn delete_conversation_using(
                     "Mirror could not take and check a copy of your home, so nothing was deleted. Make room on the disk and try again."
                 }
                 ("ConversationCallRejectedError", "unknown_journey") => "This Journey no longer exists in Mirror. Nothing was deleted.",
+                ("ConversationCallRejectedError", "unknown_persona") => "This persona no longer exists in Mirror. Nothing was deleted.",
                 ("ConversationCallRejectedError", "invalid_request") => "Nautilus could not name this conversation to Mirror. Nothing was deleted.",
                 ("DatabaseNotCurrentError", _) => "Your Mirror home needs an update before a conversation can be deleted. Nothing was deleted.",
                 ("CoreCallMissingError", _) => "This version of Nautilus cannot delete conversations yet.",
@@ -1380,6 +1381,61 @@ mod tests {
         for what in ["Journey administration", "Terminal recall", "The Canvas"] {
             assert_eq!(not_carried(what), format!("{what} is not available in Nautilus yet."));
         }
+    }
+
+    /// CV-015.DS-005.TS-2 (C10a): a persona the home does not have is its own sentence, and nothing about it reads as
+    /// "already gone", which would drop a conversation the Core still keeps.
+    #[test]
+    fn a_deletion_for_a_persona_the_home_lacks_is_refused_in_a_sentence() {
+        let subject = ConversationSubject::Persona("ghost".to_string());
+        let refused = delete_conversation_using(&subject, "mirror-conversation-1", |_| {
+            Err(MirrorHostError::Rejected { name: "ConversationCallRejectedError".into(), reason: "unknown_persona".into(), message: String::new() })
+        });
+        assert_eq!(refused, Err(ConversationDeletionFailure::Refused("This persona no longer exists in Mirror. Nothing was deleted.".to_string())));
+    }
+
+    /// CV-015.DS-005.TS-2, against the real Core with C10 (RS015, CR242 and CR243):
+    /// `MIRROR_HOST_RUNTIME=<runtime> cargo test -- --ignored real_host_deletes_and_inspects_a_held_persona`.
+    #[test]
+    #[ignore]
+    fn real_host_deletes_and_inspects_a_held_persona_conversation() {
+        let (parent, mut host, home, journey, _runtime) = fence_home("c10");
+        let mut ask = |method: &str, params: Value| host.request_for_home(&home, method, params).map_err(describe);
+        let strategist = ConversationSubject::Persona("strategist".to_string());
+        let mine = ensure_conversation_using("s-c10-a", &strategist, "Strategist", |params| ask("ensureConversation", params)).unwrap();
+        let other = ensure_conversation_using("s-c10-b", &ConversationSubject::Persona("coach".to_string()), "Coach", |params| ask("ensureConversation", params)).unwrap();
+        let journeys = ensure_conversation_using("s-c10-j", &ConversationSubject::Journey(journey.clone()), "Journey", |params| ask("ensureConversation", params)).unwrap();
+
+        // C10b: the Core names the persona that holds a conversation, and only for one held by a persona.
+        let held = |persona: &str, conversation: &str, ask: &mut dyn FnMut(&str, Value) -> Result<Value, String>| {
+            inspect_held_conversation_using(persona, conversation, |params| ask("inspectConversation", params))
+        };
+        assert_eq!(held("strategist", &mine, &mut ask), Ok(()));
+        assert_eq!(held("coach", &mine, &mut ask), Err(NOT_HELD.to_string()), "another persona does not hold it");
+        assert_eq!(held("strategist", &other, &mut ask), Err(NOT_HELD.to_string()));
+        assert_eq!(held("strategist", &journeys, &mut ask), Err(NOT_HELD.to_string()), "a Journey's conversation is not a persona's");
+
+        // C10a: deleting by persona takes a backup and deletes only that persona's own conversation.
+        let mut delete = |subject: &ConversationSubject, conversation: &str| delete_conversation_using(subject, conversation, |params| {
+            host.request_for_home(&home, "deleteConversation", params)
+        });
+        assert_eq!(delete(&ConversationSubject::Persona("coach".to_string()), &mine), Ok(ConversationDeletion::AlreadyGone), "not the coach's");
+        assert_eq!(delete(&strategist, &journeys), Ok(ConversationDeletion::AlreadyGone), "not a Journey's");
+        assert_eq!(delete(&ConversationSubject::Journey(journey.clone()), &mine), Ok(ConversationDeletion::AlreadyGone), "a persona's is not deleted as a Journey's");
+        match delete(&strategist, &mine) {
+            Ok(ConversationDeletion::Deleted(backup)) => assert!(std::path::Path::new(backup["path"].as_str().unwrap()).exists(), "{backup}"),
+            other => panic!("expected a deletion with its backup: {other:?}"),
+        }
+        assert_eq!(delete(&strategist, &mine), Ok(ConversationDeletion::AlreadyGone), "deleting twice finds it gone");
+        assert!(matches!(delete(&ConversationSubject::Persona("ghost".to_string()), &other),
+            Err(ConversationDeletionFailure::Refused(sentence)) if sentence == "This persona no longer exists in Mirror. Nothing was deleted."));
+
+        // What was not named stays.
+        let mut ask = |method: &str, params: Value| host.request_for_home(&home, method, params).map_err(describe);
+        assert_eq!(held("coach", &other, &mut ask), Ok(()));
+        assert_eq!(held("strategist", &mine, &mut ask), Err(NOT_HELD.to_string()), "the deleted one is no longer held");
+        assert!(ask("inspectConversation", json!({"request": {"conversationId": journeys}})).is_ok());
+        let _ = std::fs::remove_dir_all(&parent);
     }
 
     #[test]
