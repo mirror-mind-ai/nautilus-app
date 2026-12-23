@@ -909,6 +909,10 @@ fn ensure_unique_associated_conversation_title(
     excluding_mirror_id: Option<&str>,
 ) -> Result<(), String> {
     ensure_unique_desktop_conversation_title(desktop_catalog, title, excluding_desktop_id)?;
+    // CV-015.DS-005.US-1: a persona has no Mirror history (D4), so its catalog is the whole list.
+    if let crate::conversation_subject::ConversationSubject::Persona(_) = crate::conversation_subject::read_subject(journey_id)? {
+        return Ok(());
+    }
     let managed_mirror_ids = desktop_catalog.get("entries").and_then(Value::as_array).into_iter().flatten()
         .flat_map(|entry| entry.pointer("/authority/generations").and_then(Value::as_array).into_iter().flatten())
         .filter_map(|generation| generation.get("mirrorConversationId").and_then(Value::as_str))
@@ -1678,7 +1682,9 @@ async fn create_desktop_conversation(
     source_message_limit: Option<u16>,
 ) -> Result<Value, String> {
     sanitize_journey_id(&journey_id)?;
-    refuse_persona_desktop_conversation(&journey_id)?;
+    refuse_persona_handoff(&journey_id, source_conversation_id.is_some() || source_message_limit.is_some())?;
+    // CV-015.DS-005.US-1: nothing for a Journey; for a persona, that the Core keeps it, as its thread does.
+    prepare_conversation_subject(&app, &journey_id)?;
     let title = title.split_whitespace().collect::<Vec<_>>().join(" ");
     let journey_name = journey_name.split_whitespace().collect::<Vec<_>>().join(" ");
     if title.is_empty() || title.chars().count() > 160 {
@@ -2014,14 +2020,15 @@ fn pi_turns_idle(app: &AppHandle) -> bool {
     app.state::<PiProcessState>().registry.lock().map(|registry| registry.is_idle()).unwrap_or(false)
 }
 
-const PERSONA_HAS_ONE_CONVERSATION: &str = "A persona has one conversation for now.";
+const PERSONA_HAS_NO_MIRROR_HISTORY: &str = "A persona's conversation is not prepared from Mirror history.";
 
-/// CV-015.DS-001.TS-3: specific conversations under a persona are DS-005's; until then its one
-/// conversation is the thread `provision_journey_thread` makes.
-fn refuse_persona_desktop_conversation(key: &str) -> Result<(), String> {
+/// CV-015.DS-001.TS-3 refused every Desktop conversation of a persona; CV-015.DS-005.US-1 lifts that for
+/// creation (D2). A persona has no Mirror history to prepare one from (D4), so a handoff stays refused.
+fn refuse_persona_handoff(key: &str, has_source: bool) -> Result<(), String> {
     match crate::conversation_subject::read_subject(key)? {
         crate::conversation_subject::ConversationSubject::Journey(_) => Ok(()),
-        crate::conversation_subject::ConversationSubject::Persona(_) => Err(PERSONA_HAS_ONE_CONVERSATION.to_string()),
+        crate::conversation_subject::ConversationSubject::Persona(_) if has_source => Err(PERSONA_HAS_NO_MIRROR_HISTORY.to_string()),
+        crate::conversation_subject::ConversationSubject::Persona(_) => Ok(()),
     }
 }
 
@@ -17692,10 +17699,14 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         }
         assert!(provision.find("if path.exists()").unwrap() < prepared, "a ready thread is resumed as it is");
 
+        // CV-015.DS-005.US-1: a persona's specific conversation is created as a Journey's is, its subject prepared
+        // (the Core keeps the persona) and a handoff refused before anything is reserved or made.
         let create = body("async fn create_desktop_conversation(");
-        let refused = create.find("refuse_persona_desktop_conversation(").expect("create refuses a persona");
-        for later in ["run_mirror_conversation_catalog(", "state.active.lock()", "write_desktop_conversation_creation("] {
-            assert!(refused < create.find(later).unwrap(), "{later} before a persona is refused");
+        let refused = create.find("refuse_persona_handoff(").expect("create refuses a persona's handoff");
+        let prepared = create.find("prepare_conversation_subject(&app, &journey_id)").expect("create prepares the subject");
+        for later in ["run_mirror_conversation_catalog(", "state.active.lock()", "write_desktop_conversation_creation(", "provision_pi_session("] {
+            assert!(refused < create.find(later).unwrap(), "{later} before a persona's handoff is refused");
+            assert!(prepared < create.find(later).unwrap(), "{later} before the subject is prepared");
         }
     }
 
@@ -17761,12 +17772,29 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         assert!(inspected < create.find("write_desktop_conversation_creation(").unwrap(), "{create}");
     }
 
+    /// CV-015.DS-005.US-1 lifts DS-001's fence for creation (D2): a persona may have specific conversations. What
+    /// stays refused is preparing one from Mirror history, which a persona does not have (D4).
     #[test]
-    fn a_persona_has_one_conversation_until_ds_005() {
+    fn a_persona_has_specific_conversations_but_none_prepared_from_mirror_history() {
         let key = crate::conversation_subject::persona_subject_key("estrategista").unwrap();
-        assert_eq!(refuse_persona_desktop_conversation(&key), Err(PERSONA_HAS_ONE_CONVERSATION.to_string()));
-        assert_eq!(refuse_persona_desktop_conversation("mirror-desktop"), Ok(()));
-        assert!(refuse_persona_desktop_conversation(crate::conversation_subject::PERSONA_SUBJECT_PREFIX).is_err());
+        assert_eq!(refuse_persona_handoff(&key, false), Ok(()));
+        assert_eq!(refuse_persona_handoff(&key, true), Err(PERSONA_HAS_NO_MIRROR_HISTORY.to_string()));
+        assert_eq!(refuse_persona_handoff("mirror-desktop", true), Ok(()));
+        assert_eq!(refuse_persona_handoff("mirror-desktop", false), Ok(()));
+        assert!(refuse_persona_handoff(crate::conversation_subject::PERSONA_SUBJECT_PREFIX, false).is_err());
+    }
+
+    /// CV-015.DS-005.US-1: a title is unique among a persona's conversations in its catalog alone; the Journey's
+    /// Mirror catalog is never asked about a persona key (D4), and a Journey's still is.
+    #[test]
+    fn a_persona_title_is_checked_in_its_catalog_and_a_journeys_also_in_its_mirror_history() {
+        let source = include_str!("main.rs");
+        let start = source.find("fn ensure_unique_associated_conversation_title(").unwrap();
+        let check = &source[start..start + source[start..].find("\n}\n").unwrap()];
+        let desktop = check.find("ensure_unique_desktop_conversation_title(").unwrap();
+        let persona = check.find("ConversationSubject::Persona(_)").expect("a persona is recognised");
+        let mirror = check.find("run_mirror_conversation_catalog(app, \"catalog\", journey_id").unwrap();
+        assert!(desktop < persona && persona < mirror, "{check}");
     }
 
     /// The same files and schemas as a Journey's, under the persona's key.

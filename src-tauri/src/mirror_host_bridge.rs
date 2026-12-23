@@ -286,24 +286,31 @@ pub(crate) enum ConversationDeletionFailure {
     Unknown(String),
 }
 
-/// Core CR234's `deleteConversation`, for one Core conversation of `journey_id`.
-pub(crate) fn delete_conversation(app: &AppHandle, journey_id: &str, conversation_id: &str) -> Result<ConversationDeletion, ConversationDeletionFailure> {
+/// Core CR234's `deleteConversation`, for one Core conversation of the subject `key` names. CV-015.DS-005.US-1:
+/// a persona's is deleted by the persona (Core C10a), a Journey's by its Journey, as before.
+pub(crate) fn delete_conversation(app: &AppHandle, key: &str, conversation_id: &str) -> Result<ConversationDeletion, ConversationDeletionFailure> {
+    let subject = crate::conversation_subject::read_subject(key).map_err(ConversationDeletionFailure::Refused)?;
     let home = active_home(app).map_err(ConversationDeletionFailure::Refused)?;
-    delete_conversation_using(journey_id, conversation_id, |params| request_for(app, &home, "deleteConversation", params))
+    delete_conversation_using(&subject, conversation_id, |params| request_for(app, &home, "deleteConversation", params))
 }
 
 pub(crate) fn delete_conversation_using(
-    journey_id: &str,
+    subject: &crate::conversation_subject::ConversationSubject,
     conversation_id: &str,
     request: impl FnOnce(Value) -> Result<Value, MirrorHostError>,
 ) -> Result<ConversationDeletion, ConversationDeletionFailure> {
+    use crate::conversation_subject::ConversationSubject;
     use ConversationDeletionFailure::{Refused, Unknown};
-    let answer = request(json!({"request": {"conversationId": conversation_id, "journeyId": journey_id}}));
+    let (subject_field, subject_id) = match subject {
+        ConversationSubject::Journey(journey_id) => ("journeyId", journey_id.as_str()),
+        ConversationSubject::Persona(persona_id) => ("personaId", persona_id.as_str()),
+    };
+    let answer = request(json!({"request": {"conversationId": conversation_id, subject_field: subject_id}}));
     match answer {
         Ok(result) => {
             let backup = result.get("backup").cloned().unwrap_or(Value::Null);
             if result.get("conversationId").and_then(Value::as_str) != Some(conversation_id)
-                || result.get("journeyId").and_then(Value::as_str) != Some(journey_id)
+                || result.get(subject_field).and_then(Value::as_str) != Some(subject_id)
                 || backup.get("path").and_then(Value::as_str).is_none_or(str::is_empty)
                 || backup.get("sha256").and_then(Value::as_str).is_none()
                 || backup.get("sizeBytes").and_then(Value::as_u64).is_none()
@@ -1359,7 +1366,8 @@ mod tests {
     // CR363: each answer of the Core's `deleteConversation`, in the person's words.
     fn deleting(answer: Result<Value, MirrorHostError>) -> Result<ConversationDeletion, ConversationDeletionFailure> {
         let mut sent = Value::Null;
-        let result = delete_conversation_using("journey-one", "mirror-conversation-1", |params| { sent = params; answer });
+        let subject = ConversationSubject::Journey("journey-one".to_string());
+        let result = delete_conversation_using(&subject, "mirror-conversation-1", |params| { sent = params; answer });
         assert_eq!(sent, json!({"request": {"conversationId": "mirror-conversation-1", "journeyId": "journey-one"}}));
         result
     }
@@ -1381,6 +1389,29 @@ mod tests {
             json!({"conversationId": "mirror-conversation-1", "journeyId": "journey-one"}),
         ] {
             assert!(matches!(deleting(Ok(answer)), Err(ConversationDeletionFailure::Unknown(_))));
+        }
+    }
+
+    /// CV-015.DS-005.US-1 (C10a): a persona's conversation is deleted by the persona, and confirmed only by a
+    /// receipt that names it; a Journey's keeps sending its Journey (pinned above).
+    #[test]
+    fn a_persona_conversation_is_deleted_by_its_persona() {
+        let backup = json!({"path": "/h/backups/pre-conversation-deletion-x.db", "sha256": "ab", "sizeBytes": 10});
+        let subject = ConversationSubject::Persona("strategist".to_string());
+        let ask = |answer: Value| {
+            let mut sent = Value::Null;
+            let result = delete_conversation_using(&subject, "mirror-conversation-1", |params| { sent = params; Ok(answer) });
+            (result, sent)
+        };
+        let (deleted, sent) = ask(json!({"conversationId": "mirror-conversation-1", "personaId": "strategist", "backup": backup}));
+        assert_eq!(sent, json!({"request": {"conversationId": "mirror-conversation-1", "personaId": "strategist"}}));
+        assert_eq!(deleted, Ok(ConversationDeletion::Deleted(backup.clone())));
+        for answer in [
+            json!({"conversationId": "mirror-conversation-1", "personaId": "coach", "backup": backup}),
+            json!({"conversationId": "mirror-conversation-1", "journeyId": "strategist", "backup": backup}),
+            json!({"conversationId": "mirror-conversation-1", "journeyId": crate::conversation_subject::persona_subject_key("strategist").unwrap(), "backup": backup}),
+        ] {
+            assert!(matches!(ask(answer).0, Err(ConversationDeletionFailure::Unknown(_))));
         }
     }
 

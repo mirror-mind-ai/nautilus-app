@@ -1418,6 +1418,22 @@ body.is-moving-journey * {
   position: relative;
 }
 
+/* CV-015.DS-005.US-1: a persona's row opens on its conversations, the toggle beside it as on a Journey's row. */
+.persona-sidebar-item.has-conversations {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.persona-conversation-toggle {
+  align-self: center;
+  grid-area: auto;
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.persona-sidebar-conversations {
+  grid-column: 1 / -1;
+}
+
 /* The Activity card's measure: the same radius, padding and gap, a 30px visual, a 0.86rem name. */
 .persona-sidebar-row {
   /* A right press would otherwise mark the name under the cursor, behind the menu it opens. */

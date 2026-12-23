@@ -25,6 +25,7 @@ covers:
   - src/app/journeyMemoryStorage.ts
   - src-tauri/src/journey_memory.rs
   - mirror-host/host.mjs
+  - src/app/FocusedConversationSidebar.tsx
 ---
 
 <!-- Claims that rest on the Mirror Core and not on this repository's code: that a persona's desk path and its briefing are
@@ -36,14 +37,21 @@ covers:
 
 ## How do I talk with a persona?
 
-Open the **Personas** tab in the sidebar and choose a persona. Its place opens on **Conversation**, the one conversation that
-persona keeps with you, apart from every Journey. With the Field Chamber on (Settings, **Chambers**), **Desk**, **Journal**,
+Open the **Personas** tab in the sidebar and choose a persona. Its place opens on **Conversation**, the continuous conversation
+that persona keeps with you, apart from every Journey. With the Field Chamber on (Settings, **Chambers**), **Desk**, **Journal**,
 **Memory** and **Briefing** stand beside it, where a Journey shows Field, Canvas, Memory and Briefing; coming back to a persona
 while the app is open shows the view you left it on. With the chamber off, the place shows the conversation alone. A persona's
 **Memory** shows what the Mirror has learned with it, in any Journey (see below). A persona a Journey's conversation calls on while you talk there is a
 different thing: it answers inside that Journey and never gets a place or a desk of its own. Its name beside an answer takes you
 to that persona's place, on the view you last left it on, as its row in the Personas tab does; a persona no longer in Mirror
 stays a name.
+
+## Can I have more than one conversation with a persona?
+
+Yes. Open the persona's row in the Personas tab with the arrow at its right to see its conversations, and choose **New
+conversation** to start one. Each runs at the persona's desk, with the same views, and keeps its own history; the persona's
+continuous conversation stays the row itself. Rename or delete a conversation from its menu, as in a Journey; deleting asks first,
+waits while the persona is working, and Mirror keeps a backup of your home before it deletes.
 
 ## Where do I change a persona's prompt, name or desk?
 

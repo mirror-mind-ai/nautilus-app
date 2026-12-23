@@ -1632,6 +1632,11 @@ export function App({ model }: AppProps) {
   conversationRef.current = conversation;
   selectedJourneyRef.current = selectedJourney;
   expandedConversationJourneyIdsRef.current = expandedConversationJourneyIds;
+  // CV-015.DS-005.US-1: a persona's disclosure is the same expansion as a Journey's, under the persona's key.
+  const expandedPersonaIds = useMemo(() => new Set([...expandedConversationJourneyIds].flatMap((key) => {
+    const personaId = personaOfSubject(key);
+    return personaId ? [personaId] : [];
+  })), [expandedConversationJourneyIds]);
   journeyRuntimeStateRef.current = journeyRuntimeState;
   journeyListPresentationRef.current = { order: journeyListOrder };
 
@@ -1983,9 +1988,10 @@ export function App({ model }: AppProps) {
     let cancelled = false;
     const empty: PersonaOwnConversations = { personaId, rootMirrorConversationIds: [], conversations: [] };
     setPersonaMemoryRead((current) => current.personaId === personaId ? { ...current, status: "loading" } : { personaId, status: "loading", memories: [], truncated: false, own: empty });
+    // A failed read of these fails the view, as a failed read of the memories does; nothing is guessed.
     const ownRead = Promise.all([
-      loadNautilusJourneyThread(key).catch(() => undefined),
-      loadDesktopConversationCatalog(key).catch(() => []),
+      loadNautilusJourneyThread(key),
+      loadDesktopConversationCatalog(key),
     ]).then(([thread, entries]): PersonaOwnConversations => ({
       personaId,
       rootMirrorConversationIds: thread ? thread.generations.map((generation) => generation.mirrorConversationId) : [],
@@ -6174,7 +6180,8 @@ export function App({ model }: AppProps) {
           ? entry.authority.generations.map((generation) => generation.mirrorConversationId)
           : []),
       ];
-      const mirrorEntries = await loadMirrorConversationCatalog({
+      // CV-015.DS-005.US-1: a persona has no Mirror history (D4); its list is the app's catalog alone.
+      const mirrorEntries = personaOfSubject(ownerJourneyId) ? [] : await loadMirrorConversationCatalog({
         journeyId: ownerJourneyId,
         rootThreadId: rootThread.threadId,
         managedMirrorConversationIds,
@@ -6228,8 +6235,8 @@ export function App({ model }: AppProps) {
     dispatchConversationSelection({ type: "select_root", journeyId: owner.journeyId });
   }
 
-  function requestBlankDesktopConversation(journeyId: string = selectedJourney) {
-    const journeyName = findJourneyById(journeyRegistry, journeyId)?.name ?? journeyId;
+  function requestBlankDesktopConversation(journeyId: string = selectedJourney, name?: string) {
+    const journeyName = name ?? findJourneyById(journeyRegistry, journeyId)?.name ?? journeyId;
     setConversationCreateDraft(nextDesktopConversationTitle(journeyCatalogState(conversationCatalogs, journeyId).entries));
     setConversationCreateError(undefined);
     setConversationCreateTarget({ journeyId, journeyName });
@@ -6856,10 +6863,12 @@ export function App({ model }: AppProps) {
         // live leases.
         work={deriveConversationWork(piInvocationOccupancy, journey.id)}
         actionMessage={journeyIsSelected ? conversationActionMessage : undefined}
-        onCreateConversation={() => requestBlankDesktopConversation(journey.id)}
+        onCreateConversation={() => requestBlankDesktopConversation(journey.id, journey.name)}
         onSelectEntry={(entry) => {
           // CR133: clicking a conversation is navigation by design, and is the one
           // list gesture that may select a Journey. The disclosure no longer does.
+          // CV-015.DS-005.US-1: a persona's conversation leaves the persona's screen for its place.
+          if (personaOfSubject(journey.id)) setOpenPersonaId(null);
           if (!journeyIsSelected) selectJourney(journey.id, "pointer");
           dispatchConversationSelection({
             type: entry.kind === "desktop_conversation" ? "select_desktop" : "select_mirror",
@@ -6882,7 +6891,7 @@ export function App({ model }: AppProps) {
         // position. A deliberate consequence of the grain, not an oversight: the
         // measurement that chose global found the Mirror noise in every Journey.
         hideMirrorHistory={hideMirrorHistory}
-        offerMirrorHistoryFilter={MIRROR_HISTORY_SUPPORTED}
+        offerMirrorHistoryFilter={MIRROR_HISTORY_SUPPORTED && !personaOfSubject(journey.id)}
         onToggleMirrorHistoryFilter={() => setHideMirrorHistory((current) => !current)}
       />
     );
@@ -7431,17 +7440,19 @@ export function App({ model }: AppProps) {
     const { journeyId, mirrorConversationId } = target;
     selectJourney(journeyId, "pointer");
     showConversation();
-    const [thread, entries] = await Promise.all([
-      loadNautilusJourneyThread(journeyId).catch(() => undefined),
-      expandJourneyConversations(journeyId, { disclose: false }),
-    ]);
+    // Read only, as CR133 reads a Journey it does not disclose: its thread and its own catalog, never its list.
+    let found: MemoryConversationTarget | undefined;
+    try {
+      const [thread, entries] = await Promise.all([loadNautilusJourneyThread(journeyId), loadDesktopConversationCatalog(journeyId)]);
+      found = memoryConversationTarget({ conversationId: mirrorConversationId }, entries, thread ? thread.generations.map((generation) => generation.mirrorConversationId) : []);
+    } catch {
+      // Not found is the Journey's own conversation, the place the memory belongs to.
+      found = undefined;
+    }
     if (selectedJourneyRef.current !== journeyId) return;
-    const found = memoryConversationTarget({ conversationId: mirrorConversationId }, entries ?? [], thread ? thread.generations.map((generation) => generation.mirrorConversationId) : []);
     dispatchConversationSelection(found?.kind === "desktop_conversation"
       ? { type: "select_desktop", journeyId, conversationId: found.conversationId }
-      : found?.kind === "mirror_history"
-        ? { type: "select_mirror", journeyId, conversationId: found.conversationId }
-        : { type: "select_root", journeyId });
+      : { type: "select_root", journeyId });
   }
 
   function focusComposer() {
@@ -8567,6 +8578,12 @@ export function App({ model }: AppProps) {
             openPersonaId={selectedPersonaId ?? openPersonaId}
             query={journeySearch}
             onOpenPersona={selectPersonaConversation}
+            expandedPersonaIds={expandedPersonaIds}
+            onToggleConversations={(personaId) => { const key = personaSubjectKey(personaId); if (key) toggleJourneyConversations(key); }}
+            renderConversations={(personaId, personaName) => {
+              const key = personaSubjectKey(personaId);
+              return key ? renderJourneyConversations({ id: key, name: personaName }, 0) : null;
+            }}
             onRetry={readPersonaList}
             onCreatePersona={() => setCreatingPersona(true)}
             onPersonaMenu={(personaId, trigger, x, y) => {
