@@ -2,7 +2,7 @@
 
 # CV-015.DS-005.TS-3 - A Journey's Conversations Stay as They Are
 
-**Status:** 🟠 Implemented on 2026-12-22: pins `22a0133a`, fences `165adc70`
+**Status:** ✅ Done: validated on 2026-12-23 and merged as `2abe8895`. Built: on 2026-12-22: pins `22a0133a`, fences `165adc70`
 **Type:** Technical Story
 
 ---

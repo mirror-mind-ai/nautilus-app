@@ -2,7 +2,7 @@
 
 # CV-015.DS-005.US-2 - Carry a Thread Into a Journey
 
-**Status:** 🟠 Implemented on 2026-12-22 on the app's side: `8edb9c4e`; the source check waits for TS-1 (C10b) in the dev pin
+**Status:** ✅ Done: validated on 2026-12-23 and merged as `2abe8895`. Built: on 2026-12-22 on the app's side: `8edb9c4e`; the source check waits for TS-1 (C10b) in the dev pin
 **Type:** User Story
 
 ---

@@ -2,7 +2,7 @@
 
 # CV-015.DS-005.US-3 - See What Mirror Learned With a Persona
 
-**Status:** 🟠 Implemented on 2026-12-22: `5619c55a`, census `971702b5`
+**Status:** ✅ Done: validated on 2026-12-23 and merged as `2abe8895`. Built: on 2026-12-22: `5619c55a`, census `971702b5`
 **Type:** User Story
 
 ---
