@@ -110,7 +110,9 @@ export type MemoryConversationTarget =
   | { kind: "desktop_conversation"; conversationId: string }
   | { kind: "journey_workspace" }
   | { kind: "mirror_history"; conversationId: string }
-  | { kind: "persona_conversation"; personaId: string };
+  | { kind: "persona_conversation"; personaId: string; conversationId?: string }
+  /** CV-015.DS-005.US-3: from a persona's Memory, the Journey conversation a memory came from. */
+  | { kind: "journey_conversation"; journeyId: string; mirrorConversationId: string };
 
 /** The Mirror Conversations a persona's own conversation has held, one per generation (CV-015.DS-003.TS-4). */
 export type PersonaThreadConversations = { personaId: string; mirrorConversationIds: readonly string[] };
@@ -144,6 +146,43 @@ export function memoryConversationTarget(
     }
   }
   return undefined;
+}
+
+/** CV-015.DS-005.US-3: a memory learned with a persona, with the Journey it belongs to, or none. */
+export type PersonaMemory = JourneyMemory & { journeyId: string | null };
+
+export type PersonaMemoryRead = { personaId: string; memories: PersonaMemory[]; truncated: boolean };
+
+/** The persona's own conversations, by the Mirror Conversations each has held: its thread and its specific ones. */
+export type PersonaOwnConversations = {
+  personaId: string;
+  rootMirrorConversationIds: readonly string[];
+  conversations: readonly { conversationId: string; mirrorConversationIds: readonly string[] }[];
+};
+
+/** Only memories of exactly this persona, well formed, once each, in the host's order (newest first). */
+export function sanitizePersonaMemoryRead(personaId: string, value: unknown): PersonaMemoryRead | undefined {
+  if (!isRecord(value) || value.personaId !== personaId || !Array.isArray(value.memories)) return undefined;
+  const journeyIds = new Map<string, string | null>();
+  const mine = value.memories.filter((item): item is Record<string, unknown> => isRecord(item) && item.persona === personaId);
+  for (const item of mine) if (typeof item.id === "string") journeyIds.set(item.id, textOrNull(item.journeyId));
+  const read = sanitizeJourneyMemoryRead({ journeyId: personaId, memories: mine, truncated: value.truncated });
+  if (!read) return undefined;
+  return { personaId, memories: read.memories.map((memory) => ({ ...memory, journeyId: journeyIds.get(memory.id) ?? null })), truncated: read.truncated };
+}
+
+/**
+ * Where "Open the conversation" leads from a persona's Memory: the persona's own conversation that held
+ * the memory's Mirror Conversation (its thread, or one of its specific conversations), else the conversation
+ * of the Journey the memory belongs to, found when it is opened; nowhere when Mirror recorded neither.
+ */
+export function personaMemoryTarget(memory: Pick<PersonaMemory, "conversationId" | "journeyId">, own: PersonaOwnConversations): MemoryConversationTarget | undefined {
+  const conversationId = memory.conversationId;
+  if (!conversationId) return undefined;
+  if (own.rootMirrorConversationIds.includes(conversationId)) return { kind: "persona_conversation", personaId: own.personaId };
+  const specific = own.conversations.find((conversation) => conversation.mirrorConversationIds.includes(conversationId));
+  if (specific) return { kind: "persona_conversation", personaId: own.personaId, conversationId: specific.conversationId };
+  return memory.journeyId ? { kind: "journey_conversation", journeyId: memory.journeyId, mirrorConversationId: conversationId } : undefined;
 }
 
 /** The persona by its name when the Mirror's personas are known and list it, else by its id. */

@@ -1,7 +1,8 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { filterPersonaList, personaListLabel, type PersonaListEntry } from "../domain/personaList";
 import type { PersonaImages } from "../domain/personaImages";
 import { personaHue, personaLightColour } from "./personaColour";
+import { JourneyAgentStatusIndicator } from "./JourneyAgentStatusIndicator";
 
 export type PersonaListReading =
   | { state: "loading"; personas: readonly PersonaListEntry[] }
@@ -23,6 +24,10 @@ export function PersonaSidebarSection({
   onCreatePersona,
   onPersonaMenu,
   notice,
+  expandedPersonaIds,
+  onToggleConversations,
+  renderConversations,
+  canHaveConversations,
 }: {
   reading: PersonaListReading;
   images: PersonaImages;
@@ -36,6 +41,12 @@ export function PersonaSidebarSection({
   onPersonaMenu: (personaId: string, trigger: HTMLElement, x: number, y: number) => void;
   /** CR223: what Nautilus could not remove of its own after a deletion. */
   notice?: string;
+  /** CV-015.DS-005.US-1: the personas whose conversations are shown under their row, as a Journey's are. */
+  expandedPersonaIds?: ReadonlySet<string>;
+  onToggleConversations?: (personaId: string) => void;
+  renderConversations?: (personaId: string, personaName: string) => ReactNode;
+  /** CV-015.DS-005: false for a persona whose desk is not set up, whose disclosure then stays shut and disabled. */
+  canHaveConversations?: (personaId: string) => boolean;
 }) {
   const shown = filterPersonaList(reading.personas, query);
   return (
@@ -69,6 +80,14 @@ export function PersonaSidebarSection({
             isOpen={persona.id === openPersonaId}
             onOpen={() => onOpenPersona(persona.id)}
             onMenu={(trigger, x, y) => onPersonaMenu(persona.id, trigger, x, y)}
+            {...(onToggleConversations ? {
+              conversations: {
+                available: canHaveConversations?.(persona.id) ?? true,
+                expanded: expandedPersonaIds?.has(persona.id) === true,
+                onToggle: () => onToggleConversations(persona.id),
+                render: () => renderConversations?.(persona.id, personaListLabel(persona)) ?? null,
+              },
+            } : {})}
           />
         ))}
       </div>
@@ -82,17 +101,19 @@ function PersonaRow({
   isOpen,
   onOpen,
   onMenu,
+  conversations,
 }: {
   persona: PersonaListEntry;
   image: string | undefined;
   isOpen: boolean;
   onOpen: () => void;
   onMenu: (trigger: HTMLElement, x: number, y: number) => void;
+  conversations?: { available: boolean; expanded: boolean; onToggle: () => void; render: () => ReactNode };
 }) {
   const colour = { "--persona-hue": personaHue(persona.id), "--persona-light": personaLightColour(persona.id) } as CSSProperties;
   const label = personaListLabel(persona);
   return (
-    <div className="persona-sidebar-item">
+    <div className={`persona-sidebar-item${conversations ? " has-conversations" : ""}`}>
       <button
         className={`persona-sidebar-row${isOpen ? " is-open" : ""}`}
         type="button"
@@ -123,6 +144,29 @@ function PersonaRow({
           {persona.description ? <small>{persona.description}</small> : null}
         </span>
       </button>
+      {/* CV-015.DS-005: the Journey's own state mark. Idle is fixed until a persona's turn state reaches the
+          sidebar, which is its own story (the animation and icon that follow a turn). */}
+      <JourneyAgentStatusIndicator journeyName={label} status="idle" placement="sidebar" />
+      {/* CV-015.DS-005.US-1: the persona's own conversations, opened as a Journey's row opens its own. */}
+      {conversations ? (
+        <button
+          className="journey-conversation-toggle persona-conversation-toggle"
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            conversations.onToggle();
+          }}
+          disabled={!conversations.available}
+          aria-label={`${conversations.expanded ? "Hide" : "Show"} ${label}'s conversations`}
+          aria-expanded={conversations.expanded}
+          title={conversations.available
+            ? `${conversations.expanded ? "Hide" : "Show"} ${label}'s conversations`
+            : `Set up ${label}'s desk to give it more conversations.`}
+        >
+          <span aria-hidden="true">{conversations.expanded ? "⌃" : "⌄"}</span>
+        </button>
+      ) : null}
+      {conversations?.available && conversations.expanded ? <div className="persona-sidebar-conversations">{conversations.render()}</div> : null}
     </div>
   );
 }

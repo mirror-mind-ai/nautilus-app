@@ -2,7 +2,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import appSource from "../app/App.tsx?raw";
 import { PersonaJournalView, type PersonaJournalReading } from "../app/PersonaJournalView";
-import { PersonaMemoryView } from "../app/PersonaMemoryView";
 
 // CV-015.DS-004.US-1: the persona's Journal, drawn from its desk's journal.md as written, in the words the
 // plan's appendix holds.
@@ -89,18 +88,12 @@ describe("the Journal in the place", () => {
   });
 });
 
-// D10, as the Navigator corrected it: the Memory position stands ready, saying it is coming soon.
+// D10, as the Navigator corrected it: the Memory position stood ready, saying it was coming soon. CV-015.DS-005.US-3
+// fills it with what Mirror learned with the persona (its tests are cv015Ds005Us3PersonaMemory); what stays here is
+// the position, and that the Journey's memory is never read for a persona.
 describe("a persona's Memory", () => {
-  it("says it is coming soon, with the appendix's words", () => {
-    const markup = renderToStaticMarkup(<PersonaMemoryView personaName="Strategist" />);
-    expect(markup).toContain('role="tabpanel"');
-    expect(markup).toContain('id="operational-memory-panel"');
-    expect(markup).toContain("<h2>Coming soon</h2>");
-    expect(markup).toContain("What Mirror learns with Strategist, in any Journey, will be here.");
-  });
-
   it("is drawn in the persona's Memory position, and the Journey's memory is never read for it", () => {
-    expect(appSource).toContain('{selectedPersonaId && personaSurface === "memory" ? <PersonaMemoryView personaName={selectedJourneyItem.name} /> : null}');
+    expect(appSource).toContain('{selectedPersonaId && personaSurface === "memory" ? (\n          <PersonaMemoryView');
     expect(appSource).toMatch(/const memorySurfaceSelected = !selectedPersonaId && /);
   });
 });

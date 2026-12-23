@@ -67,7 +67,7 @@ describe("CR342: the header is wired and styled", () => {
     expect(appSource).toContain("<ActiveJourneyHeading");
     expect(appSource).not.toContain('className="active-conversation-context"');
     expect(appSource).not.toContain("<span>Desktop Conversation</span>");
-    expect(appSource).toContain("operationalChatSelected && messages.length > 0 && selectedConversationEntry");
+    expect(appSource).toContain("operationalChatSelected && selectedConversationEntry");
   });
 
   it("sets the Journey's name in the secondary colour, in every theme, and the headline larger than a Journey's name was", () => {

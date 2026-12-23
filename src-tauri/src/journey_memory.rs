@@ -54,6 +54,54 @@ fn memory_entry(memory: &Value) -> Option<Value> {
     }))
 }
 
+/// CV-015.DS-005.US-3: the twin read for a persona's Memory, what Mirror learned with it in any Journey.
+pub(crate) const LIST_PERSONA_MEMORIES_METHOD: &str = "listPersonaMemories";
+
+/// The plan's bound (D9): the newest hundred, the counts saying how many there are.
+const PERSONA_MEMORY_LIMIT: u64 = 100;
+
+const PERSONA_UNREADABLE: &str = "Mirror answered without this persona's memories.";
+
+pub(crate) fn persona_memory_call(persona_id: &str) -> Value {
+    json!({ "personaId": persona_id, "limit": PERSONA_MEMORY_LIMIT })
+}
+
+/// The panel's fields, plus the Journey each memory belongs to; only memories of exactly this persona.
+pub(crate) fn persona_memory_answer(persona_id: &str, result: &Value) -> Result<Value, String> {
+    let memories = result.get("memories").and_then(Value::as_array);
+    let (Some(persona_id), Some(memories)) = (result.get("personaId").and_then(Value::as_str).filter(|id| *id == persona_id), memories) else {
+        return Err(PERSONA_UNREADABLE.to_string());
+    };
+    let kept: Vec<Value> = memories.iter()
+        .filter(|memory| memory.get("persona").and_then(Value::as_str) == Some(persona_id))
+        .filter_map(|memory| {
+            let mut entry = memory_entry(memory)?;
+            entry["journeyId"] = memory.get("journeyId").and_then(Value::as_str).filter(|id| !id.is_empty()).map_or(Value::Null, |id| json!(id));
+            Some(entry)
+        })
+        .collect();
+    Ok(json!({
+        "personaId": persona_id,
+        "memories": kept,
+        "truncated": result.get("truncated").and_then(Value::as_bool).unwrap_or(false),
+    }))
+}
+
+#[tauri::command(async)]
+pub(crate) fn list_persona_memories(app: AppHandle, persona_id: String) -> Result<Value, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    crate::conversation_subject::persona_subject_key(&persona_id)?;
+    let home = crate::mirror_host_bridge::active_home(&app)?;
+    let result = crate::mirror_host_bridge::request_for(
+        &app,
+        &home,
+        LIST_PERSONA_MEMORIES_METHOD,
+        json!({ "request": persona_memory_call(&persona_id) }),
+    )
+    .map_err(crate::mirror_host_bridge::describe_journey_refusal)?;
+    persona_memory_answer(&persona_id, &result)
+}
+
 #[tauri::command(async)]
 pub(crate) fn list_journey_memories(app: AppHandle, journey_id: String) -> Result<Value, String> {
     let _serialized = crate::native_command_serialization::acquire();
@@ -109,6 +157,40 @@ mod tests {
         for bad in [json!(null), json!({"journeyId": "j"}), json!({"journeyId": "", "memories": []}), json!({"memories": []})] {
             assert_eq!(journey_memory_answer(&bad).unwrap_err(), UNREADABLE);
         }
+    }
+
+    /// CV-015.DS-005.US-3: a persona's memories, by its exact id, each with the Journey it belongs to.
+    #[test]
+    fn a_persona_read_names_one_persona_and_keeps_each_memorys_journey() {
+        assert_eq!(persona_memory_call("strategist"), json!({"personaId": "strategist", "limit": 100}));
+        assert_eq!(LIST_PERSONA_MEMORIES_METHOD, "listPersonaMemories");
+        let mut elsewhere = memory("m-1");
+        elsewhere["persona"] = json!("strategist");
+        elsewhere["journeyId"] = json!("maestro");
+        let mut at_desk = memory("m-2");
+        at_desk["persona"] = json!("strategist");
+        at_desk["journeyId"] = Value::Null;
+        let mut another = memory("m-3");
+        another["persona"] = json!("engineer");
+        let answer = persona_memory_answer("strategist", &json!({"personaId": "strategist", "memories": [elsewhere, at_desk, another], "truncated": false})).unwrap();
+        assert_eq!(answer["personaId"], "strategist");
+        let kept = answer["memories"].as_array().unwrap();
+        assert_eq!(kept.iter().map(|memory| memory["id"].as_str().unwrap()).collect::<Vec<_>>(), ["m-1", "m-2"], "another persona's is left out");
+        assert_eq!(kept[0]["journeyId"], "maestro");
+        assert_eq!(kept[1]["journeyId"], Value::Null);
+        for bad in [json!({"personaId": "coach", "memories": []}), json!({"memories": []}), json!({"personaId": "strategist"})] {
+            assert_eq!(persona_memory_answer("strategist", &bad).unwrap_err(), PERSONA_UNREADABLE);
+        }
+    }
+
+    #[test]
+    fn the_persona_command_serializes_then_checks_the_id_then_asks_the_host() {
+        let source = include_str!("journey_memory.rs");
+        let start = source.find("pub(crate) fn list_persona_memories").unwrap();
+        let command = &source[start..start + source[start..].find("\n}\n").unwrap()];
+        assert!(command.find("native_command_serialization::acquire()").unwrap() < command.find("persona_subject_key").unwrap());
+        assert!(command.find("persona_subject_key").unwrap() < command.find("request_for").unwrap());
+        assert!(!command.contains("sanitize_journey_id"), "a persona's read never takes a Journey key");
     }
 
     #[test]

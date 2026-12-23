@@ -53,6 +53,7 @@ mod tests {
         include_str!("main.rs"),
         include_str!("voice_transcription.rs"),
         include_str!("whats_new_state.rs"),
+        include_str!("persona_carry_state.rs"),
         include_str!("journey_appearance.rs"),
         include_str!("agent_settings.rs"),
         include_str!("model_intents.rs"),
@@ -220,7 +221,11 @@ mod tests {
         // of the briefing, never while Mirror writes: 135 → 136.
         // CR364 added `copy_wsl_home_to_windows`, serialised and off the main thread, which copies a home
         // that lives inside WSL into the Windows user's Mirror Homes: 136 → 137.
-        assert_eq!(v.len(), 137, "the command census changed; update SOURCES or this count");
+        // CV-015.DS-005.US-3 added `list_persona_memories` (journey_memory.rs), the twin of `list_journey_memories`,
+        // serialised and off the main thread: 137 → 138.
+        // CV-015.DS-005.US-2 added `check_carried_source` (main.rs) and `load_persona_carries` and
+        // `save_persona_carries` (persona_carry_state.rs), all serialised and off the main thread: 138 → 141.
+        assert_eq!(v.len(), 141, "the command census changed; update SOURCES or this count");
         v
     }
 

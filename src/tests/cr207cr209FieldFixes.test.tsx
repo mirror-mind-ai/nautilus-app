@@ -23,7 +23,8 @@ function rule(selector: string): string {
 // selected, because every group's button called the same function and it read the selection.
 describe("CR207: New creates the conversation in the Journey whose group it is in", () => {
   it("passes the group's Journey to the request", () => {
-    expect(appSource).toContain("onCreateConversation={() => requestBlankDesktopConversation(journey.id)}");
+    // CV-015.DS-005.US-1: with the group's name too, so a persona's group creates in the persona's name.
+    expect(appSource).toContain("onCreateConversation={() => requestBlankDesktopConversation(journey.id, journey.name)}");
   });
 
   it("creates in the requested Journey, never the selected one", () => {

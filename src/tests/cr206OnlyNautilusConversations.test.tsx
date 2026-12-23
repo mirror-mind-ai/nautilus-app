@@ -70,7 +70,8 @@ describe("CR206: only conversations Nautilus created", () => {
     />);
     expect(html).not.toContain("Desktop only");
     expect(html).not.toContain("focused-conversation-kind-filter");
-    expect(appSource).toContain("offerMirrorHistoryFilter={MIRROR_HISTORY_SUPPORTED}");
+    // CV-015.DS-005.US-1: a persona's group has no Mirror history, so it offers no filter for it.
+    expect(appSource).toContain("offerMirrorHistoryFilter={MIRROR_HISTORY_SUPPORTED && !personaOfSubject(journey.id)}");
   });
 
   it("lands a relaunch remembered on Mirror history on the Journey", () => {

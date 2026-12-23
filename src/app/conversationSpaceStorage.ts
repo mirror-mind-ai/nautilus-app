@@ -84,6 +84,8 @@ export async function createDesktopConversation(input: {
   title?: string;
   sourceConversationId?: string;
   sourceMessageLimit?: number;
+  /** CV-015.DS-005.US-2: the persona a thread is carried from, its source one of the persona's own. */
+  sourcePersonaId?: string;
 }): Promise<Extract<ConversationCatalogEntry, { kind: "desktop_conversation" }>> {
   const payload = await invoke<unknown>("create_desktop_conversation", {
     journeyId: input.journeyId,
@@ -91,6 +93,7 @@ export async function createDesktopConversation(input: {
     title: input.title ?? "New Conversation #1",
     sourceConversationId: input.sourceConversationId ?? null,
     sourceMessageLimit: input.sourceMessageLimit ?? null,
+    sourcePersonaId: input.sourcePersonaId ?? null,
   });
   const parsed = parseNativeCatalog({
     schemaVersion: "1.0.0",

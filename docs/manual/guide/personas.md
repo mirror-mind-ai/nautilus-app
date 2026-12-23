@@ -22,6 +22,14 @@ covers:
   - src-tauri/src/persona_briefing.rs
   - src/domain/journeyMemory.ts
   - src/app/JourneyMemoryPanel.tsx
+  - src/app/journeyMemoryStorage.ts
+  - src-tauri/src/journey_memory.rs
+  - mirror-host/host.mjs
+  - src/app/FocusedConversationSidebar.tsx
+  - src/app/CarryToJourneyDialog.tsx
+  - src/domain/personaCarry.ts
+  - src/app/personaCarryStorage.ts
+  - src-tauri/src/persona_carry_state.rs
 ---
 
 <!-- Claims that rest on the Mirror Core and not on this repository's code: that a persona's desk path and its briefing are
@@ -33,14 +41,31 @@ covers:
 
 ## How do I talk with a persona?
 
-Open the **Personas** tab in the sidebar and choose a persona. Its place opens on **Conversation**, the one conversation that
-persona keeps with you, apart from every Journey. With the Field Chamber on (Settings, **Chambers**), **Desk**, **Journal**,
+Open the **Personas** tab in the sidebar and choose a persona. Its place opens on **Conversation**, the continuous conversation
+that persona keeps with you, apart from every Journey. With the Field Chamber on (Settings, **Chambers**), **Desk**, **Journal**,
 **Memory** and **Briefing** stand beside it, where a Journey shows Field, Canvas, Memory and Briefing; coming back to a persona
 while the app is open shows the view you left it on. With the chamber off, the place shows the conversation alone. A persona's
-**Memory** says it is coming soon: what the Mirror learns with that persona, in any Journey, will be shown there. A persona a Journey's conversation calls on while you talk there is a
+**Memory** shows what the Mirror has learned with it, in any Journey (see below). A persona a Journey's conversation calls on while you talk there is a
 different thing: it answers inside that Journey and never gets a place or a desk of its own. Its name beside an answer takes you
 to that persona's place, on the view you last left it on, as its row in the Personas tab does; a persona no longer in Mirror
 stays a name.
+
+## Can I have more than one conversation with a persona?
+
+Yes. Open the persona's row in the Personas tab with the arrow at its right to see its conversations (the arrow is dimmed until the persona's desk is set up, because before that its one conversation is the setup), and choose **New
+conversation** to start one. Each runs at the persona's desk, with the same views, and keeps its own history; the persona's
+continuous conversation stays the row itself, and choosing the row brings you back to it from any of the others. A persona's row carries the same state mark as a Journey's, always at rest for now: it does not yet follow a persona's turn. Rename or delete a conversation from its menu, as in a Journey; deleting asks first,
+waits while the persona is working, and Mirror keeps a backup of your home before it deletes.
+
+## How do I take a conversation to a Journey?
+
+When a talk with a persona becomes a project's work, choose **Carry to a Journey…** in the **⋯** menu of the persona's place,
+pick the Journey and, under **Into**, a new conversation or one already there, the Journey's own included. The Journey opens on
+that conversation with a message ready that asks its agent to read the persona's conversation; you send it when you want. A
+conversation with something already written in its composer, or one at work, is not used, so nothing of yours is lost. The
+persona's conversation stays as it was. A new conversation shows a line on top that takes you back to it; one already there shows
+that line above its composer while the message waits. On its next turn in the conversation the thread came from, the persona notes
+in its journal where it went. A conversation with nothing sent yet has nothing to carry.
 
 ## Where do I change a persona's prompt, name or desk?
 
@@ -125,3 +150,11 @@ As in a Journey, the Mirror learns from a persona's conversation once it has bee
 of your Journeys goes to that Journey, and you find it in the Journey's **Memory** view with the persona's name; **Open the
 conversation** takes you back to the persona's place. What concerns none of your Journeys stays with the persona, in the Mirror, and
 is not shown in any Journey.
+
+## What is in a persona's Memory?
+
+What the Mirror has learned in conversations where this persona answered: in its own conversation and in any Journey where it was
+the voice of a turn, newest first, drawn as a Journey's **Memory** is. Open a memory to read it: it shows the Journey it belongs to,
+or **No Journey**, and **At the desk** when it was learned in the persona's own conversation. **Open the conversation** takes you to
+where it was learned, the persona's place or the Journey's conversation. Only memories recorded under the persona's current id are
+shown; older ones the Mirror kept under another name are not.

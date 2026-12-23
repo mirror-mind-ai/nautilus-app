@@ -1,5 +1,5 @@
 ---
-source: f14222b432230d8daf7f0b8b00ad71accb3f2fc88d41949d4958a23e084b5142
+source: ab5ffd24231b986a1d429541225cf77e57a78d3a20cf0120a2ad24c27d78ca1e
 ---
 
 [English](../../guide/personas.md) · Português
@@ -8,7 +8,15 @@ source: f14222b432230d8daf7f0b8b00ad71accb3f2fc88d41949d4958a23e084b5142
 
 ## Como converso com uma persona?
 
-Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a única conversa que essa persona mantém com você, separada de qualquer Journey. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona diz que vem em breve: ali vai aparecer o que o Mirror aprende com essa persona, em qualquer Journey. Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta leva você ao lugar dessa persona, na vista em que você a deixou por último, como a linha dela na aba Personas faz; uma persona que não está mais no Mirror fica só como nome.
+Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a conversa contínua que essa persona mantém com você, separada de qualquer Journey. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona mostra o que o Mirror aprendeu com ela, em qualquer Journey (veja abaixo). Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta leva você ao lugar dessa persona, na vista em que você a deixou por último, como a linha dela na aba Personas faz; uma persona que não está mais no Mirror fica só como nome.
+
+
+## Posso ter mais de uma conversa com uma persona?
+
+Sim. Abra a linha da persona na aba Personas pela seta à direita para ver as conversas dela (a seta fica esmaecida até a mesa da persona ser configurada, porque antes disso a única conversa dela é a configuração), e escolha **New conversation** para começar uma. Cada uma roda na mesa da persona, com as mesmas vistas, e guarda a própria história; a conversa contínua da persona continua sendo a própria linha, e escolher a linha traz você de volta a ela de qualquer uma das outras. A linha da persona leva a mesma marca de estado da de uma Journey, sempre em repouso por enquanto: ela ainda não acompanha o turno de uma persona. Renomeie ou apague uma conversa pelo menu dela, como numa Journey; apagar pergunta antes, espera enquanto a persona trabalha, e o Mirror guarda um backup da sua casa antes de apagar.
+## Como levo uma conversa para uma Journey?
+
+Quando a conversa com uma persona vira trabalho de um projeto, escolha **Carry to a Journey…** no menu **⋯** do lugar da persona, escolha a Journey e, em **Into**, uma conversa nova ou uma que já existe, inclusive a própria conversa da Journey. A Journey abre nessa conversa com uma mensagem pronta que pede ao agente dela para ler a conversa da persona; você envia quando quiser. Uma conversa que já tem algo escrito no composer, ou que está trabalhando, não é usada, então nada seu se perde. A conversa da persona fica como estava. Uma conversa nova mostra no topo uma linha que leva você de volta a ela; uma que já existia mostra essa linha acima do composer enquanto a mensagem espera. No próximo turno na conversa de onde o fio saiu, a persona anota no diário para onde ele foi. Uma conversa sem nada enviado ainda não tem o que levar.
 
 ## Onde mudo o prompt, o nome ou a mesa de uma persona?
 
@@ -56,3 +64,7 @@ Na sua mesa, uma persona enxerga as Journeys que você tem em movimento: o nome 
 ## Para onde vai o que uma persona aprende?
 
 Como numa Journey, o Mirror aprende com a conversa de uma persona depois que ela fica meia hora quieta. O que ele aprende sobre uma das suas Journeys vai para essa Journey, e você o encontra na vista **Memory** da Journey, com o nome da persona; **Open the conversation** leva você de volta ao lugar da persona. O que não diz respeito a nenhuma das suas Journeys fica com a persona, no Mirror, e não aparece em nenhuma Journey.
+
+## O que há na Memory de uma persona?
+
+O que o Mirror aprendeu nas conversas em que essa persona respondeu: na conversa dela e em qualquer Journey em que ela foi a voz de um turno, das mais novas para as mais antigas, desenhado como a **Memory** de uma Journey. Abra uma memória para lê-la: ela mostra a Journey a que pertence, ou **No Journey**, e **At the desk** quando foi aprendida na própria conversa da persona. **Open the conversation** leva você a onde ela foi aprendida, o lugar da persona ou a conversa da Journey. Só aparecem as memórias gravadas com o id atual da persona; as mais antigas, que o Mirror guardou com outro nome, não.

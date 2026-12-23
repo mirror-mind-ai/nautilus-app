@@ -54,10 +54,9 @@ Journey's own Conversation. A Journey with three turns running still disables **
 
 ## Why does the Conversation's title appear as the headline of the Journey?
 
-Since alpha.38, when a Conversation is open and has messages, its title is the headline of the header of the active Journey, the
+Since alpha.38, when a Conversation is open, even before it has any message, its title is the headline of the header of the active Journey, the
 strongest line on the screen, with the agent's status beside it. The Journey's name, with its folder, steps down to one small line
-above it, so you still see which Journey you are in. With the Journey's own Conversation open, or a Conversation with no messages
-yet, the Journey's name is the headline, as before.
+above it, so you still see which Journey you are in. With the Journey's own Conversation open, the Journey's name is the headline, as before.
 
 ## Does Nautilus remember where I was in each Journey?
 

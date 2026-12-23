@@ -93,6 +93,8 @@ const CALLS = {
   readJourney: (d, p) => d.readJourney(p.dbPath, p.request),
   // The Journey memory panel: what Mirror kept from one Journey, read from the home's own table.
   listJourneyMemories: (d, p) => listJourneyMemories(p.dbPath, p.request),
+  // CV-015.DS-005.US-3: what Mirror learned with one persona, in any Journey, from the same table.
+  listPersonaMemories: (d, p) => listPersonaMemories(p.dbPath, p.request),
   // CR217 / Core CR205: a persona read and changed. A change answers with the persona whole.
   listPersonas: (d, p) => d.listPersonas(p.dbPath),
   readPersona: (d, p) => d.readPersona(p.dbPath, p.request),
@@ -376,6 +378,47 @@ export function listJourneyMemories(dbPath, request) {
         title: String(row.title ?? ""),
         content: String(row.content ?? ""),
         persona: row.persona == null ? null : String(row.persona),
+        conversationId: row.conversation_id == null ? null : String(row.conversation_id),
+        createdAt: String(row.created_at ?? ""),
+        readinessState: row.readiness_state == null ? null : String(row.readiness_state),
+      })),
+      counts: Object.fromEntries(counts.map((row) => [String(row.memory_type), Number(row.n)])),
+      truncated: rows.length === limit,
+    };
+  } finally {
+    db.close();
+  }
+}
+
+/**
+ * CV-015.DS-005.US-3: the twin of `listJourneyMemories`, by the persona's exact id. Each memory names
+ * the Journey it belongs to, or none; an older or decorated id in the column is not this persona's.
+ */
+export function listPersonaMemories(dbPath, request) {
+  if (!isRecord(request) || typeof request.personaId !== "string" || request.personaId.length === 0) {
+    throw new JourneyMemoryRejectedError("malformed_request", "request.personaId is required");
+  }
+  const limit = Number.isSafeInteger(request.limit) && request.limit > 0 ? Math.min(request.limit, MEMORY_LIMIT_MAX) : MEMORY_LIMIT_DEFAULT;
+  const db = new DatabaseSync(dbPath, { readOnly: true });
+  try {
+    const columns = new Set(db.prepare("PRAGMA table_info(memories)").all().map((column) => column.name));
+    if (!columns.has("persona") || !columns.has("memory_type")) throw new JourneyMemoryRejectedError("no_memories_table", "the home has no memories table");
+    const column = (name) => (columns.has(name) ? name : `NULL AS ${name}`);
+    const rows = db.prepare(
+      `SELECT id, memory_type, ${column("layer")}, title, content, persona, ${column("journey")}, created_at, ${column("conversation_id")}, ${column("readiness_state")} `
+      + "FROM memories WHERE persona = ? ORDER BY created_at DESC LIMIT ?",
+    ).all(request.personaId, limit);
+    const counts = db.prepare("SELECT memory_type, COUNT(*) AS n FROM memories WHERE persona = ? GROUP BY memory_type").all(request.personaId);
+    return {
+      personaId: request.personaId,
+      memories: rows.map((row) => ({
+        id: String(row.id),
+        memoryType: String(row.memory_type),
+        layer: row.layer == null ? "" : String(row.layer),
+        title: String(row.title ?? ""),
+        content: String(row.content ?? ""),
+        persona: String(row.persona),
+        journeyId: row.journey == null || row.journey === "" ? null : String(row.journey),
         conversationId: row.conversation_id == null ? null : String(row.conversation_id),
         createdAt: String(row.created_at ?? ""),
         readinessState: row.readiness_state == null ? null : String(row.readiness_state),
