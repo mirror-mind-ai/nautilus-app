@@ -7622,6 +7622,10 @@ export function App({ model }: AppProps) {
           ? { type: "select_desktop", journeyId, conversationId: destination.conversationId }
           : { type: "select_root", journeyId });
       }
+      // The thread went to a conversation of a Journey: the sidebar follows it there and shows it selected. The saved
+      // choice of tab is left as it was, as a turn's follow is (CR290).
+      setSidebarView("journeys");
+      dispatchConversationExpansion({ type: "expand", journeyId });
       setCarryDialog(undefined);
       showConversation();
       focusComposer();
