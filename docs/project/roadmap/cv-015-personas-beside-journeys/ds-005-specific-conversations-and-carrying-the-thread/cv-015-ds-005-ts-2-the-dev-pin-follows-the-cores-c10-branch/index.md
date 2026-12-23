@@ -2,7 +2,7 @@
 
 # CV-015.DS-005.TS-2 - The Dev Pin Follows the Core's C10 Branch
 
-**Status:** 🟡 Planned: waits for TS-1's commit
+**Status:** 🟠 Implemented on 2026-12-22: the dev pin on `34716907`, with the real-host test; the app commit is on `cv-015-ds-005-specific-conversations`
 **Type:** Technical Story
 
 ---

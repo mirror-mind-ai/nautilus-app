@@ -80,7 +80,15 @@ ignored (the four warnings are older, none in a file this story touched); `manua
 The runtime of the worktree was materialized again (`node scripts/mirror_host_pin.mjs materialize --replace`) for the
 host's new call; the private alpha preflight passes on it.
 
-**Not run yet, and why.** The real-host tests and the Navigator's steps need the Core's C10 in the dev pin (TS-1, then
-TS-2): without C10a the Core refuses a deletion by persona, and without C10b a persona's specific conversation cannot be
-confirmed after it is made, nor a carried source checked. US-3 (Memory) and the Journey's step 12 need nothing of the
-Core. The app has not been seen running in this story.
+**The Core, 2026-12-22.** `mirror-core` built C10 on its branch `rs015-specific-conversations` (CR242 deletes a
+Conversation by its persona, CR243 has `inspectConversation` name the holder, `unknown_persona` for a persona the home
+lacks), not merged, pushed or released. The app's branch pins `34716907` (`27cf1f00`, TS-2) and its runtime was
+materialized again. The real-host tests all pass on it (18, the new one deletes and inspects a held conversation and
+covers who may and may not); vitest 526 files, 4,652 passed; cargo 793 passed and 26 ignored.
+
+**What a first attempt taught, same day.** The Navigator started this guide before the Core had C10 and met "Mirror
+does not hold this conversation to the persona." at step 2, because the guide did not say that steps 1 to 12 need the
+dev pin on `34716907`. They do: without C10a the Core refuses to delete a persona's conversation, and without C10b it
+cannot confirm one after it is made. Before step 1, open the dev app from this worktree after the runtime above was
+materialized (`node scripts/mirror_host_pin.mjs materialize --replace`); steps 13 to 15 never needed it. The app has not
+been seen running in this story.

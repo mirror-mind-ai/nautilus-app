@@ -2,7 +2,7 @@
 
 # CV-015.DS-005.TS-1 - The Core Deletes and Inspects a Held Conversation
 
-**Status:** 🟡 Planned: approved with the DS's plan; waits for its authorization in `mirror-core`
+**Status:** 🟠 Implemented in the Core on 2026-12-22 by `mirror-core`: branch `rs015-specific-conversations`, commits `fddad3cf`, `254546cb`, `34716907` (CR242, CR243); not merged, pushed or released
 **Type:** Technical Story (Core)
 
 ---
