@@ -1,5 +1,5 @@
 ---
-source: 0bbb1bf7397ec4630dc41689fae90c7593311cfe75d6875649c40999c3bc2079
+source: a05e9660418b5ef8eae9774d0ab40f01bbab76b6951d0bab47694aeba771ee11
 ---
 
 [English](../../guide/personas.md) · Português
@@ -10,6 +10,10 @@ source: 0bbb1bf7397ec4630dc41689fae90c7593311cfe75d6875649c40999c3bc2079
 
 Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a conversa contínua que essa persona mantém com você, separada de qualquer Journey. Acima do nome dela o cabeçalho diz **Active Persona**, onde o de uma Journey diz "Active journey". Uma persona com mesa que nunca iniciou a conversa mostra **Start conversation**; uma sem mesa mostra **Start and set up**. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona mostra o que o Mirror aprendeu com ela, em qualquer Journey (veja abaixo). Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta leva você ao lugar dessa persona, na vista em que você a deixou por último, como a linha dela na aba Personas faz; uma persona que não está mais no Mirror fica só como nome.
 
+
+## Como escolho qual persona responde na conversa de uma Journey?
+
+Na conversa de uma Journey o Mirror escolhe, a cada turno, qual persona responde, pelo assunto da mensagem, ou nenhuma. O botão ◇ sob o composer, antes do 📎, deixa você escolher no lugar dele. Enquanto o Mirror escolhe ele fica apagado, e a dica dele diz qual persona respondeu o último turno. Clique nele para abrir a lista: **Mirror chooses**, **Keep** com a persona do último turno, e depois todas as personas na ordem da aba Personas, com um campo de busca e as setas do teclado. Escolha uma persona e o botão vira um chip com o nome dela: essa persona responde todos os turnos desta conversa, seja qual for o assunto, até você mudar, também depois que o app é reaberto. O **×** do chip, ou **Mirror chooses** na lista, devolve a escolha ao Mirror. A escolha é da conversa: outra conversa da mesma Journey, ou uma nova, começa com o Mirror escolhendo. Mensagens escritas enquanto uma compactação roda saem juntas como um turno, respondido pela persona escolhida para a última delas que tinha uma. Se uma persona escolhida for apagada, a conversa volta ao Mirror escolhendo e o botão diz por quê. O lugar de uma persona não tem o botão: ali a persona dela já responde.
 
 ## Posso ter mais de uma conversa com uma persona?
 

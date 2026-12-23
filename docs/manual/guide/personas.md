@@ -34,12 +34,17 @@ covers:
   - src-tauri/src/persona_carry_state.rs
   - src/domain/journeyActivity.ts
   - src/app/journeyActivityInputs.ts
+  - src/app/PersonaChoiceButton.tsx
+  - src/domain/personaChoice.ts
+  - src/app/personaChoiceStorage.ts
+  - src-tauri/src/persona_choice_state.rs
 ---
 
 <!-- Claims that rest on the Mirror Core and not on this repository's code: that a persona's desk path and its briefing are
      kept by the Core in the Mirror home (CR238 and CR239 of the Core, read in the request DS-002 made of it), and that deleting
      a persona never touches its folder (the Core's own rule, CR239), and that a persona sees the Journeys in motion and the Mirror learns from its conversation
-     (CR240 and CR241 of the Core, read in the request DS-003 made of it). -->
+     (CR240 and CR241 of the Core, read in the request DS-003 made of it), and that a persona chosen for a Journey's conversation
+     answers its turns with the Journey kept (C11, requested of the Core by CV-015.DS-007). -->
 
 # Personas: Talking with One, and Its Desk
 
@@ -55,6 +60,19 @@ while the app is open shows the view you left it on. With the chamber off, the p
 different thing: it answers inside that Journey and never gets a place or a desk of its own. Its name beside an answer takes you
 to that persona's place, on the view you last left it on, as its row in the Personas tab does; a persona no longer in Mirror
 stays a name.
+
+## How do I choose which persona answers in a Journey's conversation?
+
+In a Journey's conversation Mirror chooses, each turn, which persona answers, by what the message is about, or none. The ◇ button
+under the composer, before 📎, lets you choose instead. While Mirror chooses it is muted, and its tooltip names the persona that
+answered the last turn. Click it to open the list: **Mirror chooses**, **Keep** with the last turn's persona, then every persona in
+the Personas tab's order, with a search field and the arrow keys. Choose a persona and the button becomes a chip with its name:
+that persona answers every turn of this conversation, whatever it is about, until you change it, also after the app is reopened.
+The **×** on the chip, or **Mirror chooses** in the list, gives the choice back to Mirror. The choice belongs to the conversation:
+another conversation of the same Journey, or a new one, starts with Mirror choosing. Messages written while a compaction runs leave
+together as one turn, answered by the persona chosen for the last of them that had one. If a chosen persona is deleted, the
+conversation goes back to Mirror choosing and the button says why. A persona's own place has no button: its persona answers there
+already.
 
 ## Can I have more than one conversation with a persona?
 
