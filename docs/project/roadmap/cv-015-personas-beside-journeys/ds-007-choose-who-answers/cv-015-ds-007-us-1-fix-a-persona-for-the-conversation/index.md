@@ -2,7 +2,7 @@
 
 # CV-015.DS-007.US-1 - Fix a Persona for the Conversation
 
-**Status:** 🔵 In progress: started on 2026-12-23; its effect on a real turn waits for TS-1 and TS-2
+**Status:** 🟠 Implemented on the branch on 2026-12-23 (`0ba2eddc` to `9a5214df`), not validated; its effect on a real turn waits for TS-1 and TS-2. See the [test guide](../test-guide.md)
 **Type:** User Story
 
 ---

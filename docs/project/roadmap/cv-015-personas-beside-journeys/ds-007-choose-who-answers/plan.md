@@ -5,7 +5,7 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** 🔵 In progress. Approved by the Navigator on 2026-12-23 with D1 to D8 as proposed ("Aprovo o plano da DS-007 com D1 a D8 como propostos. Pode começar pela TS-3 no app."). TS-3's pins are written on the branch `cv-015-ds-007-choose-who-answers` (worktree `~/.cache/nautilus-cv015`, cut from `main` at `da702c56`) as `98d9ee0c`; their findings are below, and the two points they raised (D4's token text, D5's joined turn) were settled by the Navigator the same day. US-1 started on the Navigator's word ("Pode seguir para a US-1"); the Core's C10 ignores a field it does not know, so US-1 is built and tested before C11, and its effect on a real turn waits for TS-1 and TS-2.
+**Status:** 🔵 In progress. Approved by the Navigator on 2026-12-23 with D1 to D8 as proposed ("Aprovo o plano da DS-007 com D1 a D8 como propostos. Pode começar pela TS-3 no app."). TS-3's pins are written on the branch `cv-015-ds-007-choose-who-answers` (worktree `~/.cache/nautilus-cv015`, cut from `main` at `da702c56`) as `98d9ee0c`; their findings are below, and the two points they raised (D4's token text, D5's joined turn) were settled by the Navigator the same day. US-1 started on the Navigator's word ("Pode seguir para a US-1"); the Core's C10 ignores a field it does not know, so US-1 is built and tested before C11, and its effect on a real turn waits for TS-1 and TS-2. US-1 was implemented the same day on the branch, `0ba2eddc` to `9a5214df`, suites green (see the [test guide](test-guide.md)); the button, the list and the kept choice can be seen now, who answers only after TS-2.
 
 ## Delivery Story
 

@@ -1,0 +1,51 @@
+[< Story](index.md)
+
+# Test Guide - CV-015.DS-007 Choose Who Answers
+
+## Automated Validation
+
+```bash
+(cd ~/.cache/nautilus-cv015 && T=$(mktemp -d) && env -i PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" HOME="$T" TMPDIR="$T" npx vitest run)
+(cd ~/.cache/nautilus-cv015 && T=$(mktemp -d) && env -i PATH="$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" HOME="$T" TMPDIR="$T" \
+  CARGO_HOME="$HOME/.cargo" RUSTUP_HOME="$HOME/.rustup" CARGO_TARGET_DIR="$HOME/.cache/nautilus-cv015-target" \
+  cargo test --manifest-path src-tauri/Cargo.toml)
+```
+
+The two never run at the same time.
+
+| Story | What its tests hold |
+|---|---|
+| TS-3 | Written first and green before any change: a Journey's turn starts with exactly `prompt`, `config` and `runAuthority`; one Rust path asks the doorman, with what was typed; a steer never does; the host passes the request through untouched; waiting messages are text and leave as one turn |
+| US-1 | `context_request` names `namedPersona` for a Journey only when chosen, and never beside `personaId`; the turn command refuses anything but a persona's id; the choice is kept per conversation in `persona-choices.v1.json`, bounded and never through a symlink, and lets go of a persona that is gone; the waiting queue keeps the persona of the last message sent with one, in the draft store's 1.2.0 only while one exists; the button's two states, its words and the list's entries; the turn names the queue's persona, then the conversation's, and nothing in a persona's place |
+
+Run on 2026-12-23 at `9a5214df`: vitest 546 files, 4745 tests passed (11 skipped); cargo 803 passed (26 ignored); `tsc` clean;
+`npm run manual:translations` reports nothing behind.
+
+## What Can Be Seen Before the Core's C11
+
+The Core embedded today (C10) ignores a field it does not know, so a chosen persona reaches it and is not obeyed: the router
+still chooses. Until TS-1 and TS-2, the button, the list, the choice kept and its relaunch, the × and the deleted persona can be
+seen; who answers cannot. Step 3 and the signature in step 4 need TS-2.
+
+## Manual Validation (US-1)
+
+In the dev app on the rehearsal home `~/Mirror Homes/cv017-ds002`, never production:
+
+```bash
+cd ~/.cache/nautilus-cv015 && npm run tauri:dev
+```
+
+1. Open a Journey's conversation. Under the composer, before 📎, the ◇ button is muted; its tooltip reads `Who answers: Mirror
+   chooses`, with `Last turn: <persona>` on a second line when the last answer had a persona.
+2. Click it. The list opens above it with `Search personas`, `Mirror chooses` checked, `Keep <persona>` when the last turn had one,
+   then every persona in the Personas tab's order with its first line. The arrows move, Enter chooses, Escape closes; a click
+   outside closes.
+3. Choose the Strategist. The button becomes a chip with its mark, `Strategist` and ×. Send two messages on different subjects:
+   both are answered and signed by the Strategist (needs TS-2).
+4. Relaunch the app and return to the conversation: the chip still shows the Strategist. Another conversation of the same Journey
+   shows the muted ◇.
+5. Press ×. The button is muted again, and the next turn is answered as before.
+6. Choose a persona, then delete it from the Personas tab. The conversation's button goes back to muted, and its tooltip reads
+   `<Persona> is no longer a persona.`
+7. Open a persona's own place: there is no button under its composer.
+8. In a light theme (Daylight, Mist or Parchment), the chip's name and × and the list are readable.
