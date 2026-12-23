@@ -622,8 +622,9 @@ pub(crate) fn conversation_catalog(app: &AppHandle, operation: &str, journey_id:
 }
 
 /// `conversation_catalog` with the host call injected. CV-015.DS-001.TS-8: listing, inspecting,
-/// renaming and moving are Journey calls still (a persona's arrive with DS-005, C10), so a persona
-/// key is refused, fail closed, and never sent to a Journey call.
+/// renaming and moving are Journey calls, so a persona key is refused, fail closed, and never sent to a
+/// Journey call. CV-015.DS-005 keeps it so (D4): a persona has no Mirror history, renames in the app's
+/// catalog, and its conversations are inspected by their holder (`inspect_held_conversation`).
 fn conversation_catalog_using(
     operation: &str,
     journey_id: &str,
@@ -750,7 +751,7 @@ mod tests {
     }
 
     /// CV-015.DS-001.TS-8: the catalog calls about a key are asked about the subject; a Journey's
-    /// go as they are, and a persona's are refused (its listing is DS-005, C10), fail closed.
+    /// go as they are, and a persona's are refused, fail closed. CV-015.DS-005.TS-3 keeps this fence (D4).
     fn catalog_asking(operation: &str, key: &str, subject: &ConversationSubject, args: &[&str], answer: Value) -> (Result<Value, String>, Vec<(String, Value)>) {
         let mut sent = Vec::new();
         let result = conversation_catalog_using(operation, key, subject, args, |method, params| {
