@@ -1,6 +1,8 @@
 ---
 covers:
   - src/app/PersonaPlaceHeader.tsx
+  - src/app/ActiveJourneyHeading.tsx
+  - src/app/JourneyThreadState.tsx
   - src/app/PersonaJournalView.tsx
   - src/app/PersonaDeskView.tsx
   - src/app/PersonaMemoryView.tsx
@@ -30,6 +32,8 @@ covers:
   - src/domain/personaCarry.ts
   - src/app/personaCarryStorage.ts
   - src-tauri/src/persona_carry_state.rs
+  - src/domain/journeyActivity.ts
+  - src/app/journeyActivityInputs.ts
 ---
 
 <!-- Claims that rest on the Mirror Core and not on this repository's code: that a persona's desk path and its briefing are
@@ -42,7 +46,9 @@ covers:
 ## How do I talk with a persona?
 
 Open the **Personas** tab in the sidebar and choose a persona. Its place opens on **Conversation**, the continuous conversation
-that persona keeps with you, apart from every Journey. With the Field Chamber on (Settings, **Chambers**), **Desk**, **Journal**,
+that persona keeps with you, apart from every Journey. Above its name the header reads **Active Persona**, where a Journey's reads
+"Active journey". A persona with a desk that has never started its conversation shows **Start conversation**; one without a desk
+shows **Start and set up**. With the Field Chamber on (Settings, **Chambers**), **Desk**, **Journal**,
 **Memory** and **Briefing** stand beside it, where a Journey shows Field, Canvas, Memory and Briefing; coming back to a persona
 while the app is open shows the view you left it on. With the chamber off, the place shows the conversation alone. A persona's
 **Memory** shows what the Mirror has learned with it, in any Journey (see below). A persona a Journey's conversation calls on while you talk there is a
@@ -54,8 +60,24 @@ stays a name.
 
 Yes. Open the persona's row in the Personas tab with the arrow at its right to see its conversations (the arrow is dimmed until the persona's desk is set up, because before that its one conversation is the setup), and choose **New
 conversation** to start one. Each runs at the persona's desk, with the same views, and keeps its own history; the persona's
-continuous conversation stays the row itself, and choosing the row brings you back to it from any of the others. A persona's row carries the same state mark as a Journey's, always at rest for now: it does not yet follow a persona's turn. Rename or delete a conversation from its menu, as in a Journey; deleting asks first,
+continuous conversation stays the row itself, and choosing the row brings you back to it from any of the others. A persona's row carries the same state mark as a Journey's, and it follows the persona's turns as its row in Activity does. Rename or delete a conversation from its menu, as in a Journey; deleting asks first,
 waits while the persona is working, and Mirror keeps a backup of your home before it deletes.
+
+## Where do I follow a persona at work?
+
+In **Activity**, as you follow a Journey. When you send a message to a persona the sidebar goes to Activity, and the persona is
+there among the Journeys: under **Working** while its turn runs, with what it is doing and its clock, and under **Need you** when
+the turn ended while you were elsewhere, until you open its answer, or when a turn failed or was interrupted. A turn in one of its
+other conversations shows on that conversation's line under the persona's row, which takes you there; with the row open, the list
+of its conversations tells how each turn ended: **Ready** for an answer you have not opened, **Failed** or **Interrupted**, as a
+Journey's list does. Choosing the row takes you to
+its continuous conversation, and right-clicking it opens the persona's menu. A persona stays in Activity for a day after you last
+worked with it, also across a relaunch of the app; one with nothing running and nothing worked in the last day is not listed there, so every persona is in the
+Personas tab and only those at work, or worked today, are in Activity.
+
+With the sidebar collapsed, the narrow column is the same on every tab: the personas that are alive come first, each with its image,
+or its ◇, and the same state mark, then the Journeys as before. A persona is there on the terms it is in Activity, and the open one
+stays; a persona with nothing to report is only in the Personas tab. A click opens the persona and a right-click its menu.
 
 ## How do I take a conversation to a Journey?
 

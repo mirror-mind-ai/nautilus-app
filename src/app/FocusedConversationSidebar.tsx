@@ -10,6 +10,7 @@ import { ConversationEntryContextMenu } from "./ConversationEntryContextMenu";
 import {
   describeHiddenWork,
   summariseConversationWork,
+  type ConversationEndByThread,
   type ConversationWorkByThread,
 } from "./conversationWorkIndicator";
 
@@ -49,6 +50,8 @@ type Props = {
   // and renders the word `Working…` on the New button. Two signals, two grains, two meanings —
   // which is why the per-entry one is a glyph and not that word.
   work?: ConversationWorkByThread;
+  /** CV-015.DS-006: how the last turn of each conversation ended, when it left something for the person. */
+  ended?: ConversationEndByThread;
   hiddenConversations: HiddenConversationsByJourney;
   onHideConversation: (entry: ConversationCatalogEntry) => void;
   onRevealConversation: (entry: ConversationCatalogEntry) => void;
@@ -99,6 +102,7 @@ export function FocusedConversationSidebar(props: Props) {
   function renderEntry(entry: ConversationCatalogEntry) {
     const selection = props.selected;
     const work = entry.kind === "desktop_conversation" ? props.work?.get(entry.threadId) : undefined;
+    const end = entry.kind === "desktop_conversation" && !work ? props.ended?.get(entry.threadId) : undefined;
     const selected = selection !== undefined
       && selection.kind === entry.kind
       && selection.conversationId === entry.conversationId;
@@ -152,7 +156,10 @@ export function FocusedConversationSidebar(props: Props) {
       {work ? <span
         className={`focused-conversation-work ${work}`}
         role="status"
-      >{work === "working" ? "Working" : "Finishing"}</span> : null}
+      >{work === "working" ? "Working" : "Finishing"}</span> : end ? <span
+        className={`focused-conversation-work ${end}`}
+        role="status"
+      >{end === "finished" ? "Ready" : end === "failed" ? "Failed" : "Interrupted"}</span> : null}
     </button>;
   }
 

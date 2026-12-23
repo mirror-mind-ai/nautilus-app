@@ -42,6 +42,8 @@ type Props = {
   setup?: JourneySetup;
   /** CR375: the step the reading of the conversation is at, while the Journey opens. */
   openingStep?: JourneyOpeningStep;
+  /** CV-015.DS-006: a persona's place has a conversation of its own and is not a Journey, so it is not called one. */
+  subject?: "journey" | "persona";
 };
 
 /**
@@ -86,7 +88,9 @@ export function JourneyThreadState({
   startUnavailableReason,
   setup,
   openingStep = "conversation",
+  subject = "journey",
 }: Props) {
+  const persona = subject === "persona";
   if (state.kind === "loading") {
     return <JourneyOpening journeyName={journeyName} step={openingStep} />;
   }
@@ -94,7 +98,7 @@ export function JourneyThreadState({
     return (
       <section className="journey-thread-state" role="alert">
         <p className="eyebrow">Nautilus conversation</p>
-        <h2>This Journey conversation needs recovery</h2>
+        <h2>{persona ? "This persona conversation needs recovery" : "This Journey conversation needs recovery"}</h2>
         <p>Nautilus found incomplete or contradictory dedicated-thread authority for {journeyName}. Conversation remains unavailable and no repair will run automatically.</p>
         <small>{reasonLabel(state.reasonCodes)}</small>
       </section>
@@ -114,7 +118,7 @@ export function JourneyThreadState({
     return (
       <section className="journey-thread-state" role="alert">
         <p className="eyebrow">Nautilus conversation</p>
-        <h2>This Journey conversation could not be loaded</h2>
+        <h2>{persona ? "This persona conversation could not be loaded" : "This Journey conversation could not be loaded"}</h2>
         <p>Nautilus could not read the dedicated runtime state for {journeyName}. Its authority has not been classified as invalid and no repair will run automatically.</p>
         <small>Availability reason: {state.reason}{state.detail ? ` (${state.detail})` : ""}</small>
       </section>
@@ -125,7 +129,7 @@ export function JourneyThreadState({
       <section className="journey-thread-state" role="status" aria-live="polite">
         <p className="eyebrow">Starting {journeyName}</p>
         <h2>{provisioningPhaseLabel(startingPhase)}</h2>
-        <p>Preparing one dedicated native pair for this Journey. No model is being invoked.</p>
+        <p>Preparing one dedicated native pair for {persona ? "this persona's conversation" : "this Journey"}. No model is being invoked.</p>
         <div className="journey-thread-progress" aria-hidden="true"><span /></div>
       </section>
     );
@@ -157,8 +161,8 @@ export function JourneyThreadState({
   return (
     <section className="journey-thread-state" role="status">
       <p className="eyebrow">Nautilus conversation</p>
-      <h2>This Journey has not started in Nautilus</h2>
-      <p>{journeyName} does not yet have a dedicated Nautilus conversation.</p>
+      <h2>{persona ? `${journeyName} has not started its conversation` : "This Journey has not started in Nautilus"}</h2>
+      <p>{persona ? `${journeyName} does not yet have a continuous conversation.` : `${journeyName} does not yet have a dedicated Nautilus conversation.`}</p>
       {error ? <p className="journey-thread-error">Start did not complete: {error}</p> : null}
       {onStart || startUnavailableReason ? (
         <button
@@ -166,7 +170,7 @@ export function JourneyThreadState({
           className="journey-thread-start"
           disabled={!onStart}
           onClick={onStart}
-        >{error ? "Retry starting this Journey" : "Start this Journey"}</button>
+        >{persona ? (error ? "Retry starting the conversation" : "Start conversation") : (error ? "Retry starting this Journey" : "Start this Journey")}</button>
       ) : null}
       {startUnavailableReason ? <p className="journey-thread-unavailable" role="status">{startUnavailableReason}</p> : null}
     </section>

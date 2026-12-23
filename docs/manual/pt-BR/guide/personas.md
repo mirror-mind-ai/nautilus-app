@@ -1,5 +1,5 @@
 ---
-source: ab5ffd24231b986a1d429541225cf77e57a78d3a20cf0120a2ad24c27d78ca1e
+source: 0bbb1bf7397ec4630dc41689fae90c7593311cfe75d6875649c40999c3bc2079
 ---
 
 [English](../../guide/personas.md) · Português
@@ -8,12 +8,28 @@ source: ab5ffd24231b986a1d429541225cf77e57a78d3a20cf0120a2ad24c27d78ca1e
 
 ## Como converso com uma persona?
 
-Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a conversa contínua que essa persona mantém com você, separada de qualquer Journey. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona mostra o que o Mirror aprendeu com ela, em qualquer Journey (veja abaixo). Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta leva você ao lugar dessa persona, na vista em que você a deixou por último, como a linha dela na aba Personas faz; uma persona que não está mais no Mirror fica só como nome.
+Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a conversa contínua que essa persona mantém com você, separada de qualquer Journey. Acima do nome dela o cabeçalho diz **Active Persona**, onde o de uma Journey diz "Active journey". Uma persona com mesa que nunca iniciou a conversa mostra **Start conversation**; uma sem mesa mostra **Start and set up**. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona mostra o que o Mirror aprendeu com ela, em qualquer Journey (veja abaixo). Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta leva você ao lugar dessa persona, na vista em que você a deixou por último, como a linha dela na aba Personas faz; uma persona que não está mais no Mirror fica só como nome.
 
 
 ## Posso ter mais de uma conversa com uma persona?
 
-Sim. Abra a linha da persona na aba Personas pela seta à direita para ver as conversas dela (a seta fica esmaecida até a mesa da persona ser configurada, porque antes disso a única conversa dela é a configuração), e escolha **New conversation** para começar uma. Cada uma roda na mesa da persona, com as mesmas vistas, e guarda a própria história; a conversa contínua da persona continua sendo a própria linha, e escolher a linha traz você de volta a ela de qualquer uma das outras. A linha da persona leva a mesma marca de estado da de uma Journey, sempre em repouso por enquanto: ela ainda não acompanha o turno de uma persona. Renomeie ou apague uma conversa pelo menu dela, como numa Journey; apagar pergunta antes, espera enquanto a persona trabalha, e o Mirror guarda um backup da sua casa antes de apagar.
+Sim. Abra a linha da persona na aba Personas pela seta à direita para ver as conversas dela (a seta fica esmaecida até a mesa da persona ser configurada, porque antes disso a única conversa dela é a configuração), e escolha **New conversation** para começar uma. Cada uma roda na mesa da persona, com as mesmas vistas, e guarda a própria história; a conversa contínua da persona continua sendo a própria linha, e escolher a linha traz você de volta a ela de qualquer uma das outras. A linha da persona leva a mesma marca de estado da de uma Journey, e ela acompanha os turnos da persona como a linha dela em Activity. Renomeie ou apague uma conversa pelo menu dela, como numa Journey; apagar pergunta antes, espera enquanto a persona trabalha, e o Mirror guarda um backup da sua casa antes de apagar.
+## Onde acompanho uma persona trabalhando?
+
+Em **Activity**, como você acompanha uma Journey. Quando você envia uma mensagem a uma persona, a sidebar vai para Activity, e a
+persona aparece ali entre as Journeys: em **Working** enquanto o turno dela roda, com o que está fazendo e o relógio, e em **Need
+you** quando o turno terminou enquanto você estava em outro lugar, até você abrir a resposta, ou quando um turno falhou ou foi
+interrompido. Um turno numa das outras conversas dela aparece na linha dessa conversa, sob a linha da persona, que leva até lá; com a linha aberta, a lista das conversas diz como cada turno terminou: **Ready** para
+uma resposta que você ainda não abriu, **Failed** ou **Interrupted**, como a lista de uma Journey faz.
+Escolher a linha leva à conversa contínua dela, e o clique direito abre o menu da persona. Uma persona fica em Activity por um dia
+depois da última vez que você trabalhou com ela, também quando o app é reaberto; uma sem nada rodando e sem nada trabalhado no último dia não aparece ali, então
+todas as personas estão na aba Personas e só as que estão trabalhando, ou foram trabalhadas hoje, estão em Activity.
+
+Com a sidebar recolhida, a coluna estreita é a mesma em qualquer aba: as personas que estão vivas vêm primeiro, cada uma com a
+imagem, ou o ◇, e a mesma marca de estado, e depois as Journeys, como antes. Uma persona está ali nas mesmas condições em que está
+em Activity, e a aberta permanece; uma persona sem nada a reportar fica só na aba Personas. Um clique abre a persona e o clique
+direito, o menu dela.
+
 ## Como levo uma conversa para uma Journey?
 
 Quando a conversa com uma persona vira trabalho de um projeto, escolha **Carry to a Journey…** no menu **⋯** do lugar da persona, escolha a Journey e, em **Into**, uma conversa nova ou uma que já existe, inclusive a própria conversa da Journey. A Journey abre nessa conversa com uma mensagem pronta que pede ao agente dela para ler a conversa da persona; você envia quando quiser. Uma conversa que já tem algo escrito no composer, ou que está trabalhando, não é usada, então nada seu se perde. A conversa da persona fica como estava. Uma conversa nova mostra no topo uma linha que leva você de volta a ela; uma que já existia mostra essa linha acima do composer enquanto a mensagem espera. No próximo turno na conversa de onde o fio saiu, a persona anota no diário para onde ele foi. Uma conversa sem nada enviado ainda não tem o que levar.

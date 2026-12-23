@@ -1,5 +1,6 @@
 import { normalizeDisplayName } from "./personName";
 import { DEFAULT_APP_CHAMBERS, parseAppChambers, readSavedChambers, type AppChambers } from "./appChambers";
+import { personaOfSubject } from "./conversationSubject";
 import { findJourneyById, type JourneyListOrder, type JourneyPreferences, type JourneyRegistry } from "./journeyRegistry";
 import { parseApplicationTheme, type ApplicationTheme } from "./applicationTheme";
 import { defaultVoiceLanguage, parseVoiceLanguage, type VoiceLanguage } from "./voiceTranscription";
@@ -294,8 +295,9 @@ export function sanitizeJourneyPreferenceState(
     recentJourneyIds: uniqueExistingJourneyIds(preferences.recentJourneyIds, registry),
     journeyListOrder: preferences.journeyListOrder,
     sidebarCompact: preferences.sidebarCompact,
+    // CV-015.DS-006 (D6): a persona's last work is kept under its subject key, which the registry does not know.
     lastWorkedAtByJourneyId: Object.fromEntries(
-      Object.entries(preferences.lastWorkedAtByJourneyId).filter(([journeyId]) => Boolean(findJourneyById(registry, journeyId))),
+      Object.entries(preferences.lastWorkedAtByJourneyId).filter(([journeyId]) => Boolean(findJourneyById(registry, journeyId) ?? personaOfSubject(journeyId))),
     ),
     applicationTheme: preferences.applicationTheme,
     journeyAppearanceById: sanitizeJourneyAppearanceById(preferences.journeyAppearanceById, registry),

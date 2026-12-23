@@ -64,11 +64,15 @@ describe("CV-015.DS-001.US-1: the app opens a persona's conversation on a Journe
     expect(appSource).toContain("const setupOffer = selectedPersonaId ? \"plain\" : journeySetupOffer(");
   });
 
-  it("does not keep the persona as the active Journey, nor as a recent or worked Journey", () => {
+  it("does not keep the persona as the active Journey, nor as a recent Journey", () => {
     const select = body("function selectJourney(");
     expect(select).toMatch(/if \(!personaOfSubject\(journeyId\)\) \{\s*setJourneyPreferences/);
+    // CV-015.DS-006.US-2 keeps a persona's last work under its key, for its row in Activity; the Journeys' recency
+    // is still never given a persona.
     const admitted = body("function recordAdmittedJourneyActivity(");
-    expect(admitted).toMatch(/^function recordAdmittedJourneyActivity\(ownerJourneyId: string, admittedAt: string\) \{\s*if \(personaOfSubject\(ownerJourneyId\)\) return;/);
+    expect(admitted.indexOf("if (personaOfSubject(ownerJourneyId)) return;")).toBeGreaterThan(-1);
+    expect(admitted.indexOf("if (personaOfSubject(ownerJourneyId)) return;")).toBeLessThan(admitted.indexOf("markJourneyRecent"));
+    expect(admitted.indexOf("if (personaOfSubject(ownerJourneyId)) return;")).toBeLessThan(admitted.indexOf("followRecentJourneyAdmission"));
   });
 
   it("keeps the persona selected when the Journey tree is reloaded", () => {
