@@ -23,7 +23,7 @@ conversations and marks behave as before.
 | [CV-015.DS-006.TS-1](cv-015-ds-006-ts-1-pin-the-activity-and-find-what-drops-a-persona/index.md) | Pin the Activity and Find What Drops a Persona | Technical Story | Tests pin a Journey's Activity rows, conversations, marks and rail before any change; a real persona turn proves the runtime keeps its state under the persona's key, and what drops a persona key is listed | 🟠 Implemented: `940f0c5b` |
 | [CV-015.DS-006.US-1](cv-015-ds-006-us-1-see-a-persona-at-work-in-activity/index.md) | See a Persona at Work in Activity | User Story | A persona with a turn running, an answer not opened, a failure, or conversations worked today is a row in Activity, derived as a Journey's, with its conversations under it | 🟠 Implemented: `b04c79a0` |
 | [CV-015.DS-006.US-2](cv-015-ds-006-us-2-the-personas-tab-shows-the-same-state/index.md) | The Personas Tab Shows the Same State | User Story | The persona's row in the Personas tab and the place's header show the live mark, and what a persona's conversations did survives a relaunch | 🟠 Implemented: `f557a5d6` |
-| [CV-015.DS-006.US-3](cv-015-ds-006-us-3-the-collapsed-sidebar-shows-the-personas/index.md) | The Collapsed Sidebar Shows the Personas | User Story | With the sidebar collapsed and the Personas tab open, the rail shows each persona's icon with its state, and a click opens it | 🟠 Implemented: `7d7ddba6` |
+| [CV-015.DS-006.US-3](cv-015-ds-006-us-3-the-collapsed-sidebar-shows-the-personas/index.md) | The Collapsed Sidebar Shows the Personas | User Story | With the sidebar collapsed, on any tab, the rail shows the personas that are alive beside the Journeys, with their state, and a click opens it | 🟠 Implemented: `b73345fe` |
 
 ## Order
 

@@ -17,9 +17,10 @@ No Rust file changes in this Delivery Story, so the cargo suite and the real-hos
 | US-2 | The Personas tab's row draws each state, the quiet ring for an end in another conversation, and rest when nothing is known; the sanitizer keeps a persona's last work and worked conversations and still drops an unknown Journey's; a persona Mirror no longer keeps is forgotten; a persona never enters the Journeys' recency |
 | US-3 | The rail's tiles in the tab's order, with mark, state, open persona and search; the tile is a transparent button the light themes leave unfilled; the Journeys' rail stays on the other tabs |
 
-Run on 2026-12-23 at `7d7ddba6`: 536 files, 4697 tests passed (11 skipped); `tsc` clean; `vite build` clean. One earlier
-run had `cv010AdoptHome` time out at 275 s under a machine load near 70; alone it passed 12 of 12, and the next full run
-was green.
+Run on 2026-12-23 at `b73345fe` (the head of the branch after the Navigator's validation steps 1 to 12 found five things, each
+built test first on top of US-3: the header says Active Persona, a persona without a conversation says so in its own words,
+the full list of an open row marks Ready, Failed and Interrupted, a persona's interrupted or failed turn is read from its
+journal, and the collapsed rail is one on every tab): 540 files, 4715 tests passed (11 skipped); `tsc` clean.
 
 ## Navigator Validation
 
@@ -44,8 +45,8 @@ has none. Nothing is prepared beyond that. One step at a time, each waiting for 
 | 8 | Sends a message to the Coach and presses Stop while it runs | The Coach's row says the last turn was interrupted, as a Journey's does | No Coach row, or Ready |
 | 9 | Looks for the Writer in Activity | It is not there; it is in the Personas tab | The Writer at rest in Activity |
 | 10 | Quits the app and opens it again with the command above, then opens Activity | The Strategist is still there, worked today, with its other conversation under it | The Strategist gone after the relaunch |
-| 11 | In the Personas tab, collapses the sidebar | The narrow column shows each persona's image or ◇ with its mark; a click opens the persona, a right-click its menu | Journey tiles, or nothing |
-| 12 | Collapses the sidebar on Activity, then on Journeys | Journey tiles, as before | Persona tiles there |
+| 11 | Opens the Personas tab and collapses the sidebar | The narrow column shows the personas that are alive (the Strategist and the Coach, worked today, and the one open) first, each with its image or ◇ and its mark, then the Journeys' tiles; a click opens the persona, a right-click its menu | Every persona of the home, or no Journey tiles |
+| 12 | Expands, chooses Activity, collapses again, then does the same on Journeys | The same column as in step 11, whichever tab it was collapsed from | A column that changes with the tab, or no tiles at all (if so, a screenshot of it, which is what the agent still needs to find why the Journeys' tiles did not show on Activity) |
 | 13 | In a Journey, sends a message, then opens Activity | The Journey's row and its marks as before | Anything of a Journey's row changed |
 
 Pass when each step shows what it says. Fail when a persona's state differs from a Journey's for the same situation, or a

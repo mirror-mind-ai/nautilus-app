@@ -10,25 +10,25 @@
 ## User Story
 
 As the Navigator with the sidebar collapsed,
-I want the Personas tab to show the personas' icons on the rail,
+I want the collapsed rail to show the personas that are alive beside the Journeys,
 So that I can reach a persona and see its state without opening the sidebar.
 
 ## Outcome
 
-With the sidebar collapsed and the Personas tab open, the rail shows one tile per persona (its image or glyph, with the
-state mark), in the Personas tab's order, opening the persona on click and with the persona's menu on a right click. On
-the Activity and Journeys tabs the rail shows the Journey tiles as now (D7).
+With the sidebar collapsed, on any tab, the rail shows the personas that are alive (what Activity would list, and the open
+persona) first, each with its image or glyph and the state mark, then the Journey tiles as before; a click opens the persona
+and a right click its menu (D7, revised on 2026-12-23). A persona with nothing to report is in the Personas tab only.
 
 ## Acceptance Behavior
 
 ```text
-Given the Personas tab is open
+Given any tab is open and a persona is at work, or worked today, or open
 When the person collapses the sidebar
-Then the rail shows each persona's icon with its state, and a click opens the persona
+Then the rail shows that persona's icon with its state, and a click opens the persona
 
-Given the Activity or the Journeys tab is open
+Given a persona has nothing to report and is not open
 When the sidebar is collapsed
-Then the rail shows the Journey tiles, as before
+Then the rail does not show it, and the Journey tiles are there as before
 ```
 
 ## Scope
@@ -37,7 +37,7 @@ Then the rail shows the Journey tiles, as before
 
 ## Out Of Scope
 
-- Persona rows on the rail's other tabs, and Search on the rail.
+- Every persona on the rail, a different rail per tab, and Search on the rail.
 
 ## Validation
 

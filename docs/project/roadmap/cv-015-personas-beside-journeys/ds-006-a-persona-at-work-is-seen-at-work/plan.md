@@ -117,6 +117,12 @@ mixed into a Journey's recency (`markJourneyRecent` keeps its guard).
 mark), in the Personas tab's order, opening the persona on click and with the persona's menu; the other tabs show the
 Journey tiles as now. The Search field is not on the rail.
 
+**D7, revised on 2026-12-23 by the Navigator** after the dev app showed a rail that answered a different question on each
+tab: "a coluna recolhida e uma so, em qualquer aba". The collapsed rail is one on every tab, the Journeys' tiles as before
+with the personas that are alive beside them (the rule of Activity's D1, and the open persona), the personas first, in
+Activity's groups; a persona with nothing to report is in the Personas tab only. Built as `b73345fe`, which replaces the
+first US-3 (`7d7ddba6`); the mockup's frame C shows the first rule and is superseded by this text.
+
 ## What TS-1 Found (2026-12-23)
 
 - **Why the Navigator saw nothing.** Since CR290, sending a turn moves the sidebar to Activity, a persona's turn included
