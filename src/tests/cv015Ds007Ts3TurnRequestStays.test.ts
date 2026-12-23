@@ -62,6 +62,32 @@ describe("CV-015.DS-007.TS-3: a turn with no choice stays as it is", () => {
     expect(args.runAuthority).toBe(runAuthority);
   });
 
+  it("names the persona the person chose, and only then (US-1)", async () => {
+    const packet = createMissionExtractionPacket({
+      currentState,
+      conversation: [{ id: "msg-1", role: "user", content: "Olá", createdAt: "2026-12-23T00:00:00.000Z" }],
+    });
+    const runAuthority = journeyRunAuthority();
+    let deliver: ((event: { kind: "done"; content: string; authority: typeof runAuthority.eventAuthority }) => void) | undefined;
+    const dispatcher = {
+      register: vi.fn(async (_authority, handler) => {
+        deliver = handler;
+        return { isClosed: () => false, abortBeforeInvocation: () => undefined };
+      }),
+    };
+    const invokeCommand = vi.fn(async () => {
+      deliver?.({ kind: "done", content: "done", authority: runAuthority.eventAuthority });
+    });
+
+    for await (const _event of livePiAgentStream(packet, defaultPiProviderConfig, runAuthority, { dispatcher, invokeCommand }, { namedPersona: "strategist" })) {
+      // drained
+    }
+
+    const [, args] = invokeCommand.mock.calls[0] as unknown as [string, Record<string, unknown>];
+    expect(Object.keys(args).sort()).toEqual(["config", "namedPersona", "prompt", "runAuthority"]);
+    expect(args.namedPersona).toBe("strategist");
+  });
+
   it("sends the messages that waited for a compaction as one turn", () => {
     // Several messages, written with no answer between them, leave as one prompt: whoever answers
     // that turn answers all of them. DS-007's plan reads this before deciding a waiting message's persona.

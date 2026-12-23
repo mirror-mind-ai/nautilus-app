@@ -304,25 +304,27 @@ impl Drop for TurnContextGuard {
 }
 
 /// What one turn asks `deliverMirrorContext` for: the subject it is held to, a Journey's id or a
-/// persona's id (C3).
-pub(crate) fn context_request(session_id: &str, prompt: &str, subject: &crate::conversation_subject::ConversationSubject, key: &str) -> Value {
+/// persona's id (C3). CV-015.DS-007 (C11): a Journey's turn also names the persona the person
+/// chose, when they chose one; a persona's own conversation never names another.
+pub(crate) fn context_request(session_id: &str, prompt: &str, subject: &crate::conversation_subject::ConversationSubject, named_persona: Option<&str>, key: &str) -> Value {
     use crate::conversation_subject::ConversationSubject;
-    let request = match subject {
-        ConversationSubject::Journey(journey_id) => json!({"sessionId": session_id, "prompt": prompt, "journeyId": journey_id}),
-        ConversationSubject::Persona(persona_id) => json!({"sessionId": session_id, "prompt": prompt, "personaId": persona_id}),
+    let request = match (subject, named_persona) {
+        (ConversationSubject::Journey(journey_id), Some(named)) => json!({"sessionId": session_id, "prompt": prompt, "journeyId": journey_id, "namedPersona": named}),
+        (ConversationSubject::Journey(journey_id), None) => json!({"sessionId": session_id, "prompt": prompt, "journeyId": journey_id}),
+        (ConversationSubject::Persona(persona_id), _) => json!({"sessionId": session_id, "prompt": prompt, "personaId": persona_id}),
     };
     json!({"request": request, "apiKey": key})
 }
 
 /// The context for one mediated turn, and the guard that cleans up after it.
-pub(crate) fn prepare_turn(app: &AppHandle, session_id: &str, prompt: &str, journey_id: &str) -> (TurnContext, TurnContextGuard) {
+pub(crate) fn prepare_turn(app: &AppHandle, session_id: &str, prompt: &str, journey_id: &str, named_persona: Option<&str>) -> (TurnContext, TurnContextGuard) {
     let dir = crate::home_state::home_state_dir(app).map(|dir| dir.join(CONTEXT_DIR));
     let key = crate::openrouter_key::kept_key(app).map_err(|error| format!("the OpenRouter key could not be read ({error})."));
     // CV-015.DS-001.TS-8: a persona's turn asks the Core to hold the persona; a Journey's its
     // Journey. An unreadable key goes without.
     let context = prepare_in(dir, key, |key| {
         let subject = crate::conversation_subject::read_subject(journey_id)?;
-        crate::mirror_host_bridge::request(app, "deliverMirrorContext", context_request(session_id, prompt, &subject, key))
+        crate::mirror_host_bridge::request(app, "deliverMirrorContext", context_request(session_id, prompt, &subject, named_persona, key))
     });
     // CR216: the name is kept for the Conversation read again; a name that cannot be kept costs
     // only that, never the turn.
@@ -599,8 +601,30 @@ mod tests {
     fn a_persona_turn_asks_for_its_context_holding_the_persona() {
         let subject = crate::conversation_subject::ConversationSubject::Persona("estrategista".to_string());
         assert_eq!(
-            context_request("/s/one.jsonl", "Olá", &subject, "sk-or-k"),
+            context_request("/s/one.jsonl", "Olá", &subject, None, "sk-or-k"),
             json!({"request": {"sessionId": "/s/one.jsonl", "prompt": "Olá", "personaId": "estrategista"}, "apiKey": "sk-or-k"})
+        );
+    }
+
+    /// CV-015.DS-007.US-1: a persona's own conversation already holds its persona, so a persona
+    /// chosen elsewhere is never sent beside it (the Core would refuse the pair).
+    #[test]
+    fn a_persona_turn_never_names_another_persona() {
+        let subject = crate::conversation_subject::ConversationSubject::Persona("estrategista".to_string());
+        assert_eq!(
+            context_request("/s/one.jsonl", "Olá", &subject, Some("coach"), "sk-or-k"),
+            json!({"request": {"sessionId": "/s/one.jsonl", "prompt": "Olá", "personaId": "estrategista"}, "apiKey": "sk-or-k"})
+        );
+    }
+
+    /// CV-015.DS-007.US-1 (C11): a Journey's turn carries the persona the person chose, beside its
+    /// Journey, and only when one was chosen.
+    #[test]
+    fn a_journey_turn_names_the_persona_the_person_chose() {
+        let subject = crate::conversation_subject::ConversationSubject::Journey("mirror-desktop".to_string());
+        assert_eq!(
+            context_request("/s/one.jsonl", "Olá", &subject, Some("strategist"), "sk-or-k"),
+            json!({"request": {"sessionId": "/s/one.jsonl", "prompt": "Olá", "journeyId": "mirror-desktop", "namedPersona": "strategist"}, "apiKey": "sk-or-k"})
         );
     }
 
@@ -610,14 +634,14 @@ mod tests {
         let start = source.find("pub(crate) fn prepare_turn(").unwrap();
         let body = &source[start..start + source[start..].find("\n}\n").unwrap()];
         assert!(body.contains("conversation_subject::read_subject(journey_id)"), "{body}");
-        assert!(body.contains("context_request(session_id, prompt, &subject, key)"), "{body}");
+        assert!(body.contains("context_request(session_id, prompt, &subject, named_persona, key)"), "{body}");
     }
 
     #[test]
     fn a_journey_turn_asks_for_its_context_with_its_journey() {
         let subject = crate::conversation_subject::ConversationSubject::Journey("mirror-desktop".to_string());
         assert_eq!(
-            context_request("/s/one.jsonl", "Olá", &subject, "sk-or-k"),
+            context_request("/s/one.jsonl", "Olá", &subject, None, "sk-or-k"),
             json!({"request": {"sessionId": "/s/one.jsonl", "prompt": "Olá", "journeyId": "mirror-desktop"}, "apiKey": "sk-or-k"})
         );
     }
@@ -657,15 +681,15 @@ mod tests {
         let mut ask = |request: Value| host.request_for_home(&home, "deliverMirrorContext", request).map_err(crate::mirror_host_bridge::describe);
 
         // The held persona passes the Core's held check and reaches the no-key boundary.
-        let held = ask(context_request("s-persona", "Como você pensa a relação entre trabalho e identidade?", &subject, "")).unwrap_err();
+        let held = ask(context_request("s-persona", "Como você pensa a relação entre trabalho e identidade?", &subject, None, "")).unwrap_err();
         assert!(held.contains("no_key"), "{held}");
 
         // A mismatched persona is refused by name before anything is written.
-        let mismatched = ask(context_request("s-persona", "Olá", &ConversationSubject::Persona("coach".to_string()), "")).unwrap_err();
+        let mismatched = ask(context_request("s-persona", "Olá", &ConversationSubject::Persona("coach".to_string()), None, "")).unwrap_err();
         assert!(mismatched.contains("persona_mismatch"), "{mismatched}");
 
         // A Journey turn still asks for its Journey and reaches the same no-key boundary.
-        let journey_turn = ask(context_request("s-journey", "Olá", &journey_subject, "")).unwrap_err();
+        let journey_turn = ask(context_request("s-journey", "Olá", &journey_subject, None, "")).unwrap_err();
         assert!(journey_turn.contains("no_key"), "{journey_turn}");
         let _ = std::fs::remove_dir_all(&parent);
     }
