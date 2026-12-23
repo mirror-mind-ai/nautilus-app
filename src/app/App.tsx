@@ -467,7 +467,7 @@ import { personaDisplayName, withCertifiedPersona } from "./conversationPresenta
 import { choicesAfterPersonaList, choosePersona, lastTurnPersona, turnNamedPersona, type PersonaChoices } from "../domain/personaChoice";
 import { loadPersonaChoices, savePersonaChoices } from "./personaChoiceStorage";
 import { PersonaChoiceButton } from "./PersonaChoiceButton";
-import { PersonaMentionList } from "./PersonaMentionList";
+import { PersonaMentionLine, PersonaMentionList } from "./PersonaMentionList";
 import { insertMention, mentionOptions, mentionQueryAt, turnMention } from "../domain/personaMention";
 import {
   conversationArrivalKey,
@@ -10146,6 +10146,9 @@ export function App({ model }: AppProps) {
 
           />
           {openingLineVisible({ placement: openingPlacement, selectedJourney, draftBlank, messageCount: messages.length }) ? <OpeningMessageLine /> : null}
+          {draftMention && !selectedPersonaId && !selectedCanSteer ? (
+            <PersonaMentionLine personaId={draftMention} name={personaChoiceName(draftMention)} {...(personaImages[draftMention] ? { image: personaImages[draftMention] } : {})} />
+          ) : null}
           {selectedCanSteer && draftMention ? (
             <p className="composer-steer-note" role="note">A steer goes to the persona already answering.</p>
           ) : null}

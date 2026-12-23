@@ -79,7 +79,8 @@ already.
 To ask one persona for a single message, write `@` and its id before the message, as in `@coach` what do you think of this? Typing `@` opens the list of
 personas over the composer, narrowed as you type; the arrows and Enter (or Tab) choose, and the app writes `@` and the persona's
 id, which is how a persona whose name has spaces is named (`@software-engineer`). A persona whose name has no spaces can also be
-named by it, in any letter case. That message alone is that persona's; the next follows the button again. An `@` inside a word,
+named by it, in any letter case. While the message names a persona, a line above the composer says so, with its mark: "Coach
+answers this message". That message alone is that persona's; the next follows the button again. An `@` inside a word,
 as in an e-mail address, or before a name that is not a persona stays text, and when a message names two personas the last one
 answers. The message goes as you wrote it. In a persona's own place, and in a correction sent to a turn already answering, an `@`
 is only text; the composer says so for the correction.

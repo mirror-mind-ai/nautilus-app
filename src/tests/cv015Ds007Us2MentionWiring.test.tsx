@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { PersonaMentionList } from "../app/PersonaMentionList";
+import { PersonaMentionLine, PersonaMentionList } from "../app/PersonaMentionList";
 import type { PersonaListEntry } from "../domain/personaList";
 import appSource from "../app/App.tsx?raw";
 import inputSource from "../app/ComposerDraftInput.tsx?raw";
@@ -29,6 +29,21 @@ describe("CV-015.DS-007.US-2: the list at the @", () => {
   it("says when no persona matches", () => {
     expect(renderToStaticMarkup(<PersonaMentionList options={[]} images={{}} activeIndex={0} onActive={vi.fn()} onChoose={vi.fn()} />))
       .toContain("No persona by that name");
+  });
+});
+
+describe("CV-015.DS-007.US-2: the line that names the persona a message asks", () => {
+  // The Navigator, 2026-12-23: a textarea cannot draw the token, so a line above the composer names it.
+  it("names the persona with its mark, in the appendix's words", () => {
+    const html = renderToStaticMarkup(<PersonaMentionLine personaId="coach" name="Coach" />);
+    expect(html).toContain('role="status"');
+    expect(html).toContain("Coach answers this message");
+    expect(html).toContain("persona-sidebar-avatar");
+  });
+
+  it("is drawn in a Journey's conversation while the draft names a persona, never on a steer", () => {
+    expect(appSource).toContain("{draftMention && !selectedPersonaId && !selectedCanSteer ? (");
+    expect(appSource).toContain("<PersonaMentionLine personaId={draftMention} name={personaChoiceName(draftMention)}");
   });
 });
 

@@ -44,3 +44,16 @@ export function PersonaMentionList({
     </div>
   );
 }
+
+/**
+ * The persona the draft's @ names, said above the composer (the Navigator, 2026-12-23): the
+ * textarea cannot draw a token in place of `@coach`, so this line is the @'s visible mark.
+ */
+export function PersonaMentionLine({ personaId, name, image }: { personaId: string; name: string; image?: string }) {
+  return (
+    <p className="composer-mention-line" role="status">
+      <PersonaAvatar personaId={personaId} {...(image ? { image } : {})} />
+      <span>{name} answers this message</span>
+    </p>
+  );
+}
