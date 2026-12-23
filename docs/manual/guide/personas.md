@@ -1,6 +1,7 @@
 ---
 covers:
   - src/app/PersonaPlaceHeader.tsx
+  - src/app/ActiveJourneyHeading.tsx
   - src/app/PersonaJournalView.tsx
   - src/app/PersonaDeskView.tsx
   - src/app/PersonaMemoryView.tsx
@@ -44,7 +45,8 @@ covers:
 ## How do I talk with a persona?
 
 Open the **Personas** tab in the sidebar and choose a persona. Its place opens on **Conversation**, the continuous conversation
-that persona keeps with you, apart from every Journey. With the Field Chamber on (Settings, **Chambers**), **Desk**, **Journal**,
+that persona keeps with you, apart from every Journey. Above its name the header reads **Active Persona**, where a Journey's reads
+"Active journey". With the Field Chamber on (Settings, **Chambers**), **Desk**, **Journal**,
 **Memory** and **Briefing** stand beside it, where a Journey shows Field, Canvas, Memory and Briefing; coming back to a persona
 while the app is open shows the view you left it on. With the chamber off, the place shows the conversation alone. A persona's
 **Memory** shows what the Mirror has learned with it, in any Journey (see below). A persona a Journey's conversation calls on while you talk there is a

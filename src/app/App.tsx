@@ -9135,6 +9135,7 @@ export function App({ model }: AppProps) {
                 )}
                 <ActiveJourneyHeading
                   journeyName={selectedJourneyItem.name}
+                  place={selectedPersonaId ? "persona" : "journey"}
                   conversation={operationalChatSelected && selectedConversationEntry
                     ? { kind: selectedConversationEntry.kind, title: selectedConversationEntry.title }
                     : undefined}
