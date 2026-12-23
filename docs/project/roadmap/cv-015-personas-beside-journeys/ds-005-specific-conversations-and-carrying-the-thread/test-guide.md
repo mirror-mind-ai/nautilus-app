@@ -80,6 +80,12 @@ ignored (the four warnings are older, none in a file this story touched); `manua
 The runtime of the worktree was materialized again (`node scripts/mirror_host_pin.mjs materialize --replace`) for the
 host's new call; the private alpha preflight passes on it.
 
+**A rule found validating, 2026-12-23.** A persona has conversations beside its own only once its desk is set up. The
+Navigator made a conversation in a persona before its desk and could no longer tell it from the persona's own. So the
+disclosure of a persona without a desk (Writer in the rehearsal home) is dimmed and disabled, and steps 1 to 12 use
+Strategist or Coach, which have desks. A conversation already made in such a persona stays in the app's catalog and
+shows after the desk is set up.
+
 **The Core, 2026-12-22.** `mirror-core` built C10 on its branch `rs015-specific-conversations` (CR242 deletes a
 Conversation by its persona, CR243 has `inspectConversation` name the holder, `unknown_persona` for a persona the home
 lacks), not merged, pushed or released. The app's branch pins `34716907` (`27cf1f00`, TS-2) and its runtime was
