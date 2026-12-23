@@ -38,6 +38,8 @@ covers:
   - src/domain/personaChoice.ts
   - src/app/personaChoiceStorage.ts
   - src-tauri/src/persona_choice_state.rs
+  - src/app/PersonaMentionList.tsx
+  - src/domain/personaMention.ts
 ---
 
 <!-- Claims that rest on the Mirror Core and not on this repository's code: that a persona's desk path and its briefing are
@@ -73,6 +75,14 @@ another conversation of the same Journey, or a new one, starts with Mirror choos
 together as one turn, answered by the persona chosen for the last of them that had one. If a chosen persona is deleted, the
 conversation goes back to Mirror choosing and the button says why. A persona's own place has no button: its persona answers there
 already.
+
+To ask one persona for a single message, write `@` and its id: `@coach what do you think of this?`. Typing `@` opens the list of
+personas over the composer, narrowed as you type; the arrows and Enter (or Tab) choose, and the app writes `@` and the persona's
+id, which is how a persona whose name has spaces is named (`@software-engineer`). A persona whose name has no spaces can also be
+named by it, in any letter case. That message alone is that persona's; the next follows the button again. An `@` inside a word,
+as in an e-mail address, or before a name that is not a persona stays text, and when a message names two personas the last one
+answers. The message goes as you wrote it. In a persona's own place, and in a correction sent to a turn already answering, an `@`
+is only text; the composer says so for the correction.
 
 ## Can I have more than one conversation with a persona?
 
