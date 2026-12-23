@@ -6595,6 +6595,9 @@ export function App({ model }: AppProps) {
     const key = personaSubjectKey(personaId);
     if (!key) return;
     setOpenPersonaId(null);
+    // CV-015.DS-005.US-1: the row leads to the persona's own conversation, as a Journey's row does (CR301); a way
+    // back that means one of its specific conversations selects it after this.
+    dispatchConversationSelection({ type: "select_root", journeyId: key });
     selectJourney(key);
   }
   selectPersonaConversationRef.current = selectPersonaConversation;
