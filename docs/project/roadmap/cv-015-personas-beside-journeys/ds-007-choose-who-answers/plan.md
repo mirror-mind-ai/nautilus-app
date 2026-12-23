@@ -5,7 +5,7 @@
 **Journey:** mirror-desktop
 **Method:** ariad
 **Navigator Flow Unit:** delivery_story
-**Status:** 🟡 Planned. Proposed on 2026-12-23 for the Navigator's approval; nothing is built.
+**Status:** 🔵 In progress. Approved by the Navigator on 2026-12-23 with D1 to D8 as proposed ("Aprovo o plano da DS-007 com D1 a D8 como propostos. Pode começar pela TS-3 no app."). TS-3's pins are written on the branch `cv-015-ds-007-choose-who-answers` (worktree `~/.cache/nautilus-cv015`, cut from `main` at `da702c56`) as `98d9ee0c`; their findings are below, and one of them asks the Navigator to settle D5.
 
 ## Delivery Story
 
@@ -108,6 +108,33 @@ answered exactly as today. The request is [core-request-c11.md](core-request-c11
 
 **D8. What the transcript says.** The answer is signed as today (`◇ strategist`), from what the Core delivered. This DS
 adds no mark of who chose; whether a chosen turn should look different is left open.
+
+## What TS-3 Found (2026-12-23)
+
+The pins are in `src/tests/cv015Ds007Ts3TurnRequestStays.test.ts`, `src/tests/cv015Ds007Ts3HostPassThrough.test.mjs` and
+the module `cv015_ds007_turn_request_tests` in `src-tauri/src/main.rs`, green on the code before any change. Beside them,
+the tests DS-001's TS-8 left in `src-tauri/src/mirror_context.rs` already pin `context_request` for a Journey (`journeyId`
+alone) and for a persona (`personaId` alone).
+
+- **One path asks the doorman.** `mirror_context::prepare_turn` is called once, in `run_pi_process_unguarded`, with
+  `doorman_prompt(&prompt)`. The frontend starts a turn with `start_pi_invocation` and exactly `prompt`, `config` and
+  `runAuthority`; the persona chosen will travel as a field of its own, not inside the run authority, which is checked as
+  it is.
+- **A steer never asks it.** `steer_pi_invocation` writes into the running Pi invocation and never reaches
+  `mirror_context`. A steer waits in the renderer until the prompt is sent (`deliverSteeringWhenReady`), and then joins the
+  turn already answering. D6 stands as written.
+- **The host passes the request through.** `host.mjs` hands `deliverMirrorContext` the request as Rust built it, an unknown
+  field included, so C11 needs no change in the host: Rust's `context_request` is the app's one change on the request.
+- **One queue before a turn: the compaction's (CR259).** No other place holds a message for a later turn; a message whose
+  turn fails goes back to the composer as text (the unsent draft notice) and is resolved again when sent.
+- **The waiting messages leave as one turn.** `queueContent` joins them, written with no answer between them, into one
+  prompt (CR259's reason: one intention). D5 said each message carries its persona; joined, two messages could carry two.
+  **Proposed for the Navigator:** the joined turn takes the persona of the last message that left with one, as D4's second
+  `@` replaces the first; the queue keeps one persona, replaced at each message, not one per message; and the composer's
+  waiting list shows it. Not built until settled.
+- **A token's text.** A message that returns to the composer is plain text, so an `@` token inserted from the list should
+  be written as `@<id>` (`@ai-engineer`), which reads back and resolves again, and drawn as the persona's name.
+  **Proposed for the Navigator** with D4, to settle before US-2.
 
 ## Implementation Approach
 

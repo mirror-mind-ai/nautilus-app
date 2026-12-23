@@ -2,7 +2,7 @@
 
 # CV-015.DS-007.TS-3 - A Turn With No Choice Stays as It Is
 
-**Status:** 🟡 Planned
+**Status:** 🔵 In progress: the pins are written and green on the code before any change (`98d9ee0c`); they close after US-2, run on the built stories
 **Type:** Technical Story
 
 ---
