@@ -18790,3 +18790,39 @@ mod cr363_conversation_deletion_tests {
         assert!(!recover.contains("run_mirror_conversation_catalog("));
     }
 }
+
+/// CV-015.DS-007.TS-3: written before any change, green on the code as it stands. A Journey's turn
+/// asks the doorman in one place, with what the person typed; a steer goes into the turn already
+/// answering and never asks it. Choosing who answers builds on both.
+#[cfg(test)]
+mod cv015_ds007_turn_request_tests {
+    fn production_lines() -> Vec<&'static str> {
+        let source = include_str!("main.rs");
+        let tests_start = source.find("#[cfg(test)]\nmod close_without_quitting_tests").expect("test modules located");
+        source[..tests_start].lines().filter(|line| !line.trim_start().starts_with("//")).collect()
+    }
+
+    fn body_of(lines: &[&str], signature: &str) -> String {
+        let start = lines.iter().position(|line| line.contains(signature)).unwrap_or_else(|| panic!("{signature} not found"));
+        let end = start + lines[start..].iter().position(|line| *line == "}").expect("function end");
+        lines[start..=end].join("\n")
+    }
+
+    #[test]
+    fn a_journey_turn_asks_the_doorman_once_with_what_was_typed() {
+        let lines = production_lines();
+        let asks = lines.iter().filter(|line| line.contains("mirror_context::prepare_turn(")).count();
+        assert_eq!(asks, 1, "one turn path asks for the Mirror context");
+        let turn = body_of(&lines, concat!("fn run_pi_process", "_unguarded("));
+        assert!(turn.contains("let typed = doorman_prompt(&prompt);"), "{turn}");
+        assert!(turn.contains("mirror_context::prepare_turn(&app, &run_authority.pi_session_file, &typed, &run_authority.journey_id)"), "{turn}");
+    }
+
+    #[test]
+    fn a_steer_never_asks_the_doorman() {
+        let lines = production_lines();
+        let steer = body_of(&lines, "fn steer_pi_invocation(");
+        assert!(!steer.contains("mirror_context::"), "{steer}");
+        assert!(!steer.contains("deliverMirrorContext"), "{steer}");
+    }
+}
