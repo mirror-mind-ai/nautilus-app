@@ -863,6 +863,9 @@ function waitForCatalogLoadingFeedbackPaint(): Promise<void> {
 
 /** CV-015.DS-001.US-1: a persona's place shows its conversation and nothing of a Journey's altitudes. */
 
+/** How long the notice of a deleted conversation stays under its list. */
+const DELETION_NOTICE_MS = 15_000;
+
 export function App({ model }: AppProps) {
   const [selectedJourney, setSelectedJourney] = useState(defaultJourneyPreferenceState.activeJourneyId ?? "");
   // CR119: the settlement phase each Journey's Finishing is in, for the Composer status to name.
@@ -6462,7 +6465,10 @@ export function App({ model }: AppProps) {
       if (deletionMovesTheView(conversationSelectionRef.current, journeyId, entry.conversationId)) {
         dispatchConversationSelection({ type: "select_root", journeyId });
       }
-      setConversationActionMessage(conversationDeletionNotice(receipt));
+      // The notice names where the backup is, so it stays long enough to read and copy, then leaves the window.
+      const notice = conversationDeletionNotice(receipt);
+      setConversationActionMessage(notice);
+      window.setTimeout(() => setConversationActionMessage((current) => current === notice ? undefined : current), DELETION_NOTICE_MS);
       setConversationDeleteTarget(undefined);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
