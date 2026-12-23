@@ -232,7 +232,7 @@ import { journeyLevel, levelLine, setUpByTheApp } from "../domain/journeyLevel";
 import { openingMessage } from "../domain/journeyOpeningMessage";
 import { EmptyDesktopConversation } from "./EmptyDesktopConversation";
 import { FocusedConversationSidebar } from "./FocusedConversationSidebar";
-import { deriveConversationWork } from "./conversationWorkIndicator";
+import { deriveConversationEnds, deriveConversationWork } from "./conversationWorkIndicator";
 import {
   believedRunFromJournal,
   deriveStrandedTurn,
@@ -6933,6 +6933,15 @@ export function App({ model }: AppProps) {
    * The conversations of one Journey, as its open disclosure lists them: under a row of the Journeys
    * view and, since CR365, under a row of Activity.
    */
+  /** CV-015.DS-006: how this subject's conversations ended, from the lines Activity draws for them. */
+  function conversationEndsOf(subject: { id: string; name: string }) {
+    const persona = personaOfSubject(subject.id);
+    const rows = persona
+      ? sidebarActivityInputs([], [{ key: subject.id, name: subject.name }])
+      : sidebarActivityInputs(flattenJourneyRegistry(journeyRegistry).filter((journey) => journey.id === subject.id));
+    return deriveConversationEnds(rows[0]?.conversations ?? []);
+  }
+
   function renderJourneyConversations(journey: { id: string; name: string }, depth: number) {
     const visual = journeyVisual(journey.id);
     const journeyCatalog = journeyCatalogState(conversationCatalogs, journey.id);
@@ -6954,6 +6963,7 @@ export function App({ model }: AppProps) {
         // where a hook cannot run, and the scan is bounded by the registry's limit of four
         // live leases.
         work={deriveConversationWork(piInvocationOccupancy, journey.id)}
+        ended={conversationEndsOf(journey)}
         actionMessage={journeyIsSelected ? conversationActionMessage : undefined}
         onCreateConversation={() => requestBlankDesktopConversation(journey.id, journey.name)}
         onSelectEntry={(entry) => {

@@ -1,5 +1,5 @@
 ---
-source: ab52e9f4e7500fcb693244ef84f5db696e73338e615f9e6cdd7bd8af32df0ec7
+source: 23d6b7450c90921b3e56d269b8ca99eb09e449b65ffb563bcfe3372ec917d108
 ---
 
 [English](../../guide/personas.md) · Português
@@ -19,7 +19,8 @@ Sim. Abra a linha da persona na aba Personas pela seta à direita para ver as co
 Em **Activity**, como você acompanha uma Journey. Quando você envia uma mensagem a uma persona, a sidebar vai para Activity, e a
 persona aparece ali entre as Journeys: em **Working** enquanto o turno dela roda, com o que está fazendo e o relógio, e em **Need
 you** quando o turno terminou enquanto você estava em outro lugar, até você abrir a resposta, ou quando um turno falhou ou foi
-interrompido. Um turno numa das outras conversas dela aparece na linha dessa conversa, sob a linha da persona, que leva até lá.
+interrompido. Um turno numa das outras conversas dela aparece na linha dessa conversa, sob a linha da persona, que leva até lá; com a linha aberta, a lista das conversas diz como cada turno terminou: **Ready** para
+uma resposta que você ainda não abriu, **Failed** ou **Interrupted**, como a lista de uma Journey faz.
 Escolher a linha leva à conversa contínua dela, e o clique direito abre o menu da persona. Uma persona fica em Activity por um dia
 depois da última vez que você trabalhou com ela, também quando o app é reaberto; uma sem nada rodando e sem nada trabalhado no último dia não aparece ali, então
 todas as personas estão na aba Personas e só as que estão trabalhando, ou foram trabalhadas hoje, estão em Activity.

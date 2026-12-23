@@ -11639,6 +11639,24 @@ body.is-resizing-sidebar .app-shell { transition: none; }
   color: color-mix(in srgb, var(--accent) 68%, #ffffff);
 }
 
+.focused-conversation-work.finished {
+  background: color-mix(in srgb, var(--ui-success) 15%, transparent);
+  border-color: color-mix(in srgb, var(--ui-success) 58%, rgba(255, 255, 255, 0.12));
+  color: var(--ui-success);
+}
+
+.focused-conversation-work.interrupted {
+  background: color-mix(in srgb, var(--ui-held) 15%, transparent);
+  border-color: color-mix(in srgb, var(--ui-held) 52%, rgba(255, 255, 255, 0.12));
+  color: var(--ui-held);
+}
+
+.focused-conversation-work.failed {
+  background: color-mix(in srgb, var(--ui-danger) 15%, transparent);
+  border-color: color-mix(in srgb, var(--ui-danger) 56%, rgba(255, 255, 255, 0.12));
+  color: var(--ui-danger);
+}
+
 /* The two closed controls that can conceal running work: the Navigator's own hiding, and the
  * app's cap. Only the first was ever a choice they made. */
 .focused-conversation-hidden-work,

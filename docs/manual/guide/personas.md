@@ -68,7 +68,9 @@ waits while the persona is working, and Mirror keeps a backup of your home befor
 In **Activity**, as you follow a Journey. When you send a message to a persona the sidebar goes to Activity, and the persona is
 there among the Journeys: under **Working** while its turn runs, with what it is doing and its clock, and under **Need you** when
 the turn ended while you were elsewhere, until you open its answer, or when a turn failed or was interrupted. A turn in one of its
-other conversations shows on that conversation's line under the persona's row, which takes you there. Choosing the row takes you to
+other conversations shows on that conversation's line under the persona's row, which takes you there; with the row open, the list
+of its conversations tells how each turn ended: **Ready** for an answer you have not opened, **Failed** or **Interrupted**, as a
+Journey's list does. Choosing the row takes you to
 its continuous conversation, and right-clicking it opens the persona's menu. A persona stays in Activity for a day after you last
 worked with it, also across a relaunch of the app; one with nothing running and nothing worked in the last day is not listed there, so every persona is in the
 Personas tab and only those at work, or worked today, are in Activity.
