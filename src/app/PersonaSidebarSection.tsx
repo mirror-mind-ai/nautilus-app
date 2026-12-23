@@ -139,9 +139,11 @@ export function PersonaRail({
   onOpenPersona: (personaId: string) => void;
   onPersonaMenu: (personaId: string, trigger: HTMLElement, x: number, y: number) => void;
 }) {
+  const personas = filterPersonaList(reading.personas, query);
+  if (personas.length === 0) return null;
   return (
     <div className="persona-rail" aria-label="Personas">
-      {filterPersonaList(reading.personas, query).map((persona) => {
+      {personas.map((persona) => {
         const label = personaListLabel(persona);
         const state = stateOf?.(persona.id);
         const status = state?.status ?? "idle";

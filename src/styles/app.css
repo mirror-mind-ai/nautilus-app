@@ -1502,11 +1502,16 @@ body.is-moving-journey * {
    state badge sits on the tile's corner through the compact sidebar's own rule for it. */
 .persona-rail {
   align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
+  flex: 0 1 auto;
   flex-direction: column;
   gap: 6px;
+  margin-bottom: 6px;
+  max-height: 45%;
   min-height: 0;
   overflow-y: auto;
+  padding-bottom: 6px;
 }
 
 .persona-rail-tile {

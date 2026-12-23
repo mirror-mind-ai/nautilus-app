@@ -692,7 +692,7 @@ import { ActiveJourneyHeading } from "./ActiveJourneyHeading";
 import { JourneyAgentStatusIndicator } from "./JourneyAgentStatusIndicator";
 import { JourneyActivityList } from "./JourneyActivityList";
 import { ActivityConversationContextMenu } from "./ActivityConversationContextMenu";
-import { activityRowsShown, conversationActivityGroupOf, type JourneyActivityConversationLine, type JourneyListSort } from "../domain/journeyActivity";
+import { activityRowsShown, conversationActivityGroupOf, personasOnRail, type JourneyActivityConversationLine, type JourneyListSort } from "../domain/journeyActivity";
 import { conversationDeletionNotice, conversationDeletionPrompt, deletionMovesTheView } from "../domain/conversationDeletion";
 import { deriveJourneyActivityInputs, personaOutcomeSubjects, type ActivityPersona } from "./journeyActivityInputs";
 import {
@@ -1689,8 +1689,8 @@ export function App({ model }: AppProps) {
   const activityShown = sidebarView === "activity" && !sidebarCompact;
   // CR367: the personas take the list's place as Activity does; the icons keep the Journeys.
   const personasShown = sidebarView === "personas" && !sidebarCompact;
-  // CV-015.DS-006.US-3 (D7): collapsed on the Personas tab, the rail is the personas'; on the other tabs, the Journeys'.
-  const personaRailShown = sidebarView === "personas" && sidebarCompact;
+  // CV-015.DS-006.US-3: collapsed, the rail is one on every tab: the Journeys' tiles and the personas that are alive.
+  const personaRailShown = sidebarCompact;
   // CR368: the Journeys tab drawn as a list takes the tree's place as Activity does; the tree stays mounted.
   const journeysShown = sidebarView === "journeys" && !sidebarCompact;
   const journeyCardsShown = journeysShown && journeysLayout === "list";
@@ -8521,13 +8521,19 @@ export function App({ model }: AppProps) {
   }
 
   // CV-015.DS-006.US-2: every persona's state, from the rows Activity reads, for the Personas tab and its rail.
-  const sidebarPersonas: ActivityPersona[] = sidebarView === "personas"
+  const sidebarPersonas: ActivityPersona[] = sidebarView === "personas" || sidebarCompact
     ? personaListReading.personas.flatMap((persona) => {
       const key = personaSubjectKey(persona.id);
       return key ? [{ key, name: personaListLabel(persona) }] : [];
     })
     : [];
   const personaStates = new Map(sidebarActivityInputs([], sidebarPersonas).map((row) => [row.id, row]));
+  // The personas on the collapsed rail: those Activity would list, and the open one, with their state.
+  const railKeys = sidebarCompact ? personasOnRail([...personaStates.values()], selectedPersonaId ? selectedJourney : undefined, relativeTimeNow) : [];
+  const personaRailReading: PersonaListReading = {
+    state: "ready",
+    personas: railKeys.flatMap((key) => personaListReading.personas.filter((persona) => personaSubjectKey(persona.id) === key)),
+  };
   const personaStateOf = (personaId: string) => {
     const key = personaSubjectKey(personaId);
     const row = key ? personaStates.get(key) : undefined;
@@ -8883,16 +8889,16 @@ export function App({ model }: AppProps) {
         ) : null}
         {personaRailShown ? (
           <PersonaRail
-            reading={personaListReading}
+            reading={personaRailReading}
             images={personaImages}
             openPersonaId={selectedPersonaId ?? openPersonaId}
-            query={journeySearch}
+            query=""
             stateOf={personaStateOf}
             onOpenPersona={selectPersonaConversation}
             onPersonaMenu={openPersonaRowMenu}
           />
         ) : null}
-        <div ref={journeyListRef} className={`journey-list ${journeyListOrder === "tree" ? "tree-mode" : "card-mode"} ${activityShown ? "is-replaced-by-activity" : ""} ${personasShown || personaRailShown ? "is-replaced-by-personas" : ""} ${journeyCardsShown ? "is-replaced-by-list" : ""}`}>
+        <div ref={journeyListRef} className={`journey-list ${journeyListOrder === "tree" ? "tree-mode" : "card-mode"} ${activityShown ? "is-replaced-by-activity" : ""} ${personasShown ? "is-replaced-by-personas" : ""} ${journeyCardsShown ? "is-replaced-by-list" : ""}`}>
           {visibleSidebarJourneys.length === 0 ? (
             <div className="journey-empty-state">
               {(() => {

@@ -98,6 +98,16 @@ export function activityRowsShown(rows: readonly JourneyActivityInput[], nowMs: 
   return rows.filter((row) => !row.persona || personaHasActivityToReport(row, nowMs));
 }
 
+/**
+ * CV-015.DS-006.US-3: the personas on the collapsed sidebar's rail, in the order of Activity's groups. A persona is on
+ * the rail on the terms it is in Activity (D1), and the open one stays on it, as the open Journey does, so the rail
+ * does not depend on the tab it was collapsed from. A persona with nothing to report is in the Personas tab only.
+ */
+export function personasOnRail(rows: readonly JourneyActivityInput[], openKey: string | undefined, nowMs: number): string[] {
+  const kept = rows.filter((row) => row.persona && (row.id === openKey || personaHasActivityToReport(row, nowMs)));
+  return groupJourneyActivity(kept).flatMap((group) => group.rows.map((row) => row.id));
+}
+
 /** A conversation's line reads its state as a row does; a queue belongs to the Journey, not to it. */
 export function conversationActivityGroupOf(line: JourneyActivityConversationLine): Exclude<JourneyActivityGroupId, "pinned" | "list"> {
   return statusGroupOf(line.status, line.answerSeen);

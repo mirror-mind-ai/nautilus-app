@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { PersonaRail, type PersonaListReading } from "../app/PersonaSidebarSection";
 import appSource from "../app/App.tsx?raw";
+import { personasOnRail, type JourneyActivityInput } from "../domain/journeyActivity";
 
 const css: string = readFileSync(new URL("../styles/app.css", import.meta.url), "utf8");
 
@@ -31,7 +32,7 @@ const render = (query = "") => renderToStaticMarkup(
   />,
 );
 
-describe("US-3: the collapsed sidebar shows the personas on the Personas tab", () => {
+describe("US-3: the collapsed sidebar shows the personas that are alive", () => {
   it("draws one tile per persona, in the Personas tab's order, each with its mark and its state", () => {
     const markup = render();
     expect(markup.startsWith('<div class="persona-rail" aria-label="Personas">')).toBe(true);
@@ -52,15 +53,40 @@ describe("US-3: the collapsed sidebar shows the personas on the Personas tab", (
     expect(css).toMatch(/:where\(button:not\([^)]*\.persona-rail-tile[^)]*\)\)/);
   });
 
-  it("replaces the Journeys' tiles on the Personas tab only, and opens the persona and its menu", () => {
-    expect(appSource).toContain('const personaRailShown = sidebarView === "personas" && sidebarCompact;');
-    expect(appSource).toContain('${personasShown || personaRailShown ? "is-replaced-by-personas" : ""}');
+  it("is one rail on every tab: the Journeys as before, with the personas that are alive beside them", () => {
+    // The Navigator, 2026-12-23: "uma coluna so, em qualquer aba". The rail no longer depends on the tab.
+    expect(appSource).toContain("const personaRailShown = sidebarCompact;");
+    expect(appSource).toContain('${personasShown ? "is-replaced-by-personas" : ""}');
+    expect(appSource).not.toContain("personasShown || personaRailShown");
     const rail = appSource.slice(appSource.indexOf("<PersonaRail"), appSource.indexOf("<PersonaRail") + 700);
+    expect(rail).toContain("reading={personaRailReading}");
     expect(rail).toContain("onOpenPersona={selectPersonaConversation}");
     expect(rail).toContain("stateOf={personaStateOf}");
     expect(rail).toContain("onPersonaMenu={openPersonaRowMenu}");
-    // The Activity and Journeys tabs keep the Journeys' rail.
+    // The Journeys' tiles are still drawn when collapsed, on every tab.
     expect(appSource).toContain('const activityShown = sidebarView === "activity" && !sidebarCompact;');
-    expect(appSource).toContain('${activityShown ? "is-replaced-by-activity" : ""}');
+  });
+});
+
+describe("US-3: which personas are on the rail", () => {
+  const row = (name: string, over: Partial<JourneyActivityInput> = {}): JourneyActivityInput => ({
+    id: `persona--${name}`, name, status: "idle", waitingCount: 0, pinned: false, persona: true, ...over,
+  });
+  const now = Date.parse("2026-12-23T18:00:00Z");
+
+  it("holds the personas at work, waiting, ended or worked today, by the groups of Activity", () => {
+    const keys = personasOnRail([
+      row("rest"),
+      row("today", { lastWorkedAt: "2026-12-23T10:00:00Z" }),
+      row("ready", { status: "finished", answerSeen: false }),
+      row("working", { status: "working", startedAt: "2026-12-23T17:00:00Z" }),
+      row("old", { lastWorkedAt: "2026-12-20T10:00:00Z" }),
+    ], undefined, now);
+    expect(keys).toEqual(["persona--ready", "persona--working", "persona--today"]);
+  });
+
+  it("keeps the open persona, even at rest, and leaves the rest of the personas out", () => {
+    expect(personasOnRail([row("rest"), row("other")], "persona--rest", now)).toEqual(["persona--rest"]);
+    expect(personasOnRail([row("rest")], "mirror-desktop", now)).toEqual([]);
   });
 });

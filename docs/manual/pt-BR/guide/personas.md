@@ -1,5 +1,5 @@
 ---
-source: 23d6b7450c90921b3e56d269b8ca99eb09e449b65ffb563bcfe3372ec917d108
+source: 0bbb1bf7397ec4630dc41689fae90c7593311cfe75d6875649c40999c3bc2079
 ---
 
 [English](../../guide/personas.md) · Português
@@ -25,9 +25,10 @@ Escolher a linha leva à conversa contínua dela, e o clique direito abre o menu
 depois da última vez que você trabalhou com ela, também quando o app é reaberto; uma sem nada rodando e sem nada trabalhado no último dia não aparece ali, então
 todas as personas estão na aba Personas e só as que estão trabalhando, ou foram trabalhadas hoje, estão em Activity.
 
-Com a sidebar recolhida na aba Personas, a coluna estreita mostra a imagem de cada persona, ou o ◇ dela, com a mesma marca de
-estado; um clique abre a persona e o clique direito, o menu dela. Recolhida em Activity ou Journeys, ela mostra as Journeys, como
-antes.
+Com a sidebar recolhida, a coluna estreita é a mesma em qualquer aba: as personas que estão vivas vêm primeiro, cada uma com a
+imagem, ou o ◇, e a mesma marca de estado, e depois as Journeys, como antes. Uma persona está ali nas mesmas condições em que está
+em Activity, e a aberta permanece; uma persona sem nada a reportar fica só na aba Personas. Um clique abre a persona e o clique
+direito, o menu dela.
 
 ## Como levo uma conversa para uma Journey?
 
