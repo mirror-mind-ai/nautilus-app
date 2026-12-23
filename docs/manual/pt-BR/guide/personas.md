@@ -1,5 +1,5 @@
 ---
-source: aba8688f4c5af1944b77ea3e3a4e359a81379795a3a1222594e9f0b32a0b0382
+source: 154d0b54dfd440424bbe6d2229b0425a4f066f86f8867ce55cbfe0397910b577
 ---
 
 [English](../../guide/personas.md) · Português
@@ -14,6 +14,10 @@ Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abr
 ## Posso ter mais de uma conversa com uma persona?
 
 Sim. Abra a linha da persona na aba Personas pela seta à direita para ver as conversas dela, e escolha **New conversation** para começar uma. Cada uma roda na mesa da persona, com as mesmas vistas, e guarda a própria história; a conversa contínua da persona continua sendo a própria linha. Renomeie ou apague uma conversa pelo menu dela, como numa Journey; apagar pergunta antes, espera enquanto a persona trabalha, e o Mirror guarda um backup da sua casa antes de apagar.
+## Como levo uma conversa para uma Journey?
+
+Quando a conversa com uma persona vira trabalho de um projeto, escolha **Carry to a Journey…** no menu **⋯** do lugar da persona, escolha a Journey e, em **Into**, uma conversa nova ou uma que já existe, inclusive a própria conversa da Journey. A Journey abre nessa conversa com uma mensagem pronta que pede ao agente dela para ler a conversa da persona; você envia quando quiser. Uma conversa que já tem algo escrito no composer, ou que está trabalhando, não é usada, então nada seu se perde. A conversa da persona fica como estava. Uma conversa nova mostra no topo uma linha que leva você de volta a ela; uma que já existia mostra essa linha acima do composer enquanto a mensagem espera. No próximo turno na conversa de onde o fio saiu, a persona anota no diário para onde ele foi. Uma conversa sem nada enviado ainda não tem o que levar.
+
 ## Onde mudo o prompt, o nome ou a mesa de uma persona?
 
 Na aba Personas, clique com o botão direito na linha da persona e escolha **Edit…** (ou aperte a tecla de menu do teclado na linha), como **Edit Journey…** abre o formulário de uma Journey. Ali ficam a imagem, o nome, a descrição e as palavras-chave pelas quais o Mirror escolhe a persona, e o prompt, com **Delete persona…**, que mantém a pasta. É o mesmo formulário que o **＋** abre para criar uma persona; ao editar, ele mostra o id da persona e não deixa mudá-lo, porque a conversa e as memórias dela ficam guardadas sob ele. A imagem é guardada na hora; o resto, com **Save**.

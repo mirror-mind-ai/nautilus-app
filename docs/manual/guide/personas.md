@@ -26,6 +26,10 @@ covers:
   - src-tauri/src/journey_memory.rs
   - mirror-host/host.mjs
   - src/app/FocusedConversationSidebar.tsx
+  - src/app/CarryToJourneyDialog.tsx
+  - src/domain/personaCarry.ts
+  - src/app/personaCarryStorage.ts
+  - src-tauri/src/persona_carry_state.rs
 ---
 
 <!-- Claims that rest on the Mirror Core and not on this repository's code: that a persona's desk path and its briefing are
@@ -52,6 +56,16 @@ Yes. Open the persona's row in the Personas tab with the arrow at its right to s
 conversation** to start one. Each runs at the persona's desk, with the same views, and keeps its own history; the persona's
 continuous conversation stays the row itself. Rename or delete a conversation from its menu, as in a Journey; deleting asks first,
 waits while the persona is working, and Mirror keeps a backup of your home before it deletes.
+
+## How do I take a conversation to a Journey?
+
+When a talk with a persona becomes a project's work, choose **Carry to a Journey…** in the **⋯** menu of the persona's place,
+pick the Journey and, under **Into**, a new conversation or one already there, the Journey's own included. The Journey opens on
+that conversation with a message ready that asks its agent to read the persona's conversation; you send it when you want. A
+conversation with something already written in its composer, or one at work, is not used, so nothing of yours is lost. The
+persona's conversation stays as it was. A new conversation shows a line on top that takes you back to it; one already there shows
+that line above its composer while the message waits. On its next turn in the conversation the thread came from, the persona notes
+in its journal where it went. A conversation with nothing sent yet has nothing to carry.
 
 ## Where do I change a persona's prompt, name or desk?
 

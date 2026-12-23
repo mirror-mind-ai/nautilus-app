@@ -403,6 +403,13 @@ import { loadJourneyProjections } from "./journeyProjectionStorage";
 import { readJourneyCanvas } from "./journeyCanvasStorage";
 import { readJourneyBriefing, rewriteWorkingAgreement, writeWorkingAgreement } from "./journeyBriefingStorage";
 import { readJourneyMemories, readPersonaMemories } from "./journeyMemoryStorage";
+import { CarryToJourneyDialog } from "./CarryToJourneyDialog";
+import { checkCarriedSource, loadPersonaCarries, savePersonaCarries } from "./personaCarryStorage";
+import {
+  admitPersonaPassages, CARRY_MESSAGE_LIMIT, CARRY_WORDS, carriedConversationTitle, carriedFromLine, carryDestinations, carryingFromLine,
+  createPersonaHandoffPrompt, emptyPersonaCarryState, pendingPersonaPassages, personaCarryInto, personaPassageLine, recordPersonaCarry,
+  settleWaitingPersonaCarries, waitingPersonaCarry, type CarryDestination, type PersonaCarryState,
+} from "../domain/personaCarry";
 import { JourneyMemoryPanel, type JourneyMemoryPanelStatus } from "./JourneyMemoryPanel";
 import { memoryConversationTarget, memoryPersonaLabel, type JourneyMemory, type MemoryConversationTarget, type PersonaMemory, type PersonaOwnConversations, type PersonaThreadConversations } from "../domain/journeyMemory";
 import { PromptCacheNotice } from "./PromptCacheNotice";
@@ -1580,6 +1587,14 @@ export function App({ model }: AppProps) {
     { personaId: "", status: "loading", memories: [], truncated: false, own: { personaId: "", rootMirrorConversationIds: [], conversations: [] } },
   );
   const [personaMemoryNonce, setPersonaMemoryNonce] = useState(0);
+  // CV-015.DS-005.US-2: the record of threads carried from a persona, in the bound home's state, and the dialog.
+  const [personaCarries, setPersonaCarries] = useState<PersonaCarryState>(emptyPersonaCarryState);
+  const personaCarriesRef = useRef(personaCarries);
+  const [carryDialog, setCarryDialog] = useState<{
+    personaId: string; personaName: string; sourceConversationId: string | null; sourceTitle: string; mirrorConversationId: string | undefined;
+    query: string; journeyId?: string; destinations: CarryDestination[]; destinationsStatus: "idle" | "loading" | "ready" | "failed";
+    selected: number; title: string; error?: string; busy: boolean;
+  }>();
   /** US-2: the persona whose desk the row's menu asked to set up again, until its place is open and read. */
   const [personaDeskAgain, setPersonaDeskAgain] = useState<string | undefined>();
   /** US-2: why Set up desk again placed nothing, shown in the persona's own place. */
@@ -1757,6 +1772,19 @@ export function App({ model }: AppProps) {
     ? undefined
     : conversationCatalog.find((entry) => entry.kind === selectedConversationSpace.kind
       && entry.conversationId === selectedConversationSpace.conversationId);
+  // CV-015.DS-005.US-2: the way back from a Journey's conversation a persona's thread went into.
+  const selectedDesktopId = selectedConversationEntry?.kind === "desktop_conversation" ? selectedConversationEntry.conversationId : null;
+  const carriedInto = !selectedPersonaId && selectedDesktopId ? personaCarryInto(personaCarries, selectedJourney, selectedDesktopId) : undefined;
+  const carriedFromPersonaId = carriedInto?.personaId
+    ?? (selectedConversationEntry?.kind === "desktop_conversation" ? selectedConversationEntry.sourcePersonaId : undefined);
+  const carriedFrom = carriedFromPersonaId
+    ? { personaId: carriedFromPersonaId, sourceTitle: carriedInto?.source.title, sourceConversationId: carriedInto?.source.conversationId ?? null }
+    : undefined;
+  const waitingCarry = selectedPersonaId ? undefined : waitingPersonaCarry(personaCarries, selectedJourney, selectedDesktopId);
+  const personaLabelOf = (personaId: string) => {
+    const persona = personaListReading.personas.find((candidate) => candidate.id === personaId);
+    return persona ? personaListLabel(persona) : personaNames[personaId] ?? personaId;
+  };
   const durableSyncDebt = useMemo(() => deriveDurableSynchronizationDebt({
     journalRecords: journeyTurnJournalRecords
       .filter((record) => record.authority.journeyId === selectedJourney)
@@ -2009,6 +2037,18 @@ export function App({ model }: AppProps) {
       cancelled = true;
     };
   }, [runtimeBindingReady, selectedPersonaId, personaSurface, personaMemoryNonce]);
+  // CV-015.DS-005.US-2: the carried threads of the bound home, read once it is bound.
+  useEffect(() => {
+    if (!runtimeBindingReady) return;
+    let cancelled = false;
+    loadPersonaCarries().then(
+      (state) => { if (!cancelled) { personaCarriesRef.current = state; setPersonaCarries(state); } },
+      (error: unknown) => console.warn("Could not read the record of carried conversations.", error),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [runtimeBindingReady]);
   const setupOffer = selectedPersonaId ? "plain" : journeySetupOffer({
     read: levelBriefingStatus,
     check: levelCheck,
@@ -4572,13 +4612,20 @@ export function App({ model }: AppProps) {
       ...(fileAttachments.length ? { attachments: fileAttachments } : {}),
     };
     const nextMessages = [...baseConversation.messages, userMessage];
-    const packet = createMissionExtractionPacket({
-      conversation: nextMessages,
-      currentState,
-      journeyId: selectedJourney,
-      liveConversation: baseConversation.liveIdentity,
-      fileAttachments: toAgentFileReferences(fileAttachments),
-    });
+    // CV-015.DS-005.US-2 (D8): in a persona's conversation, where its threads went since its last turn there.
+    const sentConversationId = selectedConversationEntry?.kind === "desktop_conversation" ? selectedConversationEntry.conversationId : null;
+    const sendingPersonaId = personaOfSubject(selectedJourney);
+    const passages = sendingPersonaId ? pendingPersonaPassages(personaCarriesRef.current, sendingPersonaId, sentConversationId) : [];
+    const packet = {
+      ...createMissionExtractionPacket({
+        conversation: nextMessages,
+        currentState,
+        journeyId: selectedJourney,
+        liveConversation: baseConversation.liveIdentity,
+        fileAttachments: toAgentFileReferences(fileAttachments),
+      }),
+      ...(passages.length ? { personaPassages: passages.map(personaPassageLine) } : {}),
+    };
     const assistantMessage: ConversationMessage = {
       id: `assistant-${new Date().toISOString()}`,
       role: "assistant",
@@ -4644,6 +4691,8 @@ export function App({ model }: AppProps) {
       setPiInvocationOccupancy((current) => retainExpectedPiInvocationLease(current, invocationAuthority));
     }
     setUnsentDraftNotices((current) => clearUnsentDraft(current, ownerJourneyId));
+    // CV-015.DS-005.US-2: the turn is admitted, so its passages were told, and a waiting line has been sent.
+    updatePersonaCarries((state) => settleWaitingPersonaCarries(admitPersonaPassages(state, passages.map((carry) => carry.id)), ownerJourneyId, sentConversationId));
     setCompactedLeaf((current) => (current && sameJourneyWorkspace(current, ownerWorkspace) ? undefined : current));
     // CR150: the Navigator named their next turn as a dismissal for a compaction result they are
     // done with. This is the admission site rather than `run_started`, which also fires for the
@@ -7455,6 +7504,109 @@ export function App({ model }: AppProps) {
       : { type: "select_root", journeyId });
   }
 
+  function updatePersonaCarries(change: (state: PersonaCarryState) => PersonaCarryState) {
+    const next = change(personaCarriesRef.current);
+    if (next === personaCarriesRef.current) return;
+    personaCarriesRef.current = next;
+    setPersonaCarries(next);
+    savePersonaCarries(next).catch((error: unknown) => console.warn("Could not keep the record of carried conversations.", error));
+  }
+
+  /** CV-015.DS-005.US-2 (D5): Carry to a Journey…, for the persona's conversation in view. */
+  function openCarryDialog() {
+    if (!selectedPersonaId) return;
+    const specific = selectedConversationEntry?.kind === "desktop_conversation" ? selectedConversationEntry : undefined;
+    const mirrorConversationId = journeyThreadState.kind === "ready" && messages.length > 0
+      ? journeyThreadState.activeGeneration.mirrorConversationId
+      : undefined;
+    const sourceTitle = specific?.title ?? selectedJourneyItem.name;
+    setCarryDialog({
+      personaId: selectedPersonaId, personaName: selectedJourneyItem.name, sourceConversationId: specific?.conversationId ?? null, sourceTitle,
+      mirrorConversationId, query: "", destinations: [], destinationsStatus: "idle", selected: 0,
+      title: carriedConversationTitle(selectedJourneyItem.name, sourceTitle), busy: false,
+      ...(mirrorConversationId ? {} : { error: CARRY_WORDS.nothingYet }),
+    });
+  }
+
+  async function selectCarryJourney(journeyId: string) {
+    const journey = findJourneyById(journeyRegistry, journeyId);
+    if (!journey) return;
+    setCarryDialog((current) => current && { ...current, journeyId, destinations: [], destinationsStatus: "loading", selected: 0, ...(current.mirrorConversationId ? { error: undefined } : {}) });
+    try {
+      // Read only: the Journey's thread and its own catalog, as CR133 reads a Journey it does not disclose.
+      const [thread, entries] = await Promise.all([loadNautilusJourneyThread(journeyId), loadDesktopConversationCatalog(journeyId)]);
+      setCarryDialog((current) => current?.journeyId === journeyId
+        ? { ...current, destinations: carryDestinations({ name: journey.name, started: Boolean(thread) }, entries), destinationsStatus: "ready", selected: 0 }
+        : current);
+    } catch (error) {
+      setCarryDialog((current) => current?.journeyId === journeyId
+        ? { ...current, destinationsStatus: "failed", error: error instanceof Error ? error.message : String(error) }
+        : current);
+    }
+  }
+
+  async function performCarry() {
+    const dialog = carryDialog;
+    const journeyId = dialog?.journeyId;
+    const destination = dialog?.destinations[dialog.selected];
+    const journey = journeyId ? findJourneyById(journeyRegistry, journeyId) : undefined;
+    if (!dialog || dialog.busy || !journeyId || !destination || !journey) return;
+    if (!dialog.mirrorConversationId) {
+      setCarryDialog({ ...dialog, error: CARRY_WORDS.nothingYet });
+      return;
+    }
+    setCarryDialog({ ...dialog, busy: true, error: undefined });
+    const carryId = `carry-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    const source = { conversationId: dialog.sourceConversationId, title: dialog.sourceTitle, mirrorConversationId: dialog.mirrorConversationId };
+    try {
+      if (destination.into === "new") {
+        const created = await createDesktopConversation({
+          journeyId,
+          journeyName: journey.name,
+          title: normalizeConversationTitle(dialog.title),
+          sourceConversationId: dialog.mirrorConversationId,
+          sourceMessageLimit: CARRY_MESSAGE_LIMIT,
+          sourcePersonaId: dialog.personaId,
+        });
+        const prompt = createPersonaHandoffPrompt({ personaId: dialog.personaId, journeyId, sourceConversationId: dialog.mirrorConversationId, into: "new" });
+        updateConversationCatalogFor(journeyId, (current) => [created, ...current]);
+        updateComposerDrafts((current) => updateComposerDraft(current, conversationDraftKey(journeyId, created.conversationId), prompt), true);
+        updatePersonaCarries((state) => recordPersonaCarry(state, {
+          id: carryId, personaId: dialog.personaId, source, createdAt: new Date().toISOString(), passagePending: true, waiting: false,
+          target: { journeyId, journeyName: journey.name, into: "new", conversationId: created.conversationId, title: created.title },
+        }));
+        selectJourney(journeyId, "pointer");
+        dispatchConversationSelection({ type: "select_desktop", journeyId, conversationId: created.conversationId });
+      } else {
+        const draftKey = conversationDraftKey(journeyId, destination.conversationId ?? undefined);
+        // The person's words are never overwritten, and a conversation at work is left to its work.
+        if ((composerDraftsRef.current[draftKey] ?? "").trim()) throw new Error(CARRY_WORDS.draftHeld);
+        if (journeyRuntimeBusyFor(journeyId)) throw new Error(CARRY_WORDS.inMotion);
+        await checkCarriedSource(dialog.personaId, dialog.mirrorConversationId);
+        const prompt = createPersonaHandoffPrompt({ personaId: dialog.personaId, journeyId, sourceConversationId: dialog.mirrorConversationId, into: "existing" });
+        updateComposerDrafts((current) => updateComposerDraft(current, draftKey, prompt), true);
+        updatePersonaCarries((state) => recordPersonaCarry(state, {
+          id: carryId, personaId: dialog.personaId, source, createdAt: new Date().toISOString(), passagePending: true, waiting: true,
+          target: { journeyId, journeyName: journey.name, into: destination.into, conversationId: destination.conversationId, title: destination.into === "own" ? journey.name : destination.label },
+        }));
+        selectJourney(journeyId, "pointer");
+        dispatchConversationSelection(destination.conversationId
+          ? { type: "select_desktop", journeyId, conversationId: destination.conversationId }
+          : { type: "select_root", journeyId });
+      }
+      setCarryDialog(undefined);
+      showConversation();
+      focusComposer();
+    } catch (error) {
+      setCarryDialog((current) => current && { ...current, busy: false, error: error instanceof Error ? error.message : String(error) });
+    }
+  }
+
+  /** The way back from a carried conversation: the persona's place, on the conversation the thread came from. */
+  function openCarriedSource(personaId: string, sourceConversationId: string | null) {
+    openJourneyMemoryConversation({ kind: "persona_conversation", personaId, ...(sourceConversationId ? { conversationId: sourceConversationId } : {}) });
+  }
+
   function focusComposer() {
     // The composer is hidden until the Conversation surface renders, so the cursor can only be
     // placed after that paint.
@@ -8976,7 +9128,18 @@ export function App({ model }: AppProps) {
                           </small>
                         ) : null}
                       </button>
-                      ) : (
+                      ) : null}
+                      {/* CV-015.DS-005.US-2: a persona's conversation carried into a Journey (D5). */}
+                      {selectedPersonaId ? (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => { setJourneyMenuOpen(false); openCarryDialog(); }}
+                      >
+                        {CARRY_WORDS.menuItem}
+                      </button>
+                      ) : null}
+                      {selectedPersonaId ? null : (
                       <button
                         type="button"
                         role="menuitem"
@@ -9327,6 +9490,13 @@ export function App({ model }: AppProps) {
             }}
           >
             {journeyReloadStatus ? <p className="journey-reload-status">{journeyReloadStatus}</p> : null}
+            {/* CV-015.DS-005.US-2 (D7): a conversation a persona's thread was carried into leads back to it. */}
+            {carriedFrom ? (
+              <p className="carry-origin-line">
+                {carriedFromLine(personaLabelOf(carriedFrom.personaId), carriedFrom.sourceTitle)}
+                <button type="button" className="carry-origin-link" onClick={() => openCarriedSource(carriedFrom.personaId, carriedFrom.sourceConversationId)}>{CARRY_WORDS.open}</button>
+              </p>
+            ) : null}
             {messages.length > 0 && selectedConversationEntry?.kind === "desktop_conversation" ? (
               <ConversationDetailHeader
                 entry={selectedConversationEntry}
@@ -9432,6 +9602,13 @@ export function App({ model }: AppProps) {
           aria-label="Message composer"
           hidden={!operationalChatSelected || selectedConversationSpace.kind === "mirror_history" || journeyThreadState.kind !== "ready" || personaDeskGateNow !== "open"}
         >
+          {/* CV-015.DS-005.US-2 (D7): into a conversation already there, while the prepared message waits. */}
+          {waitingCarry && !draftBlank ? (
+            <p className="carry-waiting-line">
+              {carryingFromLine(personaLabelOf(waitingCarry.personaId), waitingCarry.source.title)}
+              <button type="button" className="carry-origin-link" onClick={() => openCarriedSource(waitingCarry.personaId, waitingCarry.source.conversationId)}>{CARRY_WORDS.open}</button>
+            </p>
+          ) : null}
           <ComposerRuntimeStatus status={composerTurnStatus} finishingPhase={finishingPhases[selectedJourney]} />
           <SettlementAbandonmentNotice
             {...abandonSettlementInputs}
@@ -10101,6 +10278,26 @@ export function App({ model }: AppProps) {
         </div>
       ) : null}
 
+      {carryDialog ? (
+        <CarryToJourneyDialog
+          journeys={flattenJourneyRegistry(journeyRegistry).map((journey) => ({ id: journey.id, name: journey.name }))}
+          query={carryDialog.query}
+          onQuery={(query) => setCarryDialog((current) => current && { ...current, query })}
+          selectedJourneyId={carryDialog.journeyId}
+          onSelectJourney={(journeyId) => void selectCarryJourney(journeyId)}
+          destinations={carryDialog.destinations}
+          destinationsStatus={carryDialog.destinationsStatus}
+          selectedDestination={carryDialog.selected}
+          onSelectDestination={(index) => setCarryDialog((current) => current && { ...current, selected: index, ...(current.mirrorConversationId ? { error: undefined } : {}) })}
+          title={carryDialog.title}
+          onTitle={(title) => setCarryDialog((current) => current && { ...current, title })}
+          {...(carryDialog.error ? { error: carryDialog.error } : {})}
+          blocked={!carryDialog.mirrorConversationId}
+          busy={carryDialog.busy}
+          onCarry={() => void performCarry()}
+          onCancel={() => setCarryDialog(undefined)}
+        />
+      ) : null}
       {conversationDeleteTarget ? (
         <div className="settings-backdrop" role="presentation">
           <form

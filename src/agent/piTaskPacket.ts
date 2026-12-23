@@ -42,6 +42,8 @@ export type PiTaskPacket = {
   journeyId?: string;
   liveConversation?: LiveConversationIdentity;
   fileAttachments?: AgentFileReference[];
+  /** CV-015.DS-005.US-2: in a persona's turn, where its threads were carried since its last turn there. */
+  personaPassages?: string[];
   instruction: string;
   constraints: string[];
 };

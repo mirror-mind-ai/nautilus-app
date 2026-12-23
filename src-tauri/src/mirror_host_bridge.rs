@@ -343,6 +343,33 @@ pub(crate) fn delete_conversation_using(
     }
 }
 
+const NOT_HELD: &str = "Mirror does not hold this conversation to the persona.";
+
+/// CV-015.DS-005: Core C10b's `inspectConversation` names the persona that holds a Conversation. A persona's
+/// own conversation, and the source of a thread carried from it, is checked here, never through a Journey's
+/// catalog, which refuses a persona's key.
+pub(crate) fn inspect_held_conversation(app: &AppHandle, persona_id: &str, conversation_id: &str) -> Result<(), String> {
+    inspect_held_conversation_using(persona_id, conversation_id, |params| request(app, "inspectConversation", params))
+}
+
+pub(crate) fn inspect_held_conversation_using(
+    persona_id: &str,
+    conversation_id: &str,
+    ask: impl FnOnce(Value) -> Result<Value, String>,
+) -> Result<(), String> {
+    if !is_mirror_identifier(conversation_id) {
+        return Err(NOT_HELD.to_string());
+    }
+    let found = ask(json!({"request": {"conversationId": conversation_id}})).map_err(|_| NOT_HELD.to_string())?;
+    if found.get("conversationId").and_then(Value::as_str) != Some(conversation_id)
+        || found.get("journeyId").is_some_and(|journey| !journey.is_null())
+        || found.get("personaId").and_then(Value::as_str) != Some(persona_id)
+    {
+        return Err(NOT_HELD.to_string());
+    }
+    Ok(())
+}
+
 pub(crate) fn describe(error: MirrorHostError) -> String {
     match error {
         MirrorHostError::Rejected { name, reason, .. } => format!("Mirror refused the request ({name}: {reason})."),
@@ -1413,6 +1440,30 @@ mod tests {
         ] {
             assert!(matches!(ask(answer).0, Err(ConversationDeletionFailure::Unknown(_))));
         }
+    }
+
+    /// CV-015.DS-005 (C10b): a Conversation is held to a persona only when the Core names that persona as its
+    /// holder and no Journey; a Journey's, another persona's, or an answer about another id are not.
+    #[test]
+    fn a_held_conversation_is_the_one_the_core_names_the_persona_holder_of() {
+        let inspect = |answer: Result<Value, String>| {
+            let mut sent = Value::Null;
+            let result = inspect_held_conversation_using("strategist", "mirror-conversation-1", |params| { sent = params; answer });
+            (result, sent)
+        };
+        let (held, sent) = inspect(Ok(json!({"conversationId": "mirror-conversation-1", "journeyId": null, "personaId": "strategist"})));
+        assert_eq!(sent, json!({"request": {"conversationId": "mirror-conversation-1"}}));
+        assert_eq!(held, Ok(()));
+        for answer in [
+            Ok(json!({"conversationId": "mirror-conversation-1", "journeyId": null, "personaId": "coach"})),
+            Ok(json!({"conversationId": "mirror-conversation-1", "journeyId": "maestro", "personaId": "strategist"})),
+            Ok(json!({"conversationId": "mirror-conversation-1", "journeyId": null})),
+            Ok(json!({"conversationId": "mirror-conversation-2", "journeyId": null, "personaId": "strategist"})),
+            Err("unavailable".to_string()),
+        ] {
+            assert_eq!(inspect(answer).0, Err(NOT_HELD.to_string()));
+        }
+        assert_eq!(inspect_held_conversation_using("strategist", "../x", |_| panic!("never asked")), Err(NOT_HELD.to_string()));
     }
 
     #[test]
