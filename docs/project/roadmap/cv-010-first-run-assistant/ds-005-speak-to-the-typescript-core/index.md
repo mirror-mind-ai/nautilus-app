@@ -4188,3 +4188,21 @@ by the app yet: Journey administration from the terminal (`mirror journey create
 Conversation calls that now refuse a Journey the Core does not know. That last one was seen: the host test
 that filed a Conversation under unregistered Journeys answered `unknown_journey`, and now registers them first.
 
+### The Pin on `mirror-mind@0.45.0-next.2` (2026-12-24, CV-015)
+
+The Core's answers to CV-015's requests C1 to C11 (RS012 to RS016: a Conversation held to a persona, its
+briefing and desk, the territory, specific conversations and their deletion, and a named persona for a
+Journey's turn) are released as the preview `v0.45.0-next.2`, commit
+`d41b97fb0c2c7b8b15f20408e2fc02356f7e1f7a`, published under npm's `next` dist-tag; `stable` and `latest`
+stay `0.44.2`. The pin names that release and commit and carries the tarball npm serves,
+`vendor/mirror-host/mirror-mind-0.45.0-next.2.tgz` (sha256 `294322bc...`, the registry's sha512
+`5pwg8sVP...`, equal to the integrity the registry reports). It replaces the branch pin CV-015's DSs moved
+along (`665061c1`, `34716907`, `12d18417`), which a release refused; the 0.45.0-next.1 tarball is removed.
+Node stays `v24.22.2`, `yaml` stays `2.9.0`, `desktopApiVersion` stays 1, and there is no migration.
+
+New in `mirror-mind/desktop`, per the Core's notes: `readPersonaBriefing`, `writePersonaBriefing` and
+`setPersonaDesk`; `personaId` in `ensureConversation`, `deliverMirrorContext`, `deleteConversation` and in
+`inspectConversation`'s answer; `namedPersona` in `deliverMirrorContext`; the refusal `unknown_persona` in
+`deleteConversation` and for `namedPersona`, which the app says in its own sentence and never reads as a
+conversation already gone. The Core renumbered RS012's test-guard CR from CR235 to CR245.
+
