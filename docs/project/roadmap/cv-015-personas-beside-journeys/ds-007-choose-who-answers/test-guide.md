@@ -90,3 +90,5 @@ In the same dev app, in a Journey's conversation:
 5. In a light theme (Daylight, Mist or Parchment), the pill and the button are readable.
 
 **Result (2026-12-24, the two adjustments):** step 1 passed (the button reads `@`, and the chip works); step 2 passed (a `@coach` in the Navigator's message is a pill that opens the Coach's place); step 3 passed (the agent's answer cited a persona with `@` and the pill was drawn). Steps 4 and 5 are still to be checked.
+
+**Result (2026-12-24, steer):** the Navigator wrote `@strategist` during a running turn, and the steer behaved as D6 says: no list, no line above the composer, the note "A steer goes to the persona already answering.", and the persona already answering took the steer.
