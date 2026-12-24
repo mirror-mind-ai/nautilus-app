@@ -2,7 +2,7 @@
 
 # CV-015.DS-007 - Choose Who Answers
 
-**Status:** ✅ Done on 2026-12-24. Merged into `main` as `3e165970` at the Navigator's word, the suite green on the merged result (549 files, 4766 passed with the 11 skipped aside, `tsc` clean, cargo 803 passed). Not pushed or released. In a Journey's conversation the person chooses who answers: a button (an `@`) fixes a persona for the conversation, an `@` names one for a message, and a persona's `@` is a pill that opens it. The Core's C11 (`12d18417`, branch `rs016-named-persona`, from `34716907`) is not merged or released, and the dev pin follows it, which a release refuses.
+**Status:** ✅ Done on 2026-12-24. Merged into `main` as `3e165970` at the Navigator's word, the suite green on the merged result (549 files, 4766 passed with the 11 skipped aside, `tsc` clean, cargo 803 passed). Not pushed or released. In a Journey's conversation the person chooses who answers: a button (an `@`) fixes a persona for the conversation, an `@` names one for a message, and a persona's `@` is a pill that opens it. The Core's C11 (`12d18417`, branch `rs016-named-persona`, from `34716907`) was merged into the Core's `main` on 2026-12-24 (not released), and the dev pin still names its branch, which a release refuses.
 
 Pulled on 2026-12-23 at the Navigator's word, right after DS-006 closed, and its design approved in the same conversation
 ("o botão fixa a persona na conversa até eu mudar, o × volta ao automático, e a @ resolvida pelo app vale para um turno").
