@@ -2,7 +2,7 @@
 
 # RS045 - Persona Fixes and Improvements
 
-**Status:** active, 4 CRs captured and nothing built
+**Status:** active, 5 CRs captured and nothing built
 
 ## Framing
 
@@ -34,3 +34,4 @@ new home (see CR404 in RS034) and is not captured here until the first persona h
 | 419 | [CR419](cr419-run-a-project-at-a-desk-and-draw-its-canvas.md): Run a Project at a Desk and Draw Its Canvas | captured | builds on CR418, 2026-12-24 |
 | 421 | [CR421](cr421-reload-and-order-the-personas-tab.md): Reload and Order the Personas Tab | captured | a Reload personas item in the tab's context menu and the Journeys tab's two order buttons, 2026-12-24 |
 | 422 | [CR422](cr422-call-another-persona-inside-a-persona-conversation.md): Call Another Persona Inside a Persona's Conversation | captured | reverses DS-007's D6 for the @ alone and needs one Core change; its four decisions taken by the Navigator, 2026-12-24 |
+| 423 | [CR423](cr423-change-a-personas-id-and-name-through-the-core.md): Change a Persona's Id and Name Through the Core | captured | a Core call that moves every record naming a persona behind a backup, then the app re-keying; three decisions left to the Navigator, 2026-12-24 |
