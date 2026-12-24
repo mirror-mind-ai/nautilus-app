@@ -59,7 +59,8 @@ US-2, steps 1, 4, 6 and 7 passed (the list, its keys, the line above the compose
 conversation was answered by the Coach, signed `◇ Coach`, and the answer read the Journey's folder (the Journey layer kept, D7).
 The Navigator also reported the answer's header as "Coach" over "before: Agent"; the second line is the app's own label, shown on every turn
 where who answers changes (the Navigator, same day). US-2's step 2 passed: `@strategist` answered that message, signed, and the
-next message went back to Mirror choosing.
+next message went back to Mirror choosing. Step 3 passed: with the Strategist fixed, `@coach` was answered by the Coach, and the next
+message by the Strategist.
 
 ## Manual Validation (US-2)
 
