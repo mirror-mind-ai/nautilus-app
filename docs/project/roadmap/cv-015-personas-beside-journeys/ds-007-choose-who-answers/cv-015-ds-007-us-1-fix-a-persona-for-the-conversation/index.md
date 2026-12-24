@@ -2,7 +2,7 @@
 
 # CV-015.DS-007.US-1 - Fix a Persona for the Conversation
 
-**Status:** 🟠 Implemented on the branch and validated by the Navigator in the dev app on 2026-12-23 and 2026-12-24, every step of the guide, who answers included, on the Core's `12d18417`; waiting for his word to close with the DS
+**Status:** ✅ Done on 2026-12-24, merged with DS-007 as `3e165970`
 **Type:** User Story
 
 ---

@@ -2,7 +2,7 @@
 
 # CV-015.DS-007.TS-2 - The Dev Pin Follows the Core's C11 Branch
 
-**Status:** 🟠 Implemented on the branch on 2026-12-24 (`cv-015-ds-007-choose-who-answers`, pin on the Core's `12d18417`, branch `rs016-named-persona`)
+**Status:** ✅ Done on 2026-12-24, merged with DS-007 as `3e165970`
 **Type:** Technical Story
 
 ---
