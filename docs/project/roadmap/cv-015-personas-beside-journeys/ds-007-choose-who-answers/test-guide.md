@@ -92,3 +92,5 @@ In the same dev app, in a Journey's conversation:
 **Result (2026-12-24, the two adjustments):** step 1 passed (the button reads `@`, and the chip works); step 2 passed (a `@coach` in the Navigator's message is a pill that opens the Coach's place); step 3 passed (the agent's answer cited a persona with `@` and the pill was drawn). Steps 4 and 5 are still to be checked.
 
 **Result (2026-12-24, steer):** the Navigator wrote `@strategist` during a running turn, and the steer behaved as D6 says: no list, no line above the composer, the note "A steer goes to the persona already answering.", and the persona already answering took the steer.
+
+**Result (2026-12-24, step 4 of the two adjustments):** a message waiting behind a compaction with `@doctor` showed the pill with the Doctor's mark, the text as written; once sent, the pill stayed in the message and the Doctor answered, signed. Checked on the light theme too, per the Navigator. Step 5 (the light theme) is therefore also passed.
