@@ -60,7 +60,8 @@ conversation was answered by the Coach, signed `◇ Coach`, and the answer read 
 The Navigator also reported the answer's header as "Coach" over "before: Agent"; the second line is the app's own label, shown on every turn
 where who answers changes (the Navigator, same day). US-2's step 2 passed: `@strategist` answered that message, signed, and the
 next message went back to Mirror choosing. Step 3 passed: with the Strategist fixed, `@coach` was answered by the Coach, and the next
-message by the Strategist.
+message by the Strategist. Step 5 passed: with `@coach e depois @writer` the line said the Writer and the Writer answered.
+Every step of both guides has now passed in the Navigator's hands.
 
 ## Manual Validation (US-2)
 

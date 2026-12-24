@@ -2,7 +2,7 @@
 
 # CV-015.DS-007.US-2 - Ask One Persona With an @
 
-**Status:** 🟠 Implemented on the branch on 2026-12-23 (`df83d549` to `9100b8b8`), not validated; the @'s mark is a line above the composer, as the Navigator accepted (the plan's "What US-2 Found"); its effect on a real turn waits for TS-1 and TS-2
+**Status:** 🟠 Implemented on the branch and validated by the Navigator in the dev app on 2026-12-23 and 2026-12-24, every step of the guide, who answers included, on the Core's `12d18417`; waiting for his word to close with the DS
 **Type:** User Story
 
 ---
