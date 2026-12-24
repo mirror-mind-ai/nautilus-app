@@ -88,3 +88,5 @@ In the same dev app, in a Journey's conversation:
 3. An answer from the agent that writes `@coach` in its text shows the pill; written inside backticks it stays code.
 4. A message waiting behind a compaction with an `@` shows the pill; a correction sent during a turn with an `@` does not.
 5. In a light theme (Daylight, Mist or Parchment), the pill and the button are readable.
+
+**Result (2026-12-24, the two adjustments):** step 1 passed (the button reads `@`, and the chip works); step 2 passed (a `@coach` in the Navigator's message is a pill that opens the Coach's place); step 3 passed (the agent's answer cited a persona with `@` and the pill was drawn). Steps 4 and 5 are still to be checked.
