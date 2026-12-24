@@ -2,7 +2,7 @@
 
 # CV-015.DS-007 - Choose Who Answers
 
-**Status:** 🔵 In progress. Approved on 2026-12-23 with D1 to D8 as proposed; TS-3's pins written (`98d9ee0c`); D4's token text and D5's joined turn settled the same day; US-1 and US-2 implemented on the branch (`9a5214df`, `9100b8b8`); US-1's steps 1, 2 and 4 to 8 passed in the Navigator's hands; the @'s mark is a line above the composer, as the Navigator accepted; its effect on a real turn waiting for the Core's C11 (TS-1, TS-2). Planned in [the plan](plan.md), with [its test guide](test-guide.md).
+**Status:** 🔵 In progress. Approved on 2026-12-23 with D1 to D8 as proposed; TS-3's pins written (`98d9ee0c`); D4's token text and D5's joined turn settled the same day; US-1 and US-2 implemented on the branch (`9a5214df`, `9100b8b8`); US-1's steps 1, 2 and 4 to 8 passed in the Navigator's hands; the @'s mark is a line above the composer, as the Navigator accepted; TS-1 (the Core's C11, `12d18417`) and TS-2 (the dev pin on it) are built, so who actually answers is ready for the Navigator to try. Planned in [the plan](plan.md), with [its test guide](test-guide.md).
 
 Pulled on 2026-12-23 at the Navigator's word, right after DS-006 closed, and its design approved in the same conversation
 ("o botão fixa a persona na conversa até eu mudar, o × volta ao automático, e a @ resolvida pelo app vale para um turno").
@@ -20,8 +20,8 @@ persona named with `@` answers one message alone. A turn with no choice is route
 
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
-| [CV-015.DS-007.TS-1](cv-015-ds-007-ts-1-the-core-takes-a-named-persona-for-a-journeys-turn/index.md) | The Core Takes a Named Persona for a Journey's Turn | Technical Story (Core) | `deliverMirrorContext` takes `namedPersona` beside `journeyId`: the persona answers, the Journey is kept, no routing call (C11) | 🟡 Planned |
-| [CV-015.DS-007.TS-2](cv-015-ds-007-ts-2-the-dev-pin-follows-the-cores-c11-branch/index.md) | The Dev Pin Follows the Core's C11 Branch | Technical Story | The worktree embeds TS-1's commit, C10 included, and every suite and the real-host tests pass on it | 🟡 Planned |
+| [CV-015.DS-007.TS-1](cv-015-ds-007-ts-1-the-core-takes-a-named-persona-for-a-journeys-turn/index.md) | The Core Takes a Named Persona for a Journey's Turn | Technical Story (Core) | `deliverMirrorContext` takes `namedPersona` beside `journeyId`: the persona answers, the Journey is kept, no routing call (C11) | 🟠 Implemented in the Core's `mirror-core` Journey (branch `rs016-named-persona`, `12d18417`), not merged |
+| [CV-015.DS-007.TS-2](cv-015-ds-007-ts-2-the-dev-pin-follows-the-cores-c11-branch/index.md) | The Dev Pin Follows the Core's C11 Branch | Technical Story | The worktree embeds TS-1's commit, C10 included, and every suite and the real-host tests pass on it | 🟠 Implemented |
 | [CV-015.DS-007.TS-3](cv-015-ds-007-ts-3-a-turn-with-no-choice-stays-as-it-is/index.md) | A Turn With No Choice Stays as It Is | Technical Story | Tests pin a Journey's and a persona's turn request, steering and the waiting messages before any change | 🔵 In progress |
 | [CV-015.DS-007.US-1](cv-015-ds-007-us-1-fix-a-persona-for-the-conversation/index.md) | Fix a Persona for the Conversation | User Story | A button under the composer fixes a persona for the conversation until × gives the choice back to Mirror | 🟠 Implemented |
 | [CV-015.DS-007.US-2](cv-015-ds-007-us-2-ask-one-persona-with-an-at/index.md) | Ask One Persona With an @ | User Story | A persona named with `@` answers that message alone, resolved by the app | 🟠 Implemented |

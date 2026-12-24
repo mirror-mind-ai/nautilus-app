@@ -2,7 +2,7 @@
 
 # CV-015.DS-007.TS-1 - The Core Takes a Named Persona for a Journey's Turn
 
-**Status:** 🟡 Planned
+**Status:** 🟠 Implemented in the Core on 2026-12-24 by the `mirror-core` Journey: branch `rs016-named-persona` cut from `34716907` (RS015 not merged first, the request's other accepted option), commits `68530c31` (RS016) and `12d18417` (CR244); seven new tests, one per scenario, red first, five mutations caught; not merged, not pushed
 **Type:** Technical Story (Core)
 
 ---

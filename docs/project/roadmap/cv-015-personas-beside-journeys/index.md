@@ -114,7 +114,7 @@ a dev pin and then through a Core release and the official pin.
 | C8 | The persona recorded per turn, in message metadata | the trace per turn | DS-003 |
 | C9 | Extraction chooses each memory's Journey from the panorama; no Journey with the persona as fallback | memories return to their territory | DS-003 |
 | C10 | `deleteConversation` deletes a Conversation held to a named persona, and `inspectConversation` answers the held persona; narrowed by DS-005's plan (D4), since the app renames its own conversations and a persona has no Mirror history to list | specific conversations and carrying the thread | DS-005 |
-| C11 | `deliverMirrorContext` takes `namedPersona` beside `journeyId`: the named persona answers a Journey's turn with the Journey kept and no routing call; requested in [DS-007's request](ds-007-choose-who-answers/core-request-c11.md) | the person chooses who answers | DS-007 |
+| C11 | `deliverMirrorContext` takes `namedPersona` beside `journeyId`: the named persona answers a Journey's turn with the Journey kept and no routing call; requested in [DS-007's request](ds-007-choose-who-answers/core-request-c11.md) | the person chooses who answers; built on the Core's branch `rs016-named-persona` (`12d18417`, CR244, from `34716907`), not merged | DS-007 |
 
 The exploration counted eight; the line "conversation calls accept a persona subject" is split here by
 the story that needs each call (C1, C2, C10).

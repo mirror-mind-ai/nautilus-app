@@ -53,7 +53,7 @@ cd ~/.cache/nautilus-cv015 && npm run tauri:dev
 
 **Result (2026-12-23):** the Navigator ran US-1's steps 1, 2 and 4 to 8 in the dev app on the rehearsal home: all passed. For
 US-2, steps 1, 4, 6 and 7 passed (the list, its keys, the line above the composer, Esc, and no list in a persona's place). Steps
-2, 3 and 5 wait for TS-1 and TS-2.
+2, 3 and 5 can now be tried: TS-1 and TS-2 are built (2026-12-24).
 
 ## Manual Validation (US-2)
 
