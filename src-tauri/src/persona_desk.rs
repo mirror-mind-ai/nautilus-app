@@ -472,7 +472,8 @@ mod tests {
         let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
         let path = std::env::temp_dir().join(format!("persona-desk-{label}-{}-{unique}", std::process::id()));
         fs::create_dir_all(&path).unwrap();
-        path.canonicalize().unwrap()
+        // The way the code under test reads a path: on Windows `std`'s own canonicalize adds the `\\?\` prefix this strips.
+        crate::platform::canonicalize(&path).unwrap()
     }
 
     /// A person's home with a Mirror home inside it, as on a machine.
