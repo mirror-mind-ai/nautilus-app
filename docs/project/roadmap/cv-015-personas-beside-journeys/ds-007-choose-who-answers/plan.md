@@ -153,6 +153,17 @@ caret's pixel without measuring a hidden copy of the text on every keystroke, wh
   sits, reads `◇ Coach answers this message` with the persona's mark (the appendix's accessible name, made visible); with two
   @, it names the last. The list stays over the composer's left edge rather than at the caret.
 
+## Two Adjustments Before Closing (2026-12-24)
+
+After validating every step, the Navigator asked for two adjustments before closing the DS:
+
+- **The button is an `@`** (`8a217d9e`): the ◇ is the persona's signature mark and did not say who answers; the `@` that names a
+  persona for one message teaches the gesture. The chip keeps the chosen persona's mark. Chosen from three options offered.
+- **A persona's `@` in the conversation is a pill with a link** (`6ce41551`): in the person's messages, waiting ones and the
+  agent's answers, an `@` read as a persona by the composer's rule is drawn as written, in the persona's hue with its mark, and
+  opens its place as its name beside an answer does. Not in code, not in a steer (D6: there it names no one; a departure from
+  what was offered, said to the Navigator), not outside the conversation (release notes keep their `@` as text).
+
 ## Implementation Approach
 
 TS-1 in the Core first, under its own authorization in `mirror-core`. TS-3's pins are written in the app before any app

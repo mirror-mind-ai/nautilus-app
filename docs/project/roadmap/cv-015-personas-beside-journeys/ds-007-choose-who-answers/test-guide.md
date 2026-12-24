@@ -78,3 +78,13 @@ In the same dev app, in a Journey's conversation:
 6. During a turn, write a correction with `@coach`: no list opens, and the composer reads `A steer goes to the persona already
    answering.`
 7. In a persona's own place, `@` opens nothing.
+
+## Manual Validation (The Two Adjustments)
+
+1. Under the composer of a Journey's conversation, the button reads `@`, muted; choosing a persona still turns it into the chip
+   with the persona's mark.
+2. Messages already in the conversation that carry `@coach`, `@strategist` or `@writer` show each as a pill in the persona's
+   colour, with its mark; a click opens that persona's place.
+3. An answer from the agent that writes `@coach` in its text shows the pill; written inside backticks it stays code.
+4. A message waiting behind a compaction with an `@` shows the pill; a correction sent during a turn with an `@` does not.
+5. In a light theme (Daylight, Mist or Parchment), the pill and the button are readable.
