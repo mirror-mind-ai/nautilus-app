@@ -74,6 +74,27 @@ settled before a way to edit it is built, because editing a field that does noth
 The form shows a value that the Core does not keep, or a change of what a persona inherits from alters another persona, or
 (for "compose") a persona's context changes when nothing inherited it.
 
+## Annotation: Revisit a Persona's Default Model (the Navigator, 2026-12-24)
+
+To be reviewed together with this CR: whether a persona should have a **default model** associated with it. Captured as a note, not
+a request: nothing is asked of the Core or built for it yet.
+
+What was read the same day, not run:
+
+- A persona carries a `default_model` in its metadata, like `inherits_from`: written by the seed from the YAML (`seedYaml.ts`),
+  answered by `readPersona` (`defaultModel`) and shown by `inspect`. The app's calls refuse it as they refuse `inheritsFrom`
+  (`persona_admin.rs` pins the refusal of `defaultModel` in an edit), and `updatePersona` does not write it.
+- The app's own note says the two are left out of what a persona is on the screen: "The default model and the inheritance the Core
+  also answers are left out: nothing in Mirror acts on them" (`src/domain/personaEditing.ts`, CR217). Reading the Core's source for
+  CR424's first finding, no turn's context or model choice read `inherits_from` either, which agrees.
+- Not read: whether any turn, from the app or the terminal, uses a persona's `default_model` to choose the model. If none does, the
+  question is the same as for inheritance: a field that declares and changes nothing a turn does.
+- The model a turn runs on is chosen elsewhere (Settings and the Pi provider); a persona that asks for its own would have to meet
+  that choice, and the level of thinking is a per-request choice, not a property of a model definition. Those are for the review.
+
+Questions for the review: should a persona prefer a model, and who wins when the person has chosen one for the conversation; is it
+a preference or a requirement; and does it belong with `inheritsFrom` in one request to the Core, or in its own.
+
 ## Not Done
 
 - Everything: nothing is built. The Core's part is not requested yet: it is asked of the Journey `mirror-core` with the
