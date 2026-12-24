@@ -40,6 +40,7 @@ covers:
   - src-tauri/src/persona_choice_state.rs
   - src/app/PersonaMentionList.tsx
   - src/domain/personaMention.ts
+  - src/app/PersonaMentionText.tsx
 ---
 
 <!-- Claims that rest on the Mirror Core and not on this repository's code: that a persona's desk path and its briefing are
@@ -65,7 +66,7 @@ stays a name.
 
 ## How do I choose which persona answers in a Journey's conversation?
 
-In a Journey's conversation Mirror chooses, each turn, which persona answers, by what the message is about, or none. The ◇ button
+In a Journey's conversation Mirror chooses, each turn, which persona answers, by what the message is about, or none. The @ button
 under the composer, before 📎, lets you choose instead. While Mirror chooses it is muted, and its tooltip names the persona that
 answered the last turn. Click it to open the list: **Mirror chooses**, **Keep** with the last turn's persona, then every persona in
 the Personas tab's order, with a search field and the arrow keys. Choose a persona and the button becomes a chip with its name:
@@ -84,6 +85,10 @@ answers this message". That message alone is that persona's; the next follows th
 as in an e-mail address, or before a name that is not a persona stays text, and when a message names two personas the last one
 answers. The message goes as you wrote it. In a persona's own place, and in a correction sent to a turn already answering, an `@`
 is only text; the composer says so for the correction.
+
+In the conversation, an `@` that names a persona, in your messages, in waiting ones and in the agent's answers, is drawn as a
+pill in the persona's colour, with its mark and the `@` as written; clicking it opens the persona's place, as its name beside an
+answer does. An `@` in code, in a correction, or one that names no persona stays plain text.
 
 ## Can I have more than one conversation with a persona?
 

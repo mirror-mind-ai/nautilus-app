@@ -5983,6 +5983,39 @@ input::placeholder {
   font-weight: 600;
 }
 
+/* CV-015.DS-007.US-2: a persona's @ in the conversation, as written, in the persona's hue, a way into its place. */
+.persona-mention-pill {
+  align-items: center;
+  background: hsl(var(--persona-hue, 210) 55% 50% / 0.16);
+  border: 1px solid hsl(var(--persona-hue, 210) 55% 55% / 0.35);
+  border-radius: 999px;
+  color: inherit;
+  display: inline-flex;
+  font: inherit;
+  gap: 4px;
+  line-height: 1.3;
+  margin: 0 1px;
+  padding: 0 7px 0 2px;
+  vertical-align: baseline;
+}
+
+button.persona-mention-pill {
+  cursor: pointer;
+}
+
+button.persona-mention-pill:hover,
+button.persona-mention-pill:focus-visible {
+  background: hsl(var(--persona-hue, 210) 55% 50% / 0.28);
+}
+
+.persona-mention-pill .persona-sidebar-avatar {
+  border-radius: 50%;
+  flex: 0 0 16px;
+  font-size: 0.6rem;
+  height: 16px;
+  width: 16px;
+}
+
 /* CV-015.DS-007.US-2: the list an @ opens sits over the composer's text, from its left edge. */
 .persona-mention-list {
   bottom: calc(100% + 6px);
@@ -9631,7 +9664,7 @@ dd {
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) :where(button:not(.secondary-button, .settings-button, .icon-button, .menu-button, .theme-choice, .persona-sidebar-row, .persona-sidebar-retry, .persona-sidebar-create, .persona-sidebar-more, .persona-screen-delete, .journey-documentation-toggle, .journey-documentation-select, .journey-documentation-root, .journey-documentation-folder-entry, .agentic-field-nav-button, .agentic-field-path, .journey-tree-toggle, .journey-menu button, .journey-tree-context-menu button, .journey-item-context-menu button, .artifact-context-menu button, .settings-tab-list button, .agentic-map-territory button, .message-copy-action, .focused-conversation-entry, .focused-conversation-create, .focused-conversation-more, .active-journey-folder-path, .focused-conversation-kind-filter, .focused-conversation-hidden-toggle, .focused-conversation-reveal, .persona-rail-tile, .focused-conversation-reveal-all, .settings-sound-toggle, .settings-tone-choice, .speech-name-link, .journey-memory-link, .journey-memory-segment, .journey-memory-title, .journey-memory-detail-close, .carry-dialog-option, .carry-origin-link, .persona-choice-chip-open, .persona-choice-clear)) {
+) :where(button:not(.secondary-button, .settings-button, .icon-button, .menu-button, .theme-choice, .persona-sidebar-row, .persona-sidebar-retry, .persona-sidebar-create, .persona-sidebar-more, .persona-screen-delete, .journey-documentation-toggle, .journey-documentation-select, .journey-documentation-root, .journey-documentation-folder-entry, .agentic-field-nav-button, .agentic-field-path, .journey-tree-toggle, .journey-menu button, .journey-tree-context-menu button, .journey-item-context-menu button, .artifact-context-menu button, .settings-tab-list button, .agentic-map-territory button, .message-copy-action, .focused-conversation-entry, .focused-conversation-create, .focused-conversation-more, .active-journey-folder-path, .focused-conversation-kind-filter, .focused-conversation-hidden-toggle, .focused-conversation-reveal, .persona-rail-tile, .focused-conversation-reveal-all, .settings-sound-toggle, .settings-tone-choice, .speech-name-link, .journey-memory-link, .journey-memory-segment, .journey-memory-title, .journey-memory-detail-close, .carry-dialog-option, .carry-origin-link, .persona-choice-chip-open, .persona-choice-clear, .persona-mention-pill)) {
   /* White ink belongs to a filled button. A transparent text button that opts out of the fill
      must opt out here too, or it is painted white on a white surface — which is exactly how the
      CR105 territory names disappeared on Daylight while their counts stayed readable.

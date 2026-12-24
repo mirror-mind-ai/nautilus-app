@@ -468,6 +468,7 @@ import { choicesAfterPersonaList, choosePersona, lastTurnPersona, turnNamedPerso
 import { loadPersonaChoices, savePersonaChoices } from "./personaChoiceStorage";
 import { PersonaChoiceButton } from "./PersonaChoiceButton";
 import { PersonaMentionLine, PersonaMentionList } from "./PersonaMentionList";
+import { PersonaMentionListContext } from "./personaMentionContext";
 import { insertMention, mentionOptions, mentionQueryAt, turnMention } from "../domain/personaMention";
 import {
   conversationArrivalKey,
@@ -9845,6 +9846,8 @@ export function App({ model }: AppProps) {
                 </button>
               </div>
             ) : null}
+            {/* CV-015.DS-007.US-2: a persona's @ is a pill in the conversation, and text everywhere else. */}
+            <PersonaMentionListContext.Provider value={personaListReading.personas}>
             <ConversationTranscript
               messages={messages}
               conversation={presentedConversation}
@@ -9869,6 +9872,7 @@ export function App({ model }: AppProps) {
               onLoadEarlierHistory={requestEarlierHistory}
               earlierHistoryState={historicalSegmentState}
             />
+            </PersonaMentionListContext.Provider>
 
             <div className="chat-scroll-anchor" aria-hidden="true" />
           </section>
@@ -10101,6 +10105,7 @@ export function App({ model }: AppProps) {
               setFileAttachmentError(undefined);
             }}
           />
+          <PersonaMentionListContext.Provider value={personaListReading.personas}>
           <WaitingMessages
             queue={selectedQueue}
             canSend={queueCanLeave}
@@ -10112,6 +10117,7 @@ export function App({ model }: AppProps) {
             }}
             onReturnToComposer={returnQueueToComposer}
           />
+          </PersonaMentionListContext.Provider>
           <PromptCacheNotice
 
             enabled={promptCacheNotices}
