@@ -50,6 +50,15 @@ word naming the target; the desk keeps the proposal and the record.
 - The manual answers "Where does a project go: the desk or a Journey?" with the same criterion, in English first and then its
   Portuguese pair, and the bundle the agent reads carries it.
 
+## Correcting the Agreement at Setup (the Navigator, 2026-12-24)
+
+The correction has to reach every desk, not only the ones made after it:
+
+- **A new desk.** **Start and set up** writes the corrected Working Agreement from the start, through the same fixed text (`fixedDeskSections`), so a desk created after this CR never holds the old rule.
+- **A desk that exists.** **Set up desk again** replaces the Working Agreement section with the corrected text and changes nothing else (`withDeskSections`). Nothing runs on its own: the person chooses it, and the CR's note in the manual says that desks made before need it.
+- **What the person or the agent wrote stays.** `agreements.md` is the person's and the Role's own record, so the app never rewrites it. The first desk this matters for is the Mirror Guide's (alpha.45, 2026-12-24): its `agreements.md` already carries, by hand, a line that overrides the old rule. After **Set up desk again** that line is redundant, and the Role may keep or remove it, since it is the Role's.
+- The setup message does not state the rule today (read, not run); it needs no change unless the check below finds otherwise.
+
 ## Verify Before Building
 
 - The new words are the Navigator's to approve, as DS-002's were: the CR shows them in both languages before the test is
@@ -60,6 +69,8 @@ word naming the target; the desk keeps the proposal and the record.
 
 - The TS-4 test holds the new text, in English and Portuguese, and fails on the old one.
 - **Set up desk again** on a rehearsal desk replaces the Working Agreement and leaves every other section and file as it was.
+- **Start and set up** on a new rehearsal desk writes the corrected text, and the TS-4 test holds that both paths, the first setup and the setup again, produce the same Working Agreement.
+- An `agreements.md` with an entry written by hand is left exactly as it was by both paths.
 - Asked at a desk to plan a reorganization of the personas, the agent keeps it in `work/`; asked to plan a product's launch
   that a writer and a strategist also work on, it suggests a Journey. Seen in a dev build by the Navigator.
 
