@@ -5,7 +5,7 @@
 **Status:** ✅ Done. Implemented on the Core branch `rs012-persona-conversations` (cut from `main` `96496287`),
 built as three changes, one commit each, by the Core's agent on 2026-12-21. Merged into the Core's
 `main` with `--no-ff` as `18db7eb5` on 2026-12-21 at the Navigator's word ("Autorizo o merge da branch
-na main"), and CR235 to CR237 closed `done` there (`074072bb`). Not pushed and not released: it goes out
+na main"), and CR235 to CR237 closed `done` there (the Core renumbered its CR235 as CR245 on 2026-12-24) (`074072bb`). Not pushed and not released: it goes out
 in the one Core release after C10. The notice to Mantenedor C about CR233 is still unsent.
 **Type:** Technical Story (Part 2, built in the Mirror Core; can start in parallel with Part 1)
 
@@ -94,7 +94,7 @@ four changes on the branch `rs012-persona-conversations`, one commit per slice, 
 
 | Commit | Change | What it delivers |
 |--------|--------|------------------|
-| `b6f61bc6` | CR235 (C4) | The `persona--` prefix refused in `addJourney`, rename, `journey create`, `journey rename`, `identity set journey` and seed. Tests only, validated by mutation. |
+| `b6f61bc6` | CR245, formerly CR235 (C4) | The `persona--` prefix refused in `addJourney`, rename, `journey create`, `journey rename`, `identity set journey` and seed. Tests only, validated by mutation. |
 | `a1714910` | CR236 (C1 and C2) | `ensureConversation` accepts `personaId`, refuses `unknown_persona` and `subject_mismatch`; the Conversation has `journey` empty and `held_persona` in its metadata, beside the host authority mark; append gains `schemaVersion` 1.1.0 with `persona_mismatch`; `rebindConversationJourney` refuses a persona Conversation. |
 | `5fc756ac` | CR237 (C3) | `deliverMirrorContext` accepts `personaId`, refuses `persona_mismatch` before writing; a full turn holds the persona, resolves no Journey and writes no global patterns; the doorman runs and decides identity and shadow, and the delta does not route. |
 

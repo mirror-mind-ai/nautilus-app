@@ -2,7 +2,7 @@
 
 # CV-015.DS-001 - One Persona, End to End
 
-**Status:** ✅ Done on 2026-12-22. Both parts validated by the Navigator on 2026-12-21; merged into `main` with DS-002 as `81f4d57c`, and the Core's C1 to C4 into the Core's `main` as `18db7eb5` (RS012, CR235 to CR237). Not pushed or released. One reservation: the embedded Core is pinned to a branch tarball, so the app cannot be released until the Core is released and pinned.
+**Status:** ✅ Done on 2026-12-22. Both parts validated by the Navigator on 2026-12-21; merged into `main` with DS-002 as `81f4d57c`, and the Core's C1 to C4 into the Core's `main` as `18db7eb5` (RS012, CR236, CR237 and CR245, the Core's renumbering of its CR235). Not pushed or released. One reservation: the embedded Core is pinned to a branch tarball, so the app cannot be released until the Core is released and pinned.
 
 Written on 2026-12-20 from the
 [exploration handoff](../../../explorations/cv-015-personas-beside-journeys-the-persona-s-desk-and-its-conversation/index.md),
