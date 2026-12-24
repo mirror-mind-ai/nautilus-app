@@ -2,7 +2,7 @@
 
 # CV-015.DS-001 - One Persona, End to End
 
-**Status:** 🔵 In progress
+**Status:** ✅ Done on 2026-12-22. Both parts validated by the Navigator on 2026-12-21; merged into `main` with DS-002 as `81f4d57c`, and the Core's C1 to C4 into the Core's `main` as `18db7eb5` (RS012, CR235 to CR237). Not pushed or released. One reservation: the embedded Core is pinned to a branch tarball, so the app cannot be released until the Core is released and pinned.
 
 Written on 2026-12-20 from the
 [exploration handoff](../../../explorations/cv-015-personas-beside-journeys-the-persona-s-desk-and-its-conversation/index.md),
@@ -85,7 +85,7 @@ three rules:
 | Code | Story | Type | Outcome | Status |
 |------|-------|------|---------|--------|
 | [CV-015.DS-001.TS-6](cv-015-ds-001-ts-6-the-core-holds-a-persona-conversation/index.md) | The Core Holds a Persona Conversation | Technical Story (Core) | `ensureConversation`, `appendConversationMessages` and `deliverMirrorContext` accept a persona subject, and the reserved prefix's refusal as a Journey slug is pinned (C1 to C4) | 🟠 Implemented, merged into the Core's `main` (`18db7eb5`), not released |
-| [CV-015.DS-001.TS-7](cv-015-ds-001-ts-7-the-core-reaches-the-app-through-a-dev-pin/index.md) | The Core Reaches the App Through a Dev Pin | Technical Story | The worktree embeds the Core branch through a dev pin, the app's suites and Part 1's end-to-end tests pass on it unchanged, and a check refuses a dev pin on `main` | 🟠 Implemented |
+| [CV-015.DS-001.TS-7](cv-015-ds-001-ts-7-the-core-reaches-the-app-through-a-dev-pin/index.md) | The Core Reaches the App Through a Dev Pin | Technical Story | The worktree embeds the Core branch through a dev pin, the app's suites and Part 1's end-to-end tests pass on it unchanged, and a check refuses a dev pin on `main` | ✅ Done |
 | [CV-015.DS-001.TS-8](cv-015-ds-001-ts-8-swap-the-fixture-for-the-real-subject/index.md) | Swap the Fixture for the Real Subject | Technical Story | The bridge sends the persona subject, the context holds the persona, the Mirror row has no Journey and the persona, and the fixture code is deleted | ✅ Done |
 | [CV-015.DS-001.TS-9](cv-015-ds-001-ts-9-prove-the-fence-closes/index.md) | Prove the Fence Closes | Technical Story | A persona key sent through an unbranched seam is refused by the Core and writes nothing to any Journey | ✅ Done |
 | [CV-015.DS-001.US-2](cv-015-ds-001-us-2-the-persona-answers-every-turn/index.md) | The Persona Answers Every Turn | User Story | Every answer in the persona's conversation comes from that persona, whatever the subject, and the conversation survives the swap | ✅ Done |

@@ -2,8 +2,7 @@
 
 # CV-015.DS-001.TS-7 - The Core Reaches the App Through a Dev Pin
 
-**Status:** 🟠 Implemented. Built on the branch `cv-015-ds-001-one-persona-end-to-end` (`e38ea9c7`) on
-2026-12-21; it never reaches `main`, which keeps the official pin.
+**Status:** ✅ Done. Built on the branch `cv-015-ds-001-one-persona-end-to-end` (`e38ea9c7`) on 2026-12-21 and merged into `main` with DS-002 as `81f4d57c` on 2026-12-22, so the dev pin on a Core branch did reach `main` (an earlier version of this line said it never would); the release path refuses a branch pin until the Core is released and pinned (later DS pins moved it along: `34716907`, then `12d18417`).
 **Type:** Technical Story (Part 2)
 
 ---

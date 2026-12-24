@@ -2,7 +2,7 @@
 
 # CV-015.DS-001.TS-6 - The Core Holds a Persona Conversation
 
-**Status:** 🟠 Implemented on the Core branch `rs012-persona-conversations` (cut from `main` `96496287`),
+**Status:** ✅ Done. Implemented on the Core branch `rs012-persona-conversations` (cut from `main` `96496287`),
 built as three changes, one commit each, by the Core's agent on 2026-12-21. Merged into the Core's
 `main` with `--no-ff` as `18db7eb5` on 2026-12-21 at the Navigator's word ("Autorizo o merge da branch
 na main"), and CR235 to CR237 closed `done` there (`074072bb`). Not pushed and not released: it goes out
