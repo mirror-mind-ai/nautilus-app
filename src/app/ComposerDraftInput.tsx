@@ -53,6 +53,10 @@ type ComposerDraftInputProps = {
   onEnter: (text: string, event: KeyboardEvent<HTMLTextAreaElement>) => void;
   /** A paste, before the input takes it: the caller prevents it when the paste is not text. */
   onPaste?: (event: ClipboardEvent<HTMLTextAreaElement>) => void;
+  /** CV-015.DS-007.US-2: a key the list over the composer takes first; true when it took it. */
+  onKeyIntercept?: (event: KeyboardEvent<HTMLTextAreaElement>) => boolean;
+  /** CV-015.DS-007.US-2: the text and the caret, on every change and every move of the caret. */
+  onCaret?: (text: string, caret: number) => void;
 };
 
 export const ComposerDraftInput = memo(function ComposerDraftInput({
@@ -67,6 +71,8 @@ export const ComposerDraftInput = memo(function ComposerDraftInput({
   onBlur,
   onEnter,
   onPaste,
+  onKeyIntercept,
+  onCaret,
 }: ComposerDraftInputProps) {
   // The programmatic path writes the DOM value directly. `App` already updates `draftRef` and the
   // blank flag itself at every call site of this handle, so nothing downstream is left stale.
@@ -85,10 +91,13 @@ export const ComposerDraftInput = memo(function ComposerDraftInput({
       maxLength={maxLength}
       onChange={(event) => {
         onTextChange(event.target.value);
+        onCaret?.(event.target.value, event.target.selectionStart ?? event.target.value.length);
       }}
+      onSelect={(event) => onCaret?.(event.currentTarget.value, event.currentTarget.selectionStart ?? 0)}
       onBlur={onBlur}
       onPaste={onPaste}
       onKeyDown={(event) => {
+        if (onKeyIntercept?.(event)) return;
         // Read from the element rather than from state, because there is no state to read.
         if (event.key === "Enter" && !event.shiftKey) onEnter(event.currentTarget.value, event);
       }}

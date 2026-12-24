@@ -717,11 +717,15 @@ const defaultLivePiAgentStreamDependencies: LivePiAgentStreamDependencies = {
   invokeCommand: invoke,
 };
 
+/** CV-015.DS-007: the persona the person chose to answer this turn, when they chose one. */
+export type TurnPersonaChoice = { namedPersona?: string };
+
 export async function* livePiAgentStream(
   packet: PiTaskPacket,
   providerConfig: AgentProviderConfig = defaultPiProviderConfig,
   runAuthority: RunAuthority,
   dependencies: LivePiAgentStreamDependencies = defaultLivePiAgentStreamDependencies,
+  choice: TurnPersonaChoice = {},
 ): AsyncGenerator<AgentStreamEvent> {
   const configErrors = validateProviderConfig(providerConfig);
   if (configErrors.length > 0) {
@@ -760,6 +764,8 @@ export async function* livePiAgentStream(
       prompt: createPiInvocationPrompt(packet, providerConfig.invocationMode),
       config: providerConfig,
       runAuthority,
+      // A turn where nothing was chosen sends what it always sent (TS-3).
+      ...(choice.namedPersona ? { namedPersona: choice.namedPersona } : {}),
     });
   } catch (error) {
     route.abortBeforeInvocation();

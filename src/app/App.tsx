@@ -297,6 +297,7 @@ import { announceSettlement, playTurnCompletionTone, previewTurnCompletionTone }
 import { TURN_COMPLETION_SUCCESS_TONES, TURN_COMPLETION_TONE_IDS } from "../domain/turnCompletionTone";
 import { manualCompactionAvailability } from "./manualCompactionAvailability";
 import {
+  dropQueuePersona,
   enqueueMessage,
   holdQueue,
   holdWaitingQueue,
@@ -304,6 +305,7 @@ import {
   queueContent,
   queueReadyToRelease,
   queuedItemsForStorage,
+  queuedPersonasForStorage,
   queuesRestoredAfterRestart,
   removeQueue,
   removeQueuedItem,
@@ -461,7 +463,13 @@ import {
   nextFinishedAttentionDeadline,
   type JourneyTurnOutcome,
 } from "./journeyAgentStatus";
-import { withCertifiedPersona } from "./conversationPresentation";
+import { personaDisplayName, withCertifiedPersona } from "./conversationPresentation";
+import { choicesAfterPersonaList, choosePersona, lastTurnPersona, turnNamedPersona, type PersonaChoices } from "../domain/personaChoice";
+import { loadPersonaChoices, savePersonaChoices } from "./personaChoiceStorage";
+import { PersonaChoiceButton } from "./PersonaChoiceButton";
+import { PersonaMentionLine, PersonaMentionList } from "./PersonaMentionList";
+import { PersonaMentionListContext } from "./personaMentionContext";
+import { insertMention, mentionOptions, mentionQueryAt, turnMention } from "../domain/personaMention";
 import {
   conversationArrivalKey,
   createJourneyConversationLoadCoordinator,
@@ -1594,6 +1602,17 @@ export function App({ model }: AppProps) {
   // CV-015.DS-005.US-2: the record of threads carried from a persona, in the bound home's state, and the dialog.
   const [personaCarries, setPersonaCarries] = useState<PersonaCarryState>(emptyPersonaCarryState);
   const personaCarriesRef = useRef(personaCarries);
+  // CV-015.DS-007.US-1: who answers in each Journey conversation, kept per conversation (D3), and
+  // the choices that went back to Mirror because their persona is gone, said on the button.
+  const [personaChoices, setPersonaChoices] = useState<PersonaChoices>({});
+  const personaChoicesRef = useRef<PersonaChoices>({});
+  const [gonePersonaChoices, setGonePersonaChoices] = useState<Record<string, string>>({});
+  // CV-015.DS-007.US-2: the @ word the caret is in, where the list opens, and the persona the
+  // draft names. Each is set only when it changes, so typing outside an @ renders nothing (CR113).
+  const [mentionQuery, setMentionQuery] = useState<{ start: number; end: number; query: string } | undefined>();
+  const mentionQueryRef = useRef<{ start: number; end: number; query: string } | undefined>(undefined);
+  const [mentionActive, setMentionActive] = useState(0);
+  const [draftMention, setDraftMention] = useState<string | undefined>();
   const [carryDialog, setCarryDialog] = useState<{
     personaId: string; personaName: string; sourceConversationId: string | null; sourceTitle: string; mirrorConversationId: string | undefined;
     query: string; journeyId?: string; destinations: CarryDestination[]; destinationsStatus: "idle" | "loading" | "ready" | "failed";
@@ -2054,6 +2073,26 @@ export function App({ model }: AppProps) {
       cancelled = true;
     };
   }, [runtimeBindingReady, selectedPersonaId, personaSurface, personaMemoryNonce]);
+  // CV-015.DS-007.US-1: who answers in each conversation, read once the home is bound.
+  useEffect(() => {
+    if (!runtimeBindingReady) return;
+    let cancelled = false;
+    loadPersonaChoices().then(
+      (choices) => { if (!cancelled) { personaChoicesRef.current = choices; setPersonaChoices(choices); } },
+      (error: unknown) => console.warn("Could not read who answers in each conversation.", error),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [runtimeBindingReady]);
+  // A persona deleted while fixed somewhere: that conversation goes back to Mirror choosing, and says why.
+  useEffect(() => {
+    if (personaListReading.state !== "ready") return;
+    const { choices, gone } = choicesAfterPersonaList(personaChoicesRef.current, personaListReading.personas.map((entry) => entry.id));
+    if (Object.keys(gone).length === 0) return;
+    updatePersonaChoices(choices);
+    setGonePersonaChoices((current) => ({ ...current, ...gone }));
+  }, [personaListReading, personaChoices]);
   // CV-015.DS-005.US-2: the carried threads of the bound home, read once it is bound.
   useEffect(() => {
     if (!runtimeBindingReady) return;
@@ -2423,6 +2462,12 @@ export function App({ model }: AppProps) {
     selectedConversationEntry?.kind === "desktop_conversation" ? selectedConversationEntry.conversationId : undefined,
   );
   const selectedQueue = selectedQueueKey ? compactionQueues[selectedQueueKey] : undefined;
+  // CV-015.DS-007.US-1: who answers in the conversation on screen, for the button under the composer.
+  const selectedPersonaChoice = selectedQueueKey ? personaChoices[selectedQueueKey] : undefined;
+  const selectedGonePersonaChoice = selectedQueueKey ? gonePersonaChoices[selectedQueueKey] : undefined;
+  const selectedLastTurnPersona = lastTurnPersona(conversation.messages);
+  // CV-015.DS-007.US-2 (D6): the @ list is a Journey conversation's, and a steer's @ stays text.
+  const mentionAllowed = !selectedPersonaId && !selectedCanSteer && personaListReading.personas.length > 0;
   const queueTakesDraft = compactionInFlight || selectedQueue?.state === "waiting";
   const queueCanLeave = conversationAvailability.canSend && !runStartReservation;
   const sendButtonLabel = queueTakesDraft
@@ -2869,7 +2914,7 @@ export function App({ model }: AppProps) {
         registry = loadedRegistry ?? emptyJourneyRegistry;
         preferences = loadedPreferences ? { ...defaultJourneyPreferenceState, ...loadedPreferences } : defaultJourneyPreferenceState;
         restoredDrafts = loadedComposerDrafts.drafts;
-        restoredQueues = queuesRestoredAfterRestart(loadedComposerDrafts.queued);
+        restoredQueues = queuesRestoredAfterRestart(loadedComposerDrafts.queued, loadedComposerDrafts.queuedPersonas);
       } catch (error) {
         console.warn("Could not load Journey registry/preferences from user disk.", error);
       }
@@ -4225,7 +4270,7 @@ export function App({ model }: AppProps) {
     composerDraftsRef.current = next;
     // CR113: the draft map is read through its ref, never rendered, so a keystroke does not need
     // root state. Durability still comes from the coalesced write below.
-    composerDraftPersistence.schedule({ drafts: next, queued: queuedItemsForStorage(compactionQueuesRef.current) });
+    composerDraftPersistence.schedule({ drafts: next, queued: queuedItemsForStorage(compactionQueuesRef.current), queuedPersonas: queuedPersonasForStorage(compactionQueuesRef.current) });
     if (flush) {
       void composerDraftPersistence.flush().catch((error) => {
         console.warn("Could not flush Composer drafts.", error);
@@ -4245,12 +4290,17 @@ export function App({ model }: AppProps) {
     if (next === compactionQueuesRef.current) return;
     compactionQueuesRef.current = next;
     setCompactionQueues(next);
-    composerDraftPersistence.schedule({ drafts: composerDraftsRef.current, queued: queuedItemsForStorage(next) });
+    composerDraftPersistence.schedule({ drafts: composerDraftsRef.current, queued: queuedItemsForStorage(next), queuedPersonas: queuedPersonasForStorage(next) });
     flushComposerDrafts();
   }
 
   function enqueueComposerDraft(): boolean {
-    const result = enqueueMessage(compactionQueuesRef.current, currentComposerDraftKey(), draftRef.current);
+    // CV-015.DS-007 (D5): the message waits with the persona its @ names, else the one fixed for its conversation.
+    const key = currentComposerDraftKey();
+    const persona = personaOfSubject(selectedJourneyRef.current)
+      ? undefined
+      : turnMention(draftRef.current, personaListReading.personas) ?? personaChoicesRef.current[key];
+    const result = enqueueMessage(compactionQueuesRef.current, key, draftRef.current, persona);
     if (result.refused) {
       const refused = result.refused;
       setUnsentDraftNotices((current) => recordUnsentDraft(current, selectedJourneyRef.current, refused));
@@ -4292,6 +4342,27 @@ export function App({ model }: AppProps) {
     const waiting = queueContent(selectedQueue);
     setJourneyComposerDraft(selectedJourney, typed.trim() ? `${waiting}\n\n${typed}` : waiting, true);
     updateCompactionQueues((current) => removeQueue(current, selectedQueueKey));
+  }
+
+  function updatePersonaChoices(next: PersonaChoices) {
+    personaChoicesRef.current = next;
+    setPersonaChoices(next);
+    void savePersonaChoices(next).catch((error) => console.warn("Could not keep who answers in this conversation.", error));
+  }
+
+  /** CV-015.DS-007.US-1: the button's choice, for the conversation on screen; null gives it back to Mirror. */
+  function choosePersonaHere(personaId: string | null) {
+    const key = currentComposerDraftKey();
+    updatePersonaChoices(choosePersona(personaChoicesRef.current, key, personaId));
+    setGonePersonaChoices((current) => {
+      if (!(key in current)) return current;
+      const { [key]: _told, ...rest } = current;
+      return rest;
+    });
+  }
+
+  function personaChoiceName(personaId: string): string {
+    return personaListReading.personas.find((entry) => entry.id === personaId)?.name ?? personaDisplayName(personaId, personaNames);
   }
 
   function currentComposerDraftKey(): string {
@@ -4439,6 +4510,58 @@ export function App({ model }: AppProps) {
     draftRef.current = text;
     composerDraftHandleRef.current?.setText(text);
     setDraftBlank(!text.trim());
+    // CV-015.DS-007.US-2: text put in by the app closes the list and is read again for its @.
+    closeMentionList();
+    setDraftMention(turnMention(text, personaListReading.personas));
+  }
+
+  /** CV-015.DS-007.US-2: what the composer's text and caret say about an @. */
+  function readComposerMention(text: string, caret: number) {
+    const next = mentionQueryAt(text, caret);
+    const current = mentionQueryRef.current;
+    if (current?.start !== next?.start || current?.end !== next?.end || current?.query !== next?.query) {
+      mentionQueryRef.current = next;
+      setMentionQuery(next);
+      setMentionActive(0);
+    }
+    setDraftMention(turnMention(text, personaListReading.personas));
+  }
+
+  function closeMentionList() {
+    mentionQueryRef.current = undefined;
+    setMentionQuery(undefined);
+  }
+
+  function chooseMention(personaId: string) {
+    const textarea = composerInputRef.current;
+    if (!textarea || !mentionQuery) return;
+    const { text, caret } = insertMention(textarea.value, mentionQuery, personaId);
+    setJourneyComposerDraft(selectedJourney, text);
+    textarea.focus();
+    textarea.setSelectionRange(caret, caret);
+  }
+
+  /** The keys the list over the composer takes while it is open. */
+  function interceptMentionKey(event: ReactKeyboardEvent<HTMLTextAreaElement>): boolean {
+    if (!mentionQuery || !mentionAllowed) return false;
+    const options = mentionOptions(personaListReading.personas, mentionQuery.query);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeMentionList();
+      return true;
+    }
+    if (options.length === 0) return false;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setMentionActive((index) => Math.max(0, Math.min(options.length - 1, index + (event.key === "ArrowDown" ? 1 : -1))));
+      return true;
+    }
+    if ((event.key === "Enter" && !event.shiftKey) || event.key === "Tab") {
+      event.preventDefault();
+      chooseMention(options[Math.min(mentionActive, options.length - 1)].id);
+      return true;
+    }
+    return false;
   }
 
   function setJourneyComposerDraft(
@@ -4569,6 +4692,28 @@ export function App({ model }: AppProps) {
       holdQueuedTurn("Not sent: the conversation was not ready to take them.");
       return;
     }
+    // CV-015.DS-007: the persona this turn names, if the person chose one. While the persona list
+    // cannot be read, a chosen persona is taken as it is; the Core refuses one it does not keep.
+    const turnKey = queued?.key ?? currentComposerDraftKey();
+    const queuedPersona = queued ? compactionQueuesRef.current[queued.key]?.persona : undefined;
+    const chosenPersona = personaChoicesRef.current[turnKey];
+    // US-2: a message sent now names the persona its @ names; a queue carries its own (D5).
+    const mentioned = queued ? undefined : turnMention(content, personaListReading.personas);
+    const turnPersona = turnNamedPersona({
+      inPersonaPlace: Boolean(personaOfSubject(selectedJourney)),
+      ...(mentioned ? { mentioned } : {}),
+      ...(queuedPersona ? { queuedPersona } : {}),
+      ...(chosenPersona ? { chosen: chosenPersona } : {}),
+      personaIds: personaListReading.state === "ready"
+        ? personaListReading.personas.map((entry) => entry.id)
+        : [queuedPersona, chosenPersona].filter((id): id is string => Boolean(id)),
+    });
+    if (turnPersona.gone && queued) {
+      const reason = `${personaDisplayName(turnPersona.gone, personaNames)} is no longer a persona. Choose who answers, then send again.`;
+      updateCompactionQueues((current) => dropQueuePersona(holdQueue(current, queued.key, reason), queued.key));
+      return;
+    }
+    const turnChoice = turnPersona.namedPersona ? { namedPersona: turnPersona.namedPersona } : {};
 
     let baseConversation = conversation;
     if (mode === "live") {
@@ -4698,7 +4843,7 @@ export function App({ model }: AppProps) {
     const provider: AgentStreamProvider = mode === "mock"
       ? mockPiAgentStream
       : (packet) => runAuthority
-        ? livePiAgentStream(packet, effectiveProviderConfig, runAuthority)
+        ? livePiAgentStream(packet, effectiveProviderConfig, runAuthority, undefined, turnChoice)
         : missingRunAuthorityStream();
     const ownerJourneyId = baseConversation.journeyId;
     const ownerWorkspace = journeyWorkspace(ownerJourneyId, baseConversation.liveIdentity.harnessConversationId);
@@ -9701,6 +9846,8 @@ export function App({ model }: AppProps) {
                 </button>
               </div>
             ) : null}
+            {/* CV-015.DS-007.US-2: a persona's @ is a pill in the conversation, and text everywhere else. */}
+            <PersonaMentionListContext.Provider value={personaListReading.personas}>
             <ConversationTranscript
               messages={messages}
               conversation={presentedConversation}
@@ -9725,6 +9872,7 @@ export function App({ model }: AppProps) {
               onLoadEarlierHistory={requestEarlierHistory}
               earlierHistoryState={historicalSegmentState}
             />
+            </PersonaMentionListContext.Provider>
 
             <div className="chat-scroll-anchor" aria-hidden="true" />
           </section>
@@ -9957,6 +10105,7 @@ export function App({ model }: AppProps) {
               setFileAttachmentError(undefined);
             }}
           />
+          <PersonaMentionListContext.Provider value={personaListReading.personas}>
           <WaitingMessages
             queue={selectedQueue}
             canSend={queueCanLeave}
@@ -9968,6 +10117,7 @@ export function App({ model }: AppProps) {
             }}
             onReturnToComposer={returnQueueToComposer}
           />
+          </PersonaMentionListContext.Provider>
           <PromptCacheNotice
 
             enabled={promptCacheNotices}
@@ -10002,8 +10152,23 @@ export function App({ model }: AppProps) {
 
           />
           {openingLineVisible({ placement: openingPlacement, selectedJourney, draftBlank, messageCount: messages.length }) ? <OpeningMessageLine /> : null}
+          {draftMention && !selectedPersonaId && !selectedCanSteer ? (
+            <PersonaMentionLine personaId={draftMention} name={personaChoiceName(draftMention)} {...(personaImages[draftMention] ? { image: personaImages[draftMention] } : {})} />
+          ) : null}
+          {selectedCanSteer && draftMention ? (
+            <p className="composer-steer-note" role="note">A steer goes to the persona already answering.</p>
+          ) : null}
           <div className={`composer-input-wrap${fileDropActive ? " is-file-drop-active" : ""}`}>
             {fileDropActive ? <div className="file-drop-overlay" role="status">Drop files to attach</div> : null}
+            {mentionQuery && mentionAllowed ? (
+              <PersonaMentionList
+                options={mentionOptions(personaListReading.personas, mentionQuery.query)}
+                images={personaImages}
+                activeIndex={mentionActive}
+                onActive={setMentionActive}
+                onChoose={chooseMention}
+              />
+            ) : null}
             <ComposerDraftInput
               handleRef={composerDraftHandleRef}
               textareaRef={composerInputRef}
@@ -10013,6 +10178,8 @@ export function App({ model }: AppProps) {
               onTextChange={(text) => setJourneyComposerDraft(selectedJourney, text, false, "input")}
               onBlur={flushComposerDrafts}
               onPaste={handleComposerPaste}
+              onKeyIntercept={interceptMentionKey}
+              onCaret={readComposerMention}
               onEnter={(text, event) => {
                 event.preventDefault();
                 if (selectedCanSteer && text.trim()) {
@@ -10097,6 +10264,18 @@ export function App({ model }: AppProps) {
                 ) : undefined}
               />
               <div className="composer-inline-actions">
+                {!selectedPersonaId ? (
+                  <PersonaChoiceButton
+                    personas={personaListReading.personas}
+                    images={personaImages}
+                    {...(selectedPersonaChoice ? { chosen: selectedPersonaChoice } : {})}
+                    {...(selectedLastTurnPersona ? { lastTurn: selectedLastTurnPersona } : {})}
+                    {...(selectedGonePersonaChoice ? { gone: selectedGonePersonaChoice } : {})}
+                    disabled={isJourneyReloading}
+                    nameOf={personaChoiceName}
+                    onChoose={choosePersonaHere}
+                  />
+                ) : null}
                 <button
                   className="icon-button context-attachment-button"
                   type="button"

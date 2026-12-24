@@ -1,5 +1,5 @@
 ---
-source: 0bbb1bf7397ec4630dc41689fae90c7593311cfe75d6875649c40999c3bc2079
+source: 07ce2814abb9f15e3e99a0a258477dcc11b632dd9632c77f56b10c6b9a0aaba6
 ---
 
 [English](../../guide/personas.md) · Português
@@ -10,6 +10,14 @@ source: 0bbb1bf7397ec4630dc41689fae90c7593311cfe75d6875649c40999c3bc2079
 
 Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a conversa contínua que essa persona mantém com você, separada de qualquer Journey. Acima do nome dela o cabeçalho diz **Active Persona**, onde o de uma Journey diz "Active journey". Uma persona com mesa que nunca iniciou a conversa mostra **Start conversation**; uma sem mesa mostra **Start and set up**. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona mostra o que o Mirror aprendeu com ela, em qualquer Journey (veja abaixo). Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta leva você ao lugar dessa persona, na vista em que você a deixou por último, como a linha dela na aba Personas faz; uma persona que não está mais no Mirror fica só como nome.
 
+
+## Como escolho qual persona responde na conversa de uma Journey?
+
+Na conversa de uma Journey o Mirror escolhe, a cada turno, qual persona responde, pelo assunto da mensagem, ou nenhuma. O botão @ sob o composer, antes do 📎, deixa você escolher no lugar dele. Enquanto o Mirror escolhe ele fica apagado, e a dica dele diz qual persona respondeu o último turno. Clique nele para abrir a lista: **Mirror chooses**, **Keep** com a persona do último turno, e depois todas as personas na ordem da aba Personas, com um campo de busca e as setas do teclado. Escolha uma persona e o botão vira um chip com o nome dela: essa persona responde todos os turnos desta conversa, seja qual for o assunto, até você mudar, também depois que o app é reaberto. O **×** do chip, ou **Mirror chooses** na lista, devolve a escolha ao Mirror. A escolha é da conversa: outra conversa da mesma Journey, ou uma nova, começa com o Mirror escolhendo. Mensagens escritas enquanto uma compactação roda saem juntas como um turno, respondido pela persona escolhida para a última delas que tinha uma. Se uma persona escolhida for apagada, a conversa volta ao Mirror escolhendo e o botão diz por quê. O lugar de uma persona não tem o botão: ali a persona dela já responde.
+
+Para pedir a uma persona uma única mensagem, escreva `@` e o id dela antes da mensagem, como em `@coach` o que você acha disto? Digitar `@` abre a lista de personas sobre o composer, filtrada enquanto você digita; as setas e o Enter (ou Tab) escolhem, e o app escreve `@` e o id da persona, que é como se nomeia uma persona cujo nome tem espaços (`@software-engineer`). Uma persona cujo nome não tem espaços também pode ser nomeada por ele, em maiúsculas ou minúsculas. Enquanto a mensagem nomeia uma persona, uma linha acima do composer diz isso, com a marca dela: "Coach answers this message". Só aquela mensagem é dessa persona; a seguinte volta a seguir o botão. Um `@` dentro de uma palavra, como num endereço de e-mail, ou antes de um nome que não é de persona, fica como texto, e quando uma mensagem nomeia duas personas responde a última. A mensagem vai como você escreveu. No lugar de uma persona, e numa correção enviada a um turno que já está respondendo, um `@` é só texto; para a correção, o composer avisa.
+
+Na conversa, um `@` que nomeia uma persona, nas suas mensagens, nas que esperam e nas respostas do agente, aparece como uma pílula na cor da persona, com a marca dela e o `@` como foi escrito; clicar nela abre o lugar da persona, como o nome dela ao lado de uma resposta faz. Um `@` em código, numa correção, ou que não nomeia nenhuma persona fica como texto comum.
 
 ## Posso ter mais de uma conversa com uma persona?
 

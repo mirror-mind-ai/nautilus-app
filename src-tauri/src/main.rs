@@ -8,6 +8,7 @@ mod claude_sign_in;
 mod journey_briefing;
 mod journey_ground;
 mod persona_carry_state;
+mod persona_choice_state;
 mod journey_memory;
 mod pasted_image;
 mod clipboard_files;
@@ -2766,9 +2767,12 @@ fn validate_composer_drafts_payload(payload: &str) -> Result<Value, String> {
     let value: Value = serde_json::from_str(payload)
         .map_err(|_| "Composer draft storage is malformed.".to_string())?;
     // CR259: 1.1.0 is 1.0.0 with the messages waiting for a compaction, and only it carries them.
-    let with_queue = value.get("schemaVersion").and_then(Value::as_str) == Some("1.1.0");
+    // CV-015.DS-007: 1.2.0 is 1.1.0 with the persona each waiting queue leaves with.
+    let schema = value.get("schemaVersion").and_then(Value::as_str);
+    let with_personas = schema == Some("1.2.0");
+    let with_queue = schema == Some("1.1.0") || with_personas;
     let object = value.as_object()
-        .filter(|object| object.len() == if with_queue { 4 } else { 3 })
+        .filter(|object| object.len() == if with_personas { 5 } else if with_queue { 4 } else { 3 })
         .ok_or_else(|| "Composer draft storage has an invalid shape.".to_string())?;
     if !(with_queue || object.get("schemaVersion").and_then(Value::as_str) == Some("1.0.0"))
         || object.get("savedAt").and_then(Value::as_str).is_none_or(|saved_at| {
@@ -2797,6 +2801,16 @@ fn validate_composer_drafts_payload(payload: &str) -> Result<Value, String> {
         for (key, items) in queued {
             if !valid_composer_queue(key, items) {
                 return Err("Composer draft storage has an invalid queued message.".to_string());
+            }
+        }
+        if with_personas {
+            let personas = object.get("queuedPersonas").and_then(Value::as_object)
+                .filter(|personas| !personas.is_empty())
+                .ok_or_else(|| "Composer draft storage has an invalid queue persona.".to_string())?;
+            for (key, persona) in personas {
+                if !queued.contains_key(key) || chosen_persona(persona.as_str().map(str::to_string)).ok().flatten().is_none() {
+                    return Err("Composer draft storage has an invalid queue persona.".to_string());
+                }
             }
         }
     }
@@ -4643,8 +4657,11 @@ fn start_pi_invocation(
     prompt: String,
     config: ProviderConfig,
     run_authority: RunAuthority,
+    // CV-015.DS-007: the persona the person chose for this turn; absent when Mirror chooses.
+    named_persona: Option<String>,
 ) -> Result<(), String> {
     let _serialized = crate::native_command_serialization::acquire();
+    let named_persona = chosen_persona(named_persona)?;
     // CR194: the turn's start, step by step, from the moment this command holds the lock.
     let start_timer = crate::turn_start_timing::TurnStartTimer::start();
     let compaction_in_flight = compaction_state.in_flight.clone();
@@ -4695,6 +4712,7 @@ fn start_pi_invocation(
                     run_authority,
                     authority,
                     start_timer,
+                    named_persona,
                 ))
                 .map(|_| ())
                 .map_err(|error| PiInvocationStartError::Worker(error.to_string()))
@@ -6444,6 +6462,16 @@ enum SteeringTargetReadiness {
     Waiting,
     Attached,
     Over,
+}
+
+/// CV-015.DS-007: a persona chosen for a turn is a persona's id (the Core's kebab-case), or the
+/// turn is refused before anything starts; none chosen is Mirror choosing.
+fn chosen_persona(named: Option<String>) -> Result<Option<String>, String> {
+    let Some(named) = named else { return Ok(None) };
+    let well_formed = !named.is_empty()
+        && named.len() <= 128
+        && named.split('-').all(|part| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit()));
+    if well_formed { Ok(Some(named)) } else { Err("The persona chosen for this turn is not a persona's id.".to_string()) }
 }
 
 fn steering_target_readiness(
@@ -9186,6 +9214,7 @@ fn run_pi_process(
     run_authority: RunAuthority,
     authority: PiProcessEventAuthority,
     start_timer: crate::turn_start_timing::TurnStartTimer,
+    named_persona: Option<String>,
 ) {
     start_timer.mark("worker_start");
     // CR147: the hook cannot be handed the turn's authority — it runs process-wide for
@@ -9225,6 +9254,7 @@ fn run_pi_process(
                 authority,
                 baseline_leaf_entry_id,
                 start_timer,
+                named_persona,
             )
         },
         |report| {
@@ -9397,6 +9427,7 @@ fn run_pi_process_unguarded(
     // turn has one baseline rather than two readings of a file that moves underneath them.
     baseline_leaf_entry_id: Option<String>,
     start_timer: crate::turn_start_timing::TurnStartTimer,
+    named_persona: Option<String>,
 ) {
     if let Err(error) = transition_running_journal(&app, &authority) {
         fail_pi_process_before_completion(
@@ -9494,7 +9525,7 @@ fn run_pi_process_unguarded(
     let _context_guard = if mirror_mediated {
         let typed = doorman_prompt(&prompt);
         let (context, guard) =
-            mirror_context::prepare_turn(&app, &run_authority.pi_session_file, &typed, &run_authority.journey_id);
+            mirror_context::prepare_turn(&app, &run_authority.pi_session_file, &typed, &run_authority.journey_id, named_persona.as_deref());
         start_timer.mark("mirror_context");
         if let Some(note) = context.note {
             emit(&app, &authority, PiProcessEventKind::Stderr, note);
@@ -11828,6 +11859,8 @@ fn main() {
             journey_memory::list_persona_memories,
             persona_carry_state::load_persona_carries,
             persona_carry_state::save_persona_carries,
+            persona_choice_state::load_persona_choices,
+            persona_choice_state::save_persona_choices,
             check_carried_source,
             save_dedicated_journey_conversation,
             load_dedicated_journey_conversation,
@@ -17459,6 +17492,26 @@ mod tests {
         assert!(validate_composer_drafts_payload("{bad-json").is_err());
     }
 
+    // CV-015.DS-007.US-1: 1.2.0 is 1.1.0 with the persona each waiting queue leaves with (D5).
+    #[test]
+    fn validates_the_persona_a_waiting_queue_leaves_with() {
+        let with_personas = |schema: &str, personas: Value| json!({
+            "schemaVersion": schema,
+            "drafts": {},
+            "queued": {"journey-a": ["a"]},
+            "queuedPersonas": personas,
+            "savedAt": "2026-12-23T12:00:00Z"
+        }).to_string();
+        assert!(validate_composer_drafts_payload(&with_personas("1.2.0", json!({"journey-a": "strategist"}))).is_ok());
+        assert!(validate_composer_drafts_payload(&with_personas("1.1.0", json!({"journey-a": "strategist"}))).is_err());
+        assert!(validate_composer_drafts_payload(&with_personas("1.2.0", json!({}))).is_err());
+        assert!(validate_composer_drafts_payload(&with_personas("1.2.0", json!({"journey-b": "strategist"}))).is_err());
+        assert!(validate_composer_drafts_payload(&with_personas("1.2.0", json!({"journey-a": "Strategist"}))).is_err());
+        assert!(validate_composer_drafts_payload(&with_personas("1.2.0", json!({"journey-a": 3}))).is_err());
+        let without = json!({"schemaVersion": "1.2.0", "drafts": {}, "queued": {"journey-a": ["a"]}, "savedAt": "2026-12-23T12:00:00Z"}).to_string();
+        assert!(validate_composer_drafts_payload(&without).is_err());
+    }
+
     // CR259: messages waiting for a compaction ride in the draft store, and only 1.1.0 carries them.
     #[test]
     fn validates_the_compaction_queue_beside_the_drafts() {
@@ -18788,5 +18841,62 @@ mod cr363_conversation_deletion_tests {
         let recover = &production[start..start + production[start..].find("\n}\n").unwrap()];
         assert!(recover.contains("mirror_host_bridge::delete_conversation("));
         assert!(!recover.contains("run_mirror_conversation_catalog("));
+    }
+}
+
+/// CV-015.DS-007.TS-3: written before any change, green on the code as it stands. A Journey's turn
+/// asks the doorman in one place, with what the person typed; a steer goes into the turn already
+/// answering and never asks it. Choosing who answers builds on both.
+#[cfg(test)]
+mod cv015_ds007_turn_request_tests {
+    fn production_lines() -> Vec<&'static str> {
+        let source = include_str!("main.rs");
+        let tests_start = source.find("#[cfg(test)]\nmod close_without_quitting_tests").expect("test modules located");
+        source[..tests_start].lines().filter(|line| !line.trim_start().starts_with("//")).collect()
+    }
+
+    fn body_of(lines: &[&str], signature: &str) -> String {
+        let start = lines.iter().position(|line| line.contains(signature)).unwrap_or_else(|| panic!("{signature} not found"));
+        let end = start + lines[start..].iter().position(|line| *line == "}").expect("function end");
+        lines[start..=end].join("\n")
+    }
+
+    #[test]
+    fn a_journey_turn_asks_the_doorman_once_with_what_was_typed() {
+        let lines = production_lines();
+        let asks = lines.iter().filter(|line| line.contains("mirror_context::prepare_turn(")).count();
+        assert_eq!(asks, 1, "one turn path asks for the Mirror context");
+        let turn = body_of(&lines, concat!("fn run_pi_process", "_unguarded("));
+        assert!(turn.contains("let typed = doorman_prompt(&prompt);"), "{turn}");
+        // US-1 added the persona chosen; with none chosen, `context_request` sends today's request,
+        // which `mirror_context`'s tests pin byte for byte.
+        assert!(turn.contains("mirror_context::prepare_turn(&app, &run_authority.pi_session_file, &typed, &run_authority.journey_id, named_persona.as_deref())"), "{turn}");
+    }
+
+    /// CV-015.DS-007.US-1: the persona chosen for a turn reaches the turn only as a persona's id.
+    #[test]
+    fn a_chosen_persona_is_a_persona_id_or_nothing() {
+        assert_eq!(super::chosen_persona(None), Ok(None));
+        assert_eq!(super::chosen_persona(Some("strategist".to_string())), Ok(Some("strategist".to_string())));
+        assert_eq!(super::chosen_persona(Some("ai-engineer".to_string())), Ok(Some("ai-engineer".to_string())));
+        for bad in ["", "Strategist", "a--b", "../x", "a b", &"x".repeat(129)] {
+            assert!(super::chosen_persona(Some(bad.to_string())).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn the_turn_command_carries_the_chosen_persona_to_the_doorman() {
+        let lines = production_lines();
+        let start = body_of(&lines, "fn start_pi_invocation(");
+        assert!(start.contains("named_persona: Option<String>,"), "{start}");
+        assert!(start.contains("let named_persona = chosen_persona(named_persona)?;"), "{start}");
+    }
+
+    #[test]
+    fn a_steer_never_asks_the_doorman() {
+        let lines = production_lines();
+        let steer = body_of(&lines, "fn steer_pi_invocation(");
+        assert!(!steer.contains("mirror_context::"), "{steer}");
+        assert!(!steer.contains("deliverMirrorContext"), "{steer}");
     }
 }

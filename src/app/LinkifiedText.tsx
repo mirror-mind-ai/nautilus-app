@@ -1,5 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { highlightConversationText } from "./conversationHighlight";
+import { PersonaMentionText } from "./PersonaMentionText";
+
+export { highlightConversationText };
 
 export type LinkifiedTextPart =
   | { type: "text"; text: string }
@@ -318,17 +322,6 @@ export function InlineCodeText({
   return <LinkifiedText text={text} basePath={basePath} onLocalPathClick={onLocalPathClick} highlightQuery={highlightQuery} />;
 }
 
-export function highlightConversationText(text: string, query?: string): ReactNode {
-  const normalizedQuery = query?.trim();
-  if (!normalizedQuery) return text;
-  const escapedQuery = normalizedQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const matcher = new RegExp(`(${escapedQuery})`, "gi");
-  return text.split(matcher).map((part, index) => (
-    part.toLocaleLowerCase() === normalizedQuery.toLocaleLowerCase()
-      ? <mark className="conversation-search-highlight" key={index}>{part}</mark>
-      : part
-  ));
-}
 
 export function renderLinkifiedText(
   parts: LinkifiedTextPart[],
@@ -358,8 +351,9 @@ export function renderLinkifiedText(
       return localPathAnchor(part.text, basePath, onLocalPathClick, highlightQuery, index);
     }
 
+    // CV-015.DS-007.US-2: a persona's @ in the text is drawn as a pill where the transcript provides the personas.
     return highlightQuery?.trim()
-      ? <span key={index}>{highlightConversationText(part.text, highlightQuery)}</span>
-      : part.text;
+      ? <span key={index}><PersonaMentionText text={part.text} highlightQuery={highlightQuery} /></span>
+      : <PersonaMentionText key={index} text={part.text} />;
   });
 }
