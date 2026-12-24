@@ -693,4 +693,47 @@ mod tests {
         assert!(journey_turn.contains("no_key"), "{journey_turn}");
         let _ = std::fs::remove_dir_all(&parent);
     }
+
+    /// CV-015.DS-007.TS-2, against the real Core on the dev pin (C11, RS016/CR244):
+    /// `MIRROR_HOST_RUNTIME=<runtime> cargo test -- --ignored real_host_a_named_persona`.
+    ///
+    /// A Journey's turn names the persona that answers it. A persona the home has passes to the
+    /// no-key boundary beside the Journey; one it lacks is refused by name before anything is
+    /// written; naming a persona beside `personaId` is refused as a request. Without the field the
+    /// turn is what it was.
+    #[test]
+    #[ignore]
+    fn real_host_a_named_persona_answers_a_journeys_turn() {
+        use crate::conversation_subject::ConversationSubject;
+        let runtime = PathBuf::from(std::env::var("MIRROR_HOST_RUNTIME").expect("MIRROR_HOST_RUNTIME"));
+        let parent = std::env::temp_dir().join(format!("mirror-context-named-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&parent);
+        std::fs::create_dir_all(&parent).unwrap();
+        let parent = parent.canonicalize().unwrap();
+        let mut host = crate::mirror_host::MirrorHost::new(crate::mirror_host::MirrorHostConfig::for_runtime(runtime));
+        host.request("createMarkedHome", json!({"request": {"homePath": parent.join("ana"), "userName": "ana"}})).unwrap();
+        let home = crate::mirror_home::MarkedHome::open(&parent.join("ana")).unwrap();
+        let tree = host.request_for_home(&home, "readJourneyTree", json!({})).unwrap();
+        let journey = tree["roots"][0]["id"].as_str().expect("a seeded home has a Journey").to_string();
+        let subject = ConversationSubject::Journey(journey);
+        crate::mirror_host_bridge::ensure_conversation_using("s-named", &subject, "Journey", |params| {
+            host.request_for_home(&home, "ensureConversation", params).map_err(crate::mirror_host_bridge::describe)
+        }).unwrap();
+        let mut ask = |request: Value| host.request_for_home(&home, "deliverMirrorContext", request).map_err(crate::mirror_host_bridge::describe);
+
+        let known = ask(context_request("s-named", "Olá", &subject, Some("strategist"), "")).unwrap_err();
+        assert!(known.contains("no_key"), "a persona the home has reaches the no-key boundary: {known}");
+
+        let unknown = ask(context_request("s-named", "Olá", &subject, Some("ghost"), "")).unwrap_err();
+        assert!(unknown.contains("unknown_persona"), "a persona the home lacks is refused by name: {unknown}");
+
+        let mut beside_a_persona = context_request("s-named", "Olá", &subject, Some("strategist"), "");
+        beside_a_persona["request"]["personaId"] = json!("strategist");
+        let both = ask(beside_a_persona).unwrap_err();
+        assert!(both.contains("invalid_request"), "{both}");
+
+        let plain = ask(context_request("s-named", "Olá", &subject, None, "")).unwrap_err();
+        assert!(plain.contains("no_key"), "{plain}");
+        let _ = std::fs::remove_dir_all(&parent);
+    }
 }
