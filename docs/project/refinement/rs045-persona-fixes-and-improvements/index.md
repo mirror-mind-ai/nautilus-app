@@ -1,0 +1,34 @@
+[< Refinement Workbench](../index.md)
+
+# RS045 - Persona Fixes and Improvements
+
+**Status:** active, 2 CRs captured and nothing built
+
+## Framing
+
+Opened by the Navigator on 2026-12-24, the day alpha.45 shipped CV-015 (Personas Beside Journeys). It holds the adjustments
+that come from using personas and their desks, one CR at a time, the way RS036 holds Pi's.
+
+The first case is real: the Navigator wants a persona that looks after their own Mirror and runs, at its desk, the
+reorganization of the Mirror's personas. Two things in the shipped desk get in the way. Its working agreement says that a
+project's work belongs to a Journey and that a desk has no arc, so the agent would send that reorganization to a Journey.
+And a desk has no view that shows the state of work in progress: the Canvas was left out of a persona's views by
+CV-015.DS-004 (D11), "until a real case".
+
+The criterion the Navigator set on 2026-12-24 decides where a project lives:
+
+> What decides is whose subject it is and where the result stays. Work whose subject is the persona's own craft, and whose
+> product is the persona's own documents (an inventory, a plan, a record of decisions), stays at the desk. Work whose subject
+> is a territory of the person's life that more than one role enters goes to a Journey, where a stage and a state that other
+> roles read matter.
+
+**Horizon, not a CR yet.** The Navigator sees the persona that looks after the Mirror as the forerunner of a persona every
+Mirror would have from installation, so that any person can talk with their own Mirror. That touches the Core's template for a
+new home (see CR404 in RS034) and is not captured here until the first persona has been used.
+
+## Change Requests
+
+| CR | Change | Status | Note |
+|----|--------|--------|------|
+| 418 | [CR418](cr418-tell-the-desk-from-a-journey-by-whose-subject-it-is.md): Tell the Desk From a Journey by Whose Subject It Is | captured | the desk's agreement and the manual, 2026-12-24 |
+| 419 | [CR419](cr419-run-a-project-at-a-desk-and-draw-its-canvas.md): Run a Project at a Desk and Draw Its Canvas | captured | builds on CR418, 2026-12-24 |
