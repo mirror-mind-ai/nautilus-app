@@ -58,14 +58,15 @@ describe("CV-015.DS-007.US-1: the list of who may answer", () => {
 });
 
 describe("CV-015.DS-007.US-1: the button under the composer", () => {
-  it("is the muted ◇ when Mirror chooses, and says the last turn's persona in its title", () => {
+  it("is the muted @ when Mirror chooses (the Navigator, 2026-12-24, in place of the ◇), and says the last turn's persona in its title", () => {
     const html = renderToStaticMarkup(
       <PersonaChoiceButton personas={personas} images={{}} lastTurn="ai-engineer" nameOf={nameOf} onChoose={vi.fn()} />,
     );
     expect(html).toContain('aria-label="Who answers: Mirror chooses"');
     expect(html).toContain('title="Who answers: Mirror chooses\nLast turn: AI Engineer"');
     expect(html).toContain('aria-haspopup="listbox"');
-    expect(html).toContain("◇");
+    expect(html).toMatch(/persona-choice-button"[^>]*>@<\/button>/);
+    expect(html).not.toContain("◇");
     expect(html).not.toContain("Let Mirror choose");
   });
 

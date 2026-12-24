@@ -6,7 +6,7 @@ import { PersonaAvatar } from "./PersonaSidebarSection";
 
 /**
  * CV-015.DS-007.US-1: who answers in a Journey's conversation, under the composer (D1). With
- * nothing chosen it is the muted ◇ and Mirror chooses; with a persona chosen, a chip with its
+ * nothing chosen it is the muted @ (the Navigator, 2026-12-24: the @ that names one message, in place of the ◇) and Mirror chooses; with a persona chosen, a chip with its
  * image or glyph, its name and a × that gives the choice back. A click opens the list (D2).
  */
 export function PersonaChoiceButton({
@@ -111,7 +111,7 @@ export function PersonaChoiceButton({
           aria-label={words.label}
           title={words.title}
         >
-          ◇
+          @
         </button>
       )}
       {open ? (
