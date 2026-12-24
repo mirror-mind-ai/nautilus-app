@@ -55,6 +55,11 @@ cd ~/.cache/nautilus-cv015 && npm run tauri:dev
 US-2, steps 1, 4, 6 and 7 passed (the list, its keys, the line above the composer, Esc, and no list in a persona's place). Steps
 2, 3 and 5 can now be tried: TS-1 and TS-2 are built (2026-12-24).
 
+**Result (2026-12-24):** US-1's step 3 passed in the Navigator's hands: with the Coach fixed on the button, a Journey's
+conversation was answered by the Coach, signed `◇ Coach`, and the answer read the Journey's folder (the Journey layer kept, D7).
+The Navigator also reported the answer's header as "Coach" over "before: Agent"; whether that second line is the app's own
+label is still to be asked.
+
 ## Manual Validation (US-2)
 
 In the same dev app, in a Journey's conversation:
