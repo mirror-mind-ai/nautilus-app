@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CV-015.DS-006 mockup: a persona at work is seen at work</title>
+<!-- A static mockup, not product code. Colours follow the app's dark tokens (src/styles/app.css), as DS-004's and DS-005's
+     mockups do. Proposed with DS-006's plan on 2026-12-23. The marks are drawn as the app draws a Journey's: a ring at
+     rest, a spinning arc at work, a check when Ready. -->
+<style>
+  :root { font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif; color-scheme: dark;
+    --text: #e6edf0; --muted: #9aa8ad; --faint: #6d7f85; --border: rgba(255,255,255,.12); --accent: #85dfd2; --persona: #c9a0f2; --warn: #e9c46a; }
+  body { margin: 0; background: #060808; color: var(--text); padding: 22px; }
+  h1 { font-size: 15px; margin: 0 0 4px; } .lede { color: var(--muted); margin: 0 0 18px; max-width: 1000px; }
+  .frames { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .frame { width: 330px; }
+  .caption { font: 600 11px/1.4 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+  .caption small { display: block; text-transform: none; letter-spacing: 0; color: var(--muted); font: 12px/1.4 ui-sans-serif, system-ui; margin-top: 3px; }
+  .side { background: rgba(13,16,17,.96); border: 1px solid var(--border); border-radius: 12px; padding: 14px 12px; box-sizing: border-box; min-height: 470px; }
+  .rail { width: 72px; background: rgba(13,16,17,.96); border: 1px solid var(--border); border-radius: 12px; padding: 14px 8px; box-sizing: border-box; min-height: 470px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .tabs3 { display: flex; border: 1px solid var(--border); border-radius: 10px; padding: 3px; margin-bottom: 10px; }
+  .tabs3 span { flex: 1; text-align: center; padding: 5px 0; border-radius: 7px; color: var(--muted); font-size: 12px; }
+  .tabs3 span.on { background: rgba(133,223,210,.16); color: var(--text); font-weight: 600; }
+  .group { color: var(--faint); font: 600 10.5px ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; margin: 12px 4px 6px; }
+  .row { display: grid; grid-template-columns: 30px 1fr 26px; gap: 9px; align-items: center; padding: 7px 8px; border-radius: 10px; border: 1px solid transparent; }
+  .row.sel { border-color: rgba(193,138,240,.5); background: rgba(193,138,240,.07); }
+  .row b { font-size: 13px; display: block; } .row small { color: var(--faint); font-size: 11.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vis { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 14px; background: rgba(133,223,210,.16); color: var(--accent); }
+  .vis.p { background: rgba(193,138,240,.2); color: var(--persona); border-radius: 50%; }
+  .line { margin: 0 0 0 40px; padding: 5px 8px; border-left: 1px solid var(--border); color: var(--muted); display: grid; grid-template-columns: 1fr 26px; align-items: center; font-size: 12px; }
+  .mark { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,.28); box-sizing: border-box; justify-self: center; position: relative; }
+  .mark.work { border-color: rgba(133,223,210,.25); border-top-color: var(--accent); animation: spin 1s linear infinite; }
+  .mark.persona-work { border-color: rgba(193,138,240,.25); border-top-color: var(--persona); animation: spin 1s linear infinite; }
+  .mark.ready { border-color: var(--warn); background: rgba(233,196,106,.18); }
+  .mark.ready::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 10px; color: var(--warn); }
+  .mark.fail { border-color: #f08a8a; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .mark.work, .mark.persona-work { animation: none; } }
+  .tile { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; position: relative; }
+  .tile .vis { width: 36px; height: 36px; }
+  .tile .mark { position: absolute; right: 1px; bottom: 1px; width: 14px; height: 14px; background: #0d1011; }
+  .tile.sel { background: rgba(193,138,240,.1); box-shadow: inset 0 0 0 1px rgba(193,138,240,.5); }
+  .note { color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+  .pair { display: flex; gap: 14px; align-items: flex-start; }
+</style>
+</head>
+<body>
+<h1>CV-015.DS-006 · A persona at work is seen at work</h1>
+<p class="lede">What changes is the sidebar. In Activity a persona with something to report is a row among the Journeys, with the Journey's
+marks and the way to its conversation; in the Personas tab its row carries the live mark; with the sidebar collapsed, the Personas tab
+shows the personas' icons. A persona with nothing running and nothing worked today is not in Activity (D1, the one place where it differs
+from a Journey: the alternative is a row for each of the dozen personas).</p>
+<div class="frames">
+
+<div class="frame">
+  <p class="caption">A · Activity<small>The Strategist is working in a specific conversation, the Coach is Ready, a Journey is working too. The Writer, idle, is not here.</small></p>
+  <div class="side">
+    <div class="tabs3"><span class="on">Activity</span><span>Journeys 11</span><span>Personas 12</span></div>
+    <div class="group">Need you</div>
+    <div class="row"><span class="vis p">◇</span><span><b>Coach</b><small>Persona · Ready, answer not opened</small></span><span class="mark ready"></span></div>
+    <div class="group">Working</div>
+    <div class="row sel"><span class="vis p">◇</span><span><b>Strategist</b><small>Persona · Reading 3 files · 0:42</small></span><span class="mark persona-work"></span></div>
+    <div class="line"><span>Conversation 2</span><span class="mark persona-work" style="width:14px;height:14px"></span></div>
+    <div class="row"><span class="vis">◆</span><span><b>Personal Growth</b><small>Working in the conversation "Plan" · 1:10</small></span><span class="mark work"></span></div>
+    <div class="group">Idle</div>
+    <div class="row"><span class="vis">◆</span><span><b>Reading List</b><small>2 d</small></span><span class="mark"></span></div>
+    <div class="row"><span class="vis">◆</span><span><b>Leituras</b><small>5 d</small></span><span class="mark"></span></div>
+  </div>
+</div>
+
+<div class="frame">
+  <p class="caption">B · The Personas tab<small>The row's mark is the same one Activity shows, instead of a fixed idle one.</small></p>
+  <div class="side">
+    <div class="tabs3"><span>Activity</span><span>Journeys 11</span><span class="on">Personas 12</span></div>
+    <div class="row"><span class="vis p">◇</span><span><b>Coach</b><small>Activates for accountability…</small></span><span class="mark ready"></span></div>
+    <div class="row sel"><span class="vis p">◇</span><span><b>Strategist</b><small>Activates for business positioning…</small></span><span class="mark persona-work"></span></div>
+    <div class="row"><span class="vis p">◇</span><span><b>Teacher</b><small>Activates for teaching, courses…</small></span><span class="mark"></span></div>
+    <div class="row"><span class="vis p">◇</span><span><b>Writer</b><small>Long-form prose for the book</small></span><span class="mark"></span></div>
+  </div>
+</div>
+
+<div class="frame">
+  <p class="caption">C · The collapsed sidebar<small>Superseded on 2026-12-23: the rail is one on every tab, the alive personas first and then the Journeys (D7 revised).</small></p>
+  <div class="pair">
+    <div class="rail">
+      <span class="tile"><span class="vis p">◇</span><span class="mark ready"></span></span>
+      <span class="tile sel"><span class="vis p">◇</span><span class="mark persona-work"></span></span>
+      <span class="tile"><span class="vis p">◇</span><span class="mark"></span></span>
+      <span class="tile"><span class="vis p">◇</span><span class="mark"></span></span>
+    </div>
+    <div class="rail">
+      <span class="tile"><span class="vis">◆</span><span class="mark work"></span></span>
+      <span class="tile"><span class="vis">◆</span><span class="mark"></span></span>
+      <span class="tile"><span class="vis">◆</span><span class="mark"></span></span>
+    </div>
+  </div>
+  <p class="note">Left: the Personas tab. Right: Activity or Journeys, unchanged.</p>
+</div>
+
+</div>
+</body>
+</html>

@@ -17,6 +17,11 @@ export type CompactionQueue = {
   items: string[];
   state: "waiting" | "held" | "sending";
   heldReason?: string;
+  /**
+   * CV-015.DS-007 (D5): the persona the joined turn is answered by, the one of the last message
+   * sent with one; none is Mirror choosing, or the button as it is when the queue leaves.
+   */
+  persona?: string;
 };
 
 export type CompactionQueueMap = Record<string, CompactionQueue>;
@@ -29,6 +34,7 @@ export function enqueueMessage(
   queues: CompactionQueueMap,
   key: string,
   text: string,
+  persona?: string,
 ): { queues: CompactionQueueMap; refused?: string } {
   const message = text.trim();
   if (!message) return { queues };
@@ -40,7 +46,8 @@ export function enqueueMessage(
   if (next.join(COMPACTION_QUEUE_SEPARATOR).length > COMPOSER_DRAFT_MAX_CHARS) {
     return { queues, refused: "The waiting messages would be too long to send as one message." };
   }
-  return { queues: { ...queues, [key]: { items: next, state: "waiting" } } };
+  const kept = persona ?? queues[key]?.persona;
+  return { queues: { ...queues, [key]: { items: next, state: "waiting", ...(kept ? { persona: kept } : {}) } } };
 }
 
 export function queueReadyToRelease(
@@ -52,12 +59,24 @@ export function queueReadyToRelease(
 
 export function markQueueSending(queues: CompactionQueueMap, key: string): CompactionQueueMap {
   const queue = queues[key];
-  return queue ? { ...queues, [key]: { items: queue.items, state: "sending" } } : queues;
+  return queue ? { ...queues, [key]: { items: queue.items, state: "sending", ...personaOf(queue) } } : queues;
 }
 
 export function holdQueue(queues: CompactionQueueMap, key: string, reason: string): CompactionQueueMap {
   const queue = queues[key];
-  return queue ? { ...queues, [key]: { items: queue.items, state: "held", heldReason: reason } } : queues;
+  return queue ? { ...queues, [key]: { items: queue.items, state: "held", heldReason: reason, ...personaOf(queue) } } : queues;
+}
+
+/** CV-015.DS-007 (D5): a queue whose persona is gone leaves, when asked again, with the button as it is then. */
+export function dropQueuePersona(queues: CompactionQueueMap, key: string): CompactionQueueMap {
+  const queue = queues[key];
+  if (!queue?.persona) return queues;
+  const { persona: _gone, ...rest } = queue;
+  return { ...queues, [key]: rest };
+}
+
+function personaOf(queue: CompactionQueue): { persona?: string } {
+  return queue.persona ? { persona: queue.persona } : {};
 }
 
 function keyInJourney(key: string, journeyId: string): boolean {
@@ -94,10 +113,18 @@ export function queuedItemsForStorage(queues: CompactionQueueMap): Record<string
   return Object.fromEntries(Object.entries(queues).map(([key, queue]) => [key, queue.items]));
 }
 
+/** CV-015.DS-007 (D5): the persona each queue leaves with, beside its words in the draft store. */
+export function queuedPersonasForStorage(queues: CompactionQueueMap): Record<string, string> {
+  return Object.fromEntries(Object.entries(queues).flatMap(([key, queue]) => (queue.persona ? [[key, queue.persona]] : [])));
+}
+
 /** Nothing compacts across a restart, so a queue comes back held and leaves only when asked. */
-export function queuesRestoredAfterRestart(stored: Record<string, string[]>): CompactionQueueMap {
+export function queuesRestoredAfterRestart(
+  stored: Record<string, string[]>,
+  personas: Record<string, string> = {},
+): CompactionQueueMap {
   return Object.fromEntries(Object.entries(stored).map(([key, items]) => [
     key,
-    { items, state: "held" as const, heldReason: QUEUE_RESTORED_REASON },
+    { items, state: "held" as const, heldReason: QUEUE_RESTORED_REASON, ...(personas[key] ? { persona: personas[key] } : {}) },
   ]));
 }

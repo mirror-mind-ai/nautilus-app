@@ -24,7 +24,8 @@ describe("CR259: the App queues messages behind a compaction", () => {
   it("keeps the queue with the drafts and restores it held", () => {
     expect(appSource).toContain("createComposerDraftPersistence<ComposerStore>({");
     expect(appSource).toContain("queued: queuedItemsForStorage(");
-    expect(appSource).toContain("queuesRestoredAfterRestart(loadedComposerDrafts.queued)");
+    // CV-015.DS-007.US-1: with the persona each queue leaves with, when one was kept.
+    expect(appSource).toContain("queuesRestoredAfterRestart(loadedComposerDrafts.queued, loadedComposerDrafts.queuedPersonas)");
   });
 
   it("Enter and Send queue while a compaction runs, and a held queue goes with the next message", () => {

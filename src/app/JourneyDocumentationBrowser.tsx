@@ -67,6 +67,8 @@ type JourneyDocumentationBrowserProps = {
   rememberedView?: RememberedFieldView;
   /** CR320: tells the app where the field is, so that it can be put back after the person has been away. */
   onViewChange?: (journeyId: string, view: RememberedFieldView) => void;
+  /** CV-015.DS-004.US-2: the root's name when it is not the folder's, as a persona's desk is named for it. */
+  rootLabel?: string;
 };
 
 export type ArtifactNavigationIntent = {
@@ -163,6 +165,7 @@ export function JourneyDocumentationBrowser({
   onViewChange = () => undefined,
   onTakeToComposer = () => undefined,
   composerRefusal,
+  rootLabel,
 }: JourneyDocumentationBrowserProps) {
   const [tree, setTree] = useState<DocumentationTreeViewState>({ status: "loading" });
   const [expandedPaths, setExpandedPaths] = useState<Set<string>>(new Set());
@@ -214,7 +217,8 @@ export function JourneyDocumentationBrowser({
     }
 
     try {
-      const root = await listJourneyDocumentation(journeyId);
+      const listed = await listJourneyDocumentation(journeyId);
+      const root = rootLabel ? { ...listed, rootLabel } : listed;
       if (treeRequestRef.current !== request) return;
       let items = root.items;
       if (preserveView) {

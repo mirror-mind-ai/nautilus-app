@@ -1,144 +1,147 @@
-# Canvas instructions · Mirror Desktop
+# Canvas instructions · Nautilus App
 
-`canvas.md` é a visão derivada da situação deste projeto. Mirror Desktop só a renderiza: não
-interpreta o seu gênero, não acompanha arquivos e não preserva estado. As fontes abaixo são a
-autoridade; se o Canvas divergir delas, o Canvas está errado.
+`canvas.html`, at the root of this Journey, is the derived view of the project's situation. The app only
+renders it: it does not interpret its genre, follow files or keep state. The sources below are the
+authority; if the canvas diverges from them, the canvas is wrong.
 
-## Objetivo e forma (desde 2026-11-03)
+The canvas is written in English, the project's language, whatever language the conversation uses.
 
-O Navigator mudou o Canvas em 2026-11-03: **ele não mostra mais nada que esteja concluído.** Não há
-contagem de itens feitos, barra de progresso, linha de história distante nem seção de últimas
-entregas. O Modo de linhas (0.3 e 0.2, de 2026-10-28) terminou com a fase 5 da DS-005 e a CV-010.
+## Which file, and when to redraw
 
-O Canvas tem três seções, nesta ordem (a terceira desde 2026-11-22, a pedido do Navigator):
+The canvas is `canvas.html` (converted from `canvas.md` on the Navigator's word, 2026-12-21; the Markdown
+file was removed). If a `canvas.md` reappears beside it, the tab still shows the HTML.
 
-1. `## Workbench`
-2. `## Roadmap`
-3. `## Pendências`
+Redraw the whole file each time, never by lines (the Navigator, 2026-12-21). When the Navigator asks for
+the state of this Journey, redraw the canvas from the sources instead of answering only in the
+conversation.
 
-**O Canvas é só quadro.** Não escreva linhas de abertura, foco, `Próximo passo`, narrativa ou
-qualquer seção em prosa. Fora dos títulos de seção, **todo conteúdo vive dentro de tabelas, ou, no
-Roadmap, dentro da árvore**. Um parágrafo no Canvas é um defeito. Workbench e Pendências usam `Item | Estado`.
+## The HTML convention
 
-### Células
+The tab draws `canvas.html` in an isolated frame: no script runs, nothing loads from the network except
+`https:` or `data:` images, styles apply only from a `<style>` element or `style` attributes, and links
+open in the person's browser. Write colours with the theme variables, each with a fallback
+(`var(--mirror-text, #222)`; also `--mirror-background`, `--mirror-surface`, `--mirror-muted`,
+`--mirror-accent`, `--mirror-border`), and leave the page background transparent. Links are allowed (they open in the browser) and are used only in the top row of sites and in the figures
+of the side panel.
 
-Cada célula é um **fato de estado curto**: status, o que falta, a ordem. Não escreva evidência,
-justificativa nem história.
+## The links row and the side panel (the Navigator, 2026-12-21)
 
-### Workbench
+Above the tree, one row of links to the sites of the Mirror and Nautilus ecosystem: this app's repository and
+releases, the Mirror Mind site, the Mirror Core repository, the organization and Pi. To the right of the tree,
+a side panel "At a glance" with figures: open pull requests (a link to the pull requests page of the app's
+repository), open Change Requests, Refinement Stories and capabilities, the latest published release, and the
+Core, Pi and Node versions of `mirror-host/pin.json`. The panel drops below the tree on a narrow window.
 
-- **A fila primeiro.** Uma linha `Fila` com a ordem decidida pelo Navigator, lida da tabela `Queue`
-  do índice da RS026 (só os itens não terminais com número de ordem).
-- **Uma linha por Refinement Story que tenha ao menos uma CR aberta, colapsada por padrão** (o
-  Navigator, 2026-12-19). A linha traz o nome da RS e, no Estado, um resumo do conteúdo: quantas CRs
-  abertas, o status delas, a **dificuldade** e um fato curto do tema. Sem linhas `↳`.
-- **Uma RS só abre quando tem ao menos uma CR em andamento**, isto é, com status aberto diferente de
-  `captured` (`planned`, `in_progress`, e os estados de construção e validação do índice). Aberta, a RS
-  mostra o resumo na sua linha e, abaixo, uma linha `↳` por CR aberta, cada uma com o seu status. Quando
-  a CR em andamento se fecha e a RS não tem mais nenhuma, a RS volta a colapsar.
-- **Dificuldade.** Cada CR aberta carrega no seu arquivo a linha `**Difficulty (estimated):** small |
-  medium | large`, que é uma estimativa do agente a partir do que a CR diz não saber e do trabalho que
-  nomeia, corrigível pelo Navigator. O resumo da RS mostra a **maior** dificuldade das suas CRs, com ≈,
-  e a contagem por nível: `dificuldade ≈ grande (1 pequena, 3 médias, 1 grande)`. Uma CR aberta sem a
-  linha é nomeada com ⚠️ em vez de receber uma dificuldade inventada. Ao capturar uma CR, o turno grava
-  a linha.
-- Uma Story `active` sem CR aberta **não aparece**. Uma CR `done`, `promoted`, `rejected` ou
-  `dismissed` **não aparece** e não entra em contagem.
+- The counts of CRs, RSs and capabilities are counted from the tree being drawn, never typed.
+- The open pull requests come from GitHub (`gh pr list --state open`), not from a file of this Journey, and
+  the latest release from `gh release list`: the only figures read outside the files. If GitHub cannot be read,
+  the panel says "not read" instead of a number.
+- A site is added to the row only after it answers.
 
-### Roadmap
+## What the canvas shows (since 2026-11-03)
 
-O Roadmap é a única seção que **não é tabela**: é uma árvore num bloco de código, porque o renderer do
-Canvas não tem listas aninhadas e uma tabela não mostra hierarquia (o Navigator, 2026-12-08: "tá uma
-tabela flat"). Um bloco de código guarda os espaços e os traços.
+**Nothing that is finished.** No count of done items, no progress bar, no distant history, no section of
+latest deliveries.
 
-- Uma linha raiz por Capability Value que não esteja Done: `emoji CV-0NN · Título · fato de estado`.
-  Uma CV sem Delivery Story aberta a mostrar fica numa linha só. CVs Done não aparecem, nem como contagem.
-- Abaixo da CV, uma linha por Delivery Story que não esteja Done, com `├─` e `└─` (o último ramo usa `└─`).
-- **Árvore de uma CV.** Só a Delivery Story em andamento abre os detalhes: abaixo dela, uma linha por
-  Technical Story (TS) ou User Story (US) já escrita, com o código curto da fonte (`TS-1`, `US-2`) e o que
-  falta para ela, recuada com `│   ` quando a DS tem irmãs depois dela e com cinco espaços quando é a última.
-  As demais Delivery Stories ficam colapsadas, numa linha só, sem TS nem US, mesmo que existam. Em andamento
-  é a DS em que o Navigator está trabalhando agora, planejando ou executando; quando ele muda de DS, o
-  Canvas muda de DS. O Canvas não cria TS nem US para preencher a árvore: a história existe como pasta no
-  roadmap antes de aparecer aqui.
-- Uma linha em branco separa uma CV da seguinte quando a anterior tem ramos. Mantenha as linhas curtas:
-  o estado é um fato, não evidência.
+The canvas has one section, `Roadmap`, which since 2026-12-21 also carries the Workbench: one view, one
+tree. There is no section of pending items.
 
-### Pendências
+**The canvas is a board only.** No opening lines, focus, `Next step`, narrative or prose section. Apart
+from the section heading, the links row and the side panel, all content lives inside the tree. A paragraph in the canvas is a defect. Each
+line is a **short state fact**: status, what is missing, the order. No evidence, justification or history.
 
-- O que o Navigator pediu para manter à vista e que não é uma CR nem uma Delivery Story: passos
-  combinados que ainda não foram feitos (hoje, a migração do Mirror da Verônica para o Mac
-  sobressalente). Uma linha por pendência, com o estado em um fato curto.
-- Uma pendência que se conclui **sai** do Canvas, como todo item concluído. Se a seção ficar vazia,
-  mantenha o título e uma linha `nenhuma`.
-- Quando uma pendência vira CR, ela passa a viver no Workbench e sai desta seção.
+The tree is a code block, because a table shows no hierarchy and the Navigator asked for one (2026-12-08:
+"it is a flat table"). A code block keeps the spaces and the branches.
 
-## Vocabulário visual
+### Capabilities
 
-- ✅ `done`, `closed` ou `Done`
+- One root line per Capability Value that is not Done: `emoji #N · CV-0NN · Title · state fact`. A CV with no
+  open Delivery Story to show stays on one line. Done CVs do not appear, not even as a count.
+- Under the CV, one line per Delivery Story that is not Done, with `├─` and `└─` (the last branch uses
+  `└─`).
+- **A CV's tree.** Only the Delivery Story in progress opens its details: under it, one line per
+  Technical Story (TS) or User Story (US) already written, with the short source code (`TS-1`, `US-2`)
+  and what it still needs, indented with `│   ` when the DS has siblings after it and with five spaces
+  when it is the last. The other Delivery Stories stay collapsed on one line, even if they have stories.
+  "In progress" is the DS the Navigator is working on now, planning or running; when he changes DS, the
+  canvas changes DS. The canvas never creates a TS or a US to fill the tree: the story exists as a folder
+  in the roadmap before it appears here.
+- A blank line separates one root from the next when the first has branches.
+
+### Refinement Stories and their open CRs
+
+One root per Refinement Story with an open CR, placed among the capability roots by the priority order
+(see Order below), in the same form:
+`emoji #N · RS0NN · Title · N CRs open · difficulty ≈ level · short fact`. Under it, always, one branch per
+open CR: `CR380 · Title · status · small|medium|large`.
+
+- **Order.** Capabilities and Refinement Stories are one list, ordered by `docs/project/priority.md`, which
+  the Navigator owns. Each root shows its place: `emoji #1 · RS036 · ...`. A root missing from that file
+  goes last with no number. An order is never invented here.
+- **Difficulty.** Each open CR carries in its file the line `**Difficulty (estimated):** small | medium |
+  large`, an agent estimate from what the CR says it does not know and the work it names, which the
+  Navigator corrects. The RS line shows the **greatest** difficulty of its CRs, with ≈. An open CR with no
+  such line is named with ⚠️ instead of receiving an invented difficulty. When a CR is captured, the turn
+  writes the line.
+- An `active` Story with no open CR **does not appear**. A CR that is `done`, `promoted`, `rejected` or
+  `dismissed` **does not appear** and is not counted.
+
+## Visual vocabulary
+
+- ✅ `done`, `closed` or `Done`
 - 🟠 `Implemented`
 - 🔵 `in_progress`
 - 🔄 story `active`
-- 🎯 Refinement Story nomeada em `## Current Focus`
-- 🟡 `captured`, `Candidate` ou `Planned`
+- 🎯 Refinement Story named in `## Current Focus`
+- 🟡 `captured`, `Candidate` or `Planned`
 - ⏸️ `parked`
 - ↗️ `promoted`
-- ⛔ `dismissed` ou `rejected`
-- 🧪 estado presente apenas no worktree, ainda fora de `main`
-- ⚠️ divergência entre fontes, nomeada e não resolvida
+- ⛔ `dismissed` or `rejected`
+- 🧪 state present only in the worktree, still outside `main`
+- ⚠️ divergence between sources, named and not resolved
 
-Não invente percentual, seleção, prioridade, destino ou conclusão. Se uma fonte não permite uma
-afirmação, nomeie a incerteza com ⚠️ em vez de omiti-la ou preenchê-la.
+Do not invent a percentage, selection, priority, destination or completion. If a source does not allow a
+claim, name the uncertainty with ⚠️ instead of omitting it or filling it in.
 
-## Fontes de verdade
+## Sources of truth
 
 ### Workbench
 
-- `docs/project/refinement/index.md` é a autoridade de status, ordem e `## Current Focus` de
-  Refinement Stories e Change Requests.
-- O marcador 🎯 só vem de `## Current Focus`. Ordem de tabela, recência ou uma CR recém-fechada nunca
-  selecionam trabalho nem movem o foco.
-- Quando um documento de CR existir e não tiver linha no índice canônico, mostre a CR com o status do
-  próprio documento e marque ⚠️ com a divergência. Não a invente no índice e não a esconda.
-- Estados terminais de CR são `done`, `rejected`, `promoted` e `dismissed`. **`parked` não é
-  terminal aqui**, e isto resolve uma contradição que estas instruções carregavam: `parked` estava
-  listado como terminal nesta seção e, ao mesmo tempo, como sempre explícito em `Foco em aberto`.
-  Trabalho pausado é trabalho pendente — ele aparece.
-
-### Pendências (fonte)
-
-- Não há índice canônico: a lista é a que o Navigator pediu e confirmou na conversa da Journey. Por
-  isso o Canvas **não pode** ser a única cópia. Ao incluir ou concluir uma pendência, o turno a
-  registra também na memória da Journey, e o que for defeito do produto vai para uma CR.
-- Não invente pendência a partir de comentários soltos; inclua só o que foi dito como pendente.
+- `docs/project/refinement/index.md` is the authority for the status, order and `## Current Focus` of
+  Refinement Stories and Change Requests.
+- The 🎯 mark comes only from `## Current Focus`. Table order, recency or a CR just closed never select
+  work or move the focus.
+- When a CR document exists and has no line in the canonical index, show the CR with the status of its own
+  document and mark ⚠️ with the divergence. Do not invent it in the index and do not hide it.
+- Terminal CR states are `done`, `rejected`, `promoted` and `dismissed`. **`parked` is not terminal
+  here**: paused work is pending work, and it appears.
 
 ### Roadmap
 
-- `docs/project/roadmap/index.md` é a autoridade de Capability Values e Delivery Stories integrados.
-- Uma alteração ainda não integrada em `main` pode aparecer quando estiver presente no worktree, mas
-  deve usar 🧪 e dizer explicitamente que ainda está fora de `main`.
-- Conte apenas itens cujo status é explícito. Não deduza progresso de código, commits, releases ou
-  nomes de diretório.
+- `docs/project/roadmap/index.md` is the authority for Capability Values and integrated Delivery Stories.
+- A change not yet integrated into `main` may appear when it is present in the worktree, but it must use
+  🧪 and say explicitly that it is still outside `main`.
+- Count only items whose status is explicit. Do not infer progress from code, commits, releases or
+  directory names.
 
-## Protocolo ao fim de todo turno
+## Protocol at the end of every turn
 
-No fim de cada turno desta Journey, antes da resposta final:
+At the end of each turn in this Journey, before the final answer:
 
-1. Verifique se houve neste turno uma mudança de status, foco, seleção, ordem ou entrega em qualquer
-   fonte de Workbench ou Roadmap.
-2. Se não houve mudança, não toque em `canvas.md` e não alegue que ele foi atualizado.
-3. Se houve, releia a fonte canônica afetada e edite somente as linhas de tabela que a mudança torna
-   incorretas. Não reescreva o Canvas inteiro por conveniência.
-4. Quando um item passa a ser terminal, remova a sua linha; quando volta a abrir, ela volta. Recalcule
-   as contagens da Story a partir da fonte, nunca incrementando a contagem anterior.
-5. Na resposta final, diga objetivamente qual linha do Canvas mudou e qual fonte o justificou.
-6. Se a solicitação do Navigator mudar o modelo de visualização, atualize estas instruções na mesma
-   operação antes de redesenhar `canvas.md`.
+1. Check whether this turn changed a status, focus, selection, order or delivery in any Workbench or
+   Roadmap source.
+2. If nothing changed, do not touch `canvas.html` and do not claim it was updated.
+3. If something did, reread the canonical sources and rewrite the whole `canvas.html`. It is derived:
+   never edit it by lines.
+4. When an item becomes terminal, its line goes; when it reopens, the line returns. Recompute the Story's
+   counts from the source, never by incrementing the previous count.
+5. In the final answer, say plainly which part of the canvas changed and which source justified it.
+6. If the Navigator's request changes the model of the view, update these instructions in the same
+   operation, before redrawing `canvas.html`.
 
-Este protocolo é por turno, não um watcher, polling ou processo em segundo plano. Ele não autoriza
-selecionar trabalho, editar as fontes, fazer commit, push, tag, release ou publicar.
+This protocol is per turn, not a watcher, polling or a background process. It does not authorize selecting
+work, editing the sources, committing, pushing, tagging, releasing or publishing.
 
-## Limites de renderização
+## Rendering limits
 
-Não use links: o renderer mostra Markdown de link como texto literal. Use títulos até nível três.
-`canvas.md` é derivado e descartável; estado e decisões vivem somente nas fontes canônicas.
+`canvas.html` is derived and disposable; state and decisions live only in the canonical sources.

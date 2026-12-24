@@ -1,4 +1,5 @@
 import type { ConversationCatalogEntry } from "../domain/conversationSpaces";
+import type { JourneyActivityConversationLine } from "../domain/journeyActivity";
 import { isActivePiInvocationLease, type PiInvocationOccupancyState } from "./piInvocationOccupancy";
 
 /**
@@ -16,6 +17,27 @@ import { isActivePiInvocationLease, type PiInvocationOccupancyState } from "./pi
 export type ConversationWorkState = "working" | "finishing";
 
 export type ConversationWorkByThread = ReadonlyMap<string, ConversationWorkState>;
+
+/**
+ * CV-015.DS-006: how a conversation's last turn ended, when it left something for the person. CR143 left the
+ * terminal states out of the list because it answers "is this one running". With an Activity row open its full list
+ * replaces the row's own conversation lines, which did say how a turn ended, and nothing was left to say why the
+ * conversation sat in Need you. These are the same ends, read from the same lines.
+ */
+export type ConversationEndState = "finished" | "failed" | "interrupted";
+
+export type ConversationEndByThread = ReadonlyMap<string, ConversationEndState>;
+
+/** An answer not opened, a failure and an interruption; work in motion, rest and an opened answer are not ends. */
+export function deriveConversationEnds(lines: readonly JourneyActivityConversationLine[]): ConversationEndByThread {
+  const ends = new Map<string, ConversationEndState>();
+  for (const line of lines) {
+    if (line.status === "failed" || line.status === "interrupted" || (line.status === "finished" && !line.answerSeen)) {
+      ends.set(line.threadId, line.status);
+    }
+  }
+  return ends;
+}
 
 /**
  * Total over the state space the validator admits, which is narrower than it looks.

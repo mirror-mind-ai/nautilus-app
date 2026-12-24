@@ -73,9 +73,10 @@ describe("the Mirror host", () => {
       "deliverMirrorContext", "forgetMirrorContext", "learnFromConversations",
       "addJourney", "updateJourney", "setJourneyProjectPath", "moveJourney", "deleteJourney",
       "previewJourneyDeletion", "deleteJourneyWithRecords", "readJourney",
-      "listJourneyMemories",
+      "listJourneyMemories", "listPersonaMemories",
       "listPersonas", "readPersona", "updatePersona",
       "createPersona", "previewPersonaDeletion", "deletePersona",
+      "readPersonaBriefing", "writePersonaBriefing", "setPersonaDesk",
     ]);
     host.child.stdin.end();
     expect(await host.exited).toBe(0);
@@ -137,6 +138,26 @@ describe("the Mirror host", () => {
       .toMatchObject({ ok: true, result: { memories: [], counts: {} } });
     expect(await host.send({ id: 16, method: "listJourneyMemories", params: { dbPath, request: {} } }))
       .toMatchObject({ ok: false, error: { name: "JourneyMemoryRejectedError", reason: "malformed_request" } });
+    // CV-015.DS-005.US-3: what Mirror learned with one persona, in any Journey, by its exact id, each memory
+    // with the Journey it belongs to. An older id, or a decorated one, is another persona's and is not shown.
+    const more = new DatabaseSync(dbPath);
+    more.prepare("INSERT INTO memories (id, conversation_id, memory_type, layer, title, content, journey, persona, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .run("mem-4", conversationId, "insight", "ego", "At the desk", "Seen at the desk.", null, "coach", "2026-11-23T10:00:00Z");
+    for (const [id, persona] of [["mem-5", "Coach"], ["mem-6", "◇ coach"], ["mem-7", "coaching"]]) {
+      more.prepare("INSERT INTO memories (id, memory_type, layer, title, content, journey, persona, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+        .run(id, "decision", "ego", id, "Not the coach's.", "escrita", persona, "2026-11-24T10:00:00Z");
+    }
+    more.close();
+    const learned = await host.send({ id: 17, method: "listPersonaMemories", params: { dbPath, request: { personaId: "coach" } } });
+    expect(learned).toMatchObject({ ok: true, result: { personaId: "coach", truncated: false, counts: { insight: 1, commitment: 1 } } });
+    expect(learned.result.memories).toEqual([
+      { id: "mem-4", memoryType: "insight", layer: "ego", title: "At the desk", content: "Seen at the desk.", persona: "coach", journeyId: null, conversationId, createdAt: "2026-11-23T10:00:00Z", readinessState: "observed" },
+      { id: "mem-2", memoryType: "commitment", layer: "ego", title: "Send the chapter", content: "By Friday.", persona: "coach", journeyId: "escrita", conversationId: null, createdAt: "2026-11-21T10:00:00Z", readinessState: "observed" },
+    ]);
+    expect(await host.send({ id: 18, method: "listPersonaMemories", params: { dbPath, request: { personaId: "coach", limit: 1 } } }))
+      .toMatchObject({ ok: true, result: { truncated: true, memories: [{ id: "mem-4" }] } });
+    expect(await host.send({ id: 19, method: "listPersonaMemories", params: { dbPath, request: { journeyId: "escrita" } } }))
+      .toMatchObject({ ok: false, error: { name: "JourneyMemoryRejectedError", reason: "malformed_request" } });
     host.child.stdin.end();
     expect(await host.exited).toBe(0);
     expect(host.stderr()).not.toMatch(/ExperimentalWarning/);
@@ -163,6 +184,15 @@ describe("the Mirror host", () => {
       id: 5, method: "updatePersona",
       params: { dbPath, request: { persona: "coach", expectedUpdatedAt: read.result.updatedAt, name: "Outra" } },
     })).toMatchObject({ id: 5, ok: false, error: { name: "PersonaCallRejectedError", reason: "persona_changed" } });
+    // CV-015.DS-002: the calls of Core CR238 and CR239: a briefing kept whole and a desk recorded.
+    const briefed = await host.send({ id: 40, method: "writePersonaBriefing", params: { dbPath, request: { persona: "coach", content: "## Language\n\nx", expectedUpdatedAt: null } } });
+    expect(briefed).toMatchObject({ ok: true, result: { persona: "coach", content: "## Language\n\nx" } });
+    expect(await host.send({ id: 41, method: "readPersonaBriefing", params: { dbPath, request: { persona: "coach" } } }))
+      .toMatchObject({ ok: true, result: { persona: "coach", content: "## Language\n\nx", updatedAt: briefed.result.updatedAt } });
+    expect(await host.send({ id: 42, method: "writePersonaBriefing", params: { dbPath, request: { persona: "nobody", content: "x", expectedUpdatedAt: null } } }))
+      .toMatchObject({ ok: false, error: { name: "PersonaCallRejectedError", reason: "unknown_persona" } });
+    expect(await host.send({ id: 43, method: "setPersonaDesk", params: { dbPath, request: { persona: "coach", deskPath: "relative", expectedUpdatedAt: "x" } } }))
+      .toMatchObject({ ok: false, error: { name: "PersonaCallRejectedError", reason: "invalid_desk_path" } });
     // CR222 and CR223: the calls of Core CR207 (mirror-mind 0.44.0).
     const made = await host.send({ id: 6, method: "createPersona", params: { dbPath, request: { persona: "gardener", name: "Gardener", prompt: "# Gardener" } } });
     expect(made).toMatchObject({ ok: true, result: { id: "gardener", name: "Gardener", prompt: "# Gardener" } });

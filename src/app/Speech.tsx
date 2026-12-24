@@ -3,7 +3,7 @@ import type { MessageSpeaker } from "./conversationPresentation";
 import { MessageCopyAction } from "./MessageCopyAction";
 import { personaHue, personaLightColour } from "./personaColour";
 import { PersonaImagesContext } from "./personaImageContext";
-import { PersonaOpenerContext } from "./personaOpener";
+import { PersonaOpenableContext, PersonaOpenerContext } from "./personaOpener";
 import { MessageSpeakerAvatar } from "./UserAvatar";
 
 /**
@@ -38,6 +38,7 @@ export function Speech({
   children: ReactNode;
 }) {
   const openPersona = useContext(PersonaOpenerContext);
+  const canOpenPersona = useContext(PersonaOpenableContext);
   const personaImages = useContext(PersonaImagesContext);
   const personaId = speaker.kind === "persona" ? speaker.personaId : undefined;
   const personaImage = personaId ? personaImages[personaId] : undefined;
@@ -63,8 +64,8 @@ export function Speech({
       />
       <div className="speech-body">
         <div className="speech-head">
-          {openPersona && personaId ? (
-            // CR217: a persona's name is a way into its screen; the agent's π opens nothing.
+          {openPersona && personaId && (canOpenPersona?.(personaId) ?? true) ? (
+            // CR217: a persona's name is a way in; the agent's π opens nothing. CV-015.DS-004.US-3: into its place.
             <button
               type="button"
               className="message-role speech-name speech-name-link"

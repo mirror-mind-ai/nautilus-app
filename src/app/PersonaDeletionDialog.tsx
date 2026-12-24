@@ -6,16 +6,20 @@ import {
   type PersonaDeletionPreview,
 } from "../domain/personaLifecycle";
 import { deletePersona, previewPersonaDeletion } from "./personaStorage";
+import { personaDeskState } from "./personaDeskStorage";
+import { deskStaysLine } from "../domain/personaDeskSetup";
 
 type PersonaDeletionListProps = {
   preview?: PersonaDeletionPreview;
   error?: string;
   nameOfJourney: (journeyId: string) => string;
   nameOfPersona: (personaId: string) => string;
+  /** CV-015.DS-002.US-2: where the persona's desk is, when it has one; the folder is never touched. */
+  desk?: string;
 };
 
 /** CR223: the Delete persona confirmation's list, in CR205's ink: what goes, what is cleared, what stays. */
-export function PersonaDeletionList({ preview, error, nameOfJourney, nameOfPersona }: PersonaDeletionListProps) {
+export function PersonaDeletionList({ preview, error, nameOfJourney, nameOfPersona, desk }: PersonaDeletionListProps) {
   if (error) return <p className="settings-error" role="alert">{error}</p>;
   if (!preview) return <p className="journey-deletion-loading" role="status">Asking Mirror what this persona holds…</p>;
   const refusal = personaDeletionRefusal(preview, nameOfPersona);
@@ -46,6 +50,7 @@ export function PersonaDeletionList({ preview, error, nameOfJourney, nameOfPerso
         <p>No Conversation or memory was recorded with this persona.</p>
       )}
       <p>A bubble this persona signed keeps its name and colour.</p>
+      {desk ? <p>{deskStaysLine(desk)}</p> : null}
     </div>
   );
 }
@@ -75,6 +80,14 @@ export function PersonaDeletionDialog({
   const [previewError, setPreviewError] = useState<string>();
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState<string>();
+  const [desk, setDesk] = useState<string>();
+  // The desk is a folder of the person's own; the line says it stays. A desk that cannot be read says nothing.
+  useEffect(() => {
+    let cancelled = false;
+    setDesk(undefined);
+    personaDeskState(personaId).then((read) => { if (!cancelled && read.state !== "none") setDesk(read.desk); }, () => {});
+    return () => { cancelled = true; };
+  }, [personaId]);
 
   const readPreview = useCallback(() => {
     let cancelled = false;
@@ -138,6 +151,7 @@ export function PersonaDeletionDialog({
           {...(previewError ? { error: previewError } : {})}
           nameOfJourney={nameOfJourney}
           nameOfPersona={nameOfPersona}
+          {...(desk ? { desk } : {})}
         />
         {message ? <p className="settings-error" role="alert">{message}</p> : null}
         <div className="settings-actions">

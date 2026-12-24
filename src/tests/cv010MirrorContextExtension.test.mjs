@@ -88,7 +88,8 @@ describe("the turn that carries it", () => {
     const block = mainSource.slice(start, mainSource.indexOf("let use_stdin = ", start));
     // CR253: what was typed, or for a turn of files alone the names of the files sent.
     expect(block).toContain("let typed = doorman_prompt(&prompt);");
-    expect(block).toContain("mirror_context::prepare_turn(&app, &run_authority.pi_session_file, &typed, &run_authority.journey_id);");
+    // CV-015.DS-007.US-1 added the persona the person chose, absent when Mirror chooses.
+    expect(block).toContain("mirror_context::prepare_turn(&app, &run_authority.pi_session_file, &typed, &run_authority.journey_id, named_persona.as_deref());");
     expect(block).toContain("let _context_guard = if mirror_mediated {");
     expect(block).not.toMatch(/return;/);
     expect(mainSource.slice(spawn, spawn + 200)).toContain("process_command.env(mirror_context::CONTEXT_ENV, file);");
@@ -105,6 +106,9 @@ describe("the turn that carries it", () => {
     expect(contextSource).toContain('receipt.pointer("/mirrorContext/sha256")');
     // Decision 3: no key is said once per Conversation; failures every time.
     expect(contextSource).toContain("note_to_show(&context, session_id, told.get_or_insert_with(Default::default))");
-    expect(contextSource).toContain('json!({"request": {"sessionId": session_id, "prompt": prompt, "journeyId": journey_id}, "apiKey": key})');
+    // CV-015.DS-001.TS-8: the request carries the subject, a Journey's id or a persona's.
+    expect(contextSource).toContain('json!({"sessionId": session_id, "prompt": prompt, "journeyId": journey_id})');
+    expect(contextSource).toContain('json!({"sessionId": session_id, "prompt": prompt, "personaId": persona_id})');
+    expect(contextSource).toContain('json!({"request": request, "apiKey": key})');
   });
 });

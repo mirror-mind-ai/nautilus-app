@@ -69,6 +69,8 @@ export type ConversationCatalogEntry =
       messageCount: number;
       availability: "ready" | "preparing_handoff" | "needs_attention";
       authority: DesktopConversationAuthority;
+      /** CV-015.DS-005.US-2: the persona whose conversation this one was carried from. */
+      sourcePersonaId?: string;
     }
   | {
       kind: "mirror_history";
@@ -167,7 +169,8 @@ export function parseConversationCatalog(
         seenThreads.add(threadId);
         if (!["ready", "preparing_handoff", "needs_attention"].includes(String(candidate.availability))) throw new Error("invalid availability");
         const parsedAuthority = parseDesktopAuthority(candidate.authority, authority.journeyId, threadId);
-        return { kind: "desktop_conversation", conversationId, threadId, title, updatedAt, messageCount, availability: candidate.availability as "ready" | "preparing_handoff" | "needs_attention", authority: parsedAuthority };
+        const sourcePersonaId = typeof candidate.sourcePersonaId === "string" && candidate.sourcePersonaId.length > 0 ? boundedString(candidate.sourcePersonaId, 128) : undefined;
+        return { kind: "desktop_conversation", conversationId, threadId, title, updatedAt, messageCount, availability: candidate.availability as "ready" | "preparing_handoff" | "needs_attention", authority: parsedAuthority, ...(sourcePersonaId ? { sourcePersonaId } : {}) };
       }
       if (candidate.kind === "mirror_history") {
         if (!["available_in_mirror", "needs_attention"].includes(String(candidate.availability))) throw new Error("invalid availability");

@@ -1,4 +1,5 @@
 import type { CompactionQueue } from "../domain/compactionQueue";
+import { PersonaMentionText } from "./PersonaMentionText";
 
 /**
  * CR259: what was written while the compaction ran, shown where it will leave from. A queue that
@@ -32,7 +33,7 @@ export function WaitingMessages({
       <ol className="waiting-messages-list">
         {queue.items.map((item, index) => (
           <li key={`${index}-${item.slice(0, 24)}`} className="waiting-message">
-            <p className="waiting-message-text">{item}</p>
+            <p className="waiting-message-text"><PersonaMentionText text={item} /></p>
             {queue.state === "sending" ? null : (
               <button
                 type="button"

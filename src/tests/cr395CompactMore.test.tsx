@@ -74,7 +74,7 @@ describe("CR395 the compact row and its More menu", () => {
   });
 
   it("is fed the layout by the app and draws its menu like the app's other menus, under the button", () => {
-    expect(appSource).toMatch(/<OperationalWorkspaceSwitcher[\s\S]{0,300}compact=\{applicationLayout === "compact"\}/);
+    expect(appSource).toMatch(/<OperationalWorkspaceSwitcher[\s\S]{0,600}compact=\{applicationLayout === "compact"\}/);
     expect(switcherSource).toContain('className="journey-menu operational-more-menu"');
     expect(cssSource).toMatch(/\.operational-more-menu \{[^}]*left: 0;[^}]*right: auto;/);
     expect(cssSource).toMatch(/\.operational-more-wrap \{[^}]*position: relative;/);

@@ -35,7 +35,7 @@ describe("CR235: medals are chosen, never inferred from an id", () => {
     const sidebar = (images: Record<string, string>) => renderToStaticMarkup(<PersonaSidebarSection
       reading={{ state: "ready", personas: [persona] }} images={images} query=""
       onOpenPersona={() => {}} onRetry={() => {}}
-      onCreatePersona={() => {}} onDeletePersona={() => {}} />);
+      onCreatePersona={() => {}} onPersonaMenu={() => {}} />);
     const speaker = personaSpeaker({ role: "assistant", content: "Hello" }, "engineer", { engineer: "Engineer" });
     const speech = (images: Record<string, string>) => renderToStaticMarkup(<PersonaImagesContext.Provider value={images}>
       <Speech side="agent" speaker={speaker}>Hello</Speech></PersonaImagesContext.Provider>);

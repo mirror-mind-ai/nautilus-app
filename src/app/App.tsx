@@ -232,7 +232,7 @@ import { journeyLevel, levelLine, setUpByTheApp } from "../domain/journeyLevel";
 import { openingMessage } from "../domain/journeyOpeningMessage";
 import { EmptyDesktopConversation } from "./EmptyDesktopConversation";
 import { FocusedConversationSidebar } from "./FocusedConversationSidebar";
-import { deriveConversationWork } from "./conversationWorkIndicator";
+import { deriveConversationEnds, deriveConversationWork } from "./conversationWorkIndicator";
 import {
   believedRunFromJournal,
   deriveStrandedTurn,
@@ -297,6 +297,7 @@ import { announceSettlement, playTurnCompletionTone, previewTurnCompletionTone }
 import { TURN_COMPLETION_SUCCESS_TONES, TURN_COMPLETION_TONE_IDS } from "../domain/turnCompletionTone";
 import { manualCompactionAvailability } from "./manualCompactionAvailability";
 import {
+  dropQueuePersona,
   enqueueMessage,
   holdQueue,
   holdWaitingQueue,
@@ -304,6 +305,7 @@ import {
   queueContent,
   queueReadyToRelease,
   queuedItemsForStorage,
+  queuedPersonasForStorage,
   queuesRestoredAfterRestart,
   removeQueue,
   removeQueuedItem,
@@ -402,9 +404,16 @@ import {
 import { loadJourneyProjections } from "./journeyProjectionStorage";
 import { readJourneyCanvas } from "./journeyCanvasStorage";
 import { readJourneyBriefing, rewriteWorkingAgreement, writeWorkingAgreement } from "./journeyBriefingStorage";
-import { readJourneyMemories } from "./journeyMemoryStorage";
+import { readJourneyMemories, readPersonaMemories } from "./journeyMemoryStorage";
+import { CarryToJourneyDialog } from "./CarryToJourneyDialog";
+import { checkCarriedSource, loadPersonaCarries, savePersonaCarries } from "./personaCarryStorage";
+import {
+  admitPersonaPassages, CARRY_MESSAGE_LIMIT, CARRY_WORDS, carriedConversationTitle, carriedFromLine, carryDestinations, carryingFromLine,
+  createPersonaHandoffPrompt, emptyPersonaCarryState, pendingPersonaPassages, personaCarryInto, personaPassageLine, recordPersonaCarry,
+  settleWaitingPersonaCarries, waitingPersonaCarry, type CarryDestination, type PersonaCarryState,
+} from "../domain/personaCarry";
 import { JourneyMemoryPanel, type JourneyMemoryPanelStatus } from "./JourneyMemoryPanel";
-import { memoryConversationTarget, type JourneyMemory, type MemoryConversationTarget } from "../domain/journeyMemory";
+import { memoryConversationTarget, memoryPersonaLabel, type JourneyMemory, type MemoryConversationTarget, type PersonaMemory, type PersonaOwnConversations, type PersonaThreadConversations } from "../domain/journeyMemory";
 import { PromptCacheNotice } from "./PromptCacheNotice";
 import { ModelUsageLimits } from "./ModelUsageLimits";
 import { UsageLimitsInline, UsageLimitsRing } from "./ComposerUsageLimits";
@@ -454,7 +463,13 @@ import {
   nextFinishedAttentionDeadline,
   type JourneyTurnOutcome,
 } from "./journeyAgentStatus";
-import { withCertifiedPersona } from "./conversationPresentation";
+import { personaDisplayName, withCertifiedPersona } from "./conversationPresentation";
+import { choicesAfterPersonaList, choosePersona, lastTurnPersona, turnNamedPersona, type PersonaChoices } from "../domain/personaChoice";
+import { loadPersonaChoices, savePersonaChoices } from "./personaChoiceStorage";
+import { PersonaChoiceButton } from "./PersonaChoiceButton";
+import { PersonaMentionLine, PersonaMentionList } from "./PersonaMentionList";
+import { PersonaMentionListContext } from "./personaMentionContext";
+import { insertMention, mentionOptions, mentionQueryAt, turnMention } from "../domain/personaMention";
 import {
   conversationArrivalKey,
   createJourneyConversationLoadCoordinator,
@@ -534,7 +549,7 @@ import {
   resolveRestoredConversationSelection,
   type LastConversationSelectionByJourney,
 } from "../domain/conversationSelectionMemory";
-import { recordWorkedConversation, type WorkedConversation } from "../domain/workedConversations";
+import { forgetGonePersonaActivity, recordWorkedConversation, type WorkedConversation } from "../domain/workedConversations";
 import {
   EMPTY_JOURNEY_CONVERSATION_CATALOGS,
   beginJourneyCatalogLoad,
@@ -589,6 +604,7 @@ import {
   withoutAncestorsOf,
   isInactiveJourney,
   flattenJourneyRegistry,
+  type FlattenedJourney,
   markJourneyRecent,
   orderSearchResults,
   journeyItemTitle,
@@ -684,9 +700,9 @@ import { ActiveJourneyHeading } from "./ActiveJourneyHeading";
 import { JourneyAgentStatusIndicator } from "./JourneyAgentStatusIndicator";
 import { JourneyActivityList } from "./JourneyActivityList";
 import { ActivityConversationContextMenu } from "./ActivityConversationContextMenu";
-import { conversationActivityGroupOf, type JourneyActivityConversationLine, type JourneyListSort } from "../domain/journeyActivity";
+import { activityRowsShown, conversationActivityGroupOf, personasOnRail, type JourneyActivityConversationLine, type JourneyListSort } from "../domain/journeyActivity";
 import { conversationDeletionNotice, conversationDeletionPrompt, deletionMovesTheView } from "../domain/conversationDeletion";
-import { deriveJourneyActivityInputs } from "./journeyActivityInputs";
+import { deriveJourneyActivityInputs, personaOutcomeSubjects, type ActivityPersona } from "./journeyActivityInputs";
 import {
   loadApplicationLayout,
   loadJourneyListSort,
@@ -740,10 +756,32 @@ import { displayNameFromMirrorUser, normalizeDisplayName, resolvePerson } from "
 import { claimOnboardingName, forgetOnboardingName, rememberOnboardingName } from "./onboardingNameHandoff";
 import { importUserAvatar, loadUserAvatar, removeUserAvatar } from "./userAvatarStorage";
 import { loadPersonaNames, type PersonaNames } from "./personaNameStorage";
-import { PersonaOpenerContext } from "./personaOpener";
+import { PersonaOpenableContext, PersonaOpenerContext } from "./personaOpener";
+import { PersonaPlaceMark } from "./PersonaPlaceHeader";
+import { PersonaDeskSetup } from "./PersonaDeskSetup";
+import { personaDeskState, readPersonaBriefing, readPersonaJournal, writePersonaBriefing } from "./personaDeskStorage";
+import { PersonaJournalView, type PersonaJournalReading } from "./PersonaJournalView";
+import { PersonaDeskAbsent } from "./PersonaDeskView";
+import { PersonaMemoryView } from "./PersonaMemoryView";
+import { PersonaBriefingView } from "./PersonaBriefingView";
+import {
+  EMPTY_PERSONA_PLACE_MEMORY,
+  isPersonaSurface,
+  personaFieldOf,
+  personaSurfaceToPresent,
+  rememberPersonaField,
+  rememberPersonaSurface,
+  type PersonaSurface,
+} from "../domain/personaPlace";
+import { bringDeskUpToDate } from "../domain/personaDeskAgreement";
+import { DESK_AGAIN_COMPOSER_NOTE, deskAgainWriteFailure, deskReadFailure, personaDeskGate, personaHasDesk, type PersonaDeskRead } from "../domain/personaDeskSetup";
+import { deskOpeningMessage } from "../domain/personaDeskOpeningMessage";
+import type { JourneyLanguage } from "../domain/journeyLanguages";
+import { personaOfSubject, personaSubjectKey } from "../domain/conversationSubject";
 import { NewPersonaScreen, PersonaScreen } from "./PersonaScreen";
 import { PersonaDeletionDialog } from "./PersonaDeletionDialog";
-import { PersonaSidebarSection, type PersonaListReading } from "./PersonaSidebarSection";
+import { PersonaAvatar, PersonaRail, PersonaSidebarSection, type PersonaListReading } from "./PersonaSidebarSection";
+import { PersonaContextMenu } from "./PersonaContextMenu";
 import { loadPersonaList } from "./personaListStorage";
 import { filterPersonaList, personaListAfterSave, personaListLabel } from "../domain/personaList";
 import { personaListAfterCreate, personaListAfterDelete } from "../domain/personaLifecycle";
@@ -752,7 +790,7 @@ import { openRouterSetupNeeded, providerSetupNeeded } from "../domain/launchSetu
 import { PersonaImagesContext } from "./personaImageContext";
 import { loadPersonaImages } from "./personaImageStorage";
 import { imagesAfterChange, type PersonaImages } from "../domain/personaImages";
-import { namesAfterSave } from "../domain/personaEditing";
+import { namesAfterSave, type Persona } from "../domain/personaEditing";
 import { useDelayedVisibility } from "./useDelayedVisibility";
 
 type AppProps = {
@@ -832,6 +870,11 @@ function waitForCatalogLoadingFeedbackPaint(): Promise<void> {
   });
 }
 
+/** CV-015.DS-001.US-1: a persona's place shows its conversation and nothing of a Journey's altitudes. */
+
+/** How long the notice of a deleted conversation stays under its list. */
+const DELETION_NOTICE_MS = 15_000;
+
 export function App({ model }: AppProps) {
   const [selectedJourney, setSelectedJourney] = useState(defaultJourneyPreferenceState.activeJourneyId ?? "");
   // CR119: the settlement phase each Journey's Finishing is in, for the Composer status to name.
@@ -846,16 +889,38 @@ export function App({ model }: AppProps) {
   const [openPersonaId, setOpenPersonaId] = useState<string | null>(null);
   // CR218: the images Nautilus keeps for this home's personas.
   const [personaImages, setPersonaImages] = useState<PersonaImages>({});
-  const openPersona = useCallback((personaId: string) => setOpenPersonaId(personaId), []);
+  // CV-015.DS-004.US-3 (D7, as the Navigator corrected it): a persona's name beside an answer leads to its place,
+  // on the view it was last on, as its row does; the form opens only from Edit….
+  const selectPersonaConversationRef = useRef<(personaId: string) => void>(() => undefined);
+  const openPersona = useCallback((personaId: string) => selectPersonaConversationRef.current(personaId), []);
   // CR222: the screen for a new persona, from the Personas section's ＋.
   const [creatingPersona, setCreatingPersona] = useState(false);
   // CR223: the persona whose deletion is being confirmed, from its screen or its row's ⋯.
   const [personaDeletionTarget, setPersonaDeletionTarget] = useState<string | null>(null);
+  /** The persona row's context menu: which persona, and where the gesture was. */
+  const [personaMenu, setPersonaMenu] = useState<{ personaId: string; x: number; y: number } | null>(null);
+  const personaMenuTriggerRef = useRef<HTMLElement | null>(null);
   // CR223: what Nautilus could not remove of its own after Mirror deleted a persona.
   const [personaNotice, setPersonaNotice] = useState<string>();
   const chambersRef = useRef(chambers);
   chambersRef.current = chambers;
-  const presentedJourneySurface = normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, chambers);
+  // CV-015.DS-001.US-1: the persona the selected conversation is with, when it is one; its place shows
+  // only the conversation.
+  const selectedPersonaId = personaOfSubject(selectedJourney);
+  // CV-015.DS-004: where the person was in each persona's place, its view and its Desk's tree, remembered
+  // while the app is open (D8), never in a file nor in the Journey view memory.
+  const [personaPlaceMemory, setPersonaPlaceMemory] = useState(EMPTY_PERSONA_PLACE_MEMORY);
+  const showPersonaView = useCallback((personaId: string, surface: PersonaSurface) => {
+    setPersonaPlaceMemory((current) => rememberPersonaSurface(current, personaId, surface));
+  }, []);
+  // The Journey's own altitude and surface, kept apart from what a persona's place presents, so leaving a
+  // Journey for a persona remembers the Journey's tab and not the persona's.
+  const journeyOwnSurface = normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, chambers);
+  // CV-015.DS-004, revised: a persona's place draws the Field Chamber's views as a Journey's does.
+  const personaSurface: PersonaSurface | null = selectedPersonaId ? personaSurfaceToPresent(personaPlaceMemory, selectedPersonaId, chambers) : null;
+  const presentedJourneySurface = personaSurface
+    ? { altitude: "operational" as const, operationalSurface: personaSurface }
+    : journeyOwnSurface;
   const presentedAltitude = presentedJourneySurface.altitude;
   const presentedOperationalSurface = presentedJourneySurface.operationalSurface;
   // CR320: where the person was in each Journey. It is kept in the preference file, so closing the
@@ -867,6 +932,11 @@ export function App({ model }: AppProps) {
   const previousJourneyRef = useRef<string | undefined>(undefined);
   const rememberFieldView = useCallback((journeyId: string, field: RememberedFieldView) => {
     setJourneyViewMemory((current) => rememberJourneyView(current, journeyId, { field }));
+  }, []);
+  // CV-015.DS-004.US-2: a persona's Desk tree, kept with its view for the session only, never in the file above.
+  const rememberDeskView = useCallback((key: string, field: RememberedFieldView) => {
+    const personaId = personaOfSubject(key);
+    if (personaId) setPersonaPlaceMemory((current) => rememberPersonaField(current, personaId, field));
   }, []);
   const [artifactNavigationRequest, setArtifactNavigationRequest] = useState<{
     journeyId: string;
@@ -1428,6 +1498,9 @@ export function App({ model }: AppProps) {
   const [conversationChaptersOpen, setConversationChaptersOpen] = useState(false);
   // What Mirror kept from the selected Journey, shown on request from the ⋯ menu. Read each time the
   // panel opens or the Journey changes under it, so a memory Mirror has just learned shows.
+  // CV-015.DS-003.US-2: the Mirror Conversations of the personas the selected Journey's memories name, read
+  // (never provisioned) so a memory born at a persona's desk can lead back to it.
+  const [memoryPersonaThreads, setMemoryPersonaThreads] = useState<PersonaThreadConversations[]>([]);
   const [journeyMemoryRead, setJourneyMemoryRead] = useState<{ journeyId: string; status: JourneyMemoryPanelStatus; memories: JourneyMemory[]; truncated: boolean; error?: string }>({ journeyId: "", status: "loading", memories: [], truncated: false });
   const [journeyMemoryReadNonce, setJourneyMemoryReadNonce] = useState(0);
   // CR402: when the Journey's memory was last open, taken as the view is entered, so what came after is marked.
@@ -1467,10 +1540,12 @@ export function App({ model }: AppProps) {
     if (leaving === selectedJourney) return;
     previousJourneyRef.current = selectedJourney;
     let memory = journeyViewMemoryRef.current;
-    if (leaving) {
+    // CV-015.DS-004.TS-3: a persona's place keeps its view in its own memory, for the session only; its key
+    // never enters this one, which the preference file keeps.
+    if (leaving && !personaOfSubject(leaving)) {
       memory = rememberJourneyView(memory, leaving, {
-        altitude: presentedAltitude,
-        operationalSurface: presentedOperationalSurface,
+        altitude: journeyOwnSurface.altitude,
+        operationalSurface: journeyOwnSurface.operationalSurface,
       });
       journeyViewMemoryRef.current = memory;
       setJourneyViewMemory(memory);
@@ -1509,6 +1584,44 @@ export function App({ model }: AppProps) {
    */
   /** CV-017.DS-004.US-2: the Journey whose composer holds the message the app placed; in memory only. */
   const [openingPlacement, setOpeningPlacement] = useState<{ journeyId: string } | undefined>(undefined);
+  /** CV-015.DS-002.US-1: what has been read of each persona's desk; in memory only, nothing is kept on the device. */
+  const [personaDesks, setPersonaDesks] = useState<Record<string, PersonaDeskRead>>({});
+  const [personaDeskNonce, setPersonaDeskNonce] = useState(0);
+  /** CV-015.DS-004.US-1: what has been read of the shown persona's journal; in memory only. */
+  const [personaJournalRead, setPersonaJournalRead] = useState<{ personaId: string; reading: PersonaJournalReading }>({ personaId: "", reading: { status: "loading" } });
+  const [personaJournalNonce, setPersonaJournalNonce] = useState(0);
+  /** CV-015.DS-004.US-3: what has been read of the shown persona's briefing; in memory only. */
+  const [personaBriefingRead, setPersonaBriefingRead] = useState<{ personaId: string; status: BriefingReadStatus; content: string; error?: string }>({ personaId: "", status: "loading", content: "" });
+  const [personaBriefingNonce, setPersonaBriefingNonce] = useState(0);
+  // CV-015.DS-005.US-3: what Mirror learned with the persona, and the persona's own conversations that tell
+  // which memories were born at its desk.
+  const [personaMemoryRead, setPersonaMemoryRead] = useState<{ personaId: string; status: JourneyMemoryPanelStatus; memories: PersonaMemory[]; truncated: boolean; error?: string; own: PersonaOwnConversations }>(
+    { personaId: "", status: "loading", memories: [], truncated: false, own: { personaId: "", rootMirrorConversationIds: [], conversations: [] } },
+  );
+  const [personaMemoryNonce, setPersonaMemoryNonce] = useState(0);
+  // CV-015.DS-005.US-2: the record of threads carried from a persona, in the bound home's state, and the dialog.
+  const [personaCarries, setPersonaCarries] = useState<PersonaCarryState>(emptyPersonaCarryState);
+  const personaCarriesRef = useRef(personaCarries);
+  // CV-015.DS-007.US-1: who answers in each Journey conversation, kept per conversation (D3), and
+  // the choices that went back to Mirror because their persona is gone, said on the button.
+  const [personaChoices, setPersonaChoices] = useState<PersonaChoices>({});
+  const personaChoicesRef = useRef<PersonaChoices>({});
+  const [gonePersonaChoices, setGonePersonaChoices] = useState<Record<string, string>>({});
+  // CV-015.DS-007.US-2: the @ word the caret is in, where the list opens, and the persona the
+  // draft names. Each is set only when it changes, so typing outside an @ renders nothing (CR113).
+  const [mentionQuery, setMentionQuery] = useState<{ start: number; end: number; query: string } | undefined>();
+  const mentionQueryRef = useRef<{ start: number; end: number; query: string } | undefined>(undefined);
+  const [mentionActive, setMentionActive] = useState(0);
+  const [draftMention, setDraftMention] = useState<string | undefined>();
+  const [carryDialog, setCarryDialog] = useState<{
+    personaId: string; personaName: string; sourceConversationId: string | null; sourceTitle: string; mirrorConversationId: string | undefined;
+    query: string; journeyId?: string; destinations: CarryDestination[]; destinationsStatus: "idle" | "loading" | "ready" | "failed";
+    selected: number; title: string; error?: string; busy: boolean;
+  }>();
+  /** US-2: the persona whose desk the row's menu asked to set up again, until its place is open and read. */
+  const [personaDeskAgain, setPersonaDeskAgain] = useState<string | undefined>();
+  /** US-2: why Set up desk again placed nothing, shown in the persona's own place. */
+  const [personaDeskNote, setPersonaDeskNote] = useState<{ personaId: string; message: string } | undefined>();
   const [levelBriefingRead, setLevelBriefingRead] = useState<{ journeyId: string; status: BriefingReadStatus; content: string }>(
     { journeyId: "", status: "loading", content: "" },
   );
@@ -1557,6 +1670,12 @@ export function App({ model }: AppProps) {
   conversationRef.current = conversation;
   selectedJourneyRef.current = selectedJourney;
   expandedConversationJourneyIdsRef.current = expandedConversationJourneyIds;
+  // CV-015.DS-005.US-1: a persona's disclosure is the same expansion as a Journey's, under the persona's key.
+  const expandedPersonaIds = useMemo(() => new Set([...expandedConversationJourneyIds].flatMap((key) => {
+    const personaId = personaOfSubject(key);
+    // CV-015.DS-005: a persona whose desk is not set up has no conversations beside its own to show.
+    return personaId && personaHasDesk(personaDesks[personaId]) ? [personaId] : [];
+  })), [expandedConversationJourneyIds, personaDesks]);
   journeyRuntimeStateRef.current = journeyRuntimeState;
   journeyListPresentationRef.current = { order: journeyListOrder };
 
@@ -1589,6 +1708,8 @@ export function App({ model }: AppProps) {
   const activityShown = sidebarView === "activity" && !sidebarCompact;
   // CR367: the personas take the list's place as Activity does; the icons keep the Journeys.
   const personasShown = sidebarView === "personas" && !sidebarCompact;
+  // CV-015.DS-006.US-3: collapsed, the rail is one on every tab: the Journeys' tiles and the personas that are alive.
+  const personaRailShown = sidebarCompact;
   // CR368: the Journeys tab drawn as a list takes the tree's place as Activity does; the tree stays mounted.
   const journeysShown = sidebarView === "journeys" && !sidebarCompact;
   const journeyCardsShown = journeysShown && journeysLayout === "list";
@@ -1617,8 +1738,18 @@ export function App({ model }: AppProps) {
    * leaves `running`, the key changes, and that Journey's outcome is re-read. The cost is one
    * `list_turn_journal` per Journey on screen — pinned, active and recent — not per Journey known.
    */
-  const sidebarOutcomeKey = visibleSidebarJourneys
-    .map((journey) => `${journey.id}:${selectJourneyRuntimeOwnerPhase(journeyRuntimeState, journey.id)?.phase ?? "-"}`)
+  // CV-015.DS-006: a persona's journal is read too, or its interrupted and failed turns would never be known.
+  const outcomePersonas = personaOutcomeSubjects({
+    personaKeys: personaListReading.personas.flatMap((persona) => personaSubjectKey(persona.id) ?? []),
+    lastWorkedAtByJourneyId,
+    selectedJourney,
+    runtimeKeys: personaListReading.personas.flatMap((persona) => {
+      const key = personaSubjectKey(persona.id);
+      return key && selectJourneyRuntimeOwnerPhase(journeyRuntimeState, key) ? [key] : [];
+    }),
+  });
+  const sidebarOutcomeKey = [...visibleSidebarJourneys.map((journey) => journey.id), ...outcomePersonas]
+    .map((id) => `${id}:${selectJourneyRuntimeOwnerPhase(journeyRuntimeState, id)?.phase ?? "-"}`)
     .join("|");
   const [journeyTurnOutcomes, setJourneyTurnOutcomes] = useState<Record<string, JourneyTurnOutcome | undefined>>({});
   // Which conversation each of those outcomes is about, for the Activity view to lead there.
@@ -1645,7 +1776,18 @@ export function App({ model }: AppProps) {
     return () => { cancelled = true; };
   }, [sidebarOutcomeKey]);
 
-  const selectedJourneyItem = findJourneyById(journeyRegistry, selectedJourney) ??
+  // CV-015.DS-001.US-1: a persona is never looked up in the Journey registry, whose fallback is the
+  // first Journey; its place carries its own name and nothing of a Journey's.
+  const selectedPersonaEntry = selectedPersonaId
+    ? personaListReading.personas.find((persona) => persona.id === selectedPersonaId)
+      ?? { id: selectedPersonaId, name: personaNames[selectedPersonaId] ?? null, description: null }
+    : undefined;
+  const selectedJourneyItem = selectedPersonaEntry ? {
+      id: selectedJourney,
+      name: personaListLabel(selectedPersonaEntry),
+      breadcrumb: [personaListLabel(selectedPersonaEntry)],
+      depth: 0,
+    } : findJourneyById(journeyRegistry, selectedJourney) ??
     sidebarJourneys[0] ?? {
       id: selectedJourney,
       name: selectedJourney,
@@ -1666,6 +1808,19 @@ export function App({ model }: AppProps) {
     ? undefined
     : conversationCatalog.find((entry) => entry.kind === selectedConversationSpace.kind
       && entry.conversationId === selectedConversationSpace.conversationId);
+  // CV-015.DS-005.US-2: the way back from a Journey's conversation a persona's thread went into.
+  const selectedDesktopId = selectedConversationEntry?.kind === "desktop_conversation" ? selectedConversationEntry.conversationId : null;
+  const carriedInto = !selectedPersonaId && selectedDesktopId ? personaCarryInto(personaCarries, selectedJourney, selectedDesktopId) : undefined;
+  const carriedFromPersonaId = carriedInto?.personaId
+    ?? (selectedConversationEntry?.kind === "desktop_conversation" ? selectedConversationEntry.sourcePersonaId : undefined);
+  const carriedFrom = carriedFromPersonaId
+    ? { personaId: carriedFromPersonaId, sourceTitle: carriedInto?.source.title, sourceConversationId: carriedInto?.source.conversationId ?? null }
+    : undefined;
+  const waitingCarry = selectedPersonaId ? undefined : waitingPersonaCarry(personaCarries, selectedJourney, selectedDesktopId);
+  const personaLabelOf = (personaId: string) => {
+    const persona = personaListReading.personas.find((candidate) => candidate.id === personaId);
+    return persona ? personaListLabel(persona) : personaNames[personaId] ?? personaId;
+  };
   const durableSyncDebt = useMemo(() => deriveDurableSynchronizationDebt({
     journalRecords: journeyTurnJournalRecords
       .filter((record) => record.authority.journeyId === selectedJourney)
@@ -1841,7 +1996,116 @@ export function App({ model }: AppProps) {
     description: selectedJourneyItem.description,
     check: levelCheck,
   });
-  const setupOffer = journeySetupOffer({
+  // CV-015.DS-002.US-1: a persona's turn runs at its desk, so its place shows the setup surface, not the
+  // conversation and its composer, until the Core records a desk the disk has.
+  const personaDeskGateNow = selectedPersonaId ? personaDeskGate(personaDesks[selectedPersonaId] ?? { status: "loading" }) : "open";
+  // CV-015.DS-004.US-2: what the Desk knows of the desk, and its folder while it is there, for the path bar and
+  // for a file taken to the composer. The native side resolves the same desk again for every Field command.
+  const selectedPersonaDesk = selectedPersonaId ? personaDesks[selectedPersonaId] : undefined;
+  const selectedPersonaDeskFolder = selectedPersonaDesk?.status === "read" && selectedPersonaDesk.state.state === "ready"
+    ? selectedPersonaDesk.state.desk
+    : undefined;
+  const selectedFieldFolder = selectedPersonaId ? selectedPersonaDeskFolder : selectedJourneyItem?.projectPath;
+  const personaDeskFolderRef = useRef(selectedPersonaDeskFolder);
+  personaDeskFolderRef.current = selectedPersonaDeskFolder;
+
+  // CV-015.DS-004.US-1: the persona's journal, read when its view opens, again when a turn of the persona
+  // ends (the runtime is no longer busy), and on Reload. What was read stays shown while a turn runs.
+  useEffect(() => {
+    const personaId = selectedPersonaId;
+    if (!personaId || personaSurface !== "canvas" || selectedRuntimeBusy) return;
+    let cancelled = false;
+    setPersonaJournalRead((current) => current.personaId === personaId ? current : { personaId, reading: { status: "loading" } });
+    readPersonaJournal(personaId).then(
+      (journal) => { if (!cancelled) setPersonaJournalRead({ personaId, reading: { status: "read", journal } }); },
+      (error: unknown) => {
+        if (!cancelled) setPersonaJournalRead({ personaId, reading: { status: "failed", message: error instanceof Error ? error.message : String(error) } });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedPersonaId, personaSurface, selectedRuntimeBusy, personaJournalNonce]);
+  // CV-015.DS-004.US-3: the persona's briefing, read when its view opens and on ↻, as a Journey's is.
+  useEffect(() => {
+    const personaId = selectedPersonaId;
+    if (!personaId || personaSurface !== "briefing") return;
+    let cancelled = false;
+    setPersonaBriefingRead({ personaId, status: "loading", content: "" });
+    readPersonaBriefing(personaId).then(
+      (briefing) => { if (!cancelled) setPersonaBriefingRead({ personaId, status: "ready", content: briefing.content }); },
+      (error: unknown) => {
+        if (!cancelled) setPersonaBriefingRead({ personaId, status: "failed", content: "", error: error instanceof Error ? error.message : String(error) });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedPersonaId, personaSurface, personaBriefingNonce]);
+  // CV-015.DS-005.US-3: the persona's Memory, read when its view opens and on ↻; with it, the app's own reads of
+  // the persona's thread and catalog (they provision nothing), so a memory from its desk is told apart.
+  useEffect(() => {
+    const personaId = selectedPersonaId;
+    if (!runtimeBindingReady || !selectedPersonaId || personaSurface !== "memory") return;
+    const key = personaSubjectKey(selectedPersonaId);
+    if (!personaId || !key) return;
+    let cancelled = false;
+    const empty: PersonaOwnConversations = { personaId, rootMirrorConversationIds: [], conversations: [] };
+    setPersonaMemoryRead((current) => current.personaId === personaId ? { ...current, status: "loading" } : { personaId, status: "loading", memories: [], truncated: false, own: empty });
+    // A failed read of these fails the view, as a failed read of the memories does; nothing is guessed.
+    const ownRead = Promise.all([
+      loadNautilusJourneyThread(key),
+      loadDesktopConversationCatalog(key),
+    ]).then(([thread, entries]): PersonaOwnConversations => ({
+      personaId,
+      rootMirrorConversationIds: thread ? thread.generations.map((generation) => generation.mirrorConversationId) : [],
+      conversations: entries.flatMap((entry) => entry.kind === "desktop_conversation"
+        ? [{ conversationId: entry.conversationId, mirrorConversationIds: entry.authority.generations.map((generation) => generation.mirrorConversationId) }]
+        : []),
+    }));
+    Promise.all([readPersonaMemories(personaId), ownRead]).then(
+      ([read, own]) => { if (!cancelled) setPersonaMemoryRead({ personaId, status: "ready", memories: read.memories, truncated: read.truncated, own }); },
+      (error: unknown) => {
+        if (!cancelled) setPersonaMemoryRead({ personaId, status: "failed", memories: [], truncated: false, own: empty, error: error instanceof Error ? error.message : String(error) });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [runtimeBindingReady, selectedPersonaId, personaSurface, personaMemoryNonce]);
+  // CV-015.DS-007.US-1: who answers in each conversation, read once the home is bound.
+  useEffect(() => {
+    if (!runtimeBindingReady) return;
+    let cancelled = false;
+    loadPersonaChoices().then(
+      (choices) => { if (!cancelled) { personaChoicesRef.current = choices; setPersonaChoices(choices); } },
+      (error: unknown) => console.warn("Could not read who answers in each conversation.", error),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [runtimeBindingReady]);
+  // A persona deleted while fixed somewhere: that conversation goes back to Mirror choosing, and says why.
+  useEffect(() => {
+    if (personaListReading.state !== "ready") return;
+    const { choices, gone } = choicesAfterPersonaList(personaChoicesRef.current, personaListReading.personas.map((entry) => entry.id));
+    if (Object.keys(gone).length === 0) return;
+    updatePersonaChoices(choices);
+    setGonePersonaChoices((current) => ({ ...current, ...gone }));
+  }, [personaListReading, personaChoices]);
+  // CV-015.DS-005.US-2: the carried threads of the bound home, read once it is bound.
+  useEffect(() => {
+    if (!runtimeBindingReady) return;
+    let cancelled = false;
+    loadPersonaCarries().then(
+      (state) => { if (!cancelled) { personaCarriesRef.current = state; setPersonaCarries(state); } },
+      (error: unknown) => console.warn("Could not read the record of carried conversations.", error),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [runtimeBindingReady]);
+  const setupOffer = selectedPersonaId ? "plain" : journeySetupOffer({
     read: levelBriefingStatus,
     check: levelCheck,
     level: selectedLevel,
@@ -2198,6 +2462,12 @@ export function App({ model }: AppProps) {
     selectedConversationEntry?.kind === "desktop_conversation" ? selectedConversationEntry.conversationId : undefined,
   );
   const selectedQueue = selectedQueueKey ? compactionQueues[selectedQueueKey] : undefined;
+  // CV-015.DS-007.US-1: who answers in the conversation on screen, for the button under the composer.
+  const selectedPersonaChoice = selectedQueueKey ? personaChoices[selectedQueueKey] : undefined;
+  const selectedGonePersonaChoice = selectedQueueKey ? gonePersonaChoices[selectedQueueKey] : undefined;
+  const selectedLastTurnPersona = lastTurnPersona(conversation.messages);
+  // CV-015.DS-007.US-2 (D6): the @ list is a Journey conversation's, and a steer's @ stays text.
+  const mentionAllowed = !selectedPersonaId && !selectedCanSteer && personaListReading.personas.length > 0;
   const queueTakesDraft = compactionInFlight || selectedQueue?.state === "waiting";
   const queueCanLeave = conversationAvailability.canSend && !runStartReservation;
   const sendButtonLabel = queueTakesDraft
@@ -2216,7 +2486,8 @@ export function App({ model }: AppProps) {
   // viewport must disappear under exactly the same condition as the Conversation surface.
   const conversationSurfaceHidden = !operationalChatSelected
     || selectedConversationSpace.kind === "mirror_history"
-    || journeyThreadState.kind !== "ready";
+    || journeyThreadState.kind !== "ready"
+    || personaDeskGateNow !== "open";
   const conversationRecenter = deriveConversationRecenterState({
     surfaceReady: !altitudeSwitchDisabled
       && selectedConversationSpace.kind !== "mirror_history"
@@ -2643,7 +2914,7 @@ export function App({ model }: AppProps) {
         registry = loadedRegistry ?? emptyJourneyRegistry;
         preferences = loadedPreferences ? { ...defaultJourneyPreferenceState, ...loadedPreferences } : defaultJourneyPreferenceState;
         restoredDrafts = loadedComposerDrafts.drafts;
-        restoredQueues = queuesRestoredAfterRestart(loadedComposerDrafts.queued);
+        restoredQueues = queuesRestoredAfterRestart(loadedComposerDrafts.queued, loadedComposerDrafts.queuedPersonas);
       } catch (error) {
         console.warn("Could not load Journey registry/preferences from user disk.", error);
       }
@@ -3070,7 +3341,7 @@ export function App({ model }: AppProps) {
   }, [dismissedStreamWarningKey, terminalStreamWarningKey]);
 
   useEffect(() => {
-    if (!runtimeBindingReady || !selectedJourney || !registryLoaded) return;
+    if (!runtimeBindingReady || !selectedJourney || !registryLoaded || selectedPersonaId) return;
     let cancelled = false;
     setJourneyProjections(undefined);
     setProjectionLoadStatus("loading");
@@ -3101,10 +3372,11 @@ export function App({ model }: AppProps) {
    */
   // CV-012.DS-001: the presented surface, so a remembered Canvas selection does not read the
   // drawing while the Canvas is not shown.
-  const canvasSurfaceSelected = presentedAltitude === "operational"
+  // CV-015.DS-004: a persona's place draws its own views in these positions; a Journey's reads stay a Journey's.
+  const canvasSurfaceSelected = !selectedPersonaId && presentedAltitude === "operational"
     && presentedOperationalSurface === "canvas";
   // CR394: the Journey's memory is read while its view is shown, as the Canvas is.
-  const memorySurfaceSelected = presentedAltitude === "operational"
+  const memorySurfaceSelected = !selectedPersonaId && presentedAltitude === "operational"
     && presentedOperationalSurface === "memory";
   // CR402: entering the view reads the visit before it and records this one. A first visit has none,
   // so nothing is marked; leaving and coming back marks what arrived in between.
@@ -3143,10 +3415,10 @@ export function App({ model }: AppProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedJourney, registryLoaded, runtimeBindingReady, canvasSurfaceSelected, journeyCanvasReadNonce]);
 
-  const artifactsSurfaceSelected = presentedAltitude === "operational"
+  const artifactsSurfaceSelected = !selectedPersonaId && presentedAltitude === "operational"
     && presentedOperationalSurface === "artifacts";
   // CR401: the briefing is a view of its own; it is read when it or the Field is shown.
-  const briefingSurfaceSelected = presentedAltitude === "operational"
+  const briefingSurfaceSelected = !selectedPersonaId && presentedAltitude === "operational"
     && presentedOperationalSurface === "briefing";
 
   useEffect(() => {
@@ -3173,7 +3445,7 @@ export function App({ model }: AppProps) {
   const levelBriefingWanted = journeyThreadState.kind === "absent"
     || (journeyThreadState.kind === "ready" && messages.length === 0);
   useEffect(() => {
-    if (!runtimeBindingReady || !selectedJourney || !registryLoaded || !levelBriefingWanted) return;
+    if (!runtimeBindingReady || !selectedJourney || !registryLoaded || !levelBriefingWanted || selectedPersonaId) return;
     const journeyId = selectedJourney;
     let cancelled = false;
     setLevelBriefingRead({ journeyId, status: "loading", content: "" });
@@ -3212,6 +3484,29 @@ export function App({ model }: AppProps) {
       cancelled = true;
     };
   }, [selectedJourney, registryLoaded, runtimeBindingReady, memorySurfaceSelected, journeyMemoryReadNonce]);
+
+  // CV-015.DS-003.US-2: the persona conversations behind the memories shown, read only (a thread read
+  // provisions nothing), once each persona; a persona with no conversation simply has no way back.
+  useEffect(() => {
+    if (journeyMemoryRead.status !== "ready" || journeyMemoryRead.journeyId !== selectedJourney) return;
+    const personaIds = [...new Set(journeyMemoryRead.memories.map((memory) => memory.persona).filter((id): id is string => Boolean(id)))];
+    let cancelled = false;
+    void Promise.all(personaIds.map(async (personaId): Promise<PersonaThreadConversations | undefined> => {
+      const key = personaSubjectKey(personaId);
+      if (!key) return undefined;
+      try {
+        const thread = await loadNautilusJourneyThread(key);
+        return thread ? { personaId, mirrorConversationIds: thread.generations.map((generation) => generation.mirrorConversationId) } : undefined;
+      } catch {
+        return undefined;
+      }
+    })).then((threads) => {
+      if (!cancelled) setMemoryPersonaThreads(threads.filter((thread): thread is PersonaThreadConversations => thread !== undefined));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [journeyMemoryRead, selectedJourney]);
 
   useEffect(() => {
     setJourneyCanvas(undefined);
@@ -3975,7 +4270,7 @@ export function App({ model }: AppProps) {
     composerDraftsRef.current = next;
     // CR113: the draft map is read through its ref, never rendered, so a keystroke does not need
     // root state. Durability still comes from the coalesced write below.
-    composerDraftPersistence.schedule({ drafts: next, queued: queuedItemsForStorage(compactionQueuesRef.current) });
+    composerDraftPersistence.schedule({ drafts: next, queued: queuedItemsForStorage(compactionQueuesRef.current), queuedPersonas: queuedPersonasForStorage(compactionQueuesRef.current) });
     if (flush) {
       void composerDraftPersistence.flush().catch((error) => {
         console.warn("Could not flush Composer drafts.", error);
@@ -3995,12 +4290,17 @@ export function App({ model }: AppProps) {
     if (next === compactionQueuesRef.current) return;
     compactionQueuesRef.current = next;
     setCompactionQueues(next);
-    composerDraftPersistence.schedule({ drafts: composerDraftsRef.current, queued: queuedItemsForStorage(next) });
+    composerDraftPersistence.schedule({ drafts: composerDraftsRef.current, queued: queuedItemsForStorage(next), queuedPersonas: queuedPersonasForStorage(next) });
     flushComposerDrafts();
   }
 
   function enqueueComposerDraft(): boolean {
-    const result = enqueueMessage(compactionQueuesRef.current, currentComposerDraftKey(), draftRef.current);
+    // CV-015.DS-007 (D5): the message waits with the persona its @ names, else the one fixed for its conversation.
+    const key = currentComposerDraftKey();
+    const persona = personaOfSubject(selectedJourneyRef.current)
+      ? undefined
+      : turnMention(draftRef.current, personaListReading.personas) ?? personaChoicesRef.current[key];
+    const result = enqueueMessage(compactionQueuesRef.current, key, draftRef.current, persona);
     if (result.refused) {
       const refused = result.refused;
       setUnsentDraftNotices((current) => recordUnsentDraft(current, selectedJourneyRef.current, refused));
@@ -4042,6 +4342,27 @@ export function App({ model }: AppProps) {
     const waiting = queueContent(selectedQueue);
     setJourneyComposerDraft(selectedJourney, typed.trim() ? `${waiting}\n\n${typed}` : waiting, true);
     updateCompactionQueues((current) => removeQueue(current, selectedQueueKey));
+  }
+
+  function updatePersonaChoices(next: PersonaChoices) {
+    personaChoicesRef.current = next;
+    setPersonaChoices(next);
+    void savePersonaChoices(next).catch((error) => console.warn("Could not keep who answers in this conversation.", error));
+  }
+
+  /** CV-015.DS-007.US-1: the button's choice, for the conversation on screen; null gives it back to Mirror. */
+  function choosePersonaHere(personaId: string | null) {
+    const key = currentComposerDraftKey();
+    updatePersonaChoices(choosePersona(personaChoicesRef.current, key, personaId));
+    setGonePersonaChoices((current) => {
+      if (!(key in current)) return current;
+      const { [key]: _told, ...rest } = current;
+      return rest;
+    });
+  }
+
+  function personaChoiceName(personaId: string): string {
+    return personaListReading.personas.find((entry) => entry.id === personaId)?.name ?? personaDisplayName(personaId, personaNames);
   }
 
   function currentComposerDraftKey(): string {
@@ -4189,6 +4510,58 @@ export function App({ model }: AppProps) {
     draftRef.current = text;
     composerDraftHandleRef.current?.setText(text);
     setDraftBlank(!text.trim());
+    // CV-015.DS-007.US-2: text put in by the app closes the list and is read again for its @.
+    closeMentionList();
+    setDraftMention(turnMention(text, personaListReading.personas));
+  }
+
+  /** CV-015.DS-007.US-2: what the composer's text and caret say about an @. */
+  function readComposerMention(text: string, caret: number) {
+    const next = mentionQueryAt(text, caret);
+    const current = mentionQueryRef.current;
+    if (current?.start !== next?.start || current?.end !== next?.end || current?.query !== next?.query) {
+      mentionQueryRef.current = next;
+      setMentionQuery(next);
+      setMentionActive(0);
+    }
+    setDraftMention(turnMention(text, personaListReading.personas));
+  }
+
+  function closeMentionList() {
+    mentionQueryRef.current = undefined;
+    setMentionQuery(undefined);
+  }
+
+  function chooseMention(personaId: string) {
+    const textarea = composerInputRef.current;
+    if (!textarea || !mentionQuery) return;
+    const { text, caret } = insertMention(textarea.value, mentionQuery, personaId);
+    setJourneyComposerDraft(selectedJourney, text);
+    textarea.focus();
+    textarea.setSelectionRange(caret, caret);
+  }
+
+  /** The keys the list over the composer takes while it is open. */
+  function interceptMentionKey(event: ReactKeyboardEvent<HTMLTextAreaElement>): boolean {
+    if (!mentionQuery || !mentionAllowed) return false;
+    const options = mentionOptions(personaListReading.personas, mentionQuery.query);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeMentionList();
+      return true;
+    }
+    if (options.length === 0) return false;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setMentionActive((index) => Math.max(0, Math.min(options.length - 1, index + (event.key === "ArrowDown" ? 1 : -1))));
+      return true;
+    }
+    if ((event.key === "Enter" && !event.shiftKey) || event.key === "Tab") {
+      event.preventDefault();
+      chooseMention(options[Math.min(mentionActive, options.length - 1)].id);
+      return true;
+    }
+    return false;
   }
 
   function setJourneyComposerDraft(
@@ -4273,8 +4646,19 @@ export function App({ model }: AppProps) {
     }
   }
 
+  // CV-015.DS-006.US-2 (D6): what a persona did is kept under its key until Mirror's list no longer names the persona.
+  useEffect(() => {
+    if (personaListReading.state !== "ready") return;
+    const known = new Set(personaListReading.personas.map((persona) => persona.id));
+    const kept = forgetGonePersonaActivity({ lastWorked: lastWorkedAtByJourneyId, worked: workedConversations }, known);
+    if (kept.lastWorked !== lastWorkedAtByJourneyId) setLastWorkedAtByJourneyId(kept.lastWorked);
+    if (kept.worked !== workedConversations) setWorkedConversations(kept.worked);
+  }, [personaListReading, lastWorkedAtByJourneyId, workedConversations]);
+
   function recordAdmittedJourneyActivity(ownerJourneyId: string, admittedAt: string) {
     setLastWorkedAtByJourneyId((current) => recordJourneyLastWorked(current, ownerJourneyId, admittedAt));
+    // CV-015.DS-006.US-2: a persona's last work is kept for its row in Activity; it never enters the Journeys' recency.
+    if (personaOfSubject(ownerJourneyId)) return;
     setJourneyPreferences((preferences) => markJourneyRecent(preferences, ownerJourneyId));
     window.requestAnimationFrame(() => {
       followRecentJourneyAdmission(
@@ -4308,6 +4692,28 @@ export function App({ model }: AppProps) {
       holdQueuedTurn("Not sent: the conversation was not ready to take them.");
       return;
     }
+    // CV-015.DS-007: the persona this turn names, if the person chose one. While the persona list
+    // cannot be read, a chosen persona is taken as it is; the Core refuses one it does not keep.
+    const turnKey = queued?.key ?? currentComposerDraftKey();
+    const queuedPersona = queued ? compactionQueuesRef.current[queued.key]?.persona : undefined;
+    const chosenPersona = personaChoicesRef.current[turnKey];
+    // US-2: a message sent now names the persona its @ names; a queue carries its own (D5).
+    const mentioned = queued ? undefined : turnMention(content, personaListReading.personas);
+    const turnPersona = turnNamedPersona({
+      inPersonaPlace: Boolean(personaOfSubject(selectedJourney)),
+      ...(mentioned ? { mentioned } : {}),
+      ...(queuedPersona ? { queuedPersona } : {}),
+      ...(chosenPersona ? { chosen: chosenPersona } : {}),
+      personaIds: personaListReading.state === "ready"
+        ? personaListReading.personas.map((entry) => entry.id)
+        : [queuedPersona, chosenPersona].filter((id): id is string => Boolean(id)),
+    });
+    if (turnPersona.gone && queued) {
+      const reason = `${personaDisplayName(turnPersona.gone, personaNames)} is no longer a persona. Choose who answers, then send again.`;
+      updateCompactionQueues((current) => dropQueuePersona(holdQueue(current, queued.key, reason), queued.key));
+      return;
+    }
+    const turnChoice = turnPersona.namedPersona ? { namedPersona: turnPersona.namedPersona } : {};
 
     let baseConversation = conversation;
     if (mode === "live") {
@@ -4378,13 +4784,20 @@ export function App({ model }: AppProps) {
       ...(fileAttachments.length ? { attachments: fileAttachments } : {}),
     };
     const nextMessages = [...baseConversation.messages, userMessage];
-    const packet = createMissionExtractionPacket({
-      conversation: nextMessages,
-      currentState,
-      journeyId: selectedJourney,
-      liveConversation: baseConversation.liveIdentity,
-      fileAttachments: toAgentFileReferences(fileAttachments),
-    });
+    // CV-015.DS-005.US-2 (D8): in a persona's conversation, where its threads went since its last turn there.
+    const sentConversationId = selectedConversationEntry?.kind === "desktop_conversation" ? selectedConversationEntry.conversationId : null;
+    const sendingPersonaId = personaOfSubject(selectedJourney);
+    const passages = sendingPersonaId ? pendingPersonaPassages(personaCarriesRef.current, sendingPersonaId, sentConversationId) : [];
+    const packet = {
+      ...createMissionExtractionPacket({
+        conversation: nextMessages,
+        currentState,
+        journeyId: selectedJourney,
+        liveConversation: baseConversation.liveIdentity,
+        fileAttachments: toAgentFileReferences(fileAttachments),
+      }),
+      ...(passages.length ? { personaPassages: passages.map(personaPassageLine) } : {}),
+    };
     const assistantMessage: ConversationMessage = {
       id: `assistant-${new Date().toISOString()}`,
       role: "assistant",
@@ -4430,7 +4843,7 @@ export function App({ model }: AppProps) {
     const provider: AgentStreamProvider = mode === "mock"
       ? mockPiAgentStream
       : (packet) => runAuthority
-        ? livePiAgentStream(packet, effectiveProviderConfig, runAuthority)
+        ? livePiAgentStream(packet, effectiveProviderConfig, runAuthority, undefined, turnChoice)
         : missingRunAuthorityStream();
     const ownerJourneyId = baseConversation.journeyId;
     const ownerWorkspace = journeyWorkspace(ownerJourneyId, baseConversation.liveIdentity.harnessConversationId);
@@ -4450,6 +4863,8 @@ export function App({ model }: AppProps) {
       setPiInvocationOccupancy((current) => retainExpectedPiInvocationLease(current, invocationAuthority));
     }
     setUnsentDraftNotices((current) => clearUnsentDraft(current, ownerJourneyId));
+    // CV-015.DS-005.US-2: the turn is admitted, so its passages were told, and a waiting line has been sent.
+    updatePersonaCarries((state) => settleWaitingPersonaCarries(admitPersonaPassages(state, passages.map((carry) => carry.id)), ownerJourneyId, sentConversationId));
     setCompactedLeaf((current) => (current && sameJourneyWorkspace(current, ownerWorkspace) ? undefined : current));
     // CR150: the Navigator named their next turn as a dismissal for a compaction result they are
     // done with. This is the admission site rather than `run_started`, which also fires for the
@@ -5077,6 +5492,83 @@ export function App({ model }: AppProps) {
     setRunStartReservation((current) => current === runtimeIdentity ? undefined : current);
   }
 
+  // CV-015.DS-002.US-1: the desk of the persona whose place is open, read again after a setup.
+  useEffect(() => {
+    if (!runtimeBindingReady || !selectedPersonaId) return;
+    const personaId = selectedPersonaId;
+    let cancelled = false;
+    personaDeskState(personaId)
+      .then((state) => { if (!cancelled) setPersonaDesks((current) => ({ ...current, [personaId]: { status: "read", state } })); })
+      .catch((error) => {
+        if (!cancelled) setPersonaDesks((current) => ({ ...current, [personaId]: { status: "failed", reason: error instanceof Error ? error.message : String(error) } }));
+      });
+    return () => { cancelled = true; };
+  }, [runtimeBindingReady, selectedPersonaId, personaDeskNonce]);
+
+  // CV-015.DS-005: the sidebar needs to know which personas have a desk, so every listed persona's desk is read once
+  // (the open persona's is read again after a setup, above).
+  useEffect(() => {
+    if (!runtimeBindingReady || personaListReading.state !== "ready") return;
+    let cancelled = false;
+    for (const { id: personaId } of personaListReading.personas) {
+      if (personaDesks[personaId]) continue;
+      personaDeskState(personaId)
+        .then((state) => { if (!cancelled) setPersonaDesks((current) => ({ ...current, [personaId]: { status: "read", state } })); })
+        .catch((error) => {
+          if (!cancelled) setPersonaDesks((current) => ({ ...current, [personaId]: { status: "failed", reason: error instanceof Error ? error.message : String(error) } }));
+        });
+    }
+    return () => { cancelled = true; };
+    // `personaDesks` is read only for what is missing; reading again on each answer would loop.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runtimeBindingReady, personaListReading]);
+
+  // CV-015.DS-002.US-1: the desk is made. The place opens its conversation there and the setup message waits in
+  // the composer, written for the person to read, change and send; it never replaces what they had written.
+  async function afterDeskSetUp(personaId: string, personaName: string, desk: string, language: JourneyLanguage) {
+    const key = personaSubjectKey(personaId);
+    if (!key) return;
+    setPersonaDesks((current) => ({ ...current, [personaId]: { status: "read", state: { state: "ready", desk } } }));
+    const message = deskOpeningMessage({ id: personaId, name: personaName, desk }, language);
+    if (journeyThreadState.kind === "ready" && selectedJourneyRef.current === key) {
+      if (placeOpeningOver(draftRef.current)) {
+        setJourneyComposerDraft(key, message);
+        setOpeningPlacement({ journeyId: key });
+        showConversation();
+        focusComposer();
+      }
+      return;
+    }
+    await startSelectedJourney(false, message);
+  }
+
+  // US-2: Set up desk again, from the row's menu. The persona's place opens first; once its desk is read, the app's
+  // sections are brought up to this version's text, in the language the briefing names, and the same message as
+  // Start and set up is placed, never over the person's own words. A desk with none is the setup surface already.
+  useEffect(() => {
+    if (!personaDeskAgain || selectedPersonaId !== personaDeskAgain || personaDeskGateNow === "wait") return;
+    const personaId = personaDeskAgain;
+    const read = personaDesks[personaId];
+    setPersonaDeskAgain(undefined);
+    if (personaDeskGateNow !== "open" || read?.status !== "read" || read.state.state !== "ready") return;
+    const desk = read.state.desk;
+    const name = selectedJourneyItem.name;
+    setPersonaDeskNote(undefined);
+    void (async () => {
+      if (!placeOpeningOver(draftRef.current)) {
+        setPersonaDeskNote({ personaId, message: DESK_AGAIN_COMPOSER_NOTE });
+        return;
+      }
+      try {
+        const done = await bringDeskUpToDate({ read: readPersonaBriefing, write: writePersonaBriefing }, { id: personaId, name }, newJourneyDefault);
+        if (personaOfSubject(selectedJourneyRef.current) !== personaId || !placeOpeningOver(draftRef.current)) return;
+        await afterDeskSetUp(personaId, name, desk, done.language);
+      } catch (error) {
+        setPersonaDeskNote({ personaId, message: deskAgainWriteFailure(error instanceof Error ? error.message : String(error)) });
+      }
+    })();
+  }, [personaDeskAgain, selectedPersonaId, personaDeskGateNow, personaDesks]);
+
   // CV-017.DS-004.TS-1: the message of "Start and set up", from the facts the app knows now. The folder is
   // the one read for the Journey's turns, so what the message says is what Pi receives.
   function setupMessageFor(journeyId: string, journeyName: string, description: string | undefined): string {
@@ -5088,6 +5580,23 @@ export function App({ model }: AppProps) {
       description,
       folder: reading?.journeyId === journeyId ? reading.preview.path : undefined,
     }, keptJourneyLanguage(journeyLanguageById, journeyId));
+  }
+
+  // CR217: a saved name shows at once in every bubble of this persona, as CR216 keeps it, from the dialog or
+  // from the persona's own views (CV-015.DS-004).
+  function afterPersonaSaved(saved: Persona) {
+    setPersonaNames((current) => namesAfterSave(current, saved));
+    // CR221: the row of a saved persona shows its new name at once.
+    setPersonaListReading((current) => ({ ...current, personas: personaListAfterSave(current.personas, saved) }));
+  }
+
+  // DS-002.US-2: the setup message placed again in the persona's own composer, so its place shows Conversation.
+  function setUpPersonaDeskAgain(personaId: string) {
+    setPersonaDeskNote(undefined);
+    setPersonaDeskAgain(personaId);
+    setPersonaDeskNonce((nonce) => nonce + 1);
+    showPersonaView(personaId, "chat");
+    selectPersonaConversation(personaId);
   }
 
   // CR375: the app's Language and Working Agreement sections, in this version's text and in the language the
@@ -5123,7 +5632,7 @@ export function App({ model }: AppProps) {
     focusComposer();
   }
 
-  async function startSelectedJourney(setUp = false) {
+  async function startSelectedJourney(setUp = false, deskMessage?: string) {
     // CR107: provisioning needs a validated binding and a free native slot for this Journey.
     // It deliberately does not require the global absence of runs: work in an unrelated
     // Journey is not a conflict, and treating it as one excluded most Journeys from the app.
@@ -5154,6 +5663,13 @@ export function App({ model }: AppProps) {
       // change and send. It never replaces what they had already written, and nothing is sent.
       if (setUp && placeOpeningOver(draftRef.current)) {
         setJourneyComposerDraft(ownerJourneyId, setupMessageFor(ownerJourneyId, ownerJourneyName, ownerJourneyDescription));
+        setOpeningPlacement({ journeyId: ownerJourneyId });
+        showConversation();
+        focusComposer();
+      }
+      // CV-015.DS-002.US-1: a persona's desk was just set up; its message is placed the same way.
+      if (deskMessage !== undefined && placeOpeningOver(draftRef.current)) {
+        setJourneyComposerDraft(ownerJourneyId, deskMessage);
         setOpeningPlacement({ journeyId: ownerJourneyId });
         showConversation();
         focusComposer();
@@ -5903,7 +6419,8 @@ export function App({ model }: AppProps) {
           ? entry.authority.generations.map((generation) => generation.mirrorConversationId)
           : []),
       ];
-      const mirrorEntries = await loadMirrorConversationCatalog({
+      // CV-015.DS-005.US-1: a persona has no Mirror history (D4); its list is the app's catalog alone.
+      const mirrorEntries = personaOfSubject(ownerJourneyId) ? [] : await loadMirrorConversationCatalog({
         journeyId: ownerJourneyId,
         rootThreadId: rootThread.threadId,
         managedMirrorConversationIds,
@@ -5935,6 +6452,8 @@ export function App({ model }: AppProps) {
    * because that is where the work is attributed.
    */
   async function navigateToJourneyWorkOwner(owner: Pick<JourneyWorkOwner, "journeyId" | "threadId">) {
+    // CV-015.DS-006.US-1: a way into a persona's conversation leaves the persona's screen for its place.
+    if (personaOfSubject(owner.journeyId)) setOpenPersonaId(null);
     selectJourney(owner.journeyId, "pointer");
     const loaded = journeyCatalogState(conversationCatalogs, owner.journeyId);
     const rootThreadId = resolveJourneyRootThreadId(journeyRootThreadIds, loaded.rootThreadId, owner.journeyId);
@@ -5957,8 +6476,8 @@ export function App({ model }: AppProps) {
     dispatchConversationSelection({ type: "select_root", journeyId: owner.journeyId });
   }
 
-  function requestBlankDesktopConversation(journeyId: string = selectedJourney) {
-    const journeyName = findJourneyById(journeyRegistry, journeyId)?.name ?? journeyId;
+  function requestBlankDesktopConversation(journeyId: string = selectedJourney, name?: string) {
+    const journeyName = name ?? findJourneyById(journeyRegistry, journeyId)?.name ?? journeyId;
     setConversationCreateDraft(nextDesktopConversationTitle(journeyCatalogState(conversationCatalogs, journeyId).entries));
     setConversationCreateError(undefined);
     setConversationCreateTarget({ journeyId, journeyName });
@@ -6116,7 +6635,10 @@ export function App({ model }: AppProps) {
       if (deletionMovesTheView(conversationSelectionRef.current, journeyId, entry.conversationId)) {
         dispatchConversationSelection({ type: "select_root", journeyId });
       }
-      setConversationActionMessage(conversationDeletionNotice(receipt));
+      // The notice names where the backup is, so it stays long enough to read and copy, then leaves the window.
+      const notice = conversationDeletionNotice(receipt);
+      setConversationActionMessage(notice);
+      window.setTimeout(() => setConversationActionMessage((current) => current === notice ? undefined : current), DELETION_NOTICE_MS);
       setConversationDeleteTarget(undefined);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -6231,15 +6753,30 @@ export function App({ model }: AppProps) {
     selectedJourneyRef.current = journeyId;
     setSelectedJourney(journeyId);
     setVisibleComposerDraft(composerDraftsRef.current[journeyId] ?? "");
-    setJourneyPreferences((preferences) => ({
-      ...preferences,
-      activeJourneyId: journeyId,
-    }));
+    // CV-015.DS-001.US-1: a persona is never kept as the active Journey; the app opens on a Journey.
+    if (!personaOfSubject(journeyId)) {
+      setJourneyPreferences((preferences) => ({
+        ...preferences,
+        activeJourneyId: journeyId,
+      }));
+    }
     setPendingFileAttachments([]);
     setFileAttachmentMaxFiles(MAX_FILE_ATTACHMENTS);
     setFileAttachmentError(undefined);
     setFileDropActive(false);
   }
+
+  // CV-015.DS-001.US-1: a persona's one conversation, selected as a Journey's is, under its key.
+  function selectPersonaConversation(personaId: string) {
+    const key = personaSubjectKey(personaId);
+    if (!key) return;
+    setOpenPersonaId(null);
+    // CV-015.DS-005.US-1: the row leads to the persona's own conversation, as a Journey's row does (CR301); a way
+    // back that means one of its specific conversations selects it after this.
+    dispatchConversationSelection({ type: "select_root", journeyId: key });
+    selectJourney(key);
+  }
+  selectPersonaConversationRef.current = selectPersonaConversation;
 
   function openJourneyTreeMenu(
     button: HTMLButtonElement,
@@ -6276,7 +6813,7 @@ export function App({ model }: AppProps) {
         pinnedJourneyIds: reconciled.pinnedJourneyIds,
         recentJourneyIds: reconciled.recentJourneyIds,
       }));
-      if (selectionChanged) setSelectedJourney(reconciled.selectedJourneyId);
+      if (selectionChanged && !selectedPersonaId) setSelectedJourney(reconciled.selectedJourneyId);
       setCollapsedJourneyIds(reconciled.collapsedJourneyIds);
       dispatchConversationExpansion({ type: "restore", journeyIds: [...reconciled.expandedConversationJourneyIds] });
       setJourneyRegistryRefreshState("succeeded");
@@ -6551,6 +7088,15 @@ export function App({ model }: AppProps) {
    * The conversations of one Journey, as its open disclosure lists them: under a row of the Journeys
    * view and, since CR365, under a row of Activity.
    */
+  /** CV-015.DS-006: how this subject's conversations ended, from the lines Activity draws for them. */
+  function conversationEndsOf(subject: { id: string; name: string }) {
+    const persona = personaOfSubject(subject.id);
+    const rows = persona
+      ? sidebarActivityInputs([], [{ key: subject.id, name: subject.name }])
+      : sidebarActivityInputs(flattenJourneyRegistry(journeyRegistry).filter((journey) => journey.id === subject.id));
+    return deriveConversationEnds(rows[0]?.conversations ?? []);
+  }
+
   function renderJourneyConversations(journey: { id: string; name: string }, depth: number) {
     const visual = journeyVisual(journey.id);
     const journeyCatalog = journeyCatalogState(conversationCatalogs, journey.id);
@@ -6572,11 +7118,14 @@ export function App({ model }: AppProps) {
         // where a hook cannot run, and the scan is bounded by the registry's limit of four
         // live leases.
         work={deriveConversationWork(piInvocationOccupancy, journey.id)}
+        ended={conversationEndsOf(journey)}
         actionMessage={journeyIsSelected ? conversationActionMessage : undefined}
-        onCreateConversation={() => requestBlankDesktopConversation(journey.id)}
+        onCreateConversation={() => requestBlankDesktopConversation(journey.id, journey.name)}
         onSelectEntry={(entry) => {
           // CR133: clicking a conversation is navigation by design, and is the one
           // list gesture that may select a Journey. The disclosure no longer does.
+          // CV-015.DS-005.US-1: a persona's conversation leaves the persona's screen for its place.
+          if (personaOfSubject(journey.id)) setOpenPersonaId(null);
           if (!journeyIsSelected) selectJourney(journey.id, "pointer");
           dispatchConversationSelection({
             type: entry.kind === "desktop_conversation" ? "select_desktop" : "select_mirror",
@@ -6599,7 +7148,7 @@ export function App({ model }: AppProps) {
         // position. A deliberate consequence of the grain, not an oversight: the
         // measurement that chose global found the Mirror noise in every Journey.
         hideMirrorHistory={hideMirrorHistory}
-        offerMirrorHistoryFilter={MIRROR_HISTORY_SUPPORTED}
+        offerMirrorHistoryFilter={MIRROR_HISTORY_SUPPORTED && !personaOfSubject(journey.id)}
         onToggleMirrorHistoryFilter={() => setHideMirrorHistory((current) => !current)}
       />
     );
@@ -6651,6 +7200,30 @@ export function App({ model }: AppProps) {
     setActivityConversationMenu(null);
     setJourneyTreeMenuOpen(false);
     setJourneyItemMenu({ journeyId, x, y });
+  }
+
+  /** A persona's menu, where its row or its tile was: the Personas tab, Activity or the collapsed rail. */
+  function openPersonaRowMenu(personaId: string, trigger: HTMLElement, x: number, y: number) {
+    personaMenuTriggerRef.current = trigger;
+    setJourneyItemMenu(null);
+    setActivityConversationMenu(null);
+    setJourneyTreeMenuOpen(false);
+    setPersonaMenu({ personaId, x, y });
+  }
+
+  // CV-015.DS-006.US-1: a persona's row in Activity opens the persona's menu, as its row in the Personas tab does.
+  function openActivityRowMenu(journeyId: string, trigger: HTMLElement, x: number, y: number) {
+    const personaId = personaOfSubject(journeyId);
+    if (personaId) openPersonaRowMenu(personaId, trigger, x, y);
+    else openJourneyItemMenu(journeyId, trigger, x, y);
+  }
+
+  /** The name a row of the sidebar is drawn with: a Journey's, or a persona's as Mirror names it. */
+  function activityRowName(journeyId: string): string {
+    const personaId = personaOfSubject(journeyId);
+    if (!personaId) return findJourneyById(journeyRegistry, journeyId)?.name ?? journeyId;
+    const persona = personaListReading.personas.find((entry) => entry.id === personaId);
+    return persona ? personaListLabel(persona) : personaNames[personaId] ?? personaId;
   }
 
   // CV-017.DS-001.US-1: the folder the form would create, read as the person types. Read only; a late answer
@@ -6887,7 +7460,7 @@ export function App({ model }: AppProps) {
       if (!reconciled) throw new Error("Mirror returned an empty Journey registry.");
       setLoadedJourneyRegistry(refreshedRegistry);
       setJourneyPreferences((current) => ({ ...current, activeJourneyId: reconciled.selectedJourneyId, pinnedJourneyIds: reconciled.pinnedJourneyIds, recentJourneyIds: reconciled.recentJourneyIds }));
-      if (reconciled.selectedJourneyId !== selectedJourney) setSelectedJourney(reconciled.selectedJourneyId);
+      if (reconciled.selectedJourneyId !== selectedJourney && !selectedPersonaId) setSelectedJourney(reconciled.selectedJourneyId);
       setCollapsedJourneyIds(reconciled.collapsedJourneyIds);
       dispatchConversationExpansion({ type: "restore", journeyIds: [...reconciled.expandedConversationJourneyIds] });
     } catch (refreshError) {
@@ -7049,7 +7622,9 @@ export function App({ model }: AppProps) {
 
   const handleChatLocalPath = useCallback(async (path: string) => {
     const ownerJourneyId = selectedJourneyRef.current;
-    const ownerBasePath = findJourneyById(journeyRegistry, ownerJourneyId)?.projectPath;
+    // CV-015.DS-004.US-2: in a persona's conversation, a desk file opens in its Desk, as a Journey's in its Field.
+    const ownerPersonaId = personaOfSubject(ownerJourneyId);
+    const ownerBasePath = ownerPersonaId ? personaDeskFolderRef.current : findJourneyById(journeyRegistry, ownerJourneyId)?.projectPath;
     setLocalReferenceError(undefined);
     try {
       const disposition = await classifyChatLocalReference(ownerJourneyId, path);
@@ -7057,8 +7632,11 @@ export function App({ model }: AppProps) {
       // CV-012.DS-001, CR393: with the Field not shown there is no surface to show it in, so the
       // document opens outside the app like any other local reference.
       if (disposition.kind === "journey_document" && isJourneyChamberViewShown(chambersRef.current, "artifacts")) {
-        setSelectedAltitude("operational");
-        setSelectedOperationalSurface("artifacts");
+        if (ownerPersonaId) showPersonaView(ownerPersonaId, "artifacts");
+        else {
+          setSelectedAltitude("operational");
+          setSelectedOperationalSurface("artifacts");
+        }
         setArtifactNavigationRequest({
           journeyId: ownerJourneyId,
           relativePath: disposition.relativePath,
@@ -7073,7 +7651,7 @@ export function App({ model }: AppProps) {
         setLocalReferenceError(error instanceof Error ? error.message : String(error));
       }
     }
-  }, [journeyRegistry]);
+  }, [journeyRegistry, showPersonaView]);
 
   function revealConversationEnd() {
     chatAutoFollowRef.current = nextConversationAutoFollow(
@@ -7088,27 +7666,187 @@ export function App({ model }: AppProps) {
   // as a dropped file is, by its whole path, and the Conversation is shown so the person sees it
   // there. The tree's menu has already said when the Composer would refuse it.
   function takeFieldFileToComposer(relativePath: string) {
-    const whole = documentationLocation(selectedJourneyItem?.projectPath, relativePath, homeDirectory).full;
+    const whole = documentationLocation(selectedFieldFolder, relativePath, homeDirectory).full;
     if (!whole) return;
     showConversation();
     void attachDroppedFiles([whole]);
   }
 
   function showConversation() {
-    setSelectedAltitude("operational");
-    setSelectedOperationalSurface("chat");
+    if (selectedPersonaId) showPersonaView(selectedPersonaId, "chat");
+    else {
+      setSelectedAltitude("operational");
+      setSelectedOperationalSurface("chat");
+    }
     revealConversationEnd();
   }
 
   // The memory panel's route to a memory's conversation of origin: the Desktop conversation whose
   // generation it belongs to, else the Mirror history entry with that id (`memoryConversationTarget`).
   function openJourneyMemoryConversation(target: MemoryConversationTarget) {
+    // CV-015.DS-003.US-2: a memory born at a persona's desk opens that persona's place.
+    if (target.kind === "persona_conversation") {
+      // The way back from a memory leads to the conversation itself, whatever view the place was left on.
+      showPersonaView(target.personaId, "chat");
+      selectPersonaConversation(target.personaId);
+      // CV-015.DS-005.US-3: one of the persona's specific conversations, when that one held the memory.
+      const key = personaSubjectKey(target.personaId);
+      if (key && target.conversationId) {
+        dispatchConversationSelection({ type: "select_desktop", journeyId: key, conversationId: target.conversationId });
+        // A specific conversation is shown selected in its list, so the list is open.
+        dispatchConversationExpansion({ type: "expand", journeyId: key });
+      } else if (key) dispatchConversationSelection({ type: "select_root", journeyId: key });
+      // The sidebar follows to where the conversation lives; the saved choice of tab is left as it was (CR290).
+      setSidebarView("personas");
+      showConversation();
+      return;
+    }
+    if (target.kind === "journey_conversation") {
+      void openPersonaMemoryConversation(target);
+      return;
+    }
     dispatchConversationSelection(target.kind === "desktop_conversation"
       ? { type: "select_desktop", journeyId: selectedJourney, conversationId: target.conversationId }
       : target.kind === "journey_workspace"
         ? { type: "select_root", journeyId: selectedJourney }
         : { type: "select_mirror", journeyId: selectedJourney, conversationId: target.conversationId });
     showConversation();
+  }
+
+  /**
+   * CV-015.DS-005.US-3: from a persona's Memory, the conversation a memory came from. One of the persona's own
+   * opens in its place; a Journey's is found as the Journey's own Memory finds it, through the Journey's thread
+   * and catalog read once it is selected, and the Journey's own conversation when it is not found.
+   */
+  async function openPersonaMemoryConversation(target: MemoryConversationTarget) {
+    if (target.kind !== "journey_conversation") {
+      openJourneyMemoryConversation(target);
+      return;
+    }
+    const { journeyId, mirrorConversationId } = target;
+    selectJourney(journeyId, "pointer");
+    setSidebarView("journeys");
+    showConversation();
+    // Read only, as CR133 reads a Journey it does not disclose: its thread and its own catalog, never its list.
+    let found: MemoryConversationTarget | undefined;
+    try {
+      const [thread, entries] = await Promise.all([loadNautilusJourneyThread(journeyId), loadDesktopConversationCatalog(journeyId)]);
+      found = memoryConversationTarget({ conversationId: mirrorConversationId }, entries, thread ? thread.generations.map((generation) => generation.mirrorConversationId) : []);
+    } catch {
+      // Not found is the Journey's own conversation, the place the memory belongs to.
+      found = undefined;
+    }
+    if (selectedJourneyRef.current !== journeyId) return;
+    dispatchConversationSelection(found?.kind === "desktop_conversation"
+      ? { type: "select_desktop", journeyId, conversationId: found.conversationId }
+      : { type: "select_root", journeyId });
+  }
+
+  function updatePersonaCarries(change: (state: PersonaCarryState) => PersonaCarryState) {
+    const next = change(personaCarriesRef.current);
+    if (next === personaCarriesRef.current) return;
+    personaCarriesRef.current = next;
+    setPersonaCarries(next);
+    savePersonaCarries(next).catch((error: unknown) => console.warn("Could not keep the record of carried conversations.", error));
+  }
+
+  /** CV-015.DS-005.US-2 (D5): Carry to a Journey…, for the persona's conversation in view. */
+  function openCarryDialog() {
+    if (!selectedPersonaId) return;
+    const specific = selectedConversationEntry?.kind === "desktop_conversation" ? selectedConversationEntry : undefined;
+    const mirrorConversationId = journeyThreadState.kind === "ready" && messages.length > 0
+      ? journeyThreadState.activeGeneration.mirrorConversationId
+      : undefined;
+    const sourceTitle = specific?.title ?? selectedJourneyItem.name;
+    setCarryDialog({
+      personaId: selectedPersonaId, personaName: selectedJourneyItem.name, sourceConversationId: specific?.conversationId ?? null, sourceTitle,
+      mirrorConversationId, query: "", destinations: [], destinationsStatus: "idle", selected: 0,
+      title: carriedConversationTitle(selectedJourneyItem.name, sourceTitle), busy: false,
+      ...(mirrorConversationId ? {} : { error: CARRY_WORDS.nothingYet }),
+    });
+  }
+
+  async function selectCarryJourney(journeyId: string) {
+    const journey = findJourneyById(journeyRegistry, journeyId);
+    if (!journey) return;
+    setCarryDialog((current) => current && { ...current, journeyId, destinations: [], destinationsStatus: "loading", selected: 0, ...(current.mirrorConversationId ? { error: undefined } : {}) });
+    try {
+      // Read only: the Journey's thread and its own catalog, as CR133 reads a Journey it does not disclose.
+      const [thread, entries] = await Promise.all([loadNautilusJourneyThread(journeyId), loadDesktopConversationCatalog(journeyId)]);
+      setCarryDialog((current) => current?.journeyId === journeyId
+        ? { ...current, destinations: carryDestinations({ name: journey.name, started: Boolean(thread) }, entries), destinationsStatus: "ready", selected: 0 }
+        : current);
+    } catch (error) {
+      setCarryDialog((current) => current?.journeyId === journeyId
+        ? { ...current, destinationsStatus: "failed", error: error instanceof Error ? error.message : String(error) }
+        : current);
+    }
+  }
+
+  async function performCarry() {
+    const dialog = carryDialog;
+    const journeyId = dialog?.journeyId;
+    const destination = dialog?.destinations[dialog.selected];
+    const journey = journeyId ? findJourneyById(journeyRegistry, journeyId) : undefined;
+    if (!dialog || dialog.busy || !journeyId || !destination || !journey) return;
+    if (!dialog.mirrorConversationId) {
+      setCarryDialog({ ...dialog, error: CARRY_WORDS.nothingYet });
+      return;
+    }
+    setCarryDialog({ ...dialog, busy: true, error: undefined });
+    const carryId = `carry-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    const source = { conversationId: dialog.sourceConversationId, title: dialog.sourceTitle, mirrorConversationId: dialog.mirrorConversationId };
+    try {
+      if (destination.into === "new") {
+        const created = await createDesktopConversation({
+          journeyId,
+          journeyName: journey.name,
+          title: normalizeConversationTitle(dialog.title),
+          sourceConversationId: dialog.mirrorConversationId,
+          sourceMessageLimit: CARRY_MESSAGE_LIMIT,
+          sourcePersonaId: dialog.personaId,
+        });
+        const prompt = createPersonaHandoffPrompt({ personaId: dialog.personaId, journeyId, sourceConversationId: dialog.mirrorConversationId, into: "new" });
+        updateConversationCatalogFor(journeyId, (current) => [created, ...current]);
+        updateComposerDrafts((current) => updateComposerDraft(current, conversationDraftKey(journeyId, created.conversationId), prompt), true);
+        updatePersonaCarries((state) => recordPersonaCarry(state, {
+          id: carryId, personaId: dialog.personaId, source, createdAt: new Date().toISOString(), passagePending: true, waiting: false,
+          target: { journeyId, journeyName: journey.name, into: "new", conversationId: created.conversationId, title: created.title },
+        }));
+        selectJourney(journeyId, "pointer");
+        dispatchConversationSelection({ type: "select_desktop", journeyId, conversationId: created.conversationId });
+      } else {
+        const draftKey = conversationDraftKey(journeyId, destination.conversationId ?? undefined);
+        // The person's words are never overwritten, and a conversation at work is left to its work.
+        if ((composerDraftsRef.current[draftKey] ?? "").trim()) throw new Error(CARRY_WORDS.draftHeld);
+        if (journeyRuntimeBusyFor(journeyId)) throw new Error(CARRY_WORDS.inMotion);
+        await checkCarriedSource(dialog.personaId, dialog.mirrorConversationId);
+        const prompt = createPersonaHandoffPrompt({ personaId: dialog.personaId, journeyId, sourceConversationId: dialog.mirrorConversationId, into: "existing" });
+        updateComposerDrafts((current) => updateComposerDraft(current, draftKey, prompt), true);
+        updatePersonaCarries((state) => recordPersonaCarry(state, {
+          id: carryId, personaId: dialog.personaId, source, createdAt: new Date().toISOString(), passagePending: true, waiting: true,
+          target: { journeyId, journeyName: journey.name, into: destination.into, conversationId: destination.conversationId, title: destination.into === "own" ? journey.name : destination.label },
+        }));
+        selectJourney(journeyId, "pointer");
+        dispatchConversationSelection(destination.conversationId
+          ? { type: "select_desktop", journeyId, conversationId: destination.conversationId }
+          : { type: "select_root", journeyId });
+      }
+      // The thread went to a conversation of a Journey: the sidebar follows it there and shows it selected. The saved
+      // choice of tab is left as it was, as a turn's follow is (CR290).
+      setSidebarView("journeys");
+      dispatchConversationExpansion({ type: "expand", journeyId });
+      setCarryDialog(undefined);
+      showConversation();
+      focusComposer();
+    } catch (error) {
+      setCarryDialog((current) => current && { ...current, busy: false, error: error instanceof Error ? error.message : String(error) });
+    }
+  }
+
+  /** The way back from a carried conversation: the persona's place, on the conversation the thread came from. */
+  function openCarriedSource(personaId: string, sourceConversationId: string | null) {
+    openJourneyMemoryConversation({ kind: "persona_conversation", personaId, ...(sourceConversationId ? { conversationId: sourceConversationId } : {}) });
   }
 
   function focusComposer() {
@@ -7894,9 +8632,62 @@ export function App({ model }: AppProps) {
   const journeyAdminTargetName = journeyAdminDialog?.journeyId
     ? findJourneyById(journeyRegistry, journeyAdminDialog.journeyId)?.name ?? journeyAdminDialog.journeyId
     : undefined;
+  // CV-015.DS-004.US-3: once Mirror's list is read, a name whose persona is gone stays a name.
+  const personaOpenable = personaListReading.state === "ready"
+    ? (personaId: string) => personaListReading.personas.some((persona) => persona.id === personaId)
+    : null;
+  // CV-015.DS-006.US-1: the personas Activity reads beside the Journeys, filtered by the sidebar's one search.
+  const activityPersonas: ActivityPersona[] = filterPersonaList(personaListReading.personas, journeySearch).flatMap((persona) => {
+    const key = personaSubjectKey(persona.id);
+    return key ? [{ key, name: personaListLabel(persona) }] : [];
+  });
+  /** CV-015.DS-006 (D2): the one derivation of the sidebar's rows, for the Journeys and the personas a view reads. */
+  function sidebarActivityInputs(journeys: readonly FlattenedJourney[], personas: readonly ActivityPersona[] = []) {
+    return deriveJourneyActivityInputs({
+      journeys,
+      personas,
+      runtimeState: journeyRuntimeState,
+      occupancy: piInvocationOccupancy,
+      rootThreadIdOf: (journeyId) => resolveJourneyRootThreadId(
+        journeyRootThreadIds, journeyCatalogState(conversationCatalogs, journeyId).rootThreadId, journeyId,
+      ),
+      finishedAttention: journeyFinishedAttention,
+      compactingJourneyIds: compactingJourneyIds(compactingConversations),
+      turnOutcomes: journeyTurnOutcomes,
+      turnOutcomeOwners: journeyTurnOutcomeOwners,
+      waitingCountOf: (journeyId) => waitingMessageCount(compactionQueues, journeyId),
+      pinnedJourneyIds: journeyPreferences.pinnedJourneyIds,
+      lastWorkedAtByJourneyId,
+      conversationTitleOf: (journeyId, threadId) => journeyCatalogState(conversationCatalogs, journeyId).entries
+        .find((entry) => entry.kind === "desktop_conversation" && entry.threadId === threadId)?.title,
+      workedConversations,
+      nowMs: relativeTimeNow,
+    });
+  }
+
+  // CV-015.DS-006.US-2: every persona's state, from the rows Activity reads, for the Personas tab and its rail.
+  const sidebarPersonas: ActivityPersona[] = sidebarView === "personas" || sidebarCompact
+    ? personaListReading.personas.flatMap((persona) => {
+      const key = personaSubjectKey(persona.id);
+      return key ? [{ key, name: personaListLabel(persona) }] : [];
+    })
+    : [];
+  const personaStates = new Map(sidebarActivityInputs([], sidebarPersonas).map((row) => [row.id, row]));
+  // The personas on the collapsed rail: those Activity would list, and the open one, with their state.
+  const railKeys = sidebarCompact ? personasOnRail([...personaStates.values()], selectedPersonaId ? selectedJourney : undefined, relativeTimeNow) : [];
+  const personaRailReading: PersonaListReading = {
+    state: "ready",
+    personas: railKeys.flatMap((key) => personaListReading.personas.filter((persona) => personaSubjectKey(persona.id) === key)),
+  };
+  const personaStateOf = (personaId: string) => {
+    const key = personaSubjectKey(personaId);
+    const row = key ? personaStates.get(key) : undefined;
+    return row ? { status: row.status, inside: row.inside !== undefined } : undefined;
+  };
 
   return (
     <PersonaOpenerContext.Provider value={openPersona}>
+    <PersonaOpenableContext.Provider value={personaOpenable}>
     <PersonaImagesContext.Provider value={personaImages}>
     <main
       className={`app-shell altitude-${presentedAltitude} channel-${runtimeChannel?.channel ?? "checking"} ${sidebarCompact ? "sidebar-compact" : ""} ${isJourneyReloading ? "is-busy" : ""}`}
@@ -8140,35 +8931,25 @@ export function App({ model }: AppProps) {
         {activityShown || journeyCardsShown ? (
           <JourneyActivityList
             {...(journeyCardsShown ? { listSort: journeyListSort } : {})}
-            journeys={deriveJourneyActivityInputs({
-              journeys: journeySearch.trim()
+            // CV-015.DS-006.US-1: Activity reads the personas too, and shows those with something to report (D1);
+            // the Journeys tab's list reads the Journeys alone.
+            journeys={activityRowsShown(sidebarActivityInputs(
+              journeySearch.trim()
                 ? searchResults
                 : journeyCardsShown && hideInactiveJourneys
                   ? flattenJourneyRegistry(journeyRegistry).filter((journey) => !isInactiveJourney(journey))
                   : flattenJourneyRegistry(journeyRegistry),
-              runtimeState: journeyRuntimeState,
-              occupancy: piInvocationOccupancy,
-              rootThreadIdOf: (journeyId) => resolveJourneyRootThreadId(
-                journeyRootThreadIds, journeyCatalogState(conversationCatalogs, journeyId).rootThreadId, journeyId,
-              ),
-              finishedAttention: journeyFinishedAttention,
-              compactingJourneyIds: compactingJourneyIds(compactingConversations),
-              turnOutcomes: journeyTurnOutcomes,
-              turnOutcomeOwners: journeyTurnOutcomeOwners,
-              waitingCountOf: (journeyId) => waitingMessageCount(compactionQueues, journeyId),
-              pinnedJourneyIds: journeyPreferences.pinnedJourneyIds,
-              lastWorkedAtByJourneyId,
-              conversationTitleOf: (journeyId, threadId) => journeyCatalogState(conversationCatalogs, journeyId).entries
-                .find((entry) => entry.kind === "desktop_conversation" && entry.threadId === threadId)?.title,
-              workedConversations,
-              nowMs: relativeTimeNow,
-            })}
+              activityShown ? activityPersonas : [],
+            ), relativeTimeNow)}
             selectedJourneyId={selectedJourney}
             selectedThreadId={selectedThreadId}
             relativeTimeNow={relativeTimeNow}
-            renderVisual={(journeyId) => (
-              <JourneyVisualMark journeyId={journeyId} appearance={journeyAppearanceById[journeyId]} fallbackGlyph={journeyVisual(journeyId).icon} className="journey-icon" />
-            )}
+            renderVisual={(journeyId) => {
+              const personaId = personaOfSubject(journeyId);
+              return personaId
+                ? <PersonaAvatar personaId={personaId} {...(personaImages[personaId] ? { image: personaImages[personaId] } : {})} />
+                : <JourneyVisualMark journeyId={journeyId} appearance={journeyAppearanceById[journeyId]} fallbackGlyph={journeyVisual(journeyId).icon} className="journey-icon" />;
+            }}
             accentOf={(journeyId) => journeyVisual(journeyId).accent}
             // The mark still says the state is in a conversation; the conversation's own line leads there.
             renderStatus={(journey) => (
@@ -8187,22 +8968,27 @@ export function App({ model }: AppProps) {
             // conversation drawn under it has its own line, which leads there through CR134's route.
             onSelect={(journey, intent) => {
               if (consumeJourneyDragClick()) return;
-              dispatchConversationSelection({ type: "select_root", journeyId: journey.id });
-              selectJourney(journey.id, intent);
+              // CV-015.DS-006.US-1: a persona's row leads to its own conversation, as its row in the Personas tab does.
+              const personaId = personaOfSubject(journey.id);
+              if (personaId) selectPersonaConversation(personaId);
+              else {
+                dispatchConversationSelection({ type: "select_root", journeyId: journey.id });
+                selectJourney(journey.id, intent);
+              }
               dispatchJourneySearch({ type: "journey_selected", intent });
             }}
             onSelectConversation={(line, intent) => {
               void navigateToJourneyWorkOwner(line);
               dispatchJourneySearch({ type: "journey_selected", intent });
             }}
-            onOpenMenu={openJourneyItemMenu}
+            onOpenMenu={openActivityRowMenu}
             onOpenConversationMenu={(line, trigger, x, y) => {
               activityConversationTriggerRef.current = trigger;
               setJourneyItemMenu(null);
               setActivityConversationMenu({ line, x, y });
             }}
             menuThreadId={activityConversationMenu?.line.threadId}
-            menuJourneyId={journeyItemMenu?.journeyId}
+            menuJourneyId={journeyItemMenu?.journeyId ?? (personaMenu ? personaSubjectKey(personaMenu.personaId) ?? undefined : undefined)}
             pinnedJourneyIds={journeyCardsShown ? [] : journeyPreferences.pinnedJourneyIds}
             onPinnedPointerDown={(event, journeyId) => beginJourneyDrag(event, journeyId, true)}
             onPinnedPointerMove={continueJourneyDrag}
@@ -8215,9 +9001,12 @@ export function App({ model }: AppProps) {
             draggedJourneyId={draggedJourneyId ?? undefined}
             expandedConversationJourneyIds={expandedConversationJourneyIds}
             onToggleConversations={toggleJourneyConversations}
-            renderConversations={(journeyId) => renderJourneyConversations(
-              { id: journeyId, name: findJourneyById(journeyRegistry, journeyId)?.name ?? journeyId }, 0,
-            )}
+            renderConversations={(journeyId) => renderJourneyConversations({ id: journeyId, name: activityRowName(journeyId) }, 0)}
+            // CV-015.DS-005's rule, in Activity too: a persona has conversations beside its own once its desk is set up.
+            conversationsUnavailableTitle={(row) => {
+              const personaId = personaOfSubject(row.id);
+              return personaId && !personaHasDesk(personaDesks[personaId]) ? `Set up ${row.name}'s desk to give it more conversations.` : undefined;
+            }}
             emptyTitle={journeySearch.trim() ? "No Journey matches" : "No Journeys yet"}
             emptyHint={journeySearch.trim() ? "Clear the search to see every Journey." : journeyCardsShown ? "Create one with New Journey." : "Create a Journey from the Journeys view."}
           />
@@ -8226,13 +9015,32 @@ export function App({ model }: AppProps) {
           <PersonaSidebarSection
             reading={personaListReading}
             images={personaImages}
-            openPersonaId={openPersonaId}
+            openPersonaId={selectedPersonaId ?? openPersonaId}
             query={journeySearch}
-            onOpenPersona={openPersona}
+            onOpenPersona={selectPersonaConversation}
+            expandedPersonaIds={expandedPersonaIds}
+            canHaveConversations={(personaId) => personaHasDesk(personaDesks[personaId])}
+            stateOf={personaStateOf}
+            onToggleConversations={(personaId) => { const key = personaSubjectKey(personaId); if (key) toggleJourneyConversations(key); }}
+            renderConversations={(personaId, personaName) => {
+              const key = personaSubjectKey(personaId);
+              return key ? renderJourneyConversations({ id: key, name: personaName }, 0) : null;
+            }}
             onRetry={readPersonaList}
             onCreatePersona={() => setCreatingPersona(true)}
-            onDeletePersona={setPersonaDeletionTarget}
+            onPersonaMenu={openPersonaRowMenu}
             {...(personaNotice ? { notice: personaNotice } : {})}
+          />
+        ) : null}
+        {personaRailShown ? (
+          <PersonaRail
+            reading={personaRailReading}
+            images={personaImages}
+            openPersonaId={selectedPersonaId ?? openPersonaId}
+            query=""
+            stateOf={personaStateOf}
+            onOpenPersona={selectPersonaConversation}
+            onPersonaMenu={openPersonaRowMenu}
           />
         ) : null}
         <div ref={journeyListRef} className={`journey-list ${journeyListOrder === "tree" ? "tree-mode" : "card-mode"} ${activityShown ? "is-replaced-by-activity" : ""} ${personasShown ? "is-replaced-by-personas" : ""} ${journeyCardsShown ? "is-replaced-by-list" : ""}`}>
@@ -8446,6 +9254,20 @@ export function App({ model }: AppProps) {
             onDismiss={() => setJourneyItemMenu(null)}
           />
         ) : null}
+        {personaMenu ? (
+          <PersonaContextMenu
+            personaId={personaMenu.personaId}
+            label={personaListLabel(personaListReading.personas.find((persona) => persona.id === personaMenu.personaId) ?? { id: personaMenu.personaId, name: personaNames[personaMenu.personaId] ?? null, description: null })}
+            x={personaMenu.x}
+            y={personaMenu.y}
+            returnFocusTo={personaMenuTriggerRef.current}
+            onOpen={selectPersonaConversation}
+            onEdit={(personaId) => { setPersonaMenu(null); setOpenPersonaId(personaId); }}
+            onSetUpDeskAgain={setUpPersonaDeskAgain}
+            onDelete={(personaId) => { setPersonaMenu(null); setPersonaDeletionTarget(personaId); }}
+            onDismiss={() => setPersonaMenu(null)}
+          />
+        ) : null}
         {activityConversationMenu ? (() => {
           const { line } = activityConversationMenu;
           const entry = journeyCatalogState(conversationCatalogs, line.journeyId).entries
@@ -8461,7 +9283,7 @@ export function App({ model }: AppProps) {
               y={activityConversationMenu.y}
               inMotion={conversationActivityGroupOf(line) === "working"}
               renameDisabled={!entry}
-              unavailableReason="This conversation is not in the Journey's loaded list yet. Open the Journey once."
+              unavailableReason={personaOfSubject(line.journeyId) ? "This conversation is not in the persona's loaded list yet. Open the persona once." : "This conversation is not in the Journey's loaded list yet. Open the Journey once."}
               returnFocusTo={activityConversationTriggerRef.current}
               onOpen={() => { void navigateToJourneyWorkOwner(line); }}
               onRename={() => { if (entry) requestConversationRename(entry, line.journeyId); }}
@@ -8477,10 +9299,15 @@ export function App({ model }: AppProps) {
           <div className="realization-header-copy">
             <div className="journey-title-row">
               <div className="active-journey-title">
-                <JourneyVisualMark journeyId={selectedJourneyItem.id} appearance={selectedJourneyAppearance} fallbackGlyph={selectedJourneyVisual.icon} className="active-journey-icon" />
+                {selectedPersonaId ? (
+                  <PersonaPlaceMark personaId={selectedPersonaId} {...(personaImages[selectedPersonaId] ? { image: personaImages[selectedPersonaId] } : {})} />
+                ) : (
+                  <JourneyVisualMark journeyId={selectedJourneyItem.id} appearance={selectedJourneyAppearance} fallbackGlyph={selectedJourneyVisual.icon} className="active-journey-icon" />
+                )}
                 <ActiveJourneyHeading
                   journeyName={selectedJourneyItem.name}
-                  conversation={operationalChatSelected && messages.length > 0 && selectedConversationEntry
+                  place={selectedPersonaId ? "persona" : "journey"}
+                  conversation={operationalChatSelected && selectedConversationEntry
                     ? { kind: selectedConversationEntry.kind, title: selectedConversationEntry.title }
                     : undefined}
                   status={(
@@ -8582,6 +9409,33 @@ export function App({ model }: AppProps) {
                         ) : null}
                       </button>
                       {/* CR375 (CV-017.DS-006.US-1): the setup message again, after the app has changed. */}
+                      {/* CV-015.DS-004.US-3: a persona's desk is set up again from the same place. */}
+                      {selectedPersonaId ? (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => { setJourneyMenuOpen(false); setUpPersonaDeskAgain(selectedPersonaId); }}
+                        disabled={!draftBlank || selectedRuntimeBusy}
+                      >
+                        Set up desk again…
+                        {!draftBlank ? (
+                          <small className="journey-menu-reason">
+                            Empty the composer first: the message is placed there, never over your words.
+                          </small>
+                        ) : null}
+                      </button>
+                      ) : null}
+                      {/* CV-015.DS-005.US-2: a persona's conversation carried into a Journey (D5). */}
+                      {selectedPersonaId ? (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => { setJourneyMenuOpen(false); openCarryDialog(); }}
+                      >
+                        {CARRY_WORDS.menuItem}
+                      </button>
+                      ) : null}
+                      {selectedPersonaId ? null : (
                       <button
                         type="button"
                         role="menuitem"
@@ -8595,6 +9449,7 @@ export function App({ model }: AppProps) {
                           </small>
                         ) : null}
                       </button>
+                      )}
                       {/* CR190: navigating and resetting are different kinds of act (Navigator). */}
                       <div className="journey-menu-separator" role="separator" />
                       <button
@@ -8620,15 +9475,22 @@ export function App({ model }: AppProps) {
               </div>
             </div>
             <div className="journey-altitude-row">
+              {selectedPersonaId ? null : (
               <JourneyAltitudeSwitcher
                 value={presentedAltitude}
                 onChange={setSelectedAltitude}
                 disabled={altitudeSwitchDisabled}
               />
+              )}
+              {/* CV-015.DS-004, revised: one switcher for both places; a persona's names its positions for a Role. */}
               {presentedAltitude === "operational" ? (
                 <OperationalWorkspaceSwitcher
+                  place={selectedPersonaId ? "persona" : "journey"}
                   value={presentedOperationalSurface}
-                  onChange={setSelectedOperationalSurface}
+                  onChange={(surface) => {
+                    if (!selectedPersonaId) setSelectedOperationalSurface(surface);
+                    else if (isPersonaSurface(surface)) showPersonaView(selectedPersonaId, surface);
+                  }}
                   disabled={altitudeSwitchDisabled}
                   chambers={chambers}
                   compact={applicationLayout === "compact"}
@@ -8638,6 +9500,15 @@ export function App({ model }: AppProps) {
           </div>
         </header>
 
+        {selectedPersonaId && personaSurface === "canvas" ? (
+          <PersonaJournalView
+            personaName={selectedJourneyItem.name}
+            reading={personaJournalRead.personaId === selectedPersonaId ? personaJournalRead.reading : { status: "loading" }}
+            now={new Date()}
+            onReload={() => setPersonaJournalNonce((nonce) => nonce + 1)}
+            onSetUp={() => showPersonaView(selectedPersonaId, "chat")}
+          />
+        ) : null}
         {briefingSurfaceSelected ? (
           <section id="operational-briefing-panel" className="journey-briefing-surface" role="tabpanel" aria-label="Journey Briefing">
             <JourneyBriefingPanel
@@ -8652,7 +9523,7 @@ export function App({ model }: AppProps) {
             />
           </section>
         ) : null}
-        {presentedAltitude === "operational" && presentedOperationalSurface === "artifacts" ? (
+        {artifactsSurfaceSelected ? (
           <JourneyDocumentationBrowser
             journeyId={selectedJourneyItem.id}
             journeyName={selectedJourneyItem.name}
@@ -8682,7 +9553,89 @@ export function App({ model }: AppProps) {
                 : current)}
           />
         ) : null}
-        {presentedAltitude === "operational" && presentedOperationalSurface === "canvas" ? (
+        {/* CV-015.DS-004.US-2: the Desk, the Field's own browser at the desk the Core recorded. */}
+        {selectedPersonaId && personaSurface === "artifacts" ? (
+          selectedPersonaDesk?.status === "read" && selectedPersonaDesk.state.state !== "ready" ? (
+            <PersonaDeskAbsent
+              personaName={selectedJourneyItem.name}
+              desk={selectedPersonaDesk.state.state === "none" ? { state: "none" } : { state: "gone", desk: selectedPersonaDesk.state.desk }}
+              onSetUp={() => showPersonaView(selectedPersonaId, "chat")}
+            />
+          ) : selectedPersonaDeskFolder ? (
+            <JourneyDocumentationBrowser
+              key={selectedPersonaId}
+              journeyId={selectedJourneyItem.id}
+              journeyName={selectedJourneyItem.name}
+              rootLabel={`${selectedJourneyItem.name}'s desk`}
+              workspaceRoot={selectedPersonaDeskFolder}
+              homeDirectory={homeDirectory}
+              storageChannel={runtimeChannel?.channel ?? "checking"}
+              onTakeToComposer={takeFieldFileToComposer}
+              composerRefusal={composerRefusalFor({
+                threadReady: journeyThreadState.kind === "ready",
+                busy: selectedRuntimeBusy,
+                reloading: isJourneyReloading,
+              })}
+              rememberedView={personaFieldOf(personaPlaceMemory, selectedPersonaId)}
+              onViewChange={rememberDeskView}
+              requestedRelativePath={artifactNavigationRequest?.journeyId === selectedJourneyItem.id
+                ? artifactNavigationRequest.relativePath
+                : undefined}
+              requestId={artifactNavigationRequest?.journeyId === selectedJourneyItem.id
+                ? artifactNavigationRequest.requestId
+                : undefined}
+              expandPreviewOnReveal={artifactNavigationRequest?.journeyId === selectedJourneyItem.id
+                ? artifactNavigationRequest.expandPreview
+                : false}
+              onNavigationRequestSettled={(requestId) => setArtifactNavigationRequest((current) =>
+                current?.journeyId === selectedJourneyItem.id && current.requestId === requestId
+                  ? undefined
+                  : current)}
+            />
+          ) : (
+            <section className="persona-view-surface" role="tabpanel" aria-label={`${selectedJourneyItem.name} Desk`}>
+              <div className="persona-view-column"><p className="persona-view-note">Reading {selectedJourneyItem.name}'s desk…</p></div>
+            </section>
+          )
+        ) : null}
+        {selectedPersonaId && personaSurface === "memory" ? (
+          <PersonaMemoryView
+            personaName={selectedJourneyItem.name}
+            status={personaMemoryRead.personaId === selectedPersonaId ? personaMemoryRead.status : "loading"}
+            memories={personaMemoryRead.personaId === selectedPersonaId ? personaMemoryRead.memories : []}
+            truncated={personaMemoryRead.personaId === selectedPersonaId && personaMemoryRead.truncated}
+            {...(personaMemoryRead.personaId === selectedPersonaId && personaMemoryRead.error ? { error: personaMemoryRead.error } : {})}
+            own={personaMemoryRead.personaId === selectedPersonaId ? personaMemoryRead.own : { personaId: selectedPersonaId, rootMirrorConversationIds: [], conversations: [] }}
+            journeyNameOf={(journeyId) => findJourneyById(journeyRegistry, journeyId)?.name ?? journeyId}
+            onOpenConversation={(target) => void openPersonaMemoryConversation(target)}
+            onReload={() => setPersonaMemoryNonce((nonce) => nonce + 1)}
+          />
+        ) : null}
+        {selectedPersonaId && personaSurface === "briefing" ? (
+          selectedPersonaDesk?.status === "read" && selectedPersonaDesk.state.state !== "ready" ? (
+            <PersonaDeskAbsent
+              view="Briefing"
+              personaName={selectedJourneyItem.name}
+              desk={selectedPersonaDesk.state.state === "none" ? { state: "none" } : { state: "gone", desk: selectedPersonaDesk.state.desk }}
+              onSetUp={() => showPersonaView(selectedPersonaId, "chat")}
+            />
+          ) : (
+            <PersonaBriefingView
+              personaName={selectedJourneyItem.name}
+              briefing={personaBriefingRead.personaId === selectedPersonaId ? personaBriefingRead.content : ""}
+              status={personaBriefingRead.personaId === selectedPersonaId ? personaBriefingRead.status : "loading"}
+              {...(personaBriefingRead.personaId === selectedPersonaId && personaBriefingRead.error ? { error: personaBriefingRead.error } : {})}
+              setUpAgain={{
+                onSetUpAgain: () => setUpPersonaDeskAgain(selectedPersonaId),
+                ...(!draftBlank
+                  ? { refusal: "Empty the composer first: the message is placed there, never over your words." }
+                  : selectedRuntimeBusy ? { refusal: "Wait until the agent has finished this turn." } : {}),
+              }}
+              onReload={() => setPersonaBriefingNonce((nonce) => nonce + 1)}
+            />
+          )
+        ) : null}
+        {canvasSurfaceSelected ? (
           <JourneyCanvasSurface
             journeyName={selectedJourneyItem.name}
             // Only the language anchor for the composed prompts. It is never rendered here.
@@ -8710,7 +9663,9 @@ export function App({ model }: AppProps) {
                 memory,
                 journeyCatalogState(conversationCatalogs, selectedJourney).entries,
                 journeyThreadState.kind === "ready" ? journeyThreadState.thread.generations.map((generation) => generation.mirrorConversationId) : [],
+                memoryPersonaThreads,
               )}
+              personaLabelOf={(personaId) => memoryPersonaLabel(personaId, personaListReading.personas.map((persona) => ({ id: persona.id, name: personaListLabel(persona) })))}
               onOpenConversation={(_memory, target) => openJourneyMemoryConversation(target)}
               onReload={() => setJourneyMemoryReadNonce((nonce) => nonce + 1)}
               previousVisitAt={memoryVisitBaseline.journeyId === selectedJourney ? memoryVisitBaseline.at : undefined}
@@ -8760,9 +9715,29 @@ export function App({ model }: AppProps) {
             onOpenTerminal={() => void openSelectedMirrorHistoryInTerminal(selectedConversationEntry)}
           />
         ) : null}
-        {operationalChatSelected && selectedConversationSpace.kind !== "mirror_history" && journeyThreadState.kind !== "ready" ? (
+        {operationalChatSelected && selectedConversationSpace.kind !== "mirror_history" && selectedPersonaId && personaDeskGateNow === "setup" ? (
+          <PersonaDeskSetup
+            key={selectedPersonaId}
+            persona={{ id: selectedPersonaId, name: selectedJourneyItem.name }}
+            defaultLanguage={newJourneyDefault}
+            {...(() => {
+              const read = personaDesks[selectedPersonaId];
+              return read?.status === "read" && read.state.state === "gone" ? { gone: read.state.desk } : {};
+            })()}
+            onSetUp={({ desk, language }) => void afterDeskSetUp(selectedPersonaId, selectedJourneyItem.name, desk, language)}
+          />
+        ) : null}
+        {operationalChatSelected && selectedConversationSpace.kind !== "mirror_history" && selectedPersonaId && personaDeskGateNow === "failed" ? (
+          <section className="journey-thread-state" role="alert">
+            <p className="eyebrow">Nautilus conversation</p>
+            <p>{deskReadFailure((() => { const read = personaDesks[selectedPersonaId]; return read?.status === "failed" ? read.reason : "unknown reason"; })())}</p>
+            <button type="button" className="journey-thread-start" onClick={() => setPersonaDeskNonce((nonce) => nonce + 1)}>Try again</button>
+          </section>
+        ) : null}
+        {operationalChatSelected && selectedConversationSpace.kind !== "mirror_history" && journeyThreadState.kind !== "ready" && personaDeskGateNow === "open" ? (
           <JourneyThreadState
             journeyName={selectedJourneyItem.name}
+            subject={selectedPersonaId ? "persona" : "journey"}
             state={journeyThreadState}
             starting={startingJourneyId === selectedJourney}
             startingPhase={journeyStartPhase}
@@ -8812,6 +9787,13 @@ export function App({ model }: AppProps) {
             }}
           >
             {journeyReloadStatus ? <p className="journey-reload-status">{journeyReloadStatus}</p> : null}
+            {/* CV-015.DS-005.US-2 (D7): a conversation a persona's thread was carried into leads back to it. */}
+            {carriedFrom ? (
+              <p className="carry-origin-line">
+                {carriedFromLine(personaLabelOf(carriedFrom.personaId), carriedFrom.sourceTitle)}
+                <button type="button" className="carry-origin-link" onClick={() => openCarriedSource(carriedFrom.personaId, carriedFrom.sourceConversationId)}>{CARRY_WORDS.open}</button>
+              </p>
+            ) : null}
             {messages.length > 0 && selectedConversationEntry?.kind === "desktop_conversation" ? (
               <ConversationDetailHeader
                 entry={selectedConversationEntry}
@@ -8864,6 +9846,8 @@ export function App({ model }: AppProps) {
                 </button>
               </div>
             ) : null}
+            {/* CV-015.DS-007.US-2: a persona's @ is a pill in the conversation, and text everywhere else. */}
+            <PersonaMentionListContext.Provider value={personaListReading.personas}>
             <ConversationTranscript
               messages={messages}
               conversation={presentedConversation}
@@ -8888,6 +9872,7 @@ export function App({ model }: AppProps) {
               onLoadEarlierHistory={requestEarlierHistory}
               earlierHistoryState={historicalSegmentState}
             />
+            </PersonaMentionListContext.Provider>
 
             <div className="chat-scroll-anchor" aria-hidden="true" />
           </section>
@@ -8915,8 +9900,15 @@ export function App({ model }: AppProps) {
         <section
           className="composer"
           aria-label="Message composer"
-          hidden={!operationalChatSelected || selectedConversationSpace.kind === "mirror_history" || journeyThreadState.kind !== "ready"}
+          hidden={!operationalChatSelected || selectedConversationSpace.kind === "mirror_history" || journeyThreadState.kind !== "ready" || personaDeskGateNow !== "open"}
         >
+          {/* CV-015.DS-005.US-2 (D7): into a conversation already there, while the prepared message waits. */}
+          {waitingCarry && !draftBlank ? (
+            <p className="carry-waiting-line">
+              {carryingFromLine(personaLabelOf(waitingCarry.personaId), waitingCarry.source.title)}
+              <button type="button" className="carry-origin-link" onClick={() => openCarriedSource(waitingCarry.personaId, waitingCarry.source.conversationId)}>{CARRY_WORDS.open}</button>
+            </p>
+          ) : null}
           <ComposerRuntimeStatus status={composerTurnStatus} finishingPhase={finishingPhases[selectedJourney]} />
           <SettlementAbandonmentNotice
             {...abandonSettlementInputs}
@@ -9082,6 +10074,9 @@ export function App({ model }: AppProps) {
             />
           ) : null}
           {fileAttachmentError ? <p className="context-attachment-error" role="alert">{fileAttachmentError}</p> : null}
+          {personaDeskNote && personaDeskNote.personaId === selectedPersonaId ? (
+            <section className="dedicated-turn-notice" role="alert">{personaDeskNote.message}</section>
+          ) : null}
           {setupWriteError?.journeyId === selectedJourney ? (
             <section className="dedicated-turn-notice" role="alert">
               The briefing could not be brought up to date, so the setup message was not placed: {setupWriteError.message}
@@ -9110,6 +10105,7 @@ export function App({ model }: AppProps) {
               setFileAttachmentError(undefined);
             }}
           />
+          <PersonaMentionListContext.Provider value={personaListReading.personas}>
           <WaitingMessages
             queue={selectedQueue}
             canSend={queueCanLeave}
@@ -9121,6 +10117,7 @@ export function App({ model }: AppProps) {
             }}
             onReturnToComposer={returnQueueToComposer}
           />
+          </PersonaMentionListContext.Provider>
           <PromptCacheNotice
 
             enabled={promptCacheNotices}
@@ -9155,8 +10152,23 @@ export function App({ model }: AppProps) {
 
           />
           {openingLineVisible({ placement: openingPlacement, selectedJourney, draftBlank, messageCount: messages.length }) ? <OpeningMessageLine /> : null}
+          {draftMention && !selectedPersonaId && !selectedCanSteer ? (
+            <PersonaMentionLine personaId={draftMention} name={personaChoiceName(draftMention)} {...(personaImages[draftMention] ? { image: personaImages[draftMention] } : {})} />
+          ) : null}
+          {selectedCanSteer && draftMention ? (
+            <p className="composer-steer-note" role="note">A steer goes to the persona already answering.</p>
+          ) : null}
           <div className={`composer-input-wrap${fileDropActive ? " is-file-drop-active" : ""}`}>
             {fileDropActive ? <div className="file-drop-overlay" role="status">Drop files to attach</div> : null}
+            {mentionQuery && mentionAllowed ? (
+              <PersonaMentionList
+                options={mentionOptions(personaListReading.personas, mentionQuery.query)}
+                images={personaImages}
+                activeIndex={mentionActive}
+                onActive={setMentionActive}
+                onChoose={chooseMention}
+              />
+            ) : null}
             <ComposerDraftInput
               handleRef={composerDraftHandleRef}
               textareaRef={composerInputRef}
@@ -9166,6 +10178,8 @@ export function App({ model }: AppProps) {
               onTextChange={(text) => setJourneyComposerDraft(selectedJourney, text, false, "input")}
               onBlur={flushComposerDrafts}
               onPaste={handleComposerPaste}
+              onKeyIntercept={interceptMentionKey}
+              onCaret={readComposerMention}
               onEnter={(text, event) => {
                 event.preventDefault();
                 if (selectedCanSteer && text.trim()) {
@@ -9250,6 +10264,18 @@ export function App({ model }: AppProps) {
                 ) : undefined}
               />
               <div className="composer-inline-actions">
+                {!selectedPersonaId ? (
+                  <PersonaChoiceButton
+                    personas={personaListReading.personas}
+                    images={personaImages}
+                    {...(selectedPersonaChoice ? { chosen: selectedPersonaChoice } : {})}
+                    {...(selectedLastTurnPersona ? { lastTurn: selectedLastTurnPersona } : {})}
+                    {...(selectedGonePersonaChoice ? { gone: selectedGonePersonaChoice } : {})}
+                    disabled={isJourneyReloading}
+                    nameOf={personaChoiceName}
+                    onChoose={choosePersonaHere}
+                  />
+                ) : null}
                 <button
                   className="icon-button context-attachment-button"
                   type="button"
@@ -9583,6 +10609,26 @@ export function App({ model }: AppProps) {
         </div>
       ) : null}
 
+      {carryDialog ? (
+        <CarryToJourneyDialog
+          journeys={flattenJourneyRegistry(journeyRegistry).map((journey) => ({ id: journey.id, name: journey.name }))}
+          query={carryDialog.query}
+          onQuery={(query) => setCarryDialog((current) => current && { ...current, query })}
+          selectedJourneyId={carryDialog.journeyId}
+          onSelectJourney={(journeyId) => void selectCarryJourney(journeyId)}
+          destinations={carryDialog.destinations}
+          destinationsStatus={carryDialog.destinationsStatus}
+          selectedDestination={carryDialog.selected}
+          onSelectDestination={(index) => setCarryDialog((current) => current && { ...current, selected: index, ...(current.mirrorConversationId ? { error: undefined } : {}) })}
+          title={carryDialog.title}
+          onTitle={(title) => setCarryDialog((current) => current && { ...current, title })}
+          {...(carryDialog.error ? { error: carryDialog.error } : {})}
+          blocked={!carryDialog.mirrorConversationId}
+          busy={carryDialog.busy}
+          onCarry={() => void performCarry()}
+          onCancel={() => setCarryDialog(undefined)}
+        />
+      ) : null}
       {conversationDeleteTarget ? (
         <div className="settings-backdrop" role="presentation">
           <form
@@ -9616,12 +10662,7 @@ export function App({ model }: AppProps) {
           {...(personaImages[openPersonaId] ? { image: personaImages[openPersonaId] } : {})}
           onClose={() => setOpenPersonaId(null)}
           onImageChanged={(personaId, image) => setPersonaImages((current) => imagesAfterChange(current, personaId, image))}
-          // CR217: a saved name shows at once in every bubble of this persona, as CR216 keeps it.
-          onSaved={(saved) => {
-            setPersonaNames((current) => namesAfterSave(current, saved));
-            // CR221: the row of a saved persona shows its new name at once.
-            setPersonaListReading((current) => ({ ...current, personas: personaListAfterSave(current.personas, saved) }));
-          }}
+          onSaved={afterPersonaSaved}
           onDelete={() => {
             setOpenPersonaId(null);
             setPersonaDeletionTarget(openPersonaId);
@@ -10329,6 +11370,7 @@ export function App({ model }: AppProps) {
       ) : null}
     </main>
     </PersonaImagesContext.Provider>
+    </PersonaOpenableContext.Provider>
     </PersonaOpenerContext.Provider>
   );
 }

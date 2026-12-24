@@ -7,6 +7,8 @@ type OpenConversation = {
 
 type ActiveJourneyHeadingProps = {
   journeyName: string;
+  /** CV-015.DS-006: what the place is. A persona's place is not a Journey, and its label says so. */
+  place?: "journey" | "persona";
   /** The conversation open in the Journey, when there is one with messages: its title is the headline. */
   conversation?: OpenConversation | undefined;
   /** The agent's status glyph, beside the headline. */
@@ -21,11 +23,11 @@ type ActiveJourneyHeadingProps = {
  * which says where that conversation lives. With no conversation open (the Journey's own conversation,
  * or one with no messages yet) the Journey's name is the headline, as it was.
  */
-export function ActiveJourneyHeading({ journeyName, conversation, status, folder }: ActiveJourneyHeadingProps) {
+export function ActiveJourneyHeading({ journeyName, place = "journey", conversation, status, folder }: ActiveJourneyHeadingProps) {
   if (!conversation) {
     return (
       <div className="active-journey-heading">
-        <p className="eyebrow">Active journey</p>
+        <p className="eyebrow">{place === "persona" ? "Active Persona" : "Active journey"}</p>
         <div className="active-journey-name-row">
           <h1>{journeyName}</h1>
           {status}

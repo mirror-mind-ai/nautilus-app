@@ -1,0 +1,134 @@
+{
+  "make": [
+    {
+      "personaId": "estrategista",
+      "key": "persona--estrategista"
+    },
+    {
+      "personaId": "software-engineer",
+      "key": "persona--software-engineer"
+    },
+    {
+      "personaId": "ai-engineer",
+      "key": "persona--ai-engineer"
+    },
+    {
+      "personaId": "a",
+      "key": "persona--a"
+    },
+    {
+      "personaId": "x2",
+      "key": "persona--x2"
+    },
+    {
+      "personaId": "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghija",
+      "key": "persona--abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghija"
+    },
+    {
+      "personaId": "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijak",
+      "refused": true
+    },
+    {
+      "personaId": "",
+      "refused": true
+    },
+    {
+      "personaId": "Estrategista",
+      "refused": true
+    },
+    {
+      "personaId": "analista_sql",
+      "refused": true
+    },
+    {
+      "personaId": "a--b",
+      "refused": true
+    },
+    {
+      "personaId": "-a",
+      "refused": true
+    },
+    {
+      "personaId": "a-",
+      "refused": true
+    },
+    {
+      "personaId": "a b",
+      "refused": true
+    },
+    {
+      "personaId": "../a",
+      "refused": true
+    },
+    {
+      "personaId": "persona--a",
+      "refused": true
+    },
+    {
+      "personaId": "estratégia",
+      "refused": true
+    }
+  ],
+  "read": [
+    {
+      "key": "mirror-desktop",
+      "journey": "mirror-desktop"
+    },
+    {
+      "key": "o-espelho",
+      "journey": "o-espelho"
+    },
+    {
+      "key": "persona",
+      "journey": "persona"
+    },
+    {
+      "key": "persona-estrategista",
+      "journey": "persona-estrategista"
+    },
+    {
+      "key": "persona--estrategista",
+      "persona": "estrategista"
+    },
+    {
+      "key": "persona--software-engineer",
+      "persona": "software-engineer"
+    },
+    {
+      "key": "persona--abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghija",
+      "persona": "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghija"
+    },
+    {
+      "key": "persona--abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijak",
+      "refused": true
+    },
+    {
+      "key": "persona--",
+      "refused": true
+    },
+    {
+      "key": "persona---a",
+      "refused": true
+    },
+    {
+      "key": "persona--a--b",
+      "refused": true
+    },
+    {
+      "key": "persona--a-",
+      "refused": true
+    },
+    {
+      "key": "persona--Estrategista",
+      "refused": true
+    },
+    {
+      "key": "persona--analista_sql",
+      "refused": true
+    },
+    {
+      "key": "persona--persona--a",
+      "refused": true
+    }
+  ]
+}

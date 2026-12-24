@@ -999,6 +999,10 @@ textarea {
 .journey-ground-notes p { margin: 0; overflow-wrap: anywhere; }
 /* CV-017.DS-003.US-1: the Journey's language, a label like the dialog's others with its notes under it. */
 .journey-language-field { display: grid; gap: 5px; }
+/* CV-015.DS-002.US-1: the setup surface stacks the Folder box, the language field and the button; none of them has a gap of its own. */
+.persona-desk-setup .journey-thread-actions,
+.persona-desk-setup .journey-ground-field,
+.persona-desk-setup .journey-language-field { margin-top: 1.1rem; }
 .journey-language-field label,
 .journey-language-field-label { display: grid; gap: 5px; color: #a9bdc2; font-size: 0.76rem; font-weight: 620; }
 .journey-language-field small { color: #819399; font-size: 0.72rem; line-height: 1.4; }
@@ -1406,46 +1410,50 @@ body.is-moving-journey * {
   padding-right: 3px;
 }
 
-/* CR223: the row and its ⋯ side by side; the ⋯ shows on hover, on focus and while its menu is open. */
+/* CR223: the row and its menu, which opens under it on the context gesture (the ⋯ is gone). */
 .persona-sidebar-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+  column-gap: 6px;
   position: relative;
 }
 
-.persona-sidebar-more {
-  background: transparent;
-  border: 0;
-  border-radius: 7px;
-  color: var(--text-muted);
-  cursor: pointer;
-  opacity: 0;
-  padding: 3px 6px;
+/* CV-015.DS-005.US-1: a persona's row opens on its conversations, the toggle beside it as on a Journey's row. */
+/* A persona whose desk is not set up has no conversations beside its own, so its disclosure is shown and cannot be used. */
+.persona-sidebar-item .persona-conversation-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
-.persona-sidebar-item:hover .persona-sidebar-more,
-.persona-sidebar-item:focus-within .persona-sidebar-more,
-.persona-sidebar-item.has-menu .persona-sidebar-more {
-  opacity: 1;
+/* The row, the state mark and the disclosure share one line, as the top of a Journey's card does. */
+.persona-sidebar-item.has-conversations {
+  grid-template-columns: minmax(0, 1fr) auto auto;
 }
 
-.persona-sidebar-more:hover,
-.persona-sidebar-more:focus-visible {
-  color: var(--text);
+.persona-sidebar-item .journey-agent-status {
+  grid-column: 2;
+  grid-row: 1;
 }
 
-/* Under its row, in the list's flow: the list scrolls, and a floating menu would be clipped by it. */
-.persona-sidebar-item .persona-sidebar-menu {
-  position: static;
+/* `.journey-conversation-toggle` comes later in the file with the same weight and names a grid area a
+   persona's item does not have, which dropped the toggle to an implicit second row. */
+.persona-sidebar-item .persona-conversation-toggle {
+  align-self: center;
+  grid-area: auto;
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.persona-sidebar-conversations {
   grid-column: 1 / -1;
-  min-width: 0;
-  margin: 2px 0 6px;
-  box-shadow: none;
 }
 
 /* The Activity card's measure: the same radius, padding and gap, a 30px visual, a 0.86rem name. */
 .persona-sidebar-row {
+  /* A right press would otherwise mark the name under the cursor, behind the menu it opens. */
+  -webkit-user-select: none;
+  user-select: none;
   align-items: center;
   background: transparent;
   border: 1px solid transparent;
@@ -1490,6 +1498,55 @@ body.is-moving-journey * {
   width: 100%;
 }
 
+/* CV-015.DS-006.US-3: the collapsed sidebar on the Personas tab, tiles of the Journey rail's measure (CR082). The
+   state badge sits on the tile's corner through the compact sidebar's own rule for it. */
+.persona-rail {
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 6px;
+  max-height: 45%;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 6px;
+}
+
+.persona-rail-tile {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 15px;
+  cursor: pointer;
+  display: grid;
+  flex: 0 0 48px;
+  height: 48px;
+  justify-items: center;
+  padding: 4px;
+  position: relative;
+  width: 48px;
+}
+
+.persona-rail-tile:hover,
+.persona-rail-tile:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  outline: none;
+}
+
+.persona-rail-tile.is-open {
+  background: rgba(var(--ui-accent-rgb), 0.1);
+  border-color: rgba(var(--ui-accent-rgb), 0.4);
+}
+
+.persona-rail-tile .persona-sidebar-avatar {
+  border-radius: 12px;
+  flex-basis: 36px;
+  height: 36px;
+  width: 36px;
+}
+
 .persona-sidebar-row {
   min-width: 0;
 }
@@ -1515,6 +1572,7 @@ body.is-moving-journey * {
 .persona-sidebar-copy small {
   color: var(--persona-sidebar-quiet);
   font-size: 0.68rem;
+  font-weight: 400;
 }
 
 .journey-item {
@@ -4274,6 +4332,12 @@ h3 {
   gap: 1rem;
 }
 
+/* CV-015.DS-005.US-3: a persona's Memory says whose it is, above the Journey's quiet line. */
+.journey-memory-lede {
+  color: var(--ui-text);
+  margin: 0 0 0.35rem;
+}
+
 .journey-memory-header {
   align-items: center;
   display: flex;
@@ -5796,6 +5860,215 @@ input::placeholder {
   display: flex;
   flex: 0 0 auto;
   gap: 8px;
+}
+
+/* CV-015.DS-007.US-1: who answers, before 📎. Muted while Mirror chooses; a chip, in the persona's
+   colour, while a persona is fixed for the conversation. The list opens above it. */
+.persona-choice {
+  position: relative;
+  display: inline-flex;
+}
+
+.persona-choice-button {
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  color: var(--text-muted);
+}
+
+.persona-choice-button[aria-expanded="true"] {
+  border-style: solid;
+  border-color: #c9a0f2;
+  color: #c9a0f2;
+}
+
+.persona-choice-chip {
+  align-items: center;
+  background: rgba(193, 138, 240, 0.14);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(193, 138, 240, 0.45);
+  display: inline-flex;
+  gap: 2px;
+  height: 32px;
+  padding: 0 4px 0 3px;
+}
+
+.persona-choice-chip-open,
+.persona-choice-clear {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0.84rem;
+  font-weight: 600;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.persona-choice-clear {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.persona-choice-chip .persona-sidebar-avatar {
+  border-radius: 50%;
+  flex-basis: 24px;
+  font-size: 0.78rem;
+  height: 24px;
+  width: 24px;
+}
+
+.persona-choice-list {
+  background: #0f1314;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  bottom: calc(100% + 8px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 8px;
+  position: absolute;
+  right: 0;
+  width: 280px;
+  z-index: 30;
+}
+
+.persona-choice-search {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  box-sizing: border-box;
+  margin-bottom: 6px;
+  padding: 6px 8px;
+  width: 100%;
+}
+
+.persona-choice-option {
+  align-items: center;
+  border-radius: 8px;
+  cursor: pointer;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 26px 1fr 14px;
+  padding: 5px 6px;
+}
+
+.persona-choice-option.active {
+  background: rgba(193, 138, 240, 0.12);
+}
+
+.persona-choice-option .persona-sidebar-avatar,
+.persona-choice-mirror {
+  border-radius: 50%;
+  flex-basis: 26px;
+  font-size: 0.8rem;
+  height: 26px;
+  width: 26px;
+}
+
+.persona-choice-mirror {
+  align-items: center;
+  background: rgba(133, 223, 210, 0.14);
+  color: #85dfd2;
+  display: inline-flex;
+  justify-content: center;
+}
+
+.persona-choice-text {
+  min-width: 0;
+}
+
+.persona-choice-text b {
+  display: block;
+  font-weight: 600;
+}
+
+/* CV-015.DS-007.US-2: a persona's @ in the conversation, as written, in the persona's hue, a way into its place. */
+.persona-mention-pill {
+  align-items: center;
+  background: hsl(var(--persona-hue, 210) 55% 50% / 0.16);
+  border: 1px solid hsl(var(--persona-hue, 210) 55% 55% / 0.35);
+  border-radius: 999px;
+  color: inherit;
+  display: inline-flex;
+  font: inherit;
+  gap: 4px;
+  line-height: 1.3;
+  margin: 0 1px;
+  padding: 0 7px 0 2px;
+  vertical-align: baseline;
+}
+
+button.persona-mention-pill {
+  cursor: pointer;
+}
+
+button.persona-mention-pill:hover,
+button.persona-mention-pill:focus-visible {
+  background: hsl(var(--persona-hue, 210) 55% 50% / 0.28);
+}
+
+.persona-mention-pill .persona-sidebar-avatar {
+  border-radius: 50%;
+  flex: 0 0 16px;
+  font-size: 0.6rem;
+  height: 16px;
+  width: 16px;
+}
+
+/* CV-015.DS-007.US-2: the list an @ opens sits over the composer's text, from its left edge. */
+.persona-mention-list {
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: auto;
+}
+
+.persona-mention-empty {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin: 4px 6px;
+}
+
+.composer-mention-line {
+  align-items: center;
+  color: var(--text-muted);
+  display: flex;
+  font-size: 0.8rem;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+
+.composer-mention-line .persona-sidebar-avatar {
+  border-radius: 50%;
+  flex-basis: 20px;
+  font-size: 0.7rem;
+  height: 20px;
+  width: 20px;
+}
+
+.composer-steer-note {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin: 0 0 6px;
+}
+
+:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) .persona-choice-list {
+  background: var(--light-surface);
+  border-color: var(--light-border);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+}
+
+.persona-choice-text small {
+  color: var(--text-muted);
+  display: block;
+  font-size: 0.74rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 button {
@@ -9391,7 +9664,7 @@ dd {
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) :where(button:not(.secondary-button, .settings-button, .icon-button, .menu-button, .theme-choice, .persona-sidebar-row, .persona-sidebar-retry, .persona-sidebar-create, .persona-sidebar-more, .persona-screen-delete, .journey-documentation-toggle, .journey-documentation-select, .journey-documentation-root, .journey-documentation-folder-entry, .agentic-field-nav-button, .agentic-field-path, .journey-tree-toggle, .journey-menu button, .journey-tree-context-menu button, .journey-item-context-menu button, .artifact-context-menu button, .settings-tab-list button, .agentic-map-territory button, .message-copy-action, .focused-conversation-entry, .focused-conversation-create, .focused-conversation-more, .active-journey-folder-path, .focused-conversation-kind-filter, .focused-conversation-hidden-toggle, .focused-conversation-reveal, .focused-conversation-reveal-all, .settings-sound-toggle, .settings-tone-choice, .speech-name-link, .journey-memory-link, .journey-memory-segment, .journey-memory-title, .journey-memory-detail-close)) {
+) :where(button:not(.secondary-button, .settings-button, .icon-button, .menu-button, .theme-choice, .persona-sidebar-row, .persona-sidebar-retry, .persona-sidebar-create, .persona-sidebar-more, .persona-screen-delete, .journey-documentation-toggle, .journey-documentation-select, .journey-documentation-root, .journey-documentation-folder-entry, .agentic-field-nav-button, .agentic-field-path, .journey-tree-toggle, .journey-menu button, .journey-tree-context-menu button, .journey-item-context-menu button, .artifact-context-menu button, .settings-tab-list button, .agentic-map-territory button, .message-copy-action, .focused-conversation-entry, .focused-conversation-create, .focused-conversation-more, .active-journey-folder-path, .focused-conversation-kind-filter, .focused-conversation-hidden-toggle, .focused-conversation-reveal, .persona-rail-tile, .focused-conversation-reveal-all, .settings-sound-toggle, .settings-tone-choice, .speech-name-link, .journey-memory-link, .journey-memory-segment, .journey-memory-title, .journey-memory-detail-close, .carry-dialog-option, .carry-origin-link, .persona-choice-chip-open, .persona-choice-clear, .persona-mention-pill)) {
   /* White ink belongs to a filled button. A transparent text button that opts out of the fill
      must opt out here too, or it is painted white on a white surface — which is exactly how the
      CR105 territory names disappeared on Daylight while their counts stayed readable.
@@ -10293,7 +10566,7 @@ dd {
   .app-shell[data-application-theme="daylight"],
   .app-shell[data-application-theme="mist"],
   .app-shell[data-application-theme="parchment"]
-) .persona-sidebar-row:is(:hover, :focus-visible) {
+) :is(.persona-sidebar-row, .persona-rail-tile):is(:hover, :focus-visible) {
   background: var(--light-raised);
 }
 
@@ -10301,7 +10574,7 @@ dd {
   .app-shell[data-application-theme="daylight"],
   .app-shell[data-application-theme="mist"],
   .app-shell[data-application-theme="parchment"]
-) .persona-sidebar-row.is-open {
+) :is(.persona-sidebar-row, .persona-rail-tile).is-open {
   background: color-mix(in srgb, var(--light-accent) 8%, var(--light-surface));
   border-color: color-mix(in srgb, var(--light-accent) 40%, var(--light-border));
 }
@@ -10325,15 +10598,7 @@ dd {
   color: var(--light-accent);
 }
 
-/* CR222 and CR223: the ＋, the ⋯ and the screen's Delete in the light themes. */
-:is(
-  .app-shell[data-application-theme="daylight"],
-  .app-shell[data-application-theme="mist"],
-  .app-shell[data-application-theme="parchment"]
-) .persona-sidebar-more {
-  color: var(--persona-sidebar-quiet, var(--light-text));
-}
-
+/* CR222 and CR223: the ＋ and the screen's Delete in the light themes. */
 :is(
   .app-shell[data-application-theme="daylight"],
   .app-shell[data-application-theme="mist"],
@@ -11210,6 +11475,13 @@ body.is-resizing-sidebar .app-shell { transition: none; }
   outline: none;
 }
 
+/* CV-015.DS-006: a persona whose desk is not set up has no conversations beside its own, in Activity as in
+   the Personas tab, so its disclosure is shown and cannot be used. */
+.journey-activity-row .journey-conversation-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 /* Light Journey Conversation expansion contrast contract. */
 :is(
   .app-shell[data-application-theme="daylight"],
@@ -11314,6 +11586,9 @@ body.is-resizing-sidebar .app-shell { transition: none; }
 .focused-conversation-heading small { font-size: 0.68rem; }
 
 .focused-conversation-entry {
+  /* A right press would otherwise mark the title under the cursor, behind the menu it opens. */
+  -webkit-user-select: none;
+  user-select: none;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -11576,6 +11851,24 @@ body.is-resizing-sidebar .app-shell { transition: none; }
   animation: journey-agent-finishing 2s ease-in-out infinite;
   border-color: color-mix(in srgb, var(--accent) 34%, rgba(255, 255, 255, 0.12));
   color: color-mix(in srgb, var(--accent) 68%, #ffffff);
+}
+
+.focused-conversation-work.finished {
+  background: color-mix(in srgb, var(--ui-success) 15%, transparent);
+  border-color: color-mix(in srgb, var(--ui-success) 58%, rgba(255, 255, 255, 0.12));
+  color: var(--ui-success);
+}
+
+.focused-conversation-work.interrupted {
+  background: color-mix(in srgb, var(--ui-held) 15%, transparent);
+  border-color: color-mix(in srgb, var(--ui-held) 52%, rgba(255, 255, 255, 0.12));
+  color: var(--ui-held);
+}
+
+.focused-conversation-work.failed {
+  background: color-mix(in srgb, var(--ui-danger) 15%, transparent);
+  border-color: color-mix(in srgb, var(--ui-danger) 56%, rgba(255, 255, 255, 0.12));
+  color: var(--ui-danger);
 }
 
 /* The two closed controls that can conceal running work: the Navigator's own hiding, and the
@@ -12136,4 +12429,159 @@ body.is-resizing-sidebar .app-shell { transition: none; }
   max-height: 100%;
   max-width: 100%;
   object-fit: contain;
+}
+
+/* CV-015.DS-001.US-1: the head of a persona's place, where a Journey's mark and altitudes stand. */
+.persona-place-mark {
+  align-items: center;
+  background: hsl(var(--persona-hue, 265) 40% 18%);
+  border: 1px solid hsl(var(--persona-hue, 265) 45% 42%);
+  border-radius: 16px;
+  color: hsl(var(--persona-hue, 265) 75% 80%);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 1.05rem;
+  height: 44px;
+  justify-content: center;
+  overflow: hidden;
+  width: 44px;
+}
+
+.persona-place-mark img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+/* CV-015.DS-004: a persona's own views, Desk's absence, Journal and Memory, across the tab's width as the Briefing's are. */
+.persona-view-surface {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem 2rem;
+}
+
+.persona-view-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.persona-view-bar {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.persona-view-bar h2 {
+  color: var(--ui-text);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.persona-view-bar p,
+.persona-view-note {
+  color: var(--ui-muted);
+  font-size: 0.8rem;
+  margin: 0.2rem 0 0;
+}
+
+.persona-view-empty {
+  align-items: center;
+  color: var(--ui-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.persona-view-empty h2 {
+  color: var(--ui-text);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.persona-view-empty p {
+  margin: 0;
+}
+
+/* CV-015.DS-005.US-2: Carry to a Journey, and the way back from where a thread went. */
+.carry-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(480px, calc(100vw - 2rem));
+}
+
+.carry-dialog-lede,
+.carry-dialog-empty {
+  color: var(--ui-muted);
+  margin: 0;
+}
+
+.carry-dialog-label {
+  color: var(--ui-muted);
+  display: flex;
+  flex-direction: column;
+  font-size: 0.78rem;
+  gap: 0.3rem;
+  margin: 0.2rem 0 0;
+}
+
+.carry-dialog-list {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.carry-dialog-option {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--ui-text);
+  cursor: pointer;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.4rem 0.7rem;
+  text-align: left;
+}
+
+.carry-dialog-option:hover,
+.carry-dialog-option:focus-visible,
+.carry-dialog-option.is-selected {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.carry-origin-line,
+.carry-waiting-line {
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 10px;
+  color: var(--ui-muted);
+  font-size: 0.82rem;
+  margin: 0 0 0.75rem;
+  padding: 0.45rem 0.75rem;
+}
+
+.carry-waiting-line {
+  margin: 0 0 0.4rem;
+}
+
+.carry-origin-link {
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  cursor: pointer;
+  margin-left: 0.5rem;
+  padding: 0;
+  text-decoration: underline;
 }

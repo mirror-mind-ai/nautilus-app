@@ -7,9 +7,14 @@ mod anthropic_provider;
 mod claude_sign_in;
 mod journey_briefing;
 mod journey_ground;
+mod persona_carry_state;
+mod persona_choice_state;
 mod journey_memory;
 mod pasted_image;
 mod clipboard_files;
+mod conversation_subject;
+mod persona_briefing;
+mod persona_desk;
 mod journey_workspace;
 mod home_state;
 mod journey_appearance;
@@ -817,7 +822,7 @@ fn load_desktop_conversation_catalog_at(path: &Path, journey_id: &str) -> Result
             (None, None) => true,
             (Some(source), Some(10..=100)) => sanitize_session_id(source).is_ok(),
             _ => false,
-        };
+        } && source_persona_valid(entry);
         let title = entry.get("title").and_then(Value::as_str).unwrap_or_default();
         if entry.get("kind").and_then(Value::as_str) != Some("desktop_conversation")
             || entry.get("journeyId").and_then(Value::as_str) != Some(journey_id)
@@ -906,6 +911,10 @@ fn ensure_unique_associated_conversation_title(
     excluding_mirror_id: Option<&str>,
 ) -> Result<(), String> {
     ensure_unique_desktop_conversation_title(desktop_catalog, title, excluding_desktop_id)?;
+    // CV-015.DS-005.US-1: a persona has no Mirror history (D4), so its catalog is the whole list.
+    if let crate::conversation_subject::ConversationSubject::Persona(_) = crate::conversation_subject::read_subject(journey_id)? {
+        return Ok(());
+    }
     let managed_mirror_ids = desktop_catalog.get("entries").and_then(Value::as_array).into_iter().flatten()
         .flat_map(|entry| entry.pointer("/authority/generations").and_then(Value::as_array).into_iter().flatten())
         .filter_map(|generation| generation.get("mirrorConversationId").and_then(Value::as_str))
@@ -930,11 +939,21 @@ fn desktop_conversation_creation_path(app: &AppHandle, journey_id: &str) -> Resu
         .join("pending-creation.json"))
 }
 
+/// CV-015.DS-005.US-2: the persona a thread was carried from, when it was: a persona's id, beside a source.
+fn source_persona_valid(value: &Value) -> bool {
+    match value.get("sourcePersonaId") {
+        None | Some(Value::Null) => true,
+        Some(Value::String(persona_id)) => value.get("sourceConversationId").and_then(Value::as_str).is_some()
+            && crate::conversation_subject::persona_subject_key(persona_id).is_ok(),
+        Some(_) => false,
+    }
+}
+
 fn validate_desktop_conversation_creation(value: &Value, journey_id: &str) -> Result<(), String> {
     let source_valid = matches!(
         (value.get("sourceConversationId").and_then(Value::as_str), value.get("sourceMessageLimit").and_then(Value::as_u64)),
         (None, None) | (Some(_), Some(10..=100))
-    );
+    ) && source_persona_valid(value);
     let phase = value.get("phase").and_then(Value::as_str);
     let provisioned = phase == Some("provisioned");
     if value.get("schemaVersion").and_then(Value::as_str) != Some("1.0.0")
@@ -965,6 +984,58 @@ fn validate_desktop_conversation_creation(value: &Value, journey_id: &str) -> Re
     Ok(())
 }
 
+/// CV-015.DS-005: a conversation's Mirror Conversation checked under its subject: a Journey's in its catalog, as
+/// before, and a persona's by the Core's holder (C10b), since the Journey's catalog refuses a persona's key.
+fn verify_subject_mirror_conversation(app: &AppHandle, key: &str, mirror_id: &str) -> Result<(), String> {
+    match crate::conversation_subject::read_subject(key)? {
+        crate::conversation_subject::ConversationSubject::Journey(_) => {
+            run_mirror_conversation_catalog(app, "inspect", key, &["--conversation-id", mirror_id]).map(|_| ())
+        }
+        crate::conversation_subject::ConversationSubject::Persona(persona_id) => {
+            mirror_host_bridge::inspect_held_conversation(app, &persona_id, mirror_id)
+        }
+    }
+}
+
+/// The Mirror Conversations a subject's own conversations have held: its thread's generations and its catalog's.
+fn mirror_ids_of(thread: Option<&Value>, catalog: &Value) -> HashSet<String> {
+    let thread_ids = thread.and_then(|value| value.pointer("/thread/generations")).and_then(Value::as_array).into_iter().flatten()
+        .filter_map(|generation| generation.get("mirrorConversationId").and_then(Value::as_str));
+    let catalog_ids = catalog.get("entries").and_then(Value::as_array).into_iter().flatten()
+        .flat_map(|entry| entry.pointer("/authority/generations").and_then(Value::as_array).into_iter().flatten())
+        .filter_map(|generation| generation.get("mirrorConversationId").and_then(Value::as_str));
+    thread_ids.chain(catalog_ids).map(str::to_string).collect()
+}
+
+fn persona_conversation_mirror_ids(app: &AppHandle, key: &str) -> Result<HashSet<String>, String> {
+    let thread_path = journey_thread_path(app, key)?;
+    let thread = match fs::read_to_string(&thread_path) {
+        Ok(payload) => Some(serde_json::from_str::<Value>(&payload).map_err(|_| "Stored Journey thread authority is invalid.".to_string())?),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+        Err(_) => return Err("Could not read the persona's conversation.".to_string()),
+    };
+    let catalog = load_desktop_conversation_catalog_at(&desktop_conversation_catalog_path(app, key)?, key)?;
+    Ok(mirror_ids_of(thread.as_ref(), &catalog))
+}
+
+/// CV-015.DS-005.US-2 (D5): a thread carried from a persona names one of the persona's own Mirror Conversations,
+/// and the Core says the persona holds it. Nothing else may be recalled into a Journey's conversation.
+fn check_persona_source(app: &AppHandle, persona_id: &str, mirror_id: &str) -> Result<(), String> {
+    let key = crate::conversation_subject::persona_subject_key(persona_id)?;
+    sanitize_session_id(mirror_id)?;
+    if !persona_conversation_mirror_ids(app, &key)?.contains(mirror_id) {
+        return Err("This conversation is not one of the persona's own.".to_string());
+    }
+    mirror_host_bridge::inspect_held_conversation(app, persona_id, mirror_id)
+}
+
+/// CV-015.DS-005.US-2: the check a carry into a conversation already there makes before its message is written.
+#[tauri::command(async)]
+fn check_carried_source(app: AppHandle, persona_id: String, source_conversation_id: String) -> Result<(), String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    check_persona_source(&app, &persona_id, &source_conversation_id)
+}
+
 fn validate_provisioned_desktop_conversation_creation(
     app: &AppHandle, value: &Value, journey_id: &str,
 ) -> Result<(), String> {
@@ -978,10 +1049,7 @@ fn validate_provisioned_desktop_conversation_creation(
     let session_file = value.get("piSessionFile").and_then(Value::as_str).unwrap();
     validate_pi_session_file(app, session_file, session_id)?;
     let mirror_id = value.get("mirrorConversationId").and_then(Value::as_str).unwrap();
-    run_mirror_conversation_catalog(
-        app, "inspect", journey_id, &["--conversation-id", mirror_id],
-    )?;
-    Ok(())
+    verify_subject_mirror_conversation(app, journey_id, mirror_id)
 }
 
 fn desktop_conversation_entry_from_creation(value: &Value, journey_id: &str) -> Result<Value, String> {
@@ -1015,6 +1083,7 @@ fn desktop_conversation_entry_from_creation(value: &Value, journey_id: &str) -> 
         },
         "sourceConversationId": value.get("sourceConversationId").cloned().unwrap_or(Value::Null),
         "sourceMessageLimit": value.get("sourceMessageLimit").cloned().unwrap_or(Value::Null),
+        "sourcePersonaId": value.get("sourcePersonaId").cloned().unwrap_or(Value::Null),
     }))
 }
 
@@ -1293,9 +1362,7 @@ fn recover_pending_desktop_conversation_reset(
     }
     let session_id = operation.get("piSessionId").and_then(Value::as_str).unwrap();
     validate_pi_session_file(app, operation.get("piSessionFile").and_then(Value::as_str).unwrap(), session_id)?;
-    run_mirror_conversation_catalog(app, "inspect", journey_id, &[
-        "--conversation-id", operation.get("mirrorConversationId").and_then(Value::as_str).unwrap(),
-    ])?;
+    verify_subject_mirror_conversation(app, journey_id, operation.get("mirrorConversationId").and_then(Value::as_str).unwrap())?;
     let stripe = persistence.stripe(journey_id, 0);
     let _catalog_guard = persistence.stripes[stripe].lock()
         .map_err(|_| "Desktop Conversation catalog mutation is unavailable.".to_string())?;
@@ -1673,8 +1740,12 @@ async fn create_desktop_conversation(
     title: String,
     source_conversation_id: Option<String>,
     source_message_limit: Option<u16>,
+    source_persona_id: Option<String>,
 ) -> Result<Value, String> {
     sanitize_journey_id(&journey_id)?;
+    refuse_persona_handoff(&journey_id, source_conversation_id.is_some() || source_message_limit.is_some())?;
+    // CV-015.DS-005.US-1: nothing for a Journey; for a persona, that the Core keeps it, as its thread does.
+    prepare_conversation_subject(&app, &journey_id)?;
     let title = title.split_whitespace().collect::<Vec<_>>().join(" ");
     let journey_name = journey_name.split_whitespace().collect::<Vec<_>>().join(" ");
     if title.is_empty() || title.chars().count() > 160 {
@@ -1683,9 +1754,15 @@ async fn create_desktop_conversation(
     if journey_name.is_empty() || journey_name.chars().count() > 160 {
         return Err("Desktop Conversation Journey name is invalid.".to_string());
     }
-    match (&source_conversation_id, source_message_limit) {
-        (None, None) => {}
-        (Some(source_id), Some(limit)) if (10..=100).contains(&limit) => {
+    match (&source_conversation_id, source_message_limit, &source_persona_id) {
+        (None, None, None) => {}
+        // CV-015.DS-005.US-2: a thread carried from a persona, checked by the persona's own conversations and
+        // the Core's holder rather than by the Journey's catalog.
+        (Some(source_id), Some(limit), Some(persona_id)) if (10..=100).contains(&limit) => {
+            sanitize_session_id(source_id)?;
+            check_persona_source(&app, persona_id, source_id)?;
+        }
+        (Some(source_id), Some(limit), None) if (10..=100).contains(&limit) => {
             sanitize_session_id(source_id)?;
             run_mirror_conversation_catalog(
                 &app, "inspect", &journey_id, &["--conversation-id", source_id],
@@ -1728,7 +1805,7 @@ async fn create_desktop_conversation(
         "threadId": thread_id, "title": title, "requestedPiSessionId": requested_pi_id,
         "piSessionName": pi_name, "mirrorName": mirror_name, "runtimeChannel": runtime_channel,
         "createdAt": created_at, "sourceConversationId": source_conversation_id,
-        "sourceMessageLimit": source_message_limit,
+        "sourceMessageLimit": source_message_limit, "sourcePersonaId": source_persona_id,
     });
     write_desktop_conversation_creation(&operation_path, &operation, &journey_id, &persistence)?;
     let task_app = app.clone();
@@ -1859,9 +1936,7 @@ async fn restart_desktop_conversation(
     operation["mirrorConversationId"] = json!(mirror_conversation_id);
     write_desktop_conversation_reset(&operation_path, &operation, &journey_id, &persistence)?;
     validate_pi_session_file(&app, operation.get("piSessionFile").and_then(Value::as_str).unwrap(), &requested_pi_id)?;
-    run_mirror_conversation_catalog(&app, "inspect", &journey_id, &[
-        "--conversation-id", operation.get("mirrorConversationId").and_then(Value::as_str).unwrap(),
-    ])?;
+    verify_subject_mirror_conversation(&app, &journey_id, operation.get("mirrorConversationId").and_then(Value::as_str).unwrap())?;
     let stripe = persistence.stripe(&journey_id, 0);
     let _catalog_guard = persistence.stripes[stripe].lock()
         .map_err(|_| "Desktop Conversation catalog mutation is unavailable.".to_string())?;
@@ -2010,6 +2085,35 @@ fn pi_turns_idle(app: &AppHandle) -> bool {
     app.state::<PiProcessState>().registry.lock().map(|registry| registry.is_idle()).unwrap_or(false)
 }
 
+const PERSONA_HAS_NO_MIRROR_HISTORY: &str = "A persona's conversation is not prepared from Mirror history.";
+
+/// CV-015.DS-001.TS-3 refused every Desktop conversation of a persona; CV-015.DS-005.US-1 lifts that for
+/// creation (D2). A persona has no Mirror history to prepare one from (D4), so a handoff stays refused.
+fn refuse_persona_handoff(key: &str, has_source: bool) -> Result<(), String> {
+    match crate::conversation_subject::read_subject(key)? {
+        crate::conversation_subject::ConversationSubject::Journey(_) => Ok(()),
+        crate::conversation_subject::ConversationSubject::Persona(_) if has_source => Err(PERSONA_HAS_NO_MIRROR_HISTORY.to_string()),
+        crate::conversation_subject::ConversationSubject::Persona(_) => Ok(()),
+    }
+}
+
+/// CV-015.DS-001.TS-3: nothing for a Journey; for a persona, that the Core keeps it. CV-015.DS-002.TS-3:
+/// no desk is made here any more; a desk is set up from the persona's place, and a turn works at it.
+fn prepare_conversation_subject(app: &AppHandle, key: &str) -> Result<(), String> {
+    if let crate::conversation_subject::ConversationSubject::Journey(_) = crate::conversation_subject::read_subject(key)? {
+        return Ok(());
+    }
+    let home = mirror_host_bridge::active_home(app)?;
+    persona_desk::prepare_subject_using(key, |persona| read_persona_for_subject(app, &home, persona))
+}
+
+/// The Core's reading of one persona, for a conversation's subject or its turn's folder.
+fn read_persona_for_subject(app: &AppHandle, home: &crate::mirror_home::MarkedHome, persona: &str) -> Result<Value, String> {
+    let call = persona_admin::persona_read_call(persona)?;
+    mirror_host_bridge::request_for(app, home, "readPersona", json!({ "request": call }))
+        .map_err(persona_desk::describe_unread_persona)
+}
+
 fn provision_mirror_conversation(app: &AppHandle, session_file: &str, journey_id: &str, title: &str) -> Result<String, String> {
     // CV-010.DS-005 slice 2d-2: `ensureConversation` through the Mirror host.
     mirror_host_bridge::ensure_conversation(app, session_file, journey_id, title)
@@ -2040,6 +2144,10 @@ async fn provision_journey_thread(
         validate_thread_runtime_channel(thread)?;
         return Ok(thread.clone());
     }
+    let subject_app = app.clone();
+    let subject_key = journey_id.clone();
+    tauri::async_runtime::spawn_blocking(move || prepare_conversation_subject(&subject_app, &subject_key))
+        .await.map_err(|error| format!("Journey thread provisioning task failed: {}", error))??;
     let operation_path = journey_thread_operation_path(&app, &journey_id)?;
     let requested_pi_id = if operation_path.exists() {
         let operation: Value = serde_json::from_str(&fs::read_to_string(&operation_path)
@@ -2659,9 +2767,12 @@ fn validate_composer_drafts_payload(payload: &str) -> Result<Value, String> {
     let value: Value = serde_json::from_str(payload)
         .map_err(|_| "Composer draft storage is malformed.".to_string())?;
     // CR259: 1.1.0 is 1.0.0 with the messages waiting for a compaction, and only it carries them.
-    let with_queue = value.get("schemaVersion").and_then(Value::as_str) == Some("1.1.0");
+    // CV-015.DS-007: 1.2.0 is 1.1.0 with the persona each waiting queue leaves with.
+    let schema = value.get("schemaVersion").and_then(Value::as_str);
+    let with_personas = schema == Some("1.2.0");
+    let with_queue = schema == Some("1.1.0") || with_personas;
     let object = value.as_object()
-        .filter(|object| object.len() == if with_queue { 4 } else { 3 })
+        .filter(|object| object.len() == if with_personas { 5 } else if with_queue { 4 } else { 3 })
         .ok_or_else(|| "Composer draft storage has an invalid shape.".to_string())?;
     if !(with_queue || object.get("schemaVersion").and_then(Value::as_str) == Some("1.0.0"))
         || object.get("savedAt").and_then(Value::as_str).is_none_or(|saved_at| {
@@ -2690,6 +2801,16 @@ fn validate_composer_drafts_payload(payload: &str) -> Result<Value, String> {
         for (key, items) in queued {
             if !valid_composer_queue(key, items) {
                 return Err("Composer draft storage has an invalid queued message.".to_string());
+            }
+        }
+        if with_personas {
+            let personas = object.get("queuedPersonas").and_then(Value::as_object)
+                .filter(|personas| !personas.is_empty())
+                .ok_or_else(|| "Composer draft storage has an invalid queue persona.".to_string())?;
+            for (key, persona) in personas {
+                if !queued.contains_key(key) || chosen_persona(persona.as_str().map(str::to_string)).ok().flatten().is_none() {
+                    return Err("Composer draft storage has an invalid queue persona.".to_string());
+                }
             }
         }
     }
@@ -2836,7 +2957,7 @@ struct JourneyDocumentationTree {
 
 #[derive(Clone, Serialize, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
-struct JourneyDocumentContent {
+pub(crate) struct JourneyDocumentContent {
     status: String,
     relative_path: String,
     preview_kind: String,
@@ -3078,7 +3199,7 @@ fn unavailable_document_content(
     }
 }
 
-fn read_journey_document_at(journey_root: &Path, relative_path: &str) -> Result<JourneyDocumentContent, String> {
+pub(crate) fn read_journey_document_at(journey_root: &Path, relative_path: &str) -> Result<JourneyDocumentContent, String> {
     let workspace_root = bounded_documentation_root(journey_root)?;
     let safe_relative = validate_document_relative_path(relative_path)?;
     let candidate = workspace_root.join(&safe_relative);
@@ -3420,6 +3541,15 @@ fn registered_journey_root(app: &AppHandle, journey_id: &str) -> Result<PathBuf,
         .ok_or_else(|| "The selected Journey has no configured workspace path.".to_string())
 }
 
+/// CV-015.DS-004.TS-1, revised: where the Field's commands start. A persona's subject key is its Desk, the desk
+/// the Core recorded; any other id is a Journey, its registered folder as before. No path comes from the frontend.
+fn field_root(app: &AppHandle, journey_id: &str) -> Result<PathBuf, String> {
+    if let Some(desk) = persona_desk::persona_desk_root(app, journey_id)? {
+        return Ok(desk);
+    }
+    registered_journey_root(app, journey_id)
+}
+
 const PROJECTION_MANIFEST_MAX_BYTES: u64 = 1024 * 1024;
 
 #[derive(Clone, Serialize, Debug, PartialEq)]
@@ -3513,14 +3643,14 @@ fn list_journey_documentation(
     relative_path: Option<String>,
 ) -> Result<JourneyDocumentationTree, String> {
     let _serialized = crate::native_command_serialization::acquire();
-    let journey_root = registered_journey_root(&app, &journey_id)?;
+    let journey_root = field_root(&app, &journey_id)?;
     list_journey_documentation_at(&journey_root, relative_path.as_deref())
 }
 
 #[tauri::command(async)]
 fn read_journey_document(app: AppHandle, journey_id: String, relative_path: String) -> Result<JourneyDocumentContent, String> {
     let _serialized = crate::native_command_serialization::acquire();
-    let journey_root = registered_journey_root(&app, &journey_id)?;
+    let journey_root = field_root(&app, &journey_id)?;
     read_journey_document_at(&journey_root, &relative_path)
 }
 
@@ -3805,7 +3935,7 @@ fn classify_chat_local_reference(
     path: String,
 ) -> Result<ChatLocalReferenceDisposition, String> {
     let _serialized = crate::native_command_serialization::acquire();
-    let journey_root = match registered_journey_root(&app, &journey_id) {
+    let journey_root = match field_root(&app, &journey_id) {
         Ok(root) => root,
         Err(no_root) => {
             let home_directory = if path.trim().starts_with("~/") { current_user_home_directory()? } else { PathBuf::new() };
@@ -3817,14 +3947,14 @@ fn classify_chat_local_reference(
 
 #[tauri::command]
 fn open_journey_document(app: AppHandle, journey_id: String, relative_path: String) -> Result<(), String> {
-    let journey_root = registered_journey_root(&app, &journey_id)?;
+    let journey_root = field_root(&app, &journey_id)?;
     let (path, _) = resolve_journey_document_file_at(&journey_root, &relative_path)?;
     open_path(&path)
 }
 
 #[tauri::command]
 fn open_journey_folder(app: AppHandle, journey_id: String, relative_path: String) -> Result<(), String> {
-    let journey_root = registered_journey_root(&app, &journey_id)?;
+    let journey_root = field_root(&app, &journey_id)?;
     let path = resolve_journey_folder_at(&journey_root, &relative_path)?;
     open_path(&path)
 }
@@ -3840,7 +3970,7 @@ fn resolve_journey_reveal_target_at(journey_root: &Path, relative_path: &str) ->
 
 #[tauri::command]
 fn reveal_journey_artifact(app: AppHandle, journey_id: String, relative_path: String) -> Result<(), String> {
-    let journey_root = registered_journey_root(&app, &journey_id)?;
+    let journey_root = field_root(&app, &journey_id)?;
     let path = resolve_journey_reveal_target_at(&journey_root, &relative_path)?;
     reveal_path(&path)
 }
@@ -4527,8 +4657,11 @@ fn start_pi_invocation(
     prompt: String,
     config: ProviderConfig,
     run_authority: RunAuthority,
+    // CV-015.DS-007: the persona the person chose for this turn; absent when Mirror chooses.
+    named_persona: Option<String>,
 ) -> Result<(), String> {
     let _serialized = crate::native_command_serialization::acquire();
+    let named_persona = chosen_persona(named_persona)?;
     // CR194: the turn's start, step by step, from the moment this command holds the lock.
     let start_timer = crate::turn_start_timing::TurnStartTimer::start();
     let compaction_in_flight = compaction_state.in_flight.clone();
@@ -4579,6 +4712,7 @@ fn start_pi_invocation(
                     run_authority,
                     authority,
                     start_timer,
+                    named_persona,
                 ))
                 .map(|_| ())
                 .map_err(|error| PiInvocationStartError::Worker(error.to_string()))
@@ -6200,6 +6334,9 @@ fn project_dedicated_user_text_and_envelope(value: &str) -> (String, String) {
     // CV-013.DS-002 slice 3: new prompts carry the Nautilus marker; stored ones keep theirs.
     let envelope = if body.starts_with("[Nautilus Journey authority]") {
         "nautilus"
+    } else if body.starts_with("[Nautilus Persona authority]") {
+        // CV-015.DS-001.TS-4: a persona's conversation carries the app's own envelope.
+        "nautilus"
     } else if body.starts_with("[Mirror Desktop Journey authority]") {
         "mirror_desktop"
     } else if body.starts_with("[Nautilus Harness Journey authority]") {
@@ -6325,6 +6462,16 @@ enum SteeringTargetReadiness {
     Waiting,
     Attached,
     Over,
+}
+
+/// CV-015.DS-007: a persona chosen for a turn is a persona's id (the Core's kebab-case), or the
+/// turn is refused before anything starts; none chosen is Mirror choosing.
+fn chosen_persona(named: Option<String>) -> Result<Option<String>, String> {
+    let Some(named) = named else { return Ok(None) };
+    let well_formed = !named.is_empty()
+        && named.len() <= 128
+        && named.split('-').all(|part| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit()));
+    if well_formed { Ok(Some(named)) } else { Err("The persona chosen for this turn is not a persona's id.".to_string()) }
 }
 
 fn steering_target_readiness(
@@ -8165,6 +8312,12 @@ fn legacy_timestamp_compatibility_item(item: &Value) -> Result<Value, String> {
 fn run_explicit_mirror_append(app: &AppHandle, item: &Value, failures_path: &Path) -> Result<Value, String> {
     // CV-010.DS-005 slice 2d-2: delivered by the Mirror host to the bound 0.3 home. CR163's bound is
     // the supervisor's append deadline (30 s), which kills the host's whole process group.
+    // CV-015.DS-001.TS-8: the subject is read from the key the machinery treats as a Journey id;
+    // a persona's item is sent with `personaId` (schema 1.1.0), a Journey's unchanged.
+    let key = item.get("journeyId").and_then(Value::as_str)
+        .ok_or_else(|| "mirror_append_item_invalid".to_string())?;
+    crate::conversation_subject::read_subject(key)
+        .map_err(|_| "mirror_append_item_invalid".to_string())?;
     run_explicit_mirror_append_using(item, |payload| {
         let home = mirror_host_bridge::active_home(app).map_err(mirror_host::MirrorHostError::HomeNotMarked)?;
         mirror_host_bridge::request_for(app, &home, "appendConversationMessages", json!({"request": payload}))
@@ -8182,10 +8335,21 @@ where
     F: FnOnce(Value) -> Result<Value, mirror_host::MirrorHostError>,
 {
     use mirror_host::MirrorHostError;
-    let payload = json!({
-        "schemaVersion":"1.0.0", "conversationId":item["conversationId"], "journeyId":item["journeyId"],
-        "sourceInterface":item["sourceInterface"], "messages":item["messages"]
-    });
+    // CV-015.DS-001.TS-8: a persona's item is sent with `personaId` and schema 1.1.0 (C2); a
+    // Journey's stays 1.0.0. The key is the subject key the machinery treats as a Journey id.
+    let subject = crate::conversation_subject::read_subject(
+        item.get("journeyId").and_then(Value::as_str).ok_or_else(|| "mirror_append_item_invalid".to_string())?,
+    ).map_err(|_| "mirror_append_item_invalid".to_string())?;
+    let payload = match &subject {
+        crate::conversation_subject::ConversationSubject::Journey(_) => json!({
+            "schemaVersion":"1.0.0", "conversationId":item["conversationId"], "journeyId":item["journeyId"],
+            "sourceInterface":item["sourceInterface"], "messages":item["messages"]
+        }),
+        crate::conversation_subject::ConversationSubject::Persona(persona_id) => json!({
+            "schemaVersion":"1.1.0", "conversationId":item["conversationId"], "personaId":persona_id,
+            "sourceInterface":item["sourceInterface"], "messages":item["messages"]
+        }),
+    };
     let size = serde_json::to_vec(&payload).map_err(|_| "mirror_append_item_invalid".to_string())?.len();
     if size > 262_144 {
         return Err("mirror_append_item_oversized".to_string());
@@ -8225,12 +8389,20 @@ where
         .ok_or_else(|| "mirror_append_invalid_receipt".to_string())?;
     let inserted_count = messages.iter().filter(|message| message.get("state").and_then(Value::as_str) == Some("inserted")).count() as u64;
     let existing_count = messages.iter().filter(|message| message.get("state").and_then(Value::as_str) == Some("existing")).count() as u64;
-    if receipt.get("schemaVersion").and_then(Value::as_str) != Some("1.0.0")
+    let subject_matches = match &subject {
+        crate::conversation_subject::ConversationSubject::Journey(_) => receipt.get("journeyId") == item.get("journeyId"),
+        crate::conversation_subject::ConversationSubject::Persona(persona_id) => receipt.get("personaId").and_then(Value::as_str) == Some(persona_id.as_str()),
+    };
+    let expected_schema = match &subject {
+        crate::conversation_subject::ConversationSubject::Journey(_) => "1.0.0",
+        crate::conversation_subject::ConversationSubject::Persona(_) => "1.1.0",
+    };
+    if receipt.get("schemaVersion").and_then(Value::as_str) != Some(expected_schema)
         || receipt.get("status").and_then(Value::as_str) != Some("accepted")
         || receipt.get("insertedCount").and_then(Value::as_u64) != Some(inserted_count)
         || receipt.get("existingCount").and_then(Value::as_u64) != Some(existing_count)
         || receipt.get("conversationId") != item.get("conversationId")
-        || receipt.get("journeyId") != item.get("journeyId")
+        || !subject_matches
         || messages
             .iter()
             .zip(item["messages"].as_array().unwrap())
@@ -8570,6 +8742,14 @@ fn resolved_journey_workspace(
     profile: &RuntimeChannelProfile,
     ensure: bool,
 ) -> Result<journey_workspace::JourneyWorkspace, String> {
+    // CV-015.DS-001.TS-4: a persona's conversation works at its desk, never in a Journey's folder.
+    // CV-015.DS-002.TS-3: the desk the Core records, read only for a persona; one that is missing is
+    // refused, never made, so a preview and a turn read the same answer.
+    if let Some(desk) = persona_desk::desk_workspace(journey_id, &profile.mirror_home, |persona| {
+        read_persona_for_subject(app, &mirror_host_bridge::active_home(app)?, persona)
+    })? {
+        return Ok(desk);
+    }
     let user_home = app.path().home_dir().map_err(|error| format!("Could not resolve your home folder: {error}"))?;
     let plan_from_cache = |app: &AppHandle| {
         let registered = registered_journey_root(app, journey_id).ok();
@@ -9034,6 +9214,7 @@ fn run_pi_process(
     run_authority: RunAuthority,
     authority: PiProcessEventAuthority,
     start_timer: crate::turn_start_timing::TurnStartTimer,
+    named_persona: Option<String>,
 ) {
     start_timer.mark("worker_start");
     // CR147: the hook cannot be handed the turn's authority — it runs process-wide for
@@ -9073,6 +9254,7 @@ fn run_pi_process(
                 authority,
                 baseline_leaf_entry_id,
                 start_timer,
+                named_persona,
             )
         },
         |report| {
@@ -9245,6 +9427,7 @@ fn run_pi_process_unguarded(
     // turn has one baseline rather than two readings of a file that moves underneath them.
     baseline_leaf_entry_id: Option<String>,
     start_timer: crate::turn_start_timing::TurnStartTimer,
+    named_persona: Option<String>,
 ) {
     if let Err(error) = transition_running_journal(&app, &authority) {
         fail_pi_process_before_completion(
@@ -9342,7 +9525,7 @@ fn run_pi_process_unguarded(
     let _context_guard = if mirror_mediated {
         let typed = doorman_prompt(&prompt);
         let (context, guard) =
-            mirror_context::prepare_turn(&app, &run_authority.pi_session_file, &typed, &run_authority.journey_id);
+            mirror_context::prepare_turn(&app, &run_authority.pi_session_file, &typed, &run_authority.journey_id, named_persona.as_deref());
         start_timer.mark("mirror_context");
         if let Some(note) = context.note {
             emit(&app, &authority, PiProcessEventKind::Stderr, note);
@@ -11449,7 +11632,7 @@ fn reveal_path(path: &Path) -> Result<(), String> {
         .map_err(|error| format!("Could not reveal the selected Artifact: {}", error))
 }
 
-fn open_path(path: &PathBuf) -> Result<(), String> {
+pub(crate) fn open_path(path: &PathBuf) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     let mut command = {
         let mut command = Command::new("open");
@@ -11663,10 +11846,22 @@ fn main() {
             persona_admin::preview_persona_deletion,
             persona_admin::delete_persona,
             persona_admin::read_persona,
+            persona_briefing::read_persona_briefing,
+            persona_briefing::write_persona_briefing,
+            persona_desk::plan_persona_desk,
+            persona_desk::persona_desk_state,
+            persona_desk::set_up_persona_desk,
+            persona_desk::read_persona_journal,
             persona_admin::update_persona,
             journey_briefing::read_journey_briefing,
             journey_briefing::write_journey_briefing,
             journey_memory::list_journey_memories,
+            journey_memory::list_persona_memories,
+            persona_carry_state::load_persona_carries,
+            persona_carry_state::save_persona_carries,
+            persona_choice_state::load_persona_choices,
+            persona_choice_state::save_persona_choices,
+            check_carried_source,
             save_dedicated_journey_conversation,
             load_dedicated_journey_conversation,
             load_dedicated_journey_conversation_metadata,
@@ -15996,6 +16191,20 @@ mod tests {
         assert_eq!(project_dedicated_user_text_and_envelope(harness), ("Olá".to_string(), "nautilus_harness".to_string()));
     }
 
+    /// CV-015.DS-001.TS-4: a persona's envelope is the app's own, so the person's words are found
+    /// after it, shown, and given to the doorman, as after a Journey's.
+    #[test]
+    fn reads_the_persona_envelope_as_the_apps_own() {
+        let persona = "[Nautilus Persona authority]\nThis conversation is with the persona: estrategista\n\nUser request:\nOlá";
+        assert_eq!(project_dedicated_user_text_and_envelope(persona), ("Olá".to_string(), "nautilus".to_string()));
+        assert_eq!(doorman_prompt(persona), "Olá");
+        let files = format!("[Nautilus Persona authority]\nx\n\nUser request:\nVeja{}```json\n[]\n```", super::FILE_REFERENCES_MARKER);
+        assert_eq!(project_dedicated_user_text_and_envelope(&files), ("Veja".to_string(), "nautilus".to_string()));
+        let other = "[Someone Persona authority]\nx\n\nUser request:\nOlá";
+        assert_eq!(project_dedicated_user_text_and_envelope(other).1, "raw", "only the app's own header");
+    }
+
+
     #[test]
     fn a_turn_of_files_alone_gives_the_doorman_the_file_names() {
         // CR253: the Core refuses an empty prompt, so a turn of files alone ran with no Mirror
@@ -17283,6 +17492,26 @@ mod tests {
         assert!(validate_composer_drafts_payload("{bad-json").is_err());
     }
 
+    // CV-015.DS-007.US-1: 1.2.0 is 1.1.0 with the persona each waiting queue leaves with (D5).
+    #[test]
+    fn validates_the_persona_a_waiting_queue_leaves_with() {
+        let with_personas = |schema: &str, personas: Value| json!({
+            "schemaVersion": schema,
+            "drafts": {},
+            "queued": {"journey-a": ["a"]},
+            "queuedPersonas": personas,
+            "savedAt": "2026-12-23T12:00:00Z"
+        }).to_string();
+        assert!(validate_composer_drafts_payload(&with_personas("1.2.0", json!({"journey-a": "strategist"}))).is_ok());
+        assert!(validate_composer_drafts_payload(&with_personas("1.1.0", json!({"journey-a": "strategist"}))).is_err());
+        assert!(validate_composer_drafts_payload(&with_personas("1.2.0", json!({}))).is_err());
+        assert!(validate_composer_drafts_payload(&with_personas("1.2.0", json!({"journey-b": "strategist"}))).is_err());
+        assert!(validate_composer_drafts_payload(&with_personas("1.2.0", json!({"journey-a": "Strategist"}))).is_err());
+        assert!(validate_composer_drafts_payload(&with_personas("1.2.0", json!({"journey-a": 3}))).is_err());
+        let without = json!({"schemaVersion": "1.2.0", "drafts": {}, "queued": {"journey-a": ["a"]}, "savedAt": "2026-12-23T12:00:00Z"}).to_string();
+        assert!(validate_composer_drafts_payload(&without).is_err());
+    }
+
     // CR259: messages waiting for a compaction ride in the draft store, and only 1.1.0 carries them.
     #[test]
     fn validates_the_compaction_queue_beside_the_drafts() {
@@ -17571,6 +17800,257 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
             &answer(r#"{"schemaVersion":"1.0.0","status":"rejected","reason":"../Bad Reason","message":"m"}"#),
             Duration::from_secs(10));
         assert_eq!(append_through(&mut host, &failures_at(&directory)).unwrap_err(), "mirror_append_rejected");
+    }
+
+    /// CV-015.DS-001.TS-3: a persona's subject is prepared before anything of its conversation is
+    /// reserved or made, so a refusal leaves no operation, no Pi session and no Mirror Conversation.
+    #[test]
+    fn a_persona_thread_is_prepared_before_anything_is_reserved_or_made() {
+        let source = include_str!("main.rs");
+        let body = |signature: &str| {
+            let start = source.find(signature).unwrap();
+            let end = start + source[start..].find("\n}\n").unwrap();
+            &source[start..end]
+        };
+        let provision = body("async fn provision_journey_thread(");
+        let prepared = provision.find("prepare_conversation_subject(").expect("provision prepares the subject");
+        for later in ["fs::write(&operation_path", "provision_pi_session(", "provision_mirror_conversation("] {
+            assert!(prepared < provision.find(later).unwrap(), "{later} before the subject is prepared");
+        }
+        assert!(provision.find("if path.exists()").unwrap() < prepared, "a ready thread is resumed as it is");
+
+        // CV-015.DS-005.US-1: a persona's specific conversation is created as a Journey's is, its subject prepared
+        // (the Core keeps the persona) and a handoff refused before anything is reserved or made.
+        let create = body("async fn create_desktop_conversation(");
+        let refused = create.find("refuse_persona_handoff(").expect("create refuses a persona's handoff");
+        let prepared = create.find("prepare_conversation_subject(&app, &journey_id)").expect("create prepares the subject");
+        for later in ["run_mirror_conversation_catalog(", "state.active.lock()", "write_desktop_conversation_creation(", "provision_pi_session("] {
+            assert!(refused < create.find(later).unwrap(), "{later} before a persona's handoff is refused");
+            assert!(prepared < create.find(later).unwrap(), "{later} before the subject is prepared");
+        }
+    }
+
+    /// CV-015.DS-002.TS-6, written before the desk: a Journey's conversation is settled as a Journey
+    /// before the bound home is asked for or any persona is read, and its turn's folder is planned
+    /// from the registry after the persona branch, as before.
+    #[test]
+    fn a_journey_subject_is_settled_before_any_persona_or_desk_is_asked_for() {
+        let source = include_str!("main.rs");
+        let body = |signature: &str| {
+            let start = source.find(signature).unwrap();
+            let end = start + source[start..].find("\n}\n").unwrap();
+            &source[start..end]
+        };
+        let prepare = body("fn prepare_conversation_subject(");
+        let journey = prepare.find("ConversationSubject::Journey(_)").expect("a Journey is recognised");
+        assert!(journey < prepare.find("return Ok(").unwrap(), "{prepare}");
+        assert!(prepare.find("return Ok(").unwrap() < prepare.find("active_home(").unwrap(), "{prepare}");
+
+        let resolve = body("fn resolved_journey_workspace(");
+        let persona = resolve.find("persona_desk::desk_workspace(").expect("the persona branch");
+        let registry = resolve.find("registered_journey_root(app, journey_id)").expect("a Journey's folder from the registry");
+        assert!(persona < registry, "{resolve}");
+        assert!(resolve.contains("journey_workspace::resolve_journey_workspace(journey_id, registered.as_deref(), &profile.mirror_home, &user_home)"), "{resolve}");
+    }
+
+    /// CV-015.DS-004.TS-1, revised: the Field's commands start from `field_root`, which answers a persona's
+    /// recorded desk before a Journey's registered folder; the Canvas and the projections stay a Journey's.
+    #[test]
+    fn the_fields_commands_start_from_the_desk_for_a_persona_and_the_registry_for_a_journey() {
+        let source = include_str!("main.rs");
+        let production = &source[..source.find("#[cfg(test)]").unwrap()];
+        let body = |signature: &str| {
+            let start = production.find(signature).unwrap_or_else(|| panic!("{signature}"));
+            let end = start + production[start..].find("\n}\n").unwrap();
+            &production[start..end]
+        };
+        let root = body("fn field_root(");
+        let persona = root.find("persona_desk::persona_desk_root(app, journey_id)").expect("the persona's desk");
+        let registry = root.find("registered_journey_root(app, journey_id)").expect("a Journey's folder");
+        assert!(persona < registry, "{root}");
+        for command in ["fn list_journey_documentation(", "fn read_journey_document(", "fn classify_chat_local_reference(",
+            "fn open_journey_document(", "fn open_journey_folder(", "fn reveal_journey_artifact("] {
+            let command = body(command);
+            assert!(command.contains("field_root(&app, &journey_id)") && !command.contains("registered_journey_root("), "{command}");
+        }
+        for journey_only in ["fn read_journey_canvas(", "async fn load_journey_projections("] {
+            assert!(body(journey_only).contains("registered_journey_root(&app, &journey_id)"), "{journey_only}");
+        }
+    }
+
+    /// CV-015.DS-005.TS-3, written before any change: a Journey's handoff from its Mirror history checks
+    /// its source with the Journey's catalog inspect, under the Journey's own key, before anything is reserved.
+    #[test]
+    fn a_journeys_handoff_is_checked_in_its_own_catalog_before_anything_is_reserved() {
+        let source = include_str!("main.rs");
+        let production = &source[..source.find("#[cfg(test)]").unwrap()];
+        let start = production.find("async fn create_desktop_conversation(").unwrap();
+        let create = &production[start..start + production[start..].find("\n}\n").unwrap()];
+        // Whitespace collapsed, so the pin holds the call and its order, not its indentation.
+        let create = create.split_whitespace().collect::<Vec<_>>().join(" ");
+        let inspected = create.find("run_mirror_conversation_catalog( &app, \"inspect\", &journey_id, &[\"--conversation-id\", source_id],")
+            .expect("a Journey's source is inspected under its key");
+        assert!(inspected < create.find("state.active.lock()").unwrap(), "{create}");
+        assert!(inspected < create.find("write_desktop_conversation_creation(").unwrap(), "{create}");
+    }
+
+    /// CV-015.DS-005.US-2: a carried thread's source is checked against the persona's own thread and catalog
+    /// and against the Core's holder, before anything is reserved; and a persona's own conversation, once made
+    /// or reset, is checked by its holder, never through a Journey's catalog.
+    #[test]
+    fn a_carried_source_and_a_personas_own_conversation_are_checked_by_their_holder() {
+        let source = include_str!("main.rs");
+        let production = &source[..source.find("#[cfg(test)]").unwrap()];
+        let body = |signature: &str| {
+            let start = production.find(signature).unwrap_or_else(|| panic!("{signature}"));
+            production[start..start + production[start..].find("\n}\n").unwrap()].split_whitespace().collect::<Vec<_>>().join(" ")
+        };
+        let create = body("async fn create_desktop_conversation(");
+        let checked = create.find("check_persona_source(&app, persona_id, source_id)?").expect("a carried source is checked");
+        assert!(checked < create.find("state.active.lock()").unwrap(), "{create}");
+        let check = body("fn check_persona_source(");
+        let named = check.find("persona_conversation_mirror_ids(app, &key)?").expect("the persona's own conversations");
+        let held = check.find("mirror_host_bridge::inspect_held_conversation(app, persona_id, mirror_id)").expect("the Core's holder");
+        assert!(named < held, "{check}");
+        let verify = body("fn verify_subject_mirror_conversation(");
+        assert!(verify.contains("mirror_host_bridge::inspect_held_conversation(app, &persona_id, mirror_id)"), "{verify}");
+        assert!(verify.contains("run_mirror_conversation_catalog(app, \"inspect\", key, &[\"--conversation-id\", mirror_id])"), "{verify}");
+        for caller in ["fn validate_provisioned_desktop_conversation_creation(", "fn recover_pending_desktop_conversation_reset(", "async fn restart_desktop_conversation("] {
+            let caller = body(caller);
+            assert!(caller.contains("verify_subject_mirror_conversation("), "{caller}");
+            assert!(!caller.contains("run_mirror_conversation_catalog("), "{caller}");
+        }
+    }
+
+    #[test]
+    fn a_personas_own_mirror_conversations_are_its_threads_and_its_catalogs_generations() {
+        let thread = json!({"schemaVersion": "1.0.0", "thread": {"generations": [{"mirrorConversationId": "mirror-root-1"}, {"mirrorConversationId": "mirror-root-2"}]}});
+        let catalog = json!({"entries": [{"authority": {"generations": [{"mirrorConversationId": "mirror-specific-1"}]}}]});
+        let ids = mirror_ids_of(Some(&thread), &catalog);
+        for id in ["mirror-root-1", "mirror-root-2", "mirror-specific-1"] {
+            assert!(ids.contains(id), "{id}");
+        }
+        assert_eq!(ids.len(), 3);
+        assert_eq!(mirror_ids_of(None, &json!({"entries": []})).len(), 0);
+    }
+
+    /// CV-015.DS-005.US-1 lifts DS-001's fence for creation (D2): a persona may have specific conversations. What
+    /// stays refused is preparing one from Mirror history, which a persona does not have (D4).
+    #[test]
+    fn a_persona_has_specific_conversations_but_none_prepared_from_mirror_history() {
+        let key = crate::conversation_subject::persona_subject_key("estrategista").unwrap();
+        assert_eq!(refuse_persona_handoff(&key, false), Ok(()));
+        assert_eq!(refuse_persona_handoff(&key, true), Err(PERSONA_HAS_NO_MIRROR_HISTORY.to_string()));
+        assert_eq!(refuse_persona_handoff("mirror-desktop", true), Ok(()));
+        assert_eq!(refuse_persona_handoff("mirror-desktop", false), Ok(()));
+        assert!(refuse_persona_handoff(crate::conversation_subject::PERSONA_SUBJECT_PREFIX, false).is_err());
+    }
+
+    /// CV-015.DS-005.US-1: a title is unique among a persona's conversations in its catalog alone; the Journey's
+    /// Mirror catalog is never asked about a persona key (D4), and a Journey's still is.
+    #[test]
+    fn a_persona_title_is_checked_in_its_catalog_and_a_journeys_also_in_its_mirror_history() {
+        let source = include_str!("main.rs");
+        let start = source.find("fn ensure_unique_associated_conversation_title(").unwrap();
+        let check = &source[start..start + source[start..].find("\n}\n").unwrap()];
+        let desktop = check.find("ensure_unique_desktop_conversation_title(").unwrap();
+        let persona = check.find("ConversationSubject::Persona(_)").expect("a persona is recognised");
+        let mirror = check.find("run_mirror_conversation_catalog(app, \"catalog\", journey_id").unwrap();
+        assert!(desktop < persona && persona < mirror, "{check}");
+    }
+
+    /// The same files and schemas as a Journey's, under the persona's key.
+    #[test]
+    fn a_persona_thread_and_catalog_live_where_a_journeys_do_under_its_key() {
+        let key = crate::conversation_subject::persona_subject_key("estrategista").unwrap();
+        let root = Path::new("/state");
+        assert_eq!(journey_thread_path_at(root, &key).unwrap(), root.join("journey-threads").join(format!("{key}.json")));
+        assert_eq!(sanitize_journey_id(&key).unwrap(), key);
+    }
+
+    /// CV-015.DS-001.TS-8: a persona's turn is appended with `personaId` and schema 1.1.0, and its
+    /// receipt names the persona; a Journey's is sent as before.
+    #[test]
+    fn an_append_is_sent_with_the_subject_the_key_reads_as() {
+        let key = crate::conversation_subject::persona_subject_key("estrategista").unwrap();
+        let mut persona_item = item();
+        persona_item["journeyId"] = json!(key);
+        let mut sent = None;
+        let receipt = run_explicit_mirror_append_using(&persona_item, |payload| {
+            sent = Some(payload);
+            Ok(json!({"schemaVersion":"1.1.0", "status": "accepted", "personaId": "estrategista",
+                "conversationId": "mirror-one", "insertedCount": 2, "existingCount": 0,
+                "messages":[
+                    {"id":"user-2026-10-22T13:34:35.721Z","state":"inserted"},
+                    {"id":"assistant-2026-10-22T13:34:35.721Z","state":"inserted"}
+                ]}))
+        }, &failures_at(&scratch("persona-append"))).unwrap();
+        let sent = sent.unwrap();
+        assert_eq!(sent["schemaVersion"], "1.1.0");
+        assert_eq!(sent["personaId"], "estrategista");
+        assert!(sent.get("journeyId").is_none(), "a persona is never sent as a Journey");
+        assert_eq!(sent["messages"], persona_item["messages"]);
+        assert_eq!(receipt["personaId"], "estrategista");
+
+        // A Journey's item is unchanged.
+        let mut journey_sent = None;
+        let journey_receipt = run_explicit_mirror_append_using(&item(), |payload| {
+            journey_sent = Some(payload);
+            Ok(json!({"schemaVersion":"1.0.0", "status": "accepted", "journeyId": "journey-one",
+                "conversationId": "mirror-one", "insertedCount": 2, "existingCount": 0,
+                "messages":[
+                    {"id":"user-2026-10-22T13:34:35.721Z","state":"inserted"},
+                    {"id":"assistant-2026-10-22T13:34:35.721Z","state":"inserted"}
+                ]}))
+        }, &failures_at(&scratch("journey-append"))).unwrap();
+        assert_eq!(journey_sent.unwrap()["journeyId"], "journey-one");
+        assert_eq!(journey_receipt["journeyId"], "journey-one");
+    }
+
+    /// CV-015.DS-001.TS-5: a receipt that names another subject, or another Conversation, is not
+    /// this turn's, however accepted it says it is.
+    #[test]
+    fn a_receipt_for_another_subject_or_conversation_is_refused_as_invalid() {
+        let directory = scratch("another-subject");
+        let accepted: Value = serde_json::from_str(&json!({
+            "schemaVersion":"1.0.0", "status":"accepted", "insertedCount":2, "existingCount":0,
+            "conversationId":"mirror-one", "journeyId":"journey-one",
+            "messages":[
+                {"id":"user-2026-10-22T13:34:35.721Z","state":"inserted"},
+                {"id":"assistant-2026-10-22T13:34:35.721Z","state":"inserted"}
+            ]
+        }).to_string()).unwrap();
+        let answering = |receipt: Value| {
+            run_explicit_mirror_append_using(&item(), |_| Ok(receipt), &failures_at(&directory))
+        };
+        assert_eq!(answering(accepted.clone()).unwrap()["status"], "accepted");
+        for (field, other) in [("journeyId", json!("journey-two")), ("journeyId", Value::Null), ("conversationId", json!("mirror-two"))] {
+            let mut receipt = accepted.clone();
+            receipt[field] = other;
+            assert_eq!(answering(receipt).unwrap_err(), "mirror_append_invalid_receipt", "{field}");
+        }
+
+        // A persona's receipt must name the persona and carry schema 1.1.0.
+        let key = crate::conversation_subject::persona_subject_key("estrategista").unwrap();
+        let mut persona_item = item();
+        persona_item["journeyId"] = json!(key);
+        let persona_accepted: Value = serde_json::from_str(&json!({
+            "schemaVersion":"1.1.0", "status":"accepted", "insertedCount":2, "existingCount":0,
+            "conversationId":"mirror-one", "personaId":"estrategista",
+            "messages":[
+                {"id":"user-2026-10-22T13:34:35.721Z","state":"inserted"},
+                {"id":"assistant-2026-10-22T13:34:35.721Z","state":"inserted"}
+            ]
+        }).to_string()).unwrap();
+        let answering_persona = |receipt: Value| {
+            run_explicit_mirror_append_using(&persona_item, |_| Ok(receipt), &failures_at(&directory))
+        };
+        assert_eq!(answering_persona(persona_accepted.clone()).unwrap()["personaId"], "estrategista");
+        for (field, other) in [("personaId", json!("coach")), ("personaId", Value::Null), ("schemaVersion", json!("1.0.0"))] {
+            let mut receipt = persona_accepted.clone();
+            receipt[field] = other;
+            assert_eq!(answering_persona(receipt).unwrap_err(), "mirror_append_invalid_receipt", "{field}");
+        }
     }
 
     #[cfg(unix)]
@@ -17869,6 +18349,16 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         // The helper must not take the command guard: the turn path calls it off a command.
         assert!(!payload.contains("native_command_serialization::acquire()"), "{payload}");
         assert!(command.contains("native_command_serialization::acquire()"), "{command}");
+    }
+
+    /// CV-015.DS-001.TS-4: a persona's turn works at its desk; a Journey's folder is decided as before.
+    #[test]
+    fn a_persona_turn_works_at_its_desk_and_a_journey_turn_as_before() {
+        let source = production_source();
+        let resolve = body_of(&source, "fn resolved_journey_workspace(");
+        let desk = resolve.find("persona_desk::desk_workspace(").expect("a persona's folder is its desk");
+        assert!(desk < resolve.find("journey_workspace::plan_journey_workspace(").unwrap(), "{resolve}");
+        assert!(resolve.contains("persona_desk::desk_workspace(journey_id, &profile.mirror_home, |persona|"), "{resolve}");
     }
 
     #[test]
@@ -18351,5 +18841,62 @@ mod cr363_conversation_deletion_tests {
         let recover = &production[start..start + production[start..].find("\n}\n").unwrap()];
         assert!(recover.contains("mirror_host_bridge::delete_conversation("));
         assert!(!recover.contains("run_mirror_conversation_catalog("));
+    }
+}
+
+/// CV-015.DS-007.TS-3: written before any change, green on the code as it stands. A Journey's turn
+/// asks the doorman in one place, with what the person typed; a steer goes into the turn already
+/// answering and never asks it. Choosing who answers builds on both.
+#[cfg(test)]
+mod cv015_ds007_turn_request_tests {
+    fn production_lines() -> Vec<&'static str> {
+        let source = include_str!("main.rs");
+        let tests_start = source.find("#[cfg(test)]\nmod close_without_quitting_tests").expect("test modules located");
+        source[..tests_start].lines().filter(|line| !line.trim_start().starts_with("//")).collect()
+    }
+
+    fn body_of(lines: &[&str], signature: &str) -> String {
+        let start = lines.iter().position(|line| line.contains(signature)).unwrap_or_else(|| panic!("{signature} not found"));
+        let end = start + lines[start..].iter().position(|line| *line == "}").expect("function end");
+        lines[start..=end].join("\n")
+    }
+
+    #[test]
+    fn a_journey_turn_asks_the_doorman_once_with_what_was_typed() {
+        let lines = production_lines();
+        let asks = lines.iter().filter(|line| line.contains("mirror_context::prepare_turn(")).count();
+        assert_eq!(asks, 1, "one turn path asks for the Mirror context");
+        let turn = body_of(&lines, concat!("fn run_pi_process", "_unguarded("));
+        assert!(turn.contains("let typed = doorman_prompt(&prompt);"), "{turn}");
+        // US-1 added the persona chosen; with none chosen, `context_request` sends today's request,
+        // which `mirror_context`'s tests pin byte for byte.
+        assert!(turn.contains("mirror_context::prepare_turn(&app, &run_authority.pi_session_file, &typed, &run_authority.journey_id, named_persona.as_deref())"), "{turn}");
+    }
+
+    /// CV-015.DS-007.US-1: the persona chosen for a turn reaches the turn only as a persona's id.
+    #[test]
+    fn a_chosen_persona_is_a_persona_id_or_nothing() {
+        assert_eq!(super::chosen_persona(None), Ok(None));
+        assert_eq!(super::chosen_persona(Some("strategist".to_string())), Ok(Some("strategist".to_string())));
+        assert_eq!(super::chosen_persona(Some("ai-engineer".to_string())), Ok(Some("ai-engineer".to_string())));
+        for bad in ["", "Strategist", "a--b", "../x", "a b", &"x".repeat(129)] {
+            assert!(super::chosen_persona(Some(bad.to_string())).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn the_turn_command_carries_the_chosen_persona_to_the_doorman() {
+        let lines = production_lines();
+        let start = body_of(&lines, "fn start_pi_invocation(");
+        assert!(start.contains("named_persona: Option<String>,"), "{start}");
+        assert!(start.contains("let named_persona = chosen_persona(named_persona)?;"), "{start}");
+    }
+
+    #[test]
+    fn a_steer_never_asks_the_doorman() {
+        let lines = production_lines();
+        let steer = body_of(&lines, "fn steer_pi_invocation(");
+        assert!(!steer.contains("mirror_context::"), "{steer}");
+        assert!(!steer.contains("deliverMirrorContext"), "{steer}");
     }
 }

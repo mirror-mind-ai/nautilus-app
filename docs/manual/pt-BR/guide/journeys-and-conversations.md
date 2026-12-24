@@ -1,5 +1,5 @@
 ---
-source: 1e322ffc77a34875af71df839f9bca4041e3bb21681c28b559787e0eca91bec6
+source: 844450bdbcfaac28a9e861be2418453afdfec180bc42cc53b29602224f1f0f70
 ---
 
 [English](../../guide/journeys-and-conversations.md) · Português
@@ -32,7 +32,7 @@ Quando você inicia uma compactação à mão, a barra lateral vai para o Activi
 
 ## Por que o título da conversa aparece como manchete da Journey?
 
-Desde a alpha.38, quando uma conversa está aberta e tem mensagens, o título dela é a manchete do cabeçalho da Journey ativa, a linha mais forte da tela, com o status do agente ao lado. O nome da Journey, com a sua pasta, desce para uma linha pequena acima dele, e você continua vendo em que Journey está. Com a conversa própria da Journey aberta, ou uma conversa ainda sem mensagens, o nome da Journey é a manchete, como antes.
+Desde a alpha.38, quando uma conversa está aberta, mesmo antes de ter qualquer mensagem, o título dela é a manchete do cabeçalho da Journey ativa, a linha mais forte da tela, com o status do agente ao lado. O nome da Journey, com a sua pasta, desce para uma linha pequena acima dele, e você continua vendo em que Journey está. Com a conversa própria da Journey aberta, o nome da Journey é a manchete, como antes.
 
 ## O Nautilus lembra onde eu estava em cada Journey?
 

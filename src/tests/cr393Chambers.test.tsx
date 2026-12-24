@@ -92,9 +92,10 @@ describe("CR393 Settings › Chambers", () => {
     expect(appSource).toContain("<ChambersSettings value={chambers} onChange={setChambers} />");
   });
 
-  it("offers one switch for the whole Journey Chamber and names its views, with no switch per view", () => {
+  // CV-015.DS-004.US-4: the chamber is named for what it holds in every place, the Field Chamber.
+  it("offers one switch for the whole Field Chamber and names its views, with no switch per view", () => {
     const html = renderToStaticMarkup(<ChambersSettings value={withChamberOn(DEFAULT_APP_CHAMBERS, "journey", true)} onChange={() => undefined} />);
-    expect(html).toContain("<h3>Journey Chamber</h3>");
+    expect(html).toContain("<h3>Field Chamber</h3>");
     expect(html).toMatch(/Field[\s\S]*Canvas[\s\S]*Memory[\s\S]*Briefing/);
     expect(html.match(/aria-pressed=/g)).toHaveLength(1);
     expect(html).toContain('aria-pressed="true"');

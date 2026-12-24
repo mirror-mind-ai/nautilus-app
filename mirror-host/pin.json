@@ -26,11 +26,9 @@
     "package": "mirror-mind",
     "version": "0.45.0-next.1",
     "repository": "https://github.com/mirror-mind-ai/mirror",
-    "release": "v0.45.0-next.1",
-    "commit": "e0cf10c67c026638c481a816662cafc107b03fa7",
-    "tarball": "vendor/mirror-host/mirror-mind-0.45.0-next.1.tgz",
-    "sha256": "3c7fb83c6826413b4d88f0619a0659256e41a3a2010a2357e1b1a7ff22afd1c9",
-    "integrity": "sha512-Lr/nWONwQv8LJ+GpDu9Ge9XWUYXtbfATbF97w6ImdpraHnMdcH6dcDv547/Bp3gQyO5VNY7JM8d+I2VQQ7cD7g==",
+    "commit": "12d1841720e2e628ec401464044caa90f464a03a",
+    "tarball": "vendor/mirror-host/mirror-mind-0.45.0-next.1-12d18417.tgz",
+    "sha256": "18893e01a64877290a0715d5ecd13a5f4192dc72376f9809467233843dcb8242",
     "desktopApiVersion": 1,
     "dependencies": {
       "yaml": {
@@ -38,7 +36,8 @@
         "tarball": "vendor/mirror-host/yaml-2.9.0.tgz",
         "integrity": "sha512-2AvhNX3mb8zd6Zy7INTtSpl1F15HW6Wnqj0srWlkKLcpYl/gMIMJiyuGq2KeI2YFxUPjdlB+3Lc10seMLtL4cA=="
       }
-    }
+    },
+    "branch": "rs016-named-persona"
   },
   "pi": {
     "package": "@earendil-works/pi-coding-agent",

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CV-015.DS-007 mockup: choose who answers</title>
+<!-- A static mockup, not product code. Colours follow the app's dark tokens (src/styles/app.css), as the earlier DS
+     mockups do. Proposed with DS-007's plan on 2026-12-23. The composer's footer is simplified: only the parts that move are drawn. -->
+<style>
+  :root { font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif; color-scheme: dark;
+    --text: #e6edf0; --muted: #9aa8ad; --faint: #6d7f85; --border: rgba(255,255,255,.12); --accent: #85dfd2; --persona: #c9a0f2; }
+  body { margin: 0; background: #060808; color: var(--text); padding: 22px; }
+  h1 { font-size: 15px; margin: 0 0 4px; } .lede { color: var(--muted); margin: 0 0 18px; max-width: 1000px; }
+  .frames { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .frame { width: 460px; }
+  .caption { font: 600 11px/1.4 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+  .caption small { display: block; text-transform: none; letter-spacing: 0; color: var(--muted); font: 12px/1.4 ui-sans-serif, system-ui; margin-top: 3px; }
+  .composer { position: relative; background: rgba(13,16,17,.96); border: 1px solid var(--border); border-radius: 14px; padding: 12px; box-sizing: border-box; }
+  .draft { min-height: 54px; color: var(--muted); }
+  .draft .typed { color: var(--text); }
+  .token { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-radius: 6px; background: rgba(193,138,240,.18); color: var(--persona); }
+  .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; color: var(--faint); font-size: 11.5px; }
+  .actions { display: flex; gap: 6px; align-items: center; }
+  .icon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--muted); }
+  .icon.send { background: rgba(133,223,210,.18); color: var(--accent); }
+  .who { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--faint); border: 1px dashed rgba(255,255,255,.22); }
+  .who.open { border-style: solid; border-color: var(--persona); color: var(--persona); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 3px; border-radius: 14px; background: rgba(193,138,240,.14); box-shadow: inset 0 0 0 1px rgba(193,138,240,.45); color: var(--text); }
+  .chip .av { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(193,138,240,.25); color: var(--persona); font-size: 12px; }
+  .chip .x { color: var(--muted); padding: 0 2px; }
+  .pop { position: absolute; bottom: 52px; right: 70px; width: 270px; background: #0f1314; border: 1px solid var(--border); border-radius: 12px; padding: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+  .pop.caret { left: 60px; right: auto; bottom: 74px; }
+  .search { border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; color: var(--faint); margin-bottom: 6px; }
+  .opt { display: grid; grid-template-columns: 24px 1fr 14px; gap: 8px; align-items: center; padding: 5px 6px; border-radius: 8px; }
+  .opt.on { background: rgba(193,138,240,.1); }
+  .opt b { font-weight: 600; display: block; } .opt small { color: var(--faint); display: block; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .opt .av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(193,138,240,.2); color: var(--persona); font-size: 12px; }
+  .opt .av.m { background: rgba(133,223,210,.14); color: var(--accent); }
+  .sep { border-top: 1px solid var(--border); margin: 6px 0; }
+  .note { color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+  .sign { color: var(--persona); font-size: 12px; margin-top: 6px; }
+  .space { height: 230px; }
+</style>
+</head>
+<body>
+<h1>CV-015.DS-007 · Choose who answers</h1>
+<p class="lede">What changes is the composer of a Journey's conversation. A button before 📎 says who answers: Mirror, or a persona the person
+fixed for the conversation, with a × to give the choice back. An @ names a persona for one message. In a persona's own place nothing changes.</p>
+<div class="frames">
+
+<div class="frame">
+  <p class="caption">A · Mirror chooses<small>The button is the ◇, muted. Its title says the last turn's persona, when there was one.</small></p>
+  <div class="composer">
+    <div class="draft">Message this Journey</div>
+    <div class="footer"><span>◌ Mirror · 34% · GPT-5.5</span>
+      <span class="actions"><span class="who" title="Who answers: Mirror chooses&#10;Last turn: AI Engineer">◇</span><span class="icon">📎</span><span class="icon">🎙</span><span class="icon send">↑</span></span></div>
+  </div>
+</div>
+
+<div class="frame">
+  <p class="caption">B · The list<small>Mirror chooses, Keep the last turn's persona, then every persona in the Personas tab's order.</small></p>
+  <div class="space"></div>
+  <div class="composer">
+    <div class="pop">
+      <div class="search">Search personas</div>
+      <div class="opt on"><span class="av m">◌</span><span><b>Mirror chooses</b></span><span>✓</span></div>
+      <div class="opt"><span class="av">◇</span><span><b>Keep AI Engineer</b><small>answered the last turn</small></span><span></span></div>
+      <div class="sep"></div>
+      <div class="opt"><span class="av">◇</span><span><b>Coach</b><small>Practice, rhythm and the week</small></span><span></span></div>
+      <div class="opt"><span class="av">◇</span><span><b>Strategist</b><small>Fronts, priorities and the horizon</small></span><span></span></div>
+      <div class="opt"><span class="av">◇</span><span><b>Writer</b><small>Texts in the author's voice</small></span><span></span></div>
+    </div>
+    <div class="draft">Message this Journey</div>
+    <div class="footer"><span>◌ Mirror · 34% · GPT-5.5</span>
+      <span class="actions"><span class="who open">◇</span><span class="icon">📎</span><span class="icon">🎙</span><span class="icon send">↑</span></span></div>
+  </div>
+</div>
+
+<div class="frame">
+  <p class="caption">C · A persona fixed<small>The chip holds for this conversation, after a relaunch too. × lets Mirror choose again.</small></p>
+  <div class="composer">
+    <div class="draft">Message this Journey</div>
+    <div class="footer"><span>◌ Mirror · 34% · GPT-5.5</span>
+      <span class="actions"><span class="chip" title="Strategist answers in this conversation"><span class="av">◇</span>Strategist<span class="x" title="Let Mirror choose">×</span></span><span class="icon">📎</span><span class="icon">🎙</span><span class="icon send">↑</span></span></div>
+  </div>
+  <p class="sign">Each answer is signed as today: ◇ strategist</p>
+</div>
+
+<div class="frame">
+  <p class="caption">D · An @ for one message<small>@ opens the list at the caret; the token is resolved. The button stays as it was.</small></p>
+  <div class="space"></div>
+  <div class="composer">
+    <div class="pop caret">
+      <div class="search">@co</div>
+      <div class="opt on"><span class="av">◇</span><span><b>Coach</b><small>coach</small></span><span></span></div>
+    </div>
+    <div class="draft"><span class="token" title="Coach answers this message">◇ Coach</span> <span class="typed">what do you think of this?</span></div>
+    <div class="footer"><span>◌ Mirror · 34% · GPT-5.5</span>
+      <span class="actions"><span class="chip"><span class="av">◇</span>Strategist<span class="x">×</span></span><span class="icon">📎</span><span class="icon">🎙</span><span class="icon send">↑</span></span></div>
+  </div>
+  <p class="note">This message is the Coach's; the next goes back to the Strategist.</p>
+</div>
+
+</div>
+</body>
+</html>

@@ -18,7 +18,7 @@ function personas(query = "", reading: Parameters<typeof PersonaSidebarSection>[
       onOpenPersona={() => undefined}
       onRetry={() => undefined}
       onCreatePersona={() => undefined}
-      onDeletePersona={() => undefined}
+      onPersonaMenu={() => undefined}
     />,
   );
 }
@@ -42,6 +42,7 @@ describe("CR367: three views, Activity, Journeys and Personas", () => {
     expect(appSource).toContain('aria-label="Show personas"');
     expect(appSource).toMatch(/chooseSidebarView\("personas"\);\s+setSidebarCompact\(false\);/);
     expect(appSource).toContain('{personasShown ? (\n          <PersonaSidebarSection');
+    // CV-015.DS-006.US-3: collapsed, the Journeys' tiles stay on every tab and the personas that are alive come beside them.
     expect(appSource).toContain('${personasShown ? "is-replaced-by-personas" : ""}');
   });
 });

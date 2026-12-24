@@ -1,3 +1,4 @@
+import { personaOfSubject } from "./conversationSubject";
 import { findJourneyById, type JourneyRegistry } from "./journeyRegistry";
 
 /**
@@ -39,7 +40,32 @@ export function parseWorkedConversations(value: unknown): WorkedConversation[] |
   return parsed;
 }
 
-/** A Journey that no longer exists has no row to show its conversations under. */
+/**
+ * A Journey that no longer exists has no row to show its conversations under. CV-015.DS-006 (D6): a persona's
+ * are kept under its subject key, which the registry does not know; `forgetGonePersonaActivity` lets them go once
+ * Mirror's list of personas is read and no longer names the persona.
+ */
 export function sanitizeWorkedConversations(list: readonly WorkedConversation[], registry: JourneyRegistry): WorkedConversation[] {
-  return list.filter((entry) => Boolean(findJourneyById(registry, entry.journeyId)));
+  return list.filter((entry) => Boolean(findJourneyById(registry, entry.journeyId) ?? personaOfSubject(entry.journeyId)));
+}
+
+/**
+ * CV-015.DS-006 (D6): the last work and the worked conversations of a persona Mirror no longer keeps are let go;
+ * a Journey's entries are not this function's to judge. What has nothing to let go is returned as it was given.
+ */
+export function forgetGonePersonaActivity<W extends { journeyId: string }>(
+  activity: { lastWorked: Record<string, string>; worked: readonly W[] },
+  knownPersonaIds: ReadonlySet<string>,
+): { lastWorked: Record<string, string>; worked: readonly W[] } {
+  const gone = (key: string) => {
+    const personaId = personaOfSubject(key);
+    return personaId !== null && !knownPersonaIds.has(personaId);
+  };
+  const lastWorked = Object.keys(activity.lastWorked).some(gone)
+    ? Object.fromEntries(Object.entries(activity.lastWorked).filter(([key]) => !gone(key)))
+    : activity.lastWorked;
+  const worked = activity.worked.some((entry) => gone(entry.journeyId))
+    ? activity.worked.filter((entry) => !gone(entry.journeyId))
+    : activity.worked;
+  return { lastWorked, worked };
 }

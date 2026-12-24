@@ -46,7 +46,9 @@ why a second Enter does nothing: the first one holds the place. A turn that pass
 ## Mirror's context
 
 Before Pi starts, the native side asks the Mirror host for the turn's context, which is the Core's own answer to "what in this person's
-identity, Journeys and memories matters for what they just typed". The host has thirty seconds to answer. The block is written to a file
+identity, Journeys and memories matters for what they just typed". The request names the conversation's Journey, or the persona
+that holds it; when you chose the persona that answers a Journey's conversation, it names that persona too, and the Core answers
+with it instead of choosing one. The host has thirty seconds to answer. The block is written to a file
 only you can read, and the app's own Pi extension (`mirror-host/mirror-context.mjs`) hands it to the model as a hidden message at the start
 of the run. Context never blocks a turn: with no OpenRouter key, a refusal or a timeout, the turn goes on without it and says so once.
 

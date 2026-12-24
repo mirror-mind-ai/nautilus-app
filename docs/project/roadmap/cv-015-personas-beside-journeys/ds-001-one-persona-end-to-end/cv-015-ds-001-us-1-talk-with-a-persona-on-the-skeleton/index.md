@@ -2,7 +2,8 @@
 
 # CV-015.DS-001.US-1 - Talk With a Persona on the Skeleton
 
-**Status:** 🟡 Planned
+**Status:** ✅ Done as Part 1 of DS-001. Validated by the Navigator in the dev app on 2026-12-21 ("Parte 1 Validada"), with the six steps of the test guide done. The code lives on the branch
+`cv-015-ds-001-one-persona-end-to-end`, which never reaches `main`; what it proved is carried by Part 2.
 **Type:** User Story (Part 1)
 
 ---
@@ -61,3 +62,26 @@ Then it is the Journey's own conversation, unchanged
 The Navigator opens the dev app bound to a rehearsal home (the command is given in the turn that asks
 for validation), talks with the Strategist, restarts the app, returns to the conversation, and opens a
 Journey to see it unchanged.
+
+## Evidence (2026-12-21)
+
+- **The click.** A persona row in the Personas tab now calls `selectPersonaConversation`, which
+  selects the persona's key as a Journey is selected; the row of the selected persona is marked. A
+  persona's name beside an answer still opens the CR217 screen, through `PersonaOpenerContext`.
+- **The place.** `src/app/PersonaPlaceHeader.tsx`: the persona's image or glyph where a Journey's mark
+  stands, and a tablist of two views, Conversation (selected) and Prompt (opens the CR217 screen),
+  where the altitudes stand. Light themes through `--ui-text` and `--ui-muted`.
+- **The first open** shows the Journey opening's plain Start, without the setup offer; Start runs
+  TS-3's provisioning. Outside the fence it fails with the bridge's plain sentence, which the opening
+  shows as it shows any start failure.
+- **Registry consumers**: the audit is in TS-5.
+- **The rehearsal home** (named by the agent at the Navigator's word, 2026-12-21):
+  `~/Mirror Homes/cv015-personas`, beside the earlier rehearsal homes, made by
+  `scripts/dev_ts_home.mjs` with the pinned Core. A one-off script outside the repository
+  (`~/.cache/nautilus-cv015-rehearsal/seed.mjs`) created the persona `estrategista` with a neutral
+  prompt and wrote `rehearsal-home.json`. The dev app's binding was moved to it; the previous one,
+  `~/Mirror Homes/cv017-ds002`, is kept beside as `runtime-home.v2.json.before-cv015`, to be restored
+  after validation.
+- **The dev app starts with the feature.** `npm run tauri:dev -- --features persona-skeleton` built with
+  `development-channel,persona-skeleton`, launched, and created the home's own state folder and
+  registry. Clicking, sending and restarting are the Navigator's validation.

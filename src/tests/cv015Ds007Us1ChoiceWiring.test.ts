@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { turnNamedPersona } from "../domain/personaChoice";
+import appSource from "../app/App.tsx?raw";
+
+// CV-015.DS-007.US-1: which persona a turn names, and how the app wires the button, the kept
+// choice and the waiting messages into the turn it sends.
+
+describe("CV-015.DS-007.US-1: the persona a turn names", () => {
+  const personaIds = ["coach", "strategist"];
+
+  it("names nothing in a persona's own conversation, which holds its persona", () => {
+    expect(turnNamedPersona({ inPersonaPlace: true, chosen: "strategist", personaIds })).toEqual({});
+  });
+
+  it("names the persona the waiting messages carry, before the button's", () => {
+    expect(turnNamedPersona({ inPersonaPlace: false, queuedPersona: "coach", chosen: "strategist", personaIds })).toEqual({ namedPersona: "coach" });
+  });
+
+  it("says which persona is gone when the waiting messages carry one no longer kept", () => {
+    expect(turnNamedPersona({ inPersonaPlace: false, queuedPersona: "writer", chosen: "strategist", personaIds })).toEqual({ gone: "writer" });
+  });
+
+  it("names the persona fixed for the conversation, or nothing while Mirror chooses", () => {
+    expect(turnNamedPersona({ inPersonaPlace: false, chosen: "strategist", personaIds })).toEqual({ namedPersona: "strategist" });
+    expect(turnNamedPersona({ inPersonaPlace: false, personaIds })).toEqual({});
+    expect(turnNamedPersona({ inPersonaPlace: false, chosen: "writer", personaIds })).toEqual({});
+  });
+});
+
+describe("CV-015.DS-007.US-1: the app's wiring", () => {
+  it("draws the button before 📎, in a Journey's conversation only", () => {
+    const actions = appSource.slice(appSource.indexOf('<div className="composer-inline-actions">'));
+    const button = actions.indexOf("<PersonaChoiceButton");
+    expect(button).toBeGreaterThan(-1);
+    expect(button).toBeLessThan(actions.indexOf('aria-label="Anexar arquivos"'));
+    expect(actions.slice(0, button)).toContain("{!selectedPersonaId ? (");
+  });
+
+  it("reads the kept choices once the home is bound, and lets go of those whose persona is gone", () => {
+    expect(appSource).toContain("loadPersonaChoices().then(");
+    expect(appSource).toContain("choicesAfterPersonaList(personaChoicesRef.current, personaListReading.personas.map((entry) => entry.id))");
+  });
+
+  it("sends the persona the turn names, and holds waiting messages whose persona is gone", () => {
+    expect(appSource).toContain("livePiAgentStream(packet, effectiveProviderConfig, runAuthority, undefined, turnChoice)");
+    expect(appSource).toContain("is no longer a persona. Choose who answers, then send again.");
+    expect(appSource).toContain("dropQueuePersona(holdQueue(current, queued.key, reason), queued.key)");
+  });
+
+  it("gives a waiting message the persona fixed for its conversation, and keeps it with the queue", () => {
+    // US-2 put the message's own @ before it.
+    expect(appSource).toContain("turnMention(draftRef.current, personaListReading.personas) ?? personaChoicesRef.current[key]");
+    expect(appSource).toContain("enqueueMessage(compactionQueuesRef.current, key, draftRef.current, persona)");
+    expect(appSource).toContain("queuedPersonas: queuedPersonasForStorage(");
+    expect(appSource).toContain("queuesRestoredAfterRestart(loadedComposerDrafts.queued, loadedComposerDrafts.queuedPersonas)");
+  });
+});

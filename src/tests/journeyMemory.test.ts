@@ -6,6 +6,7 @@ import {
   memoryConversationTarget,
   memoryExcerpt,
   memoryKindOf,
+  memoryPersonaLabel,
   sanitizeJourneyMemoryRead,
   type JourneyMemory,
 } from "../domain/journeyMemory";
@@ -119,5 +120,33 @@ describe("where a memory's conversation is opened", () => {
     expect(memoryConversationTarget({ conversationId: "mirror-d" }, entries)).toBeUndefined();
     expect(memoryConversationTarget({ conversationId: "unknown" }, entries)).toBeUndefined();
     expect(memoryConversationTarget({ conversationId: null }, entries)).toBeUndefined();
+  });
+});
+
+// CV-015.DS-003.TS-4: a memory born at a persona's desk leads back to that persona's place, and every
+// memory's persona reads by its name when the Mirror knows it.
+describe("the way back from a memory to its persona", () => {
+  const strategistThread = [{ personaId: "strategist", mirrorConversationIds: ["c-old", "c-now"] }];
+
+  it("finds the persona's conversation when the memory's persona holds that Mirror Conversation", () => {
+    expect(memoryConversationTarget(memory("m", { persona: "strategist", conversationId: "c-now" }), [], [], strategistThread)).toEqual({
+      kind: "persona_conversation",
+      personaId: "strategist",
+    });
+  });
+
+  it("finds nothing when the Conversation belongs to another persona or to none the app holds", () => {
+    expect(memoryConversationTarget(memory("m", { persona: "coach", conversationId: "c-now" }), [], [], strategistThread)).toBeUndefined();
+    expect(memoryConversationTarget(memory("m", { persona: "strategist", conversationId: "c-else" }), [], [], strategistThread)).toBeUndefined();
+  });
+
+  it("leaves a Journey's own conversation to the Journey, even with a routed persona", () => {
+    expect(memoryConversationTarget(memory("m", { persona: "strategist", conversationId: "c-now" }), [], ["c-now"], strategistThread)).toEqual({ kind: "journey_workspace" });
+  });
+
+  it("reads the persona by its name, else by its id", () => {
+    const personas = [{ id: "strategist", name: "Strategist" }];
+    expect(memoryPersonaLabel("strategist", personas)).toBe("Strategist");
+    expect(memoryPersonaLabel("coach", personas)).toBe("coach");
   });
 });

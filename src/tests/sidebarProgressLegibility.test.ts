@@ -214,8 +214,9 @@ describe("sidebar progress signal wiring", () => {
 
   // The read is bounded by what is on screen. Reading every known Journey would make the sidebar
   // pay for Journeys nobody is looking at.
-  it("reads the journal only for the Journeys the sidebar is showing", () => {
-    expect(appSource).toContain("const sidebarOutcomeKey = visibleSidebarJourneys");
+  // CV-015.DS-006 adds the personas worked with, the open one and those at work, to the Journeys shown.
+  it("reads the journal only for the Journeys the sidebar is showing, and the personas worked with", () => {
+    expect(appSource).toContain("const sidebarOutcomeKey = [...visibleSidebarJourneys.map((journey) => journey.id), ...outcomePersonas]");
     expect(appSource).toContain("deriveJourneyTurnOutcome(journal.records, journeyId)");
   });
 
@@ -223,10 +224,10 @@ describe("sidebar progress signal wiring", () => {
   // re-read. Without it a finished failure would sit unreported until the next navigation.
   it("re-reads when a run leaves the running phase", () => {
     const key = appSource.slice(
-      appSource.indexOf("const sidebarOutcomeKey = visibleSidebarJourneys"),
+      appSource.indexOf("const sidebarOutcomeKey = ["),
       appSource.indexOf("const [journeyTurnOutcomes"),
     );
-    expect(key).toContain("selectJourneyRuntimeOwnerPhase(journeyRuntimeState, journey.id)");
+    expect(key).toContain("selectJourneyRuntimeOwnerPhase(journeyRuntimeState, id)");
   });
 
   it("treats an unreadable journal as nothing to report rather than as a failure", () => {

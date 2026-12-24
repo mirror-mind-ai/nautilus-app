@@ -5,3 +5,9 @@ import { createContext } from "react";
  * where the app provides this; elsewhere it stays a label.
  */
 export const PersonaOpenerContext = createContext<((personaId: string) => void) | null>(null);
+
+/**
+ * CV-015.DS-004.US-3: whether a persona's name leads anywhere. A name whose persona is no longer in Mirror stays a
+ * name; with no answer here, every name the opener reaches is a way in.
+ */
+export const PersonaOpenableContext = createContext<((personaId: string) => boolean) | null>(null);

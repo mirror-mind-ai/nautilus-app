@@ -2,7 +2,8 @@
 
 # CV-015.DS-001.TS-3 - Provision a Persona Conversation
 
-**Status:** 🟡 Planned
+**Status:** ✅ Done as Part 1 of DS-001. Validated by the Navigator in the dev app on 2026-12-21 ("Parte 1 Validada"), with the six steps of the test guide done. The code lives on the branch
+`cv-015-ds-001-one-persona-end-to-end`, which never reaches `main`; what it proved is carried by Part 2.
 **Type:** Technical Story (Part 1)
 
 ---
@@ -65,3 +66,33 @@ Then provisioning stops with a plain error and makes no desk, no thread and no c
 ## Validation
 
 Cargo in a clean environment, and the files of a rehearsal home read after the dev app opened a persona.
+
+## Evidence (2026-12-21)
+
+- **Most of the binding already held under the key.** `sanitize_journey_id` accepts a persona key, so
+  the thread, generation and receipt go to `journey-threads/<key>.json` and the catalog to
+  `conversation-spaces/<key>/catalog.json` with no change, and TS-2's bridge translates the Mirror
+  Conversation. A test pins the paths.
+- **What was missing is what comes before.** `provision_journey_thread` now calls
+  `prepare_conversation_subject` after it resumes a ready thread (so a second open, or an open after
+  a restart, takes the saved thread and makes nothing) and before it reserves an operation, a Pi
+  session or a Mirror Conversation. A guard over the command's source holds that order.
+- **Preparing** (`src-tauri/src/persona_desk.rs`) is nothing for a Journey: no fence, no Core call, no
+  disk. For a persona it is, each before the next: TS-2's fence, the Core's `readPersona` (an unknown
+  persona stops with "Mirror does not keep this persona, so its conversation was not opened."), and
+  the desk.
+- **The desk** is `<home>/personas/<persona-id>/`, made empty only if missing and left as it is
+  otherwise. A link or a file where either folder should be is refused, and a missing home makes
+  nothing, so a desk cannot land outside the home.
+- **Checked to bite.** Following links (`metadata` for `symlink_metadata`) turned the link test red;
+  making the desk before the fence and the reading turned the refusal test red. Both restored.
+- **One conversation per persona until DS-005.** `create_desktop_conversation` refuses a persona key
+  before anything, with "A persona has one conversation for now.", rather than open a second path
+  this story does not cover. `restart_journey_thread` is left as it is: it reaches the Core through
+  the same translated `ensure_conversation`.
+- **Against the real Core.** The ignored test `real_host_prepares_a_known_persona_and_refuses_an_unknown_one`
+  ran green against the pinned `mirror-mind@0.45.0-next.1` in a throwaway rehearsal home: an unknown
+  persona refused with no `personas/` folder made, the seeded `coach` given an empty desk.
+- **Not yet seen end to end.** The whole command needs a running app; the rehearsal home's files after
+  the dev app opens a persona are read at US-1's validation.
+
