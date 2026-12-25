@@ -2,8 +2,8 @@
 
 # CR425: Let the Agent Draw a Persona's Icon When the Desk Is Set Up
 
-**Status:** captured 2026-12-25; nothing built
-**Difficulty (estimated):** small to medium: one point added to the desk's opening message and its Portuguese, and a way for the drawn file to become the persona's image; the second part depends on a decision below; the Navigator corrects it
+**Status:** captured 2026-12-25, decisions taken the same day; nothing built
+**Difficulty (estimated):** small to medium: one point added to the desk's opening message and its Portuguese, and a way for the drawn file to become the persona's image; the second part is the app offering the drawn file; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** by the Navigator on 2026-12-25: the Journey's setup message asks the agent to create the icon, the same can be done for a persona.
@@ -25,12 +25,17 @@ Most personas have no image and speak behind the ◇ on a colour taken from thei
 - The desk's opening message gains a point, in English and Portuguese, like the Journey's: when the persona has no image, the agent draws an icon for it as `icon.svg` in the desk, converts it to a PNG, and leaves what already exists. Under the same rules as the rest of the message: read first, change only what is missing, so sending it twice changes nothing.
 - The drawn icon becomes the persona's image. How is a decision (below).
 
-## Decisions This Asks Of The Navigator
+## Decisions (the Navigator, 2026-12-25)
 
-- **How the file becomes the image.** Either the app offers it: when the persona has no image and the desk holds an `icon.png`, a button in the persona's screen or an item in its menu chooses it, through the same normalization as an imported file. Or the agent is told to put the file where the app keeps the image, which the CR does not propose: it writes in the app's own data folder from a conversation.
-- **When the agent draws.** Only when the desk is set up (the opening message), or also on a request in a conversation.
-- **The persona that has a medal.** It keeps it. The agent is told to draw nothing when the persona has an image or a medal; the app knows that, so it can say so in the message's facts, as it says the language.
-- **The look.** A persona's image is shown as a round avatar beside its words; the Journey's text asks for a symbol on a transparent background. The first three were app-icon squares on a dark tint. Whether the persona's text asks the same as the Journey's or something of its own, and its wording, are the Prompt Engineer's, written with the Navigator.
+- **How the file becomes the image.** The app offers it: when the persona has no image and the desk holds an `icon.png`, the app lets the
+  person choose it as the persona's image, through the same normalization as an imported file. The agent never writes in the app's own
+  data folder. Where the offer stands (the persona's screen or its menu) is for the build to propose.
+- **When the agent draws.** Only when the desk is set up, in the opening message. Not on a request in a conversation.
+- **The persona that has a medal** (or an image) keeps it, and the agent draws nothing for it. The app knows it and says so in the facts it
+  puts in the message, as it says the language.
+- **The look and the wording of the request.** Left for the build: the Navigator writes the text with the Prompt Engineer then, in
+  English and Portuguese. A persona's image is shown as a round avatar beside its words; the Journey's text asks for a symbol on a
+  transparent background, and the first three persona images were app-icon squares on a dark tint. That choice is made when the text is.
 
 ## Acceptance
 
