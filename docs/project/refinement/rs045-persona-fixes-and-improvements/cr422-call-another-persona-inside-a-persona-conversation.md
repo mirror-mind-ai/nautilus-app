@@ -2,7 +2,7 @@
 
 # CR422: Call Another Persona Inside a Persona's Conversation
 
-**Status:** captured 2026-12-24, its four decisions taken by the Navigator the same day; nothing built
+**Status:** captured 2026-12-24, its four decisions taken by the Navigator the same day; implemented 2026-12-26 on branch `rs045-turn-5-call-a-persona` as `0f9a7856`, awaiting the Navigator's validation
 **Difficulty (estimated):** medium to large: it reverses one approved decision of the app (DS-007 D6) and needs a change in the Core, so it is two pieces, one in each; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** the Core's part is requested as C12 in [core-request-c12-c13.md](core-request-c12-c13.md) (2026-12-26, Turn 4); the Core built it as CR247 in `mirror-mind@0.45.0-next.3` (the Core's answer is at the end of that file); the app's part is Turn 5
@@ -69,9 +69,36 @@ Captured with four open, answered the same day ("1. @ só, 2. a da conversa, 3. 
 The called persona's answer is signed or remembered as the first persona, or the next message is answered by the called persona
 without being asked, or the called persona writes at the desk, or a Journey's conversation changes.
 
+## Built (2026-12-26), Awaiting Validation
+
+Turn 5 of RS045, on branch `rs045-turn-5-call-a-persona`: `0e922a30` pins the Core to the published preview
+`mirror-mind@0.45.0-next.3` (C12 as CR247) on that branch only, by the Navigator's word, and `0f9a7856` builds the CR. The
+Navigator accepted three recommendations: the called persona is told in the turn that it writes nothing at the desk, and the
+manual says that is an instruction, not a lock; a waiting message keeps the persona its `@` called, while a steer's `@` stays
+text; the line above the composer is the one Journeys already have.
+
+- **The `@`.** `mentionablePersonas` (`src/domain/personaMention.ts`) gives a persona's place every persona but its own, so the
+  list over the composer, the line "<name> answers this message" and the `@` read for a turn leave out the place's persona,
+  whose `@` stays an ordinary message. `turnNamedPersona` (`src/domain/personaChoice.ts`) takes `heldPersona` in place of
+  `inPersonaPlace`: there only the `@`, or a waiting message's `@`, names a persona; the button has no say.
+- **The turn.** `context_request` (`src-tauri/src/mirror_context.rs`) sends `namedPersona` beside `personaId` when the `@`
+  called another persona, and `personaId` alone for an `@` of its own. The answer is signed by the persona the Core delivered,
+  through the speaker label every conversation already draws.
+- **Decision 4.** The persona's envelope (`createMirrorRuntimePrompt`, `src/agent/piProcessStream.ts`) adds two lines when a
+  persona was called (`calledPersona` in the packet): it was called for this message, the conversation stays with its
+  persona, and it writes nothing at the desk, neither the journal, nor the agreements, nor the briefing.
+- **Manual.** `guide/personas.md` gains "Can I call another persona in a persona's conversation?", and loses "in a persona's
+  own place an `@` is only text"; its Portuguese pair the same, hash taken again.
+- **Tests.** `rs045Cr422CallAPersonaInAPersonasConversation.test.ts` (seen red first); three DS-007 tests that pinned D6 as it
+  was now pin the reversal; two Rust tests for the request (the call one seen red first); a real-host test
+  (`real_host_a_persona_called_in_a_persona_conversation`) against next.3: a called persona reaches the no-key boundary beside
+  the held one, an unknown one is `unknown_persona`, a mismatch is `persona_mismatch`, and an `@` of its own and a turn with no
+  `@` are ordinary held turns. It was written after the change, so its red was not seen.
+- **Verification**, clean environment on the branch: vitest 555 files, 4831 passed; `npm run build`; `cargo test` 808 passed;
+  the 20 real-host tests on the materialized next.3 runtime passed.
+
 ## Not Done
 
-- Everything: nothing is built. The Core's part is not requested yet: it is one change, `deliverMirrorContext` accepting
-  `namedPersona` beside `personaId` and answering as that persona with no routing call, the held Conversation kept; it is
-  asked of the Journey `mirror-core` with the Navigator's word there, as C11 was. Whether the called persona's turn is
-  forbidden to write at the desk is the app's, through the turn's tools and the briefing it is given, and is for the build to settle.
+- Not seen running: the Navigator validates it in a dev build with a rehearsal home.
+- The desk is not locked against the called persona; a model that ignores the envelope could still write there.
+- Whether a desk's journal says anything of a turn its persona did not answer is left to the agreement, unchanged.
