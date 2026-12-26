@@ -9934,9 +9934,9 @@ export function App({ model }: AppProps) {
               </div>
             ) : null}
             {/* CV-015.DS-007.US-2: a persona's @ is a pill in the conversation, and text everywhere else. */}
-            <PersonaMentionListContext.Provider value={personaListReading.personas}>
             {/* CR426: a persona's conversation is drawn against its desk, where its files are. */}
             <DeskLinksContext.Provider value={Boolean(selectedPersonaId)}>
+            <PersonaMentionListContext.Provider value={personaListReading.personas}>
             <ConversationTranscript
               messages={messages}
               conversation={presentedConversation}
@@ -9961,8 +9961,8 @@ export function App({ model }: AppProps) {
               onLoadEarlierHistory={requestEarlierHistory}
               earlierHistoryState={historicalSegmentState}
             />
-            </DeskLinksContext.Provider>
             </PersonaMentionListContext.Provider>
+            </DeskLinksContext.Provider>
 
             <div className="chat-scroll-anchor" aria-hidden="true" />
           </section>
