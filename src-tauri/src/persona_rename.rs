@@ -733,7 +733,8 @@ mod tests {
         let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
         let root = std::env::temp_dir().join(format!("persona-rename-{label}-{}-{unique}", std::process::id()));
         fs::create_dir_all(&root).unwrap();
-        root.canonicalize().unwrap()
+        // The way the code under test reads a path: on Windows `std`'s own canonicalize adds the `\\?\` prefix this strips.
+        crate::platform::canonicalize(&root).unwrap()
     }
 
     fn put(root: &Path, relative: &str, text: &str) {
@@ -863,13 +864,26 @@ mod tests {
         });
         assert!(left.is_empty(), "{left:?}");
         let recorded = crate::persona_desk::recorded_desk(&read(&mut host, "orientador")).unwrap();
-        assert_eq!(recorded.canonicalize().unwrap(), to.canonicalize().unwrap());
+        assert_eq!(crate::platform::canonicalize(&recorded).unwrap(), crate::platform::canonicalize(&to).unwrap());
         assert!(!desk.exists());
         // The same Pi session names the same conversation, now held to the new id.
         assert_eq!(ensure(&mut host, "orientador")["conversationId"].as_str(), Some(conversation.as_str()));
         let refused = host.request_for_home(&home, "readPersona", json!({"request": {"persona": "coach"}})).unwrap_err();
         assert!(matches!(refused, crate::mirror_host::MirrorHostError::Rejected { ref reason, .. } if reason == "unknown_persona"), "{refused:?}");
         let _ = fs::remove_dir_all(&parent);
+    }
+
+    /// The Windows CI of alpha.45 failed persona_desk's tests because `std`'s `canonicalize` adds `\\?\` there and the
+    /// code under test strips it. macOS never shows it, so the rule is held by reading the source: these two files read a
+    /// path the way the code does.
+    #[test]
+    fn the_tests_of_the_desk_and_of_the_rename_read_a_path_as_the_code_under_test_does() {
+        // Composed, so this file's own text does not hold what it counts.
+        let std_call = concat!(".canonical", "ize()");
+        for (file, source) in [("persona_desk.rs", include_str!("persona_desk.rs")), ("persona_rename.rs", include_str!("persona_rename.rs"))] {
+            let lines: Vec<usize> = source.lines().enumerate().filter(|(_, line)| line.contains(std_call)).map(|(index, _)| index + 1).collect();
+            assert!(lines.is_empty(), "{file} calls std's canonicalize on lines {lines:?}; use crate::platform::canonicalize");
+        }
     }
 
     #[test]

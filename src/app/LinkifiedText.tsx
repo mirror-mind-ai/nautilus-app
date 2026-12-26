@@ -13,8 +13,8 @@ export type LinkifiedTextPart =
   | { type: "local_path"; text: string };
 
 // A Windows path keeps its drive (`C:/…` or `C:\…`); without it only `/…` became the link, and
-// the click was refused as a path relative to the Journey.
-const linkPattern = /(https?:\/\/[^\s<>()]+|[A-Za-z]:[\\/][^\s<>()]*|~[^\s<>()]+|\/[\w .@~+-][^\s<>()]*|(?:\.\.?\/)?(?:docs|src|scripts|src-tauri|agentic-method|agentic-protocol|mirror-extension|harness|artifacts)\/[^\s<>()]+|(?:[\w.@~+-]+\/)+[\w .@~+-]+\.[A-Za-z0-9]+|[\w.@~+-]+\.(?:md|yml|yaml|html|json|ts|tsx|py|rs|toml|css))/g;
+// the click was refused as a path relative to the Journey. A network share (`\\server\share\…`) is a full path too.
+const linkPattern = /(https?:\/\/[^\s<>()]+|[A-Za-z]:[\\/][^\s<>()]*|\\\\[\w.$-]+\\[\w$.-][^\s<>()]*|~[^\s<>()]+|\/[\w .@~+-][^\s<>()]*|(?:\.\.?\/)?(?:docs|src|scripts|src-tauri|agentic-method|agentic-protocol|mirror-extension|harness|artifacts)\/[^\s<>()]+|(?:[\w.@~+-]+\/)+[\w .@~+-]+\.[A-Za-z0-9]+|[\w.@~+-]+\.(?:md|yml|yaml|html|json|ts|tsx|py|rs|toml|css))/g;
 const trailingPunctuationPattern = /[.,;:!?\]]+$/;
 
 // CR344: a bare path is cut at its first space, but the Journey folders are named with spaces
@@ -24,7 +24,7 @@ export const BARE_PATH_EXTRA_WORDS = 4;
 const nextWordPattern = /^ ([^\s<>()]+)/;
 
 function absolutePathStart(match: string): boolean {
-  return match.startsWith("/") || match.startsWith("~/") || /^[A-Za-z]:[\\/]/.test(match);
+  return match.startsWith("/") || match.startsWith("~/") || /^[A-Za-z]:[\\/]/.test(match) || match.startsWith("\\\\");
 }
 
 function longerReadings(text: string, shortPath: string, end: number): string[] {
