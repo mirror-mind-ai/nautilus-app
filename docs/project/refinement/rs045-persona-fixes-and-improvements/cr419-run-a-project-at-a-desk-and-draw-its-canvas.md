@@ -2,7 +2,7 @@
 
 # CR419: Run a Project at a Desk and Draw Its Canvas
 
-**Status:** captured 2026-12-24; decisions taken 2026-12-26; implemented 2026-12-26 on branch `rs045-turn-3-desk-projects` as `4af33a7f`, awaiting the Navigator's validation
+**Status:** done 2026-12-26, merged into `main` as `9e699b17` (Turn 3 of RS045) after the Navigator's validation of the four steps
 **Difficulty (estimated):** large: a way of running a project at a desk, a view the persona's place does not have, and texts in two languages; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** Turn 3 of RS045, branch `rs045-turn-3-desk-projects`
