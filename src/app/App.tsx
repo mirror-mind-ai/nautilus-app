@@ -707,9 +707,11 @@ import {
   loadApplicationLayout,
   loadJourneyListSort,
   loadJourneysLayout,
+  loadPersonaListSort,
   loadSidebarView,
   saveApplicationLayout,
   saveJourneyListSort,
+  savePersonaListSort,
   saveJourneysLayout,
   saveSidebarView,
   type ApplicationLayout,
@@ -783,7 +785,7 @@ import { PersonaDeletionDialog } from "./PersonaDeletionDialog";
 import { PersonaAvatar, PersonaRail, PersonaSidebarSection, type PersonaListReading } from "./PersonaSidebarSection";
 import { PersonaContextMenu } from "./PersonaContextMenu";
 import { loadPersonaList } from "./personaListStorage";
-import { filterPersonaList, personaListAfterSave, personaListLabel } from "../domain/personaList";
+import { filterPersonaList, orderPersonaList, personaListAfterSave, personaListLabel, type PersonaListSort } from "../domain/personaList";
 import { personaListAfterCreate, personaListAfterDelete } from "../domain/personaLifecycle";
 import { journeyEmptyState } from "../domain/journeyEmptyState";
 import { openRouterSetupNeeded, providerSetupNeeded } from "../domain/launchSetupGate";
@@ -957,6 +959,8 @@ export function App({ model }: AppProps) {
   // CR368: the Journeys tab as Activity's cards in one list, or as the tree; and the list's order.
   const [journeysLayout, setJourneysLayout] = useState<JourneysLayout>("tree");
   const [journeyListSort, setJourneyListSort] = useState<JourneyListSort>("recent");
+  // CR421: the Personas tab's own order, A–Z until another is chosen (D2).
+  const [personaListSort, setPersonaListSort] = useState<PersonaListSort>("name");
   const [sidebarCompact, setSidebarCompact] = useState(defaultJourneyPreferenceState.sidebarCompact);
   // CR365: the recent order is the compact sidebar's (icons) and the Pinned view's cards; the
   // Journeys view is the tree. The saved order is written for older builds and never read back.
@@ -1015,6 +1019,8 @@ export function App({ model }: AppProps) {
   const journeyWorkspaceReadingRef = useRef(journeyWorkspaceReading);
   journeyWorkspaceReadingRef.current = journeyWorkspaceReading;
   const [journeyTreeMenuOpen, setJourneyTreeMenuOpen] = useState(false);
+  // CR421: the Personas tab's menu, the Journeys tab's twin.
+  const [personaTabMenuOpen, setPersonaTabMenuOpen] = useState(false);
   const [journeyRegistryRefreshState, setJourneyRegistryRefreshState] = useState<"idle" | "refreshing" | "succeeded" | "failed">("idle");
   const [journeyRegistryRefreshMessage, setJourneyRegistryRefreshMessage] = useState<string | undefined>();
   const [journeyItemMenu, setJourneyItemMenu] = useState<{ journeyId: string; x: number; y: number } | null>(null);
@@ -1331,6 +1337,7 @@ export function App({ model }: AppProps) {
     setSidebarView(loadSidebarView(presentationChannel));
     setJourneysLayout(loadJourneysLayout(presentationChannel));
     setJourneyListSort(loadJourneyListSort(presentationChannel));
+    setPersonaListSort(loadPersonaListSort(presentationChannel));
     setApplicationLayout(loadApplicationLayout(presentationChannel));
     setPromptCacheNotices(loadPromptCacheNotices(presentationChannel));
     setUsageLimitsDisplay(loadUsageLimitsDisplay(presentationChannel));
@@ -1369,6 +1376,10 @@ export function App({ model }: AppProps) {
   const chooseJourneyListSort = (sort: JourneyListSort) => {
     setJourneyListSort(sort);
     saveJourneyListSort(presentationChannel, sort);
+  };
+  const choosePersonaListSort = (sort: PersonaListSort) => {
+    setPersonaListSort(sort);
+    savePersonaListSort(presentationChannel, sort);
   };
   const chooseApplicationLayout = (layout: ApplicationLayout) => {
     setApplicationLayout(layout);
@@ -1647,6 +1658,8 @@ export function App({ model }: AppProps) {
   const journeyMenuRef = useRef<HTMLDivElement | null>(null);
   const journeyTreeButtonRef = useRef<HTMLButtonElement | null>(null);
   const journeyTreeMenuRef = useRef<HTMLDivElement | null>(null);
+  const personaTabButtonRef = useRef<HTMLButtonElement | null>(null);
+  const personaTabMenuRef = useRef<HTMLDivElement | null>(null);
   const journeyItemMenuTriggerRef = useRef<HTMLElement | null>(null);
   const journeyListRef = useRef<HTMLDivElement | null>(null);
   const journeyListPresentationRef = useRef({ order: journeyListOrder });
@@ -2703,6 +2716,32 @@ export function App({ model }: AppProps) {
       document.removeEventListener("keydown", closeTreeMenuWithKeyboard);
     };
   }, [journeyTreeMenuOpen]);
+
+  useEffect(() => {
+    if (!personaTabMenuOpen) return;
+    const focusTimer = window.setTimeout(() => {
+      personaTabMenuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
+    }, 0);
+    function closePersonaTabMenu(event: MouseEvent) {
+      const target = event.target as Node;
+      if (!personaTabMenuRef.current?.contains(target) && !personaTabButtonRef.current?.contains(target)) {
+        setPersonaTabMenuOpen(false);
+      }
+    }
+    function closePersonaTabMenuWithKeyboard(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setPersonaTabMenuOpen(false);
+        personaTabButtonRef.current?.focus();
+      }
+    }
+    document.addEventListener("mousedown", closePersonaTabMenu);
+    document.addEventListener("keydown", closePersonaTabMenuWithKeyboard);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener("mousedown", closePersonaTabMenu);
+      document.removeEventListener("keydown", closePersonaTabMenuWithKeyboard);
+    };
+  }, [personaTabMenuOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -6788,6 +6827,25 @@ export function App({ model }: AppProps) {
     setJourneyTreeMenuOpen(true);
   }
 
+  function openPersonaTabMenu(
+    button: HTMLButtonElement,
+    event: Pick<ReactMouseEvent<HTMLButtonElement> | ReactKeyboardEvent<HTMLButtonElement>, "preventDefault" | "stopPropagation">,
+  ) {
+    event.preventDefault();
+    event.stopPropagation();
+    personaTabButtonRef.current = button;
+    setJourneyTreeMenuOpen(false);
+    setPersonaTabMenuOpen(true);
+  }
+
+  /** CR421: the list of personas read again from Mirror, as the first load reads it; the tab says it is reading. */
+  function reloadPersonaList() {
+    if (personaListReading.state === "loading") return;
+    setPersonaTabMenuOpen(false);
+    readPersonaList();
+    personaTabButtonRef.current?.focus();
+  }
+
   async function reloadJourneyTree() {
     if (!treeOperation("reload_tree").allowed || journeyRegistryRefreshState === "refreshing") return;
     setJourneyTreeMenuOpen(false);
@@ -8679,6 +8737,11 @@ export function App({ model }: AppProps) {
     state: "ready",
     personas: railKeys.flatMap((key) => personaListReading.personas.filter((persona) => personaSubjectKey(persona.id) === key)),
   };
+  // CR421: the tab's rows and its search follow the chosen order; the rail keeps Activity's (DS-006.US-3).
+  const orderedPersonaListReading: PersonaListReading = {
+    ...personaListReading,
+    personas: orderPersonaList(personaListReading.personas, personaListSort, lastWorkedAtByJourneyId),
+  };
   const personaStateOf = (personaId: string) => {
     const key = personaSubjectKey(personaId);
     const row = key ? personaStates.get(key) : undefined;
@@ -8788,6 +8851,7 @@ export function App({ model }: AppProps) {
             <span className="journey-order-label">Journeys <span className="journey-activity-count">{totalJourneyCount}</span></span>
           </button>
           <button
+            ref={personaTabButtonRef}
             className={personasShown ? "selected" : ""}
             type="button"
             onClick={() => {
@@ -8795,13 +8859,34 @@ export function App({ model }: AppProps) {
               setSidebarCompact(false);
               setJourneyTreeMenuOpen(false);
             }}
+            onContextMenu={(event) => openPersonaTabMenu(event.currentTarget, event)}
+            onKeyDown={(event) => {
+              if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+                openPersonaTabMenu(event.currentTarget, event);
+              }
+            }}
             aria-pressed={personasShown}
+            aria-haspopup="menu"
+            aria-expanded={personaTabMenuOpen}
             aria-label="Show personas"
             title="Personas: the voices Mirror keeps"
           >
             <span className="journey-order-icon" aria-hidden="true">◇</span>
             <span className="journey-order-label">Personas{personaListReading.state === "ready" ? <> <span className="journey-activity-count">{personaListReading.personas.length}</span></> : null}</span>
           </button>
+          {personaTabMenuOpen ? (
+            <div className="journey-tree-context-menu persona-tab-context-menu" role="menu" ref={personaTabMenuRef} aria-label="Personas options">
+              <button
+                type="button"
+                role="menuitem"
+                disabled={personaListReading.state === "loading"}
+                onClick={() => reloadPersonaList()}
+              >
+                <span aria-hidden="true">↻</span>
+                {personaListReading.state === "loading" ? "Reloading…" : "Reload personas"}
+              </button>
+            </div>
+          ) : null}
           {journeyTreeMenuOpen ? (
             <div className="journey-tree-context-menu" role="menu" ref={journeyTreeMenuRef} aria-label="Journey tree options">
               <button type="button" role="menuitem" disabled={!treeOperation("create").allowed} onClick={() => openCreateJourney()}>
@@ -9013,7 +9098,9 @@ export function App({ model }: AppProps) {
         ) : null}
         {personasShown ? (
           <PersonaSidebarSection
-            reading={personaListReading}
+            reading={orderedPersonaListReading}
+            sort={personaListSort}
+            onChooseSort={choosePersonaListSort}
             images={personaImages}
             openPersonaId={selectedPersonaId ?? openPersonaId}
             query={journeySearch}
@@ -10266,7 +10353,7 @@ export function App({ model }: AppProps) {
               <div className="composer-inline-actions">
                 {!selectedPersonaId ? (
                   <PersonaChoiceButton
-                    personas={personaListReading.personas}
+                    personas={orderedPersonaListReading.personas}
                     images={personaImages}
                     {...(selectedPersonaChoice ? { chosen: selectedPersonaChoice } : {})}
                     {...(selectedLastTurnPersona ? { lastTurn: selectedLastTurnPersona } : {})}

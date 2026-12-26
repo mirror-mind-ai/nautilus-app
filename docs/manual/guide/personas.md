@@ -14,6 +14,8 @@ covers:
   - src/domain/personaPlace.ts
   - src/domain/personaJournal.ts
   - src/app/PersonaSidebarSection.tsx
+  - src/domain/personaList.ts
+  - src/app/sidebarPresentationStorage.ts
   - src/app/PersonaDeletionDialog.tsx
   - src/app/PersonaDeskSetup.tsx
   - src/app/PersonaDeskSetupView.tsx
@@ -63,6 +65,14 @@ while the app is open shows the view you left it on. With the chamber off, the p
 different thing: it answers inside that Journey and never gets a place or a desk of its own. Its name beside an answer takes you
 to that persona's place, on the view you last left it on, as its row in the Personas tab does; a persona no longer in Mirror
 stays a name.
+
+## How do I order the personas, or read them again?
+
+The two small buttons beside **New persona** order the Personas tab: **A–Z**, by name, the order it opens in, and **Recent**, the
+persona you last sent a message to first, the ones you have never worked with after them, by name. The app keeps the choice
+across a relaunch, apart from the Journeys tab's, and the search and the @ list follow it. With the sidebar collapsed, the personas
+keep Activity's order. A persona made, renamed or deleted outside the app (with the `mirror` command, say) shows when the list is
+read again: right-click the **Personas** tab (or press the keyboard's menu key on it) and choose **Reload personas**.
 
 ## How do I choose which persona answers in a Journey's conversation?
 
