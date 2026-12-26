@@ -1,10 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PersonaSidebarSection, type PersonaListReading } from "../app/PersonaSidebarSection";
 import { loadJourneyListSort, loadPersonaListSort, savePersonaListSort } from "../app/sidebarPresentationStorage";
 import { orderPersonaList, type PersonaListEntry } from "../domain/personaList";
 import appSource from "../app/App.tsx?raw";
-import cssSource from "../styles/app.css?raw";
 
 // CR421: the Personas tab showed the personas by name only and gave no way to read the list again; the Journeys
 // tab does both. The tab's button now opens a menu with Reload personas, and the tab orders its list by Recent or
@@ -117,8 +117,10 @@ describe("CR421: Reload personas from the tab's menu", () => {
 
 describe("CR421: the context gesture does not mark the tab's name", () => {
   it("makes the sidebar's tab buttons unselectable text, as the rows and the Field's tree are", () => {
-    const css = cssSource;
-    const block = css.slice(css.indexOf(".journey-order-control > button {"), css.indexOf("}", css.indexOf(".journey-order-control > button {")));
+    const css = readFileSync(new URL("../styles/app.css", import.meta.url), "utf8");
+    // The rule at the start of a line: `.sidebar-compact .journey-order-control > button {` holds the same words.
+    const start = css.indexOf("\n.journey-order-control > button {");
+    const block = css.slice(start, css.indexOf("}", start));
     expect(block).toContain("-webkit-user-select: none");
     expect(block).toContain("user-select: none");
   });
