@@ -39,6 +39,11 @@ type JourneyCanvasSurfaceProps = {
   /** CR396: a link in the HTML canvas opens in the browser, never in the frame. */
   onOpenLink?: (url: string) => void;
   reloading: boolean;
+  /**
+   * RS045.CR419: a persona's desk draws its canvas here too. Its agreement says when to redraw, so the desk's
+   * Canvas shows the drawing, when it was drawn, View in Browser and reload, and nothing that teaches a Journey's agent.
+   */
+  place?: "journey" | "persona";
 };
 
 type CanvasBodyProps = JourneyCanvasSurfaceProps & { theme: CanvasTheme };
@@ -81,7 +86,7 @@ export function JourneyCanvasSurface(props: JourneyCanvasSurfaceProps) {
   const theme = useMemo(() => canvasThemeFor(props.applicationTheme ?? "channel"), [props.applicationTheme]);
   return (
     <section
-      id="operational-canvas-panel"
+      id={props.place === "persona" ? "operational-deskCanvas-panel" : "operational-canvas-panel"}
       className="journey-canvas"
       role="tabpanel"
       aria-label="Canvas"
@@ -105,6 +110,7 @@ function TeachingAction({ journeyName, journeyBriefing, journeyLanguage, onCompo
 
 function canvasBody(props: CanvasBodyProps) {
   const { journeyName, journeyBriefing, journeyLanguage, canvas, onCompose, onReload, onOpenInBrowser, onOpenLink, reloading, theme } = props;
+  const persona = props.place === "persona";
 
   if (canvas.status === "loading") {
     return <p className="journey-canvas-state" role="status">Reading the canvas…</p>;
@@ -117,6 +123,10 @@ function canvasBody(props: CanvasBodyProps) {
         <p>{canvas.message}</p>
       </div>
     );
+  }
+
+  if (canvas.status === "undrawn" && persona) {
+    return <p className="journey-canvas-state">This desk keeps no canvas: no project is in progress.</p>;
   }
 
   if (canvas.status === "undrawn") {
@@ -149,7 +159,7 @@ function canvasBody(props: CanvasBodyProps) {
         <strong>{unavailableHeadline(canvas.reason)}</strong>
         <p>
           Nothing is rendered in its place, because a substitute written by this app would not be
-          the drawing this Journey keeps. The file is <code>{canvas.relativePath}</code>.
+          the drawing {persona ? "this desk" : "this Journey"} keeps. The file is <code>{canvas.relativePath}</code>.
         </p>
       </div>
     );
@@ -193,6 +203,15 @@ function canvasBody(props: CanvasBodyProps) {
         )}
       </div>
 
+      {persona ? null : <JourneyCanvasActions {...props} />}
+    </>
+  );
+}
+
+function JourneyCanvasActions({ journeyName, journeyBriefing, journeyLanguage, canvas, onCompose, theme }: CanvasBodyProps) {
+  if (canvas.status !== "drawn") return null;
+  return (
+    <>
       {/*
         A drawing without standing instructions is a drawing that will not be kept, so the
         teaching gesture stays available beside the redraw gesture rather than replacing it.

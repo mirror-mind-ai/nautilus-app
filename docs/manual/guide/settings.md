@@ -88,8 +88,8 @@ briefing as it is.
 Journeys and personas are where you go; a chamber is what you see there, a set of views the app has grown beside the
 conversation. There is one, the **Field Chamber**. In a Journey it holds **Field**, the files of its folder; **Canvas**, the
 drawing its agent keeps; **Memory**, what Mirror kept from it; and **Briefing**, the text the agent reads every turn. In a
-persona it holds **Desk**, the files of its desk; **Journal**, its own record of where it has been with you; **Memory**, which
-says it is coming soon; and **Briefing**.
+persona it holds **Desk**, the files of its desk; **Journal**, its own record of where it has been with you; **Canvas**, while
+its desk keeps one of its projects in progress; **Memory**, which says it is coming soon; and **Briefing**.
 
 Turn it on or off in Settings, on the **Chambers** tab. It starts off: with it off, every Journey and every persona shows its
 conversation alone.

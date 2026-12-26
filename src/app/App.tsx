@@ -403,6 +403,8 @@ import {
 } from "../domain/journeyViewMemory";
 import { loadJourneyProjections } from "./journeyProjectionStorage";
 import { readJourneyCanvas } from "./journeyCanvasStorage";
+import { readPersonaDeskCanvas } from "./personaDeskCanvasStorage";
+import { personaDeskCanvasShown, type PersonaDeskCanvas } from "../domain/personaDeskCanvas";
 import { readJourneyBriefing, rewriteWorkingAgreement, writeWorkingAgreement } from "./journeyBriefingStorage";
 import { readJourneyMemories, readPersonaMemories } from "./journeyMemoryStorage";
 import { CarryToJourneyDialog } from "./CarryToJourneyDialog";
@@ -913,6 +915,11 @@ export function App({ model }: AppProps) {
   // CV-015.DS-004: where the person was in each persona's place, its view and its Desk's tree, remembered
   // while the app is open (D8), never in a file nor in the Journey view memory.
   const [personaPlaceMemory, setPersonaPlaceMemory] = useState(EMPTY_PERSONA_PLACE_MEMORY);
+  // RS045.CR419: the canvas the persona's desk keeps of its projects in progress; its Canvas shows only while there is one.
+  const [personaDeskCanvasRead, setPersonaDeskCanvasRead] = useState<{ personaId?: string; answer?: PersonaDeskCanvas; reloading: boolean }>({ reloading: false });
+  const [personaDeskCanvasNonce, setPersonaDeskCanvasNonce] = useState(0);
+  const deskHasCanvas = Boolean(selectedPersonaId) && personaDeskCanvasRead.personaId === selectedPersonaId
+    && personaDeskCanvasShown(personaDeskCanvasRead.answer);
   const showPersonaView = useCallback((personaId: string, surface: PersonaSurface) => {
     setPersonaPlaceMemory((current) => rememberPersonaSurface(current, personaId, surface));
   }, []);
@@ -920,7 +927,7 @@ export function App({ model }: AppProps) {
   // Journey for a persona remembers the Journey's tab and not the persona's.
   const journeyOwnSurface = normalizeJourneySurfaceSelection(selectedAltitude, selectedOperationalSurface, chambers);
   // CV-015.DS-004, revised: a persona's place draws the Field Chamber's views as a Journey's does.
-  const personaSurface: PersonaSurface | null = selectedPersonaId ? personaSurfaceToPresent(personaPlaceMemory, selectedPersonaId, chambers) : null;
+  const personaSurface: PersonaSurface | null = selectedPersonaId ? personaSurfaceToPresent(personaPlaceMemory, selectedPersonaId, chambers, deskHasCanvas) : null;
   const presentedJourneySurface = personaSurface
     ? { altitude: "operational" as const, operationalSurface: personaSurface }
     : journeyOwnSurface;
@@ -2039,6 +2046,24 @@ export function App({ model }: AppProps) {
       cancelled = true;
     };
   }, [selectedPersonaId, personaSurface, selectedRuntimeBusy, personaJournalNonce]);
+  // RS045.CR419: the desk's canvas, read when the persona is opened, when its desk is set up, again when a turn of the
+  // persona ends (the agent redraws it as a project moves), and on Reload. What was read stays shown while it is read again.
+  useEffect(() => {
+    const personaId = selectedPersonaId;
+    if (!personaId || selectedRuntimeBusy) return;
+    let cancelled = false;
+    setPersonaDeskCanvasRead((current) => current.personaId === personaId ? { ...current, reloading: true } : { personaId, reloading: true });
+    readPersonaDeskCanvas(personaId).then(
+      (answer) => { if (!cancelled) setPersonaDeskCanvasRead({ personaId, answer, reloading: false }); },
+      (error: unknown) => {
+        console.warn("Could not read the desk's canvas.", error);
+        if (!cancelled) setPersonaDeskCanvasRead({ personaId, reloading: false });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedPersonaId, selectedPersonaDeskFolder, selectedRuntimeBusy, personaDeskCanvasNonce]);
   // CV-015.DS-004.US-3: the persona's briefing, read when its view opens and on ↻, as a Journey's is.
   useEffect(() => {
     const personaId = selectedPersonaId;
@@ -9582,6 +9607,7 @@ export function App({ model }: AppProps) {
                   disabled={altitudeSwitchDisabled}
                   chambers={chambers}
                   compact={applicationLayout === "compact"}
+                  deskCanvas={deskHasCanvas}
                 />
               ) : null}
             </div>
@@ -9595,6 +9621,23 @@ export function App({ model }: AppProps) {
             now={new Date()}
             onReload={() => setPersonaJournalNonce((nonce) => nonce + 1)}
             onSetUp={() => showPersonaView(selectedPersonaId, "chat")}
+          />
+        ) : null}
+        {/* RS045.CR419: the desk's Canvas, drawn as a Journey's from the desk's own canvas file. */}
+        {selectedPersonaId && personaSurface === "deskCanvas" && personaDeskCanvasRead.answer?.state === "read" ? (
+          <JourneyCanvasSurface
+            place="persona"
+            journeyName={selectedJourneyItem.name}
+            canvas={deriveJourneyCanvasView(personaDeskCanvasRead.answer.canvas)}
+            applicationTheme={applicationTheme}
+            onCompose={() => undefined}
+            onReload={() => setPersonaDeskCanvasNonce((nonce) => nonce + 1)}
+            onOpenInBrowser={() => {
+              const personaKey = personaSubjectKey(selectedPersonaId);
+              if (personaKey) void openJourneyCanvasInBrowser(personaKey).catch(() => undefined);
+            }}
+            onOpenLink={(url) => void openCanvasLink(url).catch(() => undefined)}
+            reloading={personaDeskCanvasRead.reloading}
           />
         ) : null}
         {briefingSurfaceSelected ? (
