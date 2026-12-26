@@ -8,22 +8,23 @@ import appSource from "../app/App.tsx?raw";
 describe("CV-015.DS-007.US-1: the persona a turn names", () => {
   const personaIds = ["coach", "strategist"];
 
-  it("names nothing in a persona's own conversation, which holds its persona", () => {
-    expect(turnNamedPersona({ inPersonaPlace: true, chosen: "strategist", personaIds })).toEqual({});
+  // RS045 CR422: there only an @ calls another persona; the button has no say.
+  it("names no persona from the button in a persona's own conversation, which holds its persona", () => {
+    expect(turnNamedPersona({ heldPersona: "coach", chosen: "strategist", personaIds })).toEqual({});
   });
 
   it("names the persona the waiting messages carry, before the button's", () => {
-    expect(turnNamedPersona({ inPersonaPlace: false, queuedPersona: "coach", chosen: "strategist", personaIds })).toEqual({ namedPersona: "coach" });
+    expect(turnNamedPersona({ queuedPersona: "coach", chosen: "strategist", personaIds })).toEqual({ namedPersona: "coach" });
   });
 
   it("says which persona is gone when the waiting messages carry one no longer kept", () => {
-    expect(turnNamedPersona({ inPersonaPlace: false, queuedPersona: "writer", chosen: "strategist", personaIds })).toEqual({ gone: "writer" });
+    expect(turnNamedPersona({ queuedPersona: "writer", chosen: "strategist", personaIds })).toEqual({ gone: "writer" });
   });
 
   it("names the persona fixed for the conversation, or nothing while Mirror chooses", () => {
-    expect(turnNamedPersona({ inPersonaPlace: false, chosen: "strategist", personaIds })).toEqual({ namedPersona: "strategist" });
-    expect(turnNamedPersona({ inPersonaPlace: false, personaIds })).toEqual({});
-    expect(turnNamedPersona({ inPersonaPlace: false, chosen: "writer", personaIds })).toEqual({});
+    expect(turnNamedPersona({ chosen: "strategist", personaIds })).toEqual({ namedPersona: "strategist" });
+    expect(turnNamedPersona({ personaIds })).toEqual({});
+    expect(turnNamedPersona({ chosen: "writer", personaIds })).toEqual({});
   });
 });
 
@@ -48,8 +49,8 @@ describe("CV-015.DS-007.US-1: the app's wiring", () => {
   });
 
   it("gives a waiting message the persona fixed for its conversation, and keeps it with the queue", () => {
-    // US-2 put the message's own @ before it.
-    expect(appSource).toContain("turnMention(draftRef.current, personaListReading.personas) ?? personaChoicesRef.current[key]");
+    // US-2 put the message's own @ before it; RS045 CR422 left only the @ in a persona's conversation.
+    expect(appSource).toContain("const persona = heldPersona ? mentioned : mentioned ?? personaChoicesRef.current[key];");
     expect(appSource).toContain("enqueueMessage(compactionQueuesRef.current, key, draftRef.current, persona)");
     expect(appSource).toContain("queuedPersonas: queuedPersonasForStorage(");
     expect(appSource).toContain("queuesRestoredAfterRestart(loadedComposerDrafts.queued, loadedComposerDrafts.queuedPersonas)");

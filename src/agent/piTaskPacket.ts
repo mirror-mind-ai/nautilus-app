@@ -44,6 +44,8 @@ export type PiTaskPacket = {
   fileAttachments?: AgentFileReference[];
   /** CV-015.DS-005.US-2: in a persona's turn, where its threads were carried since its last turn there. */
   personaPassages?: string[];
+  /** RS045 CR422: the persona an @ called for this message in a persona's conversation. */
+  calledPersona?: string;
   instruction: string;
   constraints: string[];
 };

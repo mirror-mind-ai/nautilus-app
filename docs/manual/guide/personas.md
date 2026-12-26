@@ -49,13 +49,17 @@ covers:
   - src/app/PersonaMentionList.tsx
   - src/domain/personaMention.ts
   - src/app/PersonaMentionText.tsx
+  - src/agent/piProcessStream.ts
+  - src-tauri/src/mirror_context.rs
 ---
 
 <!-- Claims that rest on the Mirror Core and not on this repository's code: that a persona's desk path and its briefing are
      kept by the Core in the Mirror home (CR238 and CR239 of the Core, read in the request DS-002 made of it), and that deleting
      a persona never touches its folder (the Core's own rule, CR239), and that a persona sees the Journeys in motion and the Mirror learns from its conversation
      (CR240 and CR241 of the Core, read in the request DS-003 made of it), and that a persona chosen for a Journey's conversation
-     answers its turns with the Journey kept (C11, requested of the Core by CV-015.DS-007). -->
+     answers its turns with the Journey kept (C11, requested of the Core by CV-015.DS-007), and that a persona called with an @ in
+     a persona's conversation answers that turn with the conversation still held and what is learned filed under the persona it
+     belongs to (C12, CR247 of the Core, requested by RS045). -->
 
 # Personas: Talking with One, and Its Desk
 
@@ -100,12 +104,25 @@ id, which is how a persona whose name has spaces is named (`@software-engineer`)
 named by it, in any letter case. While the message names a persona, a line above the composer says so, with its mark: "Coach
 answers this message". That message alone is that persona's; the next follows the button again. An `@` inside a word,
 as in an e-mail address, or before a name that is not a persona stays text, and when a message names two personas the last one
-answers. The message goes as you wrote it. In a persona's own place, and in a correction sent to a turn already answering, an `@`
-is only text; the composer says so for the correction.
+answers. The message goes as you wrote it. In a correction sent to a turn already answering, an `@` is only text, and the
+composer says so.
 
 In the conversation, an `@` that names a persona, in your messages, in waiting ones and in the agent's answers, is drawn as a
 pill in the persona's colour, with its mark and the `@` as written; clicking it opens the persona's place, as its name beside an
 answer does. An `@` in code, in a correction, or one that names no persona stays plain text.
+
+## Can I call another persona in a persona's conversation?
+
+Yes, for one message. In a persona's own place, write `@` and another persona's id before the message, as in `@teacher` explain
+what he just said. The list opens as it does in a Journey's conversation, without the persona whose place it is, and the line above
+the composer says who answers. That persona answers the message with the conversation in front of it, the earlier answers included,
+at this persona's desk, and its answer carries its name. The next message goes back to the persona the conversation belongs to,
+with nothing to undo. An `@` of the place's own persona, or before a name that is not a persona, is an ordinary message. The place
+still has no @ button: the conversation belongs to its persona.
+
+The persona called only answers. The app tells it, in that turn, that it was called for this message and writes nothing at this
+desk: neither the journal, nor the agreements, nor the briefing. That is an instruction to the agent, not a lock on the desk's
+files. What the Mirror learns from the turn stays with the persona the conversation belongs to.
 
 ## Can I have more than one conversation with a persona?
 

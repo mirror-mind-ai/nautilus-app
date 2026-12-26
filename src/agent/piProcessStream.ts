@@ -105,6 +105,11 @@ export function createMirrorRuntimePrompt(packet: PiTaskPacket): string {
       "The working folder is this persona's desk.",
       // CV-015.DS-005.US-2 (D8): told once, in the turn after the thread was carried; the persona records it.
       ...(packet.personaPassages ?? []),
+      // RS045 CR422 (decision 4): the persona an @ called answers and leaves the desk to its own persona.
+      ...(packet.calledPersona ? [
+        `For this message only, the Navigator called the persona: ${packet.calledPersona}. It answers this message with the conversation in front of it; the conversation stays with ${subject.personaId}.`,
+        "The called persona only answers: it writes nothing at this desk, neither the journal, nor the agreements, nor the briefing.",
+      ] : []),
     ].join("\n");
     return `${authority}\n\nUser request:\n${request}${fileReferences}`;
   }
