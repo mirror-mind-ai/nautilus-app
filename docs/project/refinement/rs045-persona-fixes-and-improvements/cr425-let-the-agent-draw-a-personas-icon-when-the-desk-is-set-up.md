@@ -2,7 +2,7 @@
 
 # CR425: Let the Agent Draw a Persona's Icon When the Desk Is Set Up
 
-**Status:** captured 2026-12-25, decisions taken the same day; nothing built
+**Status:** captured 2026-12-25, decisions taken the same day and completed 2026-12-26; in progress in Turn 2 of RS045
 **Difficulty (estimated):** small to medium: one point added to the desk's opening message and its Portuguese, and a way for the drawn file to become the persona's image; the second part is the app offering the drawn file; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
@@ -36,6 +36,12 @@ Most personas have no image and speak behind the ◇ on a colour taken from thei
 - **The look and the wording of the request.** Left for the build: the Navigator writes the text with the Prompt Engineer then, in
   English and Portuguese. A persona's image is shown as a round avatar beside its words; the Journey's text asks for a symbol on a
   transparent background, and the first three persona images were app-icon squares on a dark tint. That choice is made when the text is.
+
+## Decisions Completed (the Navigator, 2026-12-26)
+
+- **D2. Where the offer stands.** A button in the persona's form, in its image block beside choosing an image and a medal, shown only when the desk holds `icon.png`. A Journey, whose setup asks for the same icon, has no such button; the Navigator asked for it as its own CR, [CR429](../rs037-journey-fixes-and-improvements/cr429-use-a-journeys-own-icon-as-its-image-in-one-step.md) in RS037.
+- **D3. The look.** A solid square background of one colour, the symbol inside the central circle, because the persona's image is shown as a round avatar.
+- **D4. The wording.** The draft in [turn-2-proposed-words.md](turn-2-proposed-words.md) is approved as it is, in English and Portuguese.
 
 ## Acceptance
 

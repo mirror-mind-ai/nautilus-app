@@ -2,8 +2,8 @@
 
 # Turn 2: The Words Proposed for the Navigator's Approval
 
-**Written:** 2026-12-26, at the start of Turn 2 (CR418 and CR425). Nothing here is in the code or in a test yet: the Navigator approves or corrects
-these texts, as DS-002's were approved, and only then does the test change.
+**Written:** 2026-12-26, at the start of Turn 2 (CR418 and CR425). **Approved by the Navigator the same day, as written** (D1 and D4), with the
+icon's look as proposed (D3). These are the texts the tests hold.
 
 ## CR418: the desk's working agreement
 
@@ -25,7 +25,7 @@ Two paragraphs of the section the app owns change; every other line of it stays.
 
 ## CR425: the icon in the desk's opening message
 
-The look is a proposal (the Navigator decides): a solid square background of one colour with one central symbol kept inside the central circle, because the app
+The look (approved, D3): a solid square background of one colour with one central symbol kept inside the central circle, because the app
 shows a persona's image as a round avatar and the three images it has already are squares on a dark tint. The Journey's message asks for a transparent
 background instead, because a Journey's icon is not cropped.
 

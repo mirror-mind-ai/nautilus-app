@@ -2,7 +2,7 @@
 
 # CR418: Tell the Desk From a Journey by Whose Subject It Is
 
-**Status:** captured 2026-12-24; nothing built
+**Status:** captured 2026-12-24; words approved 2026-12-26; in progress in Turn 2 of RS045
 **Difficulty (estimated):** small to medium: fixed text in two languages, its test, the manual and its Portuguese pair; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
@@ -58,6 +58,10 @@ The correction has to reach every desk, not only the ones made after it:
 - **A desk that exists.** **Set up desk again** replaces the Working Agreement section with the corrected text and changes nothing else (`withDeskSections`). Nothing runs on its own: the person chooses it, and the CR's note in the manual says that desks made before need it.
 - **What the person or the agent wrote stays.** `agreements.md` is the person's and the Role's own record, so the app never rewrites it. The first desk this matters for is the Mirror Guide's (alpha.45, 2026-12-24): its `agreements.md` already carries, by hand, a line that overrides the old rule. After **Set up desk again** that line is redundant, and the Role may keep or remove it, since it is the Role's.
 - The setup message does not state the rule today (read, not run); it needs no change unless the check below finds otherwise.
+
+## Decisions (the Navigator, 2026-12-26)
+
+- **D1. The words.** Approved as proposed in [turn-2-proposed-words.md](turn-2-proposed-words.md), in English and Portuguese.
 
 ## Verify Before Building
 
