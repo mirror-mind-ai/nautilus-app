@@ -536,7 +536,8 @@ mod tests {
         let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
         let path = std::env::temp_dir().join(format!("persona-desk-{label}-{}-{unique}", std::process::id()));
         fs::create_dir_all(&path).unwrap();
-        path.canonicalize().unwrap()
+        // The way the code under test reads a path: on Windows `std`'s own canonicalize adds the `\\?\` prefix this strips.
+        crate::platform::canonicalize(&path).unwrap()
     }
 
     /// A person's home with a Mirror home inside it, as on a machine.
@@ -872,7 +873,7 @@ mod tests {
         }).unwrap();
         assert_eq!(done.created.len(), 4);
         let recorded = PathBuf::from(read(&mut host, "coach")["deskPath"].as_str().unwrap());
-        assert_eq!(recorded.canonicalize().unwrap(), desk.canonicalize().unwrap());
+        assert_eq!(crate::platform::canonicalize(&recorded).unwrap(), crate::platform::canonicalize(&desk).unwrap());
         let listed = list(&mut host);
         let coach = listed.as_array().unwrap().iter().find(|entry| entry["id"] == "coach").unwrap();
         assert_eq!(coach["deskPath"], read(&mut host, "coach")["deskPath"]);

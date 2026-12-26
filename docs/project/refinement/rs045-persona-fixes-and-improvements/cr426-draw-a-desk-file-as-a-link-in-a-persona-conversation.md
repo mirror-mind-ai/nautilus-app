@@ -117,3 +117,17 @@ The Navigator sent a message to a persona asking it to cite its desk's files, an
 it. He saw the same kind of link look different (in backticks a chip, bare no chip) and asked for one look; the bare link took the
 chip, and the three names then looked the same in the dark and the light theme. The answer in that run came from another persona
 than the one expected, which does not matter to the rule.
+
+## Windows Follow-Up (2026-12-26)
+
+Reviewing the RS045 CRs for Windows, by reading and not by running, found one gap in this CR: a network share
+(`\\server\share\file.md`) was neither read as a path in the text nor counted as a full path at a desk with no folder known.
+Both now hold, with a test seen red first (`rs045WindowsPathsUnc.test.ts`). `~\file` is still not expanded, only `~/file`; a
+model rarely writes it on Windows, and it is left as it was.
+
+The same review found the Windows CI's failure of alpha.45 (six `persona_desk` tests whose scratch folder kept the `\\?\`
+prefix that the code strips) in two more places, one of them CR423's tests, and held it by a test that reads the two files'
+source: they read a path through `platform::canonicalize`. That test cannot fail the way the CI did, since macOS shows no
+difference; only a Windows run proves it.
+
+**Manual:** no page lists the forms of path that become a link, so none changes.
