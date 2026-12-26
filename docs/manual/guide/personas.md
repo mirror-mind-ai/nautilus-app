@@ -14,6 +14,8 @@ covers:
   - src/domain/personaPlace.ts
   - src/domain/personaJournal.ts
   - src/app/PersonaSidebarSection.tsx
+  - src/app/deskLinksContext.ts
+  - src/app/LinkifiedText.tsx
   - src/domain/personaList.ts
   - src/app/sidebarPresentationStorage.ts
   - src/app/PersonaDeletionDialog.tsx

@@ -2,12 +2,12 @@
 
 # CR426: Draw a Desk File as a Link in a Persona's Conversation
 
-**Status:** captured 2026-12-26; nothing built; the cause below is read from the code, not seen
+**Status:** implemented 2026-12-26 on the branch `rs045-turn-1-persona-surfaces` (Turn 1 of RS045); awaiting the Navigator's validation in a dev build
 **Difficulty (estimated):** small to medium: the base of the check is one value, but what counts as a file name written bare is a rule with a decision in it; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** by the Navigator on 2026-12-26: in a chat with a persona, the output does not render a link for the files the agent cites; they are usually files at the desk, and clicking should open them in the Desk.
-**Manual:** `guide/personas.md` already promises it ("A link the persona writes to a file at its desk opens it there"); a sentence in the build only if the rule for bare names changes what the person sees.
+**Manual:** no sentence changes: `guide/personas.md` already promised it ("A link the persona writes to a file at its desk opens it there"), and the build makes it true; the page's `covers:` gains `src/app/deskLinksContext.ts` and `src/app/LinkifiedText.tsx`, and its Portuguese pair takes the hash again.
 
 ## Friction
 
@@ -67,6 +67,27 @@ list. Which of them the Navigator sees is not known until the build reproduces i
   look like files does not.
 - A Journey's transcript keeps its own base and draws what it drew.
 
+## Built (2026-12-26)
+
+- **The reading above was half wrong.** The test written first showed it: the usual pattern in `LinkifiedText.tsx` already takes a
+  path with a folder and any extension (`work/plano.md`, `work/icon.png`) and a bare name with a known extension (`md`, `json`,
+  `ts`, `html`, among others); the capture had read only the branch for the fixed folders. So the files the Navigator saw unlinked
+  were candidates, checked with no base, which the native side answers from the app's own root (`harness_root`), and never found.
+  **The cause was the base alone.**
+- **The base.** The transcript is given `selectedFieldFolder`, which is the desk's folder for a persona and the Journey's folder
+  otherwise, as the Field already uses it; the Journey's value is the one it had (`selectedJourneyBasePath`, removed as unused).
+- **Bare names at a desk (D3).** Inside `DeskLinksContext` (`src/app/deskLinksContext.ts`), true around a persona's conversation,
+  `parseLinkifiedText(text, { bareFileNames: true })` also offers a bare word with any extension (`icon.png`, `draft.txt`), at most
+  `BARE_FILE_NAMES_PER_TEXT` (16) per text; the extension holds a letter so a number is not read, and a name glued to a word, an
+  address or a path is not one of its own (checked in code, since the app avoids lookbehind for older WebKit). The disk decides,
+  as for every candidate.
+- **No desk known.** At a persona whose desk is not known, `checkableLocalPaths` lets only a full path (`/…`, `~/…`, `C:\…`) be
+  checked, in bare text, a code span and a Markdown link, so the app's own root never answers for a desk.
+- **A Journey's conversation (D4)** is outside the context and reads what it read; a test pins it.
+- **The click** was already right (`handleChatLocalPath`, `field_root` knows a persona's key) and is unchanged.
+- **Tests:** `src/tests/rs045Cr426DeskFileLinks.test.ts`, written first and seen failing (nine of eleven; two rewritten once the
+  first run showed the usual pattern already took `.md` names).
+
 ## Acceptance
 
 - At a persona's desk, the agent names `work/…` and `agreements.md`, in backticks and bare; each is a link; a click opens the file in the Desk.
@@ -80,5 +101,6 @@ where it showed text.
 
 ## Not Done
 
-- Everything: nothing is built. The two causes are a reading of the code; the Navigator has not been asked which he sees, and the
-  build begins by reproducing it.
+- Seen running: nobody has; the Navigator validates it in a dev build.
+- The backticks line in the desk's working agreement (the text half of D3) is Turn 2's, with CR418.
+- The unified rule for every conversation (the debt D4 names) is to be captured as its own CR.

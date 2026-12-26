@@ -724,6 +724,7 @@ import {
 } from "./sidebarPresentationStorage";
 import type { JourneysLayout, SidebarView } from "./sidebarView";
 import { JOURNEY_TOOL_LABELS, JourneyToolIcon } from "./JourneyToolIcon";
+import { DeskLinksContext } from "./deskLinksContext";
 import { JourneyItemContextMenu } from "./JourneyItemContextMenu";
 import { cacheJourneyCustomImage, JourneyVisualMark } from "./JourneyVisualMark";
 import {
@@ -1814,7 +1815,6 @@ export function App({ model }: AppProps) {
   const systemLanguageTags = webviewLanguageTags(typeof navigator === "undefined" ? undefined : navigator);
   const systemLanguage = systemJourneyLanguage(systemLanguageTags);
   const newJourneyDefault = defaultNewJourneyLanguage(newJourneyLanguage, systemLanguageTags);
-  const selectedJourneyBasePath = selectedJourneyItem.projectPath;
   const selectedConversationSpace = resolveSelectedConversationSpace(conversationSelection, selectedJourney);
   const conversationArrival = conversationArrivalKey(selectedConversationSpace);
   const selectedConversationEntry = selectedConversationSpace.kind === "journey_workspace"
@@ -9935,6 +9935,8 @@ export function App({ model }: AppProps) {
             ) : null}
             {/* CV-015.DS-007.US-2: a persona's @ is a pill in the conversation, and text everywhere else. */}
             <PersonaMentionListContext.Provider value={personaListReading.personas}>
+            {/* CR426: a persona's conversation is drawn against its desk, where its files are. */}
+            <DeskLinksContext.Provider value={Boolean(selectedPersonaId)}>
             <ConversationTranscript
               messages={messages}
               conversation={presentedConversation}
@@ -9944,7 +9946,7 @@ export function App({ model }: AppProps) {
               assistantTurnProximity={assistantTurnProximity}
               runtimeProjection={runtimeProjection}
               runtimeProjectionMessageId={runtimeProjectionMessageId}
-              basePath={selectedJourneyBasePath}
+              basePath={selectedFieldFolder}
               userAvatar={userAvatar}
               person={person}
               onLocalPathClick={handleChatLocalPath}
@@ -9959,6 +9961,7 @@ export function App({ model }: AppProps) {
               onLoadEarlierHistory={requestEarlierHistory}
               earlierHistoryState={historicalSegmentState}
             />
+            </DeskLinksContext.Provider>
             </PersonaMentionListContext.Provider>
 
             <div className="chat-scroll-anchor" aria-hidden="true" />
