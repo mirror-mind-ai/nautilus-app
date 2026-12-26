@@ -25,6 +25,7 @@ covers:
   - src/domain/personaDeskAgreement.ts
   - src/domain/personaDeskOpeningMessage.ts
   - src-tauri/src/persona_desk.rs
+  - src/app/personaImageStorage.ts
   - src-tauri/src/persona_briefing.rs
   - src/domain/journeyMemory.ts
   - src/app/JourneyMemoryPanel.tsx
@@ -156,6 +157,10 @@ there, with **Delete persona…**, which keeps the folder. It is the same form *
 the persona's id and does not let it change, since its conversation and memories are kept under it. The image is kept at once;
 the rest is kept with **Save**.
 
+When the persona's desk holds the icon its agent drew, `icon.png`, the form also shows **Use the desk's icon**. It takes that
+file as the persona's image, made ready as a file you choose would be, and leaves the file at the desk as it is. It replaces an
+image the persona already has only because you pressed it.
+
 The briefing the agent wrote is in the persona's **Briefing** view, to read, with its ↻ and **Set up desk again**; it is not
 edited there. The desk's folder opens from the link under the persona's name.
 
@@ -194,6 +199,10 @@ and what is there now. Press **Start and set up**.
 - **What it places.** A message in the composer, written for you to read, change and send. Nothing is sent for you. Once you
   send it, the agent fills the desk and writes the rest of the briefing. From then on every turn with that persona runs there,
   with the briefing.
+- **Its icon.** For a persona with no image and no medal on this device, the message also asks the agent to draw an icon at the
+  desk, `icon.svg` and `icon.png`: one symbol on a plain square, kept inside the circle the round avatar shows. It never draws
+  over a file that is there, and a persona with an image or a medal is told to draw none. The icon becomes the persona's image
+  only when you choose **Use the desk's icon** in its form (below).
 
 If the desk was made but the briefing could not be written, the screen says so and pressing **Start and set up** again finishes
 it without changing what is there.
