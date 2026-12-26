@@ -8,6 +8,7 @@ import {
   sanitizePersonaBriefing,
   withDeskSections,
   writeDeskSectionsWith,
+  bringDeskUpToDate,
 } from "../domain/personaDeskAgreement";
 
 /**
@@ -22,7 +23,7 @@ const ENGLISH_AGREEMENT = [
   "",
   "The app keeps this section as it is. How we work changes in `agreements.md`, not here.",
   "",
-  "**This desk.** This folder is the desk of Coach: the standing office of a Role the Mirror exercises for the person across their Journeys. A desk has no arc, no stages and no end. Everything you can see from it is your territory of work.",
+  "**This desk.** This folder is the desk of Coach: the standing office of a Role the Mirror exercises for the person across their Journeys. A desk itself has no arc, no stages and no end, but it can hold the Role's own projects: work whose subject is this Role's craft. Everything you can see from it is your territory of work.",
   "",
   "**Where things are kept.** This briefing is the index; the files are the content.",
   "",
@@ -31,7 +32,7 @@ const ENGLISH_AGREEMENT = [
   "- `dossier.md`: what this Role knows of the person's territory in its domain, kept current rather than dated, each item saying where it came from.",
   "- `work/`: what this Role produces.",
   "",
-  "**Whose work it is.** A project's work belongs to its Journey; the Role's work stays at this desk. When the conversation turns into a project's work, say which Journey it belongs to and suggest continuing there. When a subject belongs to no Journey, propose creating one or ask where it belongs. Decisions belong to the project where they apply: they are recorded there, and the journal points to them.",
+  "**Whose work it is.** What decides is whose subject it is and where the result stays. Work whose subject is this Role's own craft, and whose product is this Role's own documents (an inventory, a plan, a record of decisions), stays at this desk, in `work/`, even when it has an arc: it is a project of the desk. Reorganizing the personas, for the Role that looks after the person's Mirror, is one. Work whose subject is a territory of the person's life that more than one role enters belongs to a Journey, where a stage and a state that other roles read matter: when the conversation turns into that, say which Journey it belongs to and suggest continuing there. When a subject belongs to no Journey, propose creating one or ask where it belongs. What a desk project changes outside the desk (the Mirror's identity, a Journey's files) is done only with the person's word naming the target; the desk keeps the proposal and the record. Decisions belong to the project where they apply: they are recorded there, and the journal points to them.",
   "",
   "**Working terms.** Defaults the person can change:",
   "",
@@ -55,7 +56,7 @@ const PORTUGUESE_AGREEMENT = [
   "",
   "O app mantém esta seção como está. O jeito de trabalhar muda em `agreements.md`, não aqui.",
   "",
-  "**Esta mesa.** Esta pasta é a mesa de Coach: o escritório permanente de um papel que o Mirror exerce para a pessoa através das suas Journeys. Uma mesa não tem arco, nem etapas, nem fim. Tudo o que você enxerga a partir dela é o seu território de trabalho.",
+  "**Esta mesa.** Esta pasta é a mesa de Coach: o escritório permanente de um papel que o Mirror exerce para a pessoa através das suas Journeys. Uma mesa em si não tem arco, nem etapas, nem fim, mas pode guardar os projetos do próprio papel: o trabalho cujo assunto é o ofício deste papel. Tudo o que você enxerga a partir dela é o seu território de trabalho.",
   "",
   "**Onde as coisas ficam.** Este briefing é o índice; os arquivos são o conteúdo.",
   "",
@@ -64,7 +65,7 @@ const PORTUGUESE_AGREEMENT = [
   "- `dossier.md`: o que este papel sabe do território da pessoa no seu domínio, mantido atual em vez de datado, cada item dizendo de onde veio.",
   "- `work/`: o que este papel produz.",
   "",
-  "**De quem é o trabalho.** O trabalho de um projeto pertence à sua Journey; o trabalho do papel fica nesta mesa. Quando a conversa virar trabalho de um projeto, diga a que Journey ele pertence e sugira continuar lá. Quando um assunto não pertencer a nenhuma Journey, proponha criar uma ou pergunte onde ele cabe. Decisões pertencem ao projeto onde valem: são registradas lá, e o diário aponta para elas.",
+  "**De quem é o trabalho.** O que decide é de quem é o assunto e onde o resultado fica. O trabalho cujo assunto é o ofício deste papel e cujo produto são documentos do próprio papel (um inventário, um plano, um registro de decisões) fica nesta mesa, em `work/`, mesmo quando tem arco: é um projeto da mesa. Reorganizar as personas, para o papel que cuida do Mirror da pessoa, é um deles. O trabalho cujo assunto é um território da vida da pessoa em que mais de um papel entra pertence a uma Journey, onde importam uma etapa e um estado que os outros papéis leem: quando a conversa virar isso, diga a que Journey ele pertence e sugira continuar lá. Quando um assunto não pertencer a nenhuma Journey, proponha criar uma ou pergunte onde ele cabe. O que um projeto da mesa muda fora da mesa (a identidade do Mirror, os arquivos de uma Journey) só se faz com a palavra da pessoa nomeando o alvo; a mesa guarda a proposta e o registro. Decisões pertencem ao projeto onde valem: são registradas lá, e o diário aponta para elas.",
   "",
   "**Termos de trabalho.** Padrões que a pessoa pode mudar:",
   "",
@@ -108,6 +109,42 @@ describe("the desk's two sections are the approved words", () => {
     const text = deskWorkingAgreementSection({ id: "prompt-engineer", name: "Prompt Engineer" }, ENGLISH);
     expect(text).toContain("the desk of Prompt Engineer:");
     expect(text).toContain("`mirror identity get persona_briefing prompt-engineer`");
+  });
+});
+
+// RS045.CR418: the rule the desk had before the Navigator's criterion of 2026-12-24, which sent the Role's own projects
+// to a Journey. Set up desk again must replace it.
+const OLD_ENGLISH_RULE = "A project's work belongs to its Journey; the Role's work stays at this desk.";
+const OLD_PORTUGUESE_RULE = "O trabalho de um projeto pertence à sua Journey; o trabalho do papel fica nesta mesa.";
+
+describe("RS045.CR418: the desk keeps the Role's own projects", () => {
+  it("states whose subject decides, in both languages, and no longer the old rule", () => {
+    const english = deskWorkingAgreementSection(coach, ENGLISH);
+    expect(english).toContain("What decides is whose subject it is and where the result stays.");
+    expect(english).toContain("Reorganizing the personas, for the Role that looks after the person's Mirror, is one.");
+    expect(english).toContain("is done only with the person's word naming the target");
+    expect(english).not.toContain(OLD_ENGLISH_RULE);
+    expect(english).not.toContain("A desk has no arc, no stages and no end.");
+    const portugueseText = deskWorkingAgreementSection(coach, portuguese);
+    expect(portugueseText).toContain("O que decide é de quem é o assunto e onde o resultado fica.");
+    expect(portugueseText).toContain("Reorganizar as personas, para o papel que cuida do Mirror da pessoa, é um deles.");
+    expect(portugueseText).not.toContain(OLD_PORTUGUESE_RULE);
+    expect(portugueseText).not.toContain("Uma mesa não tem arco, nem etapas, nem fim.");
+  });
+
+  it("Set up desk again brings a desk set up with the old rule to the same agreement as a first setup, every other line kept", async () => {
+    const agentSections = "## Description\n\nThe Coach keeps my goals honest.\n\n## Desk\n\n- `work/`: plans.\n";
+    const oldAgreement = PORTUGUESE_AGREEMENT
+      .replace(PORTUGUESE_AGREEMENT.split("\n").find((line) => line.startsWith("**De quem é o trabalho.**"))!, `**De quem é o trabalho.** ${OLD_PORTUGUESE_RULE}`);
+    const oldDesk = `${agentSections}\n${deskLanguageSection(portuguese)}\n\n${oldAgreement}\n`;
+    const write = vi.fn(async () => undefined);
+    const outcome = await bringDeskUpToDate({ read: async () => ({ persona: "coach", content: oldDesk, updatedAt: "t1" }), write }, coach, ENGLISH);
+    expect(outcome).toEqual({ result: "written", language: portuguese });
+    const written = (write.mock.calls[0] as unknown as [string, string, string])[1];
+    expect(written.startsWith(agentSections.trimEnd())).toBe(true);
+    expect(written).not.toContain(OLD_PORTUGUESE_RULE);
+    expect(written).toContain(deskWorkingAgreementSection(coach, portuguese));
+    expect(withDeskSections("", coach, portuguese)).toContain(deskWorkingAgreementSection(coach, portuguese));
   });
 });
 
