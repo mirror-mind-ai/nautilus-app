@@ -29,6 +29,14 @@ export function personaMentions(text: string, personas: readonly PersonaListEntr
   return mentions;
 }
 
+/**
+ * RS045 CR422: the personas an @ can call. In a Journey's conversation, all of them; in a persona's
+ * own, every one but that persona, whose @ stays an ordinary message there.
+ */
+export function mentionablePersonas(personas: readonly PersonaListEntry[], heldPersona: string | null | undefined): readonly PersonaListEntry[] {
+  return heldPersona ? personas.filter((entry) => entry.id !== heldPersona) : personas;
+}
+
 /** The persona a message names for itself: the last @ that names one. */
 export function turnMention(text: string, personas: readonly PersonaListEntry[]): string | undefined {
   // By index: the WebKit macOS 12 first shipped lacks the newer accessor (legacyWebKitSource.test.ts).

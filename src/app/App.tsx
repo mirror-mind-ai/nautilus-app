@@ -471,7 +471,7 @@ import { loadPersonaChoices, savePersonaChoices } from "./personaChoiceStorage";
 import { PersonaChoiceButton } from "./PersonaChoiceButton";
 import { PersonaMentionLine, PersonaMentionList } from "./PersonaMentionList";
 import { PersonaMentionListContext } from "./personaMentionContext";
-import { insertMention, mentionOptions, mentionQueryAt, turnMention } from "../domain/personaMention";
+import { insertMention, mentionablePersonas, mentionOptions, mentionQueryAt, turnMention } from "../domain/personaMention";
 import {
   conversationArrivalKey,
   createJourneyConversationLoadCoordinator,
@@ -2504,8 +2504,10 @@ export function App({ model }: AppProps) {
   const selectedPersonaChoice = selectedQueueKey ? personaChoices[selectedQueueKey] : undefined;
   const selectedGonePersonaChoice = selectedQueueKey ? gonePersonaChoices[selectedQueueKey] : undefined;
   const selectedLastTurnPersona = lastTurnPersona(conversation.messages);
-  // CV-015.DS-007.US-2 (D6): the @ list is a Journey conversation's, and a steer's @ stays text.
-  const mentionAllowed = !selectedPersonaId && !selectedCanSteer && personaListReading.personas.length > 0;
+  // CV-015.DS-007.US-2 (D6): a steer's @ stays text. RS045 CR422: a persona's conversation has the
+  // @ too, for every persona but its own.
+  const selectedMentionablePersonas = useMemo(() => mentionablePersonas(personaListReading.personas, selectedPersonaId), [personaListReading.personas, selectedPersonaId]);
+  const mentionAllowed = !selectedCanSteer && selectedMentionablePersonas.length > 0;
   const queueTakesDraft = compactionInFlight || selectedQueue?.state === "waiting";
   const queueCanLeave = conversationAvailability.canSend && !runStartReservation;
   const sendButtonLabel = queueTakesDraft
@@ -4360,10 +4362,11 @@ export function App({ model }: AppProps) {
 
   function enqueueComposerDraft(): boolean {
     // CV-015.DS-007 (D5): the message waits with the persona its @ names, else the one fixed for its conversation.
+    // RS045 CR422: in a persona's conversation only its @ counts.
     const key = currentComposerDraftKey();
-    const persona = personaOfSubject(selectedJourneyRef.current)
-      ? undefined
-      : turnMention(draftRef.current, personaListReading.personas) ?? personaChoicesRef.current[key];
+    const heldPersona = personaOfSubject(selectedJourneyRef.current);
+    const mentioned = turnMention(draftRef.current, mentionablePersonas(personaListReading.personas, heldPersona));
+    const persona = heldPersona ? mentioned : mentioned ?? personaChoicesRef.current[key];
     const result = enqueueMessage(compactionQueuesRef.current, key, draftRef.current, persona);
     if (result.refused) {
       const refused = result.refused;
@@ -4576,7 +4579,7 @@ export function App({ model }: AppProps) {
     setDraftBlank(!text.trim());
     // CV-015.DS-007.US-2: text put in by the app closes the list and is read again for its @.
     closeMentionList();
-    setDraftMention(turnMention(text, personaListReading.personas));
+    setDraftMention(turnMention(text, selectedMentionablePersonas));
   }
 
   /** CV-015.DS-007.US-2: what the composer's text and caret say about an @. */
@@ -4588,7 +4591,7 @@ export function App({ model }: AppProps) {
       setMentionQuery(next);
       setMentionActive(0);
     }
-    setDraftMention(turnMention(text, personaListReading.personas));
+    setDraftMention(turnMention(text, selectedMentionablePersonas));
   }
 
   function closeMentionList() {
@@ -4608,7 +4611,7 @@ export function App({ model }: AppProps) {
   /** The keys the list over the composer takes while it is open. */
   function interceptMentionKey(event: ReactKeyboardEvent<HTMLTextAreaElement>): boolean {
     if (!mentionQuery || !mentionAllowed) return false;
-    const options = mentionOptions(personaListReading.personas, mentionQuery.query);
+    const options = mentionOptions(selectedMentionablePersonas, mentionQuery.query);
     if (event.key === "Escape") {
       event.preventDefault();
       closeMentionList();
@@ -4762,9 +4765,11 @@ export function App({ model }: AppProps) {
     const queuedPersona = queued ? compactionQueuesRef.current[queued.key]?.persona : undefined;
     const chosenPersona = personaChoicesRef.current[turnKey];
     // US-2: a message sent now names the persona its @ names; a queue carries its own (D5).
-    const mentioned = queued ? undefined : turnMention(content, personaListReading.personas);
+    // RS045 CR422: in a persona's conversation an @ calls another persona for its message.
+    const mentioned = queued ? undefined : turnMention(content, selectedMentionablePersonas);
+    const heldPersona = personaOfSubject(selectedJourney) ?? undefined;
     const turnPersona = turnNamedPersona({
-      inPersonaPlace: Boolean(personaOfSubject(selectedJourney)),
+      ...(heldPersona ? { heldPersona } : {}),
       ...(mentioned ? { mentioned } : {}),
       ...(queuedPersona ? { queuedPersona } : {}),
       ...(chosenPersona ? { chosen: chosenPersona } : {}),
@@ -4861,6 +4866,7 @@ export function App({ model }: AppProps) {
         fileAttachments: toAgentFileReferences(fileAttachments),
       }),
       ...(passages.length ? { personaPassages: passages.map(personaPassageLine) } : {}),
+      ...(sendingPersonaId && turnPersona.namedPersona ? { calledPersona: turnPersona.namedPersona } : {}),
     };
     const assistantMessage: ConversationMessage = {
       id: `assistant-${new Date().toISOString()}`,
@@ -10286,7 +10292,7 @@ export function App({ model }: AppProps) {
 
           />
           {openingLineVisible({ placement: openingPlacement, selectedJourney, draftBlank, messageCount: messages.length }) ? <OpeningMessageLine /> : null}
-          {draftMention && !selectedPersonaId && !selectedCanSteer ? (
+          {draftMention && !selectedCanSteer ? (
             <PersonaMentionLine personaId={draftMention} name={personaChoiceName(draftMention)} {...(personaImages[draftMention] ? { image: personaImages[draftMention] } : {})} />
           ) : null}
           {selectedCanSteer && draftMention ? (
@@ -10296,7 +10302,7 @@ export function App({ model }: AppProps) {
             {fileDropActive ? <div className="file-drop-overlay" role="status">Drop files to attach</div> : null}
             {mentionQuery && mentionAllowed ? (
               <PersonaMentionList
-                options={mentionOptions(personaListReading.personas, mentionQuery.query)}
+                options={mentionOptions(selectedMentionablePersonas, mentionQuery.query)}
                 images={personaImages}
                 activeIndex={mentionActive}
                 onActive={setMentionActive}

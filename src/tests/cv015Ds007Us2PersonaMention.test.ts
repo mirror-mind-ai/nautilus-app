@@ -59,10 +59,11 @@ describe("CV-015.DS-007.US-2: the @ against the button", () => {
   const personaIds = personas.map((entry) => entry.id);
 
   it("wins over the persona fixed for the conversation, for its message", () => {
-    expect(turnNamedPersona({ inPersonaPlace: false, mentioned: "coach", chosen: "writer", personaIds })).toEqual({ namedPersona: "coach" });
+    expect(turnNamedPersona({ mentioned: "coach", chosen: "writer", personaIds })).toEqual({ namedPersona: "coach" });
   });
 
-  it("is text in a persona's own place", () => {
-    expect(turnNamedPersona({ inPersonaPlace: true, mentioned: "coach", personaIds })).toEqual({});
+  // RS045 CR422 calls any other persona there; its own stays text.
+  it("is text in a persona's own place when it names that persona", () => {
+    expect(turnNamedPersona({ heldPersona: "coach", mentioned: "coach", personaIds })).toEqual({});
   });
 });
