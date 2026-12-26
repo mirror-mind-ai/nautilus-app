@@ -2,7 +2,7 @@
 
 # CR423: Change a Persona's Id and Name Through the Core
 
-**Status:** captured 2026-12-24; implemented 2026-12-26 on branch `rs045-turn-6-change-a-personas-id` as `3ace603a`, awaiting the Navigator's validation
+**Status:** captured 2026-12-24; implemented 2026-12-26 on branch `rs045-turn-6-change-a-personas-id` as `3ace603a`, validated by the Navigator in a dev build on the rehearsal home and merged into `main` as `d0d5d042`, done 2026-12-26
 **Difficulty (estimated):** large: a new call in the Core that moves every record naming a persona behind a backup, then the app re-keying what it keeps under the old id and a form that lets the id change; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** the Core's part is requested as C13 in [core-request-c12-c13.md](core-request-c12-c13.md) (2026-12-26, Turn 4), with heirs updated by the call and no merge as proposed here, to be confirmed by the Navigator; the Core built it as CR248 in `mirror-mind@0.45.0-next.3`, with heirs following, no merge (`persona_id_in_use` included) and the field named `newPersona`; the app's part is Turn 6
@@ -82,7 +82,7 @@ the persona is working. After the Core answers, the app moves what it keeps unde
 A conversation or a memory is left under the old id, or a persona exists under both ids, or a refused id changes something, or a
 Journey's data moves.
 
-## Built (2026-12-26), Awaiting Validation
+## Built (2026-12-26) and Validated
 
 Turn 6 of RS045, on branch `rs045-turn-6-change-a-personas-id` as `3ace603a`, against the Core already pinned on `main`
 (`mirror-mind@0.45.0-next.3`, C13 as CR248). The Navigator's decisions for the turn: the desk folder is renamed with the id
