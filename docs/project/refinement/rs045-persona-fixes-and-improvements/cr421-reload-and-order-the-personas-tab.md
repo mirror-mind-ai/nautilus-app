@@ -2,7 +2,7 @@
 
 # CR421: Reload and Order the Personas Tab
 
-**Status:** captured 2026-12-24; nothing built
+**Status:** implemented 2026-12-26 on the branch `rs045-turn-1-persona-surfaces` (Turn 1 of RS045); awaiting the Navigator's validation in a dev build
 **Difficulty (estimated):** small: a menu on one tab button, two buttons that already exist for the Journeys tab, a sort the list does not have, their tests, the manual and its Portuguese pair
 **Driver:** Navigator
 **Delivery:** none yet
@@ -52,6 +52,28 @@ app is restarted, and a person with many personas cannot bring the ones they use
   in the app's preferences (`markJourneyRecent`); whether the persona keys DS-006 persisted are enough to order by, or a read of
   the persona's conversations is needed, is for the build to find out, and for the Navigator to be told if it is not simple.
 
+## Built (2026-12-26)
+
+- **Recent reads what the app already keeps (D1).** Reading for the build showed that a persona never enters the Journeys' recents
+  (`recordAdmittedJourneyActivity` returns before `markJourneyRecent` for a persona), and that its last work is already kept per
+  home under its subject key in `lastWorkedAtByJourneyId` (CV-015.DS-006, D6): written when a message is admitted to any of its
+  conversations, kept through a reload of the Journey tree and a relaunch, let go when Mirror no longer names the persona. That is
+  the list of its own D1 asked for, with no cap of eight, so no second list was made. `orderPersonaList` in
+  `src/domain/personaList.ts` orders by it, latest first, the never worked after by name.
+- **The order (D2)** is kept per runtime channel in the renderer's storage, apart from the Journeys tab's
+  (`mirror-desktop:persona-list-sort:v1`, `loadPersonaListSort` / `savePersonaListSort`), A–Z until another is chosen. The two
+  buttons are drawn in the Personas tab's tool row by `PersonaSidebarSection`, with the Journeys tab's icons and words.
+- **What follows the order:** the tab's rows, its search, and the @ list under the composer, which the manual already said follows
+  the tab's order. **The collapsed rail does not:** CV-015.DS-006.US-3 placed its personas in Activity's order so the rail does
+  not depend on the tab it was collapsed from, and this CR does not reverse that. What Is Wanted said otherwise; the build kept the
+  earlier decision.
+- **Reload personas** is the one item of a menu on the Personas tab button (`aria-label="Personas options"`), opened by a right
+  click, the menu key or Shift+F10, closed by Escape or a click outside. It calls `readPersonaList`, the first load's reading; while
+  it reads the item says "Reloading…" and the tab shows "Reading the personas from Mirror…", and a failure shows the tab's own line
+  with **Try again**.
+- **Manual:** a new question in `guide/personas.md`, "How do I order the personas, or read them again?", and its Portuguese pair.
+- **Tests:** `src/tests/rs045Cr421PersonasTabReloadAndOrder.test.tsx`, written first and seen failing (nine of ten).
+
 ## Acceptance
 
 - A right click on the Personas tab opens a menu with Reload personas; choosing it reads the list again and a persona added
@@ -68,4 +90,4 @@ above one that was, or choosing an order on Personas changes the order of the Jo
 
 ## Not Done
 
-- Everything: nothing is built.
+- Seen running: nobody has; the Navigator validates it in a dev build.

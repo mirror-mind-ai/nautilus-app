@@ -7,6 +7,7 @@
  */
 
 import type { JourneyListSort } from "../domain/journeyActivity";
+import type { PersonaListSort } from "../domain/personaList";
 import { parseJourneyListSort, parseJourneysLayout, parseSidebarView, type JourneysLayout, type SidebarView } from "./sidebarView";
 import { parseUsageLimitsDisplay, type UsageLimitsDisplay } from "../domain/usageLimitsDisplay";
 import { parseConversationWidth, type ConversationWidth } from "../domain/conversationWidth";
@@ -16,6 +17,7 @@ export type ApplicationLayout = "classic" | "compact";
 const SIDEBAR_VIEW_KEY = "mirror-desktop:sidebar-view:v1";
 const JOURNEYS_LAYOUT_KEY = "mirror-desktop:journeys-layout:v1";
 const JOURNEY_LIST_SORT_KEY = "mirror-desktop:journey-list-sort:v1";
+const PERSONA_LIST_SORT_KEY = "mirror-desktop:persona-list-sort:v1";
 const LAYOUT_KEY = "mirror-desktop:application-layout:v1";
 const PROMPT_CACHE_KEY = "mirror-desktop:prompt-cache-notices:v1";
 const USAGE_LIMITS_DISPLAY_KEY = "mirror-desktop:usage-limits-display:v1";
@@ -70,6 +72,23 @@ export function loadJourneyListSort(channel: string): JourneyListSort {
 export function saveJourneyListSort(channel: string, sort: JourneyListSort): void {
   try {
     window.localStorage.setItem(`${JOURNEY_LIST_SORT_KEY}:${channel}`, sort);
+  } catch {
+    // The choice in memory remains usable when persistence is unavailable.
+  }
+}
+
+/** CR421: the Personas tab's order, its own, A–Z until another is chosen (D2). */
+export function loadPersonaListSort(channel: string): PersonaListSort {
+  try {
+    return parseJourneyListSort(window.localStorage.getItem(`${PERSONA_LIST_SORT_KEY}:${channel}`)) ?? "name";
+  } catch {
+    return "name";
+  }
+}
+
+export function savePersonaListSort(channel: string, sort: PersonaListSort): void {
+  try {
+    window.localStorage.setItem(`${PERSONA_LIST_SORT_KEY}:${channel}`, sort);
   } catch {
     // The choice in memory remains usable when persistence is unavailable.
   }

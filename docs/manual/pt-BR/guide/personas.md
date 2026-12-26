@@ -1,5 +1,5 @@
 ---
-source: 07ce2814abb9f15e3e99a0a258477dcc11b632dd9632c77f56b10c6b9a0aaba6
+source: 0c04c9405f6b9cb149189476f24e4880a1affc5c4b2290beae15eb265a1125c7
 ---
 
 [English](../../guide/personas.md) · Português
@@ -10,6 +10,15 @@ source: 07ce2814abb9f15e3e99a0a258477dcc11b632dd9632c77f56b10c6b9a0aaba6
 
 Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a conversa contínua que essa persona mantém com você, separada de qualquer Journey. Acima do nome dela o cabeçalho diz **Active Persona**, onde o de uma Journey diz "Active journey". Uma persona com mesa que nunca iniciou a conversa mostra **Start conversation**; uma sem mesa mostra **Start and set up**. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona mostra o que o Mirror aprendeu com ela, em qualquer Journey (veja abaixo). Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta leva você ao lugar dessa persona, na vista em que você a deixou por último, como a linha dela na aba Personas faz; uma persona que não está mais no Mirror fica só como nome.
 
+
+## Como ordeno as personas, ou as leio de novo?
+
+Os dois botões pequenos ao lado de **New persona** ordenam a aba Personas: **A–Z**, por nome, a ordem em que ela abre, e
+**Recent**, primeiro a persona a quem você mandou mensagem por último, depois as que você nunca usou, por nome. O app guarda a
+escolha quando é reaberto, separada da escolha da aba Journeys, e a busca e a lista do @ seguem essa ordem. Com a barra lateral
+recolhida, as personas mantêm a ordem da Activity. Uma persona criada, renomeada ou apagada fora do app (com o comando `mirror`,
+por exemplo) aparece quando a lista é lida de novo: clique com o botão direito na aba **Personas** (ou aperte nela a tecla de menu
+do teclado) e escolha **Reload personas**.
 
 ## Como escolho qual persona responde na conversa de uma Journey?
 

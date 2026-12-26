@@ -1,7 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { highlightConversationText } from "./conversationHighlight";
 import { PersonaMentionText } from "./PersonaMentionText";
+import { DeskLinksContext } from "./deskLinksContext";
 
 export { highlightConversationText };
 
@@ -45,11 +46,47 @@ function longerReadings(text: string, shortPath: string, end: number): string[] 
   return readings;
 }
 
+// CR426: at a desk, a bare name with any extension (`icon.png`, `draft.txt`) is a candidate too; the usual reading takes a
+// bare name only with a known extension. The extension holds a letter, so a number is not read, and the work is bounded.
+export const BARE_FILE_NAMES_PER_TEXT = 16;
+const bareFileNamePattern = /[\w+-][\w.+-]*\.(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{1,8}(?![\w/\\@])/g;
+
+function withBareFileNames(parts: LinkifiedTextPart[]): LinkifiedTextPart[] {
+  let offered = 0;
+  return parts.flatMap((part): LinkifiedTextPart[] => {
+    if (part.type !== "text" || offered >= BARE_FILE_NAMES_PER_TEXT) return [part];
+    const split: LinkifiedTextPart[] = [];
+    let cursor = 0;
+    let match: RegExpExecArray | null;
+    bareFileNamePattern.lastIndex = 0;
+    while (offered < BARE_FILE_NAMES_PER_TEXT && (match = bareFileNamePattern.exec(part.text)) !== null) {
+      // No lookbehind (legacy WebKit): a name glued to a word, an address or a path is not a name of its own.
+      if (match.index > 0 && /[\w@./~\\-]/.test(part.text[match.index - 1])) continue;
+      if (match.index > cursor) split.push({ type: "text", text: part.text.slice(cursor, match.index) });
+      split.push({ type: "local_path_candidate", text: match[0] });
+      offered += 1;
+      cursor = match.index + match[0].length;
+    }
+    if (cursor === 0) return [part];
+    if (cursor < part.text.length) split.push({ type: "text", text: part.text.slice(cursor) });
+    return split;
+  });
+}
+
+/**
+ * CR426: the candidates the native side may be asked about. At a desk with no desk known, a relative name has nothing to
+ * be found against, so only a full path (`/…`, `~/…`, `C:\…`) is checked.
+ */
+export function checkableLocalPaths(paths: readonly string[], scope: { desk: boolean; basePath?: string }): string[] {
+  if (!scope.desk || scope.basePath?.trim()) return [...paths];
+  return paths.filter(absolutePathStart);
+}
+
 function startsInsideWord(text: string, index: number): boolean {
   return index > 0 && /\w/.test(text[index - 1]);
 }
 
-export function parseLinkifiedText(text: string): LinkifiedTextPart[] {
+export function parseLinkifiedText(text: string, options: { bareFileNames?: boolean } = {}): LinkifiedTextPart[] {
   const parts: LinkifiedTextPart[] = [];
   let cursor = 0;
   let match: RegExpExecArray | null;
@@ -89,7 +126,8 @@ export function parseLinkifiedText(text: string): LinkifiedTextPart[] {
     parts.push({ type: "text", text: text.slice(cursor) });
   }
 
-  return parts.length > 0 ? parts : [{ type: "text", text }];
+  const read: LinkifiedTextPart[] = parts.length > 0 ? parts : [{ type: "text", text }];
+  return options.bareFileNames ? withBareFileNames(read) : read;
 }
 
 export function applyVerifiedLocalPaths(
@@ -137,10 +175,11 @@ export function LinkifiedText({
   onLocalPathClick?: (path: string) => void;
   highlightQuery?: string;
 }) {
-  const parsedParts = useMemo(() => parseLinkifiedText(text), [text]);
-  const candidates = useMemo(() => [...new Set(parsedParts
+  const desk = useContext(DeskLinksContext);
+  const parsedParts = useMemo(() => parseLinkifiedText(text, { bareFileNames: desk }), [text, desk]);
+  const candidates = useMemo(() => checkableLocalPaths([...new Set(parsedParts
     .filter((part): part is Extract<LinkifiedTextPart, { type: "local_path_candidate" }> => part.type === "local_path_candidate")
-    .flatMap((part) => [part.text, ...(part.longer ?? [])]))], [parsedParts]);
+    .flatMap((part) => [part.text, ...(part.longer ?? [])]))], { desk, basePath }), [parsedParts, desk, basePath]);
   const [verifiedPaths, setVerifiedPaths] = useState<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
@@ -202,18 +241,20 @@ export function MarkdownLink({
   onLocalPathClick?: (path: string) => void;
   highlightQuery?: string;
 }) {
+  const desk = useContext(DeskLinksContext);
   const target = markdownLinkTarget(href).kind;
+  const checkable = target === "local" && checkableLocalPaths([href], { desk, basePath }).length > 0;
   const [verified, setVerified] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     setVerified(false);
-    if (target !== "local") return () => { cancelled = true; };
+    if (!checkable) return () => { cancelled = true; };
     void invoke<string[]>("inspect_local_references", { paths: [href], basePath })
       .then((paths) => { if (!cancelled) setVerified(paths.includes(href)); })
       .catch(() => { if (!cancelled) setVerified(false); });
     return () => { cancelled = true; };
-  }, [basePath, href, target]);
+  }, [basePath, href, checkable]);
 
   if (target === "url") {
     return (
@@ -272,12 +313,13 @@ function localPathAnchor(
   onLocalPathClick: ((path: string) => void) | undefined,
   highlightQuery: string | undefined,
   key?: number,
+  chip = false,
 ) {
   return (
     <a
       key={key}
       href="#"
-      className="inline-link inline-local-path"
+      className={chip ? "inline-link inline-local-path inline-local-path-chip" : "inline-link inline-local-path"}
       onClick={(event) => {
         event.preventDefault();
         if (onLocalPathClick) onLocalPathClick(path);
@@ -305,7 +347,11 @@ export function InlineCodeText({
   onLocalPathClick?: (path: string) => void;
   highlightQuery?: string;
 }) {
-  const candidate = useMemo(() => wholePathCandidate(text), [text]);
+  const desk = useContext(DeskLinksContext);
+  const candidate = useMemo(() => {
+    const whole = wholePathCandidate(text);
+    return whole && checkableLocalPaths([whole], { desk, basePath }).length > 0 ? whole : undefined;
+  }, [text, desk, basePath]);
   const [verified, setVerified] = useState(false);
 
   useEffect(() => {
@@ -348,7 +394,8 @@ export function renderLinkifiedText(
     }
 
     if (part.type === "local_path") {
-      return localPathAnchor(part.text, basePath, onLocalPathClick, highlightQuery, index);
+      // CR426: written bare, a file link takes the chip a path in backticks gets from its code span.
+      return localPathAnchor(part.text, basePath, onLocalPathClick, highlightQuery, index, true);
     }
 
     // CV-015.DS-007.US-2: a persona's @ in the text is drawn as a pill where the transcript provides the personas.
