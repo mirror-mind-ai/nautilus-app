@@ -1,5 +1,5 @@
 ---
-source: 42e67e1f5bf9ffe75f4533caf1339d4bc994898ba7972572064adbc5ced36b16
+source: 7667e33a9bf9c991c7c051c20b6c97acc35ecaee0f54e2340452024a428f1a6e
 ---
 
 [English](../../guide/personas.md) · Português
@@ -8,7 +8,7 @@ source: 42e67e1f5bf9ffe75f4533caf1339d4bc994898ba7972572064adbc5ced36b16
 
 ## Como converso com uma persona?
 
-Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a conversa contínua que essa persona mantém com você, separada de qualquer Journey. Acima do nome dela o cabeçalho diz **Active Persona**, onde o de uma Journey diz "Active journey". Uma persona com mesa que nunca iniciou a conversa mostra **Start conversation**; uma sem mesa mostra **Start and set up**. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona mostra o que o Mirror aprendeu com ela, em qualquer Journey (veja abaixo). Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta leva você ao lugar dessa persona, na vista em que você a deixou por último, como a linha dela na aba Personas faz; uma persona que não está mais no Mirror fica só como nome.
+Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a conversa contínua que essa persona mantém com você, separada de qualquer Journey. Acima do nome dela o cabeçalho diz **Active Persona**, onde o de uma Journey diz "Active journey". Uma persona com mesa que nunca iniciou a conversa mostra **Start conversation**; uma sem mesa mostra **Start and set up**. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing, e **Canvas** depois de **Journal** enquanto a mesa dela mantiver um (veja "Um projeto na mesa, e o seu Canvas"); ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona mostra o que o Mirror aprendeu com ela, em qualquer Journey (veja abaixo). Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta leva você ao lugar dessa persona, na vista em que você a deixou por último, como a linha dela na aba Personas faz; uma persona que não está mais no Mirror fica só como nome.
 
 
 ## Como ordeno as personas, ou as leio de novo?
@@ -56,6 +56,14 @@ Quando a conversa com uma persona vira trabalho que pertence a uma Journey (a pr
 O que decide é de quem é o assunto e onde o resultado fica. Um projeto sobre o ofício da própria persona, cujo produto são documentos dela (um inventário, um plano, um registro de decisões), fica na mesa dela, em `work/`, mesmo quando tem começo e fim: reorganizar as suas personas, com a persona que cuida do seu Mirror, é um deles. Um projeto sobre um território da sua vida em que mais de um papel entra vai para uma Journey, onde a etapa e o estado dele ficam à vista dos outros; a persona diz qual Journey e sugere levar a conversa para lá. O que um projeto da mesa mudaria fora dela, como a identidade do seu Mirror ou os arquivos de uma Journey, só se faz quando você diz, nomeando o quê; a mesa guarda a proposta e o registro.
 
 A persona lê isso no briefing da mesa dela. Uma mesa montada antes desta regra ainda tem a antiga, que mandava todo projeto para uma Journey: escolha **Set up desk again** nela (abaixo) para levar a nova até ela. O que você ou a persona escreveram em `agreements.md` fica como está.
+
+## Um projeto na mesa, e o seu Canvas
+
+Um projeto que a persona leva na mesa dela tem a sua pasta em `work/` e um arquivo de estado, `work/<project>/project.md`: para que ele serve, a sua etapa, as decisões tomadas com as suas datas, o que falta e a condição que diz que ele terminou. A persona o mantém, como o acordo da mesa pede: a seção **Desk** do briefing dela nomeia os projetos em andamento, uma conversa sobre um deles começa da etapa e do que falta sem que você precise contá-lo de novo, e o fim de um turno atualiza o arquivo quando o projeto andou. Um projeto que termina diz isso, com a data, e sai da lista.
+
+Enquanto houver um projeto em andamento, a mesa também mantém `canvas.html` na raiz dela, um desenho de todos os projetos em andamento, feito a partir dos arquivos `project.md`. O lugar da persona então mostra **Canvas** depois de **Journal**, desenhado como o Canvas de uma Journey, com a hora em que foi desenhado, **View in Browser** e ↻; ele é lido de novo quando termina um turno com a persona. Não há botão para ensiná-lo ou redesenhá-lo: a persona o redesenha quando um projeto anda. Quando o último projeto termina, a persona apaga o arquivo, e o Canvas sai do lugar. Uma mesa sem projeto mostra as vistas de sempre.
+
+Uma mesa montada antes disso ainda não sabe disso: escolha **Set up desk again** nela (abaixo).
 
 ## Onde mudo o prompt, o nome ou a mesa de uma persona?
 

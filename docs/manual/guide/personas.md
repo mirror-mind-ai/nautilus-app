@@ -26,6 +26,9 @@ covers:
   - src/domain/personaDeskOpeningMessage.ts
   - src-tauri/src/persona_desk.rs
   - src/app/personaImageStorage.ts
+  - src/domain/personaDeskCanvas.ts
+  - src/app/personaDeskCanvasStorage.ts
+  - src/app/JourneyCanvasSurface.tsx
   - src-tauri/src/persona_briefing.rs
   - src/domain/journeyMemory.ts
   - src/app/JourneyMemoryPanel.tsx
@@ -62,7 +65,8 @@ Open the **Personas** tab in the sidebar and choose a persona. Its place opens o
 that persona keeps with you, apart from every Journey. Above its name the header reads **Active Persona**, where a Journey's reads
 "Active journey". A persona with a desk that has never started its conversation shows **Start conversation**; one without a desk
 shows **Start and set up**. With the Field Chamber on (Settings, **Chambers**), **Desk**, **Journal**,
-**Memory** and **Briefing** stand beside it, where a Journey shows Field, Canvas, Memory and Briefing; coming back to a persona
+**Memory** and **Briefing** stand beside it, where a Journey shows Field, Canvas, Memory and Briefing, and **Canvas** after
+**Journal** while its desk keeps one (see "A project at a desk, and its Canvas"); coming back to a persona
 while the app is open shows the view you left it on. With the chamber off, the place shows the conversation alone. A persona's
 **Memory** shows what the Mirror has learned with it, in any Journey (see below). A persona a Journey's conversation calls on while you talk there is a
 different thing: it answers inside that Journey and never gets a place or a desk of its own. Its name beside an answer takes you
@@ -148,6 +152,22 @@ Mirror's identity or a Journey's files, is done only when you say so, naming wha
 The persona reads this from its desk's briefing. A desk set up before this rule came still has the old one, which sent every
 project to a Journey: choose **Set up desk again** on it (below) to bring it the new one. What you or the persona wrote in
 `agreements.md` stays as it is.
+
+## A project at a desk, and its Canvas
+
+A project the persona runs at its desk has its own folder in `work/` and one file of state, `work/<project>/project.md`: what it
+is for, its stage, the decisions taken with their dates, what is left, and the condition that says it is done. The persona keeps
+it, as the desk's agreement asks: the **Desk** section of its briefing names the projects in progress, a conversation about one
+starts from its stage and what is left without you telling it again, and the end of a turn updates the file when the project
+moved. A project that finishes says so, with its date, and leaves the list.
+
+While a project is in progress the desk also keeps `canvas.html` at its root, one drawing of every project in progress, made
+from their `project.md` files. The persona's place then shows **Canvas** after **Journal**, drawn as a Journey's Canvas is, with
+when it was drawn, **View in Browser** and ↻; it is read again when a turn with the persona ends. It has no button to teach or
+redraw it: the persona redraws it when a project moves. When the last project finishes the persona deletes the file, and the
+Canvas leaves the place. A desk with no project shows the views it always did.
+
+A desk set up before this came does not know it yet: choose **Set up desk again** on it (below).
 
 ## Where do I change a persona's prompt, name or desk?
 

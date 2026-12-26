@@ -13,6 +13,8 @@ export const journeySurfaceAvailability = Object.freeze({
     briefing: true,
     artifacts: true,
     canvas: true,
+    // RS045.CR419: the Canvas of a persona's desk, never a Journey's view.
+    deskCanvas: false,
     memory: true,
     ariad: false,
   },
@@ -47,13 +49,16 @@ export function isOperationalSurfaceShown(
   return isJourneyChamberView(surface) ? isJourneyChamberViewShown(chambers, surface) : true;
 }
 
+/** RS045.CR419: the views a Journey can present; a persona desk's Canvas is never one. */
+export type JourneyOperationalSurface = Exclude<OperationalSurface, "deskCanvas">;
+
 export function normalizeJourneySurfaceSelection(
   altitude: JourneyAltitude,
   operationalSurface: OperationalSurface,
   chambers: Readonly<AppChambers> = DEFAULT_APP_CHAMBERS,
-): { altitude: JourneyAltitude; operationalSurface: OperationalSurface } {
+): { altitude: JourneyAltitude; operationalSurface: JourneyOperationalSurface } {
   return {
     altitude: isJourneyAltitudeAvailable(altitude) ? altitude : "operational",
-    operationalSurface: isOperationalSurfaceShown(operationalSurface, chambers) ? operationalSurface : "chat",
+    operationalSurface: operationalSurface !== "deskCanvas" && isOperationalSurfaceShown(operationalSurface, chambers) ? operationalSurface : "chat",
   };
 }
