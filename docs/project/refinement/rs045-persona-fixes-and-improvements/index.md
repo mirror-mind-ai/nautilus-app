@@ -26,6 +26,10 @@ The criterion the Navigator set on 2026-12-24 decides where a project lives:
 Mirror would have from installation, so that any person can talk with their own Mirror. That touches the Core's template for a
 new home (see CR404 in RS034) and is not captured here until the first persona has been used.
 
+## Scope Analysis
+
+[Scope analysis and grouping into implementation turns](scope-analysis.md), 2026-12-26: the seven CRs side by side, what ties them, six proposed turns and what blocks each. A proposal, not an order.
+
 ## Change Requests
 
 | CR | Change | Status | Note |
