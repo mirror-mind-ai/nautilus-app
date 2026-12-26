@@ -2,7 +2,7 @@
 
 # CR422: Call Another Persona Inside a Persona's Conversation
 
-**Status:** captured 2026-12-24, its four decisions taken by the Navigator the same day; implemented 2026-12-26 on branch `rs045-turn-5-call-a-persona` as `0f9a7856`, awaiting the Navigator's validation
+**Status:** captured 2026-12-24, its four decisions taken by the Navigator the same day; implemented 2026-12-26 as `0f9a7856`, validated by the Navigator in a dev build, closed `done` 2026-12-26 with merge `df146c6c` (Turn 5)
 **Difficulty (estimated):** medium to large: it reverses one approved decision of the app (DS-007 D6) and needs a change in the Core, so it is two pieces, one in each; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** the Core's part is requested as C12 in [core-request-c12-c13.md](core-request-c12-c13.md) (2026-12-26, Turn 4); the Core built it as CR247 in `mirror-mind@0.45.0-next.3` (the Core's answer is at the end of that file); the app's part is Turn 5
@@ -69,7 +69,7 @@ Captured with four open, answered the same day ("1. @ só, 2. a da conversa, 3. 
 The called persona's answer is signed or remembered as the first persona, or the next message is answered by the called persona
 without being asked, or the called persona writes at the desk, or a Journey's conversation changes.
 
-## Built (2026-12-26), Awaiting Validation
+## Built (2026-12-26), Validated and Closed
 
 Turn 5 of RS045, on branch `rs045-turn-5-call-a-persona`: `0e922a30` pins the Core to the published preview
 `mirror-mind@0.45.0-next.3` (C12 as CR247) on that branch only, by the Navigator's word, and `0f9a7856` builds the CR. The
@@ -99,6 +99,6 @@ text; the line above the composer is the one Journeys already have.
 
 ## Not Done
 
-- Not seen running: the Navigator validates it in a dev build with a rehearsal home.
+- The Navigator validated it in four steps on the rehearsal home `cv017-ds002`: the list without the place's persona, the line, Teacher's signature, the desk's journal unchanged, and the next message back to Coach. He accepted the instruction to the agent as it is.
 - The desk is not locked against the called persona; a model that ignores the envelope could still write there.
 - Whether a desk's journal says anything of a turn its persona did not answer is left to the agreement, unchanged.
