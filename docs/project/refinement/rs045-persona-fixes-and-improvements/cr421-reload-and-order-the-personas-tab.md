@@ -2,7 +2,7 @@
 
 # CR421: Reload and Order the Personas Tab
 
-**Status:** implemented 2026-12-26 on the branch `rs045-turn-1-persona-surfaces` (Turn 1 of RS045); awaiting the Navigator's validation in a dev build
+**Status:** done 2026-12-26; validated by the Navigator step by step in a dev build on macOS, against the rehearsal home `cv017-ds002`; merged as `4b3432f0` (code `edb172c8` and `8c97a91c`, `78e98d09`); not yet in a release
 **Difficulty (estimated):** small: a menu on one tab button, two buttons that already exist for the Journeys tab, a sort the list does not have, their tests, the manual and its Portuguese pair
 **Driver:** Navigator
 **Delivery:** none yet
@@ -91,3 +91,12 @@ above one that was, or choosing an order on Personas changes the order of the Jo
 ## Not Done
 
 - Seen running: nobody has; the Navigator validates it in a dev build.
+
+## Validated (2026-12-26)
+
+The Navigator ran the script in a dev build, one step at a time: the two buttons with A–Z pressed and the list as before; Recent
+putting Coach first (its last work, read in the app's preferences file, was the latest of the personas, Strategist next); the
+tab's menu opening with Reload personas; a persona made in the terminal, in the rehearsal home, not showing until Reload personas read the
+list again; and the order surviving a reopening of the app, with the Journeys tab untouched. One finding from the step on the menu:
+the right click left the word "Personas" selected, as it had on the Journey rows and the Field's tree before they were made
+unselectable; the tab buttons took the same rule, which stops the Journeys tab marking its name too.

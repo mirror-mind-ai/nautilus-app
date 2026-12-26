@@ -2,7 +2,7 @@
 
 # CR426: Draw a Desk File as a Link in a Persona's Conversation
 
-**Status:** implemented 2026-12-26 on the branch `rs045-turn-1-persona-surfaces` (Turn 1 of RS045); awaiting the Navigator's validation in a dev build
+**Status:** done 2026-12-26; validated by the Navigator step by step in a dev build on macOS, against the rehearsal home `cv017-ds002`; merged as `4b3432f0` (code `78d61425`, `35cea5a3`, `d07e3b72`); not yet in a release
 **Difficulty (estimated):** small to medium: the base of the check is one value, but what counts as a file name written bare is a rule with a decision in it; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
@@ -54,7 +54,7 @@ list. Which of them the Navigator sees is not known until the build reproduces i
   written in Turn 2. Backticks are not trusted on their own: a span in backticks is still a link only when the native side finds the
   file, as today.
 - **D4. The persona only.** A Journey's conversation draws what it drew. The Navigator sees it as a debt: one rule should hold for any
-  reply of the agent in the chat, in a Journey or at a desk. It is to be captured as its own CR (where is asked of the Navigator).
+  reply of the agent in the chat, in a Journey or at a desk. It is captured as [CR428](../rs035-chat-experience-improvements/cr428-one-rule-for-the-file-links-in-an-agents-reply.md), in RS035.
 - **Read while answering, not run:** with no base, a relative path is resolved by the native side against the app's own root
   (`harness_root` in `resolve_existing_local_file_at`), so a `` `work/plan.md` `` in backticks at a desk is checked in the wrong place
   today. The desk's folder as the base fixes it in backticks too.
@@ -108,4 +108,12 @@ where it showed text.
 
 - Seen running: nobody has; the Navigator validates it in a dev build.
 - The backticks line in the desk's working agreement (the text half of D3) is Turn 2's, with CR418.
-- The unified rule for every conversation (the debt D4 names) is to be captured as its own CR.
+- The unified rule for every conversation (the debt D4 names) is [CR428](../rs035-chat-experience-improvements/cr428-one-rule-for-the-file-links-in-an-agents-reply.md), in RS035.
+
+## Validated (2026-12-26)
+
+The Navigator sent a message to a persona asking it to cite its desk's files, and saw `agreements.md`, `dossier.md` and
+`journal.md` drawn as links and a name that does not exist left as text; both clicks opened the file in the app's Desk, not outside
+it. He saw the same kind of link look different (in backticks a chip, bare no chip) and asked for one look; the bare link took the
+chip, and the three names then looked the same in the dark and the light theme. The answer in that run came from another persona
+than the one expected, which does not matter to the rule.

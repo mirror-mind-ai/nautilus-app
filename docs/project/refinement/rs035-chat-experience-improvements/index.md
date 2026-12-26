@@ -2,7 +2,7 @@
 
 # RS035 - Chat Experience Improvements
 
-**Status:** active, three CRs captured and CR403 done
+**Status:** active, four CRs captured and CR403 done
 
 ## Framing
 
@@ -18,3 +18,4 @@ Opened by the Navigator on 2026-12-19: "Crie uma nova RS para melhorias na exper
 [< Refinement Workbench](../index.md)
 | 390 | [CR390](cr390-show-the-date-of-a-turn.md): Show the Date of a Turn | captured | read in the code; the date is in the data, only the hour is drawn |
 | 403 | [CR403](cr403-open-another-conversation-of-the-same-journey-as-an-arrival.md): Open Another Conversation of the Same Journey as an Arrival | done | merge `9d1b5b80` (code `051ec8d7`); validated by the Navigator in the dev app, 2026-12-20; not released |
+| 428 | [CR428](cr428-one-rule-for-the-file-links-in-an-agents-reply.md): One Rule for the File Links in an Agent's Reply | captured | the debt CR426 left: a Journey's conversation and a persona's desk follow two rules for the same output; read and built in CR426, nothing built here |
