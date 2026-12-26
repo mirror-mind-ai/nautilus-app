@@ -26,6 +26,26 @@ The criterion the Navigator set on 2026-12-24 decides where a project lives:
 Mirror would have from installation, so that any person can talk with their own Mirror. That touches the Core's template for a
 new home (see CR404 in RS034) and is not captured here until the first persona has been used.
 
+## How the Navigator and the Agent Work This RS (agreed 2026-12-26)
+
+The Navigator approved the [scope analysis](scope-analysis.md) and set one way of working for every turn of implementation:
+
+1. **The Navigator commands the start of a turn.** The agent explains the content and scope of the turn's CRs, from what it read in the
+   code, and asks the open decisions, with a recommendation for each.
+2. **The Navigator answers the decisions and commands the implementation.** Nothing is built before that.
+3. **The agent implements** on one branch for the turn, in its own worktree under `~/.cache/`, cut from `origin/main`: tests first and seen
+   failing, the full suite and build in a clean environment, one commit per CR. No push, release or publication. It ends by opening the validation.
+4. **The validation is step by step**, one step per message, starting with the exact command that opens the dev app from the worktree and the
+   home it is bound to (never the production home). A step that fails is fixed and repeated before the next.
+5. **When the Navigator says it is validated, the agent closes the turn's CRs:** one merge commit (`git merge --no-ff`) whose English message says
+   why the CRs exist, each CR recorded `done` citing that commit, the manual in English and Portuguese in the same change, the canvas redrawn.
+   If the merge conflicts or the suite fails on the merged result, the CRs do not close and the Navigator is told. The merge implies no push.
+6. **The next turn starts only when the Navigator commands it.**
+
+One branch per turn replaces the repository's one branch per CR, because a turn groups CRs that are validated together (the Navigator, 2026-12-26).
+A turn that needs the Core (Turns 5 and 6) waits for the Core release; Turn 4 is the request to the Core, a conversation about what to ask, not
+an implementation in the app.
+
 ## Scope Analysis
 
 [Scope analysis and grouping into implementation turns](scope-analysis.md), 2026-12-26: the eight CRs side by side, what ties them, six proposed turns and what blocks each. A proposal, not an order.
