@@ -2,7 +2,7 @@
 
 # CR425: Let the Agent Draw a Persona's Icon When the Desk Is Set Up
 
-**Status:** captured 2026-12-25, decisions taken the same day and completed 2026-12-26; implemented 2026-12-26 on branch `rs045-turn-2-desk-setup` as `9f9063ee`, awaiting the Navigator's validation; the message without an image is 410 words in Portuguese, held under 450 instead of DS-002's 400
+**Status:** done 2026-12-26, merged into `main` as `0af20fae` (Turn 2 of RS045) after the Navigator's validation
 **Difficulty (estimated):** small to medium: one point added to the desk's opening message and its Portuguese, and a way for the drawn file to become the persona's image; the second part is the app offering the drawn file; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet

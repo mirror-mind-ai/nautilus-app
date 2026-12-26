@@ -2,7 +2,7 @@
 
 # CR418: Tell the Desk From a Journey by Whose Subject It Is
 
-**Status:** captured 2026-12-24; words approved 2026-12-26; implemented 2026-12-26 on branch `rs045-turn-2-desk-setup` as `1c6521a9`, awaiting the Navigator's validation
+**Status:** done 2026-12-26, merged into `main` as `0af20fae` (Turn 2 of RS045) after the Navigator's validation
 **Difficulty (estimated):** small to medium: fixed text in two languages, its test, the manual and its Portuguese pair; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
