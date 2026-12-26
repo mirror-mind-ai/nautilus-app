@@ -19,6 +19,9 @@ covers:
   - src/domain/personaList.ts
   - src/app/sidebarPresentationStorage.ts
   - src/app/PersonaDeletionDialog.tsx
+  - src/app/PersonaRenameDialog.tsx
+  - src/domain/personaRename.ts
+  - src-tauri/src/persona_rename.rs
   - src/app/PersonaDeskSetup.tsx
   - src/app/PersonaDeskSetupView.tsx
   - src/domain/personaDeskSetup.ts
@@ -191,8 +194,8 @@ A desk set up before this came does not know it yet: choose **Set up desk again*
 Right-click the persona's row and choose **Edit…** (or press the keyboard's menu key on the row), as **Edit Journey…** opens a
 Journey's form. The image, the name, the description and routing keywords the Mirror chooses the persona by, and the prompt are
 there, with **Delete persona…**, which keeps the folder. It is the same form **＋** opens to create a persona; editing, it shows
-the persona's id and does not let it change, since its conversation and memories are kept under it. The image is kept at once;
-the rest is kept with **Save**.
+the persona's id, which **Change id…** changes (see "Can I change a persona's id?"). The image is kept at once; the rest is kept
+with **Save**.
 
 When the persona's desk holds the icon its agent drew, `icon.png`, the form also shows **Use the desk's icon**. It takes that
 file as the persona's image, made ready as a file you choose would be, and leaves the file at the desk as it is. It replaces an
@@ -200,6 +203,29 @@ image the persona already has only because you pressed it.
 
 The briefing the agent wrote is in the persona's **Briefing** view, to read, with its ↻ and **Set up desk again**; it is not
 edited there. The desk's folder opens from the link under the persona's name.
+
+## Can I change a persona's id?
+
+Yes, from its form: **Change id…**, beside **Delete persona…** and apart from **Save**. Type the new id, and the name too if it
+should change, and choose **Review**. The Mirror answers what moves with the id (the persona's definition and briefing, its
+conversations and memories) and what will name the new id (a persona that inherits from it, a Journey whose default persona it
+is, the Mirror's sticky default); Nautilus adds what it moves on this computer (the persona's conversations, who answers them, its
+drafts, the model chosen for them and its image). **Change id** makes the change behind a backup the Mirror takes first. The
+window then reads everything again, and the persona's place opens under its new id.
+
+When the desk's folder is named by the old id, as a desk Nautilus set up is, **Rename the desk folder** comes checked: the folder
+takes the new id where it is, and the Mirror records it there. A folder with another name stays where it is, and so does a desk
+with a folder already named by the new id beside it.
+
+The change waits while the persona is working, and while a turn works in any other conversation, since the window reads
+everything again after it. An id another persona has, or one the Mirror still keeps history under (a persona deleted with its
+conversations, for one), is refused, and nothing moves when the Mirror refuses.
+
+What was already written keeps the old id in its words: messages, titles and the text of memories. The persona's next turn
+receives its prompt and briefing again, under the new id. Its colour is taken from its id, so it changes with it. Nautilus keeps
+the files it moved from the old id aside, in the `renamed-personas` folder of its data for this home; when it cannot finish moving
+them after the Mirror has changed the id, it says what is left and tries again each time the app opens. A home whose personas are
+seeded from files with `mirror seed` brings the old id back at the next seed, unless its file changes too.
 
 ## What is a persona's desk?
 

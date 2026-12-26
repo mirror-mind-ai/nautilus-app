@@ -77,6 +77,7 @@ describe("the Mirror host", () => {
       "listPersonas", "readPersona", "updatePersona",
       "createPersona", "previewPersonaDeletion", "deletePersona",
       "readPersonaBriefing", "writePersonaBriefing", "setPersonaDesk",
+      "previewPersonaRename", "renamePersona",
     ]);
     host.child.stdin.end();
     expect(await host.exited).toBe(0);
@@ -204,6 +205,17 @@ describe("the Mirror host", () => {
     expect(deleted).toMatchObject({ ok: true, result: { deleted: { persona: "gardener" } } });
     expect(existsSync(deleted.result.backup.path)).toBe(true);
     expect((await host.send({ id: 10, method: "listPersonas", params: { dbPath } })).result).not.toContainEqual(expect.objectContaining({ id: "gardener" }));
+    // RS045.CR423: Core CR248's change of a persona's id, previewed, refused stale, then made behind a backup.
+    const renaming = await host.send({ id: 11, method: "previewPersonaRename", params: { dbPath, request: { persona: "coach", newPersona: "orientador", name: "Orientador" } } });
+    expect(renaming).toMatchObject({ ok: true, result: { persona: "coach", newPersona: "orientador", name: "Orientador", heirs: [] } });
+    expect(await host.send({ id: 12, method: "renamePersona", params: { dbPath, request: { persona: "coach", newPersona: "orientador", expectedDigest: "0".repeat(64) } } }))
+      .toMatchObject({ ok: false, error: { name: "PersonaCallRejectedError", reason: "persona_changed" } });
+    const renamed = await host.send({ id: 13, method: "renamePersona", params: { dbPath, request: { persona: "coach", newPersona: "orientador", name: "Orientador", expectedDigest: renaming.result.digest } } });
+    expect(renamed).toMatchObject({ ok: true, result: { persona: { id: "orientador", name: "Orientador" } } });
+    expect(existsSync(renamed.result.backup.path)).toBe(true);
+    const ids = (await host.send({ id: 14, method: "listPersonas", params: { dbPath } })).result.map((entry) => entry.id);
+    expect(ids).toContain("orientador");
+    expect(ids).not.toContain("coach");
     host.child.stdin.end();
     expect(await host.exited).toBe(0);
   });

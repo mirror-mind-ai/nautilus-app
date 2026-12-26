@@ -26,6 +26,7 @@ mod model_intents;
 mod native_command_serialization;
 mod native_panic_trace;
 mod persona_admin;
+mod persona_rename;
 mod pi_global_extensions;
 mod mirror_context;
 mod mirror_learning;
@@ -2685,6 +2686,32 @@ fn journey_deletion_busy(app: &AppHandle, journey_id: &str) -> Option<String> {
             .filter(|item| item.get("journeyId").and_then(Value::as_str) == Some(journey_id)).count())
     })();
     journey_deletion::work_in_flight(running, pending)
+}
+
+/// RS045.CR423: why a persona's id cannot change now. Its own turns, compactions, provisioning and appends
+/// stand in the way as they do a Journey's deletion; and since the window reads everything again after
+/// the change, so does work in any other conversation.
+pub(crate) fn persona_rename_busy(app: &AppHandle, key: &str) -> Option<String> {
+    let state = (|| {
+        let registry = app.state::<PiProcessState>().registry.lock().ok()?.inspect();
+        let compacting = app.state::<CompactionState>().in_flight.lock().ok()?.clone();
+        let provisioning = app.state::<JourneyProvisioningState>().active.lock().ok()?.clone();
+        Some((registry, compacting, provisioning))
+    })();
+    let own_running = state.as_ref().map(|(registry, compacting, provisioning)| {
+        registry.entries.iter().any(|entry| entry.authority.journey_id == key) || journey_is_compacting(compacting, key) || provisioning.contains(key)
+    });
+    let elsewhere = state.as_ref().map(|(registry, compacting, provisioning)| {
+        !registry.entries.is_empty() || !compacting.is_empty() || !provisioning.is_empty()
+    });
+    let own_pending = (|| {
+        let outbox_state = app.state::<MirrorAppendOutboxState>();
+        let _guard = outbox_state.lock.lock().ok()?;
+        let outbox = read_mirror_append_outbox(&mirror_append_outbox_path(app).ok()?).ok()?;
+        Some(outbox.get("items").and_then(Value::as_array).into_iter().flatten()
+            .filter(|item| item.get("journeyId").and_then(Value::as_str) == Some(key)).count())
+    })();
+    persona_rename::rename_busy(own_running, own_pending, elsewhere)
 }
 
 /// After Mirror deleted its records: move Nautilus's files aside, then empty the project folder
@@ -11845,6 +11872,9 @@ fn main() {
             persona_admin::create_persona,
             persona_admin::preview_persona_deletion,
             persona_admin::delete_persona,
+            persona_rename::preview_persona_rename,
+            persona_rename::rename_persona,
+            persona_rename::finish_persona_rename,
             persona_admin::read_persona,
             persona_briefing::read_persona_briefing,
             persona_briefing::write_persona_briefing,

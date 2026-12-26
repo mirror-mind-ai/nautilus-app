@@ -270,11 +270,11 @@ fn other_desks(listed: &Value, persona_id: &str) -> Vec<PathBuf> {
         .collect()
 }
 
-fn recorded_desk(persona: &Value) -> Option<PathBuf> {
+pub(crate) fn recorded_desk(persona: &Value) -> Option<PathBuf> {
     persona.get("deskPath").and_then(Value::as_str).filter(|desk| !desk.is_empty()).map(PathBuf::from)
 }
 
-fn read_persona_in(app: &AppHandle, home: &crate::mirror_home::MarkedHome, persona_id: &str) -> Result<Value, String> {
+pub(crate) fn read_persona_in(app: &AppHandle, home: &crate::mirror_home::MarkedHome, persona_id: &str) -> Result<Value, String> {
     let call = crate::persona_admin::persona_read_call(persona_id)?;
     let result = crate::mirror_host_bridge::request_for(app, home, "readPersona", json!({ "request": call }))
         .map_err(describe_unread_persona)?;
