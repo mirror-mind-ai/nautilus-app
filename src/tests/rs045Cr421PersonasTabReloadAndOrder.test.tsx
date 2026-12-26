@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
+// @ts-expect-error Vitest runs in Node; production code has no Node dependency.
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PersonaSidebarSection, type PersonaListReading } from "../app/PersonaSidebarSection";
