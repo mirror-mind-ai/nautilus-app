@@ -331,7 +331,7 @@ fn persona_image_files(directory: &Path) -> Result<Vec<(String, PathBuf)>, Strin
     Ok(files)
 }
 
-fn import_persona_image_at(home_state_dir: &Path, persona: &str, source: &Path) -> Result<String, String> {
+pub(crate) fn import_persona_image_at(home_state_dir: &Path, persona: &str, source: &Path) -> Result<String, String> {
     let target = persona_image_path(home_state_dir, persona)?;
     let source_metadata = fs::symlink_metadata(source).map_err(|error| format!("Could not inspect the selected image: {error}"))?;
     if source_metadata.file_type().is_symlink() {

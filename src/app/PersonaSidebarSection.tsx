@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
-import { filterPersonaList, personaListLabel, type PersonaListEntry } from "../domain/personaList";
+import { filterPersonaList, personaListLabel, type PersonaListEntry, type PersonaListSort } from "../domain/personaList";
+import { JOURNEY_TOOL_LABELS, JourneyToolIcon } from "./JourneyToolIcon";
 import type { PersonaImages } from "../domain/personaImages";
 import { personaHue, personaLightColour } from "./personaColour";
 import { JourneyAgentStatusIndicator } from "./JourneyAgentStatusIndicator";
@@ -47,6 +48,8 @@ export function PersonaSidebarSection({
   renderConversations,
   canHaveConversations,
   stateOf,
+  sort,
+  onChooseSort,
 }: {
   reading: PersonaListReading;
   images: PersonaImages;
@@ -68,6 +71,9 @@ export function PersonaSidebarSection({
   canHaveConversations?: (personaId: string) => boolean;
   /** CV-015.DS-006.US-2: the persona's state, from the rows Activity reads; at rest when unknown. */
   stateOf?: (personaId: string) => PersonaSidebarState | undefined;
+  /** CR421: the order the rows come in (the reading is already in it), and the choice of another. */
+  sort?: PersonaListSort;
+  onChooseSort?: (sort: PersonaListSort) => void;
 }) {
   const shown = filterPersonaList(reading.personas, query);
   return (
@@ -77,6 +83,22 @@ export function PersonaSidebarSection({
         <button className="journey-tree-create persona-sidebar-create" type="button" onClick={onCreatePersona} aria-label="New persona" title="New persona">
           <span aria-hidden="true">＋</span> New persona
         </button>
+        {sort && onChooseSort ? (
+          <div className="journey-tool-switch" role="group" aria-label="Order the list by">
+            {(["recent", "name"] as const).map((choice) => (
+              <button
+                key={choice}
+                type="button"
+                aria-pressed={sort === choice}
+                aria-label={JOURNEY_TOOL_LABELS[choice]}
+                title={JOURNEY_TOOL_LABELS[choice]}
+                onClick={() => onChooseSort(choice)}
+              >
+                <JourneyToolIcon name={choice} />
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
       {notice ? <p className="persona-sidebar-status" role="status">{notice}</p> : null}
       {reading.state === "loading" ? <p className="persona-sidebar-status" role="status">Reading the personas from Mirror…</p> : null}

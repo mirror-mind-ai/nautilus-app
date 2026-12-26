@@ -2,7 +2,7 @@
 
 # RS037 - Journey Fixes and Improvements
 
-**Status:** active, one CR captured and nothing built
+**Status:** active, two CRs captured and nothing built
 
 ## Framing
 
@@ -13,3 +13,4 @@ Opened on 2026-12-19 by the Navigator for fixes and improvements on the theme of
 | CR | Change | Status | Note |
 |----|--------|--------|------|
 | 382 | [CR382](cr382-see-a-journeys-folder-drift-and-decide.md): See a Journey's Folder Drift and Decide | captured | was CV-017.DS-006.TS-2 and US-2; no case of drift seen yet |
+| 429 | [CR429](cr429-use-a-journeys-own-icon-as-its-image-in-one-step.md): Use a Journey's Own Icon as Its Image in One Step | captured | the Journey's side of CR425's button (RS045); asked by the Navigator on 2026-12-26 |

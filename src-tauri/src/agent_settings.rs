@@ -4,7 +4,7 @@ use serde_json::Value;
 use std::{fs, io::Write, path::Path, process::Command};
 use tauri::{AppHandle, Manager};
 
-const AGENT_SETTINGS_FILE: &str = "agent-settings.json";
+pub(crate) const AGENT_SETTINGS_FILE: &str = "agent-settings.json";
 const AGENT_SETTINGS_MAX_BYTES: usize = 256 * 1024;
 const PI_MODEL_CATALOG_MAX_ROWS: usize = 5_000;
 

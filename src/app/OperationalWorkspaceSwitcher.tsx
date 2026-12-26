@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { isOperationalSurfaceShown } from "./journeySurfaceAvailability";
 import { DEFAULT_APP_CHAMBERS, type AppChambers } from "../domain/appChambers";
-import { isPersonaSurface, personaSurfaceLabel } from "../domain/personaPlace";
+import { isPersonaSurface, isPersonaSurfaceShown, personaSurfaceLabel } from "../domain/personaPlace";
 
-export type OperationalSurface = "chat" | "briefing" | "artifacts" | "canvas" | "memory" | "ariad";
+export type OperationalSurface = "chat" | "briefing" | "artifacts" | "canvas" | "deskCanvas" | "memory" | "ariad";
 
 type OperationalWorkspaceSwitcherProps = {
   value: OperationalSurface;
@@ -18,6 +18,8 @@ type OperationalWorkspaceSwitcherProps = {
    * (Desk, Journal), and has no Ariad.
    */
   place?: OperationalPlace;
+  /** RS045.CR419: whether the persona's desk keeps a canvas, which shows its Canvas; a Journey's place ignores it. */
+  deskCanvas?: boolean;
 };
 
 export type OperationalPlace = "journey" | "persona";
@@ -35,6 +37,8 @@ const operationalSurfaces = [
   // not named by genre. Context Map answers what entered this Conversation; Agent’s Canvas shows
   // whatever the Journey decided deserves to be drawn.
   { id: "canvas", label: "Canvas", icon: "▤", iconName: "canvas" },
+  // RS045.CR419: a persona's desk's own Canvas, its projects in progress. Never a view of a Journey.
+  { id: "deskCanvas", label: "Canvas", icon: "▤", iconName: "canvas" },
   // CR394 (RS040): what Mirror kept from the Journey, moved out of the ⋯ menu to sit with the Field
   // and the Canvas. It is Mirror's data, not an extension, so it has no switch.
   { id: "memory", label: "Memory", icon: "◇", iconName: "memory" },
@@ -53,14 +57,15 @@ const operationalSurfaces = [
 // CR395 (RS040): how many tabs the compact layout keeps in the row before the rest go behind More.
 const COMPACT_ROW_TABS = 3;
 
-function surfacesOf(place: OperationalPlace, chambers: Readonly<AppChambers>) {
-  const shown = operationalSurfaces.filter(({ id }) => isOperationalSurfaceShown(id, chambers));
-  if (place === "journey") return shown;
-  return shown.flatMap((surface) => isPersonaSurface(surface.id) ? [{ ...surface, label: personaSurfaceLabel(surface.id) }] : []);
+function surfacesOf(place: OperationalPlace, chambers: Readonly<AppChambers>, deskCanvas = false) {
+  if (place === "journey") return operationalSurfaces.filter(({ id }) => isOperationalSurfaceShown(id, chambers));
+  return operationalSurfaces.flatMap((surface) => isPersonaSurface(surface.id) && isPersonaSurfaceShown(surface.id, chambers, deskCanvas)
+    ? [{ ...surface, label: personaSurfaceLabel(surface.id) }]
+    : []);
 }
 
-export function splitOperationalRow(chambers: Readonly<AppChambers>, compact: boolean, place: OperationalPlace = "journey") {
-  const shown = surfacesOf(place, chambers);
+export function splitOperationalRow(chambers: Readonly<AppChambers>, compact: boolean, place: OperationalPlace = "journey", deskCanvas = false) {
+  const shown = surfacesOf(place, chambers, deskCanvas);
   if (!compact) return { row: shown, more: [] as typeof shown };
   return { row: shown.slice(0, COMPACT_ROW_TABS), more: shown.slice(COMPACT_ROW_TABS) };
 }
@@ -72,6 +77,7 @@ export function OperationalWorkspaceSwitcher({
   chambers = DEFAULT_APP_CHAMBERS,
   compact = false,
   place = "journey",
+  deskCanvas = false,
 }: OperationalWorkspaceSwitcherProps) {
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
@@ -87,11 +93,11 @@ export function OperationalWorkspaceSwitcher({
     (items.find((item) => item.getAttribute("aria-checked") === "true") ?? items[0])?.focus();
     return () => document.removeEventListener("mousedown", closeOnOutsidePointer);
   }, [moreOpen]);
-  const shown = surfacesOf(place, chambers);
+  const shown = surfacesOf(place, chambers, deskCanvas);
   // CV-012.DS-001: a switcher with one tab offers no choice, so it is not drawn.
   if (shown.length <= 1) return null;
   const selectedValue = shown.some(({ id }) => id === value) ? value : "chat";
-  const { row, more } = splitOperationalRow(chambers, compact, place);
+  const { row, more } = splitOperationalRow(chambers, compact, place, deskCanvas);
   // While a view behind More is open, More takes its name: the views carry no title of their own.
   const openBehindMore = more.find(({ id }) => id === selectedValue);
   const walkMenu = (event: KeyboardEvent<HTMLDivElement>) => {

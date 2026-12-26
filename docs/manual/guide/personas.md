@@ -14,13 +14,24 @@ covers:
   - src/domain/personaPlace.ts
   - src/domain/personaJournal.ts
   - src/app/PersonaSidebarSection.tsx
+  - src/app/deskLinksContext.ts
+  - src/app/LinkifiedText.tsx
+  - src/domain/personaList.ts
+  - src/app/sidebarPresentationStorage.ts
   - src/app/PersonaDeletionDialog.tsx
+  - src/app/PersonaRenameDialog.tsx
+  - src/domain/personaRename.ts
+  - src-tauri/src/persona_rename.rs
   - src/app/PersonaDeskSetup.tsx
   - src/app/PersonaDeskSetupView.tsx
   - src/domain/personaDeskSetup.ts
   - src/domain/personaDeskAgreement.ts
   - src/domain/personaDeskOpeningMessage.ts
   - src-tauri/src/persona_desk.rs
+  - src/app/personaImageStorage.ts
+  - src/domain/personaDeskCanvas.ts
+  - src/app/personaDeskCanvasStorage.ts
+  - src/app/JourneyCanvasSurface.tsx
   - src-tauri/src/persona_briefing.rs
   - src/domain/journeyMemory.ts
   - src/app/JourneyMemoryPanel.tsx
@@ -41,13 +52,17 @@ covers:
   - src/app/PersonaMentionList.tsx
   - src/domain/personaMention.ts
   - src/app/PersonaMentionText.tsx
+  - src/agent/piProcessStream.ts
+  - src-tauri/src/mirror_context.rs
 ---
 
 <!-- Claims that rest on the Mirror Core and not on this repository's code: that a persona's desk path and its briefing are
      kept by the Core in the Mirror home (CR238 and CR239 of the Core, read in the request DS-002 made of it), and that deleting
      a persona never touches its folder (the Core's own rule, CR239), and that a persona sees the Journeys in motion and the Mirror learns from its conversation
      (CR240 and CR241 of the Core, read in the request DS-003 made of it), and that a persona chosen for a Journey's conversation
-     answers its turns with the Journey kept (C11, requested of the Core by CV-015.DS-007). -->
+     answers its turns with the Journey kept (C11, requested of the Core by CV-015.DS-007), and that a persona called with an @ in
+     a persona's conversation answers that turn with the conversation still held and what is learned filed under the persona it
+     belongs to (C12, CR247 of the Core, requested by RS045). -->
 
 # Personas: Talking with One, and Its Desk
 
@@ -57,12 +72,21 @@ Open the **Personas** tab in the sidebar and choose a persona. Its place opens o
 that persona keeps with you, apart from every Journey. Above its name the header reads **Active Persona**, where a Journey's reads
 "Active journey". A persona with a desk that has never started its conversation shows **Start conversation**; one without a desk
 shows **Start and set up**. With the Field Chamber on (Settings, **Chambers**), **Desk**, **Journal**,
-**Memory** and **Briefing** stand beside it, where a Journey shows Field, Canvas, Memory and Briefing; coming back to a persona
+**Memory** and **Briefing** stand beside it, where a Journey shows Field, Canvas, Memory and Briefing, and **Canvas** after
+**Journal** while its desk keeps one (see "A project at a desk, and its Canvas"); coming back to a persona
 while the app is open shows the view you left it on. With the chamber off, the place shows the conversation alone. A persona's
 **Memory** shows what the Mirror has learned with it, in any Journey (see below). A persona a Journey's conversation calls on while you talk there is a
 different thing: it answers inside that Journey and never gets a place or a desk of its own. Its name beside an answer takes you
 to that persona's place, on the view you last left it on, as its row in the Personas tab does; a persona no longer in Mirror
 stays a name.
+
+## How do I order the personas, or read them again?
+
+The two small buttons beside **New persona** order the Personas tab: **A–Z**, by name, the order it opens in, and **Recent**, the
+persona you last sent a message to first, the ones you have never worked with after them, by name. The app keeps the choice
+across a relaunch, apart from the Journeys tab's, and the search and the @ list follow it. With the sidebar collapsed, the personas
+keep Activity's order. A persona made, renamed or deleted outside the app (with the `mirror` command, say) shows when the list is
+read again: right-click the **Personas** tab (or press the keyboard's menu key on it) and choose **Reload personas**.
 
 ## How do I choose which persona answers in a Journey's conversation?
 
@@ -83,12 +107,25 @@ id, which is how a persona whose name has spaces is named (`@software-engineer`)
 named by it, in any letter case. While the message names a persona, a line above the composer says so, with its mark: "Coach
 answers this message". That message alone is that persona's; the next follows the button again. An `@` inside a word,
 as in an e-mail address, or before a name that is not a persona stays text, and when a message names two personas the last one
-answers. The message goes as you wrote it. In a persona's own place, and in a correction sent to a turn already answering, an `@`
-is only text; the composer says so for the correction.
+answers. The message goes as you wrote it. In a correction sent to a turn already answering, an `@` is only text, and the
+composer says so.
 
 In the conversation, an `@` that names a persona, in your messages, in waiting ones and in the agent's answers, is drawn as a
 pill in the persona's colour, with its mark and the `@` as written; clicking it opens the persona's place, as its name beside an
 answer does. An `@` in code, in a correction, or one that names no persona stays plain text.
+
+## Can I call another persona in a persona's conversation?
+
+Yes, for one message. In a persona's own place, write `@` and another persona's id before the message, as in `@teacher` explain
+what he just said. The list opens as it does in a Journey's conversation, without the persona whose place it is, and the line above
+the composer says who answers. That persona answers the message with the conversation in front of it, the earlier answers included,
+at this persona's desk, and its answer carries its name. The next message goes back to the persona the conversation belongs to,
+with nothing to undo. An `@` of the place's own persona, or before a name that is not a persona, is an ordinary message. The place
+still has no @ button: the conversation belongs to its persona.
+
+The persona called only answers. The app tells it, in that turn, that it was called for this message and writes nothing at this
+desk: neither the journal, nor the agreements, nor the briefing. That is an instruction to the agent, not a lock on the desk's
+files. What the Mirror learns from the turn stays with the persona the conversation belongs to.
 
 ## Can I have more than one conversation with a persona?
 
@@ -115,7 +152,7 @@ stays; a persona with nothing to report is only in the Personas tab. A click ope
 
 ## How do I take a conversation to a Journey?
 
-When a talk with a persona becomes a project's work, choose **Carry to a Journey…** in the **⋯** menu of the persona's place,
+When a talk with a persona becomes work that belongs to a Journey (the next answer says which), choose **Carry to a Journey…** in the **⋯** menu of the persona's place,
 pick the Journey and, under **Into**, a new conversation or one already there, the Journey's own included. The Journey opens on
 that conversation with a message ready that asks its agent to read the persona's conversation; you send it when you want. A
 conversation with something already written in its composer, or one at work, is not used, so nothing of yours is lost. The
@@ -123,16 +160,72 @@ persona's conversation stays as it was. A new conversation shows a line on top t
 that line above its composer while the message waits. On its next turn in the conversation the thread came from, the persona notes
 in its journal where it went. A conversation with nothing sent yet has nothing to carry.
 
+## Where does a project go: the desk or a Journey?
+
+What decides is whose subject it is and where the result stays. A project about the persona's own craft, whose product is the
+persona's own documents (an inventory, a plan, a record of decisions), stays at its desk, in `work/`, even when it has a start and
+an end: reorganizing your personas, with the persona that looks after your Mirror, is one. A project about a territory of your life
+that more than one role enters goes to a Journey, where its stage and its state are there for the others to read; the persona says
+which Journey and suggests carrying the conversation there. What a desk project would change outside the desk, such as your
+Mirror's identity or a Journey's files, is done only when you say so, naming what; the desk keeps the proposal and the record.
+
+The persona reads this from its desk's briefing. A desk set up before this rule came still has the old one, which sent every
+project to a Journey: choose **Set up desk again** on it (below) to bring it the new one. What you or the persona wrote in
+`agreements.md` stays as it is.
+
+## A project at a desk, and its Canvas
+
+A project the persona runs at its desk has its own folder in `work/` and one file of state, `work/<project>/project.md`: what it
+is for, its stage, the decisions taken with their dates, what is left, and the condition that says it is done. The persona keeps
+it, as the desk's agreement asks: the **Desk** section of its briefing names the projects in progress, a conversation about one
+starts from its stage and what is left without you telling it again, and the end of a turn updates the file when the project
+moved. A project that finishes says so, with its date, and leaves the list.
+
+While a project is in progress the desk also keeps `canvas.html` at its root, one drawing of every project in progress, made
+from their `project.md` files. The persona's place then shows **Canvas** after **Journal**, drawn as a Journey's Canvas is, with
+when it was drawn, **View in Browser** and ↻; it is read again when a turn with the persona ends. It has no button to teach or
+redraw it: the persona redraws it when a project moves. When the last project finishes the persona deletes the file, and the
+Canvas leaves the place. A desk with no project shows the views it always did.
+
+A desk set up before this came does not know it yet: choose **Set up desk again** on it (below).
+
 ## Where do I change a persona's prompt, name or desk?
 
 Right-click the persona's row and choose **Edit…** (or press the keyboard's menu key on the row), as **Edit Journey…** opens a
 Journey's form. The image, the name, the description and routing keywords the Mirror chooses the persona by, and the prompt are
 there, with **Delete persona…**, which keeps the folder. It is the same form **＋** opens to create a persona; editing, it shows
-the persona's id and does not let it change, since its conversation and memories are kept under it. The image is kept at once;
-the rest is kept with **Save**.
+the persona's id, which **Change id…** changes (see "Can I change a persona's id?"). The image is kept at once; the rest is kept
+with **Save**.
+
+When the persona's desk holds the icon its agent drew, `icon.png`, the form also shows **Use the desk's icon**. It takes that
+file as the persona's image, made ready as a file you choose would be, and leaves the file at the desk as it is. It replaces an
+image the persona already has only because you pressed it.
 
 The briefing the agent wrote is in the persona's **Briefing** view, to read, with its ↻ and **Set up desk again**; it is not
 edited there. The desk's folder opens from the link under the persona's name.
+
+## Can I change a persona's id?
+
+Yes, from its form: **Change id…**, beside **Delete persona…** and apart from **Save**. Type the new id, and the name too if it
+should change, and choose **Review**. The Mirror answers what moves with the id (the persona's definition and briefing, its
+conversations and memories) and what will name the new id (a persona that inherits from it, a Journey whose default persona it
+is, the Mirror's sticky default); Nautilus adds what it moves on this computer (the persona's conversations, who answers them, its
+drafts, the model chosen for them and its image). **Change id** makes the change behind a backup the Mirror takes first. The
+window then reads everything again, and the persona's place opens under its new id.
+
+When the desk's folder is named by the old id, as a desk Nautilus set up is, **Rename the desk folder** comes checked: the folder
+takes the new id where it is, and the Mirror records it there. A folder with another name stays where it is, and so does a desk
+with a folder already named by the new id beside it.
+
+The change waits while the persona is working, and while a turn works in any other conversation, since the window reads
+everything again after it. An id another persona has, or one the Mirror still keeps history under (a persona deleted with its
+conversations, for one), is refused, and nothing moves when the Mirror refuses.
+
+What was already written keeps the old id in its words: messages, titles and the text of memories. The persona's next turn
+receives its prompt and briefing again, under the new id. Its colour is taken from its id, so it changes with it. Nautilus keeps
+the files it moved from the old id aside, in the `renamed-personas` folder of its data for this home; when it cannot finish moving
+them after the Mirror has changed the id, it says what is left and tries again each time the app opens. A home whose personas are
+seeded from files with `mirror seed` brings the old id back at the next seed, unless its file changes too.
 
 ## What is a persona's desk?
 
@@ -169,6 +262,10 @@ and what is there now. Press **Start and set up**.
 - **What it places.** A message in the composer, written for you to read, change and send. Nothing is sent for you. Once you
   send it, the agent fills the desk and writes the rest of the briefing. From then on every turn with that persona runs there,
   with the briefing.
+- **Its icon.** For a persona with no image and no medal on this device, the message also asks the agent to draw an icon at the
+  desk, `icon.svg` and `icon.png`: one symbol on a plain square, kept inside the circle the round avatar shows. It never draws
+  over a file that is there, and a persona with an image or a medal is told to draw none. The icon becomes the persona's image
+  only when you choose **Use the desk's icon** in its form (below).
 
 If the desk was made but the briefing could not be written, the screen says so and pressing **Start and set up** again finishes
 it without changing what is there.

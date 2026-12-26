@@ -41,8 +41,9 @@ describe("CV-015.DS-007.US-2: the line that names the persona a message asks", (
     expect(html).toContain("persona-sidebar-avatar");
   });
 
-  it("is drawn in a Journey's conversation while the draft names a persona, never on a steer", () => {
-    expect(appSource).toContain("{draftMention && !selectedPersonaId && !selectedCanSteer ? (");
+  // RS045 CR422: in a persona's conversation too, where the draft cannot name its own persona.
+  it("is drawn while the draft names a persona, never on a steer", () => {
+    expect(appSource).toContain("{draftMention && !selectedCanSteer ? (");
     expect(appSource).toContain("<PersonaMentionLine personaId={draftMention} name={personaChoiceName(draftMention)}");
   });
 });
@@ -56,15 +57,17 @@ describe("CV-015.DS-007.US-2: the composer's textarea", () => {
 });
 
 describe("CV-015.DS-007.US-2: the app's wiring", () => {
-  it("opens the list in a Journey's conversation only, never on a steer", () => {
-    expect(appSource).toContain("const mentionAllowed = !selectedPersonaId && !selectedCanSteer && personaListReading.personas.length > 0;");
+  // RS045 CR422: a persona's conversation opens it too, without its own persona.
+  it("opens the list, never on a steer", () => {
+    expect(appSource).toContain("const mentionAllowed = !selectedCanSteer && selectedMentionablePersonas.length > 0;");
     expect(appSource).toContain("{mentionQuery && mentionAllowed ? (");
     expect(appSource).toContain("insertMention(textarea.value, mentionQuery, personaId)");
   });
 
   it("names the @ of a message sent now, and gives a waiting message its @ before the button's", () => {
-    expect(appSource).toContain("const mentioned = queued ? undefined : turnMention(content, personaListReading.personas);");
-    expect(appSource).toContain("turnMention(draftRef.current, personaListReading.personas) ?? personaChoicesRef.current[key]");
+    // RS045 CR422: read against the personas the conversation can call.
+    expect(appSource).toContain("const mentioned = queued ? undefined : turnMention(content, selectedMentionablePersonas);");
+    expect(appSource).toContain("const persona = heldPersona ? mentioned : mentioned ?? personaChoicesRef.current[key];");
   });
 
   it("says a steer goes to the persona already answering when one carries an @", () => {

@@ -4,7 +4,7 @@
 
 **Q11. What is the difference between a Journey and a Conversation in Nautilus?**
 Source: `docs/project/roadmap/cv-008-conversation-spaces/index.md`, `docs/product/app-principles.md`, CV-004.
-Must say (read): Journey is the durable authority; every Journey has a dedicated conversation, and since CV-008 it can hold more Conversations, which the person chooses or creates inside it; a historical Conversation listed is not executable until resumed by an explicit, validated step. The three altitudes (operational, tactical, strategic) are projections over the same Journey. Whether the Conversation of a persona exists is CV-015, still a Candidate: the agent must not say it does. Settled
+Must say (read): Journey is the durable authority; every Journey has a dedicated conversation, and since CV-008 it can hold more Conversations, which the person chooses or creates inside it; a historical Conversation listed is not executable until resumed by an explicit, validated step. The three altitudes (operational, tactical, strategic) are projections over the same Journey. A persona has a conversation of its own since alpha.45 (CV-015); a Journey's conversation is not a persona's, and a persona chosen to answer in a Journey's conversation does not give that Journey a persona conversation. Settled
 
 **Q12. In Activity, a Journey shows "turn ended" but I was working in a conversation. Which one finished?**
 Source: CR341.

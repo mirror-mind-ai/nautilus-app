@@ -23,7 +23,7 @@ describe("Settings › Chambers names the Field Chamber", () => {
 
   it("names the Field Chamber and the views it holds in both places", () => {
     expect(html).toContain("<h3>Field Chamber</h3>");
-    expect(html).toContain("The views beside every conversation: in a Journey, Field, the files of its folder; Canvas, the drawing its agent keeps; Memory, what Mirror kept from it; and Briefing, the text the agent reads every turn. In a persona, Desk, the files of its desk; Journal, its own record of where it has been with you; Memory; and Briefing.");
+    expect(html).toContain("The views beside every conversation: in a Journey, Field, the files of its folder; Canvas, the drawing its agent keeps; Memory, what Mirror kept from it; and Briefing, the text the agent reads every turn. In a persona, Desk, the files of its desk; Journal, its own record of where it has been with you; Canvas, while its desk keeps one; Memory; and Briefing.");
     expect(html).toContain('title="Turn the Field Chamber off"');
     expect(html).not.toContain("Journey Chamber");
   });
@@ -46,7 +46,7 @@ describe("its switch governs a persona's place", () => {
 
   it("is drawn for the persona's place by the app, with the persona's view decided by the chamber", () => {
     expect(appSource).toMatch(/<OperationalWorkspaceSwitcher\s+place=\{selectedPersonaId \? "persona" : "journey"\}/);
-    expect(appSource).toContain("personaSurfaceToPresent(personaPlaceMemory, selectedPersonaId, chambers)");
+    expect(appSource).toContain("personaSurfaceToPresent(personaPlaceMemory, selectedPersonaId, chambers, deskHasCanvas)");
     expect(appSource).not.toContain("<PersonaPlaceViews");
   });
 });

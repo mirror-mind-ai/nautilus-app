@@ -15,7 +15,7 @@ import {
   personaCreationProblem,
   type NewPersonaDraft,
 } from "../domain/personaLifecycle";
-import { importPersonaImage, removePersonaImage, choosePersonaMedal } from "./personaImageStorage";
+import { importPersonaImage, removePersonaImage, choosePersonaMedal, personaDeskHasIcon, takeDeskIconAsPersonaImage } from "./personaImageStorage";
 import { builtInPersonaMedal, MEDAL_IDS } from "./personaMedals";
 import { createPersona, readPersona, updatePersona } from "./personaStorage";
 
@@ -144,7 +144,9 @@ export function PersonaForm({
   onChooseImage,
   onChooseMedal,
   onRemoveImage,
+  onUseDeskIcon,
   onDelete,
+  onChangeId,
 }: {
   persona: Persona;
   draft: PersonaDraft;
@@ -161,8 +163,12 @@ export function PersonaForm({
   onChooseImage: () => void;
   onChooseMedal?: (medal: string) => void;
   onRemoveImage: () => void;
+  /** RS045.CR425: present only when the persona's desk holds the icon its agent drew. */
+  onUseDeskIcon?: () => void;
   /** CR223: the screen's door to the deletion's confirmation. */
   onDelete?: () => void;
+  /** RS045 CR423: the screen's door to the change of the id, apart from Save. */
+  onChangeId?: () => void;
 }) {
   const label = persona.name ?? persona.id;
   const displayedImage = image;
@@ -189,6 +195,8 @@ export function PersonaForm({
               {imageBusy ? "Importing…" : image ? "Replace image…" : "Choose image…"}
             </button>
             <button type="button" className="secondary-button" onClick={onRemoveImage} disabled={imageBusy || !image}>Remove image</button>
+            {onUseDeskIcon ? <button type="button" className="secondary-button" onClick={onUseDeskIcon} disabled={imageBusy}
+              title="The icon the persona drew at its desk, icon.png">Use the desk's icon</button> : null}
             <small className="journey-admin-immutable-note">Kept on this device, not in Mirror. Saved as soon as you choose it, apart from the Save below.</small>
           </div>
         </div>
@@ -204,7 +212,9 @@ export function PersonaForm({
         {imageSaved && !imageMessage ? <p className="persona-image-saved" role="status">Image saved.</p> : null}
       </>}
       name={{ value: draft.name, onChange: (name) => onDraft({ ...draft, name }), placeholder: persona.id }}
-      id={{ value: persona.id, note: "The id is this persona's id in Mirror. Its Conversation and memories are kept under it, so it cannot be changed here." }}
+      id={{ value: persona.id, note: onChangeId
+        ? "The id is this persona's id in Mirror. Change id… changes it, and its conversations and memories move with it."
+        : "The id is this persona's id in Mirror. Its Conversation and memories are kept under it, so it cannot be changed here." }}
       fields={{
         draft,
         onDraft,
@@ -217,6 +227,7 @@ export function PersonaForm({
       </>}
       actions={<>
         {onDelete ? <button type="button" className="persona-screen-delete" onClick={onDelete} disabled={saving}>Delete persona…</button> : null}
+        {onChangeId ? <button type="button" onClick={onChangeId} disabled={saving}>Change id…</button> : null}
         <button type="button" onClick={onClose} disabled={saving}>{changed ? "Discard" : "Close"}</button>
         <button type="submit" disabled={!changed || Boolean(problem) || saving}>{saving ? "Saving…" : "Save"}</button>
       </>}
@@ -232,12 +243,15 @@ export function PersonaScreen({
   onSaved,
   onImageChanged,
   onDelete,
+  onChangeId,
 }: {
   personaId: string;
   image?: string;
   onClose: () => void;
   onSaved: (persona: Persona) => void;
   onDelete?: () => void;
+  /** RS045 CR423: opens the change of the id; the screen closes for it. */
+  onChangeId?: () => void;
   /** CR218: the persona's image now, undefined once removed. */
   onImageChanged: (personaId: string, image: string | undefined) => void;
 }) {
@@ -262,6 +276,14 @@ export function PersonaScreen({
   };
   const [persona, setPersona] = useState<Persona | null>(null);
   const [draft, setDraft] = useState<PersonaDraft | null>(null);
+  // RS045.CR425: whether the desk holds the icon its agent drew, read once the screen opens; no desk, no offer.
+  const [deskIcon, setDeskIcon] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    setDeskIcon(false);
+    personaDeskHasIcon(personaId).then((present) => { if (!cancelled) setDeskIcon(present); }, () => undefined);
+    return () => { cancelled = true; };
+  }, [personaId]);
   const [state, setState] = useState<PersonaFormState>("idle");
   const [message, setMessage] = useState<string>();
 
@@ -327,11 +349,13 @@ export function PersonaScreen({
           imageSaved={imageSaved}
           onChooseImage={() => changeImage(async () => (await importPersonaImage(personaId)) ?? null)}
           onChooseMedal={(medal) => changeImage(() => choosePersonaMedal(personaId, medal))}
+          {...(deskIcon ? { onUseDeskIcon: () => changeImage(() => takeDeskIconAsPersonaImage(personaId)) } : {})}
           onRemoveImage={() => changeImage(async () => {
             await removePersonaImage(personaId);
             return undefined;
           })}
           {...(onDelete ? { onDelete } : {})}
+          {...(onChangeId ? { onChangeId } : {})}
         />
       ) : (
         <div className="settings-window journey-admin-dialog persona-screen" role="dialog" aria-modal="true" aria-label="Persona">

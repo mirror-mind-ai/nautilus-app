@@ -30,7 +30,8 @@ Above the tree, one row of links to the sites of the Mirror and Nautilus ecosyst
 releases, the Mirror Mind site, the Mirror Core repository, the organization and Pi. To the right of the tree,
 a side panel "At a glance" with figures: open pull requests (a link to the pull requests page of the app's
 repository), open Change Requests, Refinement Stories and capabilities, the latest published release, and the
-Core, Pi and Node versions of `mirror-host/pin.json`. The panel drops below the tree on a narrow window.
+Core, Pi and Node versions of `mirror-host/pin.json` at the tag of that release (`git show <tag>:mirror-host/pin.json`),
+not of `main`, which can be behind a release branch not yet merged. The panel drops below the tree on a narrow window.
 
 - The counts of CRs, RSs and capabilities are counted from the tree being drawn, never typed.
 - The open pull requests come from GitHub (`gh pr list --state open`), not from a file of this Journey, and

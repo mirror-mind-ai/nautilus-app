@@ -30,7 +30,7 @@ export function ChambersSettings({
           The views beside every conversation: in a Journey, Field, the files of its folder; Canvas, the
           drawing its agent keeps; Memory, what Mirror kept from it; and Briefing, the text the agent
           reads every turn. In a persona, Desk, the files of its desk; Journal, its own record of where
-          it has been with you; Memory; and Briefing.
+          it has been with you; Canvas, while its desk keeps one; Memory; and Briefing.
         </p>
         <button
           className={`settings-sound-toggle${on ? " is-on" : ""}`}

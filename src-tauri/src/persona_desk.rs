@@ -270,11 +270,11 @@ fn other_desks(listed: &Value, persona_id: &str) -> Vec<PathBuf> {
         .collect()
 }
 
-fn recorded_desk(persona: &Value) -> Option<PathBuf> {
+pub(crate) fn recorded_desk(persona: &Value) -> Option<PathBuf> {
     persona.get("deskPath").and_then(Value::as_str).filter(|desk| !desk.is_empty()).map(PathBuf::from)
 }
 
-fn read_persona_in(app: &AppHandle, home: &crate::mirror_home::MarkedHome, persona_id: &str) -> Result<Value, String> {
+pub(crate) fn read_persona_in(app: &AppHandle, home: &crate::mirror_home::MarkedHome, persona_id: &str) -> Result<Value, String> {
     let call = crate::persona_admin::persona_read_call(persona_id)?;
     let result = crate::mirror_host_bridge::request_for(app, home, "readPersona", json!({ "request": call }))
         .map_err(describe_unread_persona)?;
@@ -358,6 +358,70 @@ pub(crate) fn journal_answer(recorded: Option<&Path>, mirror_home: &Path) -> Val
         },
         Err(reason) => json!({"state": "unreadable", "desk": shown, "reason": reason}),
     }
+}
+
+/// RS045.CR425: the icon the agent draws at a desk when its persona has no image, offered as that image.
+pub(crate) const DESK_ICON_FILE: &str = "icon.png";
+
+/// The desk's `icon.png`, only when the recorded desk is there and the file is a plain file in it, not a link.
+pub(crate) fn desk_icon_at(recorded: Option<&Path>, mirror_home: &Path) -> Option<PathBuf> {
+    let folder = journey_workspace::chosen_folder(recorded?, mirror_home).ok()?;
+    let icon = folder.join(DESK_ICON_FILE);
+    fs::symlink_metadata(&icon).ok()?.is_file().then_some(icon)
+}
+
+/// The desk's icon made the persona's image through the same normalization as a chosen file; the desk's file
+/// is only read. The agent never writes in the app's data, and nothing here runs unless the person chooses it.
+pub(crate) fn take_desk_icon_at(recorded: Option<&Path>, mirror_home: &Path, home_state_dir: &Path, persona: &str) -> Result<String, String> {
+    let icon = desk_icon_at(recorded, mirror_home).ok_or_else(|| "This persona's desk holds no icon.png to use.".to_string())?;
+    crate::journey_appearance::import_persona_image_at(home_state_dir, persona, &icon)
+}
+
+/// RS045.CR425: whether the persona's desk holds an icon to offer; the frontend names no path.
+#[tauri::command(async)]
+pub(crate) fn persona_desk_icon(app: AppHandle, persona: String) -> Result<bool, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    checked_persona_id(&persona)?;
+    let home = crate::mirror_host_bridge::active_home(&app)?;
+    let profile = crate::active_runtime_channel()?;
+    let read = read_persona_in(&app, &home, &persona)?;
+    Ok(desk_icon_at(recorded_desk(&read).as_deref(), &profile.mirror_home).is_some())
+}
+
+/// RS045.CR425: the desk's icon chosen by the person as the persona's image.
+#[tauri::command(async)]
+pub(crate) fn use_persona_desk_icon(app: AppHandle, persona: String) -> Result<String, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    checked_persona_id(&persona)?;
+    let home = crate::mirror_host_bridge::active_home(&app)?;
+    let profile = crate::active_runtime_channel()?;
+    let read = read_persona_in(&app, &home, &persona)?;
+    take_desk_icon_at(recorded_desk(&read).as_deref(), &profile.mirror_home, &crate::home_state::home_state_dir(&app)?, &persona)
+}
+
+/// RS045.CR419: the canvas a desk keeps of its projects in progress, read with the same reader as a Journey's canvas
+/// (`canvas.html` in place of `canvas.md`, links and oversized files refused with a reason): none, gone, or read, where a
+/// desk with no project answers its canvas undrawn. Nothing is made.
+pub(crate) fn desk_canvas_answer(recorded: Option<&Path>, mirror_home: &Path) -> Value {
+    let Some(desk) = recorded else { return json!({"state": "none"}) };
+    let Ok(folder) = journey_workspace::chosen_folder(desk, mirror_home) else {
+        return json!({"state": "gone", "desk": desk.to_string_lossy()});
+    };
+    match crate::read_journey_canvas_at(&folder).and_then(|canvas| serde_json::to_value(canvas).map_err(|error| error.to_string())) {
+        Ok(canvas) => json!({"state": "read", "canvas": canvas}),
+        Err(_) => json!({"state": "gone", "desk": desk.to_string_lossy()}),
+    }
+}
+
+/// RS045.CR419: the canvas of the persona's desk, from the desk the Core recorded; the frontend names no path.
+#[tauri::command(async)]
+pub(crate) fn read_persona_desk_canvas(app: AppHandle, persona: String) -> Result<Value, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    checked_persona_id(&persona)?;
+    let home = crate::mirror_host_bridge::active_home(&app)?;
+    let profile = crate::active_runtime_channel()?;
+    let read = read_persona_in(&app, &home, &persona)?;
+    Ok(desk_canvas_answer(recorded_desk(&read).as_deref(), &profile.mirror_home))
 }
 
 /// The recorded desk, only when it is there; with no desk, or one that is gone, why not, in words.
@@ -809,7 +873,7 @@ mod tests {
         }).unwrap();
         assert_eq!(done.created.len(), 4);
         let recorded = PathBuf::from(read(&mut host, "coach")["deskPath"].as_str().unwrap());
-        assert_eq!(recorded.canonicalize().unwrap(), desk.canonicalize().unwrap());
+        assert_eq!(crate::platform::canonicalize(&recorded).unwrap(), crate::platform::canonicalize(&desk).unwrap());
         let listed = list(&mut host);
         let coach = listed.as_array().unwrap().iter().find(|entry| entry["id"] == "coach").unwrap();
         assert_eq!(coach["deskPath"], read(&mut host, "coach")["deskPath"]);
@@ -1041,5 +1105,87 @@ mod tests {
         assert!(!production.contains(concat!("fn open_persona", "_desk(")));
         let main = include_str!("main.rs");
         assert!(main.contains("persona_desk::read_persona_journal,") && !main.contains(concat!("persona_desk::open_persona", "_desk,")));
+    }
+
+    #[test]
+    fn rs045_cr425_the_desks_icon_is_offered_and_taken_as_the_persona_image_leaving_the_desk_as_it_was() {
+        let (layout, desk) = desk_with("desk-icon", None);
+        let state = layout.user_home.join("app-state");
+        assert_eq!(desk_icon_at(None, &layout.mirror_home), None, "no desk, nothing offered");
+        assert_eq!(desk_icon_at(Some(&desk), &layout.mirror_home), None, "no icon.png, nothing offered");
+        assert!(take_desk_icon_at(Some(&desk), &layout.mirror_home, &state, "strategist").is_err());
+        assert!(!crate::journey_appearance::has_persona_image_at(&state, "strategist"));
+
+        let icon = desk.join(DESK_ICON_FILE);
+        image::RgbaImage::from_pixel(1024, 1024, image::Rgba([30, 60, 90, 255])).save(&icon).unwrap();
+        assert_eq!(desk_icon_at(Some(&desk), &layout.mirror_home), Some(icon.clone()));
+        let before = fs::read(&icon).unwrap();
+        let image = take_desk_icon_at(Some(&desk), &layout.mirror_home, &state, "strategist").unwrap();
+        assert!(image.starts_with("data:image/png;base64,"), "the same normalized image an imported file gives");
+        assert!(crate::journey_appearance::has_persona_image_at(&state, "strategist"));
+        assert_eq!(fs::read(&icon).unwrap(), before, "the desk's file is left as it was");
+
+        let gone = layout.user_home.join("nowhere");
+        assert_eq!(desk_icon_at(Some(&gone), &layout.mirror_home), None, "a desk that is gone offers nothing");
+        #[cfg(unix)]
+        {
+            let elsewhere = layout.user_home.join("elsewhere.png");
+            fs::rename(&icon, &elsewhere).unwrap();
+            std::os::unix::fs::symlink(&elsewhere, &icon).unwrap();
+            assert_eq!(desk_icon_at(Some(&desk), &layout.mirror_home), None, "a link named icon.png is not offered");
+            assert!(take_desk_icon_at(Some(&desk), &layout.mirror_home, &state, "strategist").is_err());
+        }
+        let _ = fs::remove_dir_all(&layout.user_home);
+    }
+
+    #[test]
+    fn rs045_cr425_the_desks_icon_is_reached_by_the_persona_id_alone() {
+        let source = include_str!("persona_desk.rs");
+        let production = &source[..source.find("#[cfg(test)]").unwrap()];
+        assert!(production.contains("pub(crate) fn persona_desk_icon(app: AppHandle, persona: String) -> Result<bool, String>"));
+        assert!(production.contains("pub(crate) fn use_persona_desk_icon(app: AppHandle, persona: String) -> Result<String, String>"));
+        let main = include_str!("main.rs");
+        assert!(main.contains("persona_desk::persona_desk_icon,") && main.contains("persona_desk::use_persona_desk_icon,"));
+    }
+
+    #[test]
+    fn rs045_cr419_the_desks_canvas_is_read_as_a_journeys_and_absent_when_undrawn() {
+        let (layout, desk) = desk_with("desk-canvas", None);
+        assert_eq!(desk_canvas_answer(None, &layout.mirror_home), json!({"state": "none"}));
+        let gone = layout.user_home.join("nowhere");
+        assert_eq!(desk_canvas_answer(Some(&gone), &layout.mirror_home)["state"], "gone");
+
+        let undrawn = desk_canvas_answer(Some(&desk), &layout.mirror_home);
+        assert_eq!(undrawn["state"], "read");
+        assert_eq!(undrawn["canvas"]["status"], "undrawn", "a desk with no project has no canvas: {undrawn}");
+
+        fs::write(desk.join("canvas.md"), "# Projects\n").unwrap();
+        let markdown = desk_canvas_answer(Some(&desk), &layout.mirror_home);
+        assert_eq!(markdown["canvas"]["status"], "drawn");
+        assert_eq!(markdown["canvas"]["relativePath"], "canvas.md");
+        fs::write(desk.join("canvas.html"), "<h1>Projects</h1>").unwrap();
+        let html = desk_canvas_answer(Some(&desk), &layout.mirror_home);
+        assert_eq!(html["canvas"]["relativePath"], "canvas.html", "the HTML canvas is drawn in place of the Markdown one");
+        assert_eq!(html["canvas"]["content"], "<h1>Projects</h1>");
+        #[cfg(unix)]
+        {
+            let elsewhere = layout.user_home.join("elsewhere.html");
+            fs::rename(desk.join("canvas.html"), &elsewhere).unwrap();
+            std::os::unix::fs::symlink(&elsewhere, desk.join("canvas.html")).unwrap();
+            let link = desk_canvas_answer(Some(&desk), &layout.mirror_home);
+            assert_eq!(link["canvas"]["status"], "unavailable");
+            assert_eq!(link["canvas"]["reason"], "symlink");
+        }
+        let _ = fs::remove_dir_all(&layout.user_home);
+    }
+
+    #[test]
+    fn rs045_cr419_the_desks_canvas_is_reached_by_the_persona_id_alone_and_the_journeys_stays_its_own() {
+        let source = include_str!("persona_desk.rs");
+        let production = &source[..source.find("#[cfg(test)]").unwrap()];
+        assert!(production.contains("pub(crate) fn read_persona_desk_canvas(app: AppHandle, persona: String) -> Result<Value, String>"));
+        assert!(production.contains("crate::read_journey_canvas_at(&folder)"), "the same reader as a Journey's canvas");
+        let main = include_str!("main.rs");
+        assert!(main.contains("persona_desk::read_persona_desk_canvas,"));
     }
 }

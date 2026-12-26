@@ -1,5 +1,5 @@
 ---
-source: 45f748523de7039e6c6882187df570551eaf3195f5a4a0ba54d56e26260c5a8d
+source: ed8a862dd08a06b25a1bb99c6ac1bf5d3c456259448fb8240f41600efdda2312
 ---
 
 [English](../../guide/settings.md) · Português
@@ -43,6 +43,6 @@ Uma Journey criada antes disso, ou em outro aparelho, pode não ter idioma guard
 
 ## O que é uma câmara?
 
-Journeys e personas são para onde você vai; uma câmara é o que você vê lá, um conjunto de vistas que o app fez crescer ao lado da conversa. Existe uma, a **Field Chamber**. Numa Journey ela reúne **Field**, os arquivos da pasta dela; **Canvas**, o desenho que o agente dela mantém; **Memory**, o que o Mirror guardou dela; e **Briefing**, o texto que o agente lê a cada turno. Numa persona ela reúne **Desk**, os arquivos da mesa dela; **Journal**, o registro dela própria de por onde andou com você; **Memory**, que diz que vem em breve; e **Briefing**.
+Journeys e personas são para onde você vai; uma câmara é o que você vê lá, um conjunto de vistas que o app fez crescer ao lado da conversa. Existe uma, a **Field Chamber**. Numa Journey ela reúne **Field**, os arquivos da pasta dela; **Canvas**, o desenho que o agente dela mantém; **Memory**, o que o Mirror guardou dela; e **Briefing**, o texto que o agente lê a cada turno. Numa persona ela reúne **Desk**, os arquivos da mesa dela; **Journal**, o registro dela própria de por onde andou com você; **Canvas**, enquanto a mesa dela mantiver um dos projetos em andamento; **Memory**, que diz que vem em breve; e **Briefing**.
 
 Ligue ou desligue a câmara em Settings, na aba **Chambers**. Ela começa desligada: assim, cada Journey e cada persona mostra só a sua conversa.

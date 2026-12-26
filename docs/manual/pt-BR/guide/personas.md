@@ -1,5 +1,5 @@
 ---
-source: 07ce2814abb9f15e3e99a0a258477dcc11b632dd9632c77f56b10c6b9a0aaba6
+source: 070277f0cac4ba58e48b8a56a90ff342e9cb03a36b523ef197c5e90c45d5a348
 ---
 
 [English](../../guide/personas.md) · Português
@@ -8,16 +8,31 @@ source: 07ce2814abb9f15e3e99a0a258477dcc11b632dd9632c77f56b10c6b9a0aaba6
 
 ## Como converso com uma persona?
 
-Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a conversa contínua que essa persona mantém com você, separada de qualquer Journey. Acima do nome dela o cabeçalho diz **Active Persona**, onde o de uma Journey diz "Active journey". Uma persona com mesa que nunca iniciou a conversa mostra **Start conversation**; uma sem mesa mostra **Start and set up**. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing; ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona mostra o que o Mirror aprendeu com ela, em qualquer Journey (veja abaixo). Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta leva você ao lugar dessa persona, na vista em que você a deixou por último, como a linha dela na aba Personas faz; uma persona que não está mais no Mirror fica só como nome.
+Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a conversa contínua que essa persona mantém com você, separada de qualquer Journey. Acima do nome dela o cabeçalho diz **Active Persona**, onde o de uma Journey diz "Active journey". Uma persona com mesa que nunca iniciou a conversa mostra **Start conversation**; uma sem mesa mostra **Start and set up**. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing, e **Canvas** depois de **Journal** enquanto a mesa dela mantiver um (veja "Um projeto na mesa, e o seu Canvas"); ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona mostra o que o Mirror aprendeu com ela, em qualquer Journey (veja abaixo). Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta leva você ao lugar dessa persona, na vista em que você a deixou por último, como a linha dela na aba Personas faz; uma persona que não está mais no Mirror fica só como nome.
 
+
+## Como ordeno as personas, ou as leio de novo?
+
+Os dois botões pequenos ao lado de **New persona** ordenam a aba Personas: **A–Z**, por nome, a ordem em que ela abre, e
+**Recent**, primeiro a persona a quem você mandou mensagem por último, depois as que você nunca usou, por nome. O app guarda a
+escolha quando é reaberto, separada da escolha da aba Journeys, e a busca e a lista do @ seguem essa ordem. Com a barra lateral
+recolhida, as personas mantêm a ordem da Activity. Uma persona criada, renomeada ou apagada fora do app (com o comando `mirror`,
+por exemplo) aparece quando a lista é lida de novo: clique com o botão direito na aba **Personas** (ou aperte nela a tecla de menu
+do teclado) e escolha **Reload personas**.
 
 ## Como escolho qual persona responde na conversa de uma Journey?
 
 Na conversa de uma Journey o Mirror escolhe, a cada turno, qual persona responde, pelo assunto da mensagem, ou nenhuma. O botão @ sob o composer, antes do 📎, deixa você escolher no lugar dele. Enquanto o Mirror escolhe ele fica apagado, e a dica dele diz qual persona respondeu o último turno. Clique nele para abrir a lista: **Mirror chooses**, **Keep** com a persona do último turno, e depois todas as personas na ordem da aba Personas, com um campo de busca e as setas do teclado. Escolha uma persona e o botão vira um chip com o nome dela: essa persona responde todos os turnos desta conversa, seja qual for o assunto, até você mudar, também depois que o app é reaberto. O **×** do chip, ou **Mirror chooses** na lista, devolve a escolha ao Mirror. A escolha é da conversa: outra conversa da mesma Journey, ou uma nova, começa com o Mirror escolhendo. Mensagens escritas enquanto uma compactação roda saem juntas como um turno, respondido pela persona escolhida para a última delas que tinha uma. Se uma persona escolhida for apagada, a conversa volta ao Mirror escolhendo e o botão diz por quê. O lugar de uma persona não tem o botão: ali a persona dela já responde.
 
-Para pedir a uma persona uma única mensagem, escreva `@` e o id dela antes da mensagem, como em `@coach` o que você acha disto? Digitar `@` abre a lista de personas sobre o composer, filtrada enquanto você digita; as setas e o Enter (ou Tab) escolhem, e o app escreve `@` e o id da persona, que é como se nomeia uma persona cujo nome tem espaços (`@software-engineer`). Uma persona cujo nome não tem espaços também pode ser nomeada por ele, em maiúsculas ou minúsculas. Enquanto a mensagem nomeia uma persona, uma linha acima do composer diz isso, com a marca dela: "Coach answers this message". Só aquela mensagem é dessa persona; a seguinte volta a seguir o botão. Um `@` dentro de uma palavra, como num endereço de e-mail, ou antes de um nome que não é de persona, fica como texto, e quando uma mensagem nomeia duas personas responde a última. A mensagem vai como você escreveu. No lugar de uma persona, e numa correção enviada a um turno que já está respondendo, um `@` é só texto; para a correção, o composer avisa.
+Para pedir a uma persona uma única mensagem, escreva `@` e o id dela antes da mensagem, como em `@coach` o que você acha disto? Digitar `@` abre a lista de personas sobre o composer, filtrada enquanto você digita; as setas e o Enter (ou Tab) escolhem, e o app escreve `@` e o id da persona, que é como se nomeia uma persona cujo nome tem espaços (`@software-engineer`). Uma persona cujo nome não tem espaços também pode ser nomeada por ele, em maiúsculas ou minúsculas. Enquanto a mensagem nomeia uma persona, uma linha acima do composer diz isso, com a marca dela: "Coach answers this message". Só aquela mensagem é dessa persona; a seguinte volta a seguir o botão. Um `@` dentro de uma palavra, como num endereço de e-mail, ou antes de um nome que não é de persona, fica como texto, e quando uma mensagem nomeia duas personas responde a última. A mensagem vai como você escreveu. Numa correção enviada a um turno que já está respondendo, um `@` é só texto, e o composer avisa.
 
 Na conversa, um `@` que nomeia uma persona, nas suas mensagens, nas que esperam e nas respostas do agente, aparece como uma pílula na cor da persona, com a marca dela e o `@` como foi escrito; clicar nela abre o lugar da persona, como o nome dela ao lado de uma resposta faz. Um `@` em código, numa correção, ou que não nomeia nenhuma persona fica como texto comum.
+
+## Posso chamar outra persona na conversa de uma persona?
+
+Sim, para uma mensagem. No lugar de uma persona, escreva `@` e o id de outra persona antes da mensagem, como em `@teacher` explique o que ele acabou de dizer. A lista abre como na conversa de uma Journey, sem a persona dona do lugar, e a linha acima do composer diz quem responde. Essa persona responde à mensagem com a conversa diante dela, as respostas anteriores incluídas, na mesa desta persona, e a resposta leva o nome dela. A mensagem seguinte volta para a persona dona da conversa, sem nada a desfazer. Um `@` da própria persona do lugar, ou antes de um nome que não é de persona, é uma mensagem comum. O lugar continua sem o botão @: a conversa pertence à sua persona.
+
+A persona chamada só responde. O app diz a ela, nesse turno, que foi chamada para esta mensagem e não escreve nada nesta mesa: nem o diário, nem os acordos, nem o briefing. É uma instrução ao agente, não uma trava nos arquivos da mesa. O que o Mirror aprende com o turno fica com a persona dona da conversa.
 
 ## Posso ter mais de uma conversa com uma persona?
 
@@ -40,13 +55,39 @@ direito, o menu dela.
 
 ## Como levo uma conversa para uma Journey?
 
-Quando a conversa com uma persona vira trabalho de um projeto, escolha **Carry to a Journey…** no menu **⋯** do lugar da persona, escolha a Journey e, em **Into**, uma conversa nova ou uma que já existe, inclusive a própria conversa da Journey. A Journey abre nessa conversa com uma mensagem pronta que pede ao agente dela para ler a conversa da persona; você envia quando quiser. Uma conversa que já tem algo escrito no composer, ou que está trabalhando, não é usada, então nada seu se perde. A conversa da persona fica como estava. Uma conversa nova mostra no topo uma linha que leva você de volta a ela; uma que já existia mostra essa linha acima do composer enquanto a mensagem espera. No próximo turno na conversa de onde o fio saiu, a persona anota no diário para onde ele foi. Uma conversa sem nada enviado ainda não tem o que levar.
+Quando a conversa com uma persona vira trabalho que pertence a uma Journey (a próxima resposta diz qual), escolha **Carry to a Journey…** no menu **⋯** do lugar da persona, escolha a Journey e, em **Into**, uma conversa nova ou uma que já existe, inclusive a própria conversa da Journey. A Journey abre nessa conversa com uma mensagem pronta que pede ao agente dela para ler a conversa da persona; você envia quando quiser. Uma conversa que já tem algo escrito no composer, ou que está trabalhando, não é usada, então nada seu se perde. A conversa da persona fica como estava. Uma conversa nova mostra no topo uma linha que leva você de volta a ela; uma que já existia mostra essa linha acima do composer enquanto a mensagem espera. No próximo turno na conversa de onde o fio saiu, a persona anota no diário para onde ele foi. Uma conversa sem nada enviado ainda não tem o que levar.
+
+## Para onde vai um projeto: a mesa ou uma Journey?
+
+O que decide é de quem é o assunto e onde o resultado fica. Um projeto sobre o ofício da própria persona, cujo produto são documentos dela (um inventário, um plano, um registro de decisões), fica na mesa dela, em `work/`, mesmo quando tem começo e fim: reorganizar as suas personas, com a persona que cuida do seu Mirror, é um deles. Um projeto sobre um território da sua vida em que mais de um papel entra vai para uma Journey, onde a etapa e o estado dele ficam à vista dos outros; a persona diz qual Journey e sugere levar a conversa para lá. O que um projeto da mesa mudaria fora dela, como a identidade do seu Mirror ou os arquivos de uma Journey, só se faz quando você diz, nomeando o quê; a mesa guarda a proposta e o registro.
+
+A persona lê isso no briefing da mesa dela. Uma mesa montada antes desta regra ainda tem a antiga, que mandava todo projeto para uma Journey: escolha **Set up desk again** nela (abaixo) para levar a nova até ela. O que você ou a persona escreveram em `agreements.md` fica como está.
+
+## Um projeto na mesa, e o seu Canvas
+
+Um projeto que a persona leva na mesa dela tem a sua pasta em `work/` e um arquivo de estado, `work/<project>/project.md`: para que ele serve, a sua etapa, as decisões tomadas com as suas datas, o que falta e a condição que diz que ele terminou. A persona o mantém, como o acordo da mesa pede: a seção **Desk** do briefing dela nomeia os projetos em andamento, uma conversa sobre um deles começa da etapa e do que falta sem que você precise contá-lo de novo, e o fim de um turno atualiza o arquivo quando o projeto andou. Um projeto que termina diz isso, com a data, e sai da lista.
+
+Enquanto houver um projeto em andamento, a mesa também mantém `canvas.html` na raiz dela, um desenho de todos os projetos em andamento, feito a partir dos arquivos `project.md`. O lugar da persona então mostra **Canvas** depois de **Journal**, desenhado como o Canvas de uma Journey, com a hora em que foi desenhado, **View in Browser** e ↻; ele é lido de novo quando termina um turno com a persona. Não há botão para ensiná-lo ou redesenhá-lo: a persona o redesenha quando um projeto anda. Quando o último projeto termina, a persona apaga o arquivo, e o Canvas sai do lugar. Uma mesa sem projeto mostra as vistas de sempre.
+
+Uma mesa montada antes disso ainda não sabe disso: escolha **Set up desk again** nela (abaixo).
 
 ## Onde mudo o prompt, o nome ou a mesa de uma persona?
 
-Na aba Personas, clique com o botão direito na linha da persona e escolha **Edit…** (ou aperte a tecla de menu do teclado na linha), como **Edit Journey…** abre o formulário de uma Journey. Ali ficam a imagem, o nome, a descrição e as palavras-chave pelas quais o Mirror escolhe a persona, e o prompt, com **Delete persona…**, que mantém a pasta. É o mesmo formulário que o **＋** abre para criar uma persona; ao editar, ele mostra o id da persona e não deixa mudá-lo, porque a conversa e as memórias dela ficam guardadas sob ele. A imagem é guardada na hora; o resto, com **Save**.
+Na aba Personas, clique com o botão direito na linha da persona e escolha **Edit…** (ou aperte a tecla de menu do teclado na linha), como **Edit Journey…** abre o formulário de uma Journey. Ali ficam a imagem, o nome, a descrição e as palavras-chave pelas quais o Mirror escolhe a persona, e o prompt, com **Delete persona…**, que mantém a pasta. É o mesmo formulário que o **＋** abre para criar uma persona; ao editar, ele mostra o id da persona, que **Change id…** muda (veja "Posso mudar o id de uma persona?"). A imagem é guardada na hora; o resto, com **Save**.
+
+Quando a mesa da persona guarda o ícone que o agente dela desenhou, `icon.png`, o formulário também mostra **Use the desk's icon**. Ele toma esse arquivo como a imagem da persona, preparado como um arquivo que você escolhe seria, e deixa o arquivo na mesa como está. Ele só substitui uma imagem que a persona já tem porque você o apertou.
 
 O briefing que o agente escreveu fica na vista **Briefing** da persona, para ler, com o ↻ dela e **Set up desk again**; ali ele não é editado. A pasta da mesa abre pelo link sob o nome da persona.
+
+## Posso mudar o id de uma persona?
+
+Sim, pelo formulário dela: **Change id…**, ao lado de **Delete persona…** e à parte de **Save**. Digite o novo id, e o nome também se ele deve mudar, e escolha **Review**. O Mirror responde o que muda junto com o id (a definição e o briefing da persona, as conversas e as memórias dela) e o que passará a nomear o novo id (uma persona que herda dela, uma Journey de que ela é a persona padrão, o padrão fixo do Mirror); o Nautilus acrescenta o que ele move neste computador (as conversas da persona, quem responde nelas, os rascunhos, o modelo escolhido para elas e a imagem). **Change id** faz a mudança atrás de um backup que o Mirror tira antes. A janela então lê tudo de novo, e o lugar da persona abre sob o novo id.
+
+Quando a pasta da mesa tem o nome do id antigo, como tem uma mesa que o Nautilus montou, **Rename the desk folder** vem marcado: a pasta recebe o novo id onde está, e o Mirror a registra ali. Uma pasta com outro nome fica onde está, e o mesmo vale para uma mesa que já tem ao lado uma pasta com o nome do novo id.
+
+A mudança espera enquanto a persona está trabalhando, e enquanto um turno trabalha em qualquer outra conversa, já que a janela lê tudo de novo depois dela. Um id que outra persona tem, ou um sob o qual o Mirror ainda guarda histórico (uma persona apagada com as suas conversas, por exemplo), é recusado, e nada muda quando o Mirror recusa.
+
+O que já foi escrito mantém o id antigo nas suas palavras: mensagens, títulos e o texto das memórias. O próximo turno da persona recebe de novo o prompt e o briefing dela, sob o novo id. A cor dela vem do id, então muda junto com ele. O Nautilus guarda à parte os arquivos que moveu do id antigo, na pasta `renamed-personas` dos dados dele para esta home; quando não consegue terminar de movê-los depois que o Mirror mudou o id, ele diz o que falta e tenta de novo a cada vez que o app abre. Uma home cujas personas são semeadas de arquivos com `mirror seed` traz o id antigo de volta no próximo seed, a menos que o arquivo dela mude também.
 
 ## O que é a mesa de uma persona?
 
@@ -66,6 +107,7 @@ Abra a persona. O lugar dela mostra **Set up** seguido do nome da persona e de "
 - **Idioma.** O idioma dos arquivos da mesa e das respostas do agente ali. Começa com o idioma com que uma nova Journey começa.
 - **O que ela cria.** A pasta, com `agreements.md`, `journal.md`, `dossier.md` e um `work/` vazio, cada um escrito só quando ainda não existe. O Mirror registra a pasta como a mesa da persona e guarda o briefing da persona, a página que diz ao agente como a mesa funciona.
 - **O que ela coloca.** Uma mensagem no composer, escrita para você ler, mudar e enviar. Nada é enviado por você. Quando você a envia, o agente preenche a mesa e escreve o resto do briefing. Dali em diante, todo turno com essa persona roda ali, com o briefing.
+- **O ícone dela.** Para uma persona sem imagem e sem medalha neste dispositivo, a mensagem também pede ao agente que desenhe um ícone na mesa, `icon.svg` e `icon.png`: um símbolo sobre um quadrado liso, dentro do círculo que o avatar redondo mostra. Ele nunca desenha sobre um arquivo que já está lá, e a uma persona com imagem ou medalha é dito que não desenhe nenhum. O ícone só vira a imagem da persona quando você escolhe **Use the desk's icon** no formulário dela (abaixo).
 
 Se a mesa foi criada mas o briefing não pôde ser escrito, a tela diz isso, e pressionar **Start and set up** de novo termina o trabalho sem mudar o que já está lá.
 
