@@ -9,7 +9,7 @@ on, in one table. The Navigator decides it and only he changes it; the canvas re
 
 | # | Item | Why here | What it waits on |
 | --- | --- | --- | --- |
-| 1 | CV-015 · Personas Beside Journeys | The largest product bet left; part 1 needs no Core change and can start | four Core changes need their own authorization before part 2 |
+| 1 | RS045 · Persona Fixes and Improvements | Placed first by the Navigator on 2026-12-26, after CV-015 shipped: what using personas and their desks showed | CR422 to CR424 each need a change in the Core, asked with his word; CR421 and CR425 need none |
 | 2 | RS034 · New User Onboarding Improvements | Retitled by the Navigator on 2026-12-21 (before: Mirror Home Fixes and Improvements); the reason was written for the old scope | nothing |
 | 3 | RS042 · Credit and Usage Indicators | Placed by the Navigator right after RS034 (2026-12-21); CR407 first, since it corrects what hides the cause today | DeepSeek option chosen at CR409 |
 | 4 | RS038 · Reading Past Conversations | Earlier chapters and reset generations; matters as conversations grow | nothing |
@@ -36,3 +36,4 @@ redraws the canvas. A new open RS or CV enters at the bottom until the Navigator
 - 2026-12-21: RS042 was opened and placed right after RS034, as #3; the items below moved down by one.
 - 2026-12-22: RS043 (Reading and Writing Surfaces) and RS044 (Updates) were opened from a user's report and are not placed; they enter at the bottom until the Navigator places them. CR411 to CR417 were added to RS041, RS039, RS043, RS044 and RS036.
 - 2026-12-24: RS045 (Persona Fixes and Improvements) was opened with CR418 and CR419 and is not placed; it enters at the bottom until the Navigator places it.
+- 2026-12-26: CV-015 was closed Done by the Navigator and left the table. He placed RS045 first; RS045 now holds seven CRs (CR418, CR419, CR421 to CR425). The other items keep their numbers. RS043 and RS044 stay unplaced.
