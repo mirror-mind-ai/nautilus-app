@@ -2,7 +2,7 @@
 
 # CR423: Change a Persona's Id and Name Through the Core
 
-**Status:** captured 2026-12-24; nothing built
+**Status:** captured 2026-12-24; implemented 2026-12-26 on branch `rs045-turn-6-change-a-personas-id` as `3ace603a`, awaiting the Navigator's validation
 **Difficulty (estimated):** large: a new call in the Core that moves every record naming a persona behind a backup, then the app re-keying what it keeps under the old id and a form that lets the id change; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** the Core's part is requested as C13 in [core-request-c12-c13.md](core-request-c12-c13.md) (2026-12-26, Turn 4), with heirs updated by the call and no merge as proposed here, to be confirmed by the Navigator; the Core built it as CR248 in `mirror-mind@0.45.0-next.3`, with heirs following, no merge (`persona_id_in_use` included) and the field named `newPersona`; the app's part is Turn 6
@@ -82,7 +82,49 @@ the persona is working. After the Core answers, the app moves what it keeps unde
 A conversation or a memory is left under the old id, or a persona exists under both ids, or a refused id changes something, or a
 Journey's data moves.
 
+## Built (2026-12-26), Awaiting Validation
+
+Turn 6 of RS045, on branch `rs045-turn-6-change-a-personas-id` as `3ace603a`, against the Core already pinned on `main`
+(`mirror-mind@0.45.0-next.3`, C13 as CR248). The Navigator's decisions for the turn: the desk folder is renamed with the id
+through a box checked by default, so the folder keeps mirroring the id (D1, which replaced the recommendation to never rename
+it); **Change id…** is its own button in the persona's form, apart from **Save** (D2); a failure of the app after the Core has
+changed the id is a state that is tried again and says what is left (D3); and the manual says the two things the Core warned of
+(D4). CR424 stays out of the turn.
+
+- **The act.** `PersonaRenameDialog` (`src/app/PersonaRenameDialog.tsx`), opened by **Change id…** on the form, prefills the id
+  and the name, reviews with the Core (`preview_persona_rename`) and changes the id behind its backup (`rename_persona`),
+  reviewing again when the persona changed in between. The lines, refusals and the desk's line are `src/domain/personaRename.ts`;
+  the host gained `previewPersonaRename` and `renamePersona` (`mirror-host/host.mjs`), each naming itself missing from an older
+  Core.
+- **What the app keeps under the old id** (`src-tauri/src/persona_rename.rs`). The persona's own entries under its subject key
+  (thread, its operation, dedicated conversations, segments, Conversation space, timings, turn journal) are written again under
+  the new key, with the key rewritten in names and contents where it stands whole or joined to the app's nonces, and the
+  segments' receipts hashed again only where they matched before. The shared files follow: drafts, preferences (the active place,
+  the last-worked marks, pins), who answers, carried threads, a carried conversation's mark of its persona, the model chosen for
+  its conversations (`agent-settings.json`) and its image. The old entries are kept aside in `renamed-personas/<stamp>-<old>-to-<new>/`.
+  **Pi's session is never renamed or rewritten**: the Core knows a conversation by its session file and keeps it through the
+  rename, which a real-host test proves (the same session names the same conversation under the new id).
+- **The desk.** When the recorded desk's folder is named by the old id, the box comes checked; the folder is renamed beside
+  itself and recorded again with `setPersonaDesk`. A folder with another name stays, and so does one with the new id's folder
+  beside it; a gone desk stays recorded as it is. Each turn already anchors its Pi session to the recorded desk.
+- **Working and pending.** The change waits while the persona works (turn, compaction, provisioning, appends not yet saved), and
+  while any other conversation works, since the window reloads after it. What the app moves is recorded in
+  `persona-rename.pending.json` until done; a move that stops is tried again from the dialog (**Try again**) and each time the
+  app opens, never writing over a file already moved. A persona made again under the old id meanwhile stops the retry.
+- **The window.** After the change the window reloads, as after binding a home, and the place opens under the new id; the drafts
+  are written before the act.
+- **Manual.** `guide/personas.md` gains "Can I change a persona's id?" and loses "does not let it change"; its Portuguese pair
+  the same, hash taken again.
+- **Tests.** `rs045Cr423ChangeAPersonasId.test.tsx` and 13 Rust tests in `persona_rename.rs` (both seen red first); the host's
+  method list and a rename end to end in `cv010MirrorHost.test.mjs` (seen red first); a real-host test
+  (`real_host_a_persona_s_id_changes_and_its_conversation_and_desk_follow`).
+- **Verification**, clean environment on the branch: vitest 556 files, 4843 passed; `npm run build`; `cargo test` 821 passed;
+  the 21 real-host tests on the materialized next.3 runtime passed.
+
 ## Not Done
 
-- Everything: nothing is built. The Core's call is not requested yet: it is asked of the Journey `mirror-core` with the
-  Navigator's word there, as C11 was, and the app's part waits for the Core release that carries it.
+- Not seen running: the Navigator validates it in a dev build with a rehearsal home.
+- Words already written keep the old id (messages, titles, memory texts, a bubble's kept name), as the Core keeps them.
+- A persona's colour is taken from its id, so it changes with it.
+- A home that seeds personas from files brings the old id back at the next `mirror seed` (the Core's known limit).
+- Merging two personas (`strategist` into `estrategista`) is not done here: a taken id is refused.
