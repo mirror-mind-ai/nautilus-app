@@ -2,7 +2,7 @@
 
 # RS045 - Persona Fixes and Improvements
 
-**Status:** active, 7 CRs captured and nothing built
+**Status:** active, 8 CRs captured and nothing built
 
 ## Framing
 
@@ -28,7 +28,7 @@ new home (see CR404 in RS034) and is not captured here until the first persona h
 
 ## Scope Analysis
 
-[Scope analysis and grouping into implementation turns](scope-analysis.md), 2026-12-26: the seven CRs side by side, what ties them, six proposed turns and what blocks each. A proposal, not an order.
+[Scope analysis and grouping into implementation turns](scope-analysis.md), 2026-12-26: the eight CRs side by side, what ties them, six proposed turns and what blocks each. A proposal, not an order.
 
 ## Change Requests
 
@@ -41,3 +41,4 @@ new home (see CR404 in RS034) and is not captured here until the first persona h
 | 423 | [CR423](cr423-change-a-personas-id-and-name-through-the-core.md): Change a Persona's Id and Name Through the Core | captured | a Core call that moves every record naming a persona behind a backup, then the app re-keying; three decisions left to the Navigator, 2026-12-24 |
 | 424 | [CR424](cr424-set-and-change-what-a-persona-inherits-from.md): Set and Change What a Persona Inherits From | captured | the field declares and guards but no turn reads it, so what "inherit" does comes first; carries a note to revisit a persona's default model, 2026-12-24 |
 | 425 | [CR425](cr425-let-the-agent-draw-a-personas-icon-when-the-desk-is-set-up.md): Let the Agent Draw a Persona's Icon When the Desk Is Set Up | captured | one point in the desk's opening message, like the Journey's; the app offers the desk's `icon.png` as the image, the agent draws only at desk setup, a medal is kept; the text of the request is written at build, 2026-12-25 |
+| 426 | [CR426](cr426-draw-a-desk-file-as-a-link-in-a-persona-conversation.md): Draw a Desk File as a Link in a Persona's Conversation | captured | the click already opens the Desk; the drawing has no base for a persona and bare names are limited to a list of folders, read not seen; the rule for bare names is open, 2026-12-26 |

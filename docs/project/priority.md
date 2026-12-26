@@ -37,3 +37,4 @@ redraws the canvas. A new open RS or CV enters at the bottom until the Navigator
 - 2026-12-22: RS043 (Reading and Writing Surfaces) and RS044 (Updates) were opened from a user's report and are not placed; they enter at the bottom until the Navigator places them. CR411 to CR417 were added to RS041, RS039, RS043, RS044 and RS036.
 - 2026-12-24: RS045 (Persona Fixes and Improvements) was opened with CR418 and CR419 and is not placed; it enters at the bottom until the Navigator places it.
 - 2026-12-26: CV-015 was closed Done by the Navigator and left the table. He placed RS045 first; RS045 now holds seven CRs (CR418, CR419, CR421 to CR425). The other items keep their numbers. RS043 and RS044 stay unplaced.
+- 2026-12-26: CR426 was added to RS045 (now eight CRs, CR418, CR419 and CR421 to CR426); its place in the order did not change.
