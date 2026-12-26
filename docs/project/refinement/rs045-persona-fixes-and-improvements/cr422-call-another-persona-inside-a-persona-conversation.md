@@ -5,7 +5,7 @@
 **Status:** captured 2026-12-24, its four decisions taken by the Navigator the same day; nothing built
 **Difficulty (estimated):** medium to large: it reverses one approved decision of the app (DS-007 D6) and needs a change in the Core, so it is two pieces, one in each; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** none yet
+**Delivery:** the Core's part is requested as C12 in [core-request-c12-c13.md](core-request-c12-c13.md) (2026-12-26, Turn 4); the app's part is Turn 5
 **Requested:** by the Navigator on 2026-12-24, using personas after alpha.45.
 **Manual:** `guide/personas.md` and its pair `pt-BR/guide/personas.md`, in the same commit as the build.
 

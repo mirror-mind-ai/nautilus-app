@@ -48,6 +48,8 @@ an implementation in the app.
 
 ## Scope Analysis
 
+[Request to the Core for CR422 and CR423 (C12 and C13)](core-request-c12-c13.md), 2026-12-26, Turn 4: written, not yet taken to `mirror-core`.
+
 [Scope analysis and grouping into implementation turns](scope-analysis.md), 2026-12-26: the eight CRs side by side, what ties them, six proposed turns and what blocks each. A proposal, not an order.
 
 ## Change Requests
