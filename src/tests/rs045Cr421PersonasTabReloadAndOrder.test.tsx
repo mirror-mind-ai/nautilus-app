@@ -4,6 +4,7 @@ import { PersonaSidebarSection, type PersonaListReading } from "../app/PersonaSi
 import { loadJourneyListSort, loadPersonaListSort, savePersonaListSort } from "../app/sidebarPresentationStorage";
 import { orderPersonaList, type PersonaListEntry } from "../domain/personaList";
 import appSource from "../app/App.tsx?raw";
+import cssSource from "../styles/app.css?raw";
 
 // CR421: the Personas tab showed the personas by name only and gave no way to read the list again; the Journeys
 // tab does both. The tab's button now opens a menu with Reload personas, and the tab orders its list by Recent or
@@ -111,6 +112,15 @@ describe("CR421: Reload personas from the tab's menu", () => {
   it("gives the @ list the tab's order, as the manual says it is", () => {
     const choice = appSource.slice(appSource.indexOf("<PersonaChoiceButton"), appSource.indexOf("<PersonaChoiceButton") + 600);
     expect(choice).toContain("personas={orderedPersonaListReading.personas}");
+  });
+});
+
+describe("CR421: the context gesture does not mark the tab's name", () => {
+  it("makes the sidebar's tab buttons unselectable text, as the rows and the Field's tree are", () => {
+    const css = cssSource;
+    const block = css.slice(css.indexOf(".journey-order-control > button {"), css.indexOf("}", css.indexOf(".journey-order-control > button {")));
+    expect(block).toContain("-webkit-user-select: none");
+    expect(block).toContain("user-select: none");
   });
 });
 

@@ -717,6 +717,9 @@ textarea {
   gap: 5px;
   justify-content: center;
   padding: 7px 8px;
+  /* CR421: the context press on a tab (Journeys, Personas) must not mark its name. */
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .journey-order-icon {
