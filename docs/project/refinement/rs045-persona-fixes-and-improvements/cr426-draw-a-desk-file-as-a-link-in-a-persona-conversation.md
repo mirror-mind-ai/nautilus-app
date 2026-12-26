@@ -84,6 +84,11 @@ list. Which of them the Navigator sees is not known until the build reproduces i
 - **No desk known.** At a persona whose desk is not known, `checkableLocalPaths` lets only a full path (`/…`, `~/…`, `C:\…`) be
   checked, in bare text, a code span and a Markdown link, so the app's own root never answers for a desk.
 - **A Journey's conversation (D4)** is outside the context and reads what it read; a test pins it.
+- **One look for a file link (the Navigator, validating, 2026-12-26).** A file in backticks was a link inside the code chip and the
+  same file written bare was a link with no chip, side by side in one answer. The bare link now takes the chip
+  (`inline-local-path-chip`, drawn as the code chip is, in the link's own colour, with the light themes' raised surface); inside a
+  code chip it adds none, and a Markdown link keeps its prose label. Style only, so it also reaches a Journey's conversation,
+  where the same two forms existed; what becomes a link is unchanged there (D4). Test: `src/tests/rs045Cr426LinkLook.test.tsx`.
 - **The click** was already right (`handleChatLocalPath`, `field_root` knows a persona's key) and is unchanged.
 - **Tests:** `src/tests/rs045Cr426DeskFileLinks.test.ts`, written first and seen failing (nine of eleven; two rewritten once the
   first run showed the usual pattern already took `.md` names).

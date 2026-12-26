@@ -5376,6 +5376,23 @@ h3 {
   padding: 0.08rem 0.28rem;
 }
 
+/* CR426: a file written bare is drawn as the same file in backticks is, so one link looks the same either way; the
+   link keeps its own colour, and inside a code chip the chip is the one already there. */
+.message-content .inline-local-path-chip {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 6px;
+  font-size: 0.88em;
+  padding: 0.08rem 0.28rem;
+}
+
+.message-content code .inline-local-path-chip {
+  background: none;
+  border: 0;
+  font-size: inherit;
+  padding: 0;
+}
+
 .message-code-block-container {
   box-sizing: border-box;
   max-width: 100%;
@@ -9529,6 +9546,24 @@ dd {
   background: var(--light-raised);
   border-color: var(--light-soft-border);
   color: var(--light-text);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.message-content .inline-local-path-chip) {
+  background: var(--light-raised);
+  border-color: var(--light-soft-border);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.message-content code .inline-local-path-chip) {
+  background: none;
+  border: 0;
 }
 
 .app-shell:is(

@@ -313,12 +313,13 @@ function localPathAnchor(
   onLocalPathClick: ((path: string) => void) | undefined,
   highlightQuery: string | undefined,
   key?: number,
+  chip = false,
 ) {
   return (
     <a
       key={key}
       href="#"
-      className="inline-link inline-local-path"
+      className={chip ? "inline-link inline-local-path inline-local-path-chip" : "inline-link inline-local-path"}
       onClick={(event) => {
         event.preventDefault();
         if (onLocalPathClick) onLocalPathClick(path);
@@ -393,7 +394,8 @@ export function renderLinkifiedText(
     }
 
     if (part.type === "local_path") {
-      return localPathAnchor(part.text, basePath, onLocalPathClick, highlightQuery, index);
+      // CR426: written bare, a file link takes the chip a path in backticks gets from its code span.
+      return localPathAnchor(part.text, basePath, onLocalPathClick, highlightQuery, index, true);
     }
 
     // CV-015.DS-007.US-2: a persona's @ in the text is drawn as a pill where the transcript provides the personas.
