@@ -2,7 +2,7 @@
 
 # CR424: Set and Change What a Persona Inherits From
 
-**Status:** captured 2026-12-24; nothing built, and a question about what "inherit" does is open before anything is
+**Status:** dismissed 2026-12-26 by the Navigator, who judged it does not make sense now: nothing was built. The read of 2026-12-24 stands: `inherits_from` only declares and guards deletion, and no turn reads it. Before anything is
 **Difficulty (estimated):** small to large, depending on the answer to the first decision below: a field in two Core calls and the persona form if it only declares; more if it changes what a turn receives; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet

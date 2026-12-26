@@ -2,7 +2,7 @@
 
 # RS045 - Persona Fixes and Improvements
 
-**Status:** active, 8 CRs; Turns 1 to 3 (CR421, CR426, CR418, CR425, CR419) done, the rest captured
+**Status:** closed 2026-12-26 by the Navigator: CR423 done (merge `d0d5d042`); CR424 dismissed
 
 ## Framing
 
@@ -61,6 +61,6 @@ an implementation in the app.
 | 421 | [CR421](cr421-reload-and-order-the-personas-tab.md): Reload and Order the Personas Tab | done 2026-12-26, merged as `4b3432f0` | a Reload personas item in the tab's context menu and the Journeys tab's two order buttons, 2026-12-24 |
 | 422 | [CR422](cr422-call-another-persona-inside-a-persona-conversation.md): Call Another Persona Inside a Persona's Conversation | done, merge `df146c6c` (Turn 5, 2026-12-26) | reverses DS-007's D6 for the @ alone and needs one Core change; its four decisions taken by the Navigator, 2026-12-24 |
 | 423 | [CR423](cr423-change-a-personas-id-and-name-through-the-core.md): Change a Persona's Id and Name Through the Core | done, merge `d0d5d042` (Turn 6, 2026-12-26) | a Core call that moves every record naming a persona behind a backup, then the app re-keying; three decisions left to the Navigator, 2026-12-24 |
-| 424 | [CR424](cr424-set-and-change-what-a-persona-inherits-from.md): Set and Change What a Persona Inherits From | captured | the field declares and guards but no turn reads it, so what "inherit" does comes first; carries a note to revisit a persona's default model, 2026-12-24 |
+| 424 | [CR424](cr424-set-and-change-what-a-persona-inherits-from.md): Set and Change What a Persona Inherits From | dismissed 2026-12-26 by the Navigator | the field declares and guards but no turn reads it, so what "inherit" does comes first; carries a note to revisit a persona's default model, 2026-12-24 |
 | 425 | [CR425](cr425-let-the-agent-draw-a-personas-icon-when-the-desk-is-set-up.md): Let the Agent Draw a Persona's Icon When the Desk Is Set Up | done, merge `0af20fae` (Turn 2, 2026-12-26) |
 | 426 | [CR426](cr426-draw-a-desk-file-as-a-link-in-a-persona-conversation.md): Draw a Desk File as a Link in a Persona's Conversation | done 2026-12-26, merged as `4b3432f0` | the click already opens the Desk; the drawing has no base for a persona and bare names are limited to a list of folders, read not seen; the rule for bare names is open, 2026-12-26 |
