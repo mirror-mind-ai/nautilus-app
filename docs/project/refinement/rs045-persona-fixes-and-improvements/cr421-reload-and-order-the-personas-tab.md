@@ -30,6 +30,12 @@ app is restarted, and a person with many personas cannot bring the ones they use
 - **The order is kept** across restarts, as the Journeys tab's is, and it is the order the tab, a persona's search results and
   the collapsed rail's personas all follow.
 
+## Decisions (the Navigator, 2026-12-26, Turn 1 of RS045)
+
+- **D1. A list of its own.** A persona's Recent comes from a list kept for personas alone, not from the Journeys' `recentJourneyIds`,
+  which holds eight ids shared with the Journeys: with it, only the last few personas would be in order.
+- **D2. A–Z first.** The order a person meets before choosing one is today's, by name.
+
 ## Read Before Capturing (2026-12-24), Not Run
 
 - `src/app/App.tsx`: the Journeys tab button carries `onContextMenu={(event) => openJourneyTreeMenu(...)}` and the menu

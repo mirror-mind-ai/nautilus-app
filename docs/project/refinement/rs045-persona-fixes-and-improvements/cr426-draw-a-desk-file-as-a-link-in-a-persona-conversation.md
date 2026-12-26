@@ -46,16 +46,18 @@ list. Which of them the Navigator sees is not known until the build reproduces i
 - A rule for the names written bare (a decision, below).
 - A Journey's conversation is unchanged.
 
-## Decisions This Asks Of The Navigator
+## Decisions (the Navigator, 2026-12-26, Turn 1 of RS045)
 
-- **What counts as a bare file name at a desk.** Options: (a) only what has a folder from a list the desk adds (`work`, `docs`) and a
-  slash; (b) any word with an extension and an optional folder, checked by the disk (`agreements.md`, `work/plan.md`), which draws more
-  links and more native checks per message, bounded as CR344's were; (c) leave bare names alone and ask the agent, in the desk's
-  working agreement, to write cited files in backticks or as Markdown links, which is a text change (CR418's file) and no code. The CR
-  proposes (b) with a bound, because the person should not have to know how to write a path for it to work, and says (c) is the
-  cheaper answer if the Navigator prefers it. (b) also changes what a Journey's conversation draws unless it is limited to the desk.
-- **Whether the same rule applies to Journeys.** It is a separate behaviour change for them, with its own test; this CR proposes the
-  persona only.
+- **D3. Both.** Code: in a persona's conversation, a bare word with an extension and an optional folder (`agreements.md`,
+  `work/plan.md`) is a candidate, checked by the disk against the desk, with a bound per message as CR344's. Text: the desk's working
+  agreement asks the agent to write the files it cites in backticks, which bounds a name exactly; that line is CR418's file and is
+  written in Turn 2. Backticks are not trusted on their own: a span in backticks is still a link only when the native side finds the
+  file, as today.
+- **D4. The persona only.** A Journey's conversation draws what it drew. The Navigator sees it as a debt: one rule should hold for any
+  reply of the agent in the chat, in a Journey or at a desk. It is to be captured as its own CR (where is asked of the Navigator).
+- **Read while answering, not run:** with no base, a relative path is resolved by the native side against the app's own root
+  (`harness_root` in `resolve_existing_local_file_at`), so a `` `work/plan.md` `` in backticks at a desk is checked in the wrong place
+  today. The desk's folder as the base fixes it in backticks too.
 
 ## Tests First
 
