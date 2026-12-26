@@ -1,5 +1,5 @@
 ---
-source: 17fc81e51153a0e09ceeb361fe390b7236c587778366322284531606108c79df
+source: 070277f0cac4ba58e48b8a56a90ff342e9cb03a36b523ef197c5e90c45d5a348
 ---
 
 [English](../../guide/personas.md) · Português
@@ -73,11 +73,21 @@ Uma mesa montada antes disso ainda não sabe disso: escolha **Set up desk again*
 
 ## Onde mudo o prompt, o nome ou a mesa de uma persona?
 
-Na aba Personas, clique com o botão direito na linha da persona e escolha **Edit…** (ou aperte a tecla de menu do teclado na linha), como **Edit Journey…** abre o formulário de uma Journey. Ali ficam a imagem, o nome, a descrição e as palavras-chave pelas quais o Mirror escolhe a persona, e o prompt, com **Delete persona…**, que mantém a pasta. É o mesmo formulário que o **＋** abre para criar uma persona; ao editar, ele mostra o id da persona e não deixa mudá-lo, porque a conversa e as memórias dela ficam guardadas sob ele. A imagem é guardada na hora; o resto, com **Save**.
+Na aba Personas, clique com o botão direito na linha da persona e escolha **Edit…** (ou aperte a tecla de menu do teclado na linha), como **Edit Journey…** abre o formulário de uma Journey. Ali ficam a imagem, o nome, a descrição e as palavras-chave pelas quais o Mirror escolhe a persona, e o prompt, com **Delete persona…**, que mantém a pasta. É o mesmo formulário que o **＋** abre para criar uma persona; ao editar, ele mostra o id da persona, que **Change id…** muda (veja "Posso mudar o id de uma persona?"). A imagem é guardada na hora; o resto, com **Save**.
 
 Quando a mesa da persona guarda o ícone que o agente dela desenhou, `icon.png`, o formulário também mostra **Use the desk's icon**. Ele toma esse arquivo como a imagem da persona, preparado como um arquivo que você escolhe seria, e deixa o arquivo na mesa como está. Ele só substitui uma imagem que a persona já tem porque você o apertou.
 
 O briefing que o agente escreveu fica na vista **Briefing** da persona, para ler, com o ↻ dela e **Set up desk again**; ali ele não é editado. A pasta da mesa abre pelo link sob o nome da persona.
+
+## Posso mudar o id de uma persona?
+
+Sim, pelo formulário dela: **Change id…**, ao lado de **Delete persona…** e à parte de **Save**. Digite o novo id, e o nome também se ele deve mudar, e escolha **Review**. O Mirror responde o que muda junto com o id (a definição e o briefing da persona, as conversas e as memórias dela) e o que passará a nomear o novo id (uma persona que herda dela, uma Journey de que ela é a persona padrão, o padrão fixo do Mirror); o Nautilus acrescenta o que ele move neste computador (as conversas da persona, quem responde nelas, os rascunhos, o modelo escolhido para elas e a imagem). **Change id** faz a mudança atrás de um backup que o Mirror tira antes. A janela então lê tudo de novo, e o lugar da persona abre sob o novo id.
+
+Quando a pasta da mesa tem o nome do id antigo, como tem uma mesa que o Nautilus montou, **Rename the desk folder** vem marcado: a pasta recebe o novo id onde está, e o Mirror a registra ali. Uma pasta com outro nome fica onde está, e o mesmo vale para uma mesa que já tem ao lado uma pasta com o nome do novo id.
+
+A mudança espera enquanto a persona está trabalhando, e enquanto um turno trabalha em qualquer outra conversa, já que a janela lê tudo de novo depois dela. Um id que outra persona tem, ou um sob o qual o Mirror ainda guarda histórico (uma persona apagada com as suas conversas, por exemplo), é recusado, e nada muda quando o Mirror recusa.
+
+O que já foi escrito mantém o id antigo nas suas palavras: mensagens, títulos e o texto das memórias. O próximo turno da persona recebe de novo o prompt e o briefing dela, sob o novo id. A cor dela vem do id, então muda junto com ele. O Nautilus guarda à parte os arquivos que moveu do id antigo, na pasta `renamed-personas` dos dados dele para esta home; quando não consegue terminar de movê-los depois que o Mirror mudou o id, ele diz o que falta e tenta de novo a cada vez que o app abre. Uma home cujas personas são semeadas de arquivos com `mirror seed` traz o id antigo de volta no próximo seed, a menos que o arquivo dela mude também.
 
 ## O que é a mesa de uma persona?
 

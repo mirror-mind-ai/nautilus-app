@@ -785,6 +785,9 @@ import type { JourneyLanguage } from "../domain/journeyLanguages";
 import { personaOfSubject, personaSubjectKey } from "../domain/conversationSubject";
 import { NewPersonaScreen, PersonaScreen } from "./PersonaScreen";
 import { PersonaDeletionDialog } from "./PersonaDeletionDialog";
+import { PersonaRenameDialog } from "./PersonaRenameDialog";
+import { finishPersonaRename } from "./personaStorage";
+import { personaRenameFinishNotice } from "../domain/personaRename";
 import { PersonaAvatar, PersonaRail, PersonaSidebarSection, type PersonaListReading } from "./PersonaSidebarSection";
 import { PersonaContextMenu } from "./PersonaContextMenu";
 import { loadPersonaList } from "./personaListStorage";
@@ -902,6 +905,8 @@ export function App({ model }: AppProps) {
   const [creatingPersona, setCreatingPersona] = useState(false);
   // CR223: the persona whose deletion is being confirmed, from its screen or its row's ⋯.
   const [personaDeletionTarget, setPersonaDeletionTarget] = useState<string | null>(null);
+  // RS045 CR423: the persona whose id is being changed, from its form.
+  const [personaRenameTarget, setPersonaRenameTarget] = useState<string | null>(null);
   /** The persona row's context menu: which persona, and where the gesture was. */
   const [personaMenu, setPersonaMenu] = useState<{ personaId: string; x: number; y: number } | null>(null);
   const personaMenuTriggerRef = useRef<HTMLElement | null>(null);
@@ -2131,6 +2136,27 @@ export function App({ model }: AppProps) {
     updatePersonaChoices(choices);
     setGonePersonaChoices((current) => ({ ...current, ...gone }));
   }, [personaListReading, personaChoices]);
+  // RS045 CR423: a rename Mirror made and Nautilus did not finish moving is tried again once the home is bound.
+  // Finished now, the files the window read moved under it, so it reads them again; still not, it says what is left.
+  useEffect(() => {
+    if (!runtimeBindingReady) return;
+    let cancelled = false;
+    finishPersonaRename().then(
+      (finish) => {
+        if (cancelled) return;
+        if (finish.from && !finish.pending && (finish.problems ?? []).length === 0) {
+          reloadAfterPersonaRename();
+          return;
+        }
+        const notice = personaRenameFinishNotice(finish);
+        if (notice) setPersonaNotice(notice);
+      },
+      (error: unknown) => console.warn("Could not finish a persona's change of id.", error),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [runtimeBindingReady]);
   // CV-015.DS-005.US-2: the carried threads of the bound home, read once it is bound.
   useEffect(() => {
     if (!runtimeBindingReady) return;
@@ -8032,6 +8058,15 @@ export function App({ model }: AppProps) {
     window.location.reload();
   }
 
+  /**
+   * RS045 CR423: a persona's id changed under everything the window holds in memory for it (its thread, its
+   * conversations, the drafts and preferences that name it), and Nautilus moved those files to the new id. As
+   * after binding a home, a reload reads them again; the place that was open opens under the new id.
+   */
+  function reloadAfterPersonaRename() {
+    window.location.reload();
+  }
+
   /** The folder a new home goes in; a refusal is shown, a cancelled choice changes nothing. */
   async function chooseHomeFolder(): Promise<string | undefined> {
     setRuntimeChannelError(undefined);
@@ -10807,6 +10842,25 @@ export function App({ model }: AppProps) {
             setOpenPersonaId(null);
             setPersonaDeletionTarget(openPersonaId);
           }}
+          onChangeId={() => {
+            setOpenPersonaId(null);
+            setPersonaRenameTarget(openPersonaId);
+          }}
+        />
+      ) : null}
+
+      {personaRenameTarget ? (
+        <PersonaRenameDialog
+          personaId={personaRenameTarget}
+          label={personaListLabel(personaListReading.personas.find((persona) => persona.id === personaRenameTarget) ?? { id: personaRenameTarget, name: personaNames[personaRenameTarget] ?? null, description: null })}
+          nameOfJourney={(id) => findJourneyById(journeyRegistry, id)?.name ?? id}
+          nameOfPersona={(id) => {
+            const persona = personaListReading.personas.find((entry) => entry.id === id);
+            return persona ? personaListLabel(persona) : id;
+          }}
+          beforeRename={() => composerDraftPersistence.flush()}
+          onClose={() => setPersonaRenameTarget(null)}
+          onRenamed={reloadAfterPersonaRename}
         />
       ) : null}
 

@@ -107,6 +107,15 @@ const CALLS = {
   readPersonaBriefing: (d, p) => d.readPersonaBriefing(p.dbPath, p.request),
   writePersonaBriefing: (d, p) => d.writePersonaBriefing(p.dbPath, p.request),
   setPersonaDesk: (d, p) => d.setPersonaDesk(p.dbPath, p.request),
+  // RS045.CR423 / Core CR248: a persona's id changed, previewed then made behind a backup. A Core older than the call says so by name.
+  previewPersonaRename: (d, p) => {
+    if (typeof d.previewPersonaRename !== "function") throw new CoreCallMissingError("not_in_this_core", "previewPersonaRename");
+    return d.previewPersonaRename(p.dbPath, p.request);
+  },
+  renamePersona: (d, p) => {
+    if (typeof d.renamePersona !== "function") throw new CoreCallMissingError("not_in_this_core", "renamePersona");
+    return d.renamePersona(p.dbPath, p.request);
+  },
 };
 export const HOST_METHODS = Object.keys(CALLS);
 
