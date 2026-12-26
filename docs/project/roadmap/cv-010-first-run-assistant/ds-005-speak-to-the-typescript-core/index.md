@@ -4188,3 +4188,20 @@ by the app yet: Journey administration from the terminal (`mirror journey create
 Conversation calls that now refuse a Journey the Core does not know. That last one was seen: the host test
 that filed a Conversation under unregistered Journeys answered `unknown_journey`, and now registers them first.
 
+
+### The Pin on `mirror-mind@0.45.0-next.3` (2026-12-26, RS045)
+
+The Core's answers to RS045's request C12 and C13 (`docs/project/refinement/rs045-persona-fixes-and-improvements/core-request-c12-c13.md`:
+a persona called for one turn of a persona's Conversation, and a persona's id changed in one act) are released as the preview
+`v0.45.0-next.3`, commit `18a1fdc4d3880fa43edac197fe72d0397463dcbe` (the merge of the Core's PR #87), published under npm's
+`next` dist-tag; `stable` and `latest` stay `0.44.2`. The pin names that release and commit and carries the tarball npm
+serves, `vendor/mirror-host/mirror-mind-0.45.0-next.3.tgz` (sha256 `13d7b64f...`, the registry's sha512 `JJrhzhzf...`,
+equal to the integrity the registry reports). It follows `0.45.0-next.2`, which alpha.45 carried from its release branch,
+and replaces on this branch the branch pin `12d18417` that `main` still held; the 0.45.0-next.1 tarballs are removed.
+Node stays `v24.22.2`, `yaml` stays `2.9.0`, `desktopApiVersion` stays 1, and there is no migration. It is pinned on the
+branch of RS045's Turn 5 by the Navigator's word, and reaches `main` only with that turn's merge.
+
+New in `mirror-mind/desktop`, per the Core's answer: `namedPersona` beside `personaId` in `deliverMirrorContext` (CR247);
+`previewPersonaRename` and `renamePersona` with the field `newPersona` and the refusals `invalid_persona_id`, `invalid_name`,
+`persona_id_unchanged`, `persona_exists`, `persona_id_in_use`, `persona_changed` and `backup_failed` (CR248), which the app
+does not call yet (RS045 Turn 6).
