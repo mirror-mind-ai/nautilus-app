@@ -2,7 +2,7 @@
 
 # RS034 - New User Onboarding Improvements
 
-**Status:** active, six CRs captured (CR369, CR370, CR404, CR405, CR406, CR420); CR364 is done
+**Status:** active, seven CRs captured (CR369, CR370, CR404, CR405, CR406, CR420, CR427); CR364 is done
 
 ## Framing
 
@@ -21,6 +21,7 @@ The story was opened on 2026-12-19 as "Mirror Home Fixes and Improvements". Open
 | 405 | [CR405](cr405-improve-how-a-journey-is-set-up.md): Improve How a Journey Is Set Up | captured | the friction is not yet named |
 | 406 | [CR406](cr406-draw-a-first-canvas-in-a-journey-just-created.md): Draw a First Canvas in a Journey Just Created | captured | content and writer not decided |
 | 420 | [CR420](cr420-start-every-new-mirror-with-the-mirror-guide.md): Start Every New Mirror With the Mirror Guide | captured | where it is seeded (Core template or an app step) not decided; text to be generalized |
+| 427 | [CR427](cr427-import-and-export-model-intents-in-settings.md): Import and Export Model Intents in Settings | captured | what an import does with clashing intents and with models this machine lacks is not decided |
 
 CR364 gave the app an answer for a home it cannot open in place. CR369 and CR370 are the two halves of holding more than one Mirror in the same installation: to make a second one, and to go back to the first.
 
