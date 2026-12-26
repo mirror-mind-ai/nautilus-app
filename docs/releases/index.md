@@ -10,6 +10,7 @@ Release notes are local preparation artifacts. Creating or editing them does not
 
 ## Releases
 
+- [v0.4.0-alpha.46 · Persona fixes and improvements, and Windows again](v0.4.0-alpha.46.md) · The Personas tab reloads and orders itself, a desk's files are links, a desk runs its projects and draws their Canvas, a persona can be called with an @ inside a persona's conversation, its id can be changed, and Windows receives the release.
 - [v0.4.0-alpha.45 · Personas beside the Journeys](v0.4.0-alpha.45.md) · A persona stands beside the Journeys with a conversation and a desk of its own, its journal, Memory and a view of the Journeys in motion; a conversation can be carried into a Journey, a persona at work is seen in Activity, and in a Journey's conversation you choose who answers.
 - [v0.4.0-alpha.44 · Chambers, the Canvas in HTML, and the app's manual](v0.4.0-alpha.44.md) · A Journey is a chamber with views turned on one by one, the Canvas can be written in HTML, another conversation of the same Journey opens as an arrival, and the app carries its own manual.
 - [v0.4.0-alpha.43 · The conversation stays in view, and small adjustments](v0.4.0-alpha.43.md) · The conversation stays drawn through a turn, a path with a space becomes a link, the update popover fits the window, and the usage window reads Current Session.
