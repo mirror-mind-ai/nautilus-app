@@ -5568,7 +5568,8 @@ export function App({ model }: AppProps) {
     const key = personaSubjectKey(personaId);
     if (!key) return;
     setPersonaDesks((current) => ({ ...current, [personaId]: { status: "read", state: { state: "ready", desk } } }));
-    const message = deskOpeningMessage({ id: personaId, name: personaName, desk }, language);
+    // RS045.CR425: an image or a medal kept on this device means the agent draws no icon.
+    const message = deskOpeningMessage({ id: personaId, name: personaName, desk, hasImage: Boolean(personaImages[personaId]) }, language);
     if (journeyThreadState.kind === "ready" && selectedJourneyRef.current === key) {
       if (placeOpeningOver(draftRef.current)) {
         setJourneyComposerDraft(key, message);

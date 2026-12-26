@@ -1,5 +1,5 @@
 ---
-source: 0c04c9405f6b9cb149189476f24e4880a1affc5c4b2290beae15eb265a1125c7
+source: 42e67e1f5bf9ffe75f4533caf1339d4bc994898ba7972572064adbc5ced36b16
 ---
 
 [English](../../guide/personas.md) · Português
@@ -49,11 +49,19 @@ direito, o menu dela.
 
 ## Como levo uma conversa para uma Journey?
 
-Quando a conversa com uma persona vira trabalho de um projeto, escolha **Carry to a Journey…** no menu **⋯** do lugar da persona, escolha a Journey e, em **Into**, uma conversa nova ou uma que já existe, inclusive a própria conversa da Journey. A Journey abre nessa conversa com uma mensagem pronta que pede ao agente dela para ler a conversa da persona; você envia quando quiser. Uma conversa que já tem algo escrito no composer, ou que está trabalhando, não é usada, então nada seu se perde. A conversa da persona fica como estava. Uma conversa nova mostra no topo uma linha que leva você de volta a ela; uma que já existia mostra essa linha acima do composer enquanto a mensagem espera. No próximo turno na conversa de onde o fio saiu, a persona anota no diário para onde ele foi. Uma conversa sem nada enviado ainda não tem o que levar.
+Quando a conversa com uma persona vira trabalho que pertence a uma Journey (a próxima resposta diz qual), escolha **Carry to a Journey…** no menu **⋯** do lugar da persona, escolha a Journey e, em **Into**, uma conversa nova ou uma que já existe, inclusive a própria conversa da Journey. A Journey abre nessa conversa com uma mensagem pronta que pede ao agente dela para ler a conversa da persona; você envia quando quiser. Uma conversa que já tem algo escrito no composer, ou que está trabalhando, não é usada, então nada seu se perde. A conversa da persona fica como estava. Uma conversa nova mostra no topo uma linha que leva você de volta a ela; uma que já existia mostra essa linha acima do composer enquanto a mensagem espera. No próximo turno na conversa de onde o fio saiu, a persona anota no diário para onde ele foi. Uma conversa sem nada enviado ainda não tem o que levar.
+
+## Para onde vai um projeto: a mesa ou uma Journey?
+
+O que decide é de quem é o assunto e onde o resultado fica. Um projeto sobre o ofício da própria persona, cujo produto são documentos dela (um inventário, um plano, um registro de decisões), fica na mesa dela, em `work/`, mesmo quando tem começo e fim: reorganizar as suas personas, com a persona que cuida do seu Mirror, é um deles. Um projeto sobre um território da sua vida em que mais de um papel entra vai para uma Journey, onde a etapa e o estado dele ficam à vista dos outros; a persona diz qual Journey e sugere levar a conversa para lá. O que um projeto da mesa mudaria fora dela, como a identidade do seu Mirror ou os arquivos de uma Journey, só se faz quando você diz, nomeando o quê; a mesa guarda a proposta e o registro.
+
+A persona lê isso no briefing da mesa dela. Uma mesa montada antes desta regra ainda tem a antiga, que mandava todo projeto para uma Journey: escolha **Set up desk again** nela (abaixo) para levar a nova até ela. O que você ou a persona escreveram em `agreements.md` fica como está.
 
 ## Onde mudo o prompt, o nome ou a mesa de uma persona?
 
 Na aba Personas, clique com o botão direito na linha da persona e escolha **Edit…** (ou aperte a tecla de menu do teclado na linha), como **Edit Journey…** abre o formulário de uma Journey. Ali ficam a imagem, o nome, a descrição e as palavras-chave pelas quais o Mirror escolhe a persona, e o prompt, com **Delete persona…**, que mantém a pasta. É o mesmo formulário que o **＋** abre para criar uma persona; ao editar, ele mostra o id da persona e não deixa mudá-lo, porque a conversa e as memórias dela ficam guardadas sob ele. A imagem é guardada na hora; o resto, com **Save**.
+
+Quando a mesa da persona guarda o ícone que o agente dela desenhou, `icon.png`, o formulário também mostra **Use the desk's icon**. Ele toma esse arquivo como a imagem da persona, preparado como um arquivo que você escolhe seria, e deixa o arquivo na mesa como está. Ele só substitui uma imagem que a persona já tem porque você o apertou.
 
 O briefing que o agente escreveu fica na vista **Briefing** da persona, para ler, com o ↻ dela e **Set up desk again**; ali ele não é editado. A pasta da mesa abre pelo link sob o nome da persona.
 
@@ -75,6 +83,7 @@ Abra a persona. O lugar dela mostra **Set up** seguido do nome da persona e de "
 - **Idioma.** O idioma dos arquivos da mesa e das respostas do agente ali. Começa com o idioma com que uma nova Journey começa.
 - **O que ela cria.** A pasta, com `agreements.md`, `journal.md`, `dossier.md` e um `work/` vazio, cada um escrito só quando ainda não existe. O Mirror registra a pasta como a mesa da persona e guarda o briefing da persona, a página que diz ao agente como a mesa funciona.
 - **O que ela coloca.** Uma mensagem no composer, escrita para você ler, mudar e enviar. Nada é enviado por você. Quando você a envia, o agente preenche a mesa e escreve o resto do briefing. Dali em diante, todo turno com essa persona roda ali, com o briefing.
+- **O ícone dela.** Para uma persona sem imagem e sem medalha neste dispositivo, a mensagem também pede ao agente que desenhe um ícone na mesa, `icon.svg` e `icon.png`: um símbolo sobre um quadrado liso, dentro do círculo que o avatar redondo mostra. Ele nunca desenha sobre um arquivo que já está lá, e a uma persona com imagem ou medalha é dito que não desenhe nenhum. O ícone só vira a imagem da persona quando você escolhe **Use the desk's icon** no formulário dela (abaixo).
 
 Se a mesa foi criada mas o briefing não pôde ser escrito, a tela diz isso, e pressionar **Start and set up** de novo termina o trabalho sem mudar o que já está lá.
 

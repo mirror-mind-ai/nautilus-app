@@ -25,6 +25,7 @@ covers:
   - src/domain/personaDeskAgreement.ts
   - src/domain/personaDeskOpeningMessage.ts
   - src-tauri/src/persona_desk.rs
+  - src/app/personaImageStorage.ts
   - src-tauri/src/persona_briefing.rs
   - src/domain/journeyMemory.ts
   - src/app/JourneyMemoryPanel.tsx
@@ -127,13 +128,26 @@ stays; a persona with nothing to report is only in the Personas tab. A click ope
 
 ## How do I take a conversation to a Journey?
 
-When a talk with a persona becomes a project's work, choose **Carry to a Journey…** in the **⋯** menu of the persona's place,
+When a talk with a persona becomes work that belongs to a Journey (the next answer says which), choose **Carry to a Journey…** in the **⋯** menu of the persona's place,
 pick the Journey and, under **Into**, a new conversation or one already there, the Journey's own included. The Journey opens on
 that conversation with a message ready that asks its agent to read the persona's conversation; you send it when you want. A
 conversation with something already written in its composer, or one at work, is not used, so nothing of yours is lost. The
 persona's conversation stays as it was. A new conversation shows a line on top that takes you back to it; one already there shows
 that line above its composer while the message waits. On its next turn in the conversation the thread came from, the persona notes
 in its journal where it went. A conversation with nothing sent yet has nothing to carry.
+
+## Where does a project go: the desk or a Journey?
+
+What decides is whose subject it is and where the result stays. A project about the persona's own craft, whose product is the
+persona's own documents (an inventory, a plan, a record of decisions), stays at its desk, in `work/`, even when it has a start and
+an end: reorganizing your personas, with the persona that looks after your Mirror, is one. A project about a territory of your life
+that more than one role enters goes to a Journey, where its stage and its state are there for the others to read; the persona says
+which Journey and suggests carrying the conversation there. What a desk project would change outside the desk, such as your
+Mirror's identity or a Journey's files, is done only when you say so, naming what; the desk keeps the proposal and the record.
+
+The persona reads this from its desk's briefing. A desk set up before this rule came still has the old one, which sent every
+project to a Journey: choose **Set up desk again** on it (below) to bring it the new one. What you or the persona wrote in
+`agreements.md` stays as it is.
 
 ## Where do I change a persona's prompt, name or desk?
 
@@ -142,6 +156,10 @@ Journey's form. The image, the name, the description and routing keywords the Mi
 there, with **Delete persona…**, which keeps the folder. It is the same form **＋** opens to create a persona; editing, it shows
 the persona's id and does not let it change, since its conversation and memories are kept under it. The image is kept at once;
 the rest is kept with **Save**.
+
+When the persona's desk holds the icon its agent drew, `icon.png`, the form also shows **Use the desk's icon**. It takes that
+file as the persona's image, made ready as a file you choose would be, and leaves the file at the desk as it is. It replaces an
+image the persona already has only because you pressed it.
 
 The briefing the agent wrote is in the persona's **Briefing** view, to read, with its ↻ and **Set up desk again**; it is not
 edited there. The desk's folder opens from the link under the persona's name.
@@ -181,6 +199,10 @@ and what is there now. Press **Start and set up**.
 - **What it places.** A message in the composer, written for you to read, change and send. Nothing is sent for you. Once you
   send it, the agent fills the desk and writes the rest of the briefing. From then on every turn with that persona runs there,
   with the briefing.
+- **Its icon.** For a persona with no image and no medal on this device, the message also asks the agent to draw an icon at the
+  desk, `icon.svg` and `icon.png`: one symbol on a plain square, kept inside the circle the round avatar shows. It never draws
+  over a file that is there, and a persona with an image or a medal is told to draw none. The icon becomes the persona's image
+  only when you choose **Use the desk's icon** in its form (below).
 
 If the desk was made but the briefing could not be written, the screen says so and pressing **Start and set up** again finishes
 it without changing what is there.

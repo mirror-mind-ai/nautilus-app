@@ -11850,6 +11850,8 @@ fn main() {
             persona_briefing::write_persona_briefing,
             persona_desk::plan_persona_desk,
             persona_desk::persona_desk_state,
+            persona_desk::persona_desk_icon,
+            persona_desk::use_persona_desk_icon,
             persona_desk::set_up_persona_desk,
             persona_desk::read_persona_journal,
             persona_admin::update_persona,

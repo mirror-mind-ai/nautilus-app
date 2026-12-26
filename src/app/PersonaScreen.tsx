@@ -15,7 +15,7 @@ import {
   personaCreationProblem,
   type NewPersonaDraft,
 } from "../domain/personaLifecycle";
-import { importPersonaImage, removePersonaImage, choosePersonaMedal } from "./personaImageStorage";
+import { importPersonaImage, removePersonaImage, choosePersonaMedal, personaDeskHasIcon, takeDeskIconAsPersonaImage } from "./personaImageStorage";
 import { builtInPersonaMedal, MEDAL_IDS } from "./personaMedals";
 import { createPersona, readPersona, updatePersona } from "./personaStorage";
 
@@ -144,6 +144,7 @@ export function PersonaForm({
   onChooseImage,
   onChooseMedal,
   onRemoveImage,
+  onUseDeskIcon,
   onDelete,
 }: {
   persona: Persona;
@@ -161,6 +162,8 @@ export function PersonaForm({
   onChooseImage: () => void;
   onChooseMedal?: (medal: string) => void;
   onRemoveImage: () => void;
+  /** RS045.CR425: present only when the persona's desk holds the icon its agent drew. */
+  onUseDeskIcon?: () => void;
   /** CR223: the screen's door to the deletion's confirmation. */
   onDelete?: () => void;
 }) {
@@ -189,6 +192,8 @@ export function PersonaForm({
               {imageBusy ? "Importing…" : image ? "Replace image…" : "Choose image…"}
             </button>
             <button type="button" className="secondary-button" onClick={onRemoveImage} disabled={imageBusy || !image}>Remove image</button>
+            {onUseDeskIcon ? <button type="button" className="secondary-button" onClick={onUseDeskIcon} disabled={imageBusy}
+              title="The icon the persona drew at its desk, icon.png">Use the desk's icon</button> : null}
             <small className="journey-admin-immutable-note">Kept on this device, not in Mirror. Saved as soon as you choose it, apart from the Save below.</small>
           </div>
         </div>
@@ -262,6 +267,14 @@ export function PersonaScreen({
   };
   const [persona, setPersona] = useState<Persona | null>(null);
   const [draft, setDraft] = useState<PersonaDraft | null>(null);
+  // RS045.CR425: whether the desk holds the icon its agent drew, read once the screen opens; no desk, no offer.
+  const [deskIcon, setDeskIcon] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    setDeskIcon(false);
+    personaDeskHasIcon(personaId).then((present) => { if (!cancelled) setDeskIcon(present); }, () => undefined);
+    return () => { cancelled = true; };
+  }, [personaId]);
   const [state, setState] = useState<PersonaFormState>("idle");
   const [message, setMessage] = useState<string>();
 
@@ -327,6 +340,7 @@ export function PersonaScreen({
           imageSaved={imageSaved}
           onChooseImage={() => changeImage(async () => (await importPersonaImage(personaId)) ?? null)}
           onChooseMedal={(medal) => changeImage(() => choosePersonaMedal(personaId, medal))}
+          {...(deskIcon ? { onUseDeskIcon: () => changeImage(() => takeDeskIconAsPersonaImage(personaId)) } : {})}
           onRemoveImage={() => changeImage(async () => {
             await removePersonaImage(personaId);
             return undefined;
