@@ -5,7 +5,7 @@
 **Status:** captured 2026-12-24; nothing built
 **Difficulty (estimated):** large: a new call in the Core that moves every record naming a persona behind a backup, then the app re-keying what it keeps under the old id and a form that lets the id change; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** the Core's part is requested as C13 in [core-request-c12-c13.md](core-request-c12-c13.md) (2026-12-26, Turn 4), with heirs updated by the call and no merge as proposed here, to be confirmed by the Navigator; the app's part is Turn 6
+**Delivery:** the Core's part is requested as C13 in [core-request-c12-c13.md](core-request-c12-c13.md) (2026-12-26, Turn 4), with heirs updated by the call and no merge as proposed here, to be confirmed by the Navigator; the Core built it as CR248 in `mirror-mind@0.45.0-next.3`, with heirs following, no merge (`persona_id_in_use` included) and the field named `newPersona`; the app's part is Turn 6
 **Requested:** by the Navigator on 2026-12-24, working on the cleanup of the Mirror's personas.
 **Manual:** `guide/personas.md` and its pair `pt-BR/guide/personas.md`, in the same commit as the build.
 

@@ -4,7 +4,7 @@
 
 **From:** the Journey `mirror-desktop` (Nautilus App), RS045, Turn 4, for CR422 and CR423.
 **To:** the Journey `mirror-core`.
-**Written:** 2026-12-26.
+**Written:** 2026-12-26. **Answered:** 2026-12-26, by the Core, in the preview `0.45.0-next.3` (see "The Core's Answer" at the end).
 **Authority:** this file is a request, not a change. The Navigator takes it to `mirror-core` and gives the word there.
 Nothing in the Core was touched from the app's Journey. The Core was read, not run, on its `main` at `d41b97fb`
 (the merge of `release/v0.45.0-next.2`).
@@ -31,9 +31,8 @@ conversation this already works (C11); in a persona's it cannot, for two reasons
 |---|--------|---------------------------------------------|
 | C12 | **A persona named for one turn of a Conversation held to another persona.** `deliverMirrorContext` accepts `namedPersona` beside `personaId`. `personaId` still has to be the persona the Conversation is held to (`assertHeldPersona`, `persona_mismatch`), and `namedPersona` still has to be a persona the home keeps (`unknown_persona`, refused before any write). On the turn, the persona that answers is the named one and no routing call is made; its section is delivered when the Conversation does not hold it yet or holds an older text, as for C11. The held persona's briefing and the panorama are **not** delivered on that turn (they stay the held persona's own). The Conversation stays held to `personaId`: `conversations.persona`, the held marker in its metadata and the learning pass (CR241, which files a held Conversation's memories under the held persona) do not change. The routing ledger gets no row for the turn, and what the Core records of the turn's persona says its source was `named`. A `namedPersona` equal to `personaId` is an ordinary held turn. A request without `namedPersona` is answered exactly as today. | `namedPersona` with `personaId` is `invalid_request`; `runDelta` puts `heldPersona` before `namedPersona`. |
 
-The turn after a named one carries `personaId` alone again, and the Conversation's own persona answers: its section, its
-briefing and the panorama are delivered again, since the last turn's persona was another. The Core settles how it knows that,
-from the session state it already keeps.
+The turn after a named one carries `personaId` alone again, and the Conversation's own persona answers. Whether its section, its
+briefing and the panorama are delivered again was left to the Core; it kept the doorman's rule of not repeating (see the answer).
 
 ### Acceptance, as the app will check it
 
@@ -49,7 +48,8 @@ Then the folder carries the strategist, no Journey layer, and the router is not 
 
 Given the turn after, with personaId coach alone
 When deliverMirrorContext is called
-Then coach answers, and her section, her briefing and the panorama are delivered again
+Then coach answers and the line delivered says so; her section, briefing and panorama are not repeated when the
+Conversation already has them and they did not change
 
 Given namedPersona with an id that is not a persona, beside personaId
 When deliverMirrorContext is called
@@ -69,7 +69,7 @@ Then they are filed under coach, the persona the Conversation is held to
 
 Given a turn with namedPersona beside personaId
 When the ledger is read
-Then it has no persona-routing row for that turn, and the persona recorded for the turn says its source was named
+Then it has no persona-routing row for that turn, and the persona of the session is the named one
 
 Given a request with no namedPersona, with journeyId or with personaId
 When deliverMirrorContext is called
@@ -96,7 +96,7 @@ id the list no longer shows and starts the new persona with none.
 
 | # | Change | Today, on the Core's `main` at `d41b97fb` |
 |---|--------|---------------------------------------------|
-| C13 | **A persona's id changed, and its name with it when asked, in one act.** Two calls, as for deletion and for a Journey: `previewPersonaRename(persona, newId)` reads and answers what would move, with a digest, and `renamePersona` takes the digest back, refuses with `persona_changed` when the home no longer matches it, and under one immediate transaction moves every record that names the persona by id, behind a verified backup (the same verified backup `deletePersona` takes) whose path it answers. It changes nothing, or everything. | No call changes an id. `deletePersona` keeps history under the old id and deletes the machinery. |
+| C13 | **A persona's id changed, and its name with it when asked, in one act.** Two calls, as for deletion and for a Journey: `previewPersonaRename({ persona, newPersona, name? })` reads and answers what would move, with a digest, and `renamePersona` takes the digest back, refuses with `persona_changed` when the home no longer matches it, and under one immediate transaction moves every record that names the persona by id, behind a verified backup (the same verified backup `deletePersona` takes) whose path it answers. It changes nothing, or everything. | No call changes an id. `deletePersona` keeps history under the old id and deletes the machinery. |
 
 What names a persona by id today, taken from `PERSONA_DELETION_INVENTORY` and `readPreview` in
 `ts/src/persona/personaDeletion.ts`, which the rename's own inventory should be checked against the schema by the same test:
@@ -179,3 +179,56 @@ when captured: C12 and C13. Each is built test first on a short branch cut from 
 clean environment, merged with `--no-ff` when the Navigator closes it, not pushed. The app pins a branch commit as a dev pin to
 build against it (Turns 5 and 6); the Core preview that carries both, and the official pin in the app, are their own act.
 C12 is the smaller and independent of C13, so the Core may take it first.
+
+## The Core's Answer (2026-12-26)
+
+The Core built both, as CR247 (C12) and CR248 (C13), and published the preview **`mirror-mind@0.45.0-next.3`** under the npm tag
+`next` (`latest` and `stable` stay 0.44.2). No migration; `DESKTOP_API_VERSION` stays 1. The Core downloaded the tarball and
+recomputed its hashes and checked the provenance.
+
+| Pin | |
+|-----|---|
+| version | `0.45.0-next.3` |
+| commit | `18a1fdc4d3880fa43edac197fe72d0397463dcbe` (merge of PR #87, tag `v0.45.0-next.3`) |
+| tarball | `https://registry.npmjs.org/mirror-mind/-/mirror-mind-0.45.0-next.3.tgz` |
+| sha256 | `13d7b64f58d493b47282fef0f0541ad8905ab3614c29973ce3b9c3a86cc63504` |
+| integrity | `sha512-JJrhzhzf2R39RyAnfmJYuwqHr4nWqi3jryWf3gw2u1IgMehPOPJbx10MEIKHrsOHYiQwsmDOJIFjrJFheE+DVw==` |
+
+**C12 as built.** `namedPersona` is accepted beside `personaId`; `personaId` stays the persona the Conversation is held to
+(`persona_mismatch`); an unknown `namedPersona` is `unknown_persona` before any write; the named persona answers with no routing
+and without the held persona's briefing or panorama; the Conversation stays held and the learning files under the held persona;
+`namedPersona` equal to `personaId` is an ordinary held turn. Two differences from this request, decided by the Navigator:
+
+1. The turn after, with `personaId` alone, does **not** repeat the held persona's section, briefing or panorama when the
+   Conversation already has them and they did not change (the doorman's rule of not repeating). The line delivered names who signs.
+   If the Conversation's first turn was a named one, they arrive on the first held turn.
+2. The origin `named` is **not recorded** anywhere. What exists is the absence of a routing row in the ledger and the session's
+   persona, which is the named one: the `persona` field of the answer is what signs the turn.
+
+**C13 as built.** `previewPersonaRename({ persona, newPersona, name? })` and
+`renamePersona({ persona, newPersona, name?, expectedDigest })`. **The field is `newPersona`, not `newId`.**
+
+- The preview answers `persona`, `newPersona`, `name`, `heirs`, `moved` (a count per place), `journey_defaults`, `sticky_default`
+  and `digest`; the digest covers the new id and the name, so a preview is good for one destination only. The receipt has
+  `renamed`, `persona` (already under the new id, as `readPersona` reads it) and `backup { path, sha256, sizeBytes }`.
+- Refusals, all before any write and any backup: `invalid_request`, `invalid_persona_id` (the reserved prefix `persona--`
+  included), `invalid_name`, `unknown_persona`, `persona_id_unchanged`, `persona_exists`, `persona_id_in_use` (only history or a
+  safe reference holds the id; the message lists the places), `persona_changed`, `backup_failed`.
+- What follows the change: the persona, its briefing, descriptors, integrations, bindings, `conversations.persona` and the held
+  marker, memories, runtime sessions (the sticky default included), the Journeys' `default_persona` and the heirs'
+  `inherits_from`. Heirs follow, they do not refuse.
+- What stays as it was: messages, titles, summaries and memory texts, and the doorman's maps (`doorman_personas` and
+  `doorman_persona_briefings`); so the first turn under the new id delivers the section and the briefing again, under the new
+  id's header. That is not an error.
+- No merge: an id that any place holds is refused, a deleted persona's history included.
+- The desk: `desk_path` goes with the row unchanged; the Core never touches the folder. If the app moves it, it calls
+  `setPersonaDesk` with the new id and the receipt's `updatedAt`.
+- `ext_*` tables are not swept, as in deletion.
+- Known limit: a home that seeds personas from files recreates the old id at the next `mirror seed`.
+
+**The pin in the app** (`pin.json`, `requireReleasedCore`, preflight, suite and cargo) is the Navigator's act with this Journey,
+after Turns 5 and 6 are validated. The Core did not touch the app.
+
+Consequences for the app's CRs: CR422's acceptance reads "the line delivered says who signs" in place of a repeated section, and
+CR423's form calls the Core with `newPersona`, handles each refusal above in a sentence, and, when it moves the desk folder,
+calls `setPersonaDesk`.
