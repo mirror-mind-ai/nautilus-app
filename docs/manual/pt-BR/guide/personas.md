@@ -1,5 +1,5 @@
 ---
-source: 070277f0cac4ba58e48b8a56a90ff342e9cb03a36b523ef197c5e90c45d5a348
+source: f9cc83194bdb9dcc9fa5b1540e8ecdfb0c074960e268c974ea4e56bc24abede8
 ---
 
 [English](../../guide/personas.md) · Português
@@ -48,8 +48,15 @@ Escolher a linha leva à conversa contínua dela, e o clique direito abre o menu
 depois da última vez que você trabalhou com ela, também quando o app é reaberto; uma sem nada rodando e sem nada trabalhado no último dia não aparece ali, então
 todas as personas estão na aba Personas e só as que estão trabalhando, ou foram trabalhadas hoje, estão em Activity.
 
+Em Activity e na coluna recolhida, o ícone de uma persona é um círculo e o de uma Journey um quadrado arredondado, para você
+distinguir as duas sem ler. Sob o nome, uma pequena figura de pessoa marca a linha de uma persona, em itálico, e uma pequena seta
+ondulada a de uma Journey. Quando a linha não tem nada a fazer nem nada esperando, ela é o título da conversa em que o último turno foi
+enviado: sem prefixo enquanto uma resposta espera por você, e depois de **Done:** quando a linha está em repouso. Ela só nomeia uma
+conversa que não é a própria da Journey, cujo título o app não guarda: quando o último turno foi na conversa própria da Journey, ou a
+conversa não tem título, a linha é o que era antes, onde a Journey está ou **Persona**. Um turno que falhou ou foi interrompido mantém a sua frase.
+
 Com a sidebar recolhida, a coluna estreita é a mesma em qualquer aba: as personas que estão vivas vêm primeiro, cada uma com a
-imagem, ou o ◇, e a mesma marca de estado, e depois as Journeys, como antes. Uma persona está ali nas mesmas condições em que está
+imagem em círculo, ou o ◇, e a mesma marca de estado, e depois as Journeys, como antes. Uma persona está ali nas mesmas condições em que está
 em Activity, e a aberta permanece; uma persona sem nada a reportar fica só na aba Personas. Um clique abre a persona e o clique
 direito, o menu dela.
 

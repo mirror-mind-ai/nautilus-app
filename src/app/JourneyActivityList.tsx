@@ -1,4 +1,4 @@
-import { Fragment, memo, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { Fragment, memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
   activityAgoLabel,
   activityGroupLabel,
@@ -36,6 +36,8 @@ type JourneyActivityListProps = {
   accentOf: (journeyId: string) => string;
   /** The status glyph the rest of the sidebar uses, so a state reads by its shape here too. */
   renderStatus: (journey: JourneyActivityInput) => ReactNode;
+  /** CR430: the hue of a persona's row, for its glyph and its edge; none for a Journey's. */
+  personaHueOf?: (journeyId: string) => number | undefined;
   /** The same glyph for a conversation's line (CR301). */
   renderConversationStatus: (line: JourneyActivityConversationLine) => ReactNode;
   /** A row leads to its Journey's own conversation. */
@@ -92,7 +94,7 @@ const selectionIntentOf = (key: string): SelectionIntent | undefined => (
  * own line, which leads there. Everything it shows is state the sidebar already had.
  */
 export const JourneyActivityList = memo(function JourneyActivityList({
-  journeys, pinnedJourneyIds = [], listSort, selectedJourneyId, selectedThreadId, relativeTimeNow, renderVisual, accentOf, renderStatus, renderConversationStatus,
+  journeys, pinnedJourneyIds = [], listSort, personaHueOf, selectedJourneyId, selectedThreadId, relativeTimeNow, renderVisual, accentOf, renderStatus, renderConversationStatus,
   onSelect, onSelectConversation, onOpenMenu, onOpenConversationMenu, menuThreadId, menuJourneyId,
   expandedConversationJourneyIds, onToggleConversations, renderConversations, conversationsUnavailableTitle,
   onPinnedPointerDown, onPinnedPointerMove, onPinnedPointerUp, onPinnedPointerCancel, onPinnedLostPointerCapture,
@@ -140,6 +142,7 @@ export const JourneyActivityList = memo(function JourneyActivityList({
             const selected = journey.id === selectedJourneyId;
             const conversationsUnavailable = conversationsUnavailableTitle?.(journey);
             const conversationsExpanded = !conversationsUnavailable && expandedConversationJourneyIds.has(journey.id);
+            const hue = journey.persona ? personaHueOf?.(journey.id) : undefined;
             return (
               <Fragment key={journey.id}>
                 <div
@@ -147,6 +150,7 @@ export const JourneyActivityList = memo(function JourneyActivityList({
                   role="button"
                   tabIndex={0}
                   data-journey-id={journey.id}
+                  style={hue === undefined ? undefined : { "--persona-hue": hue } as CSSProperties}
                   data-pinned-journey-id={pinnedRow ? journey.id : undefined}
                   data-activity-group={group.id}
                   aria-current={selected ? "true" : undefined}

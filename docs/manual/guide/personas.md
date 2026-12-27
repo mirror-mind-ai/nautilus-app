@@ -146,8 +146,15 @@ its continuous conversation, and right-clicking it opens the persona's menu. A p
 worked with it, also across a relaunch of the app; one with nothing running and nothing worked in the last day is not listed there, so every persona is in the
 Personas tab and only those at work, or worked today, are in Activity.
 
-With the sidebar collapsed, the narrow column is the same on every tab: the personas that are alive come first, each with its image,
-or its ◇, and the same state mark, then the Journeys as before. A persona is there on the terms it is in Activity, and the open one
+In Activity and in the collapsed column, a persona's tile is a circle and a Journey's a rounded square, so you tell them apart
+without reading. Under the name, a small person marks a persona's line, in italics, and a small wave arrow a Journey's. When the
+row has nothing to do and nothing waiting, that line is the title of the Conversation the last turn was sent in: bare while an
+answer waits for you, and after **Done:** once the row is at rest. It names only a Conversation that is not the Journey's own, whose title
+the app does not keep: when the last turn was in the Journey's own Conversation, or the Conversation has no title, the line is what it was
+before, where the Journey sits or **Persona**. A turn that failed or was interrupted keeps its sentence.
+
+With the sidebar collapsed, the narrow column is the same on every tab: the personas that are alive come first, each with its image
+in a circle, or its ◇, and the same state mark, then the Journeys as before. A persona is there on the terms it is in Activity, and the open one
 stays; a persona with nothing to report is only in the Personas tab. A click opens the persona and a right-click its menu.
 
 ## How do I take a conversation to a Journey?
