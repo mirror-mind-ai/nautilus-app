@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { ComposerRuntimeFooter } from "../app/ComposerRuntimeFooter";
 import { SendIntentList } from "../app/SendIntentList";
 import {
+  firstSendBindings,
   firstSendIntentIndex,
+  movedSendBinding,
   movedSendIntentIndex,
   parseIntentChoiceForm,
   sendIntentChoices,
@@ -104,6 +106,90 @@ describe("CR433: moving through the list with the keyboard", () => {
     expect(movedSendIntentIndex(choices, 0, 1)).toBe(2);
     expect(movedSendIntentIndex(choices, 2, 1)).toBe(0);
     expect(movedSendIntentIndex(choices, 0, -1)).toBe(2);
+  });
+});
+
+describe("CR433: an intent with more than one model (the Navigator, 2026-12-27)", () => {
+  const catalogTwo = [
+    { provider: "openrouter", model: "solid", available: true },
+    { provider: "bridge", model: "solid-b", available: true },
+    { provider: "other", model: "off", available: false },
+    { provider: "openrouter", model: "quick", available: true },
+  ] as unknown as ModelCapabilityEntry[];
+  const store: ModelIntents = {
+    schemaVersion: "2.1.0",
+    providerOrder: ["openrouter", "bridge", "other"],
+    intents: [
+      {
+        id: "solid",
+        label: "Solid",
+        bindings: [
+          { model: { provider: "bridge", model: "solid-b" }, thinkingLevel: "high" },
+          { model: { provider: "other", model: "off" }, thinkingLevel: "high" },
+          { model: { provider: "openrouter", model: "solid" }, thinkingLevel: "high" },
+        ],
+      },
+      { id: "quick", label: "Quick", bindings: [{ model: { provider: "openrouter", model: "quick" }, thinkingLevel: "low" }] },
+    ],
+  };
+  const choices = sendIntentChoices(store, catalogTwo);
+
+  it("offers the models that can run, in provider order, the first being the one the name chooses", () => {
+    expect(choices[0].runnable.map((binding) => binding.model.model)).toEqual(["solid", "solid-b"]);
+    expect(choices[0].binding?.model.model).toBe("solid");
+  });
+
+  it("opens the last turn's intent on the model that turn ran, and every other on its first", () => {
+    const last = { intentId: "solid", providerModel: "bridge/solid-b" };
+    expect(firstSendIntentIndex(choices, last)).toBe(0);
+    expect(firstSendBindings(choices, last)).toEqual({ solid: 1, quick: 0 });
+    expect(firstSendBindings(choices, { intentId: "solid", providerModel: "elsewhere/x" })).toEqual({ solid: 0, quick: 0 });
+  });
+
+  it("finds the last turn's intent by any of its models when only the model is known", () => {
+    expect(firstSendIntentIndex(choices, { providerModel: "bridge/solid-b" })).toBe(0);
+    expect(firstSendBindings(choices, { providerModel: "bridge/solid-b" })).toEqual({ solid: 1, quick: 0 });
+  });
+
+  it("changes the model on the side arrows, wrapping, and not at all for an intent with one", () => {
+    expect(movedSendBinding(choices[0], 0, 1)).toBe(1);
+    expect(movedSendBinding(choices[0], 1, 1)).toBe(0);
+    expect(movedSendBinding(choices[0], 0, -1)).toBe(1);
+    expect(movedSendBinding(choices[1], 0, 1)).toBe(0);
+  });
+
+  const html = renderToStaticMarkup(
+    <SendIntentList
+      choices={choices}
+      initialIndex={0}
+      initialBindings={{ solid: 1, quick: 0 }}
+      modelNameOf={(providerModel) => providerModel.slice(providerModel.indexOf("/") + 1)}
+      onChoose={() => undefined}
+      onClose={() => undefined}
+    />,
+  );
+
+  it("shows on the line the model in force and a mark of where it is among the others", () => {
+    expect(html).toContain('<span class="send-intent-model">with solid-b</span>');
+    expect(html).toContain('<span class="send-intent-models"');
+    expect(html).toContain("‹ 2/2 ›");
+  });
+
+  it("marks nothing on an intent with one model", () => {
+    const quick = html.slice(html.indexOf(">Quick<"));
+    expect(quick).not.toContain("send-intent-models");
+  });
+
+  it("opens each line on its model from what the last turn ran", () => {
+    expect(read("../app/App.tsx")).toContain("initialBindings={firstSendBindings(choices, lastTurn)}");
+  });
+
+  it("moves the model on ArrowLeft and ArrowRight, and a click on the mark changes it without sending", () => {
+    const source = read("../app/SendIntentList.tsx");
+    expect(source).toContain('event.key === "ArrowRight"');
+    expect(source).toContain('event.key === "ArrowLeft"');
+    const mark = source.slice(source.indexOf('className="send-intent-models"'));
+    expect(mark.slice(0, 600)).toContain("event.stopPropagation()");
   });
 });
 

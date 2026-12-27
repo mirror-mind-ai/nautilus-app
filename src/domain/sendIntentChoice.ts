@@ -2,8 +2,8 @@
 // the choice is the conversation's own and every send uses it. When sending, the send button and
 // Enter open the list of intents, and the one chosen there runs that turn only: nothing is written,
 // so a choice made for one message never becomes the default of the next.
-import { resolveModelIntent, type ModelIntent, type ModelIntentBinding, type ModelIntents } from "./modelIntents";
-import type { ModelAvailabilityEntry } from "./modelAvailability";
+import { orderedModelIntentBindings, type ModelIntent, type ModelIntentBinding, type ModelIntents } from "./modelIntents";
+import { unavailableModelReason, type ModelAvailabilityEntry } from "./modelAvailability";
 
 export type IntentChoiceForm = "composer" | "send";
 
@@ -16,8 +16,11 @@ export function parseIntentChoiceForm(value: unknown): IntentChoiceForm | undefi
   return value === "composer" || value === "send" ? value : undefined;
 }
 
-/** An intent offered in the list, with the binding choosing it would run; none when no provider can. */
-export type SendIntentChoice = { intent: ModelIntent; binding?: ModelIntentBinding };
+/**
+ * An intent offered in the list: the models of it that can run, in provider order, and the first of
+ * them, the one choosing it by name would run (CR256); none when no provider can.
+ */
+export type SendIntentChoice = { intent: ModelIntent; runnable: ModelIntentBinding[]; binding?: ModelIntentBinding };
 
 /** The intent and binding a send runs with, chosen for that send alone. */
 export type TurnIntent = { intent: ModelIntent; binding: ModelIntentBinding };
@@ -27,8 +30,8 @@ export function sendIntentChoices(
   catalog: readonly ModelAvailabilityEntry[],
 ): SendIntentChoice[] {
   return store.intents.map((intent) => {
-    const binding = resolveModelIntent(store, intent, catalog);
-    return binding ? { intent, binding } : { intent };
+    const runnable = orderedModelIntentBindings(store, intent).filter((binding) => !unavailableModelReason(catalog, binding.model));
+    return runnable.length > 0 ? { intent, runnable, binding: runnable[0] } : { intent, runnable };
   });
 }
 
@@ -68,7 +71,7 @@ export function firstSendIntentIndex(choices: readonly SendIntentChoice[], last:
   const byIntent = last?.intentId ? choices.findIndex((choice) => choice.intent.id === last.intentId) : -1;
   if (runnable(byIntent)) return byIntent;
   const byModel = last?.providerModel
-    ? choices.findIndex((choice) => choice.binding && `${choice.binding.model.provider}/${choice.binding.model.model}` === last.providerModel)
+    ? choices.findIndex((choice) => bindingIndexOf(choice, last.providerModel) >= 0)
     : -1;
   if (runnable(byModel)) return byModel;
   return Math.max(0, choices.findIndex((choice) => Boolean(choice.binding)));
@@ -81,4 +84,27 @@ export function movedSendIntentIndex(choices: readonly SendIntentChoice[], from:
     if (choices[index].binding) return index;
   }
   return from;
+}
+
+function bindingIndexOf(choice: SendIntentChoice, providerModel: string | undefined): number {
+  if (!providerModel) return -1;
+  return choice.runnable.findIndex((binding) => `${binding.model.provider}/${binding.model.model}` === providerModel);
+}
+
+/**
+ * The Navigator, 2026-12-27: the model each line opens on. The line the list opens on shows the
+ * model the last turn ran, when it is one of its intent's; every other line shows its first.
+ */
+export function firstSendBindings(choices: readonly SendIntentChoice[], last: LastTurnIntent | undefined): Record<string, number> {
+  const opening = choices[firstSendIntentIndex(choices, last)];
+  return Object.fromEntries(choices.map((choice) => {
+    const ran = choice === opening ? bindingIndexOf(choice, last?.providerModel) : -1;
+    return [choice.intent.id, Math.max(0, ran)];
+  }));
+}
+
+/** The next model of an intent on the side arrows, wrapping; an intent with one model stays. */
+export function movedSendBinding(choice: SendIntentChoice, from: number, step: 1 | -1): number {
+  const count = choice.runnable.length;
+  return count < 2 ? from : (from + step + count) % count;
 }

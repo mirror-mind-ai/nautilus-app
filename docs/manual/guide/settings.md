@@ -112,7 +112,9 @@ default: the intent shown there belongs to the conversation, and every message u
 intent** on the same tab you can pick **When sending** instead.
 
 Then the send button and Enter open the list of your intents, just above the send button: one line each, the intent's name with
-the model it runs, and the line saying when to use it under the pointer. The list opens on the intent of the last turn; the arrow keys move through it, Enter sends the message with the intent under the
+the model it runs, and the line saying when to use it under the pointer. An intent with more than one model shows the one in
+force and a mark such as ‹ 1/2 ›: the left and right arrow keys, or a click on the mark, change the model on that line. The
+list opens on the intent of the last turn, on the model that turn ran; the arrow keys move through it, Enter sends the message with the intent under the
 cursor, and Esc closes it without sending, leaving the message in the composer. The choice runs that message only and is not
 kept as the conversation's. With no intents the message goes as it always did, and with one it goes straight with that one. A
 correction to a turn that is running and a message waiting in a queue never open the list.

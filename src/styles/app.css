@@ -7610,6 +7610,21 @@ dd {
   color: var(--text-muted);
 }
 
+/* The Navigator, 2026-12-27: where the model in force sits among its intent's, and a press to change it. */
+.send-intent-models {
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  margin-left: 4px;
+  padding: 1px 4px;
+}
+
+.send-intent-models:hover {
+  background: rgba(var(--ui-accent-rgb), 0.14);
+}
+
 /* The light themes: the surface of the usage details panel, which already reads well there, for the
    intent menu and for the list a send opens, both of which kept the dark one. */
 .app-shell:is(
@@ -7643,7 +7658,7 @@ dd {
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) :where(.model-intent-binding, .model-intent-use, .send-intent-model, .model-intent-menu-current, .model-intent-menu-empty) {
+) :where(.model-intent-binding, .model-intent-use, .send-intent-model, .send-intent-models, .model-intent-menu-current, .model-intent-menu-empty) {
   color: var(--p-muted, #667085);
 }
 

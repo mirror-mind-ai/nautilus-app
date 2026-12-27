@@ -760,6 +760,7 @@ import { ModelIntentMenu } from "./ModelIntentMenu";
 import { loadModelIntents, saveModelIntents } from "./modelIntentsStorage";
 import { createEmptyModelIntents, matchModelIntent, type ModelIntent, type ModelIntentBinding, type ModelIntents } from "../domain/modelIntents";
 import {
+  firstSendBindings,
   firstSendIntentIndex,
   INTENT_CHOICE_FORMS,
   parseIntentChoiceForm,
@@ -10666,10 +10667,12 @@ export function App({ model }: AppProps) {
                     {/* CR433: the list a send opens grows out of the send button, as its extension. */}
                     {sendIntentListOpen ? (() => {
                       const choices = sendIntentChoices(modelIntents, piModelCatalog);
+                      const lastTurn = lastTurnIntentOf(conversation);
                       return (
                         <SendIntentList
                           choices={choices}
-                          initialIndex={firstSendIntentIndex(choices, lastTurnIntentOf(conversation))}
+                          initialIndex={firstSendIntentIndex(choices, lastTurn)}
+                          initialBindings={firstSendBindings(choices, lastTurn)}
                           modelNameOf={(providerModel) => modelDisplayName(providerModel, ambiguousModelNames)}
                           onChoose={sendWithIntent}
                           onClose={closeSendIntentList}
