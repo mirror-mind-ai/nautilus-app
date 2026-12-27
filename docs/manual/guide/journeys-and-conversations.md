@@ -43,6 +43,12 @@ the work finished in a Conversation, so you are not led to click the Journey whe
 A turn that belongs to the Journey's own Conversation keeps its mark on the Journey's row. The Journey's row can still sit in the
 **Need you** group while a Conversation under it needs you, so the row and the Conversation's line stay together.
 
+## In Activity, what do the shape of a tile and the line under a name mean?
+
+A Journey's tile is a rounded square, in Activity and in the collapsed column. The line under its name starts with a small wave arrow.
+When the row has nothing to do and nothing waiting, the line is the title of the Conversation the last turn was sent in, when the app
+knows it, and otherwise where the Journey sits. A turn that failed or was interrupted keeps its sentence.
+
 ## Can I compact one Conversation while another works?
 
 Yes, since alpha.30. A compaction holds only its own Conversation: it excludes a turn and another compaction of that same

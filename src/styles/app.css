@@ -1544,7 +1544,7 @@ body.is-moving-journey * {
 }
 
 .persona-rail-tile .persona-sidebar-avatar {
-  border-radius: 12px;
+  border-radius: 50%;
   flex-basis: 36px;
   height: 36px;
   width: 36px;

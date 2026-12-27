@@ -212,6 +212,39 @@
   white-space: nowrap;
 }
 
+/* CR430: the glyph before the line tells a persona from a Journey beside the tile's shape: a person for a persona, a wave
+   arrow for a Journey. Both are SVG masks, so they take the row's colour and read the same on every system. */
+.journey-activity-line::before {
+  background: currentColor;
+  content: "";
+  display: inline-block;
+  height: 0.95em;
+  margin-right: 0.4em;
+  vertical-align: -0.12em;
+  width: 0.95em;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2.5 15.5c2.600 0 2.600-7 5.500-7s2.900 7 5.800 7c2 0 3.300-1.900 4.700-4.500%22/%3E%3Cpath d=%22M15.800 8.800l3.200 2.600 2.600-3.200%22/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2.5 15.5c2.600 0 2.600-7 5.500-7s2.900 7 5.800 7c2 0 3.300-1.900 4.700-4.500%22/%3E%3Cpath d=%22M15.800 8.800l3.200 2.600 2.600-3.200%22/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.journey-activity-row.is-persona .journey-activity-line {
+  font-style: italic;
+}
+
+.journey-activity-row.is-persona .journey-activity-line::before {
+  color: hsl(var(--persona-hue, 265) 75% 70%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224.200%22/%3E%3Cpath d=%22M3.500 21c0-4.700 3.800-7.600 8.500-7.600s8.500 2.900 8.500 7.600z%22/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224.200%22/%3E%3Cpath d=%22M3.500 21c0-4.700 3.800-7.600 8.500-7.600s8.500 2.900 8.500 7.600z%22/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* CR430: a persona's tile is a circle, a Journey's a rounded square. */
+.journey-activity-visual .persona-sidebar-avatar {
+  border-radius: 50%;
+}
+
+.journey-activity-row.is-persona {
+  box-shadow: inset 2px 0 0 hsl(var(--persona-hue, 265) 45% 42%);
+}
+
 .journey-activity-row.is-working .journey-activity-line {
   color: color-mix(in srgb, var(--ui-accent) 62%, var(--p-muted));
   font-family: ui-monospace, "Cascadia Code", "Cascadia Mono", Consolas, monospace;
@@ -518,6 +551,10 @@
   font-size: 0.74rem;
   height: 22px;
   width: 22px;
+}
+
+.app-shell[data-application-layout="compact"] .journey-activity-visual .persona-sidebar-avatar {
+  border-radius: 50%;
 }
 
 /* ---- header: one line */

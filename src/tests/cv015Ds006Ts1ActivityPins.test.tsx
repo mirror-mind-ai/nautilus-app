@@ -69,7 +69,8 @@ describe("TS-1: a Journey's Activity row, as it is before personas", () => {
       { ...base, id: "held", name: "held", status: "idle", waitingCount: 2 },
       { ...base, id: "compacting", name: "compacting", status: "working", doing: "Compacting the conversation" },
       {
-        ...base, id: "quiet", name: "quiet", status: "idle", context: "Parent", lastWorkedAt: at(30),
+        // CR430: the one addition, the title of the Conversation worked last.
+        ...base, id: "quiet", name: "quiet", status: "idle", context: "Parent", lastWorkedAt: at(30), lastTitle: "Today",
         conversations: [{ journeyId: "quiet", threadId: "thread-today", title: "Today", status: "idle", lastWorkedAt: at(2) }],
       },
     ]);

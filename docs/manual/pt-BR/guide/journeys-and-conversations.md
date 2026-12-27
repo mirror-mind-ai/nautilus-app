@@ -1,5 +1,5 @@
 ---
-source: 844450bdbcfaac28a9e861be2418453afdfec180bc42cc53b29602224f1f0f70
+source: 7fcee75ec3f328222d388bb72adb873dbc81720dc421a84dcb0c8d5f02fe4337
 ---
 
 [English](../../guide/journeys-and-conversations.md) · Português
@@ -23,6 +23,12 @@ As três altitudes, operational, tactical e strategic, são três vistas da mesm
 A conversa. Desde a alpha.38, quando um turno roda ou termina dentro de uma conversa de uma Journey, a barra deslizante, o glifo de trabalho e a marca de fim ficam na linha da própria conversa, sob a Journey. A linha da Journey guarda só um sinal discreto, que indica que o trabalho terminou numa conversa, para que você não seja levado a clicar na Journey quando o que terminou foi uma das conversas dela.
 
 Um turno que pertence à conversa própria da Journey mantém a marca na linha da Journey. A linha da Journey ainda pode ficar no grupo **Need you** enquanto uma conversa sob ela precisa de você, de modo que as duas linhas continuam juntas.
+
+## No Activity, o que significam a forma do ícone e a linha sob o nome?
+
+O ícone de uma Journey é um quadrado arredondado, no Activity e na coluna recolhida. A linha sob o nome começa com uma pequena seta
+ondulada. Quando a linha não tem nada a fazer nem nada esperando, ela é o título da conversa em que o último turno foi enviado,
+quando o app o conhece, e senão onde a Journey está. Um turno que falhou ou foi interrompido mantém a sua frase.
 
 ## Posso compactar uma conversa enquanto outra trabalha?
 

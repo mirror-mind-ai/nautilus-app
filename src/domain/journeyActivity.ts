@@ -37,6 +37,8 @@ export type JourneyActivityInput = {
   inside?: JourneyActivityConversation;
   /** Where the Journey sits: its parents, for an Idle row with nothing else to say. */
   context?: string;
+  /** CR430: the title of the Conversation the last turn was sent in, when the app knows it. */
+  lastTitle?: string;
   /** CR301: the conversations drawn under the row, as `activityConversationsOf` chooses them. */
   conversations?: JourneyActivityConversationLine[];
   /** CV-015.DS-006: the row is a persona's, whose `id` is its subject key. A Journey's row has no such key. */
@@ -209,16 +211,23 @@ export function holdActivityLayout(groups: readonly JourneyActivityGroup[], layo
 
 const waitingText = (count: number): string => `${count} ${count === 1 ? "message" : "messages"} waiting to be sent`;
 
-/** One line under the Journey's name: what it does, or what it waits for. */
+/**
+ * One line under the Journey's name: what it does, or what it waits for. CR430: a row with nothing to do or wait for says the
+ * title of the Conversation the last turn was in, bare where its group already says an answer is waiting, and with "Done:" at
+ * rest, where the chip is a time. A turn that failed or was interrupted keeps its sentence: a mark alone does not say it.
+ */
 export function activityLine(journey: JourneyActivityInput): string | undefined {
   const waiting = journey.waitingCount > 0 ? waitingText(journey.waitingCount) : undefined;
   // CR301: what happens in a conversation is said on that conversation's line, under the row, so it
   // is neither read as the Journey's own nor said twice.
   if (journey.inside) return waiting ?? journey.context;
-  const state = stateText(journey.status, journey.doing, journey.answerSeen);
+  const titled = journey.lastTitle
+    ? activityGroupOf(journey) === "idle" ? `Done: ${journey.lastTitle}` : journey.lastTitle
+    : undefined;
+  const state = journey.status === "finished" && titled ? undefined : stateText(journey.status, journey.doing, journey.answerSeen);
   if (journey.status === "working" || journey.status === "finishing") return state;
   if (state && waiting && journey.status !== "finished") return `${state} · ${waiting}`;
-  return waiting ?? state ?? journey.context;
+  return waiting ?? state ?? titled ?? journey.context;
 }
 
 /** What a conversation's line says: what it does or waits for, nothing when it is quiet. */

@@ -788,6 +788,7 @@ import { PersonaDeletionDialog } from "./PersonaDeletionDialog";
 import { PersonaRenameDialog } from "./PersonaRenameDialog";
 import { finishPersonaRename } from "./personaStorage";
 import { personaRenameFinishNotice } from "../domain/personaRename";
+import { personaHue } from "./personaColour";
 import { PersonaAvatar, PersonaRail, PersonaSidebarSection, type PersonaListReading } from "./PersonaSidebarSection";
 import { PersonaContextMenu } from "./PersonaContextMenu";
 import { loadPersonaList } from "./personaListStorage";
@@ -9103,6 +9104,10 @@ export function App({ model }: AppProps) {
                 : <JourneyVisualMark journeyId={journeyId} appearance={journeyAppearanceById[journeyId]} fallbackGlyph={journeyVisual(journeyId).icon} className="journey-icon" />;
             }}
             accentOf={(journeyId) => journeyVisual(journeyId).accent}
+            personaHueOf={(journeyId) => {
+              const personaId = personaOfSubject(journeyId);
+              return personaId ? personaHue(personaId) : undefined;
+            }}
             // The mark still says the state is in a conversation; the conversation's own line leads there.
             renderStatus={(journey) => (
               <JourneyAgentStatusIndicator

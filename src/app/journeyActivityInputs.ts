@@ -145,6 +145,15 @@ export function deriveJourneyActivityInputs(input: {
       rootThreadId,
       nowMs: input.nowMs,
     });
+    // CR430: the Conversation of the last turn, as far as the app records it: a Conversation that is not the Journey's own. A
+    // turn sent in the Journey's own is newer than any of those, and then no title is said rather than another Conversation's.
+    const lastWorkedAt = input.lastWorkedAtByJourneyId[journey.id];
+    const latestWorked = input.workedConversations
+      .filter((entry) => entry.journeyId === journey.id)
+      .sort((left, right) => Date.parse(right.lastWorkedAt) - Date.parse(left.lastWorkedAt))[0];
+    const lastTitle = latestWorked && (lastWorkedAt === undefined || Date.parse(latestWorked.lastWorkedAt) >= Date.parse(lastWorkedAt))
+      ? titleOf(latestWorked.threadId) ?? latestWorked.title
+      : undefined;
     return {
       id: journey.id,
       name: journey.name,
@@ -157,6 +166,7 @@ export function deriveJourneyActivityInputs(input: {
       doing: compacting ? "Compacting the conversation" : live ? describeRunningOperation(live.runtimeProjection.operations) : undefined,
       inside: owner ? { ...owner, title: input.conversationTitleOf(journey.id, owner.threadId) } : undefined,
       context: journey.context,
+      ...(lastTitle ? { lastTitle } : {}),
       conversations,
       ...(journey.persona ? { persona: true as const } : {}),
     };
