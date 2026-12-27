@@ -19,8 +19,10 @@ on, in one table. The Navigator decides it and only he changes it; the canvas re
 | 8 | RS041 · Attention and Unread | Valuable, but five decisions are open and must be taken before it is built | the Navigator's decisions listed in the RS |
 | 9 | RS035 · Chat Experience Improvements | Daily use of the conversation: the date of a turn is small, a tool failure shown is medium | nothing |
 | 10 | RS037 · Journey Fixes and Improvements | No case of a drifted folder has been seen | a real case |
-| 11 | RS030 · Nautilus on Linux Fixes and Improvements | Linux is a Preview; the CRs are small to medium | nothing |
-| 12 | CV-009 · Trusted macOS Distribution | Not ordered by merit: blocked | Apple |
+| 11 | RS043 · Reading and Writing Surfaces | Placed by the Navigator after RS037 (2026-12-27); a Markdown preview's links and the interface's zoom | nothing |
+| 12 | RS044 · Updates | Placed by the Navigator after RS037 (2026-12-27); an update that did not finish is said | nothing |
+| 13 | RS030 · Nautilus on Linux Fixes and Improvements | Linux is a Preview; the CRs are small to medium | nothing |
+| 14 | CV-009 · Trusted macOS Distribution | Not ordered by merit: blocked | Apple |
 
 ## How to change it
 
@@ -38,3 +40,4 @@ redraws the canvas. A new open RS or CV enters at the bottom until the Navigator
 - 2026-12-24: RS045 (Persona Fixes and Improvements) was opened with CR418 and CR419 and is not placed; it enters at the bottom until the Navigator places it.
 - 2026-12-26: CV-015 was closed Done by the Navigator and left the table. He placed RS045 first; RS045 now holds seven CRs (CR418, CR419, CR421 to CR425). The other items keep their numbers. RS043 and RS044 stay unplaced.
 - 2026-12-26: CR426 was added to RS045 (now eight CRs, CR418, CR419 and CR421 to CR426); its place in the order did not change.
+- 2026-12-27: the Navigator placed RS043 and RS044 after RS037, as #11 and #12; RS030 is now #13 and CV-009 #14. The rest keep their numbers.
