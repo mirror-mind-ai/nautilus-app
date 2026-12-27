@@ -33,6 +33,14 @@ Today a turn is sent with the intent chosen beforehand (or the default one). A p
 - Whether a turn already running, or a message with a slash command (CR412), bypasses the list.
 - That the closed list never loses the text, and that a choice made from the list is not remembered as the default for the next turn.
 
+## The Navigator's Answers (2026-12-27)
+
+- **Enter:** with the setting on, Enter opens the list instead of sending. The person moves through it with the keyboard and a second Enter sends the turn with the intent under the cursor. Esc closes the list, sends nothing and returns the focus to the composer.
+- **No intents, or one:** the turn goes straight, with no list.
+- **A turn already running, or a slash command (CR412):** both go straight, with no list.
+- **Closing the list:** by Esc or a click outside, sends nothing and keeps the text. A choice made in the list holds for that send only and is not remembered as the default.
+- **The setting is a choice of form, not an on/off (open, raised by the Navigator):** the intent is chosen either below the composer, as today, or when sending. With the second, the label below the composer that names the intent and its model (`ComposerRuntimeFooter.tsx`, with `Current turn:` and `Next turn:` while a turn runs) has nothing ahead of the turn to choose. Whether it disappears or says what the last turn ran with is still to be decided.
+
 ## Acceptance
 
 To be written once the Navigator answers the Enter question. Tests first. At least: setting off, the send button behaves as before; setting on, the button opens the list and a choice sends exactly one turn with that intent; closing the list sends nothing and keeps the text; no intents, the behaviour is stated.
