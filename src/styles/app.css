@@ -7665,6 +7665,50 @@ dd {
   color: var(--p-text, #1f2937);
 }
 
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu-provider) {
+  border-color: var(--light-border, #d0d5dd);
+  color: var(--p-muted, #667085);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu-provider:hover:not(:disabled)) {
+  background: var(--p-hover, #f0f2f5);
+  color: var(--p-text, #1f2937);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu-provider.selected) {
+  background: color-mix(in srgb, var(--light-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--light-accent) 55%, transparent);
+  color: var(--p-text, #1f2937);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu-separator) {
+  background: var(--p-line, #e4e7ec);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu-current) {
+  border-bottom-color: var(--p-line, #e4e7ec);
+}
+
 .model-intent-menu-item:focus-visible {
   outline: 2px solid rgba(var(--ui-accent-rgb), 0.6);
   outline-offset: -2px;

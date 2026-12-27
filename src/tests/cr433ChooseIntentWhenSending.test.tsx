@@ -177,6 +177,13 @@ describe("CR433: the list in the light themes (the Navigator, 2026-12-27)", () =
     expect(css).toMatch(/:where\(\.model-intent-menu, \.model-intent-menu \*\) \{\s*font-family: inherit/);
   });
 
+  it("gives the provider pills, the separator and the current line light borders and text, not the dark menu's white ones", () => {
+    for (const part of [".model-intent-menu-provider)", ".model-intent-menu-provider.selected)", ".model-intent-menu-separator)", ".model-intent-menu-current)"]) {
+      expect(css, part).toContain(`:where(${part}`.replace("(.", "(.").replace("))", ")"));
+    }
+    expect(css).toMatch(/:where\(\.model-intent-menu-provider\) \{\s*border-color: var\(--light-border/);
+  });
+
   it("mutes the model and keeps the selected and hovered rows readable on it", () => {
     const rest = css.slice(start, start + 2200);
     expect(rest).toContain(":where(.model-intent-menu-item:hover:not(:disabled))");
