@@ -2,10 +2,10 @@
 
 # CR430: Tell a Persona from a Journey in the Activity List
 
-**Status:** in progress 2026-12-27; phase 1 built on branch `cr-430-persona-journey-activity`, awaiting the Navigator's validation in a dev build
+**Status:** done 2026-12-27; phase 1 validated by the Navigator's five steps on the dev build and merged into `main` as `a80c77cb`
 **Difficulty (estimated):** medium: one row in the Activity tab and the shape of the rail's tiles, a glyph for each kind and a new line under the name, with the data that line needs
 **Driver:** Navigator
-**Delivery:** branch `cr-430-persona-journey-activity`, not merged
+**Delivery:** merged into `main` as `a80c77cb` (`--no-ff` of `cr-430-persona-journey-activity`, phase 1 commit `ebfb0a12`); not pushed, not released
 **Requested:** by the Navigator on 2026-12-27, after CV-015 put personas beside Journeys: in the Activity tab a persona and a Journey are the same tile with another hue, so the two are told apart only by reading. Chosen by the Navigator among six mockup variations, the winner being A + B2 with a wave arrow for the Journey.
 **Manual:** `docs/manual/guide/personas.md` (the Activity section) and the page that describes the Activity tab, and their Portuguese pairs, in the same commit as the build.
 **Mockup:** [`cr430-mockup/index.html`](cr430-mockup/index.html), drawn with the app's real measures; the glyphs are [`journey-wave-arrow.svg`](cr430-mockup/glyphs/journey-wave-arrow.svg) and [`persona-bust.svg`](cr430-mockup/glyphs/persona-bust.svg). Names in it are invented.
@@ -91,4 +91,4 @@ A row shows a title from the wrong Conversation, a persona's glyph appears on a 
 
 ## Not Done
 
-- Phase 2 and phase 3 (above). The Navigator's validation in a dev build, in a rehearsal home.
+- Phase 2 and phase 3 (above); the title for the Journey's own Conversation (above). The Navigator's validation in a dev build, in a rehearsal home.
