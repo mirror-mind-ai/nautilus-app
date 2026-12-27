@@ -119,7 +119,7 @@ describe("CR135: provenance survives hiding", () => {
     });
     expect(html).toContain("2 hidden");
     // CR431: only a Mirror record keeps a glyph; the app's own Conversations carry none, hidden or not.
-    expect(html).not.toContain("◆");
+    expect(html).not.toContain("focused-conversation-icon");
   });
 });
 
