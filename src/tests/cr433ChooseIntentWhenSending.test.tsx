@@ -184,6 +184,13 @@ describe("CR433: the list in the light themes (the Navigator, 2026-12-27)", () =
     expect(css).toMatch(/:where\(\.model-intent-menu-provider\) \{\s*border-color: var\(--light-border/);
   });
 
+  it("lets the menu's transparent buttons out of the light themes' white ink, which painted the pill and the names white", () => {
+    const start = css.indexOf(":where(button:not(.secondary-button");
+    const list = css.slice(start, css.indexOf("{", start));
+    expect(list).toContain(".model-intent-menu-item");
+    expect(list).toContain(".model-intent-menu-provider");
+  });
+
   it("mutes the model and keeps the selected and hovered rows readable on it", () => {
     const rest = css.slice(start, start + 2200);
     expect(rest).toContain(":where(.model-intent-menu-item:hover:not(:disabled))");
