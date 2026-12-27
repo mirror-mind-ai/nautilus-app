@@ -7610,6 +7610,49 @@ dd {
   color: var(--text-muted);
 }
 
+:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) .send-intent-list {
+  background: var(--light-surface);
+  border-color: var(--light-border);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+  color: var(--light-text);
+}
+
+:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) .send-intent-item {
+  color: var(--light-text);
+}
+
+:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) .send-intent-item:hover:not(:disabled) {
+  background: var(--light-raised);
+}
+
+:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) .send-intent-item.selected {
+  background: color-mix(in srgb, var(--light-accent) 12%, transparent);
+}
+
+:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) .send-intent-model {
+  color: var(--light-muted);
+}
+
 .model-intent-menu-item:focus-visible {
   outline: 2px solid rgba(var(--ui-accent-rgb), 0.6);
   outline-offset: -2px;

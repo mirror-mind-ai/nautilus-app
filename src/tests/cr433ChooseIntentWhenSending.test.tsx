@@ -160,6 +160,20 @@ describe("CR433: the list", () => {
   });
 });
 
+describe("CR433: the list in the light themes (the Navigator, 2026-12-27)", () => {
+  const css = read("../styles/app.css");
+  const light = css.slice(css.indexOf('[data-application-theme="parchment"]\n) .send-intent-list'));
+
+  it("has its own surface, border and text in daylight, mist and parchment, not the dark menu's", () => {
+    expect(css).toMatch(/\[data-application-theme="parchment"\]\n\) \.send-intent-list \{[^}]*background: var\(--light-surface\)/);
+    expect(light).toMatch(/border-color: var\(--light-border\)/);
+    expect(light).toContain(".send-intent-item");
+    expect(light).toContain(".send-intent-model");
+    expect(light).toMatch(/color: var\(--light-text\)/);
+    expect(light).toMatch(/color: var\(--light-muted\)/);
+  });
+});
+
 describe("CR433: the label below the composer says what ran, not what will", () => {
   it("says the last turn's intent and model, with no button and no Next turn", () => {
     const html = renderToStaticMarkup(
