@@ -172,6 +172,11 @@ describe("CR433: the list in the light themes (the Navigator, 2026-12-27)", () =
     expect(rule).toContain("color: var(--p-text");
   });
 
+  it("states the colour of every name and the font of the whole menu, so no footer rule reaches in", () => {
+    expect(css).toMatch(/:where\(\.model-intent-menu-label, \.send-intent-name, \.model-intent-menu-item\) \{\s*color: var\(--p-text/);
+    expect(css).toMatch(/:where\(\.model-intent-menu, \.model-intent-menu \*\) \{\s*font-family: inherit/);
+  });
+
   it("mutes the model and keeps the selected and hovered rows readable on it", () => {
     const rest = css.slice(start, start + 2200);
     expect(rest).toContain(":where(.model-intent-menu-item:hover:not(:disabled))");

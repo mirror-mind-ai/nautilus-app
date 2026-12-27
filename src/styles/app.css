@@ -7647,6 +7647,24 @@ dd {
   color: var(--p-muted, #667085);
 }
 
+/* The names, lines and models state their colour and font, so nothing from the footer's own
+   rules (a pale text, a monospace face) reaches into the menu. */
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu, .model-intent-menu *) {
+  font-family: inherit;
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu-label, .send-intent-name, .model-intent-menu-item) {
+  color: var(--p-text, #1f2937);
+}
+
 .model-intent-menu-item:focus-visible {
   outline: 2px solid rgba(var(--ui-accent-rgb), 0.6);
   outline-offset: -2px;
