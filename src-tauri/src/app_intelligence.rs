@@ -116,7 +116,9 @@ pub(crate) fn phrase_request(model: &str, answer: &str, language: &str) -> Value
     );
     json!({
         "model": model,
-        "max_tokens": 60,
+        "max_tokens": 120,
+        // A reasoning model can spend the whole budget thinking and answer nothing (seen with DeepSeek V4 Flash, 2026-12-27).
+        "reasoning": { "enabled": false },
         "temperature": 0.2,
         "messages": [
             { "role": "system", "content": instruction },
@@ -301,6 +303,7 @@ mod tests {
         assert!(instruction.contains("only answered, explained, advised"));
         assert!(instruction.contains("never as if the thing advised had been done"));
         assert!(instruction.contains("Write in English"));
+        assert_eq!(request["reasoning"]["enabled"], false);
     }
 
     #[test]
