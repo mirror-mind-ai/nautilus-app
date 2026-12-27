@@ -39,7 +39,7 @@ saying what the turn did, which Activity shows under the Journey's or the person
 For it, the application sends the agent's final answer, the message that ends the turn,
 and nothing else of the turn: not your message, not the agent's comments, its thinking or
 its tools. It goes from your computer straight to OpenRouter's API, with the OpenRouter key
-above, to the model chosen in Settings (by default `google/gemini-2.5-flash-lite`), under
+above, to the model chosen in Settings (by default `deepseek/deepseek-v4-flash`), under
 OpenRouter's terms and privacy policy, and its cost counts on that key. The answer itself
 already travels to the provider the agent uses; what is new is that this copy goes to
 OpenRouter. With no key kept, or with **Write a line for each finished turn** switched off

@@ -554,7 +554,13 @@ import {
   resolveRestoredConversationSelection,
   type LastConversationSelectionByJourney,
 } from "../domain/conversationSelectionMemory";
-import { forgetGonePersonaActivity, recordWorkedConversation, type WorkedConversation } from "../domain/workedConversations";
+import {
+  conversationPhraseOf,
+  forgetGonePersonaActivity,
+  recordConversationPhrase,
+  recordWorkedConversation,
+  type WorkedConversation,
+} from "../domain/workedConversations";
 import {
   EMPTY_JOURNEY_CONVERSATION_CATALOGS,
   beginJourneyCatalogLoad,
@@ -5607,7 +5613,11 @@ export function App({ model }: AppProps) {
       if (mode === "live" && turnAt && answer) {
         const language = (keptJourneyLanguage(journeyLanguageById, ownerJourneyId) ?? newJourneyDefault).name;
         void requestTurnPhrase(answer, language).then((phrase) => {
-          if (phrase) setTurnPhrases((current) => recordTurnPhrase(current, ownerJourneyId, phrase, turnAt));
+          if (!phrase) return;
+          setTurnPhrases((current) => recordTurnPhrase(current, ownerJourneyId, phrase, turnAt));
+          // The conversation's own line, when the turn was in one that is not the Journey's own.
+          const threadId = runAuthority?.threadId;
+          if (threadId) setWorkedConversations((current) => recordConversationPhrase(current, { journeyId: ownerJourneyId, threadId }, phrase, turnAt));
         });
       }
     }
@@ -7268,6 +7278,7 @@ export function App({ model }: AppProps) {
         // live leases.
         work={deriveConversationWork(piInvocationOccupancy, journey.id)}
         ended={conversationEndsOf(journey)}
+        phraseOf={(threadId) => conversationPhraseOf(workedConversations, journey.id, threadId)}
         actionMessage={journeyIsSelected ? conversationActionMessage : undefined}
         onCreateConversation={() => requestBlankDesktopConversation(journey.id, journey.name)}
         onSelectEntry={(entry) => {

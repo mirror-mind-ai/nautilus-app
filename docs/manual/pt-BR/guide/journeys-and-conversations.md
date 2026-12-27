@@ -1,5 +1,5 @@
 ---
-source: da95c613db0e6ee68e4043eab7fa9bab831f5a3757116f0880e3ab1d5153768e
+source: c0b2ef1e9583607b9d0314034c80e341bc699e2dd452bd9cd3d47bba6394e066
 ---
 
 [English](../../guide/journeys-and-conversations.md) · Português
@@ -31,6 +31,9 @@ ondulada. Quando a linha não tem nada a fazer nem nada esperando, ela diz o que
 próprio do app escreveu a partir da resposta final do agente, no idioma da Journey. Sem essa linha (sem chave do OpenRouter, com o
 ajuste desligado, ou com um turno mais novo ainda sem ela) é o título da conversa em que o último turno foi enviado, quando o app o
 conhece, e senão onde a Journey está. Um turno que falhou ou foi interrompido mantém a sua frase.
+
+Na lista de conversas de uma Journey, a linha sob cada título diz o mesmo do último turno daquela conversa. Sem essa linha ela fica
+vazia, e uma conversa ainda sem mensagem diz **Not started**.
 
 ## Posso compactar uma conversa enquanto outra trabalha?
 

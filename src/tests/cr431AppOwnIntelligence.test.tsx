@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AppIntelligencePanel } from "../app/AppIntelligencePanel";
+import { FocusedConversationSidebar } from "../app/FocusedConversationSidebar";
 import { deriveJourneyActivityInputs } from "../app/journeyActivityInputs";
 import { createInitialJourneyRuntimeState } from "../app/journeyRuntimeState";
 import { createUnknownPiInvocationOccupancy } from "../app/piInvocationOccupancy";
@@ -23,6 +24,13 @@ import {
   reduceFinalAnswer,
   sanitizeTurnPhrases,
 } from "../domain/turnPhrase";
+import {
+  conversationPhraseOf,
+  parseWorkedConversations,
+  recordConversationPhrase,
+  recordWorkedConversation,
+} from "../domain/workedConversations";
+import type { ConversationCatalogEntry } from "../domain/conversationSpaces";
 
 // CR431: the app calls a model of its own for what its own screens need, and the first use is CR430's phase 3, a short
 // phrase of what the last turn did, on the Activity line. The Navigator, 2026-12-27: only the agent's final answer, the
@@ -156,6 +164,53 @@ describe("the Activity line says the phrase of the last turn", () => {
   });
 });
 
+describe("a conversation inside a Journey or a persona says the phrase of its last turn", () => {
+  const thread = { journeyId: "a", threadId: "t1", title: "Desktop" };
+  const worked = recordWorkedConversation([], thread, at(1));
+
+  it("keeps the phrase on the conversation's record while that turn is its last, and loses it when a new turn is sent there", () => {
+    const phrased = recordConversationPhrase(worked, thread, "Listed the Downloads folder", at(1));
+    expect(conversationPhraseOf(phrased, "a", "t1")).toBe("Listed the Downloads folder");
+    expect(conversationPhraseOf(phrased, "a", "t2")).toBeUndefined();
+    // A phrase of an older turn, arriving after a newer one was sent, is not taken.
+    expect(recordConversationPhrase(worked, thread, "Old", at(2))).toBe(worked);
+    // The Journey's own conversation is not on the record, so nothing is kept for it here.
+    expect(recordConversationPhrase(worked, { journeyId: "a", threadId: "root" }, "Root", at(1))).toBe(worked);
+    const next = recordWorkedConversation(phrased, thread, at(0));
+    expect(conversationPhraseOf(next, "a", "t1")).toBeUndefined();
+  });
+
+  it("reads the phrase back from the preferences and drops a bad one alone", () => {
+    const saved = JSON.parse(JSON.stringify(recordConversationPhrase(worked, thread, "Read the file", at(1))));
+    expect(conversationPhraseOf(parseWorkedConversations(saved) ?? [], "a", "t1")).toBe("Read the file");
+    const bad = parseWorkedConversations([{ ...saved[0], phrase: 7 }]);
+    expect(bad).toHaveLength(1);
+    expect(conversationPhraseOf(bad ?? [], "a", "t1")).toBeUndefined();
+  });
+
+  const entry = (threadId: string, messageCount: number): ConversationCatalogEntry => ({
+    kind: "desktop_conversation", conversationId: `c-${threadId}`, threadId, title: `Title ${threadId}`,
+    updatedAt: at(1), messageCount, availability: "ready",
+    authority: {} as Extract<ConversationCatalogEntry, { kind: "desktop_conversation" }>["authority"],
+  });
+  const list = (phraseOf: (threadId: string) => string | undefined) => unescape(renderToStaticMarkup(<FocusedConversationSidebar
+    journeyId="a" journeyName="a" hiddenConversations={{}} onHideConversation={() => undefined} onRevealConversation={() => undefined}
+    onRevealAllConversations={() => undefined} onHideEveryOtherConversation={() => undefined} hideMirrorHistory={false}
+    onToggleMirrorHistoryFilter={() => undefined} entries={[entry("t1", 10), entry("t2", 4), entry("t3", 0)]} status="ready"
+    onCreateConversation={() => undefined} onSelectEntry={() => undefined} onContinueMirror={() => undefined}
+    onOpenMirrorTerminal={() => undefined} onRenameConversation={() => undefined} onDeleteDesktop={() => undefined}
+    phraseOf={phraseOf}
+  />));
+
+  it("says the phrase under the title in place of the kind and the count of messages", () => {
+    const html = list((threadId) => threadId === "t1" ? "Listou a pasta Downloads" : undefined);
+    expect(html).toContain("Listou a pasta Downloads");
+    expect(html).not.toContain("Desktop ·");
+    expect(html).not.toContain("messages");
+    expect(html).toContain("Not started");
+  });
+});
+
 describe("the setting of the app's own model", () => {
   const panel = (patch: Partial<Parameters<typeof AppIntelligencePanel>[0]> = {}) => unescape(renderToStaticMarkup(
     <AppIntelligencePanel
@@ -198,6 +253,15 @@ describe("the call is made in one place, by the shell that holds the key", () =>
   it("asks for the phrase only after a turn that finished, with the final answer and the Journey's language", () => {
     expect(app).toContain("reduceFinalAnswer(");
     expect(app).toContain("requestTurnPhrase(");
+  });
+
+  it("keeps the phrase for the conversation the turn was in and gives each list its conversations' phrases", () => {
+    expect(app).toContain("recordConversationPhrase(");
+    expect(app).toContain("phraseOf={(threadId) => conversationPhraseOf(workedConversations, journey.id, threadId)}");
+  });
+
+  it("uses deepseek/deepseek-v4-flash until the person chooses another model (the Navigator, 2026-12-27)", () => {
+    expect(shell).toContain('DEFAULT_MODEL: &str = "deepseek/deepseek-v4-flash"');
   });
 });
 

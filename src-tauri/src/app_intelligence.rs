@@ -14,7 +14,7 @@ const SETTINGS_FILE: &str = "app-intelligence.v1.json";
 const CHAT_URL: &str = "https://openrouter.ai/api/v1/chat/completions";
 const PHRASE_TIMEOUT: Duration = Duration::from_secs(20);
 /// The cheapest of the Core's own catalogue (`consult`'s "lite"), about $0.10 a million tokens in.
-pub(crate) const DEFAULT_MODEL: &str = "google/gemini-2.5-flash-lite";
+pub(crate) const DEFAULT_MODEL: &str = "deepseek/deepseek-v4-flash";
 const MODEL_LIMIT: usize = 200;
 /// A long answer is sent by its start and its end, where an answer says what it did.
 const ANSWER_LIMIT: usize = 6000;
@@ -79,7 +79,7 @@ pub(crate) fn typed_model(value: &str) -> Result<String, String> {
         return Ok(default_model());
     }
     if model.len() > MODEL_LIMIT || model.chars().any(|character| character.is_whitespace() || character.is_control()) {
-        return Err("That does not look like an OpenRouter model id, such as google/gemini-2.5-flash-lite.".to_string());
+        return Err("That does not look like an OpenRouter model id, such as deepseek/deepseek-v4-flash.".to_string());
     }
     Ok(model.to_string())
 }

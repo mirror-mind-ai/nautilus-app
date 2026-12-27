@@ -72,6 +72,7 @@ A call goes out with no key set, with the model switched off, or without the cou
 - `docs/privacy.md`, and the manual's pages on what stays on the machine, the settings, what the app and the Core do, Journeys and Conversations, and
   personas, with their Portuguese pairs.
 - Found in the first validation: Pi closes every assistant message with a boundary, the last one included, so a final answer taken as "what follows the last boundary" was always empty and no phrase was ever asked for. The answer is now the last message that said something (`finalAnswerOf`), with a test that ends the turn on a boundary. The shell also prints why a phrase did not come back (`app intelligence:` lines in the dev terminal, never the text).
+- Two adjustments asked by the Navigator in validation (2026-12-27): the default model is `deepseek/deepseek-v4-flash` (seen in OpenRouter's catalogue that day), and a Conversation inside a Journey or a persona says the phrase of its last turn in its list, in place of `Desktop · N messages`, which told nothing. The phrase is kept on that Conversation's worked record (CR301), which a new turn rewrites without it, so it is never an older turn's; with no phrase the line is empty, and an empty Conversation still says `Not started`.
 - Tests: `src/tests/cr431AppOwnIntelligence.test.tsx`, written first and seen red; the Rust module's six tests, with an OpenRouter stand-in, written
   with the module and not seen red.
 

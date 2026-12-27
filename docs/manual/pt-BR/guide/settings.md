@@ -1,5 +1,5 @@
 ---
-source: ac2fa94c3d704fde8fc9b57636ee9387e98947364d6cc75f0b37c29578d44260
+source: 537ad7722f4d83f908447b7a914055a92dc20f2809b456432878aaf234bd12d9
 ---
 
 [English](../../guide/settings.md) · Português
@@ -15,7 +15,7 @@ Em Settings, na aba **Models**, em **Model providers**, escolha um provedor em *
 
 À parte, na aba **Mirror**, **Mirror's context · OpenRouter** recebe uma chave do OpenRouter: antes de o modelo responder, o seu Mirror a usa para encontrar o que importa na sua identidade, nas suas Journeys e nas suas memórias. **Check and keep** a salva; **Test**, **Replace** e **Remove** a administram depois. Você cria uma chave em openrouter.ai/keys.
 
-Abaixo dela, **The app's own model · OpenRouter** é o modelo que o app chama por conta própria, com essa mesma chave, para o que as suas próprias telas precisam: hoje, a linha curta que o Activity mostra sob um nome, dizendo o que o último turno fez. **Write a line for each finished turn** liga ou desliga (vem ligado), e **Model** recebe o id de um modelo do OpenRouter, por padrão `google/gemini-2.5-flash-lite`; **Save model** o guarda, e **Use** devolve o padrão. Ele envia só a resposta final do agente, e o custo entra na conta da chave. Sem chave guardada, ou desligado, nada é enviado e o Activity mostra o título da conversa, como antes.
+Abaixo dela, **The app's own model · OpenRouter** é o modelo que o app chama por conta própria, com essa mesma chave, para o que as suas próprias telas precisam: hoje, a linha curta que diz o que o último turno fez, sob um nome no Activity e sob cada conversa na lista de uma Journey. **Write a line for each finished turn** liga ou desliga (vem ligado), e **Model** recebe o id de um modelo do OpenRouter, por padrão `deepseek/deepseek-v4-flash`; **Save model** o guarda, e **Use** devolve o padrão. Ele envia só a resposta final do agente, e o custo entra na conta da chave. Sem chave guardada, ou desligado, nada é enviado e o Activity mostra o título da conversa, como antes.
 
 Toda credencial fica no seu computador, e onde depende de quem a guarda:
 
