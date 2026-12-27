@@ -16,4 +16,4 @@ Opened on 2026-12-19 by the Navigator for the keyboard of the message field: can
 | 392 | [CR392](cr392-repeat-earlier-messages-with-the-up-arrow.md): Repeat Earlier Messages With the Up Arrow | captured | read in the code; the source of the history is open |
 | 412 | [CR412](cr412-send-pi-slash-commands-raw.md): Send Pi Slash Commands Without the Journey Header | captured | from the user's report, 2026-12-22 |
 | 413 | [CR413](cr413-use-a-clickable-suggestion-in-the-composer.md): Put the Suggested Next Step in the Composer | captured | from the user's report, 2026-12-22 |
-| 433 | [CR433](cr433-choose-the-model-intent-before-sending.md): Choose the Model Intent Before Sending | implemented | where the intent is chosen, below the composer or when sending; Enter opens the list, Esc closes it; branch `cr-433-choose-intent-before-sending` |
+| 433 | [CR433](cr433-choose-the-model-intent-before-sending.md): Choose the Model Intent Before Sending | done | where the intent is chosen, below the composer or when sending; Enter opens the list, Esc closes it; branch `cr-433-choose-intent-before-sending` |

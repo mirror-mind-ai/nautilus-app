@@ -2,10 +2,10 @@
 
 # CR433: Choose the Model Intent Before Sending
 
-**Status:** implemented 2026-12-27 on branch `cr-433-choose-intent-before-sending`; awaiting the Navigator's validation in a dev build
+**Status:** done 2026-12-27: validated by the Navigator in the dev build, light themes included, and merged into `main` as `a7294a13` (`--no-ff`)
 **Difficulty (estimated):** medium: a setting, a menu on the send button, and a send path that waits for a choice; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** branch `cr-433-choose-intent-before-sending`, not merged
+**Delivery:** merged into `main` as `a7294a13`; no release yet
 **Requested:** by the Navigator on 2026-12-27: a setting, off by default, that makes the send button open the list of Model Intents, so that choosing one sends the turn with it.
 **Manual:** `guide/settings.md` and its pair `pt-BR/guide/settings.md`, and the composer part of `guide/journeys-and-conversations.md` if it describes sending.
 
