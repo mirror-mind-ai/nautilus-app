@@ -107,8 +107,12 @@ fn bounded_answer(answer: &str) -> String {
 pub(crate) fn phrase_request(model: &str, answer: &str, language: &str) -> Value {
     let instruction = format!(
         "You write one short line for a list in a desktop app. It says what an AI agent did in its last turn, read from \
-         the agent's final answer. Write in {language}. At most ten words, in the past tense, as a plain statement of \
-         what was done. No quotes, no ending period, no names, no greeting, nothing but the line."
+         the agent's final answer. Write in {language}. At most ten words, in the past tense, no ending period, no \
+         quotes, no names, no greeting, nothing but the line. Say the kind of act the answer really is. If the agent \
+         carried out work (edited, ran, created, fixed, searched), say that work. If it only answered, explained, \
+         advised, compared or asked a question, say that with a verb such as explained, advised, compared or asked, \
+         and never as if the thing advised had been done: advice about a habit is \"Advised how to make a habit last\", \
+         not \"Adjusted the habit\"."
     );
     json!({
         "model": model,
@@ -288,6 +292,15 @@ mod tests {
         let long = format!("{}{}{}", "a".repeat(4000), "b".repeat(4000), "c".repeat(4000));
         let bounded = bounded_answer(&long);
         assert!(bounded.starts_with("aaa") && bounded.ends_with("ccc") && !bounded.contains('b'));
+    }
+
+    #[test]
+    fn the_instruction_asks_for_the_kind_of_act_so_advice_is_not_told_as_work_done() {
+        let request = phrase_request("m/x", "answer", "English");
+        let instruction = request["messages"][0]["content"].as_str().unwrap();
+        assert!(instruction.contains("only answered, explained, advised"));
+        assert!(instruction.contains("never as if the thing advised had been done"));
+        assert!(instruction.contains("Write in English"));
     }
 
     #[test]
