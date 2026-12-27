@@ -186,7 +186,7 @@ import { CLAUDE_CODE, CLAUDE_CODE_NAME, ModelProvidersPanel, claudeConnection } 
 import { OpenRouterKeyPanel } from "./OpenRouterKeyPanel";
 import { AppIntelligencePanel } from "./AppIntelligencePanel";
 import { loadAppIntelligenceSettings, requestTurnPhrase, saveAppIntelligenceSettings, type AppIntelligenceSettings } from "./appIntelligence";
-import { recordTurnPhrase, reduceFinalAnswer, type TurnPhrases } from "../domain/turnPhrase";
+import { emptyFinalAnswer, finalAnswerOf, recordTurnPhrase, reduceFinalAnswer, type TurnPhrases } from "../domain/turnPhrase";
 import {
   declineOpenRouterKey, loadOpenRouterKeyStatus, removeOpenRouterKey, saveOpenRouterKey, testOpenRouterKey,
   type OpenRouterKeyStatus,
@@ -5053,7 +5053,7 @@ export function App({ model }: AppProps) {
     const diagnostics: string[] = [];
     let streamedAssistantContent = "";
     // CR431: the agent's final answer alone, what came after its last comment, for the phrase of the turn.
-    let finalAnswer = "";
+    let finalAnswer = emptyFinalAnswer;
     let runAdmittedAt: string | undefined;
     let runConversation = stagedConversation;
     let runRuntimeProjection = initialRuntimeProjectionState;
@@ -5603,9 +5603,10 @@ export function App({ model }: AppProps) {
       // CR431: the phrase of what the turn did, from its final answer, in the Journey's language. The shell sends nothing
       // with no key or the setting off; with no phrase the line keeps what it had.
       const turnAt = runAdmittedAt;
-      if (mode === "live" && turnAt && finalAnswer.trim()) {
+      const answer = finalAnswerOf(finalAnswer);
+      if (mode === "live" && turnAt && answer) {
         const language = (keptJourneyLanguage(journeyLanguageById, ownerJourneyId) ?? newJourneyDefault).name;
-        void requestTurnPhrase(finalAnswer, language).then((phrase) => {
+        void requestTurnPhrase(answer, language).then((phrase) => {
           if (phrase) setTurnPhrases((current) => recordTurnPhrase(current, ownerJourneyId, phrase, turnAt));
         });
       }

@@ -16,6 +16,8 @@ import {
 import type { FlattenedJourney, JourneyRegistry } from "../domain/journeyRegistry";
 import {
   currentTurnPhrase,
+  emptyFinalAnswer,
+  finalAnswerOf,
   parseTurnPhrases,
   recordTurnPhrase,
   reduceFinalAnswer,
@@ -55,28 +57,31 @@ const derive = (patch: Partial<Parameters<typeof deriveJourneyActivityInputs>[0]
 });
 
 describe("only the final answer is what the app sends", () => {
-  it("keeps what came after the last comment boundary and nothing of the comments before it", () => {
-    let answer = "";
-    for (const event of [
-      { type: "message_delta" as const, content: "Let me read the file first." },
-      { type: "agent_comment_boundary" as const },
-      { type: "message_delta" as const, content: "Now the tests." },
-      { type: "agent_comment_boundary" as const },
-      { type: "message_delta" as const, content: "I fixed the parser " },
-      { type: "message_delta" as const, content: "and the suite passes." },
-    ]) answer = reduceFinalAnswer(answer, event);
-    expect(answer).toBe("I fixed the parser and the suite passes.");
+  const run = (events: Parameters<typeof reduceFinalAnswer>[1][]) => finalAnswerOf(events.reduce(reduceFinalAnswer, emptyFinalAnswer));
+  const text = (content: string) => ({ type: "message_delta" as const, content });
+  const end = { type: "agent_comment_boundary" as const };
+
+  it("keeps the last message and nothing of the comments before it", () => {
+    expect(run([text("Let me read the file first."), end, text("Now the tests."), end, text("I fixed the parser "), text("and the suite passes.")]))
+      .toBe("I fixed the parser and the suite passes.");
+  });
+
+  it("still has the last message when Pi closes it with a boundary, as it does at the end of every message", () => {
+    expect(run([text("Let me read the file first."), end, text("I fixed the parser."), end])).toBe("I fixed the parser.");
+    expect(run([text("Only message."), end, end])).toBe("Only message.");
   });
 
   it("takes no thinking and no tool into it", () => {
-    let answer = "";
-    for (const event of [
-      { type: "reasoning_summary_delta" as const, content: "thinking about it" },
-      { type: "message_delta" as const, content: "Done." },
-      { type: "raw_output" as const, content: "tool output" },
-      { type: "operation_update" as const, operation: { id: "1", kind: "tool", name: "bash", status: "completed" } },
-    ]) answer = reduceFinalAnswer(answer, event as Parameters<typeof reduceFinalAnswer>[1]);
-    expect(answer).toBe("Done.");
+    expect(run([
+      { type: "reasoning_summary_delta", content: "thinking about it" },
+      text("Done."),
+      { type: "raw_output", content: "tool output" },
+      { type: "operation_update", operation: { id: "1", kind: "tool", name: "bash", status: "completed" } },
+    ] as Parameters<typeof reduceFinalAnswer>[1][])).toBe("Done.");
+  });
+
+  it("is empty for a turn that said nothing", () => {
+    expect(run([end])).toBe("");
   });
 });
 

@@ -71,6 +71,7 @@ A call goes out with no key set, with the model switched off, or without the cou
 - Settings › Mirror: **The app's own model · OpenRouter**, below the key, with the switch, the model field, **Save model** and **Use** the default.
 - `docs/privacy.md`, and the manual's pages on what stays on the machine, the settings, what the app and the Core do, Journeys and Conversations, and
   personas, with their Portuguese pairs.
+- Found in the first validation: Pi closes every assistant message with a boundary, the last one included, so a final answer taken as "what follows the last boundary" was always empty and no phrase was ever asked for. The answer is now the last message that said something (`finalAnswerOf`), with a test that ends the turn on a boundary. The shell also prints why a phrase did not come back (`app intelligence:` lines in the dev terminal, never the text).
 - Tests: `src/tests/cr431AppOwnIntelligence.test.tsx`, written first and seen red; the Rust module's six tests, with an OpenRouter stand-in, written
   with the module and not seen red.
 
