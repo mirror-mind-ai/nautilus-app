@@ -1,5 +1,5 @@
 ---
-source: f9cc83194bdb9dcc9fa5b1540e8ecdfb0c074960e268c974ea4e56bc24abede8
+source: c28500a8e9b42cac74b169b867dfd3d3a4e3ca28e49dc942611ccdfb880fc2ee
 ---
 
 [English](../../guide/personas.md) · Português
@@ -16,7 +16,7 @@ Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abr
 Os dois botões pequenos ao lado de **New persona** ordenam a aba Personas: **A–Z**, por nome, a ordem em que ela abre, e
 **Recent**, primeiro a persona a quem você mandou mensagem por último, depois as que você nunca usou, por nome. O app guarda a
 escolha quando é reaberto, separada da escolha da aba Journeys, e a busca e a lista do @ seguem essa ordem. Com a barra lateral
-recolhida, as personas mantêm a ordem da Activity. Uma persona criada, renomeada ou apagada fora do app (com o comando `mirror`,
+recolhida, a coluna tem uma ordem própria, dita mais abaixo. Uma persona criada, renomeada ou apagada fora do app (com o comando `mirror`,
 por exemplo) aparece quando a lista é lida de novo: clique com o botão direito na aba **Personas** (ou aperte nela a tecla de menu
 do teclado) e escolha **Reload personas**.
 
@@ -55,9 +55,11 @@ enviado: sem prefixo enquanto uma resposta espera por você, e depois de **Done:
 conversa que não é a própria da Journey, cujo título o app não guarda: quando o último turno foi na conversa própria da Journey, ou a
 conversa não tem título, a linha é o que era antes, onde a Journey está ou **Persona**. Um turno que falhou ou foi interrompido mantém a sua frase.
 
-Com a sidebar recolhida, a coluna estreita é a mesma em qualquer aba: as personas que estão vivas vêm primeiro, cada uma com a
-imagem em círculo, ou o ◇, e a mesma marca de estado, e depois as Journeys, como antes. Uma persona está ali nas mesmas condições em que está
-em Activity, e a aberta permanece; uma persona sem nada a reportar fica só na aba Personas. Um clique abre a persona e o clique
+Com a sidebar recolhida, a coluna estreita é a mesma em qualquer aba: as personas que estão vivas, cada uma com a
+imagem em círculo, ou o ◇, e a mesma marca de estado, e as Journeys, numa lista só. As Journeys que você fixou vêm primeiro, na sua ordem; as
+outras seguem pela última mensagem enviada, a uma persona ou a uma Journey, a mais recente primeiro, e o que você nunca trabalhou fica por último. Criar ou
+alterar uma persona ou uma Journey não a move, nem o estado dela, que só a marca conta. Uma persona está ali nas mesmas condições em que está
+em Activity, e a aberta permanece, só marcada; uma persona sem nada a reportar fica só na aba Personas. Um clique abre a persona e o clique
 direito, o menu dela.
 
 ## Como levo uma conversa para uma Journey?

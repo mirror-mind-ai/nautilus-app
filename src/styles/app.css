@@ -1517,6 +1517,16 @@ body.is-moving-journey * {
   padding-bottom: 6px;
 }
 
+/* CR432: collapsed, the tiles sit in the Journeys' own column, each at the place `order` gives it; the rail's box
+   (its rule, its height, its scroll) dissolves so the one list scrolls as a whole. */
+.persona-rail.is-inline {
+  display: contents;
+}
+
+.persona-rail.is-inline .persona-rail-tile {
+  align-self: center;
+}
+
 .persona-rail-tile {
   align-items: center;
   background: transparent;

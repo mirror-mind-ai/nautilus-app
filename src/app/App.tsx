@@ -702,7 +702,7 @@ import { ActiveJourneyHeading } from "./ActiveJourneyHeading";
 import { JourneyAgentStatusIndicator } from "./JourneyAgentStatusIndicator";
 import { JourneyActivityList } from "./JourneyActivityList";
 import { ActivityConversationContextMenu } from "./ActivityConversationContextMenu";
-import { activityRowsShown, conversationActivityGroupOf, personasOnRail, type JourneyActivityConversationLine, type JourneyListSort } from "../domain/journeyActivity";
+import { activityRowsShown, conversationActivityGroupOf, orderRail, personasOnRail, type JourneyActivityConversationLine, type JourneyListSort } from "../domain/journeyActivity";
 import { conversationDeletionNotice, conversationDeletionPrompt, deletionMovesTheView } from "../domain/conversationDeletion";
 import { deriveJourneyActivityInputs, personaOutcomeSubjects, type ActivityPersona } from "./journeyActivityInputs";
 import {
@@ -8805,6 +8805,26 @@ export function App({ model }: AppProps) {
     state: "ready",
     personas: railKeys.flatMap((key) => personaListReading.personas.filter((persona) => personaSubjectKey(persona.id) === key)),
   };
+  // CR432: the collapsed rail is one column, the pinned Journeys first and then the last turn sent, whatever the kind.
+  const railOrder = sidebarCompact
+    ? orderRail([
+      ...visibleSidebarJourneys.map((journey) => {
+        const pinIndex = journeyPreferences.pinnedJourneyIds.indexOf(journey.id);
+        return {
+          key: journey.id,
+          name: journey.name,
+          ...(pinIndex >= 0 ? { pinIndex } : {}),
+          ...(lastWorkedAtByJourneyId[journey.id] ? { lastWorkedAt: lastWorkedAtByJourneyId[journey.id] } : {}),
+        };
+      }),
+      ...personaRailReading.personas.flatMap((persona) => {
+        const key = personaSubjectKey(persona.id);
+        return key ? [{ key, name: personaListLabel(persona), ...(lastWorkedAtByJourneyId[key] ? { lastWorkedAt: lastWorkedAtByJourneyId[key] } : {}) }] : [];
+      }),
+    ])
+    : [];
+  const railPlaceOf = (key: string | null | undefined) => (key ? Math.max(0, railOrder.indexOf(key)) : 0);
+  const railOrderOf = (personaId: string) => railPlaceOf(personaSubjectKey(personaId));
   // CR421: the tab's rows and its search follow the chosen order; the rail keeps Activity's (DS-006.US-3).
   const orderedPersonaListReading: PersonaListReading = {
     ...personaListReading,
@@ -9191,18 +9211,19 @@ export function App({ model }: AppProps) {
             {...(personaNotice ? { notice: personaNotice } : {})}
           />
         ) : null}
-        {personaRailShown ? (
-          <PersonaRail
-            reading={personaRailReading}
-            images={personaImages}
-            openPersonaId={selectedPersonaId ?? openPersonaId}
-            query=""
-            stateOf={personaStateOf}
-            onOpenPersona={selectPersonaConversation}
-            onPersonaMenu={openPersonaRowMenu}
-          />
-        ) : null}
         <div ref={journeyListRef} className={`journey-list ${journeyListOrder === "tree" ? "tree-mode" : "card-mode"} ${activityShown ? "is-replaced-by-activity" : ""} ${personasShown ? "is-replaced-by-personas" : ""} ${journeyCardsShown ? "is-replaced-by-list" : ""}`}>
+          {personaRailShown ? (
+            <PersonaRail
+              reading={personaRailReading}
+              images={personaImages}
+              openPersonaId={selectedPersonaId ?? openPersonaId}
+              query=""
+              stateOf={personaStateOf}
+              orderOf={railOrderOf}
+              onOpenPersona={selectPersonaConversation}
+              onPersonaMenu={openPersonaRowMenu}
+            />
+          ) : null}
           {visibleSidebarJourneys.length === 0 ? (
             <div className="journey-empty-state">
               {(() => {
@@ -9263,14 +9284,14 @@ export function App({ model }: AppProps) {
             const journeyCatalog = journeyCatalogState(conversationCatalogs, journey.id);
             return (
               <Fragment key={journey.id}>
-              {recentDividers[journey.id] ? (
+              {!sidebarCompact && recentDividers[journey.id] ? (
                 <div className="journey-list-divider" role="separator" aria-label={recentDividers[journey.id]}>
                   <span>{recentDividers[journey.id]}</span>
                 </div>
               ) : null}
               <div
                 className={`journey-item ${journeyListOrder === "tree" ? "tree-node" : "card-node"} ${journey.depth > 0 ? "is-nested" : "is-root"} accent-${visual.accent} ${appearance?.kind === "custom" ? "has-custom-appearance" : ""} ${journey.id === selectedJourney ? "selected" : ""} ${journey.pinned ? "is-pinned" : ""} ${conversationsExpanded ? "conversations-expanded" : ""} ${journeyDimmed ? "is-inactive" : ""} ${journeyDropClass(journey.id)} ${draggedJourneyId === journey.id ? "is-dragging" : ""}`}
-                style={{ "--journey-depth": journeyListOrder === "tree" ? journey.depth : 0 } as CSSProperties & Record<"--journey-depth", number>}
+                style={{ "--journey-depth": journeyListOrder === "tree" ? journey.depth : 0, ...(sidebarCompact ? { order: railPlaceOf(journey.id) } : {}) } as CSSProperties & Record<"--journey-depth", number>}
                 role="button"
                 tabIndex={0}
                 title={journeyItemTitle(journey, journeyStateDescription, homeDirectory)}

@@ -150,6 +150,7 @@ export function PersonaRail({
   openPersonaId,
   query,
   stateOf,
+  orderOf,
   onOpenPersona,
   onPersonaMenu,
 }: {
@@ -158,13 +159,15 @@ export function PersonaRail({
   openPersonaId?: string | null;
   query: string;
   stateOf?: (personaId: string) => PersonaSidebarState | undefined;
+  /** CR432: where the tile sits in the one column it shares with the Journeys' tiles; without it the rail is its own block. */
+  orderOf?: (personaId: string) => number;
   onOpenPersona: (personaId: string) => void;
   onPersonaMenu: (personaId: string, trigger: HTMLElement, x: number, y: number) => void;
 }) {
   const personas = filterPersonaList(reading.personas, query);
   if (personas.length === 0) return null;
   return (
-    <div className="persona-rail" aria-label="Personas">
+    <div className={`persona-rail${orderOf ? " is-inline" : ""}`} aria-label="Personas">
       {personas.map((persona) => {
         const label = personaListLabel(persona);
         const state = stateOf?.(persona.id);
@@ -182,6 +185,7 @@ export function PersonaRail({
             aria-current={isOpen ? "true" : undefined}
             aria-label={name}
             title={name}
+            {...(orderOf ? { style: { order: orderOf(persona.id) } } : {})}
             onClick={() => onOpenPersona(persona.id)}
             onContextMenu={(event) => {
               event.preventDefault();

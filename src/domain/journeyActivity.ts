@@ -110,6 +110,36 @@ export function personasOnRail(rows: readonly JourneyActivityInput[], openKey: s
   return groupJourneyActivity(kept).flatMap((group) => group.rows.map((row) => row.id));
 }
 
+/**
+ * CR432: the collapsed rail is one column of personas and Journeys. The pinned Journeys come first, in the person's
+ * pin order; the rest follow by the last turn sent, the latest first, and what was never worked comes last in the
+ * order it arrived. The state is told by the mark on each tile and moves nothing; creating or editing an item is not
+ * work and never reaches `lastWorkedAt`.
+ */
+export interface RailOrderItem {
+  key: string;
+  name: string;
+  /** Where the Journey sits among the pinned ones; absent when it is not pinned. */
+  pinIndex?: number;
+  lastWorkedAt?: string;
+}
+
+export function orderRail(items: readonly RailOrderItem[]): string[] {
+  const arrived = new Map(items.map((entry, index) => [entry.key, index]));
+  return [...items].sort((left, right) => {
+    if (left.pinIndex !== undefined || right.pinIndex !== undefined) {
+      if (left.pinIndex === undefined) return 1;
+      if (right.pinIndex === undefined) return -1;
+      return left.pinIndex - right.pinIndex;
+    }
+    const a = time(left.lastWorkedAt), b = time(right.lastWorkedAt);
+    if (Number.isNaN(a) && Number.isNaN(b)) return arrived.get(left.key)! - arrived.get(right.key)!;
+    if (Number.isNaN(a)) return 1;
+    if (Number.isNaN(b)) return -1;
+    return b - a || left.name.localeCompare(right.name);
+  }).map((entry) => entry.key);
+}
+
 /** A conversation's line reads its state as a row does; a queue belongs to the Journey, not to it. */
 export function conversationActivityGroupOf(line: JourneyActivityConversationLine): Exclude<JourneyActivityGroupId, "pinned" | "list"> {
   return statusGroupOf(line.status, line.answerSeen);
