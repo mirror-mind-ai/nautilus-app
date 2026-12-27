@@ -2,10 +2,10 @@
 
 # CR431: The App's Own Intelligence, a Model the App Calls for Itself
 
-**Status:** implemented 2026-12-27 on branch `cr-431-app-own-intelligence`; awaiting the Navigator's validation in a dev build
+**Status:** done 2026-12-27: validated by the Navigator in the dev build and merged into `main` as `f7fbdbaf` (`--no-ff`)
 **Difficulty (estimated):** large: a model setting of its own, a call path, the credit count and the privacy pages, before any first use
 **Driver:** Navigator
-**Delivery:** branch `cr-431-app-own-intelligence`, not merged
+**Delivery:** merged into `main` as `f7fbdbaf`; no release yet
 **Requested:** by the Navigator on 2026-12-27, deciding CR430: a short phrase of what a turn did, for the Activity list, is a need of the app's screen, and the Core should not grow to serve it.
 **Manual:** the page "What stays on my machine" (`docs/manual/guide/what-stays-on-my-machine.md`), the page on what the app and the Core do, the settings page, and their Portuguese pairs, in the same commit as the build; `docs/privacy.md` in the same commit.
 
