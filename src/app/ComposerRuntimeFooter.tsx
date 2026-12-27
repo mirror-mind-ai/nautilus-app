@@ -54,6 +54,13 @@ type ComposerRuntimeFooterProps = {
   contextMenuWrapRef?: Ref<HTMLDivElement>;
   /** A manual compaction is rewriting the session; the label says so instead of a number. */
   compacting?: boolean;
+  /**
+   * CR433: with the intent chosen when sending, nothing ahead of the turn is chosen here, so the
+   * label stops being a control and says what ran: the running turn, or the last one.
+   */
+  intentChoiceForm?: "composer" | "send";
+  /** CR433: the last turn of this conversation, by its intent when it was sent with one. */
+  lastTurn?: { intentLabel?: string; modelName: string };
 };
 
 export type FinishingPhasePresentation = {
@@ -128,7 +135,10 @@ export function ComposerRuntimeFooter({
   contextMenuWrapRef,
   compacting = false,
   usageLimits,
+  intentChoiceForm = "composer",
+  lastTurn,
 }: ComposerRuntimeFooterProps) {
+  const chosenWhenSending = intentChoiceForm === "send";
   const reading = projectContextReading({
     state: contextState,
     tokens: contextUsage?.tokens ?? null,
@@ -189,10 +199,10 @@ export function ComposerRuntimeFooter({
             {initializingContext ? "Initializing…" : "Initialize Pi context"}
           </button>
         ) : null}
-        <span className="composer-runtime-separator" aria-hidden="true">·</span>
+        {!chosenWhenSending || liveRunProviderModel || lastTurn ? <span className="composer-runtime-separator" aria-hidden="true">·</span> : null}
         {/* CR103: the running turn is named first, because while work is alive it is the fact the
             Navigator needs; the selection that has not taken effect yet follows it. */}
-        {nextTurnScoped && liveRunProviderModel ? (
+        {(nextTurnScoped || chosenWhenSending) && liveRunProviderModel ? (
           <>
             <span
               className="composer-provider-model-scope"
@@ -202,10 +212,27 @@ export function ComposerRuntimeFooter({
               {" "}
               {liveRunModelDisplayName ?? liveRunProviderModel}
             </span>
-            <span className="composer-runtime-separator" aria-hidden="true">·</span>
+            {chosenWhenSending ? null : <span className="composer-runtime-separator" aria-hidden="true">·</span>}
           </>
         ) : null}
-        {onSelectProviderModel ? (
+        {chosenWhenSending ? (
+          !liveRunProviderModel && lastTurn ? (
+            <span
+              className="composer-provider-model-scope composer-last-turn"
+              title={lastTurn.intentLabel ? `The last turn ran with ${lastTurn.intentLabel} on ${lastTurn.modelName}.` : `The last turn ran on ${lastTurn.modelName}.`}
+            >
+              <span className="composer-model-turn-label">Last turn:</span>
+              {" "}
+              {lastTurn.intentLabel ? (
+                <>
+                  <span className="composer-model-intent-label">{lastTurn.intentLabel}</span>
+                  {" "}
+                  <span className="composer-model-identity">with {lastTurn.modelName}</span>
+                </>
+              ) : lastTurn.modelName}
+            </span>
+          ) : null
+        ) : onSelectProviderModel ? (
           <div className="model-intent-menu-wrap" ref={menuWrapRef}>
             <button
               type="button"

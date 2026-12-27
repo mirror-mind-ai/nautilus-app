@@ -7574,6 +7574,161 @@ dd {
   z-index: 40;
 }
 
+/* CR433: the list a send opens grows out of the send button, its right edge on the button's, and is
+   as compact as one line per intent allows. */
+.send-intent-anchor {
+  display: inline-flex;
+  position: relative;
+}
+
+.send-intent-list {
+  border-color: rgba(var(--ui-accent-rgb), 0.45);
+  border-radius: 10px 10px 4px 10px;
+  bottom: calc(100% + 4px);
+  left: auto;
+  min-width: 0;
+  padding: 4px;
+  right: 0;
+  width: max-content;
+}
+
+.model-intent-menu-item.send-intent-item {
+  display: block;
+  font-size: 0.8rem;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 5px 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.send-intent-name {
+  font-weight: 560;
+}
+
+.send-intent-model {
+  color: var(--text-muted);
+}
+
+/* The Navigator, 2026-12-27: where the model in force sits among its intent's, and a press to change it. */
+.send-intent-models {
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  margin-left: 4px;
+  padding: 1px 4px;
+}
+
+.send-intent-models:hover {
+  background: rgba(var(--ui-accent-rgb), 0.14);
+}
+
+/* The light themes: the surface of the usage details panel, which already reads well there, for the
+   intent menu and for the list a send opens, both of which kept the dark one. */
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu) {
+  background: var(--light-surface, #ffffff);
+  border-color: var(--p-line, #e4e7ec);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  color: var(--p-text, #1f2937);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu-item:hover:not(:disabled)) {
+  background: var(--p-hover, #f0f2f5);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu-item.selected) {
+  background: color-mix(in srgb, var(--light-accent) 10%, transparent);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-binding, .model-intent-use, .send-intent-model, .send-intent-models, .model-intent-menu-current, .model-intent-menu-empty) {
+  color: var(--p-muted, #667085);
+}
+
+/* The names, lines and models state their colour and font, so nothing from the footer's own
+   rules (a pale text, a monospace face) reaches into the menu. */
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu, .model-intent-menu *) {
+  font-family: inherit;
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu-label, .send-intent-name, .model-intent-menu-item) {
+  color: var(--p-text, #1f2937);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu-provider) {
+  border-color: var(--light-border, #d0d5dd);
+  color: var(--p-muted, #667085);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu-provider:hover:not(:disabled)) {
+  background: var(--p-hover, #f0f2f5);
+  color: var(--p-text, #1f2937);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu-provider.selected) {
+  background: color-mix(in srgb, var(--light-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--light-accent) 55%, transparent);
+  color: var(--p-text, #1f2937);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu-separator) {
+  background: var(--p-line, #e4e7ec);
+}
+
+.app-shell:is(
+  [data-application-theme="daylight"],
+  [data-application-theme="mist"],
+  [data-application-theme="parchment"]
+) :where(.model-intent-menu-current) {
+  border-bottom-color: var(--p-line, #e4e7ec);
+}
+
+.model-intent-menu-item:focus-visible {
+  outline: 2px solid rgba(var(--ui-accent-rgb), 0.6);
+  outline-offset: -2px;
+}
+
 .model-intent-menu-item {
   background: transparent;
   border: 0;
@@ -9712,7 +9867,7 @@ dd {
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) :where(button:not(.secondary-button, .settings-button, .icon-button, .menu-button, .theme-choice, .persona-sidebar-row, .persona-sidebar-retry, .persona-sidebar-create, .persona-sidebar-more, .persona-screen-delete, .journey-documentation-toggle, .journey-documentation-select, .journey-documentation-root, .journey-documentation-folder-entry, .agentic-field-nav-button, .agentic-field-path, .journey-tree-toggle, .journey-menu button, .journey-tree-context-menu button, .journey-item-context-menu button, .artifact-context-menu button, .settings-tab-list button, .agentic-map-territory button, .message-copy-action, .focused-conversation-entry, .focused-conversation-create, .focused-conversation-more, .active-journey-folder-path, .focused-conversation-kind-filter, .focused-conversation-hidden-toggle, .focused-conversation-reveal, .persona-rail-tile, .focused-conversation-reveal-all, .settings-sound-toggle, .settings-tone-choice, .speech-name-link, .journey-memory-link, .journey-memory-segment, .journey-memory-title, .journey-memory-detail-close, .carry-dialog-option, .carry-origin-link, .persona-choice-chip-open, .persona-choice-clear, .persona-mention-pill)) {
+) :where(button:not(.secondary-button, .settings-button, .icon-button, .menu-button, .theme-choice, .persona-sidebar-row, .persona-sidebar-retry, .persona-sidebar-create, .persona-sidebar-more, .persona-screen-delete, .journey-documentation-toggle, .journey-documentation-select, .journey-documentation-root, .journey-documentation-folder-entry, .agentic-field-nav-button, .agentic-field-path, .journey-tree-toggle, .journey-menu button, .journey-tree-context-menu button, .journey-item-context-menu button, .artifact-context-menu button, .settings-tab-list button, .agentic-map-territory button, .message-copy-action, .focused-conversation-entry, .focused-conversation-create, .focused-conversation-more, .active-journey-folder-path, .focused-conversation-kind-filter, .focused-conversation-hidden-toggle, .focused-conversation-reveal, .persona-rail-tile, .focused-conversation-reveal-all, .settings-sound-toggle, .settings-tone-choice, .speech-name-link, .journey-memory-link, .journey-memory-segment, .journey-memory-title, .journey-memory-detail-close, .carry-dialog-option, .carry-origin-link, .persona-choice-chip-open, .persona-choice-clear, .persona-mention-pill, .model-intent-menu-item, .model-intent-menu-provider)) {
   /* White ink belongs to a filled button. A transparent text button that opts out of the fill
      must opt out here too, or it is painted white on a white surface — which is exactly how the
      CR105 territory names disappeared on Daylight while their counts stayed readable.
