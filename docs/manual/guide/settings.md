@@ -21,6 +21,9 @@ covers:
   - docs/releases/v0.4.0-alpha.29.md
   - docs/releases/v0.4.0-alpha.36.md
   - docs/releases/v0.4.0-alpha.38.md
+  - src/app/SendIntentList.tsx
+  - src/domain/sendIntentChoice.ts
+  - src/app/ComposerRuntimeFooter.tsx
 ---
 
 <!-- Claims that rest on a document alone: that the temporary recording file is deleted after each attempt
@@ -101,3 +104,18 @@ its desk keeps one of its projects in progress; **Memory**, which says it is com
 
 Turn it on or off in Settings, on the **Chambers** tab. It starts off: with it off, every Journey and every persona shows its
 conversation alone.
+
+## Can I choose the model's intent each time I send, instead of below the composer?
+
+Yes. Your Model Intents, the named configurations you keep in Settings on the **Agent** tab, are chosen below the composer by
+default: the intent shown there belongs to the conversation, and every message uses it until you change it. Under **Choose the
+intent** on the same tab you can pick **When sending** instead.
+
+Then the send button and Enter open the list of your intents, with the line saying when to use each and the model it runs. The
+list opens on the intent of the last turn; the arrow keys move through it, Enter sends the message with the intent under the
+cursor, and Esc closes it without sending, leaving the message in the composer. The choice runs that message only and is not
+kept as the conversation's. With no intents the message goes as it always did, and with one it goes straight with that one. A
+correction to a turn that is running and a message waiting in a queue never open the list.
+
+Below the composer the label no longer opens a menu: it says **Current turn** and the model while a turn runs, and **Last
+turn** with the intent and model after it. After the app restarts it can name only the model the last turn ran on.

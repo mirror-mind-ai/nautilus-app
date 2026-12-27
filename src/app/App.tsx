@@ -730,6 +730,8 @@ import {
   loadUsageLimitsDisplay,
   saveUsageLimitsDisplay,
   loadConversationWidth,
+  loadIntentChoiceForm,
+  saveIntentChoiceForm,
   saveConversationWidth,
   savePromptCacheNotices,
 } from "./sidebarPresentationStorage";
@@ -757,6 +759,17 @@ import { ModelIntentsPanel } from "./ModelIntentsPanel";
 import { ModelIntentMenu } from "./ModelIntentMenu";
 import { loadModelIntents, saveModelIntents } from "./modelIntentsStorage";
 import { createEmptyModelIntents, matchModelIntent, type ModelIntent, type ModelIntentBinding, type ModelIntents } from "../domain/modelIntents";
+import {
+  firstSendIntentIndex,
+  INTENT_CHOICE_FORMS,
+  parseIntentChoiceForm,
+  sendIntentChoices,
+  sendIntentRoute,
+  type IntentChoiceForm,
+  type LastTurnIntent,
+  type TurnIntent,
+} from "../domain/sendIntentChoice";
+import { SendIntentList } from "./SendIntentList";
 import { SelfUpdatePanel } from "./SelfUpdatePanel";
 import { SelfUpdateNotification } from "./SelfUpdateNotification";
 import { SettlementAbandonmentNotice } from "./SettlementAbandonmentNotice";
@@ -1234,6 +1247,10 @@ export function App({ model }: AppProps) {
   const [modelIntentsMessage, setModelIntentsMessage] = useState<string>();
   const [modelIntentsError, setModelIntentsError] = useState(false);
   const [modelIntentMenuOpen, setModelIntentMenuOpen] = useState(false);
+  // CR433: the list a send opens when the intent is chosen at sending, and what each conversation's
+  // last turn ran with, by conversation id, for the label and for where the list opens.
+  const [sendIntentListOpen, setSendIntentListOpen] = useState(false);
+  const [lastTurnIntents, setLastTurnIntents] = useState<Record<string, LastTurnIntent>>({});
   const modelIntentMenuRef = useRef<HTMLDivElement | null>(null);
   // CR080: manual compaction from the context label. The conversations compacting are occupancy;
   // the epoch forces the context reading to run again once the session was rewritten. CR308: one
@@ -1358,6 +1375,7 @@ export function App({ model }: AppProps) {
   const [usageLimitsDisplay, setUsageLimitsDisplay] = useState<UsageLimitsDisplay>("none");
   // How wide the conversation's column is: Reading until the person chooses another (CR374).
   const [conversationWidth, setConversationWidth] = useState<ConversationWidth>("reading");
+  const [intentChoiceForm, setIntentChoiceForm] = useState<IntentChoiceForm>("composer");
   useEffect(() => {
     setSidebarView(loadSidebarView(presentationChannel));
     setJourneysLayout(loadJourneysLayout(presentationChannel));
@@ -1367,7 +1385,12 @@ export function App({ model }: AppProps) {
     setPromptCacheNotices(loadPromptCacheNotices(presentationChannel));
     setUsageLimitsDisplay(loadUsageLimitsDisplay(presentationChannel));
     setConversationWidth(loadConversationWidth(presentationChannel));
+    setIntentChoiceForm(loadIntentChoiceForm(presentationChannel));
   }, [presentationChannel]);
+  const chooseIntentChoiceForm = (form: IntentChoiceForm) => {
+    setIntentChoiceForm(form);
+    saveIntentChoiceForm(presentationChannel, form);
+  };
   const chooseConversationWidth = (width: ConversationWidth) => {
     setConversationWidth(width);
     saveConversationWidth(presentationChannel, width);
@@ -2318,6 +2341,15 @@ export function App({ model }: AppProps) {
     () => ambiguousBareModelNames(piModelCatalog.map(({ provider, model }) => ({ provider, model }))),
     [piModelCatalog],
   );
+  // CR433: the list belongs to the message on screen; another conversation closes it unsent.
+  useEffect(() => { setSendIntentListOpen(false); }, [selectedJourney, selectedThreadId]);
+  const selectedLastTurn = lastTurnIntentOf(conversation);
+  const selectedLastTurnLabel = selectedLastTurn?.providerModel
+    ? (() => {
+        const label = modelIntents.intents.find((intent) => intent.id === selectedLastTurn.intentId)?.label;
+        return { modelName: modelDisplayName(selectedLastTurn.providerModel, ambiguousModelNames), ...(label ? { intentLabel: label } : {}) };
+      })()
+    : undefined;
   // Safe test mode is the one case where the provider is the mode rather than a vendor, so
   // `safe-test/cat` keeps its qualifier instead of reading as a model called `cat`.
   const selectedModelDisplayName = effectiveProviderConfig.safeTestMode
@@ -4450,7 +4482,48 @@ export function App({ model }: AppProps) {
       releaseCompactionQueue(selectedQueueKey);
       return;
     }
-    void generatePacket("live");
+    sendOrAskForIntent();
+  }
+
+  /**
+   * CR433: with the intent chosen when sending, a send opens the list when there are two intents or
+   * more, goes straight with the only one, and goes as it always did with none. A queued message and
+   * a correction to a running turn never reach this.
+   */
+  function sendOrAskForIntent() {
+    const route = sendIntentRoute({
+      form: intentChoiceForm,
+      steering: false,
+      queued: false,
+      empty: !draftRef.current.trim() && pendingFileAttachments.length === 0,
+    }, modelIntents, piModelCatalog);
+    if (route.kind === "ask") {
+      setModelIntentMenuOpen(false);
+      setSendIntentListOpen(true);
+    } else if (route.kind === "straight") {
+      void generatePacket("live", undefined, { intent: route.intent, binding: route.binding });
+    } else {
+      void generatePacket("live");
+    }
+  }
+
+  // CR433: the choice runs this message only. Nothing is written, so it is not the next one's default.
+  function sendWithIntent(choice: TurnIntent) {
+    setSendIntentListOpen(false);
+    composerInputRef.current?.focus();
+    void generatePacket("live", undefined, choice);
+  }
+
+  // CR433: Esc or a click outside sends nothing; the message stays and the focus returns to it.
+  function closeSendIntentList() {
+    setSendIntentListOpen(false);
+    composerInputRef.current?.focus();
+  }
+
+  /** CR433: what the last turn of a conversation ran with; after a restart, only the model it measured. */
+  function lastTurnIntentOf(current: typeof conversation): LastTurnIntent | undefined {
+    return lastTurnIntents[current.id]
+      ?? (current.authoritativeContextStats ? { providerModel: current.authoritativeContextStats.providerModel } : undefined);
   }
 
   function returnQueueToComposer() {
@@ -4786,17 +4859,22 @@ export function App({ model }: AppProps) {
     });
   }
 
-  async function generatePacket(mode: "mock" | "live", queued?: { key: string; content: string }) {
+  async function generatePacket(mode: "mock" | "live", queued?: { key: string; content: string }, turnIntent?: TurnIntent) {
     // CR313: the draft stays in the composer and no run is reserved until the awaits below have
     // finished, so a second Enter in that stretch read the same draft through the same open guards and
     // started the message twice. The gate is freed when the run is reserved, which the guard on
     // `runStartReservationRef` covers from there, and when the send ends by any other road.
     const leaveGate = sendAdmissionGate.enter();
     if (!leaveGate) return;
-    try { await startPacket(mode, queued, leaveGate); } finally { leaveGate(); }
+    try { await startPacket(mode, queued, leaveGate, turnIntent); } finally { leaveGate(); }
   }
 
-  async function startPacket(mode: "mock" | "live", queued: { key: string; content: string } | undefined, leaveGate: () => void) {
+  async function startPacket(mode: "mock" | "live", queued: { key: string; content: string } | undefined, leaveGate: () => void, turnIntent?: TurnIntent) {
+    // CR433: an intent chosen when sending runs this turn only; nothing of the conversation's choice is written.
+    const turnAgentProfile = turnIntent
+      ? { ...effectiveAgentProfile, model: turnIntent.binding.model, thinkingLevel: turnIntent.binding.thinkingLevel }
+      : effectiveAgentProfile;
+    const turnProviderConfig = turnIntent ? projectAgentProfile(providerConfig, turnAgentProfile) : effectiveProviderConfig;
     const content = (queued?.content ?? draftRef.current).trim();
     // CR259: a queue that cannot become a turn stops waiting and says why, rather than retrying.
     const holdQueuedTurn = (reason: string) => {
@@ -4846,7 +4924,7 @@ export function App({ model }: AppProps) {
         holdQueuedTurn(message);
         return;
       }
-      const modelRejection = unavailableModelReason(piModelCatalog, effectiveAgentProfile.model);
+      const modelRejection = unavailableModelReason(piModelCatalog, turnAgentProfile.model);
       if (modelRejection) {
         const message = `Live invocation stopped: ${modelRejection}`;
         setUnsentDraftNotices((current) => recordUnsentDraft(current, selectedJourney, message));
@@ -4963,7 +5041,7 @@ export function App({ model }: AppProps) {
     const provider: AgentStreamProvider = mode === "mock"
       ? mockPiAgentStream
       : (packet) => runAuthority
-        ? livePiAgentStream(packet, effectiveProviderConfig, runAuthority, undefined, turnChoice)
+        ? livePiAgentStream(packet, turnProviderConfig, runAuthority, undefined, turnChoice)
         : missingRunAuthorityStream();
     const ownerJourneyId = baseConversation.journeyId;
     const ownerWorkspace = journeyWorkspace(ownerJourneyId, baseConversation.liveIdentity.harnessConversationId);
@@ -4972,7 +5050,7 @@ export function App({ model }: AppProps) {
       setPiContextState(hasMatchingContextStats(
         baseConversation.authoritativeContextStats,
         baseConversation.liveIdentity,
-        providerModelLabel(effectiveProviderConfig),
+        providerModelLabel(turnProviderConfig),
       ) ? "updating" : "waiting");
     }
     runStartReservationRef.current = runtimeIdentity;
@@ -4997,9 +5075,15 @@ export function App({ model }: AppProps) {
       identity: runtimeIdentity,
       run,
       assistantMessageId: assistantMessage.id,
-      providerModel: providerModelLabel(effectiveProviderConfig),
+      providerModel: providerModelLabel(turnProviderConfig),
       conversationSnapshot: stagedConversation,
     });
+    if (mode === "live") {
+      // CR433: what the label says once the turn is over, and where the list opens next time.
+      const ranIntent = turnIntent?.intent ?? matchModelIntent(modelIntents, { model: turnAgentProfile.model, thinkingLevel: turnAgentProfile.thinkingLevel })?.intent;
+      const lastTurn = { providerModel: providerModelLabel(turnProviderConfig), ...(ranIntent ? { intentId: ranIntent.id } : {}) };
+      setLastTurnIntents((current) => ({ ...current, [baseConversation.id]: lastTurn }));
+    }
     if (selectedJourneyRef.current === ownerJourneyId) {
       chatAutoFollowRef.current = nextConversationAutoFollow(
         chatAutoFollowRef.current,
@@ -5049,7 +5133,7 @@ export function App({ model }: AppProps) {
     let promptCacheUsagePending = true;
     const promptCachePreviousCallAt = lastModelCallAtOf(baseConversation.messages);
     const promptCacheConversationId = baseConversation.id;
-    const turnModelProvider = effectiveAgentProfile.model.provider;
+    const turnModelProvider = turnAgentProfile.model.provider;
     let rawLiveOutput = "";
     let runReachedAgent = false;
     let workActivityRecorded = false;
@@ -5164,13 +5248,13 @@ export function App({ model }: AppProps) {
             const sameAuthority = currentStats
               && currentStats.piSessionId === currentConversation.liveIdentity.piSessionId
               && currentStats.generation === currentConversation.liveIdentity.generation
-              && currentStats.providerModel === providerModelLabel(effectiveProviderConfig);
+              && currentStats.providerModel === providerModelLabel(turnProviderConfig);
             return {
               ...currentConversation,
               authoritativeContextStats: {
                 piSessionId: currentConversation.liveIdentity.piSessionId,
                 generation: currentConversation.liveIdentity.generation,
-                providerModel: providerModelLabel(effectiveProviderConfig),
+                providerModel: providerModelLabel(turnProviderConfig),
                 capturedAt: new Date().toISOString(),
                 usage: mergeRuntimeContextUsage(sameAuthority ? currentStats.usage : undefined, event.usage),
               },
@@ -10426,6 +10510,17 @@ export function App({ model }: AppProps) {
                 onChoose={chooseMention}
               />
             ) : null}
+            {sendIntentListOpen ? (() => {
+              const choices = sendIntentChoices(modelIntents, piModelCatalog);
+              return (
+                <SendIntentList
+                  choices={choices}
+                  initialIndex={firstSendIntentIndex(choices, lastTurnIntentOf(conversation))}
+                  onChoose={sendWithIntent}
+                  onClose={closeSendIntentList}
+                />
+              );
+            })() : null}
             <ComposerDraftInput
               handleRef={composerDraftHandleRef}
               textareaRef={composerInputRef}
@@ -10444,7 +10539,7 @@ export function App({ model }: AppProps) {
                 } else if (queueTakesDraft || selectedQueue?.state === "held") {
                   submitComposerMessage();
                 } else if (shouldSubmitJourneyDraft(event, navigationPresentation, selectedInvocationAdmissionBlocked)) {
-                  void generatePacket("live");
+                  sendOrAskForIntent();
                 }
               }}
               placeholder={selectedCanSteer
@@ -10474,6 +10569,8 @@ export function App({ model }: AppProps) {
                   ? modelDisplayName(liveRunProviderModel, ambiguousModelNames)
                   : undefined}
                 activeIntentLabel={activeModelIntent?.intent.label}
+                intentChoiceForm={intentChoiceForm}
+                {...(selectedLastTurnLabel ? { lastTurn: selectedLastTurnLabel } : {})}
                 providerModelMenuOpen={modelIntentMenuOpen}
                 menuWrapRef={modelIntentMenuRef}
                 compacting={compactionInFlight}
@@ -11221,6 +11318,22 @@ export function App({ model }: AppProps) {
                   error={modelIntentsError}
                   onChange={(next) => { void persistModelIntents(next); }}
                 />
+                {/* CR433: where the intent is chosen, a choice of form and not an on/off. */}
+                <section className="settings-section" aria-label="Choose the intent">
+                  <h3>Choose the intent</h3>
+                  <label className="provider-field">
+                    Choose the intent
+                    <select value={intentChoiceForm} onChange={(event) => chooseIntentChoiceForm(parseIntentChoiceForm(event.target.value) ?? "composer")}>
+                      {INTENT_CHOICE_FORMS.map((form) => <option key={form.id} value={form.id}>{form.label}</option>)}
+                    </select>
+                  </label>
+                  <p className="provider-note">
+                    Below the composer, the intent shown there is the conversation's and every message uses it. When sending, the send
+                    button and Enter open the list of intents, and the one chosen runs that message only: the arrows move through the
+                    list, Enter sends and Esc closes it without sending. With one intent the message goes straight with it, and a
+                    correction to a running turn or a message waiting in a queue never asks.
+                  </p>
+                </section>
                 {agentSettingsMessage ? <p className={agentSettingsState === "error" ? "settings-error" : "provider-note"} role={agentSettingsState === "error" ? "alert" : "status"}>{agentSettingsMessage}</p> : null}
               </div>
             ) : null}

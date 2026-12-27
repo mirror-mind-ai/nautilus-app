@@ -43,7 +43,8 @@ describe("CV-015.DS-007.US-1: the app's wiring", () => {
   });
 
   it("sends the persona the turn names, and holds waiting messages whose persona is gone", () => {
-    expect(appSource).toContain("livePiAgentStream(packet, effectiveProviderConfig, runAuthority, undefined, turnChoice)");
+    // CR433: on the turn's profile, the conversation's unless an intent was chosen when sending.
+    expect(appSource).toContain("livePiAgentStream(packet, turnProviderConfig, runAuthority, undefined, turnChoice)");
     expect(appSource).toContain("is no longer a persona. Choose who answers, then send again.");
     expect(appSource).toContain("dropQueuePersona(holdQueue(current, queued.key, reason), queued.key)");
   });

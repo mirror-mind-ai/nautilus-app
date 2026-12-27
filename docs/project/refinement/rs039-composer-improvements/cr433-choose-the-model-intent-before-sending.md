@@ -2,10 +2,10 @@
 
 # CR433: Choose the Model Intent Before Sending
 
-**Status:** captured 2026-12-27; nothing built
+**Status:** implemented 2026-12-27 on branch `cr-433-choose-intent-before-sending`; awaiting the Navigator's validation in a dev build
 **Difficulty (estimated):** medium: a setting, a menu on the send button, and a send path that waits for a choice; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** none yet
+**Delivery:** branch `cr-433-choose-intent-before-sending`, not merged
 **Requested:** by the Navigator on 2026-12-27: a setting, off by default, that makes the send button open the list of Model Intents, so that choosing one sends the turn with it.
 **Manual:** `guide/settings.md` and its pair `pt-BR/guide/settings.md`, and the composer part of `guide/journeys-and-conversations.md` if it describes sending.
 
@@ -39,11 +39,25 @@ Today a turn is sent with the intent chosen beforehand (or the default one). A p
 - **No intents, or one:** the turn goes straight, with no list.
 - **A turn already running, or a slash command (CR412):** both go straight, with no list.
 - **Closing the list:** by Esc or a click outside, sends nothing and keeps the text. A choice made in the list holds for that send only and is not remembered as the default.
-- **The setting is a choice of form, not an on/off (open, raised by the Navigator):** the intent is chosen either below the composer, as today, or when sending. With the second, the label below the composer that names the intent and its model (`ComposerRuntimeFooter.tsx`, with `Current turn:` and `Next turn:` while a turn runs) has nothing ahead of the turn to choose. Whether it disappears or says what the last turn ran with is still to be decided.
+- **The setting is a choice of form, not an on/off (open, raised by the Navigator):** the intent is chosen either below the composer, as today, or when sending. With the second, the label below the composer that names the intent and its model (`ComposerRuntimeFooter.tsx`, with `Current turn:` and `Next turn:` while a turn runs) has nothing ahead of the turn to choose. The Navigator decided: it stays as information, `Current turn:` while a turn runs and `Last turn:` after it, and the list opens on the intent of the last turn.
 
 ## Acceptance
 
-To be written once the Navigator answers the Enter question. Tests first. At least: setting off, the send button behaves as before; setting on, the button opens the list and a choice sends exactly one turn with that intent; closing the list sends nothing and keeps the text; no intents, the behaviour is stated.
+Tests first, in `src/tests/cr433ChooseIntentWhenSending.test.tsx` (seen red before the code):
+
+- The setting reads two forms, `composer` and `send`, kept per machine under `mirror-desktop:intent-choice-form:v1` and `composer` when absent; Settings shows it as **Choose the intent** on the Agent tab.
+- Below the composer, the send is as it was. When sending, two intents or more open the list; none sends as today; one sends straight with it. A correction to a running turn, a queued message and an empty composer never ask.
+- The list names each intent with its `whenToUse` line and the binding it runs; an intent no provider can run is shown and skipped by the arrows, which wrap at the ends. It opens on the last turn's intent, then on an intent running the last turn's model, then on the first that can run. Esc closes it; the focus returns to the composer.
+- A choice made in the list reaches the send as the turn's binding (`startPacket` takes it as `turnIntent`, and every read of the profile inside it uses `turnAgentProfile` or `turnProviderConfig`); nothing is written to the conversation's choice.
+- With the second form, the footer label is no control: `Current turn:` while a turn runs, `Last turn: <intent> with <model>` after it, nothing before the first turn. Below the composer, it is unchanged.
+
+Three older guards that pinned `effectiveProviderConfig` and `effectiveAgentProfile` inside the send now pin the turn's names, with a note: the turn's profile is the conversation's unless an intent was chosen when sending.
+
+## Read While Building
+
+- CR412 (slash commands) is not built, so no message is a slash command yet; nothing here lets one through. When CR412 is built, it decides whether a command bypasses the list.
+- What the last turn ran with is kept in memory, by conversation. After a restart, the label and the list know only the model the last turn measured (`authoritativeContextStats.providerModel`), so the label names the model without the intent until the next turn.
+- The list is drawn with the classes of the intent menu, so it takes its themes.
 
 ## Falsifier
 
@@ -51,4 +65,5 @@ A turn is sent with no intent chosen while the setting is on, or the setting bei
 
 ## Not Done
 
-- Everything: nothing is built.
+- The Navigator's validation in a dev build. The agent has not seen the list drawn, the focus move into it, nor the arrows, Enter and Esc run in the app: they are read and tested on markup and source, not run.
+- The intent of the last turn is not kept across a restart.

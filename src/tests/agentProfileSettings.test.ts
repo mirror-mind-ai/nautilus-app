@@ -62,7 +62,9 @@ describe("persistent agent profile application boundary", () => {
     expect(appSource).toContain("projectAgentProfile(providerConfig, effectiveAgentProfile)");
     expect(appSource).toContain('agentSettingsState !== "ready"');
     // CV-015.DS-007.US-1: and the persona the turn names, when the person chose one.
-    expect(appSource).toContain("livePiAgentStream(packet, effectiveProviderConfig, runAuthority, undefined, turnChoice)");
+    // CR433: the send runs on the turn's profile, which is this one unless an intent was chosen when sending.
+    expect(appSource).toContain("livePiAgentStream(packet, turnProviderConfig, runAuthority, undefined, turnChoice)");
+    expect(appSource).toContain("const turnProviderConfig = turnIntent ? projectAgentProfile(providerConfig, turnAgentProfile) : effectiveProviderConfig;");
   });
 
   it("opens agent selection from the model link beside Send instead of global Settings", () => {

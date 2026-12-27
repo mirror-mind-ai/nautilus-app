@@ -11,6 +11,7 @@ import type { PersonaListSort } from "../domain/personaList";
 import { parseJourneyListSort, parseJourneysLayout, parseSidebarView, type JourneysLayout, type SidebarView } from "./sidebarView";
 import { parseUsageLimitsDisplay, type UsageLimitsDisplay } from "../domain/usageLimitsDisplay";
 import { parseConversationWidth, type ConversationWidth } from "../domain/conversationWidth";
+import { parseIntentChoiceForm, type IntentChoiceForm } from "../domain/sendIntentChoice";
 
 export type ApplicationLayout = "classic" | "compact";
 
@@ -22,6 +23,7 @@ const LAYOUT_KEY = "mirror-desktop:application-layout:v1";
 const PROMPT_CACHE_KEY = "mirror-desktop:prompt-cache-notices:v1";
 const USAGE_LIMITS_DISPLAY_KEY = "mirror-desktop:usage-limits-display:v1";
 const CONVERSATION_WIDTH_KEY = "mirror-desktop:conversation-width:v1";
+const INTENT_CHOICE_FORM_KEY = "mirror-desktop:intent-choice-form:v1";
 
 /**
  * CR365: the view the full sidebar shows. Activity until another is chosen: the choice the earlier
@@ -160,6 +162,23 @@ export function loadApplicationLayout(channel: string): ApplicationLayout {
 export function saveApplicationLayout(channel: string, layout: ApplicationLayout): void {
   try {
     window.localStorage.setItem(`${LAYOUT_KEY}:${channel}`, layout);
+  } catch {
+    // The choice in memory remains usable when persistence is unavailable.
+  }
+}
+
+// CR433: where the Model Intent is chosen, below the composer unless the person chose at sending.
+export function loadIntentChoiceForm(channel: string): IntentChoiceForm {
+  try {
+    return parseIntentChoiceForm(window.localStorage.getItem(`${INTENT_CHOICE_FORM_KEY}:${channel}`)) ?? "composer";
+  } catch {
+    return "composer";
+  }
+}
+
+export function saveIntentChoiceForm(channel: string, form: IntentChoiceForm): void {
+  try {
+    window.localStorage.setItem(`${INTENT_CHOICE_FORM_KEY}:${channel}`, form);
   } catch {
     // The choice in memory remains usable when persistence is unavailable.
   }

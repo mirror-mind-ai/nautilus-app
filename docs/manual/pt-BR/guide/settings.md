@@ -1,5 +1,5 @@
 ---
-source: 537ad7722f4d83f908447b7a914055a92dc20f2809b456432878aaf234bd12d9
+source: 7d447e52ebd65d3eead3b0f16216ba6a800bde9279ae6b797d299fc49667cad8
 ---
 
 [English](../../guide/settings.md) · Português
@@ -48,3 +48,12 @@ Uma Journey criada antes disso, ou em outro aparelho, pode não ter idioma guard
 Journeys e personas são para onde você vai; uma câmara é o que você vê lá, um conjunto de vistas que o app fez crescer ao lado da conversa. Existe uma, a **Field Chamber**. Numa Journey ela reúne **Field**, os arquivos da pasta dela; **Canvas**, o desenho que o agente dela mantém; **Memory**, o que o Mirror guardou dela; e **Briefing**, o texto que o agente lê a cada turno. Numa persona ela reúne **Desk**, os arquivos da mesa dela; **Journal**, o registro dela própria de por onde andou com você; **Canvas**, enquanto a mesa dela mantiver um dos projetos em andamento; **Memory**, que diz que vem em breve; e **Briefing**.
 
 Ligue ou desligue a câmara em Settings, na aba **Chambers**. Ela começa desligada: assim, cada Journey e cada persona mostra só a sua conversa.
+
+## Posso escolher a intenção do modelo a cada envio, em vez de embaixo do composer?
+
+Pode. Suas Model Intents, as configurações com nome que você guarda em Settings na aba **Agent**, são escolhidas embaixo do composer por padrão: a intenção mostrada ali é da conversa, e toda mensagem a usa até você trocar. Em **Choose the intent**, na mesma aba, você pode escolher **When sending** no lugar.
+
+Aí o botão de enviar e o Enter abrem a lista das suas intenções, com a linha que diz quando usar cada uma e o modelo que ela roda. A lista abre na intenção do último turno; as setas percorrem a lista, o Enter envia a mensagem com a intenção sob o cursor, e o Esc fecha sem enviar, deixando a mensagem no composer. A escolha vale só para aquela mensagem e não fica guardada como a da conversa. Sem intenções a mensagem segue como sempre seguiu, e com uma só ela vai direto com essa. Uma correção para um turno em andamento e uma mensagem esperando numa fila nunca abrem a lista.
+
+Embaixo do composer o rótulo deixa de abrir um menu: ele diz **Current turn** e o modelo enquanto um turno roda, e **Last turn** com a intenção e o modelo depois. Depois que o app reinicia, ele só consegue dizer o modelo em que o último turno rodou.
+

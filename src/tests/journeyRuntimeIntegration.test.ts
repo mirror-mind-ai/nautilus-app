@@ -218,7 +218,8 @@ describe("Journey runtime integration guardrails", () => {
     expect(appSource).toContain("Message was not sent");
     expect(appSource).toContain("lastItem(streamWarnings)");
     expect(appSource).toContain("recordUnsentDraft(current, ownerJourneyId, message)");
-    expect(appSource).toContain("unavailableModelReason(piModelCatalog, effectiveAgentProfile.model)");
+    // CR433: the model checked is the one the turn runs, an intent chosen when sending included.
+    expect(appSource).toContain("unavailableModelReason(piModelCatalog, turnAgentProfile.model)");
     expect(appSource.indexOf("const modelRejection")).toBeLessThan(appSource.indexOf('type: "register"'));
     expect(appSource).toContain("disabled={unavailable}");
     expect(appSource).toContain("{describeEffectiveAgentProfile(effectiveAgentProfile)}");

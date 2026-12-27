@@ -7574,6 +7574,26 @@ dd {
   z-index: 40;
 }
 
+/* CR433: the list a send opens sits above the send button, at the composer's right edge. */
+.send-intent-list {
+  bottom: calc(100% + 6px);
+  left: auto;
+  right: 0;
+}
+
+.send-intent-list-heading {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  margin: 2px 9px 4px;
+  text-transform: uppercase;
+}
+
+.model-intent-menu-item:focus-visible {
+  outline: 2px solid rgba(var(--ui-accent-rgb), 0.6);
+  outline-offset: -2px;
+}
+
 .model-intent-menu-item {
   background: transparent;
   border: 0;
