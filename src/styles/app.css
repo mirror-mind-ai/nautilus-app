@@ -7574,19 +7574,40 @@ dd {
   z-index: 40;
 }
 
-/* CR433: the list a send opens sits above the send button, at the composer's right edge. */
-.send-intent-list {
-  bottom: calc(100% + 6px);
-  left: auto;
-  right: 0;
+/* CR433: the list a send opens grows out of the send button, its right edge on the button's, and is
+   as compact as one line per intent allows. */
+.send-intent-anchor {
+  display: inline-flex;
+  position: relative;
 }
 
-.send-intent-list-heading {
+.send-intent-list {
+  border-color: rgba(var(--ui-accent-rgb), 0.45);
+  border-radius: 10px 10px 4px 10px;
+  bottom: calc(100% + 4px);
+  left: auto;
+  min-width: 0;
+  padding: 4px;
+  right: 0;
+  width: max-content;
+}
+
+.model-intent-menu-item.send-intent-item {
+  display: block;
+  font-size: 0.8rem;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 5px 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.send-intent-name {
+  font-weight: 560;
+}
+
+.send-intent-model {
   color: var(--text-muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  margin: 2px 9px 4px;
-  text-transform: uppercase;
 }
 
 .model-intent-menu-item:focus-visible {

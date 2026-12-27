@@ -1,5 +1,5 @@
 ---
-source: 7d447e52ebd65d3eead3b0f16216ba6a800bde9279ae6b797d299fc49667cad8
+source: 58b0a7f45190fce36a809e5f965fab0be188ee59e37ba8041d455c8f9f350735
 ---
 
 [English](../../guide/settings.md) · Português
@@ -53,7 +53,7 @@ Ligue ou desligue a câmara em Settings, na aba **Chambers**. Ela começa deslig
 
 Pode. Suas Model Intents, as configurações com nome que você guarda em Settings na aba **Agent**, são escolhidas embaixo do composer por padrão: a intenção mostrada ali é da conversa, e toda mensagem a usa até você trocar. Em **Choose the intent**, na mesma aba, você pode escolher **When sending** no lugar.
 
-Aí o botão de enviar e o Enter abrem a lista das suas intenções, com a linha que diz quando usar cada uma e o modelo que ela roda. A lista abre na intenção do último turno; as setas percorrem a lista, o Enter envia a mensagem com a intenção sob o cursor, e o Esc fecha sem enviar, deixando a mensagem no composer. A escolha vale só para aquela mensagem e não fica guardada como a da conversa. Sem intenções a mensagem segue como sempre seguiu, e com uma só ela vai direto com essa. Uma correção para um turno em andamento e uma mensagem esperando numa fila nunca abrem a lista.
+Aí o botão de enviar e o Enter abrem a lista das suas intenções, logo acima do botão de enviar: uma linha para cada uma, o nome da intenção com o modelo que ela roda, e a linha que diz quando usá-la sob o ponteiro. A lista abre na intenção do último turno; as setas percorrem a lista, o Enter envia a mensagem com a intenção sob o cursor, e o Esc fecha sem enviar, deixando a mensagem no composer. A escolha vale só para aquela mensagem e não fica guardada como a da conversa. Sem intenções a mensagem segue como sempre seguiu, e com uma só ela vai direto com essa. Uma correção para um turno em andamento e uma mensagem esperando numa fila nunca abrem a lista.
 
 Embaixo do composer o rótulo deixa de abrir um menu: ele diz **Current turn** e o modelo enquanto um turno roda, e **Last turn** com a intenção e o modelo depois. Depois que o app reinicia, ele só consegue dizer o modelo em que o último turno rodou.
 

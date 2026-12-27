@@ -108,15 +108,32 @@ describe("CR433: moving through the list with the keyboard", () => {
 });
 
 describe("CR433: the list", () => {
-  const store = intents("deep", "quick");
+  const store = intents("deep", "gone", "quick");
   const html = renderToStaticMarkup(
-    <SendIntentList choices={sendIntentChoices(store, catalog)} initialIndex={1} onChoose={() => undefined} onClose={() => undefined} />,
+    <SendIntentList
+      choices={sendIntentChoices(store, catalog)}
+      initialIndex={2}
+      modelNameOf={(providerModel) => providerModel.slice(providerModel.indexOf("/") + 1)}
+      onChoose={() => undefined}
+      onClose={() => undefined}
+    />,
   );
 
-  it("names each intent with when to use it and the model it runs", () => {
-    expect(html).toContain("Send with");
-    expect(html).toContain("When quick");
-    expect(html).toContain("openrouter/quick · thinking medium");
+  it("is compact: each intent on one line, its name with the model it runs (the Navigator, 2026-12-27)", () => {
+    expect(html).toContain('<span class="send-intent-name">Quick</span> <span class="send-intent-model">with quick</span>');
+    const visible = html.replace(/ title="[^"]*"/g, "");
+    expect(visible).not.toContain("model-intent-use");
+    expect(visible).not.toContain("When quick");
+    expect(visible).not.toContain("thinking medium");
+    expect(html).not.toContain("Send with</p>");
+  });
+
+  it("keeps when to use an intent and its exact binding for the pointer", () => {
+    expect(html).toContain('title="When quick · openrouter/quick · thinking medium"');
+  });
+
+  it("says briefly that an intent cannot run", () => {
+    expect(html).toContain('<span class="send-intent-model">unavailable</span>');
   });
 
   it("marks where the cursor opens", () => {
@@ -128,6 +145,18 @@ describe("CR433: the list", () => {
     expect(source).toContain('event.key === "Escape"');
     expect(source).toContain('event.key === "ArrowDown"');
     expect(source).toContain('event.key === "ArrowUp"');
+  });
+
+  it("opens from the send button, as an extension of it, aligned to its right edge", () => {
+    const app = read("../app/App.tsx");
+    const anchor = app.indexOf('<span className="send-intent-anchor">');
+    expect(anchor).toBeGreaterThan(-1);
+    const button = app.indexOf('aria-label={sendButtonLabel}', anchor);
+    expect(app.slice(anchor, button)).toContain("<SendIntentList");
+    const css = read("../styles/app.css");
+    expect(css).toMatch(/\.send-intent-anchor \{[^}]*position: relative/);
+    expect(css).toMatch(/\.send-intent-list \{[^}]*right: 0/);
+    expect(css).toMatch(/\.send-intent-list \{[^}]*width: max-content/);
   });
 });
 

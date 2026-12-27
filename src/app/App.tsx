@@ -4499,7 +4499,8 @@ export function App({ model }: AppProps) {
     }, modelIntents, piModelCatalog);
     if (route.kind === "ask") {
       setModelIntentMenuOpen(false);
-      setSendIntentListOpen(true);
+      // A second press on the send button closes the list it opened.
+      setSendIntentListOpen((open) => !open);
     } else if (route.kind === "straight") {
       void generatePacket("live", undefined, { intent: route.intent, binding: route.binding });
     } else {
@@ -10510,17 +10511,6 @@ export function App({ model }: AppProps) {
                 onChoose={chooseMention}
               />
             ) : null}
-            {sendIntentListOpen ? (() => {
-              const choices = sendIntentChoices(modelIntents, piModelCatalog);
-              return (
-                <SendIntentList
-                  choices={choices}
-                  initialIndex={firstSendIntentIndex(choices, lastTurnIntentOf(conversation))}
-                  onChoose={sendWithIntent}
-                  onClose={closeSendIntentList}
-                />
-              );
-            })() : null}
             <ComposerDraftInput
               handleRef={composerDraftHandleRef}
               textareaRef={composerInputRef}
@@ -10672,18 +10662,33 @@ export function App({ model }: AppProps) {
                     ) : null}
                   </>
                 ) : (
-                  <button
-                    className="icon-button send-button"
-                    type="button"
-                    onClick={submitComposerMessage}
-                    disabled={queueTakesDraft
-                      ? draftBlank
-                      : (draftBlank && pendingFileAttachments.length === 0 && selectedQueue?.state !== "held") || selectedInvocationAdmissionBlocked || providerErrors.length > 0 || agentSettingsState !== "ready" || Boolean(fileAttachmentError) || fileAttachmentBusy}
-                    aria-label={sendButtonLabel}
-                    title={sendButtonLabel}
-                  >
-                    ↑
-                  </button>
+                  <span className="send-intent-anchor">
+                    {/* CR433: the list a send opens grows out of the send button, as its extension. */}
+                    {sendIntentListOpen ? (() => {
+                      const choices = sendIntentChoices(modelIntents, piModelCatalog);
+                      return (
+                        <SendIntentList
+                          choices={choices}
+                          initialIndex={firstSendIntentIndex(choices, lastTurnIntentOf(conversation))}
+                          modelNameOf={(providerModel) => modelDisplayName(providerModel, ambiguousModelNames)}
+                          onChoose={sendWithIntent}
+                          onClose={closeSendIntentList}
+                        />
+                      );
+                    })() : null}
+                    <button
+                      className="icon-button send-button"
+                      type="button"
+                      onClick={submitComposerMessage}
+                      disabled={queueTakesDraft
+                        ? draftBlank
+                        : (draftBlank && pendingFileAttachments.length === 0 && selectedQueue?.state !== "held") || selectedInvocationAdmissionBlocked || providerErrors.length > 0 || agentSettingsState !== "ready" || Boolean(fileAttachmentError) || fileAttachmentBusy}
+                      aria-label={sendButtonLabel}
+                      title={sendButtonLabel}
+                    >
+                      ↑
+                    </button>
+                  </span>
                 )}
               </div>
             </div>
