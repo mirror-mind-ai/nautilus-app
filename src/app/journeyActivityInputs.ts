@@ -6,6 +6,7 @@ import {
 } from "../domain/journeyActivity";
 import type { FlattenedJourney } from "../domain/journeyRegistry";
 import type { WorkedConversation } from "../domain/workedConversations";
+import { currentTurnPhrase, type TurnPhrases } from "../domain/turnPhrase";
 import {
   deriveJourneyAgentStatus,
   type JourneyFinishedAttentionState,
@@ -66,6 +67,8 @@ export function deriveJourneyActivityInputs(input: {
   conversationTitleOf: (journeyId: string, threadId: string) => string | undefined;
   /** CR301: the conversations a turn was sent in, as the preferences keep them. */
   workedConversations: readonly WorkedConversation[];
+  /** CR431: the phrases the app's own model wrote for each subject's last turn. */
+  turnPhrases?: TurnPhrases;
   /** The time the last day of worked conversations is counted back from. */
   nowMs: number;
 }): JourneyActivityInput[] {
@@ -154,6 +157,7 @@ export function deriveJourneyActivityInputs(input: {
     const lastTitle = latestWorked && (lastWorkedAt === undefined || Date.parse(latestWorked.lastWorkedAt) >= Date.parse(lastWorkedAt))
       ? titleOf(latestWorked.threadId) ?? latestWorked.title
       : undefined;
+    const lastPhrase = currentTurnPhrase(input.turnPhrases ?? {}, journey.id, lastWorkedAt);
     return {
       id: journey.id,
       name: journey.name,
@@ -167,6 +171,7 @@ export function deriveJourneyActivityInputs(input: {
       inside: owner ? { ...owner, title: input.conversationTitleOf(journey.id, owner.threadId) } : undefined,
       context: journey.context,
       ...(lastTitle ? { lastTitle } : {}),
+      ...(lastPhrase ? { lastPhrase } : {}),
       conversations,
       ...(journey.persona ? { persona: true as const } : {}),
     };

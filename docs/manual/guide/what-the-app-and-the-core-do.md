@@ -4,6 +4,7 @@ covers:
   - docs/architecture/app-architecture.md
   - mirror-host/pin.json
   - src-tauri/src/pi_install.rs
+  - src-tauri/src/app_intelligence.rs
   - docs/releases/v0.4.0-alpha.40.md
 ---
 
@@ -27,6 +28,9 @@ Three parts work together, and each owns something different.
 
 The app carries its own copy of the Mirror Core, pinned to a version (for the release this manual describes, a published
 preview), and installs its own Pi on your computer, so it needs neither of them installed separately.
+
+The models that answer your turns are called by Pi and the Core. The app calls a model by itself only for what its own screens
+need, such as the line Activity shows under a name: a small model of its own, chosen in Settings, through your OpenRouter key.
 
 How the Mirror Core works, and what it can do beyond the app, is documented by the Mirror project itself:
 <https://github.com/mirror-mind-ai/mirror>. This manual does not explain it.

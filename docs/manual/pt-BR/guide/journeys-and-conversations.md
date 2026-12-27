@@ -1,5 +1,5 @@
 ---
-source: 7fcee75ec3f328222d388bb72adb873dbc81720dc421a84dcb0c8d5f02fe4337
+source: da95c613db0e6ee68e4043eab7fa9bab831f5a3757116f0880e3ab1d5153768e
 ---
 
 [English](../../guide/journeys-and-conversations.md) · Português
@@ -27,8 +27,10 @@ Um turno que pertence à conversa própria da Journey mantém a marca na linha d
 ## No Activity, o que significam a forma do ícone e a linha sob o nome?
 
 O ícone de uma Journey é um quadrado arredondado, no Activity e na coluna recolhida. A linha sob o nome começa com uma pequena seta
-ondulada. Quando a linha não tem nada a fazer nem nada esperando, ela é o título da conversa em que o último turno foi enviado,
-quando o app o conhece, e senão onde a Journey está. Um turno que falhou ou foi interrompido mantém a sua frase.
+ondulada. Quando a linha não tem nada a fazer nem nada esperando, ela diz o que o último turno fez, em poucas palavras que o modelo
+próprio do app escreveu a partir da resposta final do agente, no idioma da Journey. Sem essa linha (sem chave do OpenRouter, com o
+ajuste desligado, ou com um turno mais novo ainda sem ela) é o título da conversa em que o último turno foi enviado, quando o app o
+conhece, e senão onde a Journey está. Um turno que falhou ou foi interrompido mantém a sua frase.
 
 ## Posso compactar uma conversa enquanto outra trabalha?
 

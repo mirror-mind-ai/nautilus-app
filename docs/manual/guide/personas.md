@@ -148,7 +148,8 @@ Personas tab and only those at work, or worked today, are in Activity.
 
 In Activity and in the collapsed column, a persona's tile is a circle and a Journey's a rounded square, so you tell them apart
 without reading. Under the name, a small person marks a persona's line, in italics, and a small wave arrow a Journey's. When the
-row has nothing to do and nothing waiting, that line is the title of the Conversation the last turn was sent in: bare while an
+row has nothing to do and nothing waiting, that line says what the last turn did, in a few words the app's own model wrote from
+the agent's final answer (Settings, **The app's own model**). Without them, it is the title of the Conversation the last turn was sent in: bare while an
 answer waits for you, and after **Done:** once the row is at rest. It names only a Conversation that is not the Journey's own, whose title
 the app does not keep: when the last turn was in the Journey's own Conversation, or the Conversation has no title, the line is what it was
 before, where the Journey sits or **Persona**. A turn that failed or was interrupted keeps its sentence.

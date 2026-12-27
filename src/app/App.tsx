@@ -184,6 +184,9 @@ import { PiInstallStep, type PiInstallView } from "./PiInstallStep";
 import { ProviderConnectStep } from "./ProviderConnectStep";
 import { CLAUDE_CODE, CLAUDE_CODE_NAME, ModelProvidersPanel, claudeConnection } from "./ModelProvidersPanel";
 import { OpenRouterKeyPanel } from "./OpenRouterKeyPanel";
+import { AppIntelligencePanel } from "./AppIntelligencePanel";
+import { loadAppIntelligenceSettings, requestTurnPhrase, saveAppIntelligenceSettings, type AppIntelligenceSettings } from "./appIntelligence";
+import { recordTurnPhrase, reduceFinalAnswer, type TurnPhrases } from "../domain/turnPhrase";
 import {
   declineOpenRouterKey, loadOpenRouterKeyStatus, removeOpenRouterKey, saveOpenRouterKey, testOpenRouterKey,
   type OpenRouterKeyStatus,
@@ -1276,6 +1279,8 @@ export function App({ model }: AppProps) {
   // CR301: the conversations a turn was sent in, so the Activity view keeps one being worked between
   // turns within reach. Navigation state like CR137's, saved with the Journey preferences.
   const [workedConversations, setWorkedConversations] = useState<readonly WorkedConversation[]>([]);
+  // CR431: the phrase the app's own model wrote for each subject's last turn, kept with the instant that turn was sent.
+  const [turnPhrases, setTurnPhrases] = useState<TurnPhrases>({});
   const [conversationSelection, dispatchConversationSelection] = useReducer(
     reduceConversationSelection,
     { kind: "journey_workspace", journeyId: "" } as ConversationSpaceSelection,
@@ -1488,6 +1493,16 @@ export function App({ model }: AppProps) {
   const [piDisconnecting, setPiDisconnecting] = useState<string>();
   // Slice 3c-2: the OpenRouter key for Mirror's context (decision 4); its status only, never the key.
   const [openRouterKey, setOpenRouterKey] = useState<OpenRouterKeyStatus>();
+  // CR431: the app's own model, read each time Mirror is shown.
+  const [appIntelligence, setAppIntelligence] = useState<AppIntelligenceSettings>();
+  const [appIntelligenceBusy, setAppIntelligenceBusy] = useState(false);
+  const [appIntelligenceMessage, setAppIntelligenceMessage] = useState<string>();
+  useEffect(() => {
+    if (settingsTab !== "mirror") return;
+    void loadAppIntelligenceSettings()
+      .then((settings) => { setAppIntelligence(settings); setAppIntelligenceMessage(undefined); })
+      .catch((error) => setAppIntelligenceMessage(error instanceof Error ? error.message : String(error)));
+  }, [settingsTab]);
   // Slice 4a: the last learning run, read each time Mirror (CR175; was Connections) is shown. No cleanup: the read
   // changes no dependency of this effect, so nothing re-runs it (the 3c defect's lesson).
   const [mirrorLearning, setMirrorLearning] = useState<MirrorLearningRun | null>(null);
@@ -3044,6 +3059,7 @@ export function App({ model }: AppProps) {
       setLastConversationSelection(sanitizedPreferences.lastConversationSelectionByJourneyId);
       setJourneyViewMemory(sanitizedPreferences.journeyViewById ?? EMPTY_JOURNEY_VIEW_MEMORY);
       setWorkedConversations(sanitizedPreferences.workedConversations ?? []);
+      setTurnPhrases(sanitizedPreferences.turnPhrases ?? {});
       setLastWorkedAtByJourneyId(sanitizedPreferences.lastWorkedAtByJourneyId);
       setApplicationTheme(sanitizedPreferences.applicationTheme);
       setVoiceLanguage(sanitizedPreferences.voiceLanguage);
@@ -3876,10 +3892,11 @@ export function App({ model }: AppProps) {
       collapsedJourneyIds: [...collapsedJourneyIds],
       hideInactiveJourneys,
       workedConversations: [...workedConversations],
+      ...(Object.keys(turnPhrases).length > 0 ? { turnPhrases } : {}),
       journeyLanguageById,
       ...(newJourneyLanguage ? { newJourneyLanguage } : {}),
     });
-  }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, journeyLanguageById, newJourneyLanguage, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, journeyViewMemory, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, chambers, collapsedJourneyIds, hideInactiveJourneys, workedConversations, registryLoaded, preferencesLoaded]);
+  }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, journeyLanguageById, newJourneyLanguage, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, journeyViewMemory, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, chambers, collapsedJourneyIds, hideInactiveJourneys, workedConversations, turnPhrases, registryLoaded, preferencesLoaded]);
 
   /**
    * CR202: the folder the selected Journey's next turn would run in. Re-read when the Journey
@@ -5035,6 +5052,9 @@ export function App({ model }: AppProps) {
     const preAgentProviderWarnings: string[] = [];
     const diagnostics: string[] = [];
     let streamedAssistantContent = "";
+    // CR431: the agent's final answer alone, what came after its last comment, for the phrase of the turn.
+    let finalAnswer = "";
+    let runAdmittedAt: string | undefined;
     let runConversation = stagedConversation;
     let runRuntimeProjection = initialRuntimeProjectionState;
 
@@ -5067,6 +5087,7 @@ export function App({ model }: AppProps) {
         if (mode === "live" && !workActivityRecorded && event.type === "run_status" && event.status === "starting") {
           workActivityRecorded = true;
           const admittedAt = new Date().toISOString();
+          runAdmittedAt = admittedAt;
           recordAdmittedJourneyActivity(ownerJourneyId, admittedAt);
           // CR301: a turn in a conversation that is not the Journey's own keeps it under the Journey's
           // row in the Activity view for a day. The conversation is the one this send was made in, which
@@ -5173,6 +5194,7 @@ export function App({ model }: AppProps) {
         }
         if (event.type === "message_delta" || event.type === "agent_comment_boundary") {
           streamedAssistantContent = reduceStreamedAssistantMessage(streamedAssistantContent, event);
+          finalAnswer = reduceFinalAnswer(finalAnswer, event);
           const transition = extractCertifiedModeTransition(streamedAssistantContent);
           updateRunConversation((currentConversation) => {
             const withMode = transition
@@ -5578,6 +5600,15 @@ export function App({ model }: AppProps) {
         // The answer is in the conversation the run belonged to, which need not be the Journey's own.
         owner: runAuthority ? journeyWorkOwnerOf(runAuthority) : undefined,
       });
+      // CR431: the phrase of what the turn did, from its final answer, in the Journey's language. The shell sends nothing
+      // with no key or the setting off; with no phrase the line keeps what it had.
+      const turnAt = runAdmittedAt;
+      if (mode === "live" && turnAt && finalAnswer.trim()) {
+        const language = (keptJourneyLanguage(journeyLanguageById, ownerJourneyId) ?? newJourneyDefault).name;
+        void requestTurnPhrase(finalAnswer, language).then((phrase) => {
+          if (phrase) setTurnPhrases((current) => recordTurnPhrase(current, ownerJourneyId, phrase, turnAt));
+        });
+      }
     }
     // CR259: a queue still on its way when the turn ends either reached the agent or did not.
     if (queued && compactionQueuesRef.current[queued.key]?.state === "sending") {
@@ -8358,6 +8389,18 @@ export function App({ model }: AppProps) {
     }
   }
 
+  async function changeAppIntelligence(enabled: boolean, model: string) {
+    setAppIntelligenceBusy(true);
+    setAppIntelligenceMessage(undefined);
+    try {
+      setAppIntelligence(await saveAppIntelligenceSettings(enabled, model));
+    } catch (error) {
+      setAppIntelligenceMessage(error instanceof Error ? error.message : String(error));
+    } finally {
+      setAppIntelligenceBusy(false);
+    }
+  }
+
   function declineOpenRouter() {
     setOpenRouterSkipped(true);
     void changeOpenRouterKey(declineOpenRouterKey, () => undefined);
@@ -8786,6 +8829,7 @@ export function App({ model }: AppProps) {
       lastWorkedAtByJourneyId,
       conversationTitleOf: (journeyId, threadId) => journeyCatalogState(conversationCatalogs, journeyId).entries
         .find((entry) => entry.kind === "desktop_conversation" && entry.threadId === threadId)?.title,
+      turnPhrases,
       workedConversations,
       nowMs: relativeTimeNow,
     });
@@ -11209,6 +11253,15 @@ export function App({ model }: AppProps) {
                     onReload={() => { setOpenRouterMessage(undefined); setOpenRouterState("idle"); }}
                   />
                   <p className="provider-note" aria-label="What Mirror learned">{describeLearning(mirrorLearning)}</p>
+                </section>
+                <section className="settings-section provider-card" aria-label="The app's own model · OpenRouter">
+                  <AppIntelligencePanel
+                    settings={appIntelligence}
+                    keyConfigured={openRouterKey?.configured === true}
+                    busy={appIntelligenceBusy}
+                    message={appIntelligenceMessage}
+                    onSave={(enabled, model) => void changeAppIntelligence(enabled, model)}
+                  />
                 </section>
               </div>
             ) : null}

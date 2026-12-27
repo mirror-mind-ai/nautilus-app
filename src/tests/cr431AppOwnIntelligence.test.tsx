@@ -1,0 +1,206 @@
+// @ts-expect-error Vitest runs in Node; production code has no Node dependency.
+import { readFileSync } from "node:fs";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { AppIntelligencePanel } from "../app/AppIntelligencePanel";
+import { deriveJourneyActivityInputs } from "../app/journeyActivityInputs";
+import { createInitialJourneyRuntimeState } from "../app/journeyRuntimeState";
+import { createUnknownPiInvocationOccupancy } from "../app/piInvocationOccupancy";
+import { activityLine, type JourneyActivityInput } from "../domain/journeyActivity";
+import {
+  createPersistedJourneyPreferences,
+  defaultJourneyPreferenceState,
+  parsePersistedJourneyPreferences,
+  sanitizeJourneyPreferenceState,
+} from "../domain/journeyPreferencePersistence";
+import type { FlattenedJourney, JourneyRegistry } from "../domain/journeyRegistry";
+import {
+  currentTurnPhrase,
+  parseTurnPhrases,
+  recordTurnPhrase,
+  reduceFinalAnswer,
+  sanitizeTurnPhrases,
+} from "../domain/turnPhrase";
+
+// CR431: the app calls a model of its own for what its own screens need, and the first use is CR430's phase 3, a short
+// phrase of what the last turn did, on the Activity line. The Navigator, 2026-12-27: only the agent's final answer, the
+// one that sums up what it did in the turn, is sent; comments, thinking and tools are not. The turns already leave the
+// machine; the difference is that this one goes to OpenRouter's API, and privacy.md and the manual say so.
+
+const unescape = (html: string): string => html.replaceAll("&#x27;", "'");
+const read = (path: string): string => readFileSync(new URL(path, import.meta.url), "utf8");
+
+const NOW = Date.parse("2026-12-27T12:00:00Z");
+const at = (hoursAgo: number) => new Date(NOW - hoursAgo * 60 * 60_000).toISOString();
+const journey = (id: string): FlattenedJourney => ({ id, name: id, breadcrumb: [id], depth: 0 });
+const row = (patch: Partial<JourneyActivityInput> = {}): JourneyActivityInput => ({
+  id: "a", name: "a", status: "idle", waitingCount: 0, pinned: false, ...patch,
+});
+const derive = (patch: Partial<Parameters<typeof deriveJourneyActivityInputs>[0]> = {}) => deriveJourneyActivityInputs({
+  journeys: [journey("a")],
+  runtimeState: createInitialJourneyRuntimeState(),
+  occupancy: createUnknownPiInvocationOccupancy(),
+  rootThreadIdOf: (id) => `root-${id}`,
+  finishedAttention: {},
+  compactingJourneyIds: [],
+  turnOutcomes: {},
+  turnOutcomeOwners: {},
+  waitingCountOf: () => 0,
+  pinnedJourneyIds: [],
+  lastWorkedAtByJourneyId: {},
+  conversationTitleOf: () => undefined,
+  workedConversations: [],
+  nowMs: NOW,
+  ...patch,
+});
+
+describe("only the final answer is what the app sends", () => {
+  it("keeps what came after the last comment boundary and nothing of the comments before it", () => {
+    let answer = "";
+    for (const event of [
+      { type: "message_delta" as const, content: "Let me read the file first." },
+      { type: "agent_comment_boundary" as const },
+      { type: "message_delta" as const, content: "Now the tests." },
+      { type: "agent_comment_boundary" as const },
+      { type: "message_delta" as const, content: "I fixed the parser " },
+      { type: "message_delta" as const, content: "and the suite passes." },
+    ]) answer = reduceFinalAnswer(answer, event);
+    expect(answer).toBe("I fixed the parser and the suite passes.");
+  });
+
+  it("takes no thinking and no tool into it", () => {
+    let answer = "";
+    for (const event of [
+      { type: "reasoning_summary_delta" as const, content: "thinking about it" },
+      { type: "message_delta" as const, content: "Done." },
+      { type: "raw_output" as const, content: "tool output" },
+      { type: "operation_update" as const, operation: { id: "1", kind: "tool", name: "bash", status: "completed" } },
+    ]) answer = reduceFinalAnswer(answer, event as Parameters<typeof reduceFinalAnswer>[1]);
+    expect(answer).toBe("Done.");
+  });
+});
+
+describe("a phrase belongs to the turn it was written for", () => {
+  it("is kept by subject with the instant its turn was sent, and an older turn's never replaces a newer one's", () => {
+    const first = recordTurnPhrase({}, "a", "Fixed the parser", at(2));
+    const second = recordTurnPhrase(first, "a", "Ran the release", at(1));
+    expect(second.a).toEqual({ phrase: "Ran the release", turnAt: at(1) });
+    expect(recordTurnPhrase(second, "a", "Late answer of an older turn", at(2)).a?.phrase).toBe("Ran the release");
+  });
+
+  it("is said only while its turn is the last one sent", () => {
+    const phrases = recordTurnPhrase({}, "a", "Fixed the parser", at(2));
+    expect(currentTurnPhrase(phrases, "a", at(2))).toBe("Fixed the parser");
+    expect(currentTurnPhrase(phrases, "a", at(1))).toBeUndefined();
+    expect(currentTurnPhrase(phrases, "a", undefined)).toBeUndefined();
+    expect(currentTurnPhrase(phrases, "b", at(2))).toBeUndefined();
+  });
+
+  it("reads back what it can from the preferences, drops what it cannot, and forgets a deleted Journey", () => {
+    expect(parseTurnPhrases({ a: { phrase: "Fixed it", turnAt: at(1) }, b: { phrase: 3 }, c: "x", d: { phrase: "", turnAt: at(1) } }))
+      .toEqual({ a: { phrase: "Fixed it", turnAt: at(1) } });
+    expect(parseTurnPhrases("nonsense")).toEqual({});
+    const kept = sanitizeTurnPhrases(
+      { a: { phrase: "Fixed it", turnAt: at(1) }, gone: { phrase: "Old", turnAt: at(1) }, "persona--coach": { phrase: "Planned the week", turnAt: at(1) } },
+      (subject) => subject !== "gone",
+    );
+    expect(Object.keys(kept)).toEqual(["a", "persona--coach"]);
+  });
+
+  it("survives a relaunch through the preferences file", () => {
+    const saved = createPersistedJourneyPreferences({
+      ...defaultJourneyPreferenceState,
+      lastWorkedAtByJourneyId: { a: at(1) },
+      turnPhrases: { a: { phrase: "Fixed the parser", turnAt: at(1) }, gone: { phrase: "Old", turnAt: at(1) } },
+    });
+    const parsed = parsePersistedJourneyPreferences(JSON.parse(JSON.stringify(saved)));
+    expect(parsed?.preferences.turnPhrases?.a).toEqual({ phrase: "Fixed the parser", turnAt: at(1) });
+    const registry: JourneyRegistry = { schemaVersion: "0.2.0", source: "fixture", syncedAt: at(0), roots: [{ id: "a", name: "a", children: [] } as unknown as JourneyRegistry["roots"][number]] };
+    expect(sanitizeJourneyPreferenceState(parsed!.preferences, registry).turnPhrases).toEqual({ a: { phrase: "Fixed the parser", turnAt: at(1) } });
+  });
+});
+
+describe("the Activity line says the phrase of the last turn", () => {
+  it("puts the phrase on the row when it is of the last turn sent, and not when a newer turn has none yet", () => {
+    const phrases = recordTurnPhrase({}, "a", "Fixed the parser", at(2));
+    expect(derive({ lastWorkedAtByJourneyId: { a: at(2) }, turnPhrases: phrases })[0]?.lastPhrase).toBe("Fixed the parser");
+    expect(derive({ lastWorkedAtByJourneyId: { a: at(1) }, turnPhrases: phrases })[0]?.lastPhrase).toBeUndefined();
+  });
+
+  it("gives a persona its phrase as a Journey has it", () => {
+    const phrases = recordTurnPhrase({}, "persona--coach", "Planned the week", at(1));
+    const rows = derive({ journeys: [], personas: [{ key: "persona--coach", name: "Coach" }], lastWorkedAtByJourneyId: { "persona--coach": at(1) }, turnPhrases: phrases });
+    expect(rows[0]?.lastPhrase).toBe("Planned the week");
+  });
+
+  it("says the phrase bare, in its own language, before the title, at rest and with an answer waiting", () => {
+    expect(activityLine(row({ lastWorkedAt: at(3), lastPhrase: "Corrigiu o parser", lastTitle: "Outline" }))).toBe("Corrigiu o parser");
+    expect(activityLine(row({ status: "finished", lastPhrase: "Corrigiu o parser", lastTitle: "Outline" }))).toBe("Corrigiu o parser");
+    expect(activityLine(row({ status: "finished", lastPhrase: "Corrigiu o parser" }))).toBe("Corrigiu o parser");
+  });
+
+  it("falls back to the title, then to what the line said before, with no phrase", () => {
+    expect(activityLine(row({ lastWorkedAt: at(3), lastTitle: "Outline" }))).toBe("Done: Outline");
+    expect(activityLine(row({ context: "Azure / Phidelis" }))).toBe("Azure / Phidelis");
+  });
+
+  it("keeps what a row is doing, its held messages and a failure above the phrase", () => {
+    expect(activityLine(row({ status: "working", doing: "bash npm test", lastPhrase: "Fixed it" }))).toBe("bash npm test");
+    expect(activityLine(row({ waitingCount: 2, lastPhrase: "Fixed it" }))).toBe("2 messages waiting to be sent");
+    expect(activityLine(row({ status: "failed", lastPhrase: "Fixed it" }))).toBe("The last turn failed");
+  });
+});
+
+describe("the setting of the app's own model", () => {
+  const panel = (patch: Partial<Parameters<typeof AppIntelligencePanel>[0]> = {}) => unescape(renderToStaticMarkup(
+    <AppIntelligencePanel
+      settings={{ enabled: true, model: "google/gemini-2.5-flash-lite", defaultModel: "google/gemini-2.5-flash-lite" }}
+      keyConfigured
+      busy={false}
+      onSave={() => undefined}
+      {...patch}
+    />,
+  ));
+
+  it("says what is sent, where, on whose key, and that nothing goes without a key or switched off", () => {
+    const html = panel();
+    expect(html).toContain("The app's own model");
+    expect(html).toContain("only the agent's final answer");
+    expect(html).toContain("OpenRouter");
+    expect(html).toContain("your key");
+    expect(html).toContain("google/gemini-2.5-flash-lite");
+    expect(html).toContain('type="checkbox"');
+    expect(html).toContain("checked");
+  });
+
+  it("says that without a key nothing is sent", () => {
+    expect(panel({ keyConfigured: false })).toContain("No key is kept, so nothing is sent");
+  });
+});
+
+describe("the call is made in one place, by the shell that holds the key", () => {
+  const app = read("../app/App.tsx");
+  const shell = read("../../src-tauri/src/app_intelligence.rs");
+  const main = read("../../src-tauri/src/main.rs");
+
+  it("is one module in Rust, registered once, and no screen calls OpenRouter by itself", () => {
+    expect(main).toContain("mod app_intelligence;");
+    expect(main).toContain("app_intelligence::app_turn_phrase");
+    expect(shell).toContain("https://openrouter.ai/api/v1/chat/completions");
+    expect(app).not.toContain("openrouter.ai/api");
+  });
+
+  it("asks for the phrase only after a turn that finished, with the final answer and the Journey's language", () => {
+    expect(app).toContain("reduceFinalAnswer(");
+    expect(app).toContain("requestTurnPhrase(");
+  });
+});
+
+describe("the privacy pages say the new path", () => {
+  it("privacy.md and the manual page on what stays on the machine name the final answer and OpenRouter", () => {
+    for (const page of [read("../../docs/privacy.md"), read("../../docs/manual/guide/what-stays-on-my-machine.md")]) {
+      expect(page).toContain("final answer");
+      expect(page).toContain("app's own model");
+    }
+  });
+});

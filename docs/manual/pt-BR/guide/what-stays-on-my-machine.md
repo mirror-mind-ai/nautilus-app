@@ -1,5 +1,5 @@
 ---
-source: 828d7dedbb09e5479db128defe222ae6d6eaf1ede0eedddc4863057d96f65b59
+source: 5c149c6d7c1d3e83cb7b25a4d52bf2931922e011ce3d23d2f8943a376cd434b9
 ---
 
 [English](../../guide/what-stays-on-my-machine.md) · Português
@@ -15,6 +15,7 @@ Não para a publicadora do app. As suas conversas, o seu Mirror e os arquivos da
 O que sai do computador:
 
 - **Os seus prompts, o contexto do seu Mirror e as respostas viajam até o provedor de modelo que você conectou** em Settings, sob os termos e a política de privacidade do próprio provedor. Esse tráfego não passa pela publicadora do app.
+- **A resposta final do agente vai ao modelo próprio do app, no OpenRouter.** Quando um turno termina, o app envia a mensagem que o encerra, e nada mais do turno (nem a sua mensagem, nem os comentários do agente, o raciocínio ou as ferramentas dele), direto à API do OpenRouter com a sua chave do OpenRouter, para que um modelo pequeno escreva a linha que o Activity mostra sob o nome. O custo entra na conta dessa chave. Sem chave guardada, ou com **Write a line for each finished turn** desligado em Settings, nada é enviado.
 - **Os pedidos do próprio app vão ao seu host de atualização.** A verificação de atualização pergunta a `updates.mirrormind.sh` se existe uma versão mais nova. O pedido leva a versão e a plataforma do app e, como qualquer pedido web, o endereço de onde vem, que o host guarda nos seus registros comuns de servidor. Ele não leva nada do seu Mirror nem do seu trabalho. Uma atualização só é instalada quando você a aceita.
 - **Quando você instala a transcrição de voz, o componente dela é baixado do mesmo host**, uma vez, e só quando você aceita. As suas gravações nunca saem do computador.
 - **O app instala o próprio Pi, o motor do agente, e, quando você conecta o Claude, o próprio Claude Code**, baixando-os do registro npm. Cada pacote é conferido antes de ser usado, e nenhum script de pacote é executado.

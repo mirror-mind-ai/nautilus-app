@@ -46,8 +46,10 @@ A turn that belongs to the Journey's own Conversation keeps its mark on the Jour
 ## In Activity, what do the shape of a tile and the line under a name mean?
 
 A Journey's tile is a rounded square, in Activity and in the collapsed column. The line under its name starts with a small wave arrow.
-When the row has nothing to do and nothing waiting, the line is the title of the Conversation the last turn was sent in, when the app
-knows it, and otherwise where the Journey sits. A turn that failed or was interrupted keeps its sentence.
+When the row has nothing to do and nothing waiting, the line says what the last turn did, in a few words the app's own model wrote
+from the agent's final answer, in the Journey's language. Without that line (no OpenRouter key, the setting off, or a newer turn
+not answered yet) it is the title of the Conversation the last turn was sent in, when the app knows it, and otherwise where the
+Journey sits. A turn that failed or was interrupted keeps its sentence.
 
 ## Can I compact one Conversation while another works?
 
