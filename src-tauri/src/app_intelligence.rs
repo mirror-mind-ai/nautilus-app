@@ -141,7 +141,7 @@ pub(crate) async fn turn_phrase(settings: &AppIntelligenceSettings, key: Option<
     let key = key.filter(|key| !key.trim().is_empty())?;
     let _ = rustls::crypto::ring::default_provider().install_default();
     let client = reqwest::Client::builder().timeout(PHRASE_TIMEOUT).build().ok()?;
-    let response = client
+    let response = match client
         .post(url)
         .bearer_auth(key)
         .header("X-Title", "Nautilus for Mirror")
@@ -149,11 +149,22 @@ pub(crate) async fn turn_phrase(settings: &AppIntelligenceSettings, key: Option<
         .body(phrase_request(&settings.model, answer, language).to_string())
         .send()
         .await
-        .ok()?;
+    {
+        Ok(response) => response,
+        Err(error) => {
+            eprintln!("app intelligence: the request did not reach OpenRouter ({error})");
+            return None;
+        }
+    };
     if !response.status().is_success() {
+        eprintln!("app intelligence: OpenRouter answered {} for the phrase", response.status());
         return None;
     }
-    phrase_of(&serde_json::from_str::<Value>(&response.text().await.ok()?).ok()?)
+    let phrase = phrase_of(&serde_json::from_str::<Value>(&response.text().await.ok()?).ok()?);
+    if phrase.is_none() {
+        eprintln!("app intelligence: OpenRouter's answer held no phrase");
+    }
+    phrase
 }
 
 fn settings_path(app: &AppHandle) -> Result<PathBuf, String> {
@@ -180,6 +191,7 @@ pub(crate) async fn app_turn_phrase(app: AppHandle, answer: String, language: St
     if !settings.enabled {
         return Ok(None);
     }
+    eprintln!("app intelligence: asked for a phrase ({} characters of answer)", answer.chars().count());
     let key = crate::openrouter_key::kept_key(&app).ok().flatten();
     Ok(turn_phrase(&settings, key, CHAT_URL, &answer, &language).await)
 }

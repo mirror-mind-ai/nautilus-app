@@ -18,7 +18,8 @@ export async function saveAppIntelligenceSettings(enabled: boolean, model: strin
 export async function requestTurnPhrase(answer: string, language: string): Promise<string | undefined> {
   try {
     return (await invoke<string | null>("app_turn_phrase", { answer, language })) ?? undefined;
-  } catch {
+  } catch (error) {
+    console.warn("The app's own model gave no phrase:", error);
     return undefined;
   }
 }
