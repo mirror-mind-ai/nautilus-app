@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Sidebar: telling personas from Journeys</title>
+<style>
+:root{--bg:#14181c;--side:#1a1f24;--text:#e6ecef;--muted:#8d9aa3;--line:rgba(255,255,255,.08)}
+*{box-sizing:border-box}
+body{margin:0;padding:28px;background:#0e1114;color:var(--text);font:14px/1.4 -apple-system,system-ui,sans-serif}
+h1{font-size:1.15rem;margin:0 0 4px}h2{font-size:.95rem;margin:30px 0 12px;color:var(--muted);font-weight:600}
+p.note{color:var(--muted);margin:0 0 6px;max-width:900px}
+.row{display:flex;gap:16px;align-items:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}
+.col{width:262px;flex:0 0 auto}.col.rail{width:96px;flex:0 0 auto}
+.cap{font-weight:600;margin-bottom:2px}.sub{color:var(--muted);font-size:.8rem;min-height:2.4em;margin-bottom:8px}
+.side{background:var(--side);border:1px solid var(--line);border-radius:14px;padding:10px 8px}
+.rowi{display:grid;grid-template-columns:30px 1fr auto;column-gap:10px;align-items:center;padding:8px 8px 8px 9px;border-radius:12px;border:1px solid transparent;position:relative}
+.rowi.sel{background:rgba(255,255,255,.06);box-shadow:inset 3px 0 0 #85dfd2}
+.nm{font-weight:560;font-size:.9rem}.ln{grid-column:2/4;color:var(--muted);font-size:.78rem;margin-top:1px}
+.st{font-size:.72rem;color:#85dfd2}.st.need{color:#f0a06b}
+.h{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;padding:8px 9px 4px;display:flex;justify-content:space-between}
+/* today: both rounded squares */
+.ji,.pa{width:30px;height:30px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:600}
+.ji{background:color-mix(in srgb,var(--c) 18%,rgba(255,255,255,.08));border:1px solid color-mix(in srgb,var(--c) 38%,rgba(255,255,255,.08));color:var(--c)}
+.pa{background:hsl(var(--hu) 40% 18%);border:1px solid hsl(var(--hu) 45% 42%);color:hsl(var(--hu) 75% 80%)}
+/* A: persona is a circle (a person), Journey stays a rounded square (a place) */
+.A .pa{border-radius:50%}
+.pa{overflow:hidden;padding:0}.pa img{width:100%;height:100%;object-fit:cover;display:block}
+/* B: a mark on the persona's own line */
+/* a person: head and shoulders, drawn as a mask so it takes the persona's hue */
+.B .rowi.p .nm::before,.B2 .rowi.p .ln::before{content:"";display:inline-block;background:currentColor;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.2'/%3E%3Cpath d='M3.5 21c0-4.7 3.8-7.6 8.5-7.6s8.5 2.9 8.5 7.6z'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.2'/%3E%3Cpath d='M3.5 21c0-4.7 3.8-7.6 8.5-7.6s8.5 2.9 8.5 7.6z'/%3E%3C/svg%3E") center/contain no-repeat}
+.B .rowi.p .nm::before,.B2 .rowi.p .ln::before{width:.95em;height:.95em;margin-right:.4em;vertical-align:-.1em;color:hsl(var(--hu) 75% 70%)}
+.B2 .rowi.p{box-shadow:inset 2px 0 0 hsl(var(--hu) 45% 42%)}
+.B2 .rowi.p.sel{box-shadow:inset 3px 0 0 #85dfd2}
+.B2 .rowi.p .ln{font-style:italic}
+.B .rowi.p{box-shadow:inset 2px 0 0 hsl(var(--hu) 45% 42%)}
+.B .rowi.p.sel{box-shadow:inset 3px 0 0 #85dfd2}
+.B .rowi.p .ln{font-style:italic}
+/* rails */
+.railbox{background:var(--side);border:1px solid var(--line);border-radius:14px;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.rt{width:48px;height:48px;display:grid;place-items:center;position:relative}
+.rt .ji,.rt .pa{width:36px;height:36px;border-radius:12px}
+.rt .dot{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#85dfd2;border:2px solid var(--side)}
+.rt .dot.need{background:#f0a06b}
+.C .sep{width:30px;height:1px;background:var(--line);margin:4px 0;position:relative}
+.C .sep::after{content:"";position:absolute;left:50%;top:-1px;width:6px;height:6px;background:var(--side);transform:translateX(-50%) rotate(45deg);border:1px solid var(--line);margin-top:-2px}
+.railbox.A .pa{border-radius:50%}
+.pa{overflow:hidden;padding:0}.pa img{width:100%;height:100%;object-fit:cover;display:block}
+.card{outline:2px solid transparent}
+.legend{margin-top:22px;color:var(--muted);max-width:900px}
+
+/* real last-turn lines; a place glyph for Journeys, the person glyph for personas */
+.ln{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.st.fail{color:#ff8a80}
+.B .rowi.j .nm::before,.B2 .rowi.j .ln::before{content:"";display:inline-block;width:.95em;height:.95em;margin-right:.4em;vertical-align:-.1em;background:currentColor;color:var(--c);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.800 7-13c0-3.900-3.100-7-7-7zm0 9.500A2.500 2.500 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.800 7-13c0-3.900-3.100-7-7-7zm0 9.500A2.500 2.500 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z'/%3E%3C/svg%3E") center/contain no-repeat}
+
+.G2.B2 .rowi.j .ln::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M16.500 7.500l-2.600 6.400L7.500 16.500l2.600-6.400z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M16.500 7.500l-2.600 6.400L7.500 16.500l2.600-6.400z'/%3E%3C/svg%3E") center/contain no-repeat}
+.G3.B2 .rowi.j .ln::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='6' cy='18' r='2.800'/%3E%3Ccircle cx='18' cy='6' r='2.800'/%3E%3Cpath d='M6 15.200C6 9.500 18 14.500 18 8.800' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='6' cy='18' r='2.800'/%3E%3Ccircle cx='18' cy='6' r='2.800'/%3E%3Cpath d='M6 15.200C6 9.500 18 14.500 18 8.800' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.G4.B2 .rowi.j .ln::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2.5 15.5c2.600 0 2.600-7 5.500-7s2.900 7 5.800 7c2 0 3.300-1.900 4.700-4.500%22/%3E%3Cpath d=%22M15.800 8.800l3.200 2.600 2.600-3.200%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2.5 15.5c2.600 0 2.600-7 5.500-7s2.900 7 5.800 7c2 0 3.300-1.900 4.700-4.500%22/%3E%3Cpath d=%22M15.800 8.800l3.200 2.600 2.600-3.200%22/%3E%3C/svg%3E") center/contain no-repeat;width:1.1em;height:1.1em;vertical-align:-.18em}
+</style></head><body>
+<h1>Sidebar: telling personas from Journeys</h1>
+<p class="note">Mockup only, drawn with the app's real measures (30px tile, 10px radius, the persona hue and the Journey accent). Nothing here is built. Names are invented.</p>
+
+<h2>Expanded sidebar, Activity tab</h2>
+<div class="row">
+<div class="col A B2 G4"><div class="cap">A + B2 · wave arrow</div><div class="sub">Circle for a persona, with a bust on the line; rounded square for a Journey, with a wave arrow on the line. Both glyphs are SVG files (glyphs/), the same on every system. The line is the title of the conversation of the last turn; the chip says how it ended.</div>
+<div class="side">
+<div class="h"><span>Need you</span><span>3</span></div>
+<div class="rowi j " style="--c:#c18af0"><span class="ji" style="--c:#c18af0">N</span><span class="nm">Nautilus App</span><span class="st need">Ready</span><span class="ln">Telling personas from Journeys</span></div>
+<div class="rowi p " style="--hu:200"><span class="pa" style="--hu:200"><img src="icons/devops-engineer.png" alt=""></span><span class="nm">devops-engineer</span><span class="st need">Ready</span><span class="ln">Publishing alpha.46</span></div>
+<div class="rowi j " style="--c:#8fd694"><span class="ji" style="--c:#8fd694">G</span><span class="nm">Galeria</span><span class="st fail">Failed</span><span class="ln">Rebuilding the study site</span></div>
+<div class="h"><span>Working</span><span>2</span></div>
+<div class="rowi j sel" style="--c:#85dfd2"><span class="ji" style="--c:#85dfd2">M</span><span class="nm">Mirror Core</span><span class="st ">2m</span><span class="ln">Running tests</span></div>
+<div class="rowi p " style="--hu:30"><span class="pa" style="--hu:30"><img src="icons/product-designer.png" alt=""></span><span class="nm">product-designer</span><span class="st ">40s</span><span class="ln">Drawing a mockup</span></div>
+<div class="h"><span>Earlier today</span><span>2</span></div>
+<div class="rowi j " style="--c:#d8ad61"><span class="ji" style="--c:#d8ad61">V</span><span class="nm">Vida Filosófica</span><span class="st ">3h</span><span class="ln">Done: Outline of the April lecture</span></div>
+<div class="rowi p " style="--hu:250"><span class="pa" style="--hu:250"><img src="icons/ai-engineer.png" alt=""></span><span class="nm">ai-engineer</span><span class="st ">5h</span><span class="ln">Done: Comparing retrieval models</span></div>
+</div></div>
+</div>
+
+<h2>Collapsed rail</h2>
+<div class="row">
+<div class="col rail"><div class="cap">Today</div><div class="sub">Personas and Journeys are both rounded squares.</div>
+<div class="railbox">
+<div class="rt"><span class="pa" style="--hu:200"><img src="icons/devops-engineer.png" alt=""></span><i class="dot need"></i></div>
+<div class="rt"><span class="pa" style="--hu:30"><img src="icons/product-designer.png" alt=""></span><i class="dot"></i></div>
+<div class="rt"><span class="ji" style="--c:#c18af0">N</span><i class="dot need"></i></div>
+<div class="rt"><span class="ji" style="--c:#85dfd2">M</span><i class="dot"></i></div>
+<div class="rt"><span class="ji" style="--c:#8fd694">G</span></div>
+</div></div>
+<div class="col rail A"><div class="cap">Proposed</div><div class="sub">Only the shape changes: a circle for a persona, a rounded square for a Journey. Same size, order, dots and no rule between them.</div>
+<div class="railbox A">
+<div class="rt"><span class="pa" style="--hu:200"><img src="icons/devops-engineer.png" alt=""></span><i class="dot need"></i></div>
+<div class="rt"><span class="pa" style="--hu:30"><img src="icons/product-designer.png" alt=""></span><i class="dot"></i></div>
+<div class="rt"><span class="ji" style="--c:#c18af0">N</span><i class="dot need"></i></div>
+<div class="rt"><span class="ji" style="--c:#85dfd2">M</span><i class="dot"></i></div>
+<div class="rt"><span class="ji" style="--c:#8fd694">G</span></div>
+</div></div>
+</div>
+
+<p class="legend">The persona images are the real icons from <code>mirror-guide/work/persona-icons</code> (devops-engineer, product-designer); they are dark rounded squares, so the circle crop only trims their corners. In the collapsed rail the only change is the shape of the persona's tile.</p>
+</body></html>
