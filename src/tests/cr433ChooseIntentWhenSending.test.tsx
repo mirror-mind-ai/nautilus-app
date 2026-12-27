@@ -162,15 +162,22 @@ describe("CR433: the list", () => {
 
 describe("CR433: the list in the light themes (the Navigator, 2026-12-27)", () => {
   const css = read("../styles/app.css");
-  const light = css.slice(css.indexOf('[data-application-theme="parchment"]\n) .send-intent-list'));
+  const start = css.indexOf(":where(.model-intent-menu) {");
 
-  it("has its own surface, border and text in daylight, mist and parchment, not the dark menu's", () => {
-    expect(css).toMatch(/\[data-application-theme="parchment"\]\n\) \.send-intent-list \{[^}]*background: var\(--light-surface\)/);
-    expect(light).toMatch(/border-color: var\(--light-border\)/);
-    expect(light).toContain(".send-intent-item");
-    expect(light).toContain(".send-intent-model");
-    expect(light).toMatch(/color: var\(--light-text\)/);
-    expect(light).toMatch(/color: var\(--light-muted\)/);
+  it("takes the usage details panel's light surface for the intent menu and the list a send opens", () => {
+    expect(start).toBeGreaterThan(-1);
+    const rule = css.slice(start, css.indexOf("}", start));
+    expect(rule).toContain("background: var(--light-surface");
+    expect(rule).toContain("border-color: var(--p-line");
+    expect(rule).toContain("color: var(--p-text");
+  });
+
+  it("mutes the model and keeps the selected and hovered rows readable on it", () => {
+    const rest = css.slice(start, start + 2200);
+    expect(rest).toContain(":where(.model-intent-menu-item:hover:not(:disabled))");
+    expect(rest).toContain(":where(.model-intent-menu-item.selected)");
+    expect(rest).toContain(".send-intent-model");
+    expect(rest).toContain("color: var(--p-muted");
   });
 });
 

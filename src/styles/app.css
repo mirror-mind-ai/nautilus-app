@@ -7610,47 +7610,41 @@ dd {
   color: var(--text-muted);
 }
 
-:is(
+/* The light themes: the surface of the usage details panel, which already reads well there, for the
+   intent menu and for the list a send opens, both of which kept the dark one. */
+.app-shell:is(
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) .send-intent-list {
-  background: var(--light-surface);
-  border-color: var(--light-border);
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
-  color: var(--light-text);
+) :where(.model-intent-menu) {
+  background: var(--light-surface, #ffffff);
+  border-color: var(--p-line, #e4e7ec);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  color: var(--p-text, #1f2937);
 }
 
-:is(
+.app-shell:is(
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) .send-intent-item {
-  color: var(--light-text);
+) :where(.model-intent-menu-item:hover:not(:disabled)) {
+  background: var(--p-hover, #f0f2f5);
 }
 
-:is(
+.app-shell:is(
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) .send-intent-item:hover:not(:disabled) {
-  background: var(--light-raised);
+) :where(.model-intent-menu-item.selected) {
+  background: color-mix(in srgb, var(--light-accent) 10%, transparent);
 }
 
-:is(
+.app-shell:is(
   [data-application-theme="daylight"],
   [data-application-theme="mist"],
   [data-application-theme="parchment"]
-) .send-intent-item.selected {
-  background: color-mix(in srgb, var(--light-accent) 12%, transparent);
-}
-
-:is(
-  [data-application-theme="daylight"],
-  [data-application-theme="mist"],
-  [data-application-theme="parchment"]
-) .send-intent-model {
-  color: var(--light-muted);
+) :where(.model-intent-binding, .model-intent-use, .send-intent-model, .model-intent-menu-current, .model-intent-menu-empty) {
+  color: var(--p-muted, #667085);
 }
 
 .model-intent-menu-item:focus-visible {
