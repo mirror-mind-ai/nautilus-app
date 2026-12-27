@@ -1,5 +1,5 @@
 ---
-source: 508b395c9ead70798da5d0723e9be32532878cc8f4eeaeef55d5d4c7b57fb9c6
+source: cd939de3c8424946095f1985fef7368f2785e9c02ccc7a91fbc86f8f85f12649
 ---
 
 [English](../../guide/what-the-app-and-the-core-do.md) · Português
@@ -15,5 +15,7 @@ Três partes trabalham juntas, e cada uma é dona de algo diferente.
 - **O Pi,** o motor do agente, é dono da sessão do agente, da ascendência da transcrição dele, de quanto contexto está em uso e da compactação.
 
 O app carrega a própria cópia do Mirror Core, fixada numa versão (para o release que este manual descreve, uma prévia publicada), e instala o próprio Pi no seu computador, então não precisa que nenhum dos dois esteja instalado à parte.
+
+Os modelos que respondem aos seus turnos são chamados pelo Pi e pelo Core. O app só chama um modelo por conta própria para o que as suas próprias telas precisam, como a linha que o Activity mostra sob um nome: um modelo pequeno, só dele, escolhido em Settings, pela sua chave do OpenRouter.
 
 Como o Mirror Core funciona, e o que ele pode fazer além do app, é documentado pelo próprio projeto Mirror: <https://github.com/mirror-mind-ai/mirror>. Este manual não o explica.

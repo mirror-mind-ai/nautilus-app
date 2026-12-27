@@ -29,6 +29,7 @@ mod persona_admin;
 mod persona_rename;
 mod pi_global_extensions;
 mod mirror_context;
+mod app_intelligence;
 mod mirror_learning;
 mod openrouter_key;
 mod platform;
@@ -11972,6 +11973,9 @@ fn main() {
             openrouter_key::test_openrouter_key,
             openrouter_key::remove_openrouter_key,
             openrouter_key::decline_openrouter_key,
+            app_intelligence::app_intelligence_settings,
+            app_intelligence::save_app_intelligence_settings,
+            app_intelligence::app_turn_phrase,
             mirror_learning::mirror_learning_status,
             choose_runtime_directory,
             load_journey_projections,

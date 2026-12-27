@@ -11876,6 +11876,7 @@ body.is-resizing-sidebar .app-shell { transition: none; }
  * It sits in its own grid column, away from the metadata line, because that line can read
  * `Not started` — which means no messages, not *not running*, and the two must not blur. */
 .focused-conversation-entry { grid-template-columns: 16px minmax(0, 1fr) auto; }
+.focused-conversation-entry.desktop_conversation { grid-template-columns: minmax(0, 1fr) auto; }
 
 .focused-conversation-work {
   align-self: center;

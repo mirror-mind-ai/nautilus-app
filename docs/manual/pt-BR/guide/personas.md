@@ -1,5 +1,5 @@
 ---
-source: c28500a8e9b42cac74b169b867dfd3d3a4e3ca28e49dc942611ccdfb880fc2ee
+source: 0693a9f8a9ecd13febf7b1a3aeef203292983a5b9d91811837312bfcd1ee81e1
 ---
 
 [English](../../guide/personas.md) · Português
@@ -50,8 +50,9 @@ todas as personas estão na aba Personas e só as que estão trabalhando, ou for
 
 Em Activity e na coluna recolhida, o ícone de uma persona é um círculo e o de uma Journey um quadrado arredondado, para você
 distinguir as duas sem ler. Sob o nome, uma pequena figura de pessoa marca a linha de uma persona, em itálico, e uma pequena seta
-ondulada a de uma Journey. Quando a linha não tem nada a fazer nem nada esperando, ela é o título da conversa em que o último turno foi
-enviado: sem prefixo enquanto uma resposta espera por você, e depois de **Done:** quando a linha está em repouso. Ela só nomeia uma
+ondulada a de uma Journey. Quando a linha não tem nada a fazer nem nada esperando, ela diz o que o último turno fez, em poucas palavras
+que o modelo próprio do app escreveu a partir da resposta final do agente (Settings, **The app's own model**). Sem elas, é o título da
+conversa em que o último turno foi enviado: sem prefixo enquanto uma resposta espera por você, e depois de **Done:** quando a linha está em repouso. Ela só nomeia uma
 conversa que não é a própria da Journey, cujo título o app não guarda: quando o último turno foi na conversa própria da Journey, ou a
 conversa não tem título, a linha é o que era antes, onde a Journey está ou **Persona**. Um turno que falhou ou foi interrompido mantém a sua frase.
 

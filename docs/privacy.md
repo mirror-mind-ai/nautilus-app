@@ -32,6 +32,19 @@ copy. Your prompts, your Mirror's context and the answers travel between
 your computer and the provider you chose, under that provider's terms and privacy policy.
 That traffic never passes through the app's publisher.
 
+## The app's own model
+
+When a turn finishes, the application asks a small model of its own for one short line
+saying what the turn did, which Activity shows under the Journey's or the persona's name.
+For it, the application sends the agent's final answer, the message that ends the turn,
+and nothing else of the turn: not your message, not the agent's comments, its thinking or
+its tools. It goes from your computer straight to OpenRouter's API, with the OpenRouter key
+above, to the model chosen in Settings (by default `deepseek/deepseek-v4-flash`), under
+OpenRouter's terms and privacy policy, and its cost counts on that key. The answer itself
+already travels to the provider the agent uses; what is new is that this copy goes to
+OpenRouter. With no key kept, or with **Write a line for each finished turn** switched off
+in Settings, nothing is sent. The line and the setting are kept in the application's folder.
+
 ## Our update host
 
 The application asks our update host, `updates.mirrormind.sh`, whether a newer version

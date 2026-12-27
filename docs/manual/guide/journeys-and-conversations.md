@@ -5,6 +5,7 @@ covers:
   - src/app/ActiveJourneyHeading.tsx
   - src/app/JourneyAgentStatusIndicator.tsx
   - src/app/JourneyActivityList.tsx
+  - src/app/FocusedConversationSidebar.tsx
   - src/domain/journeyViewMemory.ts
   - docs/releases/v0.4.0-alpha.30.md
   - docs/releases/v0.4.0-alpha.35.md
@@ -46,8 +47,13 @@ A turn that belongs to the Journey's own Conversation keeps its mark on the Jour
 ## In Activity, what do the shape of a tile and the line under a name mean?
 
 A Journey's tile is a rounded square, in Activity and in the collapsed column. The line under its name starts with a small wave arrow.
-When the row has nothing to do and nothing waiting, the line is the title of the Conversation the last turn was sent in, when the app
-knows it, and otherwise where the Journey sits. A turn that failed or was interrupted keeps its sentence.
+When the row has nothing to do and nothing waiting, the line says what the last turn did, in a few words the app's own model wrote
+from the agent's final answer, in the Journey's language. Without that line (no OpenRouter key, the setting off, or a newer turn
+not answered yet) it is the title of the Conversation the last turn was sent in, when the app knows it, and otherwise where the
+Journey sits. A turn that failed or was interrupted keeps its sentence.
+
+In a Journey's list of Conversations, the line under each title says the same of that Conversation's last turn. With no such line
+it is empty, and a Conversation with no message yet says **Not started**.
 
 ## Can I compact one Conversation while another works?
 

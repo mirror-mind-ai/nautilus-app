@@ -28,6 +28,7 @@ import {
   type TurnCompletionToneId,
 } from "./turnCompletionTone";
 import { parseWorkedConversations, sanitizeWorkedConversations, type WorkedConversation } from "./workedConversations";
+import { parseTurnPhrases, sanitizeTurnPhrases, type TurnPhrases } from "./turnPhrase";
 import {
   parseJourneyViewMemory,
   sanitizeJourneyViewMemory,
@@ -95,6 +96,8 @@ export type PersistedJourneyPreferences = {
     // CR301: the conversations a turn was sent in, newest first, so the Activity view keeps one being
     // worked between turns within reach after a relaunch. Absent in a file from an older build.
     workedConversations?: WorkedConversation[];
+    // CR431: the phrase the app's own model wrote for each subject's last turn, with the instant that turn was sent.
+    turnPhrases?: TurnPhrases;
     // CV-017.DS-003.TS-2: the language code new Journeys start with, stored only when the person chose one
     // in Settings; absent means "Follow the system", read again each time.
     newJourneyLanguage?: string;
@@ -217,6 +220,8 @@ export function parsePersistedJourneyPreferences(value: unknown): PersistedJourn
   const workedConversations = preferences.workedConversations === undefined
     ? []
     : parseWorkedConversations(preferences.workedConversations) ?? [];
+  // CR431 takes CR301's departure: a phrase is a line of the Activity view, and a bad value costs nothing else.
+  const turnPhrases = parseTurnPhrases(preferences.turnPhrases);
   // CV-017.DS-003.TS-2 takes CR133's departure: a language the app does not carry is no choice, and an
   // entry that cannot be read is dropped alone; neither costs the pins or the theme.
   const newJourneyLanguage = parseNewJourneyLanguage(preferences.newJourneyLanguage);
@@ -274,6 +279,7 @@ export function parsePersistedJourneyPreferences(value: unknown): PersistedJourn
       hideInactiveJourneys,
       personasSectionOpen,
       workedConversations,
+      ...(Object.keys(turnPhrases).length > 0 ? { turnPhrases } : {}),
       ...(newJourneyLanguage ? { newJourneyLanguage } : {}),
       ...(journeyLanguageById ? { journeyLanguageById } : {}),
       ...(journeyViewById ? { journeyViewById } : {}),
@@ -319,6 +325,9 @@ export function sanitizeJourneyPreferenceState(
     hideInactiveJourneys: preferences.hideInactiveJourneys ?? defaultJourneyPreferenceState.hideInactiveJourneys,
     personasSectionOpen: preferences.personasSectionOpen ?? defaultJourneyPreferenceState.personasSectionOpen,
     workedConversations: sanitizeWorkedConversations(preferences.workedConversations ?? [], registry),
+    ...(preferences.turnPhrases
+      ? { turnPhrases: sanitizeTurnPhrases(preferences.turnPhrases, (subject) => Boolean(findJourneyById(registry, subject) ?? personaOfSubject(subject))) }
+      : {}),
     ...(preferences.newJourneyLanguage ? { newJourneyLanguage: preferences.newJourneyLanguage } : {}),
     ...(preferences.journeyLanguageById
       ? { journeyLanguageById: sanitizeJourneyLanguageById(preferences.journeyLanguageById, (journeyId) => Boolean(findJourneyById(registry, journeyId))) }

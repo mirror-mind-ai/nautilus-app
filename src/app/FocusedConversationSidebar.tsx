@@ -64,6 +64,8 @@ type Props = {
   /** CR206: off while Mirror history is unsupported, because the filter has nothing to filter. */
   offerMirrorHistoryFilter?: boolean;
   onToggleMirrorHistoryFilter: () => void;
+  /** CR431: the phrase of the last turn of each of this group's conversations, when the app's own model wrote one. */
+  phraseOf?: (threadId: string) => string | undefined;
 };
 
 export function FocusedConversationSidebar(props: Props) {
@@ -113,9 +115,12 @@ export function FocusedConversationSidebar(props: Props) {
     // transcript is showing is CR137's defect made guaranteed. The two marks say different things,
     // so they are not merged: one was a choice about this conversation, the other about its kind.
     const filteredIn = kindFilter.shownBecauseSelected === key;
+    // CR431: a conversation of the app says what its last turn did, and nothing when no phrase was written; its kind and
+    // its count of messages told the Navigator nothing (2026-12-27). Mirror history, closed since CR206, keeps its line.
     const metadata = entry.kind === "desktop_conversation"
-      ? `Desktop · ${entry.messageCount ? `${entry.messageCount} messages` : "Not started"}`
+      ? props.phraseOf?.(entry.threadId) ?? (entry.messageCount ? undefined : "Not started")
       : `Mirror · ${entry.messageCount} messages · ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(entry.updatedAt))}`;
+    const marks = [metadata, hidden ? "Hidden" : filteredIn ? "Filtered out" : undefined].filter(Boolean).join(" · ");
     return <button
       className={`focused-conversation-entry ${entry.kind}${selected ? " selected" : ""}${hidden ? " is-hidden" : ""}`}
       type="button"
@@ -145,8 +150,9 @@ export function FocusedConversationSidebar(props: Props) {
       aria-expanded={contextEntry?.entry.conversationId === entry.conversationId ? true : undefined}
       title={entry.title}
     >
-      <span className="focused-conversation-icon" aria-hidden="true">{entry.kind === "desktop_conversation" ? "◆" : "◇"}</span>
-      <span><span className="focused-conversation-title">{entry.title}</span><small>{hidden ? `${metadata} · Hidden` : filteredIn ? `${metadata} · Filtered out` : metadata}</small></span>
+      {/* CR431: the app's own conversations carry no glyph; only a Mirror history record keeps the one that tells it apart. */}
+      {entry.kind === "mirror_history" ? <span className="focused-conversation-icon" aria-hidden="true">◇</span> : null}
+      <span><span className="focused-conversation-title">{entry.title}</span>{marks ? <small>{marks}</small> : null}</span>
       {/*
         CR143: the mark sits outside the metadata line on purpose. That line can read `Not started`,
         which describes a conversation with no messages and is *not* the same as not running; the

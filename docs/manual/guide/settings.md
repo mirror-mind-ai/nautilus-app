@@ -2,6 +2,8 @@
 covers:
   - src/app/ModelProvidersPanel.tsx
   - src/app/OpenRouterKeyPanel.tsx
+  - src/app/AppIntelligencePanel.tsx
+  - src-tauri/src/app_intelligence.rs
   - src/app/SettingsTabList.tsx
   - src-tauri/src/openrouter_key.rs
   - src-tauri/src/pi_auth.rs
@@ -41,6 +43,12 @@ In Settings, on the **Models** tab, under **Model providers**, pick a provider i
 Separately, on the **Mirror** tab, **Mirror's context · OpenRouter** takes an OpenRouter key: before the model answers, your
 Mirror uses it to find what matters from your identity, Journeys and memories. **Check and keep** saves it; **Test**,
 **Replace** and **Remove** manage it afterwards. You create a key at openrouter.ai/keys.
+
+Below it, **The app's own model · OpenRouter** is the model the app calls by itself, with that same key, for what its own screens
+need: today, the short line saying what the last turn did, under a name in Activity and under each Conversation in a Journey's list. **Write a line for each finished turn**
+switches it on or off (on by default), and **Model** takes an OpenRouter model id, by default `deepseek/deepseek-v4-flash`;
+**Save model** keeps it, and **Use** puts the default back. It sends only the agent's final answer, and its cost counts on the key.
+With no key kept, or switched off, nothing is sent and Activity shows the Conversation's title, as before.
 
 Every credential stays on your computer, and where depends on whose it is:
 
