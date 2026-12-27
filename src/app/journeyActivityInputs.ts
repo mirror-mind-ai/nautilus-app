@@ -157,7 +157,8 @@ export function deriveJourneyActivityInputs(input: {
     const lastTitle = latestWorked && (lastWorkedAt === undefined || Date.parse(latestWorked.lastWorkedAt) >= Date.parse(lastWorkedAt))
       ? titleOf(latestWorked.threadId) ?? latestWorked.title
       : undefined;
-    const lastPhrase = currentTurnPhrase(input.turnPhrases ?? {}, journey.id, lastWorkedAt);
+    // The phrase of a turn in one of the Conversations is said on that Conversation's line, not on the row too.
+    const lastPhrase = lastTitle ? undefined : currentTurnPhrase(input.turnPhrases ?? {}, journey.id, lastWorkedAt);
     return {
       id: journey.id,
       name: journey.name,

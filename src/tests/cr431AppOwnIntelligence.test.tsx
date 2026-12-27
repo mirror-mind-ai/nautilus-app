@@ -211,6 +211,36 @@ describe("a conversation inside a Journey or a persona says the phrase of its la
   });
 });
 
+describe("the list says each thing once and marks only what is selected (the Navigator, 2026-12-27)", () => {
+  it("has no glyph before an app Conversation and keeps the Mirror history one", () => {
+    const sidebar = read("../app/FocusedConversationSidebar.tsx");
+    expect(sidebar).not.toContain('"◆"');
+    expect(sidebar).toContain('entry.kind === "mirror_history" ? <span className="focused-conversation-icon"');
+    expect(read("../styles/app.css")).toContain(".focused-conversation-entry.desktop_conversation { grid-template-columns: minmax(0, 1fr) auto; }");
+  });
+
+  it("puts the bar on the selected row, persona or Journey, and on the selected Conversation, and on nothing unselected", () => {
+    const css = read("../styles/presentation.css");
+    expect(css).not.toMatch(/\.journey-activity-row\.is-persona \{\s*box-shadow/);
+    expect(css).toMatch(/\.journey-activity-row\.selected \{[^}]*box-shadow: inset 2px 0 0/);
+    expect(css).toMatch(/\.journey-activity-row\.is-persona\.selected \{[^}]*box-shadow: inset 2px 0 0/);
+    expect(css).toMatch(/\.journey-activity-conversation\.selected \{[^}]*box-shadow: inset 2px 0 0/);
+  });
+
+  it("does not say on the row the phrase of a turn sent in one of its Conversations", () => {
+    const base = {
+      journeys: [journey("a")], personas: [], runtimeState: createInitialJourneyRuntimeState(), occupancy: createUnknownPiInvocationOccupancy(),
+      rootThreadIdOf: () => "root", compactingJourneyIds: [], turnOutcomes: {}, turnOutcomeOwners: {}, waitingCountOf: () => 0,
+      pinnedJourneyIds: [], finishedAttention: {}, lastWorkedAtByJourneyId: { a: at(1) }, conversationTitleOf: () => undefined, nowMs: NOW,
+      turnPhrases: { a: { phrase: "Listed the folder", turnAt: at(1) } },
+    };
+    const inConversation = deriveJourneyActivityInputs({ ...base, workedConversations: [{ journeyId: "a", threadId: "t1", title: "T", lastWorkedAt: at(1) }] });
+    expect(inConversation[0].lastPhrase).toBeUndefined();
+    const own = deriveJourneyActivityInputs({ ...base, workedConversations: [] });
+    expect(own[0].lastPhrase).toBe("Listed the folder");
+  });
+});
+
 describe("the setting of the app's own model", () => {
   const panel = (patch: Partial<Parameters<typeof AppIntelligencePanel>[0]> = {}) => unescape(renderToStaticMarkup(
     <AppIntelligencePanel

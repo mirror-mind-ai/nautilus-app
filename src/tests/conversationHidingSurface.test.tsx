@@ -118,9 +118,8 @@ describe("CR135: provenance survives hiding", () => {
       hidden: { "mirror-desktop": ["mirror_history:two", "desktop_conversation:three"] },
     });
     expect(html).toContain("2 hidden");
-    // The glyphs that carry provenance are the entry's own, so hiding cannot flatten an
-    // imported Mirror record into a Desktop one.
-    expect(html).toContain("◆");
+    // CR431: only a Mirror record keeps a glyph; the app's own Conversations carry none, hidden or not.
+    expect(html).not.toContain("◆");
   });
 });
 

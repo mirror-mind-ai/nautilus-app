@@ -150,7 +150,8 @@ export function FocusedConversationSidebar(props: Props) {
       aria-expanded={contextEntry?.entry.conversationId === entry.conversationId ? true : undefined}
       title={entry.title}
     >
-      <span className="focused-conversation-icon" aria-hidden="true">{entry.kind === "desktop_conversation" ? "◆" : "◇"}</span>
+      {/* CR431: the app's own conversations carry no glyph; only a Mirror history record keeps the one that tells it apart. */}
+      {entry.kind === "mirror_history" ? <span className="focused-conversation-icon" aria-hidden="true">◇</span> : null}
       <span><span className="focused-conversation-title">{entry.title}</span>{marks ? <small>{marks}</small> : null}</span>
       {/*
         CR143: the mark sits outside the metadata line on purpose. That line can read `Not started`,
