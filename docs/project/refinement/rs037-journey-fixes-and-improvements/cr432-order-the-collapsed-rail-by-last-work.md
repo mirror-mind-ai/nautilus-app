@@ -2,10 +2,10 @@
 
 # CR432: Order the Collapsed Rail by Last Work
 
-**Status:** implemented 2026-12-27 on branch `cr-432-rail-by-last-work`; awaiting the Navigator's validation in a dev build
+**Status:** done 2026-12-27: validated by the Navigator in the dev build and merged into `main` as `59c9bbdf` (`--no-ff`)
 **Difficulty (estimated):** small to medium: one list in place of two blocks on the rail, and the order it follows
 **Driver:** Navigator
-**Delivery:** branch `cr-432-rail-by-last-work`, not merged
+**Delivery:** merged into `main` as `59c9bbdf`; no release yet
 **Requested:** by the Navigator on 2026-12-27, validating CR430 (the rail now draws personas as circles and Journeys as squares): "the ideal here would be the most recent order, by the date of the last run or change of the item on the collapsed sidebar".
 **Manual:** the personas page (the collapsed column paragraph) and its Portuguese pair, in the same commit as the build.
 
@@ -55,5 +55,4 @@ A persona or Journey that was worked last is not at the top, or the expanded Act
 
 ## Not Done
 
-- The Navigator's validation in a dev build in a rehearsal home. The agent has not seen the column drawn: the tile centring (`align-self`) and the scroll of the one list are set by the stylesheet and read, not run.
 - The pinned Journeys at the top of the rail is a change of the Journeys' own rail, which listed recent first and pinned after.
