@@ -1084,7 +1084,8 @@ mod tests {
     fn a_pending_rename_is_kept_until_it_is_cleared() {
         let state = scratch("pending");
         assert_eq!(read_pending(&state).unwrap(), None);
-        let desk = Some((PathBuf::from("/desks/coach"), PathBuf::from("/desks/orientador")));
+        // Absolute where the test runs: `/desks/coach` has no drive on Windows, so the code rightly refuses it there.
+        let desk = Some((state.join("desks").join("coach"), state.join("desks").join("orientador")));
         write_pending(&state, &pending(desk.clone())).unwrap();
         assert_eq!(read_pending(&state).unwrap(), Some(pending(desk)));
         clear_pending(&state).unwrap();
