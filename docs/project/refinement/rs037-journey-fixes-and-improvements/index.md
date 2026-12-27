@@ -16,4 +16,4 @@ Opened on 2026-12-19 by the Navigator for fixes and improvements on the theme of
 | 429 | [CR429](cr429-use-a-journeys-own-icon-as-its-image-in-one-step.md): Use a Journey's Own Icon as Its Image in One Step | captured | the Journey's side of CR425's button (RS045); asked by the Navigator on 2026-12-26 |
 | 430 | [CR430](cr430-tell-a-persona-from-a-journey-in-the-activity-list.md): Tell a Persona from a Journey in the Activity List | done | merged into `main` as `a80c77cb` after the Navigator's validation on 2026-12-27 |
 | 431 | [CR431](cr431-the-apps-own-intelligence-a-model-the-app-calls-for-itself.md): The App's Own Intelligence, a Model the App Calls for Itself | captured | the decision that the app calls its own models; the base CR430's later phase uses |
-| 432 | [CR432](cr432-order-the-collapsed-rail-by-last-work.md): Order the Collapsed Rail by Last Work | captured | asked by the Navigator on 2026-12-27, validating CR430 |
+| 432 | [CR432](cr432-order-the-collapsed-rail-by-last-work.md): Order the Collapsed Rail by Last Work | implemented | asked by the Navigator on 2026-12-27, validating CR430 |

@@ -84,8 +84,8 @@ stays a name.
 
 The two small buttons beside **New persona** order the Personas tab: **A–Z**, by name, the order it opens in, and **Recent**, the
 persona you last sent a message to first, the ones you have never worked with after them, by name. The app keeps the choice
-across a relaunch, apart from the Journeys tab's, and the search and the @ list follow it. With the sidebar collapsed, the personas
-keep Activity's order. A persona made, renamed or deleted outside the app (with the `mirror` command, say) shows when the list is
+across a relaunch, apart from the Journeys tab's, and the search and the @ list follow it. With the sidebar collapsed, the column
+has an order of its own, told below. A persona made, renamed or deleted outside the app (with the `mirror` command, say) shows when the list is
 read again: right-click the **Personas** tab (or press the keyboard's menu key on it) and choose **Reload personas**.
 
 ## How do I choose which persona answers in a Journey's conversation?
@@ -153,9 +153,11 @@ answer waits for you, and after **Done:** once the row is at rest. It names only
 the app does not keep: when the last turn was in the Journey's own Conversation, or the Conversation has no title, the line is what it was
 before, where the Journey sits or **Persona**. A turn that failed or was interrupted keeps its sentence.
 
-With the sidebar collapsed, the narrow column is the same on every tab: the personas that are alive come first, each with its image
-in a circle, or its ◇, and the same state mark, then the Journeys as before. A persona is there on the terms it is in Activity, and the open one
-stays; a persona with nothing to report is only in the Personas tab. A click opens the persona and a right-click its menu.
+With the sidebar collapsed, the narrow column is the same on every tab: the personas that are alive, each with its image
+in a circle, or its ◇, and the same state mark, and the Journeys, in one list. The Journeys you pinned come first, in your order; the rest
+follow by the last message sent, whether to a persona or to a Journey, the latest first, and what you never worked with comes last. Making or changing a persona or a
+Journey does not move it, and neither does its state, which only its mark tells. A persona is there on the terms it is in Activity, and the open one
+stays, only marked; a persona with nothing to report is only in the Personas tab. A click opens the persona and a right-click its menu.
 
 ## How do I take a conversation to a Journey?
 
