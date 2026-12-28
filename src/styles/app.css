@@ -678,6 +678,12 @@ textarea {
   white-space: nowrap;
 }
 
+/* The note closes the list: the settings' own size and spacing (provider-note), softened to the muted text. */
+.known-mirrors .provider-note {
+  color: var(--text-muted, #9aa8ad);
+  margin-top: 14px;
+}
+
 .known-mirror.unavailable strong {
   color: var(--text-muted);
 }

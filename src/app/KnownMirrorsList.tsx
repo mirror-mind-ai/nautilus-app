@@ -37,7 +37,7 @@ export function KnownMirrorsList({ mirrors, busy, onSwitch, onForget }: KnownMir
           </li>
         ))}
       </ul>
-      <p className="field-hint">Removing a Mirror from this list never deletes it.</p>
+      <p className="provider-note">Removing a Mirror from this list never deletes it.</p>
     </div>
   );
 }

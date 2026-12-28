@@ -71,7 +71,8 @@ describe("the list of Mirrors in Settings", () => {
     expect(html.match(/>Switch<\/button>/g)).toHaveLength(1);
     expect(html).toContain(">Not found on this computer</span>");
     expect(html.match(/>Remove from list<\/button>/g)).toHaveLength(1);
-    expect(html).toContain("Removing a Mirror from this list never deletes it.");
+    // The note takes the settings' own text class, not a bare paragraph that sits against the last item.
+    expect(html).toContain('<p class="provider-note">Removing a Mirror from this list never deletes it.</p>');
   });
 
   it("holds its buttons while a Mirror is being opened", () => {
