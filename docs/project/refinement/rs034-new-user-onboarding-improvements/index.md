@@ -10,6 +10,10 @@ Retitled by the Navigator on 2026-12-21: the story is now about improving the fi
 
 The story was opened on 2026-12-19 as "Mirror Home Fixes and Improvements". Opened by the Navigator on 2026-12-19: "Vamos criar uma nova RS para questoes associadas ao Mirror Home". It gathers the changes about which Mirror home the app opens and how a person comes to it: adopting a home that lives in WSL (CR364, moved here from RS016), adding another Mirror from inside the app (CR369) and remembering the Mirrors opened so as to switch between them (CR370). CR369 and CR370 were captured on 2026-12-15 in RS016, from the same conversation, and CR370 follows CR369. The numbering follows CR379, the last one taken after the refinement directories and every branch were listed.
 
+## Scope Analysis
+
+[Scope analysis and grouping into implementation turns](scope-analysis.md), 2026-12-28: the seven CRs side by side, what ties them, four proposed turns and what blocks each. A proposal, not an order.
+
 ## Change Requests
 
 | CR | Change | Status | Note |
