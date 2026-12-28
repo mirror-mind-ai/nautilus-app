@@ -2443,6 +2443,11 @@ fn create_mirror_home(app: AppHandle, user_name: String, folder: Option<String>)
     let app_data_root = validated_app_data_root(&app)?;
     let user_home = app.path().home_dir().map_err(|error| error.to_string())?;
     let home_path = mirror_host_bridge::home_creation_target(&user_home, folder.as_deref().map(Path::new), &user_name)?;
+    // RS034 CR434: the release app may make a Mirror anywhere, `.mirror-minds` included; a development
+    // build never does, so it cannot reach the production home.
+    if let Some(refusal) = mirror_host_bridge::adoption_channel_refusal(RuntimeChannel::active(), &home_path) {
+        return Err(refusal.to_string());
+    }
     if folder.is_none() {
         let homes = user_home.join(mirror_host_bridge::DEFAULT_HOMES_FOLDER);
         if fs::symlink_metadata(&homes).is_err() {
@@ -18305,6 +18310,14 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         let forget = body_of(&source, "fn forget_known_mirror(");
         assert!(forget.contains("known_mirrors::forget_mirror("), "{forget}");
         assert!(!forget.contains("remove_dir") && !forget.contains("persist_home_binding("), "forgetting touches only the list");
+    }
+
+    #[test]
+    fn a_created_home_is_refused_in_mirror_minds_by_a_development_build_before_anything_is_made() {
+        // RS034 CR434.
+        let created = body_of(&production_source(), "fn create_mirror_home(");
+        let refused = created.find("adoption_channel_refusal(").expect("create asks the channel first");
+        assert!(refused < created.find("mirror_host_bridge::create_home(").unwrap(), "refused before anything is created");
     }
 
     #[test]

@@ -439,8 +439,6 @@ describe("the Mirror host", () => {
     mkdirSync(join(parent, "checkout", "docs"));
     symlinkSync(join(parent, "real"), join(parent, "linked"));
     const refusals = [
-      [join(parent, ".mirror-minds", "new"), "ana", "HomeCreationRefusedError", "reserved_location"],
-      [join(parent, ".Mirror-Minds", "new"), "ana", "HomeCreationRefusedError", "reserved_location"],
       [join(parent, "checkout", "ana"), "ana", "HomeCreationRefusedError", "inside_repository"],
       [join(parent, "checkout", "docs", "ana"), "ana", "HomeCreationRefusedError", "inside_repository"],
       ["relative/home", "ana", "HomeCreationRefusedError", "invalid_home_path"],
@@ -455,10 +453,14 @@ describe("the Mirror host", () => {
       expect(await host.send({ id: 3, method: "createMarkedHome", params: { request: { homePath, userName } } }))
         .toMatchObject({ id: 3, ok: false, error: { name, reason } });
     }
+    // RS034 CR434: a folder named .mirror-minds is no longer reserved for creation, so a person can keep
+    // every Mirror in one place; the development builds refuse it before asking (adoption_channel_refusal).
+    const central = await host.send({ id: 4, method: "createMarkedHome", params: { request: { homePath: join(parent, ".mirror-minds", "new"), userName: "ana" } } });
+    expect(central).toMatchObject({ id: 4, ok: true, result: { homePath: join(parent, ".mirror-minds", "new") } });
     expect(readdirSync(parent).sort()).toEqual([".mirror-minds", "ana", "checkout", "linked", "real"]);
     expect(readdirSync(join(parent, "checkout")).sort()).toEqual([".git", "docs"]);
     expect(readdirSync(join(parent, "checkout", "docs"))).toEqual([]);
-    expect(readdirSync(join(parent, ".mirror-minds"))).toEqual([]);
+    expect(readdirSync(join(parent, ".mirror-minds"))).toEqual(["new"]);
     expect(readdirSync(join(parent, "real"))).toEqual([]);
     host.child.stdin.end();
     expect(await host.exited).toBe(0);

@@ -24,7 +24,7 @@
 // The host also never makes an unmarked home (slice 3a). `createMarkedHome` has the core create the
 // home under a hidden name beside the target, writes the marker inside it, and renames it into
 // place, so a home appears marked or not at all. It refuses a target that exists, a parent reached
-// through a symlink, any path with a `.mirror-minds` component, where the Python homes live, and any
+// through a symlink and any
 // folder inside a git repository: a Mirror checkout is one, and macOS folds case, so `~/Mirror` can
 // be the production checkout `~/mirror`.
 //
@@ -32,8 +32,8 @@
 // take a home that is not marked, by its folder and never by a `dbPath`. Inspection changes nothing.
 // Adoption applies exactly the pending list the person was shown, through the core's `migrateHome`
 // and its verified backup, then writes the marker and the receipt the way back reads,
-// `.mirror-desktop/adoption.json`. Unlike creation, a `.mirror-minds` folder is allowed: that is
-// where the homes being adopted live. The app's development builds refuse such a path before asking.
+// `.mirror-desktop/adoption.json`. A `.mirror-minds` folder is allowed for both (RS034 CR434: a person may keep every Mirror
+// in one place). The app's development builds refuse such a path before asking.
 //
 // The host reads no environment variable, and stdout carries the protocol alone. `console.log` is
 // sent to stderr, and Node's ExperimentalWarning for `node:sqlite` is dropped. The host exits 0
@@ -202,9 +202,6 @@ export function createMarkedHome(desktop, request) {
   const homePath = request?.homePath;
   if (typeof homePath !== "string" || !isAbsolute(homePath) || resolve(homePath) !== homePath) {
     throw new HomeCreationRefusedError("invalid_home_path", "the home path must be absolute and normalized");
-  }
-  if (homePath.split(sep).some((part) => part.toLowerCase() === ".mirror-minds")) {
-    throw new HomeCreationRefusedError("reserved_location", `${homePath} is under .mirror-minds, where the Python homes live`);
   }
   const parent = dirname(homePath);
   let realParent;
