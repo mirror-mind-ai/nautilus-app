@@ -42,16 +42,15 @@ A person who creates a Mirror opens the app on My Mirror, in their language, and
 - Its Conversation has `mirror-guide` as the fixed persona from its first turn.
 - The two texts (label and prompt) live beside the other start texts of CV-017, one per language the app carries.
 
-## Open, for the Design
+## Decided Later the Same Day (the Navigator, 2026-12-28)
 
-- **The Journey's folder.** A Journey seeded by the Core has no folder, and the agent needs one to work in. Proposed on 2026-12-28 and not decided: **How do I Start** does what **Start and set up** does underneath (folder, briefing, Working Agreement), with the Guide's prompt as its message.
-- **Sent or placed.** Whether the prompt is sent at once, as the other start buttons do, or placed in the composer for the person to send. To check how the other start buttons behave before deciding.
-- **The label's language.** The rule of CV-017 kept the start buttons' labels in English, like the rest of the interface, and wrote only their messages in Portuguese. The Navigator's word of 2026-12-28 names the button too; to confirm when the acceptance is written.
+- **The folder.** **How do I Start** does underneath what **Start and set up** does (folder, briefing, Working Agreement), with the Guide's prompt as its message.
+- **Sent at once.** The prompt is sent when the button is pressed, as the other start buttons do. How those buttons behave is still to be read in the code before building.
+- **The label is translated,** like its prompt: **How do I Start** in English, its Brazilian Portuguese pair by the system language. This departs from the CV-017 rule that kept the start buttons' labels in English, for this button only: it is the one control on the first screen of a person who has just arrived.
 
 ## Verify Before Building
 
 - That the app's persona choice holds across turns and a restart of the app.
-- What the agent's working folder is when a Journey has none, if the folder question is settled otherwise.
 - That an existing Mirror is unchanged: `personal-growth` stays where a person has it, and no My Mirror is added.
 
 ## Acceptance
