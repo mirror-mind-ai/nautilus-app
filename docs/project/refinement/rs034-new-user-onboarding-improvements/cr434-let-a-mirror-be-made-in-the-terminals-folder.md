@@ -2,10 +2,10 @@
 
 # CR434: Let a Mirror Be Made in the Terminal's Folder
 
-**Status:** built 2026-12-28 in RS034 Turn 1, waiting for the Navigator's validation
+**Status:** done 2026-12-28, merged as `f89b2424` (RS034 Turn 1); the release app's behaviour read in the test, not seen running
 **Difficulty (estimated):** small: one rule out of the host, one refusal moved to the native side
 **Driver:** Navigator
-**Delivery:** RS034 Turn 1, branch `rs034-turn-1`
+**Delivery:** RS034 Turn 1, commit `ea46f301`, merged as `f89b2424`
 **Requested:** by the Navigator on 2026-12-28, while validating CR370: the app refused a folder with "That folder belongs to the terminal Mirror's homes. Choose another folder." and, asked why the rule exists, "Essa é uma regra que pode confundir usuários que, como eu, querem centralizar as várias minds do mirror que tem no seu computador. Eu prefiro retirar a regra da criação e deixar só a recusa de abrir no build de dev."
 **Manual:** none: no page names the rule.
 

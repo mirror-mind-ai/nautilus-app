@@ -2,7 +2,7 @@
 
 # RS034 - New User Onboarding Improvements
 
-**Status:** active, eight CRs captured (CR369, CR370, CR404, CR405, CR406, CR420, CR427, CR434); CR364 is done
+**Status:** active, Turn 1 done (CR369, CR370, CR434); six CRs captured (CR404, CR405, CR406, CR420, CR427); CR364 is done
 
 ## Framing
 
@@ -34,14 +34,14 @@ Two turns depart from that shape at their start. Turn 3 begins with a walk the N
 | CR | Change | Status | Note |
 |----|--------|--------|------|
 | 364 | [CR364](cr364-adopt-a-mirror-home-that-lives-in-wsl.md): Adopt a Mirror Home That Lives in WSL | done | moved from RS016; released in alpha.40; validated in production, closed on the Navigator's word on 2026-12-19 |
-| 369 | [CR369](cr369-add-another-mirror-from-inside-the-app.md): Add Another Mirror from Inside the App | captured | moved from RS016; waiting for selection, Driver and Delivery decisions |
-| 370 | [CR370](cr370-remember-the-mirrors-opened-and-switch-between-them.md): Remember the Mirrors Opened and Switch Between Them | captured | moved from RS016; follows CR369 |
+| 369 | [CR369](cr369-add-another-mirror-from-inside-the-app.md): Add Another Mirror from Inside the App | done, merge `f89b2424` (Turn 1, 2026-12-28) | moved from RS016; validated in the dev build |
+| 370 | [CR370](cr370-remember-the-mirrors-opened-and-switch-between-them.md): Remember the Mirrors Opened and Switch Between Them | done, merge `f89b2424` (Turn 1, 2026-12-28) | moved from RS016; follows CR369 |
 | 404 | [CR404](cr404-change-the-journey-a-new-mirror-starts-with.md): Change the Journey a New Mirror Starts With | captured | the Journey comes from the Core's template, `personal-growth`; which one is the Navigator's to say |
 | 405 | [CR405](cr405-improve-how-a-journey-is-set-up.md): Improve How a Journey Is Set Up | captured | the friction is not yet named |
 | 406 | [CR406](cr406-draw-a-first-canvas-in-a-journey-just-created.md): Draw a First Canvas in a Journey Just Created | captured | content and writer not decided |
 | 420 | [CR420](cr420-start-every-new-mirror-with-the-mirror-guide.md): Start Every New Mirror With the Mirror Guide | captured | where it is seeded (Core template or an app step) not decided; text to be generalized |
 | 427 | [CR427](cr427-import-and-export-model-intents-in-settings.md): Import and Export Model Intents in Settings | captured | what an import does with clashing intents and with models this machine lacks is not decided |
-| 434 | [CR434](cr434-let-a-mirror-be-made-in-the-terminals-folder.md): Let a Mirror Be Made in the Terminal's Folder | built in Turn 1, waiting for validation | the rule that refused `.mirror-minds` for creation is out of the host; the development build still refuses it, 2026-12-28 |
+| 434 | [CR434](cr434-let-a-mirror-be-made-in-the-terminals-folder.md): Let a Mirror Be Made in the Terminal's Folder | done, merge `f89b2424` (Turn 1, 2026-12-28) | the rule that refused `.mirror-minds` for creation is out of the host; the development build still refuses it, 2026-12-28 |
 
 CR364 gave the app an answer for a home it cannot open in place. CR369 and CR370 are the two halves of holding more than one Mirror in the same installation: to make a second one, and to go back to the first.
 

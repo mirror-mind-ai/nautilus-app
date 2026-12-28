@@ -2,7 +2,7 @@
 
 # CR370: Remember the Mirrors Opened and Switch Between Them
 
-**Status:** captured 2026-12-15, waiting for selection, Driver and Delivery decisions; follows CR369
+**Status:** done 2026-12-28, merged as `f89b2424` (RS034 Turn 1), validated by the Navigator in the dev build (steps 2 and 3); follows CR369
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** —
 **Requested:** on 2026-12-15, in this Journey: "Será que isso não poderia virar uma CR para o próprio app ter uma funcionalidade para alternar entre diferentes mirrors?" The alternation was being done by renaming saved copies of the binding file in the app's data folder.
@@ -48,7 +48,7 @@ Switching changes the Mirror that is left or the one that is opened beyond what 
 
 A persona's desk is proposed in `~/Mirror Personas/<id>`, one folder per machine, and the Core's check that a desk is not another persona's runs inside one home only. With several Mirrors on one computer, which this CR and CR370 make ordinary, the same persona id (`coach`, `strategist`, which every home seeds) proposes the same folder in each, so two Mirrors would share a desk without warning. The Navigator left the default as it is and gave the question to these CRs. One shape that costs nothing on the device: `~/Mirror Personas/<the Mirror home's folder name>/<id>`, which the app can read today, with CR370's list closing the case of two homes with the same folder name.
 
-## Built in RS034 Turn 1 (2026-12-28), Waiting for the Navigator's Validation
+## Built in RS034 Turn 1 (2026-12-28) and Validated
 
 Branch `rs034-turn-1`, worktree `~/.cache/nautilus-rs034-t1`, after CR369 on the same branch. The Navigator's decisions of 2026-12-28 are in the [RS034 index](index.md).
 
