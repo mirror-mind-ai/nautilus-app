@@ -100,7 +100,9 @@ describe("a home that lives inside WSL", () => {
 
 describe("the app's wiring", () => {
   it("offers the copy before inspecting a WSL home, then reviews the copy as any other home", () => {
-    const choose = appSource.slice(appSource.indexOf("async function chooseAndBindMirrorHome()"));
+    // RS034 CR370: the steps after the folder is chosen are shared with Switch, in openMirrorHomeAt.
+    expect(appSource).toContain("    await openMirrorHomeAt(homePath);\n  }");
+    const choose = appSource.slice(appSource.indexOf("async function openMirrorHomeAt("));
     const body = choose.slice(0, choose.indexOf("\n  }\n") + 4);
     const recognised = body.indexOf("wslHomeLocation(homePath)");
     expect(recognised).toBeGreaterThan(0);

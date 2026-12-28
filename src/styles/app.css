@@ -639,6 +639,49 @@ textarea {
   padding-top: 14px;
 }
 
+/* RS034 CR370: the Mirrors this app has opened, under the binding buttons. Theme colours only. */
+.known-mirrors h4 {
+  font-size: 0.8rem;
+  margin: 4px 0 8px;
+}
+
+.known-mirrors ul {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.known-mirror {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+.known-mirror-place {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.known-mirror-place code {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+
+.known-mirror-state {
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.known-mirror.unavailable strong {
+  color: var(--text-muted);
+}
+
 .journey-search-control {
   margin-bottom: 10px;
 }

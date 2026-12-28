@@ -174,6 +174,8 @@ import { InterruptedNativeAttemptNotice } from "./InterruptedNativeAttemptNotice
 import { ProviderFailureLine } from "./ProviderFailureLine";
 import { answerClaudeLogin, cancelClaudeLogin, inspectClaudeSignIn, signOutOfClaudeCode, startClaudeLogin, type ClaudeSignInState } from "./claudeSignIn";
 import { MirrorHomeSetup } from "./MirrorHomeSetup";
+import { KnownMirrorsList } from "./KnownMirrorsList";
+import type { KnownMirror } from "../domain/knownMirrors";
 import { InstallationIncomplete } from "./InstallationIncomplete";
 import { installationProblemOf } from "../domain/installationProblem";
 import { MirrorHomeAdoption } from "./MirrorHomeAdoption";
@@ -701,7 +703,7 @@ import {
 } from "../domain/fileAttachments";
 import appIconUrl from "../../src-tauri/icons/icon.svg";
 import {
-  adoptMirrorHome, bindMirrorHome, chooseRuntimeDirectory, copyWslHomeToWindows, createMirrorHome, inspectHomeForAdoption, inspectRuntimeChannel, installAnthropicProvider, installPi, updateAnthropicProvider,
+  adoptMirrorHome, bindMirrorHome, chooseRuntimeDirectory, copyWslHomeToWindows, createMirrorHome, forgetKnownMirror, inspectHomeForAdoption, listKnownMirrors, inspectRuntimeChannel, installAnthropicProvider, installPi, updateAnthropicProvider,
   type RuntimeChannelDiagnostic,
 } from "./runtimeChannelStorage";
 import { JourneyTreeIcon } from "./JourneyTreeIcon";
@@ -1285,6 +1287,8 @@ export function App({ model }: AppProps) {
   const [journeyAgentProfileOpen, setJourneyAgentProfileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>("models");
+  // RS034 CR370: the Mirrors this app has opened, read when the Mirror tab of Settings opens.
+  const [knownMirrors, setKnownMirrors] = useState<KnownMirror[]>([]);
   const [reviewedUpdate, setReviewedUpdate] = useState<SelfUpdateCheckResult & { status: "available" }>();
   const [whatsNewState, setWhatsNewState] = useState<ResolvedWhatsNewState>();
   // CR133: structural visibility and selection are two states reduced by two functions, so
@@ -8270,6 +8274,47 @@ export function App({ model }: AppProps) {
       return;
     }
     if (!homePath) return;
+    await openMirrorHomeAt(homePath);
+  }
+
+  /**
+   * RS034 CR370: move to a Mirror of the list in one click. It opens as a chosen folder does, so a
+   * home Nautilus did not make is still reviewed before anything changes.
+   */
+  async function switchToMirror(homePath: string) {
+    setRuntimeChannelError(undefined);
+    setHomeAdoption(undefined);
+    setWslHome(undefined);
+    const refusal = mirrorSwitchRefusal();
+    if (refusal) {
+      setRuntimeChannelError(refusal);
+      return;
+    }
+    await openMirrorHomeAt(homePath);
+  }
+
+  /** RS034 CR370: the list of Mirrors, read again; a list that cannot be read shows none. */
+  async function readKnownMirrors() {
+    try {
+      setKnownMirrors(await listKnownMirrors());
+    } catch {
+      setKnownMirrors([]);
+    }
+  }
+
+  /** RS034 CR370: take a Mirror whose home is gone out of the list; nothing on disk is removed. */
+  async function forgetMirror(homePath: string) {
+    setRuntimeChannelError(undefined);
+    try {
+      await forgetKnownMirror(homePath);
+    } catch (error) {
+      setRuntimeChannelError(error instanceof Error ? error.message : String(error));
+    }
+    await readKnownMirrors();
+  }
+
+  /** What choosing a folder and RS034 CR370's Switch share: a home Nautilus made binds, any other is reviewed. */
+  async function openMirrorHomeAt(homePath: string) {
     // CR364: a home inside WSL is not read across the bridge; the person is offered a copy first.
     const wslLocation = wslHomeLocation(homePath);
     if (wslLocation) {
@@ -8452,6 +8497,11 @@ export function App({ model }: AppProps) {
       void updateClaudeCode();
     }
   }, [runtimeChannel?.anthropicUpdating]);
+
+  useEffect(() => {
+    if (!settingsOpen || settingsTab !== "mirror" || runtimeChannel?.status !== "validated") return;
+    void readKnownMirrors();
+  }, [settingsOpen, settingsTab, runtimeChannel?.status]);
 
   const runtimeSetupNeedsConnection = Boolean(runtimeChannel)
     && (runtimeChannel?.status !== "validated" || runtimeOnboardingEditing);
@@ -11417,6 +11467,12 @@ export function App({ model }: AppProps) {
                   </button>
                   <button className="secondary-button" type="button" disabled={runtimeBindingState !== "idle"} onClick={addAMirror}>Add a Mirror…</button>
                 </div>
+                <KnownMirrorsList
+                  mirrors={knownMirrors}
+                  busy={runtimeBindingState !== "idle"}
+                  onSwitch={(homePath) => void switchToMirror(homePath)}
+                  onForget={(homePath) => void forgetMirror(homePath)}
+                />
               </div>
                 </section>
                 <section className="settings-section provider-card" aria-label="Mirror's context · OpenRouter">

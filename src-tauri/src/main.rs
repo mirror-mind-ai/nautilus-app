@@ -6,6 +6,7 @@ mod agent_settings;
 mod anthropic_provider;
 mod claude_sign_in;
 mod journey_briefing;
+mod known_mirrors;
 mod journey_ground;
 mod persona_carry_state;
 mod persona_choice_state;
@@ -2516,6 +2517,24 @@ fn copy_wsl_home_to_windows(app: AppHandle, home_path: String) -> Result<String,
     Ok(target.to_string_lossy().into_owned())
 }
 
+/// RS034 CR370: the Mirrors this app has opened, for Settings to list and switch between.
+#[tauri::command(async)]
+fn list_known_mirrors(app: AppHandle) -> Result<Vec<known_mirrors::KnownMirror>, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    let app_data_root = validated_app_data_root(&app)?;
+    let bound = mirror_home::load_home_binding(&app_data_root).ok().flatten().map(|home| home.home_path);
+    Ok(known_mirrors::list_mirrors(&app_data_root, bound.as_deref()))
+}
+
+/// RS034 CR370: take a Mirror out of the list; the home itself is never touched.
+#[tauri::command(async)]
+fn forget_known_mirror(app: AppHandle, home_path: String) -> Result<(), String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    let app_data_root = validated_app_data_root(&app)?;
+    let bound = mirror_home::load_home_binding(&app_data_root).ok().flatten().map(|home| home.home_path);
+    known_mirrors::forget_mirror(&app_data_root, &home_path, bound.as_deref())
+}
+
 fn validated_app_data_root(app: &AppHandle) -> Result<PathBuf, String> {
     let app_data_root = app.path().app_data_dir().map_err(|error| error.to_string())?;
     fs::create_dir_all(&app_data_root).map_err(|error| format!("Could not create application data root: {error}"))?;
@@ -2539,6 +2558,8 @@ fn bind_marked_home(app: &AppHandle, app_data_root: &Path, home_path: &Path) -> 
         return Err(format!("This Mirror home reads as {state}, not current. Nautilus does not migrate a home yet."));
     }
     mirror_home::persist_home_binding(app_data_root, &home)?;
+    // RS034 CR370: the list of Mirrors is a convenience; failing to write it never undoes a binding.
+    let _ = known_mirrors::record_mirror(app_data_root, &home, &Utc::now().to_rfc3339_opts(SecondsFormat::Millis, true));
     // Slice 3b: a bound home is reported as `inspect_runtime_channel` would, Pi installed or not.
     Ok(RuntimeChannelDiagnostic::inspect(RuntimeChannel::active(), app_data_root))
 }
@@ -11854,6 +11875,11 @@ fn main() {
             install_panic_trace_hook(native_panic_trace_path(&app_data_root), || {
                 Utc::now().to_rfc3339_opts(SecondsFormat::Millis, true)
             });
+            // RS034 CR370: the Mirror bound now is recorded on every start, so one bound before the
+            // list existed appears in it by itself. A binding that does not open records nothing.
+            if let Ok(Some(home)) = mirror_home::load_home_binding(&app_data_root) {
+                let _ = known_mirrors::record_mirror(&app_data_root, &home, &Utc::now().to_rfc3339_opts(SecondsFormat::Millis, true));
+            }
             // CV-010.DS-005 slice 4a: learn from idle Conversations while no turn runs.
             mirror_learning::start(app.handle().clone(), pi_turns_idle);
             Ok(())
@@ -11948,6 +11974,8 @@ fn main() {
             list_pi_models,
             load_model_intents,
             save_model_intents,
+            list_known_mirrors,
+            forget_known_mirror,
             compact_pi_session,
             inspect_runtime_channel,
             bind_mirror_home,
@@ -18257,6 +18285,26 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
             assert!(busy.contains(state), "{state}");
         }
 
+    }
+
+    #[test]
+    fn the_mirrors_opened_are_recorded_on_bind_and_on_every_start() {
+        // RS034 CR370: a home is recorded once it is bound, created or adopted (all three bind through
+        // `bind_marked_home`), and on every start, so a Mirror bound before the list appears by itself.
+        let source = production_source();
+        let bind = body_of(&source, "fn bind_marked_home(");
+        let persist = bind.find("persist_home_binding(").expect("bind persists the binding");
+        let record = bind.find("known_mirrors::record_mirror(").expect("bind records the Mirror");
+        assert!(persist < record, "only a home that was bound is recorded");
+        let setup = &source[source.find(".setup(|app| {").expect("the app has a setup hook")..];
+        let setup = &setup[..setup.find(".manage(").unwrap()];
+        assert!(setup.contains("known_mirrors::record_mirror("), "{setup}");
+        for command in ["list_known_mirrors", "forget_known_mirror"] {
+            assert!(source.contains(&format!("            {command},\n")), "{command} is registered");
+        }
+        let forget = body_of(&source, "fn forget_known_mirror(");
+        assert!(forget.contains("known_mirrors::forget_mirror("), "{forget}");
+        assert!(!forget.contains("remove_dir") && !forget.contains("persist_home_binding("), "forgetting touches only the list");
     }
 
     #[test]
