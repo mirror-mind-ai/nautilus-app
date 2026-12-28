@@ -1,5 +1,5 @@
 ---
-source: 0693a9f8a9ecd13febf7b1a3aeef203292983a5b9d91811837312bfcd1ee81e1
+source: a5b7e37527f7e813e74c22d41eab85b8d9039ff6344b27885b35df042b8a6807
 ---
 
 [English](../../guide/personas.md) · Português
@@ -113,7 +113,7 @@ Escolha **Desk** no lugar dela para ver os arquivos da mesa como o **Field** de 
 
 Abra a persona. O lugar dela mostra **Set up** seguido do nome da persona e de "desk", com a pasta em que a mesa ficaria, qual regra a escolheu e o que há nela agora. Pressione **Start and set up**.
 
-- **Onde ela fica.** Ao lado das outras mesas deste Mirror, quando elas estão numa só pasta, ou em `~/Mirror Personas`, quando este Mirror ainda não tem nenhuma, numa pasta com o nome da persona. **Use an existing folder** deixa você escolher outra. Uma pasta que já tem arquivos é aceita, e nada nela é substituído. Um link, um arquivo, o seu Mirror home e qualquer coisa dentro dele são recusados.
+- **Onde ela fica.** Ao lado das outras mesas deste Mirror, quando elas estão numa só pasta. Quando este Mirror ainda não tem nenhuma, em `~/Mirror Personas`, numa pasta com o nome da pasta do Mirror home e, dentro dela, numa com o nome da persona, para que dois Mirrors no mesmo computador nunca proponham a mesma mesa. **Use an existing folder** deixa você escolher outra. Uma pasta que já tem arquivos é aceita, e nada nela é substituído. Um link, um arquivo, o seu Mirror home e qualquer coisa dentro dele são recusados.
 - **Idioma.** O idioma dos arquivos da mesa e das respostas do agente ali. Começa com o idioma com que uma nova Journey começa.
 - **O que ela cria.** A pasta, com `agreements.md`, `journal.md`, `dossier.md` e um `work/` vazio, cada um escrito só quando ainda não existe. O Mirror registra a pasta como a mesa da persona e guarda o briefing da persona, a página que diz ao agente como a mesa funciona.
 - **O que ela coloca.** Uma mensagem no composer, escrita para você ler, mudar e enviar. Nada é enviado por você. Quando você a envia, o agente preenche a mesa e escreve o resto do briefing. Dali em diante, todo turno com essa persona roda ali, com o briefing.

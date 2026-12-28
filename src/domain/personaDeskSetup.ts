@@ -42,7 +42,7 @@ export function deskSetupIntro(name: string): string {
 export function deskRuleLine(rule: DeskRule): string {
   switch (rule) {
     case "shared_root": return "Beside the other desks of this Mirror.";
-    case "default_root": return "In ~/Mirror Personas, where desks go when this Mirror has none yet.";
+    case "default_root": return "In ~/Mirror Personas, in a folder named after this Mirror home, where its desks go when it has none yet.";
     case "chosen": return "The folder you chose.";
     case "recorded": return "The desk this Mirror already records for it.";
   }

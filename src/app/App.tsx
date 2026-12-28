@@ -806,6 +806,7 @@ import { DESK_AGAIN_COMPOSER_NOTE, deskAgainWriteFailure, deskReadFailure, perso
 import { deskOpeningMessage } from "../domain/personaDeskOpeningMessage";
 import type { JourneyLanguage } from "../domain/journeyLanguages";
 import { personaOfSubject, personaSubjectKey } from "../domain/conversationSubject";
+import { mirrorSwitchAvailability } from "../domain/mirrorSwitch";
 import { NewPersonaScreen, PersonaScreen } from "./PersonaScreen";
 import { PersonaDeletionDialog } from "./PersonaDeletionDialog";
 import { PersonaRenameDialog } from "./PersonaRenameDialog";
@@ -8210,6 +8211,43 @@ export function App({ model }: AppProps) {
   }
 
   /**
+   * RS034 CR369: why another Mirror cannot be opened now, or nothing when it can. Only a Mirror that
+   * opens can have an agent at work; a first run never meets this.
+   */
+  function mirrorSwitchRefusal(): string | undefined {
+    if (runtimeChannel?.status !== "validated") return undefined;
+    const availability = mirrorSwitchAvailability({
+      scope: runningJourneys,
+      starting: Boolean(runStartReservation),
+      nameOf: (journeyId) => {
+        const personaId = personaOfSubject(journeyId);
+        return personaId ? personaLabelOf(personaId) : findJourneyById(journeyRegistry, journeyId)?.name;
+      },
+    });
+    return availability.allowed ? undefined : availability.reason;
+  }
+
+  /** RS034 CR369: the first run's screen over the Mirror that is open, with a Cancel back to it. */
+  function addAMirror() {
+    const refusal = mirrorSwitchRefusal();
+    setHomeAdoption(undefined);
+    setWslHome(undefined);
+    setRuntimeChannelError(refusal);
+    if (refusal) return;
+    setRuntimeHomeChosen(false);
+    setRuntimeOnboardingEditing(true);
+  }
+
+  /** RS034 CR369: back to the Mirror that was open; nothing was bound, so nothing is reloaded. */
+  function cancelAddingAMirror() {
+    setRuntimeOnboardingEditing(false);
+    setHomeAdoption(undefined);
+    setWslHome(undefined);
+    setRuntimeChannelError(undefined);
+    setRuntimeHomeChosen(false);
+  }
+
+  /**
    * CV-010.DS-005 slice 2d-1: choose a 0.3 home, bind it, then load its Journeys. Since slice 5a the
    * home is inspected first: one Mirror Desktop TS made binds as before, any other is reviewed.
    */
@@ -8218,6 +8256,12 @@ export function App({ model }: AppProps) {
     setRuntimeHomeChosen(true);
     setHomeAdoption(undefined);
     setWslHome(undefined);
+    // RS034 CR369: opening another Mirror reloads the window, which would cut a turn at work.
+    const refusal = mirrorSwitchRefusal();
+    if (refusal) {
+      setRuntimeChannelError(refusal);
+      return;
+    }
     let homePath: string | undefined;
     try {
       homePath = await chooseRuntimeDirectory("mirrorHome");
@@ -8571,6 +8615,7 @@ export function App({ model }: AppProps) {
               onCreate={(userName, folder, typedName) => void createAndBindMirrorHome(userName, folder, typedName)}
               onChooseFolder={chooseHomeFolder}
               onChoose={() => void chooseAndBindMirrorHome()}
+              onCancel={runtimeChannel?.status === "validated" ? cancelAddingAMirror : undefined}
             />
           ) : !runtimeChannel ? (
             <>
@@ -11370,6 +11415,7 @@ export function App({ model }: AppProps) {
                   <button type="button" disabled={runtimeBindingState !== "idle"} onClick={() => void chooseAndBindMirrorHome()}>
                     {runtimeBindingState === "idle" ? "Choose Mirror home…" : "Opening…"}
                   </button>
+                  <button className="secondary-button" type="button" disabled={runtimeBindingState !== "idle"} onClick={addAMirror}>Add a Mirror…</button>
                 </div>
               </div>
                 </section>

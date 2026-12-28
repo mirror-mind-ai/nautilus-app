@@ -1,5 +1,5 @@
 ---
-source: 5c149c6d7c1d3e83cb7b25a4d52bf2931922e011ce3d23d2f8943a376cd434b9
+source: 6c946794ccd61d9e06843215722fd8b9efd9bfe47707ae78ee7fa84a82bc3df4
 ---
 
 [English](../../guide/what-stays-on-my-machine.md) · Português
@@ -46,3 +46,11 @@ Um Mirror home é a pasta do seu computador que guarda as suas Journeys, convers
 Se um home que o app abriu antes não puder mais ser aberto, a mesma tela diz isso e deixa você criar um novo ou abrir outro.
 
 Se a própria instalação estiver incompleta, o app abre em **Install Nautilus again**. O seu Mirror home não é afetado: as suas Journeys, conversas e memória abrem como antes assim que o Nautilus for instalado de novo.
+
+## Posso ter mais de um Mirror?
+
+Pode. Em Settings, na aba **Mirror**, a seção **Mirror home** oferece **Add a Mirror…** ao lado de **Choose Mirror home…**. Ele abre a tela do primeiro uso, com o título **Add a Mirror** e as suas duas portas: criar um Mirror, ou abrir um que já existe, com a mesma revisão do primeiro uso. **Cancel** volta para o Mirror que estava aberto, sem mudar nada.
+
+Criar ou abrir um Mirror liga o app a ele e recarrega a janela, que passa a mostrar as Journeys desse Mirror. O Pi, os seus provedores de modelo, as suas chaves e o modelo pertencem ao app e não a um Mirror, então o segundo Mirror não pede nada disso de novo. O Mirror que você deixou fica no disco como estava, e **Choose Mirror home…** o abre de novo.
+
+Enquanto um agente trabalha, numa Journey ou na conversa de uma persona, o app não abre outro Mirror, porque recarregar a janela cortaria o turno. Ele diz "An agent is working in" e onde, "Wait for its turn to end, or stop it, then open another Mirror." Quando não consegue saber se há um agente trabalhando, pede que você tente de novo em um instante.

@@ -8,6 +8,7 @@ covers:
   - src/app/MirrorHomeSetup.tsx
   - src/app/InstallationIncomplete.tsx
   - src/domain/mirrorHomeCreation.ts
+  - src/domain/mirrorSwitch.ts
 ---
 
 <!-- Claims that rest on docs/privacy.md alone, not checked against code: what the update host keeps in its logs, the canvas
@@ -78,3 +79,17 @@ If a home the app opened before can no longer be opened, the same screen says so
 
 If the installation itself is incomplete, the app opens on **Install Nautilus again** instead. Your Mirror home is not affected:
 its Journeys, Conversations and memory open as before once Nautilus is installed again.
+
+## Can I have more than one Mirror?
+
+Yes. In Settings, on the **Mirror** tab, the **Mirror home** section offers **Add a Mirror…** beside **Choose Mirror home…**. It
+opens the first run's screen, headed **Add a Mirror**, with both of its doors: create a Mirror, or open one that exists, with the
+same review as at first run. **Cancel** goes back to the Mirror that was open, with nothing changed.
+
+Creating or opening a Mirror binds the app to it and reloads the window, which then shows that Mirror's Journeys. Pi, your model
+providers, your keys and the model belong to the app and not to a Mirror, so the second Mirror does not ask for them again. The
+Mirror you left stays as it was on disk, and **Choose Mirror home…** opens it again.
+
+While an agent is working, in a Journey or in a persona's conversation, the app does not open another Mirror, because reloading
+the window would cut the turn. It says "An agent is working in" and where, "Wait for its turn to end, or stop it, then open another
+Mirror." When it cannot tell whether an agent is working, it asks you to try again in a moment.

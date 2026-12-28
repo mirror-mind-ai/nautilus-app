@@ -260,8 +260,9 @@ name shows the desk in your file manager. The view does not edit it: to change i
 Open the persona. Its place shows **Set up** followed by the persona's name and "desk", with the folder the desk would be in, which rule chose it,
 and what is there now. Press **Start and set up**.
 
-- **Where it goes.** Beside the other desks of this Mirror, when they are in one folder, or in `~/Mirror Personas`, when this
-  Mirror has none yet, in a folder named after the persona. **Use an existing folder** lets you choose another one. A folder that
+- **Where it goes.** Beside the other desks of this Mirror, when they are in one folder. When this Mirror has none yet, in
+  `~/Mirror Personas`, in a folder named after the Mirror's home folder and, inside it, one named after the persona, so two Mirrors
+  on one computer never propose the same desk. **Use an existing folder** lets you choose another one. A folder that
   already holds files is accepted, and nothing in it is replaced. A link, a file, your Mirror home and anything inside it are
   refused.
 - **Language.** The language of the desk's files and of the agent's replies there. It starts as the language a new Journey
