@@ -19,11 +19,13 @@ type MirrorHomeSetupProps = {
   onCreate: (userName: string, folder?: string, typedName?: string) => void;
   onChooseFolder: () => Promise<string | undefined>;
   onChoose: () => void;
+  /** RS034 CR369: given when a Mirror is open behind this screen, which Cancel goes back to. */
+  onCancel?: () => void;
   /** Tests only: the screen as it is once a name was typed. */
   initialName?: string;
 };
 
-export function MirrorHomeSetup({ binding, error, brokenHome, onCreate, onChooseFolder, onChoose, initialName = "" }: MirrorHomeSetupProps) {
+export function MirrorHomeSetup({ binding, error, brokenHome, onCreate, onChooseFolder, onChoose, onCancel, initialName = "" }: MirrorHomeSetupProps) {
   const [name, setName] = useState(initialName);
   const [editedUserName, setEditedUserName] = useState<string | undefined>(undefined);
   const [folder, setFolder] = useState<string | undefined>(undefined);
@@ -39,8 +41,9 @@ export function MirrorHomeSetup({ binding, error, brokenHome, onCreate, onChoose
   return (
     <>
       <p className="eyebrow">Nautilus for Mirror</p>
-      <h1>Create your Mirror</h1>
+      <h1>{onCancel ? "Add a Mirror" : "Create your Mirror"}</h1>
       <p>Your Mirror keeps your Journeys, Conversations and memory in one folder on this computer. Nothing outside it is written.</p>
+      {onCancel ? <p>Create another Mirror, or open one that exists. The Mirror open now stays as it is.</p> : null}
       {brokenHome ? <p className="provider-note">The Mirror home this app opened before can no longer be opened: {brokenHome} Create a new one, or open another.</p> : null}
       <form
         className="runtime-onboarding-form"
@@ -76,6 +79,11 @@ export function MirrorHomeSetup({ binding, error, brokenHome, onCreate, onChoose
       <div className="provider-actions">
         <button className="secondary-button" type="button" disabled={binding} onClick={onChoose}>Open an existing Mirror home…</button>
       </div>
+      {onCancel ? (
+        <div className="provider-actions">
+          <button className="secondary-button" type="button" disabled={binding} onClick={onCancel}>Cancel</button>
+        </div>
+      ) : null}
     </>
   );
 }

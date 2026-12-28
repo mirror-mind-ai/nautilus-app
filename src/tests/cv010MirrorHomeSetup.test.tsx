@@ -87,8 +87,10 @@ describe("the 0.3 setup screen", () => {
       return appSource.slice(start, appSource.indexOf("\n  }\n", start));
     };
     // Slice 3a-2: a bound home's state is read again from disk, never kept from the previous home.
-    const chosen = bodyOf("chooseAndBindMirrorHome");
-    expect(chosen).toContain('chooseRuntimeDirectory("mirrorHome")');
+    expect(bodyOf("chooseAndBindMirrorHome")).toContain('chooseRuntimeDirectory("mirrorHome")');
+    // RS034 CR370: the steps after the folder is chosen are shared with Switch, in openMirrorHomeAt.
+    expect(bodyOf("chooseAndBindMirrorHome")).toContain("await openMirrorHomeAt(homePath)");
+    const chosen = bodyOf("openMirrorHomeAt");
     expect(chosen.indexOf("await bindMirrorHome(homePath)")).toBeLessThan(chosen.indexOf("reloadForBoundHome()"));
     const created = bodyOf("createAndBindMirrorHome");
     expect(created.indexOf("await createMirrorHome(userName, folder)")).toBeLessThan(created.indexOf("reloadForBoundHome()"));

@@ -36,7 +36,7 @@ describe("the plan and the state the native side answers", () => {
 describe("the words of the surface", () => {
   it("says which rule chose the folder", () => {
     expect(deskRuleLine("shared_root")).toBe("Beside the other desks of this Mirror.");
-    expect(deskRuleLine("default_root")).toBe("In ~/Mirror Personas, where desks go when this Mirror has none yet.");
+    expect(deskRuleLine("default_root")).toBe("In ~/Mirror Personas, in a folder named after this Mirror home, where its desks go when it has none yet.");
     expect(deskRuleLine("chosen")).toBe("The folder you chose.");
     expect(deskRuleLine("recorded")).toBe("The desk this Mirror already records for it.");
   });
@@ -78,7 +78,7 @@ describe("the setup surface", () => {
     const html = renderToStaticMarkup(<PersonaDeskSetupView {...props()} />);
     expect(html).toContain("Set up Coach&#x27;s desk");
     expect(html).toContain("/Users/ana/Mirror Personas/coach");
-    expect(html).toContain("In ~/Mirror Personas, where desks go when this Mirror has none yet.");
+    expect(html).toContain("In ~/Mirror Personas, in a folder named after this Mirror home, where its desks go when it has none yet.");
     expect(html).toContain("A new folder, with its starting files.");
     expect(html).toContain("Language");
     expect(html).toContain("Start and set up");

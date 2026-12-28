@@ -174,6 +174,8 @@ import { InterruptedNativeAttemptNotice } from "./InterruptedNativeAttemptNotice
 import { ProviderFailureLine } from "./ProviderFailureLine";
 import { answerClaudeLogin, cancelClaudeLogin, inspectClaudeSignIn, signOutOfClaudeCode, startClaudeLogin, type ClaudeSignInState } from "./claudeSignIn";
 import { MirrorHomeSetup } from "./MirrorHomeSetup";
+import { KnownMirrorsList } from "./KnownMirrorsList";
+import type { KnownMirror } from "../domain/knownMirrors";
 import { InstallationIncomplete } from "./InstallationIncomplete";
 import { installationProblemOf } from "../domain/installationProblem";
 import { MirrorHomeAdoption } from "./MirrorHomeAdoption";
@@ -701,7 +703,7 @@ import {
 } from "../domain/fileAttachments";
 import appIconUrl from "../../src-tauri/icons/icon.svg";
 import {
-  adoptMirrorHome, bindMirrorHome, chooseRuntimeDirectory, copyWslHomeToWindows, createMirrorHome, inspectHomeForAdoption, inspectRuntimeChannel, installAnthropicProvider, installPi, updateAnthropicProvider,
+  adoptMirrorHome, bindMirrorHome, chooseRuntimeDirectory, copyWslHomeToWindows, createMirrorHome, forgetKnownMirror, inspectHomeForAdoption, listKnownMirrors, inspectRuntimeChannel, installAnthropicProvider, installPi, updateAnthropicProvider,
   type RuntimeChannelDiagnostic,
 } from "./runtimeChannelStorage";
 import { JourneyTreeIcon } from "./JourneyTreeIcon";
@@ -806,6 +808,7 @@ import { DESK_AGAIN_COMPOSER_NOTE, deskAgainWriteFailure, deskReadFailure, perso
 import { deskOpeningMessage } from "../domain/personaDeskOpeningMessage";
 import type { JourneyLanguage } from "../domain/journeyLanguages";
 import { personaOfSubject, personaSubjectKey } from "../domain/conversationSubject";
+import { mirrorSwitchAvailability } from "../domain/mirrorSwitch";
 import { NewPersonaScreen, PersonaScreen } from "./PersonaScreen";
 import { PersonaDeletionDialog } from "./PersonaDeletionDialog";
 import { PersonaRenameDialog } from "./PersonaRenameDialog";
@@ -1284,6 +1287,8 @@ export function App({ model }: AppProps) {
   const [journeyAgentProfileOpen, setJourneyAgentProfileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>("models");
+  // RS034 CR370: the Mirrors this app has opened, read when the Mirror tab of Settings opens.
+  const [knownMirrors, setKnownMirrors] = useState<KnownMirror[]>([]);
   const [reviewedUpdate, setReviewedUpdate] = useState<SelfUpdateCheckResult & { status: "available" }>();
   const [whatsNewState, setWhatsNewState] = useState<ResolvedWhatsNewState>();
   // CR133: structural visibility and selection are two states reduced by two functions, so
@@ -8210,6 +8215,43 @@ export function App({ model }: AppProps) {
   }
 
   /**
+   * RS034 CR369: why another Mirror cannot be opened now, or nothing when it can. Only a Mirror that
+   * opens can have an agent at work; a first run never meets this.
+   */
+  function mirrorSwitchRefusal(): string | undefined {
+    if (runtimeChannel?.status !== "validated") return undefined;
+    const availability = mirrorSwitchAvailability({
+      scope: runningJourneys,
+      starting: Boolean(runStartReservation),
+      nameOf: (journeyId) => {
+        const personaId = personaOfSubject(journeyId);
+        return personaId ? personaLabelOf(personaId) : findJourneyById(journeyRegistry, journeyId)?.name;
+      },
+    });
+    return availability.allowed ? undefined : availability.reason;
+  }
+
+  /** RS034 CR369: the first run's screen over the Mirror that is open, with a Cancel back to it. */
+  function addAMirror() {
+    const refusal = mirrorSwitchRefusal();
+    setHomeAdoption(undefined);
+    setWslHome(undefined);
+    setRuntimeChannelError(refusal);
+    if (refusal) return;
+    setRuntimeHomeChosen(false);
+    setRuntimeOnboardingEditing(true);
+  }
+
+  /** RS034 CR369: back to the Mirror that was open; nothing was bound, so nothing is reloaded. */
+  function cancelAddingAMirror() {
+    setRuntimeOnboardingEditing(false);
+    setHomeAdoption(undefined);
+    setWslHome(undefined);
+    setRuntimeChannelError(undefined);
+    setRuntimeHomeChosen(false);
+  }
+
+  /**
    * CV-010.DS-005 slice 2d-1: choose a 0.3 home, bind it, then load its Journeys. Since slice 5a the
    * home is inspected first: one Mirror Desktop TS made binds as before, any other is reviewed.
    */
@@ -8218,6 +8260,12 @@ export function App({ model }: AppProps) {
     setRuntimeHomeChosen(true);
     setHomeAdoption(undefined);
     setWslHome(undefined);
+    // RS034 CR369: opening another Mirror reloads the window, which would cut a turn at work.
+    const refusal = mirrorSwitchRefusal();
+    if (refusal) {
+      setRuntimeChannelError(refusal);
+      return;
+    }
     let homePath: string | undefined;
     try {
       homePath = await chooseRuntimeDirectory("mirrorHome");
@@ -8226,6 +8274,47 @@ export function App({ model }: AppProps) {
       return;
     }
     if (!homePath) return;
+    await openMirrorHomeAt(homePath);
+  }
+
+  /**
+   * RS034 CR370: move to a Mirror of the list in one click. It opens as a chosen folder does, so a
+   * home Nautilus did not make is still reviewed before anything changes.
+   */
+  async function switchToMirror(homePath: string) {
+    setRuntimeChannelError(undefined);
+    setHomeAdoption(undefined);
+    setWslHome(undefined);
+    const refusal = mirrorSwitchRefusal();
+    if (refusal) {
+      setRuntimeChannelError(refusal);
+      return;
+    }
+    await openMirrorHomeAt(homePath);
+  }
+
+  /** RS034 CR370: the list of Mirrors, read again; a list that cannot be read shows none. */
+  async function readKnownMirrors() {
+    try {
+      setKnownMirrors(await listKnownMirrors());
+    } catch {
+      setKnownMirrors([]);
+    }
+  }
+
+  /** RS034 CR370: take a Mirror whose home is gone out of the list; nothing on disk is removed. */
+  async function forgetMirror(homePath: string) {
+    setRuntimeChannelError(undefined);
+    try {
+      await forgetKnownMirror(homePath);
+    } catch (error) {
+      setRuntimeChannelError(error instanceof Error ? error.message : String(error));
+    }
+    await readKnownMirrors();
+  }
+
+  /** What choosing a folder and RS034 CR370's Switch share: a home Nautilus made binds, any other is reviewed. */
+  async function openMirrorHomeAt(homePath: string) {
     // CR364: a home inside WSL is not read across the bridge; the person is offered a copy first.
     const wslLocation = wslHomeLocation(homePath);
     if (wslLocation) {
@@ -8409,6 +8498,11 @@ export function App({ model }: AppProps) {
     }
   }, [runtimeChannel?.anthropicUpdating]);
 
+  useEffect(() => {
+    if (!settingsOpen || settingsTab !== "mirror" || runtimeChannel?.status !== "validated") return;
+    void readKnownMirrors();
+  }, [settingsOpen, settingsTab, runtimeChannel?.status]);
+
   const runtimeSetupNeedsConnection = Boolean(runtimeChannel)
     && (runtimeChannel?.status !== "validated" || runtimeOnboardingEditing);
   // The app is incomplete, not the Mirror home: a damaged install, or an update that left a file of the
@@ -8571,6 +8665,7 @@ export function App({ model }: AppProps) {
               onCreate={(userName, folder, typedName) => void createAndBindMirrorHome(userName, folder, typedName)}
               onChooseFolder={chooseHomeFolder}
               onChoose={() => void chooseAndBindMirrorHome()}
+              onCancel={runtimeChannel?.status === "validated" ? cancelAddingAMirror : undefined}
             />
           ) : !runtimeChannel ? (
             <>
@@ -11370,7 +11465,14 @@ export function App({ model }: AppProps) {
                   <button type="button" disabled={runtimeBindingState !== "idle"} onClick={() => void chooseAndBindMirrorHome()}>
                     {runtimeBindingState === "idle" ? "Choose Mirror home…" : "Opening…"}
                   </button>
+                  <button className="secondary-button" type="button" disabled={runtimeBindingState !== "idle"} onClick={addAMirror}>Add a Mirror…</button>
                 </div>
+                <KnownMirrorsList
+                  mirrors={knownMirrors}
+                  busy={runtimeBindingState !== "idle"}
+                  onSwitch={(homePath) => void switchToMirror(homePath)}
+                  onForget={(homePath) => void forgetMirror(homePath)}
+                />
               </div>
                 </section>
                 <section className="settings-section provider-card" aria-label="Mirror's context · OpenRouter">

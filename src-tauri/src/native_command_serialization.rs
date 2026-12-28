@@ -225,7 +225,9 @@ mod tests {
         // serialised and off the main thread: 137 → 138.
         // CV-015.DS-005.US-2 added `check_carried_source` (main.rs) and `load_persona_carries` and
         // `save_persona_carries` (persona_carry_state.rs), all serialised and off the main thread: 138 → 141.
-        assert_eq!(v.len(), 141, "the command census changed; update SOURCES or this count");
+        // RS034 CR370 added `list_known_mirrors` and `forget_known_mirror` (main.rs), the list of Mirrors
+        // opened, both serialised and off the main thread: 141 → 143.
+        assert_eq!(v.len(), 143, "the command census changed; update SOURCES or this count");
         v
     }
 

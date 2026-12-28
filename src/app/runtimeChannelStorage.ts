@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { homePathSeparator, parseHomeAdoptionInspection, type HomeAdoptionInspection } from "../domain/mirrorHomeAdoption";
+import { parseKnownMirrors, type KnownMirror } from "../domain/knownMirrors";
 
 export type RuntimeChannelDiagnostic = {
   channel: "user" | "development" | "evaluation";
@@ -118,6 +119,16 @@ export async function copyWslHomeToWindows(homePath: string): Promise<string> {
   const copyPath = await invoke<unknown>("copy_wsl_home_to_windows", { homePath });
   if (typeof copyPath !== "string" || homePathSeparator(copyPath) !== "\\") throw new Error("Nautilus could not tell where the copy was made.");
   return copyPath;
+}
+
+/** RS034 CR370: the Mirrors this app has opened, the most recently used first. */
+export async function listKnownMirrors(): Promise<KnownMirror[]> {
+  return parseKnownMirrors(await invoke<unknown>("list_known_mirrors"));
+}
+
+/** RS034 CR370: take a Mirror out of the list; its home is never touched. */
+export async function forgetKnownMirror(homePath: string): Promise<void> {
+  await invoke("forget_known_mirror", { homePath });
 }
 
 /** CV-010.DS-005 slice 5a: migrate exactly `expectedPending` behind a verified backup, mark the home, and bind it. */

@@ -13,7 +13,9 @@ files, your prompts or your answers, and has no server that stores them.
 
 Your Mirror memory, your conversations and your Journey files are written to your own
 computer, in the folder you chose. The desktop application's own settings live beside
-them. Nothing is uploaded to us, and no feature of the application exists to upload it.
+them, with a list of the Mirror folders it has opened (each one's path, the name shown and
+when it was last used), so you can switch between them. Nothing is uploaded to us, and no
+feature of the application exists to upload it.
 
 If you uninstall the application, the program is removed and your data is not: the
 Mirror, the application's folder and Pi's own folder stay where they were, so a later install

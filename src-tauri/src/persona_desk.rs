@@ -3,7 +3,7 @@
 //! A desk lives outside the Mirror home and its path is recorded in the Core (`setPersonaDesk`,
 //! answered by `readPersona` as `deskPath`), so a rehearsal home never learns production's desks and
 //! a desk never sits beside `memory.db`. The app proposes the folder, as it does a Journey's: beside
-//! the desks this home already records when they share a folder, else in `~/Mirror Personas`. The
+//! the desks this home already records when they share a folder, else in `~/Mirror Personas/<home>`. The
 //! person sees it and may choose another. Setting a desk up makes the folder, has the Core record it,
 //! and only then writes the starting files, never over one that is there; a folder the setup made is
 //! removed again, while still empty, when the Core refuses it.
@@ -100,7 +100,7 @@ fn desk_folder_problem(folder: &Path, mirror_home: &Path) -> Option<String> {
 }
 
 /// The folder a desk would be set up in, decided without writing anything: the one the Core records,
-/// else beside the desks this home records when they share a folder, else `~/Mirror Personas`.
+/// else beside the desks this home records when they share a folder, else `~/Mirror Personas/<home>`.
 pub(crate) fn plan_desk(
     persona_id: &str,
     recorded: Option<&Path>,
@@ -113,23 +113,40 @@ pub(crate) fn plan_desk(
         Some(recorded) => (recorded.to_path_buf(), DeskRule::Recorded),
         None => match journey_workspace::shared_root(other_desks, mirror_home) {
             Some(root) => (root.join(persona_id), DeskRule::SharedRoot),
-            None => (user_home.join(DESKS_ROOT).join(persona_id), DeskRule::DefaultRoot),
+            None => (default_desks_root(user_home, mirror_home).join(persona_id), DeskRule::DefaultRoot),
         },
     };
-    plan_at(path, rule, mirror_home)
+    // The default desk sits two folders below the person's home, and neither may be a link.
+    let within = (rule == DeskRule::DefaultRoot).then_some(user_home);
+    plan_at(path, rule, mirror_home, within)
+}
+
+/// RS034 CR369: the default folder of a Mirror's desks is named after its home, so two Mirrors on one
+/// computer, which both seed `coach`, never propose the same desk. A hidden home names a visible folder;
+/// a home whose name gives none keeps the shared root, as before.
+fn default_desks_root(user_home: &Path, mirror_home: &Path) -> PathBuf {
+    let root = user_home.join(DESKS_ROOT);
+    let name = mirror_home.file_name().map(|name| name.to_string_lossy().trim_start_matches('.').to_string()).unwrap_or_default();
+    if name.is_empty() { root } else { root.join(name) }
 }
 
 /// The folder the person chose for a desk, judged by the rules a proposed one is.
 pub(crate) fn plan_chosen_desk(persona_id: &str, folder: &Path, mirror_home: &Path) -> Result<DeskPlan, String> {
     checked_persona_id(persona_id)?;
-    plan_at(folder.to_path_buf(), DeskRule::Chosen, mirror_home)
+    plan_at(folder.to_path_buf(), DeskRule::Chosen, mirror_home, None)
 }
 
-fn plan_at(path: PathBuf, rule: DeskRule, mirror_home: &Path) -> Result<DeskPlan, String> {
+/// `within`, when given, is the folder below which every parent of the desk is checked; otherwise only
+/// the desk's own parent is.
+fn plan_at(path: PathBuf, rule: DeskRule, mirror_home: &Path, within: Option<&Path>) -> Result<DeskPlan, String> {
     if let Some(problem) = desk_folder_problem(&path, mirror_home) {
         return Err(problem);
     }
-    if let Some(parent) = path.parent() {
+    let parents: Vec<&Path> = match within {
+        Some(within) => path.ancestors().skip(1).take_while(|parent| *parent != within && parent.starts_with(within)).collect(),
+        None => path.parent().into_iter().collect(),
+    };
+    for parent in parents {
         match fs::symlink_metadata(parent) {
             Ok(metadata) if metadata.file_type().is_symlink() => {
                 return Err(format!("{} is a link, and a desk is not made through a link.", parent.display()));
@@ -574,12 +591,59 @@ mod tests {
         let l = layout("default");
         let before = tree(&l.user_home);
         let plan = plan_desk("coach", None, &[], &l.mirror_home, &l.user_home).unwrap();
+        // RS034 CR369: under the home's folder name, so a second Mirror does not propose the same desk.
         assert_eq!(plan, DeskPlan {
-            path: l.user_home.join("Mirror Personas").join("coach"),
+            path: l.user_home.join("Mirror Personas").join("ana").join("coach"),
             rule: DeskRule::DefaultRoot,
             existing: GroundExisting::Nothing,
         });
         assert_eq!(tree(&l.user_home), before, "a plan writes nothing");
+    }
+
+    #[test]
+    fn two_mirrors_with_no_desks_propose_two_desks_for_the_same_persona() {
+        let l = layout("two-mirrors");
+        let rehearsal = l.user_home.join("Mirror Homes").join("rehearsal");
+        fs::create_dir_all(&rehearsal).unwrap();
+        let first = plan_desk("coach", None, &[], &l.mirror_home, &l.user_home).unwrap();
+        let second = plan_desk("coach", None, &[], &rehearsal, &l.user_home).unwrap();
+        assert_eq!(second.path, l.user_home.join("Mirror Personas").join("rehearsal").join("coach"));
+        assert_ne!(first.path, second.path);
+    }
+
+    #[test]
+    fn a_hidden_home_folder_names_a_visible_folder_of_desks() {
+        let l = layout("hidden");
+        let hidden = l.user_home.join(".ana-mirror");
+        fs::create_dir_all(&hidden).unwrap();
+        let plan = plan_desk("coach", None, &[], &hidden, &l.user_home).unwrap();
+        assert_eq!(plan.path, l.user_home.join("Mirror Personas").join("ana-mirror").join("coach"));
+    }
+
+    #[test]
+    fn a_desk_beside_the_ones_this_home_records_stays_where_they_are() {
+        // The desks set up before RS034 sit in `~/Mirror Personas/<id>`; the next one goes beside them.
+        let l = layout("existing");
+        let root = l.user_home.join("Mirror Personas");
+        fs::create_dir_all(root.join("strategist")).unwrap();
+        let plan = plan_desk("coach", None, &[root.join("strategist")], &l.mirror_home, &l.user_home).unwrap();
+        assert_eq!((plan.path, plan.rule), (root.join("coach"), DeskRule::SharedRoot));
+    }
+
+    #[test]
+    fn a_desk_under_the_homes_folder_is_set_up_and_a_refusal_takes_back_what_it_made() {
+        let l = layout("nested");
+        let folder = l.user_home.join("Mirror Personas").join("ana").join("coach");
+        let done = set_up_desk_using("coach", &folder, TextLanguage::English, DATE, &l.mirror_home, &l.user_home, |_| Ok(())).unwrap();
+        assert_eq!(done.folder, folder);
+        assert_eq!(tree(&folder), vec!["agreements.md", "dossier.md", "journal.md", "work"]);
+
+        let other = layout("nested-refused");
+        let refused_folder = other.user_home.join("Mirror Personas").join("ana").join("coach");
+        let refused = set_up_desk_using("coach", &refused_folder, TextLanguage::English, DATE, &other.mirror_home, &other.user_home,
+            |_| Err("persona_changed".to_string()));
+        assert_eq!(refused, Err("persona_changed".to_string()));
+        assert!(!other.user_home.join("Mirror Personas").join("ana").exists(), "the home's folder the setup made goes too");
     }
 
     #[test]
@@ -627,6 +691,14 @@ mod tests {
         let l = layout("link");
         let outside = scratch("link-target");
         std::os::unix::fs::symlink(&outside, l.user_home.join("Mirror Personas")).unwrap();
+        let refused = plan_desk("coach", None, &[], &l.mirror_home, &l.user_home).unwrap_err();
+        assert!(refused.contains("link"), "{refused}");
+
+        // RS034 CR369: nor through a link at the home's own folder of desks.
+        let l = layout("link-home");
+        let outside = scratch("link-home-target");
+        fs::create_dir_all(l.user_home.join("Mirror Personas")).unwrap();
+        std::os::unix::fs::symlink(&outside, l.user_home.join("Mirror Personas").join("ana")).unwrap();
         let refused = plan_desk("coach", None, &[], &l.mirror_home, &l.user_home).unwrap_err();
         assert!(refused.contains("link"), "{refused}");
     }

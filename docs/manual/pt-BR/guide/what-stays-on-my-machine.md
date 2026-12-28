@@ -1,5 +1,5 @@
 ---
-source: 5c149c6d7c1d3e83cb7b25a4d52bf2931922e011ce3d23d2f8943a376cd434b9
+source: e442a34d5f6bdf125ee8a4be50dfd41df46e6e90e6f7e8493887ff2214967b8d
 ---
 
 [English](../../guide/what-stays-on-my-machine.md) · Português
@@ -34,6 +34,7 @@ O app guarda o seu estado de trabalho de cada Mirror home na sua pasta de dados 
 - Linux: `~/.local/share/ai.mirrormind.nautilus/`
 
 Dentro dela, `homes/<home id>/` guarda uma pasta por Mirror home que o app já vinculou, e nela o estado das conversas das suas Journeys, em pastas como `pi-sessions/`, `journey-threads/` e `dedicated-journey-conversations/`.
+Ao lado delas, `mirrors.v1.json` lista os Mirror homes que o app já abriu: a pasta de cada um, o nome mostrado e quando foi usado pela última vez, para que o Settings possa alternar entre eles.
 
 Este manual não dá o caminho do Windows, porque ele não foi lido numa máquina Windows. E as pastas citadas aqui são onde o app guarda o seu estado, não uma afirmação de qual delas é o único registro do que foi dito.
 
@@ -46,3 +47,13 @@ Um Mirror home é a pasta do seu computador que guarda as suas Journeys, convers
 Se um home que o app abriu antes não puder mais ser aberto, a mesma tela diz isso e deixa você criar um novo ou abrir outro.
 
 Se a própria instalação estiver incompleta, o app abre em **Install Nautilus again**. O seu Mirror home não é afetado: as suas Journeys, conversas e memória abrem como antes assim que o Nautilus for instalado de novo.
+
+## Posso ter mais de um Mirror?
+
+Pode. Em Settings, na aba **Mirror**, a seção **Mirror home** oferece **Add a Mirror…** ao lado de **Choose Mirror home…**. Ele abre a tela do primeiro uso, com o título **Add a Mirror** e as suas duas portas: criar um Mirror, ou abrir um que já existe, com a mesma revisão do primeiro uso. **Cancel** volta para o Mirror que estava aberto, sem mudar nada.
+
+Criar ou abrir um Mirror liga o app a ele e recarrega a janela, que passa a mostrar as Journeys desse Mirror. O Pi, os seus provedores de modelo, as suas chaves e o modelo pertencem ao app e não a um Mirror, então o segundo Mirror não pede nada disso de novo. O Mirror que você deixou fica no disco como estava, e **Choose Mirror home…** o abre de novo.
+
+Enquanto um agente trabalha, numa Journey ou na conversa de uma persona, o app não abre outro Mirror, porque recarregar a janela cortaria o turno. Ele diz "An agent is working in" e onde, "Wait for its turn to end, or stop it, then open another Mirror." Quando não consegue saber se há um agente trabalhando, pede que você tente de novo em um instante.
+
+Depois que você abriu mais de um Mirror, a mesma seção os lista em **Mirrors opened in this app**, pelo nome da pasta de cada home e pelo seu caminho. O que está aberto aparece marcado **Open now**; os outros têm **Switch**, que abre na hora um home que o Nautilus criou e revisa antes qualquer outro, como faz **Choose Mirror home…**, e espera do mesmo jeito enquanto um agente trabalha. Um Mirror cuja pasta sumiu ou não guarda mais um home feito para o Nautilus mostra **Not found on this computer** e **Remove from list**. Tirar um Mirror desta lista nunca o apaga. Cada build guarda a sua própria lista na sua própria pasta de dados, então um Mirror aberto só no app de release não está na lista da build de desenvolvimento. Um home dentro do WSL nunca é listado; a cópia que o Nautilus faz dele é.

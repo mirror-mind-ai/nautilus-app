@@ -124,7 +124,10 @@ describe("the app's wiring", () => {
   it("inspects a chosen home first, binds a marked one as before, and reviews any other", () => {
     expect(storageSource).toContain('invoke<unknown>("inspect_home_for_adoption", { homePath })');
     expect(storageSource).toContain('invoke<unknown>("adopt_mirror_home", { homePath, expectedPending })');
-    const choose = appSource.slice(appSource.indexOf("async function chooseAndBindMirrorHome()"));
+    // RS034 CR370: the steps after the folder is chosen are shared with Switch, in openMirrorHomeAt.
+    const chosen = appSource.slice(appSource.indexOf("async function chooseAndBindMirrorHome()"));
+    expect(chosen.slice(0, chosen.indexOf("\n  }\n") + 4)).toContain("await openMirrorHomeAt(homePath)");
+    const choose = appSource.slice(appSource.indexOf("async function openMirrorHomeAt("));
     const body = choose.slice(0, choose.indexOf("\n  }\n") + 4);
     expect(body).toContain("await inspectHomeForAdoption(homePath)");
     expect(body).toContain("if (inspection.marked)");
