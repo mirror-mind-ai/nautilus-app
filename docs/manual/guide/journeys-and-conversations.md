@@ -6,6 +6,7 @@ covers:
   - src/app/JourneyThreadState.tsx
   - src/domain/myMirrorStart.ts
   - src/domain/readAgainAfterTurn.ts
+  - src/domain/appActionLink.ts
   - src/app/JourneyGroundField.tsx
   - src/app/JourneyLanguageField.tsx
   - src/app/journeySidebarPresentation.ts
@@ -85,6 +86,10 @@ covers the window until you confirm or cancel it. It asks for:
 - **Parent**: **Root**, or the Journey it goes under. Opened from the Journeys tab, it starts as the selected Journey, except My
   Mirror, which is never proposed.
 - **Folder**: **Create a folder for me**, which shows where the folder will be, or **Use an existing folder**, with **Choose…**.
+
+When the agent suggests a name, a slug and a description, it also writes a link, **Create this Journey**, in its answer.
+Pressing it opens this form with those three fields filled in, so nothing has to be copied from the conversation; nothing is
+made until you press **Confirm**.
 
 **Confirm** creates it. The app selects the new Journey and says "Setting up the Journey…" while it makes the folder and writes
 the Journey's working agreement, and then offers **Start and set up**.

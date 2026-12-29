@@ -742,6 +742,8 @@ import {
 import type { JourneysLayout, SidebarView } from "./sidebarView";
 import { JOURNEY_TOOL_LABELS, JourneyToolIcon } from "./JourneyToolIcon";
 import { DeskLinksContext } from "./deskLinksContext";
+import { AppActionsContext } from "./appActionsContext";
+import type { NewJourneyPrefill } from "../domain/appActionLink";
 import { JourneyItemContextMenu } from "./JourneyItemContextMenu";
 import { cacheJourneyCustomImage, JourneyVisualMark } from "./JourneyVisualMark";
 import {
@@ -7575,10 +7577,11 @@ export function App({ model }: AppProps) {
     return () => { cancelled = true; window.clearTimeout(timer); };
   }, [journeyAdminDialog?.mode, journeyAdminSlug, journeyAdminParent, journeyAdminFolderChoice, journeyAdminPath]);
 
-  function openCreateJourney(parentId = "") {
+  function openCreateJourney(parentId = "", prefill?: NewJourneyPrefill) {
     if (!treeOperation("create", parentId || undefined).allowed) return;
     setJourneyAdminDialog({ mode: "create", parentId: parentId || undefined });
-    setJourneyAdminName(""); setJourneyAdminSlug(""); setJourneyAdminDescription("");
+    // RS034 CR404: a link in a message may fill the form in; it still makes nothing until Confirm.
+    setJourneyAdminName(prefill?.name ?? ""); setJourneyAdminSlug(prefill?.slug ?? ""); setJourneyAdminDescription(prefill?.description ?? "");
     setJourneyAdminParent(parentId); setJourneyAdminPosition(appendJourneyPosition(journeyRegistry, parentId));
     setJourneyAdminPath(""); setJourneyAdminMessage(undefined); setJourneyAdminState("idle"); setJourneyAdminPendingRequest(null);
     setJourneyAdminFolderChoice("make"); setJourneyGroundPreview(null); setJourneyGroundPreviewError(undefined);
@@ -10374,6 +10377,7 @@ export function App({ model }: AppProps) {
             ) : null}
             {/* CV-015.DS-007.US-2: a persona's @ is a pill in the conversation, and text everywhere else. */}
             {/* CR426: a persona's conversation is drawn against its desk, where its files are. */}
+            <AppActionsContext.Provider value={{ openNewJourney: (prefill) => openCreateJourney("", prefill) }}>
             <DeskLinksContext.Provider value={Boolean(selectedPersonaId)}>
             <PersonaMentionListContext.Provider value={personaListReading.personas}>
             <ConversationTranscript
@@ -10402,6 +10406,7 @@ export function App({ model }: AppProps) {
             />
             </PersonaMentionListContext.Provider>
             </DeskLinksContext.Provider>
+            </AppActionsContext.Provider>
 
             <div className="chat-scroll-anchor" aria-hidden="true" />
           </section>

@@ -1,6 +1,8 @@
 ---
 covers:
   - src/domain/readAgainAfterTurn.ts
+  - src/domain/personaLifecycle.ts
+  - src/domain/personaEditing.ts
   - src/app/PersonaPlaceHeader.tsx
   - src/app/ActiveJourneyHeading.tsx
   - src/app/JourneyThreadState.tsx
@@ -216,6 +218,23 @@ redraw it: the persona redraws it when a project moves. When the last project fi
 Canvas leaves the place. A desk with no project shows the views it always did.
 
 A desk set up before this came does not know it yet: choose **Set up desk again** on it (below).
+
+## How do I create a persona, and what does its form ask?
+
+Press **＋ New persona** in the Personas tab of the sidebar. The form, **New persona**, covers the window until you create the
+persona or cancel it. It asks for:
+
+- **Name**: what the persona is called, at most 80 characters, on one line.
+- **Id**: its id in the Mirror, which the name proposes (lowercase letters, digits and single hyphens, at most 80 characters)
+  until you type one yourself. It cannot be changed here once the persona is created; "Can I change a persona's id?" tells how.
+- **Description**: what the Mirror chooses the persona by, at most 2,000 characters. It may be left empty.
+- **Prompt**: what the persona is told each time it speaks. It is the one field that cannot be empty.
+- **Routing keywords**: words that point the Mirror to the persona, separated by commas or lines, each at most 80 characters.
+  It may be left empty.
+
+**Create persona** makes it. It is listed at once and opens in the edit form, where its image can be chosen: an image is not
+asked for at the start. A persona made with the agent in a Conversation, or with the `mirror` command, shows in the list after
+the turn ends, with no form at all.
 
 ## Where do I change a persona's prompt, name or desk?
 

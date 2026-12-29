@@ -1,5 +1,5 @@
 ---
-source: a65db5ac29472404edec3c61211c02374c17db281ca152ef80e374d4a9ff8d68
+source: f2dfc56561746766864bedb7055ee8f63ee8b20885e001195b33049084b49b5e
 ---
 
 [English](../../guide/personas.md) · Português
@@ -86,6 +86,18 @@ Um projeto que a persona leva na mesa dela tem a sua pasta em `work/` e um arqui
 Enquanto houver um projeto em andamento, a mesa também mantém `canvas.html` na raiz dela, um desenho de todos os projetos em andamento, feito a partir dos arquivos `project.md`. O lugar da persona então mostra **Canvas** depois de **Journal**, desenhado como o Canvas de uma Journey, com a hora em que foi desenhado, **View in Browser** e ↻; ele é lido de novo quando termina um turno com a persona. Não há botão para ensiná-lo ou redesenhá-lo: a persona o redesenha quando um projeto anda. Quando o último projeto termina, a persona apaga o arquivo, e o Canvas sai do lugar. Uma mesa sem projeto mostra as vistas de sempre.
 
 Uma mesa montada antes disso ainda não sabe disso: escolha **Set up desk again** nela (abaixo).
+
+## Como eu crio uma persona, e o que o formulário pede?
+
+Aperte **＋ New persona** na aba Personas da barra lateral. O formulário, **New persona**, cobre a janela até você criar a persona ou cancelar. Ele pede:
+
+- **Name**: como a persona se chama, no máximo 80 caracteres, em uma linha.
+- **Id**: o id dela no Mirror, que o nome propõe (letras minúsculas, dígitos e hifens simples, no máximo 80 caracteres) até você digitar um por conta própria. Ele não pode ser mudado aqui depois que a persona existe; "Posso mudar o id de uma persona?" explica como.
+- **Description**: pelo que o Mirror escolhe a persona, no máximo 2.000 caracteres. Pode ficar vazia.
+- **Prompt**: o que a persona ouve toda vez que fala. É o único campo que não pode ficar vazio.
+- **Routing keywords**: palavras que levam o Mirror até a persona, separadas por vírgulas ou linhas, cada uma com no máximo 80 caracteres. Pode ficar vazio.
+
+**Create persona** a cria. Ela entra na lista na hora e abre no formulário de edição, onde a imagem pode ser escolhida: a imagem não é pedida no começo. Uma persona criada com o agente numa conversa, ou com o comando `mirror`, aparece na lista depois que o turno termina, sem formulário nenhum.
 
 ## Onde mudo o prompt, o nome ou a mesa de uma persona?
 

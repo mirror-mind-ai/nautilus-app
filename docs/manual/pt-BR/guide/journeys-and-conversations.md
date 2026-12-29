@@ -1,5 +1,5 @@
 ---
-source: 7e490dbac6df9329f0a40b3fef2526ea41ed366c2edfd27d1c3867647e6e1243
+source: 053b0b23c374b96cda4e7327bc46de414004d2fea5219a355157aec08000c93c
 ---
 
 [English](../../guide/journeys-and-conversations.md) · Português
@@ -42,6 +42,8 @@ Na aba Journeys da barra lateral, aperte **+ New Journey**, acima da árvore. O 
 - **Language**: o idioma dos arquivos iniciais e das seções do briefing que o app escreve, e aquele em que o agente é orientado a trabalhar. Começa como o idioma das Journeys novas, de Settings, You.
 - **Parent**: **Root**, ou a Journey sob a qual ela fica. Aberto pela aba Journeys, começa como a Journey selecionada, exceto o Meu Mirror, que nunca é proposto.
 - **Folder**: **Create a folder for me**, que mostra onde a pasta vai ficar, ou **Use an existing folder**, com **Choose…**.
+
+Quando o agente sugere um nome, um slug e uma descrição, ele também escreve na resposta um link, **Criar esta Journey**. Ao apertá-lo, este formulário abre com esses três campos já preenchidos, e nada precisa ser copiado da conversa; nada é criado até você apertar **Confirm**.
 
 **Confirm** cria a Journey. O app seleciona a Journey nova e diz "Setting up the Journey…" enquanto cria a pasta e grava o working agreement dela, e então oferece **Start and set up**.
 
