@@ -1,8 +1,12 @@
+import { isMyMirror } from "../domain/myMirrorStart";
 import type { SidebarView } from "./sidebarView";
 
-/** A new Journey is placed under the selected one only from the Journeys view, where the tree is. */
+/**
+ * A new Journey is placed under the selected one only from the Journeys view, where the tree is. RS034
+ * CR404: My Mirror, where a person asks about the Mirror, is never proposed as the parent of their Journey.
+ */
 export function defaultNewJourneyParentId(view: SidebarView, selectedJourneyId: string): string {
-  return view === "journeys" ? selectedJourneyId : "";
+  return view === "journeys" && !isMyMirror(selectedJourneyId) ? selectedJourneyId : "";
 }
 
 export function sidebarToggleLabel(sidebarCompact: boolean): string {

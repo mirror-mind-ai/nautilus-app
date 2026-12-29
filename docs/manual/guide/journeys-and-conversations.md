@@ -5,6 +5,8 @@ covers:
   - src/app/ActiveJourneyHeading.tsx
   - src/app/JourneyThreadState.tsx
   - src/domain/myMirrorStart.ts
+  - src/domain/journeyTreeAfterTurn.ts
+  - src/app/journeySidebarPresentation.ts
   - mirror-host/host.mjs
   - docs/project/refinement/rs034-new-user-onboarding-improvements/core-request-c14.md
   - src/app/JourneyAgentStatusIndicator.tsx
@@ -53,7 +55,16 @@ The first time you open My Mirror it asks "Ready to start?" (**Vamos Começar?**
 it starts the Journey's Conversation and sends a short message at once: the other start buttons place their message for you to
 read, change and send, and this one does not, because it is the first thing a person who has just arrived does. The answer
 says what the Mirror is and how it can help you, offers to answer your questions and to guide you through the app, and ends by
-suggesting your first step, making a first Journey, and every answer after it ends with what you could write next, in plain words. A Mirror you create opens on the Journeys tab. My Mirror has no folder and is not set up: its Conversation needs neither.
+suggesting your first step, making a first Journey, and every answer after it ends with what you could write next, in plain words. When it is time, it guides you through the app's own **+ New Journey**, in the Journeys tab, rather than
+making the Journey itself, and a Journey you make while My Mirror is selected is not placed under it. A Mirror you create opens
+on the Journeys tab.
+
+My Mirror is not set up and has no folder of its own: its Conversation needs neither. Its **Working in** line names the folder
+its agent works in, `~/Mirror Journeys/<mirror>/my-mirror`, where `<mirror>` is the name of your Mirror's folder, which every Journey with no folder of its own gets
+in the same way. Clicking it makes that folder, if no turn has made it yet, and opens it.
+
+When a turn ends, the app reads the list of Journeys again, so a Journey the agent made in a Conversation appears without
+**Reload Journey tree**.
 
 A Mirror created before this keeps its Journeys as they were and gains no My Mirror.
 

@@ -9042,12 +9042,14 @@ fn workspace_folder_missing_message(path: &Path) -> Option<String> {
 }
 
 /// CR202, after the Navigator: open the folder the "Working in" line shows. The renderer names a
-/// Journey, never a path, so this cannot be asked to open anything else.
+/// Journey, never a path, so this cannot be asked to open anything else. Only the neutral folder is
+/// ever made by it; a registered folder is used as it is and a persona's desk is never made here.
 #[tauri::command(async)]
 fn open_journey_workspace(app: AppHandle, journey_id: String) -> Result<(), String> {
     let _serialized = crate::native_command_serialization::acquire();
     let profile = active_runtime_channel()?;
-    let workspace = resolved_journey_workspace(&app, &journey_id, &profile, false)?;
+    // RS034 CR404: a Journey with no folder of its own has it made here, as its first turn would.
+    let workspace = resolved_journey_workspace(&app, &journey_id, &profile, true)?;
     if let Some(message) = workspace_folder_missing_message(&workspace.path) {
         return Err(message);
     }
@@ -18465,7 +18467,9 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         // resolution, never from the renderer, so a click cannot be asked to open any other folder.
         let source = production_source();
         let open = body_of(&source, "fn open_journey_workspace(");
-        assert!(open.contains("resolved_journey_workspace(&app, &journey_id, &profile, false)"), "{open}");
+        // RS034 CR404, after the Navigator's validation: a Journey with no folder has it made by the click, as a
+        // turn would, so the line never names a folder that does not open.
+        assert!(open.contains("resolved_journey_workspace(&app, &journey_id, &profile, true)"), "{open}");
         assert!(!open.contains("path: String"), "the renderer names a Journey, not a path: {open}");
         // Opened, not revealed: the Navigator asked for the folder, not for it selected in its parent.
         assert!(open.contains("open_path("), "{open}");

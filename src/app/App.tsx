@@ -8,6 +8,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { homeDir } from "@tauri-apps/api/path";
+import { journeyTreeChanged, journeyTurnsEnded } from "../domain/journeyTreeAfterTurn";
 import { describeWorkingFolder, shouldReadJourneyWorkspace, workspacePreviewFor, type JourneyWorkspaceReading } from "../domain/journeyWorkingFolder";
 import { openJourneyWorkspace, previewJourneyWorkspace } from "./journeyWorkspaceStorage";
 import {
@@ -3947,6 +3948,15 @@ export function App({ model }: AppProps) {
     });
   }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, journeyLanguageById, newJourneyLanguage, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, journeyViewMemory, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, chambers, collapsedJourneyIds, hideInactiveJourneys, workedConversations, turnPhrases, registryLoaded, preferencesLoaded]);
 
+  // RS034 CR404: the tree read again when a turn ends, so a Journey the agent made with the `mirror`
+  // command reaches the list without Reload Journey tree. Each run of this effect sees the last one's.
+  const runningJourneyIdsRef = useRef<readonly string[]>([]);
+  useEffect(() => {
+    const before = runningJourneyIdsRef.current;
+    runningJourneyIdsRef.current = runningJourneys.runningJourneyIds;
+    if (registryLoaded && journeyTurnsEnded(before, runningJourneys.runningJourneyIds)) void reloadJourneyTreeQuietly();
+  }, [runningJourneys]);
+
   /**
    * CR202: the folder the selected Journey's next turn would run in. Re-read when the Journey
    * changes, when the registry does (a Journey edit or Reload Journey tree) and when a turn ends,
@@ -7080,27 +7090,9 @@ export function App({ model }: AppProps) {
     setJourneyRegistryRefreshMessage("Reloading Journeys from Mirror…");
     try {
       const refreshedRegistry = await refreshJourneyRegistry();
-      const reconciled = reconcileReloadedJourneyState(refreshedRegistry, {
-        selectedJourneyId: selectedJourney,
-        pinnedJourneyIds: journeyPreferences.pinnedJourneyIds,
-        recentJourneyIds: journeyPreferences.recentJourneyIds,
-        collapsedJourneyIds,
-        expandedConversationJourneyIds,
-      });
-      if (!reconciled) {
+      if (!applyReloadedJourneyRegistry(refreshedRegistry)) {
         throw new Error("Mirror returned an empty Journey registry.");
       }
-      const selectionChanged = reconciled.selectedJourneyId !== selectedJourney;
-      setLoadedJourneyRegistry(refreshedRegistry);
-      setJourneyPreferences((current) => ({
-        ...current,
-        activeJourneyId: reconciled.selectedJourneyId,
-        pinnedJourneyIds: reconciled.pinnedJourneyIds,
-        recentJourneyIds: reconciled.recentJourneyIds,
-      }));
-      if (selectionChanged && !selectedPersonaId) setSelectedJourney(reconciled.selectedJourneyId);
-      setCollapsedJourneyIds(reconciled.collapsedJourneyIds);
-      dispatchConversationExpansion({ type: "restore", journeyIds: [...reconciled.expandedConversationJourneyIds] });
       setJourneyRegistryRefreshState("succeeded");
       setJourneyRegistryRefreshMessage("Journey tree reloaded.");
     } catch (error) {
@@ -7108,6 +7100,44 @@ export function App({ model }: AppProps) {
       setJourneyRegistryRefreshMessage(journeyAdministrationError(error));
     } finally {
       journeyTreeButtonRef.current?.focus();
+    }
+  }
+
+  /** The tree just read from Mirror, put in place with what the person kept; false when it is empty. */
+  function applyReloadedJourneyRegistry(refreshedRegistry: JourneyRegistry): boolean {
+    const reconciled = reconcileReloadedJourneyState(refreshedRegistry, {
+      selectedJourneyId: selectedJourney,
+      pinnedJourneyIds: journeyPreferences.pinnedJourneyIds,
+      recentJourneyIds: journeyPreferences.recentJourneyIds,
+      collapsedJourneyIds,
+      expandedConversationJourneyIds,
+    });
+    if (!reconciled) return false;
+    const selectionChanged = reconciled.selectedJourneyId !== selectedJourney;
+    setLoadedJourneyRegistry(refreshedRegistry);
+    setJourneyPreferences((current) => ({
+      ...current,
+      activeJourneyId: reconciled.selectedJourneyId,
+      pinnedJourneyIds: reconciled.pinnedJourneyIds,
+      recentJourneyIds: reconciled.recentJourneyIds,
+    }));
+    if (selectionChanged && !selectedPersonaId) setSelectedJourney(reconciled.selectedJourneyId);
+    setCollapsedJourneyIds(reconciled.collapsedJourneyIds);
+    dispatchConversationExpansion({ type: "restore", journeyIds: [...reconciled.expandedConversationJourneyIds] });
+    return true;
+  }
+
+  /**
+   * RS034 CR404: the tree read again after a turn, without a word on the surface. A reload the person asked
+   * for wins; a failure here is left for the next turn or for Reload Journey tree, which says it.
+   */
+  async function reloadJourneyTreeQuietly() {
+    if (journeyRegistryRefreshState === "refreshing") return;
+    try {
+      const refreshedRegistry = await refreshJourneyRegistry();
+      if (journeyTreeChanged(journeyRegistry, refreshedRegistry)) applyReloadedJourneyRegistry(refreshedRegistry);
+    } catch {
+      // Read again after the next turn.
     }
   }
 
@@ -7136,9 +7166,9 @@ export function App({ model }: AppProps) {
   }
 
   /**
-   * CR202, after the Navigator: open the folder the line names. A folder that does not exist yet,
-   * which `~/Mirror Journeys/<id>` is until a turn runs there, comes back as a sentence rather than
-   * as a click that appears to do nothing.
+   * CR202, after the Navigator: open the folder the line names. RS034 CR404: a Journey with no folder of
+   * its own has it made by the click, as its first turn would; a registered folder that is gone is never
+   * made, and what cannot be opened comes back as a sentence.
    */
   async function openSelectedJourneyWorkspace() {
     if (!selectedJourney) return;

@@ -13,6 +13,10 @@
  * and to guide the person through the app, and the first Journey as the first step. It asks the agent to
  * end every answer with what the person could write next, in plain words (the first try said "command" and
  * the model answered with a terminal command, 2026-12-29), which the Mirror Guide's own text also says.
+ * In the same validation the Guide made the first Journey with the `mirror` command, which the list did not
+ * show, so the message asks it to guide the person through the app's own + New Journey instead, and to read
+ * the Nautilus manual for questions about the app. This is the app's to say: the Guide's text is the Core's,
+ * and holds in a terminal as well.
  */
 
 import { appTextLanguage } from "./journeyWorkingAgreement";
@@ -66,6 +70,8 @@ export function howDoIStartMessage(language: JourneyLanguage): string {
       "Acabei de criar o meu Mirror e ainda não o conheço.",
       "Em poucas palavras, me explique o que é o Mirror e como ele pode me ajudar, e diga que você está aqui para tirar as minhas dúvidas e me guiar pelo que o app faz.",
       "Termine sugerindo o meu primeiro passo, que é criar a minha primeira Journey, e me pergunte o que da minha vida ou do meu trabalho eu gostaria que ela acompanhasse.",
+    "Quando for a hora de criá-la, me guie pelo próprio app: a aba Journeys na barra lateral, o botão + New Journey e os campos que ele pede; não a crie você mesmo, para que o app a prepare e a mostre na minha lista.",
+    "Para qualquer dúvida sobre o app, leia antes o manual do Nautilus.",
       "Responda em português do Brasil.",
       "Daqui em diante, termine cada resposta sugerindo, em palavras simples, o que eu poderia escrever para você em seguida, nunca um comando de terminal.",
     ].join(" ");
@@ -74,6 +80,8 @@ export function howDoIStartMessage(language: JourneyLanguage): string {
     "I have just created my Mirror and I do not know it yet.",
     "In a few words, tell me what the Mirror is and how it can help me, and say that you are here to answer my questions and to guide me through what the app does.",
     "End by suggesting my first step, which is to create my first Journey, and ask me what in my life or my work I would like it to accompany.",
+    "When it is time to create it, guide me through the app itself: the Journeys tab in the sidebar, the + New Journey button and the fields it asks for; do not create it yourself, so that the app prepares it and shows it in my list.",
+    "For any question about the app, read the Nautilus manual first.",
     `Reply in ${language.name}.`,
     "From now on, end every answer by suggesting, in plain words, what I could write to you next, never a terminal command.",
   ].join(" ");

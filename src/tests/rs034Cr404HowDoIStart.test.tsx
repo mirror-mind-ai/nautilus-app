@@ -45,6 +45,12 @@ describe("RS034 CR404 the button and its message", () => {
     expect(message).toContain("Reply in English");
     expect(message).toContain("end every answer by suggesting, in plain words, what I could write to you next");
     expect(message).toContain("never a terminal command");
+    // Found in validation: the Journey the Guide made with the `mirror` command did not reach the list.
+    expect(message).toContain("guide me through the app itself");
+    expect(message).toContain("Journeys tab");
+    expect(message).toContain("+ New Journey");
+    expect(message).toContain("do not create it yourself");
+    expect(message).toContain("Nautilus manual");
     expect(message).not.toMatch(/recommending the next command/);
   });
 
@@ -57,6 +63,11 @@ describe("RS034 CR404 the button and its message", () => {
     expect(message).toContain("Responda em português do Brasil");
     expect(message).toContain("termine cada resposta sugerindo, em palavras simples, o que eu poderia escrever para você em seguida");
     expect(message).toContain("nunca um comando de terminal");
+    expect(message).toContain("me guie pelo próprio app");
+    expect(message).toContain("aba Journeys");
+    expect(message).toContain("+ New Journey");
+    expect(message).toContain("não a crie você mesmo");
+    expect(message).toContain("manual do Nautilus");
     expect(message).not.toMatch(/próximo comando/);
     expect(message).not.toContain("Reply in");
   });
