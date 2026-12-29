@@ -61,7 +61,7 @@ pub(crate) fn plan_journey_workspace(
     user_home: &Path,
 ) -> Result<JourneyWorkspacePlan, String> {
     plain_folder_name(journey_id)?;
-    let neutral = planned_neutral_folder(journey_id, user_home)?;
+    let neutral = planned_neutral_folder(journey_id, mirror_home, user_home)?;
     let Some(registered) = registered else {
         return Ok(JourneyWorkspacePlan {
             path: neutral,
@@ -109,7 +109,7 @@ pub(crate) fn resolve_journey_workspace(
         plan.path
     } else {
         // Only the neutral folder is ever created, and only when a turn is about to use it.
-        neutral_folder(journey_id, user_home)?
+        neutral_folder(journey_id, mirror_home, user_home)?
     };
     Ok(JourneyWorkspace { path, note })
 }
@@ -144,17 +144,36 @@ pub(crate) fn chosen_folder(path: &Path, mirror_home: &Path) -> Result<PathBuf, 
     usable_project_path(path, mirror_home).map_err(|reason| format!("The folder {} {reason}.", path.display()))
 }
 
-/// `~/Mirror Journeys/<journey>` as a path, without touching the disk. A plan must not create the
-/// folder, so an unsafe level there is found when the turn runs, not when the surface reads.
-fn planned_neutral_folder(journey_id: &str, user_home: &Path) -> Result<PathBuf, String> {
-    Ok(user_home.join(NEUTRAL_FOLDER).join(journey_id))
+/// RS034 CR404: the Journey the Core seeds in every Mirror made from now on. Its id is the same in all of
+/// them, so it never takes a folder another Mirror may have made.
+const MY_MIRROR_ID: &str = "my-mirror";
+
+/// `~/Mirror Journeys/<mirror>/<journey>` as a path, without touching the disk: the Mirror's own folder,
+/// named after its home as a desk's is, so two Mirrors on one computer that both have a Journey of the same id
+/// (`my-mirror` is in every new one) never share a folder. A Journey with work already at the old place,
+/// `~/Mirror Journeys/<journey>`, keeps it; an empty one there is not taken, and neither is any for `my-mirror`.
+/// A home whose name gives no folder keeps the old place. A plan must not create the folder, so an unsafe
+/// level there is found when the turn runs, not when the surface reads.
+fn planned_neutral_folder(journey_id: &str, mirror_home: &Path, user_home: &Path) -> Result<PathBuf, String> {
+    let root = user_home.join(NEUTRAL_FOLDER);
+    let old = root.join(journey_id);
+    let name = mirror_home.file_name().map(|name| name.to_string_lossy().trim_start_matches('.').to_string()).unwrap_or_default();
+    if name.is_empty() {
+        return Ok(old);
+    }
+    if journey_id != MY_MIRROR_ID && existing_at(&old)? == GroundExisting::FolderWithFiles {
+        return Ok(old);
+    }
+    Ok(root.join(name).join(journey_id))
 }
 
-/// `~/Mirror Journeys/<journey>`, made on first use; a link at either level is refused.
-fn neutral_folder(journey_id: &str, user_home: &Path) -> Result<PathBuf, String> {
-    let parent = user_home.join(NEUTRAL_FOLDER);
-    let folder = parent.join(journey_id);
-    for level in [&parent, &folder] {
+/// The planned neutral folder, made on first use level by level under `~/Mirror Journeys`; a link at any level is refused.
+fn neutral_folder(journey_id: &str, mirror_home: &Path, user_home: &Path) -> Result<PathBuf, String> {
+    let root = user_home.join(NEUTRAL_FOLDER);
+    let folder = planned_neutral_folder(journey_id, mirror_home, user_home)?;
+    let mut levels: Vec<&Path> = folder.ancestors().take_while(|level| level.starts_with(&root)).collect();
+    levels.reverse();
+    for level in levels {
         match fs::symlink_metadata(level) {
             Ok(metadata) if metadata.is_dir() => {}
             Ok(_) => return Err(format!("{} is not a folder Nautilus can work in.", level.display())),
@@ -334,10 +353,12 @@ mod tests {
     }
 
     #[test]
-    fn a_journey_without_one_works_in_its_own_folder_under_mirror_journeys() {
+    fn a_journey_without_one_works_in_its_own_folder_under_its_mirrors_folder_in_mirror_journeys() {
+        // RS034 CR404: the folder is named after the Mirror home, as a desk's is, so two Mirrors that
+        // both seed `my-mirror` never share one.
         let l = layout("neutral");
         let workspace = resolve_journey_workspace("vida-interior", None, &l.mirror_home, &l.user_home).unwrap();
-        assert_eq!(workspace.path, l.user_home.join("Mirror Journeys").join("vida-interior"));
+        assert_eq!(workspace.path, l.user_home.join("Mirror Journeys").join("me").join("vida-interior"));
         assert!(workspace.path.is_dir());
         assert_eq!(workspace.note, None);
         // Made once, then reused.
@@ -351,7 +372,7 @@ mod tests {
         let l = layout("fallback");
         let missing = l.user_home.join("projects/gone");
         let workspace = resolve_journey_workspace("book", Some(&missing), &l.mirror_home, &l.user_home).unwrap();
-        assert_eq!(workspace.path, l.user_home.join(NEUTRAL_FOLDER).join("book"));
+        assert_eq!(workspace.path, l.user_home.join(NEUTRAL_FOLDER).join("me").join("book"));
         let note = workspace.note.unwrap();
         assert!(note.contains(&missing.display().to_string()) && note.contains("Mirror Journeys"), "{note}");
 
@@ -389,8 +410,62 @@ mod tests {
         assert!(resolve_journey_workspace("book", None, &l.mirror_home, &l.user_home).is_err());
         fs::remove_file(l.user_home.join(NEUTRAL_FOLDER)).unwrap();
         fs::create_dir_all(l.user_home.join(NEUTRAL_FOLDER)).unwrap();
-        std::os::unix::fs::symlink(&elsewhere, l.user_home.join(NEUTRAL_FOLDER).join("book")).unwrap();
+        std::os::unix::fs::symlink(&elsewhere, l.user_home.join(NEUTRAL_FOLDER).join("me")).unwrap();
+        assert!(resolve_journey_workspace("book", None, &l.mirror_home, &l.user_home).is_err(), "the Mirror's own folder is no link either");
+        fs::remove_file(l.user_home.join(NEUTRAL_FOLDER).join("me")).unwrap();
+        fs::create_dir_all(l.user_home.join(NEUTRAL_FOLDER).join("me")).unwrap();
+        std::os::unix::fs::symlink(&elsewhere, l.user_home.join(NEUTRAL_FOLDER).join("me").join("book")).unwrap();
         assert!(resolve_journey_workspace("book", None, &l.mirror_home, &l.user_home).is_err());
+    }
+
+    // RS034 CR404: where a Journey without a folder works, by Mirror.
+
+    #[test]
+    fn two_mirrors_that_both_have_my_mirror_work_in_different_folders() {
+        let l = layout("two-mirrors");
+        let other = l.user_home.join("Mirror Homes/other");
+        fs::create_dir_all(&other).unwrap();
+        let first = resolve_journey_workspace("my-mirror", None, &l.mirror_home, &l.user_home).unwrap();
+        let second = resolve_journey_workspace("my-mirror", None, &other, &l.user_home).unwrap();
+        assert_eq!(first.path, l.user_home.join(NEUTRAL_FOLDER).join("me").join("my-mirror"));
+        assert_eq!(second.path, l.user_home.join(NEUTRAL_FOLDER).join("other").join("my-mirror"));
+        assert!(first.path.is_dir() && second.path.is_dir());
+        assert!(!l.user_home.join(NEUTRAL_FOLDER).join("my-mirror").exists(), "nothing is made at the old place");
+    }
+
+    #[test]
+    fn a_hidden_mirror_home_names_a_visible_folder() {
+        let l = layout("hidden");
+        let hidden = l.user_home.join(".mirror-minds/ana");
+        fs::create_dir_all(&hidden).unwrap();
+        let plan = plan_journey_workspace("vida", None, &hidden, &l.user_home).unwrap();
+        assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("ana").join("vida"));
+        let dotted = l.user_home.join("homes/.ana");
+        fs::create_dir_all(&dotted).unwrap();
+        assert_eq!(plan_journey_workspace("vida", None, &dotted, &l.user_home).unwrap().path, l.user_home.join(NEUTRAL_FOLDER).join("ana").join("vida"));
+    }
+
+    #[test]
+    fn a_folder_with_files_at_the_old_place_is_still_the_journeys_and_an_empty_one_is_not() {
+        // Journeys made before this worked in `~/Mirror Journeys/<id>`; the ones with work there keep it.
+        let l = layout("legacy");
+        let old = l.user_home.join(NEUTRAL_FOLDER).join("vida");
+        fs::create_dir_all(&old).unwrap();
+        assert_eq!(plan_journey_workspace("vida", None, &l.mirror_home, &l.user_home).unwrap().path, l.user_home.join(NEUTRAL_FOLDER).join("me").join("vida"), "empty: not the old place");
+        fs::write(old.join("notes.md"), "x").unwrap();
+        let kept = resolve_journey_workspace("vida", None, &l.mirror_home, &l.user_home).unwrap();
+        assert_eq!(kept.path, old);
+        assert!(!l.user_home.join(NEUTRAL_FOLDER).join("me").exists(), "nothing is made beside work that is kept");
+    }
+
+    #[test]
+    fn my_mirror_never_takes_an_old_folder_since_it_is_new_in_every_mirror_that_has_it() {
+        let l = layout("legacy-my-mirror");
+        let old = l.user_home.join(NEUTRAL_FOLDER).join("my-mirror");
+        fs::create_dir_all(&old).unwrap();
+        fs::write(old.join("another-mirrors.md"), "x").unwrap();
+        let plan = plan_journey_workspace("my-mirror", None, &l.mirror_home, &l.user_home).unwrap();
+        assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("me").join("my-mirror"));
     }
 
     // RS028 group B (CR202, CR197): the plan the surface reads, taken without touching the disk.
@@ -408,7 +483,7 @@ mod tests {
     fn planning_without_a_registered_folder_names_the_neutral_one_without_making_it() {
         let l = layout("plan-neutral");
         let plan = plan_journey_workspace("vida-interior", None, &l.mirror_home, &l.user_home).unwrap();
-        assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("vida-interior"));
+        assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("me").join("vida-interior"));
         assert_eq!(plan.fallback, Some(WorkspaceFallback { registered: None, reason: "has no folder" }));
         assert!(!plan.path.exists(), "a plan never makes a folder");
     }
@@ -418,7 +493,7 @@ mod tests {
         let l = layout("plan-missing");
         let missing = l.user_home.join("projects/gone");
         let plan = plan_journey_workspace("book", Some(&missing), &l.mirror_home, &l.user_home).unwrap();
-        assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("book"));
+        assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("me").join("book"));
         assert_eq!(plan.fallback, Some(WorkspaceFallback { registered: Some(missing), reason: "does not exist" }));
     }
 
@@ -507,7 +582,7 @@ mod tests {
                 }
             });
             assert_eq!(asked, 1);
-            assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("book"));
+            assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("me").join("book"));
             assert_eq!(
                 plan.fallback,
                 Some(WorkspaceFallback { registered: Some(gone.clone()), reason: "does not exist" }),
@@ -579,7 +654,7 @@ mod tests {
         let before = tree_of(&l.user_home);
         let parent = GroundParent::Journey { id: "house", registered: None };
         let plan = plan_journey_ground("garden", parent, &l.mirror_home, &l.user_home).unwrap();
-        assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("house").join("garden"));
+        assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("me").join("house").join("garden"));
         assert_eq!(plan.rule, GroundRule::InsideParent);
         assert_eq!(tree_of(&l.user_home), before, "a plan never makes a folder");
     }
@@ -590,7 +665,7 @@ mod tests {
         let missing = l.user_home.join("projects/gone");
         let parent = GroundParent::Journey { id: "house", registered: Some(&missing) };
         let plan = plan_journey_ground("garden", parent, &l.mirror_home, &l.user_home).unwrap();
-        assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("house").join("garden"));
+        assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("me").join("house").join("garden"));
 
         let inside_home = l.mirror_home.join("identity");
         fs::create_dir_all(&inside_home).unwrap();

@@ -1,5 +1,5 @@
 ---
-source: 354d29a20e719134b1286e9146e2dfe5d09f0f64fdc680d8488554658eb4d167
+source: 3d1b383c78a319a108658913ec8d3799f0f2fa2824f0b146b9d66efc47dfe344
 ---
 
 [English](../../guide/settings.md) · Português
@@ -39,7 +39,7 @@ Sim. Abra **Edit Journey…** no menu da Journey e, em **Journey appearance**, e
 
 ## Em que idioma o app escreve as mensagens iniciais e os prompts do canvas de uma Journey?
 
-No idioma da Journey, desde a alpha.38. O idioma é escolhido no formulário da Journey (**Language**, ao criá-la ou em **Edit Journey…**). O Nautilus escreve os próprios textos em inglês e em português do Brasil: uma Journey em português do Brasil os recebe em português, e uma Journey em outro idioma os recebe em inglês, com o idioma dela nomeado para o agente. Os rótulos das mensagens iniciais ficam em inglês.
+No idioma da Journey, desde a alpha.38. O idioma é escolhido no formulário da Journey (**Language**, ao criá-la ou em **Edit Journey…**). O Nautilus escreve os próprios textos em inglês e em português do Brasil: uma Journey em português do Brasil os recebe em português, e uma Journey em outro idioma os recebe em inglês, com o idioma dela nomeado para o agente. Os rótulos das mensagens iniciais ficam em inglês, exceto **Comece agora**, o único botão da primeira Journey de um Mirror novo, que também é escrito no idioma (veja [Journeys e conversas](journeys-and-conversations.md)).
 
 Uma Journey criada antes disso, ou em outro aparelho, pode não ter idioma guardado pelo app; o formulário dela então diz isso e deixa o briefing como está.
 

@@ -3,6 +3,8 @@ import { useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import { highlightConversationText } from "./conversationHighlight";
 import { PersonaMentionText } from "./PersonaMentionText";
 import { DeskLinksContext } from "./deskLinksContext";
+import { AppActionsContext } from "./appActionsContext";
+import { isNewJourneyLink, newJourneyLinkPrefill } from "../domain/appActionLink";
 
 export { highlightConversationText };
 
@@ -201,14 +203,16 @@ export function LinkifiedText({
   return <>{renderLinkifiedText(applyVerifiedLocalPaths(parsedParts, verifiedPaths), basePath, onLocalPathClick, highlightQuery)}</>;
 }
 
-export type MarkdownLinkTarget = { kind: "url" | "local" | "none" };
+export type MarkdownLinkTarget = { kind: "url" | "local" | "app" | "none" };
 
 /**
  * What a Markdown link's destination may open. Only web links and local paths: any other scheme
- * (`javascript:`, `file:`, `mailto:`) and in-page anchors stay text.
+ * (`javascript:`, `file:`, `mailto:`) and in-page anchors stay text. The one exception is the app's own
+ * link that opens Create Journey filled in (RS034 CR404).
  */
 export function markdownLinkTarget(href: string): MarkdownLinkTarget {
   const target = href.trim();
+  if (isNewJourneyLink(target)) return { kind: "app" };
   if (/^https?:\/\//i.test(target)) return { kind: "url" };
   if (!target || target.startsWith("#")) return { kind: "none" };
   if (/^[A-Za-z]:[\\/]/.test(target)) return { kind: "local" };
@@ -242,6 +246,7 @@ export function MarkdownLink({
   highlightQuery?: string;
 }) {
   const desk = useContext(DeskLinksContext);
+  const appActions = useContext(AppActionsContext);
   const target = markdownLinkTarget(href).kind;
   const checkable = target === "local" && checkableLocalPaths([href], { desk, basePath }).length > 0;
   const [verified, setVerified] = useState(false);
@@ -256,6 +261,22 @@ export function MarkdownLink({
     return () => { cancelled = true; };
   }, [basePath, href, checkable]);
 
+  const prefill = target === "app" ? newJourneyLinkPrefill(href) : undefined;
+  if (prefill && appActions) {
+    return (
+      <a
+        href="#"
+        className="inline-link"
+        title="Opens Create Journey with these fields filled in. Nothing is made until you confirm."
+        onClick={(event) => {
+          event.preventDefault();
+          appActions.openNewJourney(prefill);
+        }}
+      >
+        <MarkdownLinkLabel label={label} highlightQuery={highlightQuery} />
+      </a>
+    );
+  }
   if (target === "url") {
     return (
       <a

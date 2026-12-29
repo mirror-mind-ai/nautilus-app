@@ -93,7 +93,7 @@ describe("the 0.3 setup screen", () => {
     const chosen = bodyOf("openMirrorHomeAt");
     expect(chosen.indexOf("await bindMirrorHome(homePath)")).toBeLessThan(chosen.indexOf("reloadForBoundHome()"));
     const created = bodyOf("createAndBindMirrorHome");
-    expect(created.indexOf("await createMirrorHome(userName, folder)")).toBeLessThan(created.indexOf("reloadForBoundHome()"));
+    expect(created.indexOf("await createMirrorHome(userName, folder, newJourneyDefault.code)")).toBeLessThan(created.indexOf("reloadForBoundHome()"));
     for (const body of [chosen, created]) {
       expect(body).not.toContain("importJourneysAfterBinding()");
       expect(body).not.toContain("setRuntimeChannel(");

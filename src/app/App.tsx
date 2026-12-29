@@ -8,6 +8,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { homeDir } from "@tauri-apps/api/path";
+import { journeyTreeChanged, journeyTurnsEnded, personaListChanged } from "../domain/readAgainAfterTurn";
 import { describeWorkingFolder, shouldReadJourneyWorkspace, workspacePreviewFor, type JourneyWorkspaceReading } from "../domain/journeyWorkingFolder";
 import { openJourneyWorkspace, previewJourneyWorkspace } from "./journeyWorkspaceStorage";
 import {
@@ -230,6 +231,7 @@ import { JourneyProjectionLoadingState } from "./JourneyProjectionLoadingState";
 import { JourneyThreadState, runtimeReadFailure, type JourneyOpeningStep, type JourneyThreadDisplayState } from "./JourneyThreadState";
 import { JourneyArrivalSurface } from "./JourneyArrivalSurface";
 import { journeySetupOffer, levelCardVisible, openingLineVisible, placeOpeningOver, withoutJourney } from "./journeySetupOffer";
+import { howDoIStartIntro, howDoIStartLabel, howDoIStartMessage, howDoIStartTitle, isMyMirror, withMirrorGuide } from "../domain/myMirrorStart";
 import { JourneyLevelCard } from "./JourneyLevelCard";
 import { OpeningMessageLine } from "./OpeningMessageLine";
 import { checkBriefing } from "../domain/journeyBriefingCheck";
@@ -740,6 +742,8 @@ import {
 import type { JourneysLayout, SidebarView } from "./sidebarView";
 import { JOURNEY_TOOL_LABELS, JourneyToolIcon } from "./JourneyToolIcon";
 import { DeskLinksContext } from "./deskLinksContext";
+import { AppActionsContext } from "./appActionsContext";
+import type { NewJourneyPrefill } from "../domain/appActionLink";
 import { JourneyItemContextMenu } from "./JourneyItemContextMenu";
 import { cacheJourneyCustomImage, JourneyVisualMark } from "./JourneyVisualMark";
 import {
@@ -1659,6 +1663,8 @@ export function App({ model }: AppProps) {
    */
   /** CV-017.DS-004.US-2: the Journey whose composer holds the message the app placed; in memory only. */
   const [openingPlacement, setOpeningPlacement] = useState<{ journeyId: string } | undefined>(undefined);
+  // RS034 CR404: How do I Start's message, placed and waiting for its conversation to be ready to send it.
+  const [firstSend, setFirstSend] = useState<{ journeyId: string; content: string } | undefined>(undefined);
   /** CV-015.DS-002.US-1: what has been read of each persona's desk; in memory only, nothing is kept on the device. */
   const [personaDesks, setPersonaDesks] = useState<Record<string, PersonaDeskRead>>({});
   const [personaDeskNonce, setPersonaDeskNonce] = useState(0);
@@ -2220,6 +2226,8 @@ export function App({ model }: AppProps) {
       cancelled = true;
     };
   }, [runtimeBindingReady]);
+  // RS034 CR404: My Mirror is offered How do I Start, and neither the setup nor its folder.
+  const myMirrorFirstStart = !selectedPersonaId && isMyMirror(selectedJourney);
   const setupOffer = selectedPersonaId ? "plain" : journeySetupOffer({
     read: levelBriefingStatus,
     check: levelCheck,
@@ -3941,6 +3949,18 @@ export function App({ model }: AppProps) {
       ...(newJourneyLanguage ? { newJourneyLanguage } : {}),
     });
   }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, journeyLanguageById, newJourneyLanguage, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, journeyViewMemory, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, chambers, collapsedJourneyIds, hideInactiveJourneys, workedConversations, turnPhrases, registryLoaded, preferencesLoaded]);
+
+  // RS034 CR404: the tree read again when a turn ends, so a Journey the agent made with the `mirror`
+  // command reaches the list without Reload Journey tree, and the personas with it. Each run of this
+  // effect sees the last one's.
+  const runningJourneyIdsRef = useRef<readonly string[]>([]);
+  useEffect(() => {
+    const before = runningJourneyIdsRef.current;
+    runningJourneyIdsRef.current = runningJourneys.runningJourneyIds;
+    if (!journeyTurnsEnded(before, runningJourneys.runningJourneyIds)) return;
+    if (registryLoaded) void reloadJourneyTreeQuietly();
+    void reloadPersonaListQuietly();
+  }, [runningJourneys]);
 
   /**
    * CR202: the folder the selected Journey's next turn would run in. Re-read when the Journey
@@ -5863,7 +5883,7 @@ export function App({ model }: AppProps) {
     focusComposer();
   }
 
-  async function startSelectedJourney(setUp = false, deskMessage?: string) {
+  async function startSelectedJourney(setUp = false, deskMessage?: string, firstMessage?: string) {
     // CR107: provisioning needs a validated binding and a free native slot for this Journey.
     // It deliberately does not require the global absence of runs: work in an unrelated
     // Journey is not a conflict, and treating it as one excluded most Journeys from the app.
@@ -5905,6 +5925,12 @@ export function App({ model }: AppProps) {
         showConversation();
         focusComposer();
       }
+      // RS034 CR404: My Mirror's message is placed the same way, and sent once the conversation is ready.
+      if (firstMessage !== undefined && placeOpeningOver(draftRef.current)) {
+        setJourneyComposerDraft(ownerJourneyId, firstMessage);
+        setFirstSend({ journeyId: ownerJourneyId, content: firstMessage });
+        showConversation();
+      }
     } catch (error) {
       if (selectedJourneyRef.current === ownerJourneyId) {
         setJourneyStartError(error instanceof Error ? error.message : String(error));
@@ -5914,6 +5940,30 @@ export function App({ model }: AppProps) {
       setJourneyStartPhase(undefined);
     }
   }
+
+  // RS034 CR404: My Mirror starts as Start without setting up does, with no folder and no briefing written,
+  // and its message is the one start message that is sent.
+  async function startMyMirror() {
+    const journeyId = selectedJourney;
+    const language = keptJourneyLanguage(journeyLanguageById, journeyId) ?? newJourneyDefault;
+    // RS034 CR420: the Mirror Guide answers here from the first turn, by the choice the person can change.
+    updatePersonaChoices(withMirrorGuide(personaChoicesRef.current, conversationDraftKey(journeyId)));
+    await startSelectedJourney(false, undefined, howDoIStartMessage(language));
+  }
+
+  // RS034 CR404: How do I Start sends its message when the conversation can take it, once. A message the
+  // person changed or emptied before then, or a Journey left meanwhile, is not sent.
+  useEffect(() => {
+    const pending = firstSend;
+    if (!pending || journeyThreadState.kind !== "ready") return;
+    if (selectedJourney !== pending.journeyId || draftRef.current.trim() !== pending.content.trim()) {
+      setFirstSend(undefined);
+      return;
+    }
+    if (selectedInvocationAdmissionBlocked || runStartReservationRef.current) return;
+    setFirstSend(undefined);
+    void generatePacket("live");
+  }, [firstSend, journeyThreadState, selectedJourney, conversation, selectedInvocationAdmissionBlocked]);
 
   function beginSyncAttempt(journeyId: string) {
     setSyncLedgers((current) => ({ ...current, [journeyId]: beginSynchronizationAttempt(current[journeyId]) }));
@@ -7038,6 +7088,17 @@ export function App({ model }: AppProps) {
     personaTabButtonRef.current?.focus();
   }
 
+  /** RS034 CR404: the personas read again after a turn; the tab changes only when the list did. */
+  async function reloadPersonaListQuietly() {
+    if (personaListReading.state === "loading") return;
+    try {
+      const personas = await loadPersonaList();
+      setPersonaListReading((current) => (current.state === "ready" && !personaListChanged(current.personas, personas) ? current : { state: "ready", personas }));
+    } catch {
+      // Read again after the next turn, or by Reload in the tab's menu, which says it.
+    }
+  }
+
   async function reloadJourneyTree() {
     if (!treeOperation("reload_tree").allowed || journeyRegistryRefreshState === "refreshing") return;
     setJourneyTreeMenuOpen(false);
@@ -7045,27 +7106,9 @@ export function App({ model }: AppProps) {
     setJourneyRegistryRefreshMessage("Reloading Journeys from Mirror…");
     try {
       const refreshedRegistry = await refreshJourneyRegistry();
-      const reconciled = reconcileReloadedJourneyState(refreshedRegistry, {
-        selectedJourneyId: selectedJourney,
-        pinnedJourneyIds: journeyPreferences.pinnedJourneyIds,
-        recentJourneyIds: journeyPreferences.recentJourneyIds,
-        collapsedJourneyIds,
-        expandedConversationJourneyIds,
-      });
-      if (!reconciled) {
+      if (!applyReloadedJourneyRegistry(refreshedRegistry)) {
         throw new Error("Mirror returned an empty Journey registry.");
       }
-      const selectionChanged = reconciled.selectedJourneyId !== selectedJourney;
-      setLoadedJourneyRegistry(refreshedRegistry);
-      setJourneyPreferences((current) => ({
-        ...current,
-        activeJourneyId: reconciled.selectedJourneyId,
-        pinnedJourneyIds: reconciled.pinnedJourneyIds,
-        recentJourneyIds: reconciled.recentJourneyIds,
-      }));
-      if (selectionChanged && !selectedPersonaId) setSelectedJourney(reconciled.selectedJourneyId);
-      setCollapsedJourneyIds(reconciled.collapsedJourneyIds);
-      dispatchConversationExpansion({ type: "restore", journeyIds: [...reconciled.expandedConversationJourneyIds] });
       setJourneyRegistryRefreshState("succeeded");
       setJourneyRegistryRefreshMessage("Journey tree reloaded.");
     } catch (error) {
@@ -7073,6 +7116,44 @@ export function App({ model }: AppProps) {
       setJourneyRegistryRefreshMessage(journeyAdministrationError(error));
     } finally {
       journeyTreeButtonRef.current?.focus();
+    }
+  }
+
+  /** The tree just read from Mirror, put in place with what the person kept; false when it is empty. */
+  function applyReloadedJourneyRegistry(refreshedRegistry: JourneyRegistry): boolean {
+    const reconciled = reconcileReloadedJourneyState(refreshedRegistry, {
+      selectedJourneyId: selectedJourney,
+      pinnedJourneyIds: journeyPreferences.pinnedJourneyIds,
+      recentJourneyIds: journeyPreferences.recentJourneyIds,
+      collapsedJourneyIds,
+      expandedConversationJourneyIds,
+    });
+    if (!reconciled) return false;
+    const selectionChanged = reconciled.selectedJourneyId !== selectedJourney;
+    setLoadedJourneyRegistry(refreshedRegistry);
+    setJourneyPreferences((current) => ({
+      ...current,
+      activeJourneyId: reconciled.selectedJourneyId,
+      pinnedJourneyIds: reconciled.pinnedJourneyIds,
+      recentJourneyIds: reconciled.recentJourneyIds,
+    }));
+    if (selectionChanged && !selectedPersonaId) setSelectedJourney(reconciled.selectedJourneyId);
+    setCollapsedJourneyIds(reconciled.collapsedJourneyIds);
+    dispatchConversationExpansion({ type: "restore", journeyIds: [...reconciled.expandedConversationJourneyIds] });
+    return true;
+  }
+
+  /**
+   * RS034 CR404: the tree read again after a turn, without a word on the surface. A reload the person asked
+   * for wins; a failure here is left for the next turn or for Reload Journey tree, which says it.
+   */
+  async function reloadJourneyTreeQuietly() {
+    if (journeyRegistryRefreshState === "refreshing") return;
+    try {
+      const refreshedRegistry = await refreshJourneyRegistry();
+      if (journeyTreeChanged(journeyRegistry, refreshedRegistry)) applyReloadedJourneyRegistry(refreshedRegistry);
+    } catch {
+      // Read again after the next turn.
     }
   }
 
@@ -7101,9 +7182,9 @@ export function App({ model }: AppProps) {
   }
 
   /**
-   * CR202, after the Navigator: open the folder the line names. A folder that does not exist yet,
-   * which `~/Mirror Journeys/<id>` is until a turn runs there, comes back as a sentence rather than
-   * as a click that appears to do nothing.
+   * CR202, after the Navigator: open the folder the line names. RS034 CR404: a Journey with no folder of
+   * its own has it made by the click, as its first turn would; a registered folder that is gone is never
+   * made, and what cannot be opened comes back as a sentence.
    */
   async function openSelectedJourneyWorkspace() {
     if (!selectedJourney) return;
@@ -7496,10 +7577,11 @@ export function App({ model }: AppProps) {
     return () => { cancelled = true; window.clearTimeout(timer); };
   }, [journeyAdminDialog?.mode, journeyAdminSlug, journeyAdminParent, journeyAdminFolderChoice, journeyAdminPath]);
 
-  function openCreateJourney(parentId = "") {
+  function openCreateJourney(parentId = "", prefill?: NewJourneyPrefill) {
     if (!treeOperation("create", parentId || undefined).allowed) return;
     setJourneyAdminDialog({ mode: "create", parentId: parentId || undefined });
-    setJourneyAdminName(""); setJourneyAdminSlug(""); setJourneyAdminDescription("");
+    // RS034 CR404: a link in a message may fill the form in; it still makes nothing until Confirm.
+    setJourneyAdminName(prefill?.name ?? ""); setJourneyAdminSlug(prefill?.slug ?? ""); setJourneyAdminDescription(prefill?.description ?? "");
     setJourneyAdminParent(parentId); setJourneyAdminPosition(appendJourneyPosition(journeyRegistry, parentId));
     setJourneyAdminPath(""); setJourneyAdminMessage(undefined); setJourneyAdminState("idle"); setJourneyAdminPendingRequest(null);
     setJourneyAdminFolderChoice("make"); setJourneyGroundPreview(null); setJourneyGroundPreviewError(undefined);
@@ -8175,7 +8257,10 @@ export function App({ model }: AppProps) {
     // CR190: the name as typed waits for the new home, which claims it after the reload below.
     rememberOnboardingName(window.localStorage, userName, typedName ?? "");
     try {
-      await createMirrorHome(userName, folder);
+      // RS034 CR404: the Core names the home's first Journey, My Mirror, in the language for new Journeys.
+      await createMirrorHome(userName, folder, newJourneyDefault.code);
+      // The tab a previous Mirror left open (Personas, say) would confuse someone who has just arrived.
+      saveSidebarView(presentationChannel, "journeys");
       reloadForBoundHome();
     } catch (error) {
       forgetOnboardingName(window.localStorage);
@@ -10180,7 +10265,15 @@ export function App({ model }: AppProps) {
             error={journeyStartError}
             onStart={journeyThreadState.kind === "absent" && journeyStart.canStart ? () => void startSelectedJourney() : undefined}
             startUnavailableReason={journeyThreadState.kind === "absent" ? journeyStart.unavailableReason : undefined}
-            setup={journeyThreadState.kind === "absent" && setupOffer !== "plain"
+            firstStart={myMirrorFirstStart && journeyThreadState.kind === "absent"
+              ? {
+                title: howDoIStartTitle(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
+                label: howDoIStartLabel(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
+                intro: howDoIStartIntro(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
+                onPress: journeyStart.canStart ? () => void startMyMirror() : undefined,
+              }
+              : undefined}
+            setup={!myMirrorFirstStart && journeyThreadState.kind === "absent" && setupOffer !== "plain"
               ? {
                 offer: setupOffer,
                 folder: workingFolder?.action.label,
@@ -10237,7 +10330,8 @@ export function App({ model }: AppProps) {
                 loadedHistoricalSegmentCount={loadedHistoricalSegmentCount}
               />
             ) : null}
-            {messages.length === 0 && journeyThreadState.kind === "ready" && levelCardVisible(levelCheck, selectedLevel) ? (
+            {/* RS034 CR404: My Mirror is not set up, so it is never asked to be. */}
+            {messages.length === 0 && journeyThreadState.kind === "ready" && !myMirrorFirstStart && levelCardVisible(levelCheck, selectedLevel) ? (
               <JourneyLevelCard
                 level={selectedLevel}
                 folder={workingFolder?.action.label}
@@ -10283,6 +10377,7 @@ export function App({ model }: AppProps) {
             ) : null}
             {/* CV-015.DS-007.US-2: a persona's @ is a pill in the conversation, and text everywhere else. */}
             {/* CR426: a persona's conversation is drawn against its desk, where its files are. */}
+            <AppActionsContext.Provider value={{ openNewJourney: (prefill) => openCreateJourney("", prefill) }}>
             <DeskLinksContext.Provider value={Boolean(selectedPersonaId)}>
             <PersonaMentionListContext.Provider value={personaListReading.personas}>
             <ConversationTranscript
@@ -10311,6 +10406,7 @@ export function App({ model }: AppProps) {
             />
             </PersonaMentionListContext.Provider>
             </DeskLinksContext.Provider>
+            </AppActionsContext.Provider>
 
             <div className="chat-scroll-anchor" aria-hidden="true" />
           </section>

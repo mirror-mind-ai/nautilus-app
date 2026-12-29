@@ -423,8 +423,13 @@ pub(crate) fn home_creation_target(user_home: &Path, folder: Option<&Path>, user
 }
 
 /// Have the host create a marked home at `home_path`.
-pub(crate) fn create_home(app: &AppHandle, home_path: &Path, user_name: &str) -> Result<Value, MirrorHostError> {
-    let params = json!({"request": {"homePath": home_path, "userName": user_name}});
+/// RS034 CR404: `language`, when the app names one, is the one the Core seeds the home in.
+pub(crate) fn create_home(app: &AppHandle, home_path: &Path, user_name: &str, language: Option<&str>) -> Result<Value, MirrorHostError> {
+    let mut request = json!({"homePath": home_path, "userName": user_name});
+    if let Some(language) = language {
+        request["language"] = json!(language);
+    }
+    let params = json!({"request": request});
     with_host(app, |host| host.request("createMarkedHome", params))
 }
 
@@ -438,6 +443,7 @@ pub(crate) fn describe_home_creation(error: MirrorHostError, home_path: &Path) -
             home_path.parent().unwrap_or(home_path).display()
         ),
         "invalid_home_path" => "That folder can't hold a Mirror home: it must exist and not be a link. Choose another folder.".to_string(),
+        "invalid_language" => "Nautilus named a language the Mirror cannot seed, so nothing was created. Try again; if it fails again, reinstall Nautilus.".to_string(),
         "invalid_user_name" => "Your Mirror name must use lowercase letters, digits and single hyphens, up to 80 characters.".to_string(),
         "templates_unavailable" | "seed_failed" => {
             "Mirror could not fill in your new home, so nothing was created. Try again; if it fails again, reinstall Nautilus.".to_string()

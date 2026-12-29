@@ -3,6 +3,15 @@ covers:
   - docs/product/app-principles.md
   - docs/project/roadmap/cv-008-conversation-spaces/index.md
   - src/app/ActiveJourneyHeading.tsx
+  - src/app/JourneyThreadState.tsx
+  - src/domain/myMirrorStart.ts
+  - src/domain/readAgainAfterTurn.ts
+  - src/domain/appActionLink.ts
+  - src/app/JourneyGroundField.tsx
+  - src/app/JourneyLanguageField.tsx
+  - src/app/journeySidebarPresentation.ts
+  - mirror-host/host.mjs
+  - docs/project/refinement/rs034-new-user-onboarding-improvements/core-request-c14.md
   - src/app/JourneyAgentStatusIndicator.tsx
   - src/app/JourneyActivityList.tsx
   - src/app/FocusedConversationSidebar.tsx
@@ -34,6 +43,56 @@ A historical Conversation that the app lists is not executable just because it i
 by an explicit step that the app checks.
 
 The three altitudes, operational, tactical and strategic, are three views of the same Journey, not three Journeys.
+
+## What does a new Mirror start with?
+
+With one Journey, **My Mirror** (**Meu Mirror** in a Mirror created in Brazilian Portuguese). It is the place to ask the Mirror
+about the Mirror: what a Journey is, how to make your first Journey of your own, and how to set up or change what your Mirror
+holds, on the first day and on any day after.
+
+Nautilus asks the Mirror Core to create the Mirror in the language for new Journeys, which follows the system's language until
+you choose one in Settings, You. The Core has texts of its own in English and Brazilian Portuguese; any other language gets the
+English ones.
+
+The first time you open My Mirror it asks "Ready to start?" (**Vamos Começar?** in Brazilian Portuguese), says where you are and what the button will do, and shows one button, **Start now** (**Comece agora** in Brazilian Portuguese). Pressing
+it starts the Journey's Conversation and sends a short message at once: the other start buttons place their message for you to
+read, change and send, and this one does not, because it is the first thing a person who has just arrived does. The answer
+says what the Mirror is and how it can help you, offers to answer your questions and to guide you through the app, and ends by
+suggesting your first step, making a first Journey, and every answer after it ends with what you could write next, in plain words. When it is time, it guides you through the app's own **+ New Journey**, in the Journeys tab, rather than
+making the Journey itself, and a Journey you make while My Mirror is selected is not placed under it. A Mirror you create opens
+on the Journeys tab.
+
+My Mirror is not set up and has no folder of its own: its Conversation needs neither. Its **Working in** line names the folder
+its agent works in, `~/Mirror Journeys/<mirror>/my-mirror`, where `<mirror>` is the name of your Mirror's folder, which every Journey with no folder of its own gets
+in the same way. Clicking it makes that folder, if no turn has made it yet, and opens it.
+
+When a turn ends, the app reads the list of Journeys again, so a Journey the agent made in a Conversation appears without
+**Reload Journey tree**.
+
+A Mirror created before this keeps its Journeys as they were and gains no My Mirror.
+
+## How do I make a Journey, and what does its form ask?
+
+In the Journeys tab of the sidebar, press **+ New Journey**, above the tree. The same form opens from **Create Journey…** in
+the Journeys tab's menu (right-click the tab), and from **Create a Journey** while you have none. The form, **Create Journey**,
+covers the window until you confirm or cancel it. It asks for:
+
+- **Name**: what the Journey is called. Typing it suggests the slug, until you change the slug yourself.
+- **Slug**: the Journey's id in Mirror, from three to eighty lowercase letters, digits and hyphens, starting and ending with a
+  letter or a digit. Its Conversations, memories and tasks are kept under it, so it cannot be changed afterwards.
+- **Description**: what the Journey is, in at least 20 characters.
+- **Language**: the language of its starting files and of the app's sections of its briefing, and the one the agent is told to
+  work in. It starts as the language for new Journeys, from Settings, You.
+- **Parent**: **Root**, or the Journey it goes under. Opened from the Journeys tab, it starts as the selected Journey, except My
+  Mirror, which is never proposed.
+- **Folder**: **Create a folder for me**, which shows where the folder will be, or **Use an existing folder**, with **Choose…**.
+
+When the agent suggests a name, a slug and a description, it also writes a link, **Create this Journey**, in its answer.
+Pressing it opens this form with those three fields filled in, so nothing has to be copied from the conversation; nothing is
+made until you press **Confirm**.
+
+**Confirm** creates it. The app selects the new Journey and says "Setting up the Journey…" while it makes the folder and writes
+the Journey's working agreement, and then offers **Start and set up**.
 
 ## In Activity, a Journey shows "turn ended", but I was working in a Conversation. Which one finished?
 

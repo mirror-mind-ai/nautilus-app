@@ -1,5 +1,5 @@
 ---
-source: a5b7e37527f7e813e74c22d41eab85b8d9039ff6344b27885b35df042b8a6807
+source: f2dfc56561746766864bedb7055ee8f63ee8b20885e001195b33049084b49b5e
 ---
 
 [English](../../guide/personas.md) · Português
@@ -16,9 +16,9 @@ Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abr
 Os dois botões pequenos ao lado de **New persona** ordenam a aba Personas: **A–Z**, por nome, a ordem em que ela abre, e
 **Recent**, primeiro a persona a quem você mandou mensagem por último, depois as que você nunca usou, por nome. O app guarda a
 escolha quando é reaberto, separada da escolha da aba Journeys, e a busca e a lista do @ seguem essa ordem. Com a barra lateral
-recolhida, a coluna tem uma ordem própria, dita mais abaixo. Uma persona criada, renomeada ou apagada fora do app (com o comando `mirror`,
-por exemplo) aparece quando a lista é lida de novo: clique com o botão direito na aba **Personas** (ou aperte nela a tecla de menu
-do teclado) e escolha **Reload personas**.
+recolhida, a coluna tem uma ordem própria, dita mais abaixo. O app lê a lista de novo sempre que um turno termina, então uma persona que o agente criou, renomeou ou apagou numa conversa
+aparece sozinha. Uma mudada fora do app (com o comando `mirror` num terminal, por exemplo) aparece depois do próximo turno, ou na
+hora por **Reload personas**: clique com o botão direito na aba **Personas** (ou aperte nela a tecla de menu do teclado) e escolha essa opção.
 
 ## Como escolho qual persona responde na conversa de uma Journey?
 
@@ -27,6 +27,12 @@ Na conversa de uma Journey o Mirror escolhe, a cada turno, qual persona responde
 Para pedir a uma persona uma única mensagem, escreva `@` e o id dela antes da mensagem, como em `@coach` o que você acha disto? Digitar `@` abre a lista de personas sobre o composer, filtrada enquanto você digita; as setas e o Enter (ou Tab) escolhem, e o app escreve `@` e o id da persona, que é como se nomeia uma persona cujo nome tem espaços (`@software-engineer`). Uma persona cujo nome não tem espaços também pode ser nomeada por ele, em maiúsculas ou minúsculas. Enquanto a mensagem nomeia uma persona, uma linha acima do composer diz isso, com a marca dela: "Coach answers this message". Só aquela mensagem é dessa persona; a seguinte volta a seguir o botão. Um `@` dentro de uma palavra, como num endereço de e-mail, ou antes de um nome que não é de persona, fica como texto, e quando uma mensagem nomeia duas personas responde a última. A mensagem vai como você escreveu. Numa correção enviada a um turno que já está respondendo, um `@` é só texto, e o composer avisa.
 
 Na conversa, um `@` que nomeia uma persona, nas suas mensagens, nas que esperam e nas respostas do agente, aparece como uma pílula na cor da persona, com a marca dela e o `@` como foi escrito; clicar nela abre o lugar da persona, como o nome dela ao lado de uma resposta faz. Um `@` em código, numa correção, ou que não nomeia nenhuma persona fica como texto comum.
+
+## Quem responde no Meu Mirror?
+
+O Mirror Guide, uma persona que todo Mirror novo tem ao lado das outras (o próprio Meu Mirror está em [Journeys e conversas](journeys-and-conversations.md)). Ele guia você pelo seu próprio Mirror: o que são uma Journey e uma persona, como criar a sua primeira Journey e como configurar ou mudar o que o seu Mirror guarda. Ele não muda nada no seu Mirror sem a sua palavra nomeando o que mudar, e faz um backup antes.
+
+Quando você aperta **Comece agora**, o app escolhe o Mirror Guide no botão @ da conversa do Meu Mirror, e assim ele responde essa primeira mensagem e todos os turnos depois dela, até você mudar, como acontece com qualquer persona que você escolhe ali. Em qualquer outra Journey você pode chamá-lo com `@mirror-guide`. Como qualquer persona, ele não tem mesa até você montar uma. Um Mirror criado antes disso não tem o Mirror Guide.
 
 ## Posso chamar outra persona na conversa de uma persona?
 
@@ -80,6 +86,18 @@ Um projeto que a persona leva na mesa dela tem a sua pasta em `work/` e um arqui
 Enquanto houver um projeto em andamento, a mesa também mantém `canvas.html` na raiz dela, um desenho de todos os projetos em andamento, feito a partir dos arquivos `project.md`. O lugar da persona então mostra **Canvas** depois de **Journal**, desenhado como o Canvas de uma Journey, com a hora em que foi desenhado, **View in Browser** e ↻; ele é lido de novo quando termina um turno com a persona. Não há botão para ensiná-lo ou redesenhá-lo: a persona o redesenha quando um projeto anda. Quando o último projeto termina, a persona apaga o arquivo, e o Canvas sai do lugar. Uma mesa sem projeto mostra as vistas de sempre.
 
 Uma mesa montada antes disso ainda não sabe disso: escolha **Set up desk again** nela (abaixo).
+
+## Como eu crio uma persona, e o que o formulário pede?
+
+Aperte **＋ New persona** na aba Personas da barra lateral. O formulário, **New persona**, cobre a janela até você criar a persona ou cancelar. Ele pede:
+
+- **Name**: como a persona se chama, no máximo 80 caracteres, em uma linha.
+- **Id**: o id dela no Mirror, que o nome propõe (letras minúsculas, dígitos e hifens simples, no máximo 80 caracteres) até você digitar um por conta própria. Ele não pode ser mudado aqui depois que a persona existe; "Posso mudar o id de uma persona?" explica como.
+- **Description**: pelo que o Mirror escolhe a persona, no máximo 2.000 caracteres. Pode ficar vazia.
+- **Prompt**: o que a persona ouve toda vez que fala. É o único campo que não pode ficar vazio.
+- **Routing keywords**: palavras que levam o Mirror até a persona, separadas por vírgulas ou linhas, cada uma com no máximo 80 caracteres. Pode ficar vazio.
+
+**Create persona** a cria. Ela entra na lista na hora e abre no formulário de edição, onde a imagem pode ser escolhida: a imagem não é pedida no começo. Uma persona criada com o agente numa conversa, ou com o comando `mirror`, aparece na lista depois que o turno termina, sem formulário nenhum.
 
 ## Onde mudo o prompt, o nome ou a mesa de uma persona?
 

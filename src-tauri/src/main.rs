@@ -2438,7 +2438,7 @@ fn bind_mirror_home(app: AppHandle, home_path: String) -> Result<RuntimeChannelD
 /// creates it marked, in `folder` or in `~/Mirror Homes`, which is made if it is missing; then it is
 /// bound exactly as a chosen home is.
 #[tauri::command(async)]
-fn create_mirror_home(app: AppHandle, user_name: String, folder: Option<String>) -> Result<RuntimeChannelDiagnostic, String> {
+fn create_mirror_home(app: AppHandle, user_name: String, folder: Option<String>, language: Option<String>) -> Result<RuntimeChannelDiagnostic, String> {
     let _serialized = crate::native_command_serialization::acquire();
     let app_data_root = validated_app_data_root(&app)?;
     let user_home = app.path().home_dir().map_err(|error| error.to_string())?;
@@ -2458,7 +2458,7 @@ fn create_mirror_home(app: AppHandle, user_name: String, folder: Option<String>)
     if let Some(refusal) = home_switch_refusal(current.as_deref(), None, desktop_is_busy(&app)) {
         return Err(refusal.to_string());
     }
-    mirror_host_bridge::create_home(&app, &home_path, &user_name)
+    mirror_host_bridge::create_home(&app, &home_path, &user_name, language.as_deref())
         .map_err(|error| mirror_host_bridge::describe_home_creation(error, &home_path))?;
     bind_marked_home(&app, &app_data_root, &home_path)
 }
@@ -9042,12 +9042,14 @@ fn workspace_folder_missing_message(path: &Path) -> Option<String> {
 }
 
 /// CR202, after the Navigator: open the folder the "Working in" line shows. The renderer names a
-/// Journey, never a path, so this cannot be asked to open anything else.
+/// Journey, never a path, so this cannot be asked to open anything else. Only the neutral folder is
+/// ever made by it; a registered folder is used as it is and a persona's desk is never made here.
 #[tauri::command(async)]
 fn open_journey_workspace(app: AppHandle, journey_id: String) -> Result<(), String> {
     let _serialized = crate::native_command_serialization::acquire();
     let profile = active_runtime_channel()?;
-    let workspace = resolved_journey_workspace(&app, &journey_id, &profile, false)?;
+    // RS034 CR404: a Journey with no folder of its own has it made here, as its first turn would.
+    let workspace = resolved_journey_workspace(&app, &journey_id, &profile, true)?;
     if let Some(message) = workspace_folder_missing_message(&workspace.path) {
         return Err(message);
     }
@@ -18465,7 +18467,9 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         // resolution, never from the renderer, so a click cannot be asked to open any other folder.
         let source = production_source();
         let open = body_of(&source, "fn open_journey_workspace(");
-        assert!(open.contains("resolved_journey_workspace(&app, &journey_id, &profile, false)"), "{open}");
+        // RS034 CR404, after the Navigator's validation: a Journey with no folder has it made by the click, as a
+        // turn would, so the line never names a folder that does not open.
+        assert!(open.contains("resolved_journey_workspace(&app, &journey_id, &profile, true)"), "{open}");
         assert!(!open.contains("path: String"), "the renderer names a Journey, not a path: {open}");
         // Opened, not revealed: the Navigator asked for the folder, not for it selected in its parent.
         assert!(open.contains("open_path("), "{open}");

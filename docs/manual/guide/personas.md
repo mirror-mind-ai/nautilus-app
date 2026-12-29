@@ -1,5 +1,8 @@
 ---
 covers:
+  - src/domain/readAgainAfterTurn.ts
+  - src/domain/personaLifecycle.ts
+  - src/domain/personaEditing.ts
   - src/app/PersonaPlaceHeader.tsx
   - src/app/ActiveJourneyHeading.tsx
   - src/app/JourneyThreadState.tsx
@@ -54,6 +57,8 @@ covers:
   - src/app/PersonaMentionText.tsx
   - src/agent/piProcessStream.ts
   - src-tauri/src/mirror_context.rs
+  - src/domain/myMirrorStart.ts
+  - docs/project/refinement/rs034-new-user-onboarding-improvements/core-request-c14.md
 ---
 
 <!-- Claims that rest on the Mirror Core and not on this repository's code: that a persona's desk path and its briefing are
@@ -62,7 +67,9 @@ covers:
      (CR240 and CR241 of the Core, read in the request DS-003 made of it), and that a persona chosen for a Journey's conversation
      answers its turns with the Journey kept (C11, requested of the Core by CV-015.DS-007), and that a persona called with an @ in
      a persona's conversation answers that turn with the conversation still held and what is learned filed under the persona it
-     belongs to (C12, CR247 of the Core, requested by RS045). -->
+     belongs to (C12, CR247 of the Core, requested by RS045), and that a new Mirror holds the Mirror Guide, which writes nothing
+     to the Mirror without the person's word and a backup first (C14, CR252 of the Core, requested by RS034, its text read in
+     `mirror-mind@0.45.0-next.4`). -->
 
 # Personas: Talking with One, and Its Desk
 
@@ -85,8 +92,9 @@ stays a name.
 The two small buttons beside **New persona** order the Personas tab: **A–Z**, by name, the order it opens in, and **Recent**, the
 persona you last sent a message to first, the ones you have never worked with after them, by name. The app keeps the choice
 across a relaunch, apart from the Journeys tab's, and the search and the @ list follow it. With the sidebar collapsed, the column
-has an order of its own, told below. A persona made, renamed or deleted outside the app (with the `mirror` command, say) shows when the list is
-read again: right-click the **Personas** tab (or press the keyboard's menu key on it) and choose **Reload personas**.
+has an order of its own, told below. The app reads the list again whenever a turn ends, so a persona the agent made, renamed or deleted in a Conversation shows by
+itself. One changed outside the app (with the `mirror` command in a terminal, say) shows after the next turn, or at once from
+**Reload personas**: right-click the **Personas** tab (or press the keyboard's menu key on it) and choose it.
 
 ## How do I choose which persona answers in a Journey's conversation?
 
@@ -113,6 +121,18 @@ composer says so.
 In the conversation, an `@` that names a persona, in your messages, in waiting ones and in the agent's answers, is drawn as a
 pill in the persona's colour, with its mark and the `@` as written; clicking it opens the persona's place, as its name beside an
 answer does. An `@` in code, in a correction, or one that names no persona stays plain text.
+
+## Who answers in My Mirror?
+
+The Mirror Guide, a persona every new Mirror holds beside the others (My Mirror itself is in
+[Journeys and Conversations](journeys-and-conversations.md)). It guides you through your own Mirror: what a Journey and a persona
+are, how to make your first Journey, and how to set up or change what your Mirror holds. It changes nothing in your Mirror
+without your word naming what to change, and it makes a backup first.
+
+When you press **Start now**, the app chooses the Mirror Guide on the @ button of My Mirror's conversation, so it answers
+that first message and every turn after it, until you change it, as with any persona you choose there. In any other Journey you
+can call it with `@mirror-guide`. Like any persona, it has no desk until you set one up. A Mirror created before this has no
+Mirror Guide.
 
 ## Can I call another persona in a persona's conversation?
 
@@ -198,6 +218,23 @@ redraw it: the persona redraws it when a project moves. When the last project fi
 Canvas leaves the place. A desk with no project shows the views it always did.
 
 A desk set up before this came does not know it yet: choose **Set up desk again** on it (below).
+
+## How do I create a persona, and what does its form ask?
+
+Press **＋ New persona** in the Personas tab of the sidebar. The form, **New persona**, covers the window until you create the
+persona or cancel it. It asks for:
+
+- **Name**: what the persona is called, at most 80 characters, on one line.
+- **Id**: its id in the Mirror, which the name proposes (lowercase letters, digits and single hyphens, at most 80 characters)
+  until you type one yourself. It cannot be changed here once the persona is created; "Can I change a persona's id?" tells how.
+- **Description**: what the Mirror chooses the persona by, at most 2,000 characters. It may be left empty.
+- **Prompt**: what the persona is told each time it speaks. It is the one field that cannot be empty.
+- **Routing keywords**: words that point the Mirror to the persona, separated by commas or lines, each at most 80 characters.
+  It may be left empty.
+
+**Create persona** makes it. It is listed at once and opens in the edit form, where its image can be chosen: an image is not
+asked for at the start. A persona made with the agent in a Conversation, or with the `mirror` command, shows in the list after
+the turn ends, with no form at all.
 
 ## Where do I change a persona's prompt, name or desk?
 
