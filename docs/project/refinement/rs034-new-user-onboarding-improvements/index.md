@@ -2,7 +2,7 @@
 
 # RS034 - New User Onboarding Improvements
 
-**Status:** active, Turn 1 done (CR369, CR370, CR434); Turn 4 done (CR404 and CR420, merged as `7062a5f9`, not released); CR405 (with the first canvas), CR427, CR435, CR437 and CR438 captured; CR406 dismissed.
+**Status:** active, Turn 1 done (CR369, CR370, CR434); Turn 4 done (CR404 and CR420, merged as `7062a5f9`, not released); Turn 3 done (CR440, with CR438, CR439 and CR429, merged as `cc0547c1`, not released); CR405 (with the first canvas), CR427, CR435, CR437 captured; CR406 dismissed.
 
 ## Framing
 
@@ -43,11 +43,11 @@ Two turns depart from that shape at their start. Turn 3 begins with a walk the N
 | 406 | [CR406](cr406-draw-a-first-canvas-in-a-journey-just-created.md): Draw a First Canvas in a Journey Just Created | dismissed | incorporated into CR405 on 2026-12-28 |
 | 420 | [CR420](cr420-start-every-new-mirror-with-the-mirror-guide.md): Start Every New Mirror With the Mirror Guide | done (7062a5f9) | decided 2026-12-28: seeded by the Core and fixed in My Mirror; text in English with a language rule; built on `rs034-turn-4`, awaiting validation |
 | 427 | [CR427](cr427-import-and-export-model-intents-in-settings.md): Import and Export Model Intents in Settings | captured | what an import does with clashing intents and with models this machine lacks is not decided |
-| 429 | [CR429](cr429-use-a-journeys-own-icon-as-its-image-in-one-step.md): Use a Journey's Own Icon as Its Image in One Step | captured | moved from RS037 on 2026-12-29; the setup prompts ask the agent to say which icon to choose |
+| 429 | [CR429](cr429-use-a-journeys-own-icon-as-its-image-in-one-step.md): Use a Journey's Own Icon as Its Image in One Step | done | closed with CR440 | moved from RS037 on 2026-12-29; the setup prompts ask the agent to say which icon to choose |
 | 435 | [CR435](cr435-one-name-for-the-person-in-the-first-run-and-in-settings.md): One Name for the Person, in the First Run and in Settings | captured | two places ask the name; a one-way bridge exists (CR190) and is not verified |
-| 440 | [CR440](cr440-the-first-run-walk-journey-and-persona-creation.md): The First-Run Walk: Journey and Persona Creation and Setup | captured | the walk of 2026-12-29 ended; gathers the findings into one CR, with the decisions still open |
-| 439 | [CR439](cr439-the-first-screen-shows-only-the-start-button.md): The First Screen Shows Only the Start Button | captured, absorbed into CR440 | asked 2026-12-29: hide the sidebar until the first message, deduced state, no stored flag |
-| 438 | [CR438](cr438-the-first-setup-screen-of-a-journey.md): The First Setup Screen of a Journey | captured, absorbed into CR440 | asked 2026-12-29: after the prompt goes to the composer, the buttons that show are of little use and nothing says what the prompt is or what the person should do |
+| 440 | [CR440](cr440-the-first-run-walk-journey-and-persona-creation.md): The First-Run Walk: Journey and Persona Creation and Setup | done | merged as `cc0547c1`; the walk's findings, absorbing CR438, CR439 and CR429 |
+| 439 | [CR439](cr439-the-first-screen-shows-only-the-start-button.md): The First Screen Shows Only the Start Button | done | closed with CR440 | asked 2026-12-29: hide the sidebar until the first message, deduced state, no stored flag |
+| 438 | [CR438](cr438-the-first-setup-screen-of-a-journey.md): The First Setup Screen of a Journey | done | closed with CR440 | asked 2026-12-29: after the prompt goes to the composer, the buttons that show are of little use and nothing says what the prompt is or what the person should do |
 | 437 | [CR437](cr437-delete-a-mirror-home-on-purpose.md): Delete a Mirror Home on Purpose | captured | asked on 2026-12-29: no action in the app deletes a Mirror home |
 | 434 | [CR434](cr434-let-a-mirror-be-made-in-the-terminals-folder.md): Let a Mirror Be Made in the Terminal's Folder | done, merge `f89b2424` (Turn 1, 2026-12-28) | the rule that refused `.mirror-minds` for creation is out of the host; the development build still refuses it, 2026-12-28 |
 

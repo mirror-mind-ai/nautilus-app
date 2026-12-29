@@ -2,7 +2,7 @@
 
 # CR439: The First Screen Shows Only the Start Button
 
-**Status:** captured 2026-12-29; absorbed into [CR440](cr440-the-first-run-walk-journey-and-persona-creation.md) by the Navigator the same day, to be built and closed with it; nothing built
+**Status:** done 2026-12-29, built and closed with [CR440](cr440-the-first-run-walk-journey-and-persona-creation.md), merged as `cc0547c1`.
 **Difficulty (estimated):** medium: the sidebar's visibility, a way out to Settings and to switching Mirrors, and the appearance of the sidebar during the first turn
 **Driver:** Navigator
 **Delivery:** none yet

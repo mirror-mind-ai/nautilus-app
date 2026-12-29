@@ -2,7 +2,7 @@
 
 # CR429: Use a Journey's Own Icon as Its Image in One Step
 
-**Status:** captured 2026-12-26; nothing built
+**Status:** done 2026-12-29, built and closed with [CR440](cr440-the-first-run-walk-journey-and-persona-creation.md), merged as `cc0547c1`.
 **Difficulty (estimated):** small: one button and one native command, beside the persona's of CR425, which it can follow
 **Driver:** Navigator
 **Delivery:** none yet

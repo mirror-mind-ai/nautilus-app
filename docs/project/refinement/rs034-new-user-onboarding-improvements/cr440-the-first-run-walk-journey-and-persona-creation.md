@@ -2,7 +2,7 @@
 
 # CR440: The First-Run Walk: Journey and Persona Creation and Setup
 
-**Status:** built 2026-12-29 on branch `rs034-turn-3`, awaiting the Navigator's validation in the dev build; not merged.
+**Status:** done 2026-12-29, validated by the Navigator in two rounds on the dev build; merged into `main` as `cc0547c1` (`git merge --no-ff rs034-turn-3`), not released. Absorbed CR438, CR439 and CR429.
 **Difficulty (estimated):** medium to large: forms, one first screen, prompts and one path rule, all small on their own
 **Driver:** Navigator
 **Delivery:** branch `rs034-turn-3` (worktree `~/.cache/nautilus-rs034-t3`), one commit per finding; not merged, not released
