@@ -2,7 +2,7 @@
 
 # CR420: Start Every New Mirror With the Mirror Guide
 
-**Status:** planned 2026-12-28: the Navigator decided that the Core seeds the Guide and that it answers in My Mirror (CR404); the Core's part is drafted as C14 in [core-request-c14.md](core-request-c14.md), not sent
+**Status:** planned 2026-12-28; the Core's part is delivered in `mirror-mind@0.45.0-next.4` (2026-12-29, see [core-request-c14.md](core-request-c14.md)); the app's part (RS034 Turn 4) is not built
 **Difficulty (estimated):** large: a persona template and its text in the Core, its place in My Mirror, the manual; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** the Core's part as C14, together with CR404 (drafted 2026-12-28, not sent); the app's part in RS034 Turn 4

@@ -2,7 +2,7 @@
 
 # CR404: Change the Journey a New Mirror Starts With
 
-**Status:** planned 2026-12-28: the Navigator decided what the first Journey is; the Core's part is drafted as C14 in [core-request-c14.md](core-request-c14.md), not sent
+**Status:** planned 2026-12-28; the Core's part is delivered in `mirror-mind@0.45.0-next.4` (2026-12-29, see [core-request-c14.md](core-request-c14.md)); the app's part (RS034 Turn 4) is not built
 **Difficulty (estimated):** medium to large: a change in the Core (the template, the language, the default persona) and the first screen of that Journey in the app; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** the Core's part as C14 (drafted 2026-12-28, not sent); the app's part in RS034 Turn 4, after the Core's preview reaches the app through a dev pin

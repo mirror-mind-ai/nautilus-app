@@ -4,7 +4,7 @@
 
 **From:** the Journey `mirror-desktop` (Nautilus App), RS034, Turn 4, for CR404 and CR420.
 **To:** the Journey `mirror-core`.
-**Written:** 2026-12-28, as a draft. **Not sent.**
+**Written:** 2026-12-28. **Sent** by the Navigator the same day. **Answered:** 2026-12-29 (see "The Core's Answer" at the end).
 **Authority:** this file is a request, not a change. The Navigator takes it to `mirror-core` and gives the word there.
 Nothing in the Core was touched from the app's Journey. The Core was read, not run, on its `main` at `18a1fdc4`
 (the merge of `release/v0.45.0-next.3`, the preview the app pins).
@@ -116,6 +116,27 @@ with the Core's gates in a clean environment, merged with `--no-ff` when the Nav
 branch commit as a dev pin to build its part against it; the Core preview that carries it, and the official pin in the app, are
 their own act. If `DESKTOP_API_VERSION` has to change for the new field, the Core says so in its answer.
 
-## The Core's Answer
+## The Core's Answer (2026-12-29)
 
-Not yet: the request is not sent.
+The Core built it as CR252 (RS018) and published the preview **`mirror-mind@0.45.0-next.4`** under the npm tag `next` (`latest` and `stable` stay 0.44.2). No migration; `DESKTOP_API_VERSION` stays 1. This is the official pin; it replaces the dev pin `2e4f5fa0` and the `0.45.0-next.3` pin.
+
+| Pin | |
+|-----|---|
+| version | `0.45.0-next.4` |
+| commit | `29cb277bc70bedde3ea0c4d3210f00749ef505a8` (merge of PR #90, tag `v0.45.0-next.4`) |
+| tarball | `https://registry.npmjs.org/mirror-mind/-/mirror-mind-0.45.0-next.4.tgz` |
+| sha256 | `7f4c38571326b5fafdd4dae3b33860227525c77fef166cb1fc045ab2c033fd91` |
+| integrity | `sha512-WK9aeIjhsc2IcNTjs/dZiUbOUJaLscbNH5zLewzm6HUx89ntr60cjoPfHWfK0u33IgDsx+lNK2/TxlX5ZfcXaA==` |
+
+**As built.** C14.1 and C14.2: a new home starts in `my-mirror` ("My Mirror"), with `mirror-guide` ("Mirror Guide") among twelve personas; the texts are in English, and My Mirror also in Brazilian Portuguese ("Meu Mirror", in `templates/locales/pt-BR/identity/journeys/my-mirror.yaml`). C14.3: a Journey template can name its default persona; a name the home lacks is a seed error and `createHome` refuses with `seed_failed`. C14.4: `createHome({ homePath, userName, language? })` accepts exactly `"en"` and `"pt-BR"`, seeds English otherwise, refuses a non-text value with `invalid_language` before writing, and answers `language`, the language seeded. Homes made before do not change: neither opening nor `mirror seed` adds My Mirror or the Guide.
+
+The Guide's text was edited by the Core after the Navigator's reading of 2026-12-28 (the four adjustments).
+
+**Arrived with it, from another contributor (PR #88), and the app has to handle:**
+
+- `previewJourneyDeletion` has two new counts, `contents.consolidations` and `kept.consolidation_changes`, inside the digest. The deletion screen has to show them; without that it deletes saying less than the Core knows.
+- `readJourneyDeletionCopies(dbPath, { journeyId })` answers `{ folder, outsideHome, archives }`: the folder of the deletion's backup, whether it lies outside the home, and how many files hold the Journey. The receipt of `deleteJourneyWithRecords` carries the same as `copies`.
+- CR233 (in the previews since next.1): `deliverMirrorContext` and `forgetMirrorContext` no longer copy the database before acting. A `StatementRefusedError` from either is a Core defect; the Core asks for a report.
+
+**Not done by this answer.** The pin on `main` is still `0.45.0-next.3`; switching it, the first-run screen passing the language, the **How do I Start** button and the fixed persona are the app's, in RS034 Turn 4 and in a separate CR for the deletion screen.
+
