@@ -145,6 +145,43 @@ pub fn import_journey_custom_image(
     import_at(&app_data_dir, &journey_id, &source).map(Some)
 }
 
+/// CR429 (CR440): the icon a Journey's setup message asks the agent to draw at the root of its folder.
+pub(crate) const JOURNEY_ICON_FILE: &str = "icon.png";
+
+/// The Journey's `icon.png`, only when it is a plain file at the root of its folder, not a link.
+pub(crate) fn journey_icon_at(folder: &Path) -> Option<PathBuf> {
+    let icon = folder.join(JOURNEY_ICON_FILE);
+    fs::symlink_metadata(&icon).ok()?.is_file().then_some(icon)
+}
+
+/// The Journey's icon made its custom image through the same normalization as a chosen file; the file in the
+/// Journey's folder is only read. The agent never writes in the app's data, and nothing runs unless the person chooses it.
+pub(crate) fn take_journey_icon_at(folder: &Path, app_data_dir: &Path, journey_id: &str) -> Result<String, String> {
+    sanitize_journey_id(journey_id)?;
+    let icon = journey_icon_at(folder).ok_or_else(|| "This Journey's folder holds no icon.png to use.".to_string())?;
+    import_at(app_data_dir, journey_id, &icon)
+}
+
+/// CR429: whether the Journey's registered folder holds an icon to offer; the frontend names no path. A Journey
+/// with no registered folder has none to offer.
+#[tauri::command(async)]
+pub fn journey_folder_icon(app: AppHandle, journey_id: String) -> Result<bool, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    sanitize_journey_id(&journey_id)?;
+    Ok(crate::registered_journey_root(&app, &journey_id).ok().and_then(|folder| journey_icon_at(&folder)).is_some())
+}
+
+/// CR429: the Journey's own icon chosen by the person as its custom image.
+#[tauri::command(async)]
+pub fn use_journey_folder_icon(app: AppHandle, journey_id: String) -> Result<String, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    sanitize_journey_id(&journey_id)?;
+    let folder = crate::registered_journey_root(&app, &journey_id)?;
+    let app_data_dir = crate::home_state::home_state_dir(&app)
+        .map_err(|error| format!("Could not resolve app data directory: {error}"))?;
+    take_journey_icon_at(&folder, &app_data_dir, &journey_id)
+}
+
 #[tauri::command(async)]
 pub fn load_journey_custom_image(
     app: AppHandle,
@@ -698,5 +735,43 @@ mod tests {
             let _ = fs::remove_dir_all(outside);
         }
         let _ = fs::remove_dir_all(root);
+    }
+
+    /// CR429 (CR440): the icon a Journey's setup asks the agent to draw at the root of its folder becomes its image
+    /// in one step, normalized as a chosen file; the file in the folder is only read, and a link is never followed.
+    #[test]
+    fn a_journeys_own_icon_is_offered_and_taken_as_its_image() {
+        let root = temp_dir("journey-icon");
+        let folder = root.join("garden");
+        let app_data = root.join("app-data");
+        fs::create_dir_all(&folder).unwrap();
+        fs::create_dir_all(&app_data).unwrap();
+        assert_eq!(journey_icon_at(&folder), None, "no icon.png, no offer");
+        assert!(take_journey_icon_at(&folder, &app_data, "garden").unwrap_err().contains("icon.png"));
+
+        let icon = png_source(&folder, "icon.png", [10, 200, 30]);
+        let before = fs::read(&icon).unwrap();
+        assert_eq!(journey_icon_at(&folder), Some(icon.clone()));
+        let url = take_journey_icon_at(&folder, &app_data, "garden").unwrap();
+        assert!(url.starts_with("data:image/png;base64,"));
+        let stored = image::open(appearance_image_path(&app_data, "garden").unwrap()).unwrap();
+        assert_eq!(stored.dimensions(), (512, 512));
+        assert_eq!(fs::read(&icon).unwrap(), before, "the Journey's file is left as it was");
+        assert!(take_journey_icon_at(&folder, &app_data, "../escape").is_err(), "the id is checked as any other");
+
+        #[cfg(unix)]
+        {
+            let linked = root.join("linked");
+            fs::create_dir_all(&linked).unwrap();
+            std::os::unix::fs::symlink(&icon, linked.join("icon.png")).unwrap();
+            assert_eq!(journey_icon_at(&linked), None, "a link is not the Journey's icon");
+        }
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn cr429_the_two_commands_are_registered() {
+        let main = include_str!("main.rs");
+        assert!(main.contains("            journey_folder_icon,\n            use_journey_folder_icon,\n"));
     }
 }

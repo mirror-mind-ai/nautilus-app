@@ -54,7 +54,7 @@ mod wsl_home;
 use agent_settings::{list_pi_models, load_agent_settings, save_agent_settings};
 use model_intents::{load_model_intents, save_model_intents};
 use journey_appearance::{
-    import_journey_custom_image, import_user_avatar, load_journey_custom_image,
+    import_journey_custom_image, import_user_avatar, journey_folder_icon, load_journey_custom_image, use_journey_folder_icon,
     load_user_avatar, remove_journey_custom_image, remove_user_avatar,
     import_persona_image, load_persona_images, remove_persona_image, choose_persona_medal,
 };
@@ -11956,6 +11956,8 @@ fn main() {
             preview_journey_deletion,
             choose_project_directory,
             import_journey_custom_image,
+            journey_folder_icon,
+            use_journey_folder_icon,
             load_journey_custom_image,
             remove_journey_custom_image,
             import_user_avatar,

@@ -1,5 +1,5 @@
 ---
-source: 3d1b383c78a319a108658913ec8d3799f0f2fa2824f0b146b9d66efc47dfe344
+source: 10832e220f64dbc2879f687afecd83e124b6f362e016f213a1d8e1dbf45aca97
 ---
 
 [English](../../guide/settings.md) · Português
@@ -36,6 +36,8 @@ A voz é oferecida no macOS com chip Intel e no Windows. A build do macOS para c
 ## Posso dar a uma Journey uma imagem própria? Existe limite?
 
 Sim. Abra **Edit Journey…** no menu da Journey e, em **Journey appearance**, escolha um dos ícones ou **Choose custom image…**. Não há limite para o número de Journeys que podem ter uma imagem própria (desde a alpha.29). Cada imagem precisa ser PNG, JPEG ou WebP de no máximo 5 MiB; ela é salva como um PNG quadrado privado de 512 px, de no máximo 2 MiB.
+
+Quando a pasta da Journey guarda o ícone que a configuração pediu ao agente que desenhasse, `icon.png` na raiz da pasta, o mesmo lugar mostra também **Use the Journey's icon**. Ele toma esse arquivo como a imagem da Journey, preparado como um arquivo que você escolhe seria, e deixa o arquivo na pasta como está. Ele só substitui uma imagem que a Journey já tem porque você o apertou. A mensagem de configuração pede ao agente que lhe fale desse botão quando o ícone estiver desenhado.
 
 ## Em que idioma o app escreve as mensagens iniciais e os prompts do canvas de uma Journey?
 

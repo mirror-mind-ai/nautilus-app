@@ -227,7 +227,9 @@ mod tests {
         // `save_persona_carries` (persona_carry_state.rs), all serialised and off the main thread: 138 → 141.
         // RS034 CR370 added `list_known_mirrors` and `forget_known_mirror` (main.rs), the list of Mirrors
         // opened, both serialised and off the main thread: 141 → 143.
-        assert_eq!(v.len(), 143, "the command census changed; update SOURCES or this count");
+        // CR429 (CR440) added `journey_folder_icon` and `use_journey_folder_icon` (journey_appearance.rs), the
+        // Journey's own icon as its image, both serialised and off the main thread: 143 → 145.
+        assert_eq!(v.len(), 145, "the command census changed; update SOURCES or this count");
         v
     }
 

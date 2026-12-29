@@ -749,7 +749,9 @@ import { JourneyItemContextMenu } from "./JourneyItemContextMenu";
 import { cacheJourneyCustomImage, JourneyVisualMark } from "./JourneyVisualMark";
 import {
   importJourneyCustomImage,
+  journeyFolderHasIcon,
   removeJourneyCustomImage,
+  takeJourneyIconAsImage,
 } from "./journeyAppearanceStorage";
 import { recordJourneyLastWorked } from "./journeyLastWorked";
 import { followRecentJourneyAdmission } from "./recentJourneyAdmissionFollower";
@@ -1041,6 +1043,8 @@ export function App({ model }: AppProps) {
   const [newJourneyLanguage, setNewJourneyLanguage] = useState<string | undefined>();
   const [journeyAppearanceBusy, setJourneyAppearanceBusy] = useState(false);
   const [journeyAppearanceMessage, setJourneyAppearanceMessage] = useState<string>();
+  // CR429 (CR440): the Journey whose folder holds the icon its setup asked for, while its Edit Journey is open.
+  const [journeyFolderIcon, setJourneyFolderIcon] = useState<string | null>(null);
   const [userAvatar, setUserAvatar] = useState<string>();
   // CR190: what the person wrote as their name; empty means the home's user is read as one.
   const [userDisplayName, setUserDisplayName] = useState("");
@@ -7585,6 +7589,16 @@ export function App({ model }: AppProps) {
     return () => { cancelled = true; window.clearTimeout(timer); };
   }, [journeyAdminDialog?.mode, journeyAdminSlug, journeyAdminParent, journeyAdminFolderChoice, journeyAdminPath]);
 
+  // CR429 (CR440): whether the Journey being edited has its own icon to offer, asked each time its form opens.
+  useEffect(() => {
+    setJourneyFolderIcon(null);
+    const journeyId = journeyAdminDialog?.mode === "edit" ? journeyAdminDialog.journeyId : undefined;
+    if (!journeyId) return;
+    let cancelled = false;
+    journeyFolderHasIcon(journeyId).then((present) => { if (!cancelled && present) setJourneyFolderIcon(journeyId); }, () => undefined);
+    return () => { cancelled = true; };
+  }, [journeyAdminDialog?.mode, journeyAdminDialog?.journeyId]);
+
   function openCreateJourney(parentId = "", prefill?: NewJourneyPrefill) {
     if (!treeOperation("create", parentId || undefined).allowed) return;
     setJourneyAdminDialog({ mode: "create", parentId: parentId || undefined });
@@ -7641,6 +7655,22 @@ export function App({ model }: AppProps) {
       cacheJourneyCustomImage(journeyId, image);
       setJourneyAppearanceById((current) => ({ ...current, [journeyId]: { kind: "custom" } }));
       setJourneyAppearanceMessage("Custom image imported into channel-local Nautilus storage.");
+    } catch (error) {
+      setJourneyAppearanceMessage(error instanceof Error ? error.message : String(error));
+    } finally {
+      setJourneyAppearanceBusy(false);
+    }
+  }
+
+  // CR429 (CR440): the icon at the root of the Journey's folder, taken as its custom image in one step.
+  async function takeJourneyFolderIcon(journeyId: string) {
+    if (!treeOperation("appearance", journeyId).allowed || journeyAppearanceBusy) return;
+    setJourneyAppearanceBusy(true); setJourneyAppearanceMessage(undefined);
+    try {
+      const image = await takeJourneyIconAsImage(journeyId);
+      cacheJourneyCustomImage(journeyId, image);
+      setJourneyAppearanceById((current) => ({ ...current, [journeyId]: { kind: "custom" } }));
+      setJourneyAppearanceMessage("The Journey's icon is now its image.");
     } catch (error) {
       setJourneyAppearanceMessage(error instanceof Error ? error.message : String(error));
     } finally {
@@ -11385,6 +11415,10 @@ export function App({ model }: AppProps) {
                   <button type="button" disabled={journeyAppearanceBusy || !treeOperation("appearance", journeyAdminDialog.journeyId).allowed} onClick={() => void chooseJourneyCustomAppearance(journeyAdminDialog.journeyId!)}>
                     {journeyAppearanceBusy ? "Importing…" : "Choose custom image…"}
                   </button>
+                  {journeyFolderIcon === journeyAdminDialog.journeyId ? (
+                    <button type="button" className="secondary-button" disabled={journeyAppearanceBusy || !treeOperation("appearance", journeyAdminDialog.journeyId).allowed} onClick={() => void takeJourneyFolderIcon(journeyAdminDialog.journeyId!)}
+                      title="The icon the agent drew in the Journey's folder, icon.png">Use the Journey&apos;s icon</button>
+                  ) : null}
                   <small>PNG, JPEG or WebP · up to 5 MiB · saved as a private 512px PNG.</small>
                 </div>
                 {journeyAppearanceMessage ? <p className="journey-appearance-message" role="status">{journeyAppearanceMessage}</p> : null}

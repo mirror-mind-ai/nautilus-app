@@ -22,3 +22,15 @@ export async function loadJourneyCustomImage(journeyId: string): Promise<string 
 export async function removeJourneyCustomImage(journeyId: string): Promise<void> {
   await invoke("remove_journey_custom_image", { journeyId });
 }
+
+/** CR429 (CR440): whether the Journey's folder holds the `icon.png` its setup asked the agent to draw; found by the id alone. */
+export async function journeyFolderHasIcon(journeyId: string): Promise<boolean> {
+  return (await invoke<boolean>("journey_folder_icon", { journeyId })) === true;
+}
+
+/** CR429 (CR440): the Journey's own icon made its custom image, normalized as a chosen file is, when the person chooses it. */
+export async function takeJourneyIconAsImage(journeyId: string): Promise<string> {
+  const image = validateImageDataUrl(await invoke<unknown>("use_journey_folder_icon", { journeyId }));
+  if (!image) throw new Error("The Journey's icon could not be shown.");
+  return image;
+}
