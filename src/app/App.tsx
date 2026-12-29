@@ -230,7 +230,7 @@ import { JourneyProjectionLoadingState } from "./JourneyProjectionLoadingState";
 import { JourneyThreadState, runtimeReadFailure, type JourneyOpeningStep, type JourneyThreadDisplayState } from "./JourneyThreadState";
 import { JourneyArrivalSurface } from "./JourneyArrivalSurface";
 import { journeySetupOffer, levelCardVisible, openingLineVisible, placeOpeningOver, withoutJourney } from "./journeySetupOffer";
-import { howDoIStartLabel, howDoIStartMessage, isMyMirror, withMirrorGuide } from "../domain/myMirrorStart";
+import { howDoIStartIntro, howDoIStartLabel, howDoIStartMessage, isMyMirror, withMirrorGuide } from "../domain/myMirrorStart";
 import { JourneyLevelCard } from "./JourneyLevelCard";
 import { OpeningMessageLine } from "./OpeningMessageLine";
 import { checkBriefing } from "../domain/journeyBriefingCheck";
@@ -8212,6 +8212,8 @@ export function App({ model }: AppProps) {
     try {
       // RS034 CR404: the Core names the home's first Journey, My Mirror, in the language for new Journeys.
       await createMirrorHome(userName, folder, newJourneyDefault.code);
+      // The tab a previous Mirror left open (Personas, say) would confuse someone who has just arrived.
+      saveSidebarView(presentationChannel, "journeys");
       reloadForBoundHome();
     } catch (error) {
       forgetOnboardingName(window.localStorage);
@@ -10219,6 +10221,7 @@ export function App({ model }: AppProps) {
             firstStart={myMirrorFirstStart && journeyThreadState.kind === "absent"
               ? {
                 label: howDoIStartLabel(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
+                intro: howDoIStartIntro(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
                 onPress: journeyStart.canStart ? () => void startMyMirror() : undefined,
               }
               : undefined}

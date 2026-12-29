@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { JourneyThreadState } from "../app/JourneyThreadState";
 import { journeyLanguageByCode, type JourneyLanguage } from "../domain/journeyLanguages";
-import { howDoIStartLabel, howDoIStartMessage, isMyMirror, MY_MIRROR_JOURNEY_ID } from "../domain/myMirrorStart";
+import { howDoIStartIntro, howDoIStartLabel, howDoIStartMessage, isMyMirror, MY_MIRROR_JOURNEY_ID } from "../domain/myMirrorStart";
 
 // RS034 CR404: a Mirror made from now on starts in My Mirror, and its first screen offers one thing to do,
 // How do I Start. It starts the Journey without a folder or a setup and sends its message at once, the
@@ -37,7 +37,9 @@ describe("RS034 CR404 the button and its message", () => {
     expect(message).toContain("guide me");
     expect(message).toContain("first Journey");
     expect(message).toContain("Reply in English");
-    expect(message).toContain("end every answer by recommending the next command I can give");
+    expect(message).toContain("end every answer by suggesting, in plain words, what I could write to you next");
+    expect(message).toContain("never a terminal command");
+    expect(message).not.toMatch(/recommending the next command/);
   });
 
   it("is written in Brazilian Portuguese for a Mirror in that language", () => {
@@ -47,7 +49,9 @@ describe("RS034 CR404 the button and its message", () => {
     expect(message).toContain("tirar as minhas dúvidas");
     expect(message).toContain("primeira Journey");
     expect(message).toContain("Responda em português do Brasil");
-    expect(message).toContain("termine cada resposta recomendando o próximo comando que eu posso dar");
+    expect(message).toContain("termine cada resposta sugerindo, em palavras simples, o que eu poderia escrever para você em seguida");
+    expect(message).toContain("nunca um comando de terminal");
+    expect(message).not.toMatch(/próximo comando/);
     expect(message).not.toContain("Reply in");
   });
 
@@ -63,6 +67,22 @@ describe("RS034 CR404 the button and its message", () => {
   });
 });
 
+describe("RS034 CR404 what the first screen says before the button", () => {
+  it("says where the person is and what pressing the button does, in English and in Brazilian Portuguese", () => {
+    const en = howDoIStartIntro(language("en"));
+    expect(en.join(" ")).toContain("My Mirror");
+    expect(en.join(" ")).toContain("Mirror Guide");
+    expect(en.join(" ")).toContain("first Journey");
+    expect(en.join(" ")).toContain("Nothing is created or changed");
+    const pt = howDoIStartIntro(language("pt-BR"));
+    expect(pt.join(" ")).toContain("Meu Mirror");
+    expect(pt.join(" ")).toContain("Mirror Guide");
+    expect(pt.join(" ")).toContain("primeira Journey");
+    expect(pt.join(" ")).toContain("Nada é criado nem mudado");
+    expect(howDoIStartIntro(language("es"))).toEqual(en);
+  });
+});
+
 describe("RS034 CR404 My Mirror's first screen", () => {
   const render = (props: Record<string, unknown>) => renderToStaticMarkup(createElement(JourneyThreadState, {
     journeyName: "My Mirror",
@@ -71,8 +91,9 @@ describe("RS034 CR404 My Mirror's first screen", () => {
   } as never));
 
   it("shows the Journey's name and one button, How do I Start, and none of the other starts", () => {
-    const html = render({ onStart: vi.fn(), firstStart: { label: "How do I Start", onPress: vi.fn() } });
+    const html = render({ onStart: vi.fn(), firstStart: { label: "How do I Start", onPress: vi.fn(), intro: ["You are in My Mirror.", "Pressing it starts."] } });
     expect(html).toContain("My Mirror");
+    expect(html).toContain("<p>You are in My Mirror.</p><p>Pressing it starts.</p>");
     expect(html.match(/<button/g)).toHaveLength(1);
     expect(html).toContain(">How do I Start</button>");
     for (const other of ["Start and set up", "Start without setting up", "Start this Journey", "has not started"]) expect(html).not.toContain(other);
@@ -122,6 +143,13 @@ describe("RS034 CR404 the start in App.tsx", () => {
     expect(send).toContain("draftRef.current.trim() !== pending.content.trim()");
     expect(send).toContain("setFirstSend(undefined)");
     expect(send).toContain("void generatePacket(\"live\")");
+  });
+
+  it("shows the Mirror's own view of the Journeys, not the Personas tab a previous Mirror left, when a Mirror is created", () => {
+    const create = app.slice(app.indexOf("async function createAndBindMirrorHome("));
+    const made = create.slice(0, create.indexOf("\n  }\n"));
+    expect(made).toContain('saveSidebarView(presentationChannel, "journeys")');
+    expect(made.indexOf('saveSidebarView(presentationChannel, "journeys")')).toBeLessThan(made.indexOf("reloadForBoundHome()"));
   });
 
   it("leaves every other start placing its message without sending it", () => {

@@ -45,7 +45,7 @@ type Props = {
   /** CV-015.DS-006: a persona's place has a conversation of its own and is not a Journey, so it is not called one. */
   subject?: "journey" | "persona";
   /** RS034 CR404: My Mirror's first screen, one button; `onPress` is absent while starting is not available. */
-  firstStart?: { label: string; onPress?: () => void };
+  firstStart?: { label: string; onPress?: () => void; intro?: readonly string[] };
 };
 
 /**
@@ -142,6 +142,7 @@ export function JourneyThreadState({
     return (
       <section className="journey-thread-state journey-first-start" role="status">
         <h2>{journeyName}</h2>
+        {firstStart.intro?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         {error ? <p className="journey-thread-error">Start did not complete: {error}</p> : null}
         <button type="button" className="journey-thread-start" disabled={!firstStart.onPress} onClick={firstStart.onPress}>{firstStart.label}</button>
         {startUnavailableReason ? <p className="journey-thread-unavailable" role="status">{startUnavailableReason}</p> : null}

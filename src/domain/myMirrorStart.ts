@@ -11,7 +11,8 @@
  *
  * The message asks for a short word on what the Mirror is and how it helps, an offer to answer questions
  * and to guide the person through the app, and the first Journey as the first step. It asks the agent to
- * end every answer with the next command the person can give, which the Mirror Guide's own text also says.
+ * end every answer with what the person could write next, in plain words (the first try said "command" and
+ * the model answered with a terminal command, 2026-12-29), which the Mirror Guide's own text also says.
  */
 
 import { appTextLanguage } from "./journeyWorkingAgreement";
@@ -36,6 +37,20 @@ export function withMirrorGuide(choices: PersonaChoices, key: string): PersonaCh
   return Object.prototype.hasOwnProperty.call(choices, key) ? choices : choosePersona(choices, key, MIRROR_GUIDE_PERSONA_ID);
 }
 
+/** What the first screen says before the button: where the person is, and what pressing it does. */
+export function howDoIStartIntro(language: JourneyLanguage): string[] {
+  if (appTextLanguage(language) === "pt-BR") {
+    return [
+      "Você está no Meu Mirror, o lugar para perguntar ao Mirror sobre o próprio Mirror. Volte aqui sempre que quiser ajuda.",
+      "Ao apertar o botão, o Mirror Guide se apresenta, explica em poucas palavras o que é o Mirror e como ele pode ajudar você, se põe à disposição para tirar as suas dúvidas e guiar você pelo app, e sugere o seu primeiro passo: criar a sua primeira Journey. Nada é criado nem mudado sem a sua palavra.",
+    ];
+  }
+  return [
+    "You are in My Mirror, the place to ask your Mirror about your Mirror. Come back here whenever you want help.",
+    "When you press the button, the Mirror Guide introduces itself, says in a few words what the Mirror is and how it can help you, offers to answer your questions and to guide you through the app, and suggests your first step: creating your first Journey. Nothing is created or changed without your word.",
+  ];
+}
+
 export function howDoIStartLabel(language: JourneyLanguage): string {
   return appTextLanguage(language) === "pt-BR" ? "Como eu começo" : "How do I Start";
 }
@@ -47,7 +62,7 @@ export function howDoIStartMessage(language: JourneyLanguage): string {
       "Em poucas palavras, me explique o que é o Mirror e como ele pode me ajudar, e diga que você está aqui para tirar as minhas dúvidas e me guiar pelo que o app faz.",
       "Termine sugerindo o meu primeiro passo, que é criar a minha primeira Journey, e me pergunte o que da minha vida ou do meu trabalho eu gostaria que ela acompanhasse.",
       "Responda em português do Brasil.",
-      "Daqui em diante, termine cada resposta recomendando o próximo comando que eu posso dar.",
+      "Daqui em diante, termine cada resposta sugerindo, em palavras simples, o que eu poderia escrever para você em seguida, nunca um comando de terminal.",
     ].join(" ");
   }
   return [
@@ -55,6 +70,6 @@ export function howDoIStartMessage(language: JourneyLanguage): string {
     "In a few words, tell me what the Mirror is and how it can help me, and say that you are here to answer my questions and to guide me through what the app does.",
     "End by suggesting my first step, which is to create my first Journey, and ask me what in my life or my work I would like it to accompany.",
     `Reply in ${language.name}.`,
-    "From now on, end every answer by recommending the next command I can give.",
+    "From now on, end every answer by suggesting, in plain words, what I could write to you next, never a terminal command.",
   ].join(" ");
 }
