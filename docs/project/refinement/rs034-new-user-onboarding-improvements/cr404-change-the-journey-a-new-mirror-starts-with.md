@@ -2,7 +2,7 @@
 
 # CR404: Change the Journey a New Mirror Starts With
 
-**Status:** built 2026-12-29 on the branch `rs034-turn-4` (commit `1ad51cee`, after the pin `6702047c`), awaiting the Navigator's validation; not merged
+**Status:** done 2026-12-29, validated by the Navigator on the same day; merged into `main` as `7062a5f9` (`git merge --no-ff rs034-turn-4`). Not released.
 **Difficulty (estimated):** medium to large: a change in the Core (the template, the language, the default persona) and the first screen of that Journey in the app; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** the Core's part as C14 (drafted 2026-12-28, not sent); the app's part in RS034 Turn 4, after the Core's preview reaches the app through a dev pin

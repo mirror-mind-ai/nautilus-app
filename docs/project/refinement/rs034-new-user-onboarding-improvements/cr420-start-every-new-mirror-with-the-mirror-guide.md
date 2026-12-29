@@ -2,7 +2,7 @@
 
 # CR420: Start Every New Mirror With the Mirror Guide
 
-**Status:** built 2026-12-29 on the branch `rs034-turn-4` (commit `d169cb90`), awaiting the Navigator's validation; not merged
+**Status:** done 2026-12-29, validated by the Navigator on the same day; merged into `main` as `7062a5f9` (`git merge --no-ff rs034-turn-4`). Not released.
 **Difficulty (estimated):** large: a persona template and its text in the Core, its place in My Mirror, the manual; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** the Core's part as C14, together with CR404 (drafted 2026-12-28, not sent); the app's part in RS034 Turn 4
