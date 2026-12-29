@@ -231,7 +231,8 @@ import { JourneyProjectionLoadingState } from "./JourneyProjectionLoadingState";
 import { JourneyThreadState, runtimeReadFailure, type JourneyOpeningStep, type JourneyThreadDisplayState } from "./JourneyThreadState";
 import { JourneyArrivalSurface } from "./JourneyArrivalSurface";
 import { journeySetupOffer, levelCardVisible, openingLineVisible, placeOpeningOver, withoutJourney } from "./journeySetupOffer";
-import { howDoIStartIntro, howDoIStartLabel, howDoIStartMessage, howDoIStartTitle, isMyMirror, withMirrorGuide } from "../domain/myMirrorStart";
+import { howDoIStartIntro, howDoIStartLabel, howDoIStartMessage, howDoIStartSkipLabel, howDoIStartSkipLine, howDoIStartTitle, isMyMirror, withMirrorGuide } from "../domain/myMirrorStart";
+import { firstMirrorScreen } from "../domain/firstMirrorScreen";
 import { firstScreenLanguage } from "../domain/journeyFirstScreen";
 import { OpeningMessageLine } from "./OpeningMessageLine";
 import { checkBriefing } from "../domain/journeyBriefingCheck";
@@ -2235,6 +2236,25 @@ export function App({ model }: AppProps) {
   }, [runtimeBindingReady]);
   // RS034 CR404: My Mirror is offered How do I Start, and neither the setup nor its folder.
   const myMirrorFirstStart = !selectedPersonaId && isMyMirror(selectedJourney);
+  // RS034 CR439 (CR440, finding 10): a new Mirror's first screen shows only its start, deduced, never stored.
+  const firstMirrorScreenShown = firstMirrorScreen({
+    roots: journeyRegistry.roots,
+    selectedJourney,
+    persona: Boolean(selectedPersonaId),
+    thread: journeyThreadState.kind,
+    starting: startingJourneyId === selectedJourney,
+  });
+  // RS034 CR439: when the conversation starts the sidebar comes in softly, once, and is not hidden again.
+  const [sidebarEntering, setSidebarEntering] = useState(false);
+  const firstMirrorScreenWasShown = useRef(firstMirrorScreenShown);
+  useEffect(() => {
+    const was = firstMirrorScreenWasShown.current;
+    firstMirrorScreenWasShown.current = firstMirrorScreenShown;
+    if (!was || firstMirrorScreenShown) return;
+    setSidebarEntering(true);
+    const timer = window.setTimeout(() => setSidebarEntering(false), 700);
+    return () => window.clearTimeout(timer);
+  }, [firstMirrorScreenShown]);
   // CR440 (finding 5): an empty conversation of a Journey whose briefing is incomplete asks one question and
   // offers its setup, where the card of CV-017.DS-004.US-3 stood; My Mirror is never asked to be set up (CR404).
   const journeySetupInvitation = !selectedPersonaId && !myMirrorFirstStart && levelCardVisible(levelCheck, selectedLevel)
@@ -5963,6 +5983,13 @@ export function App({ model }: AppProps) {
     await startSelectedJourney(false, undefined, howDoIStartMessage(language));
   }
 
+  // RS034 CR439: Skip starts My Mirror's conversation without a message, the Guide chosen as Start now chooses it.
+  async function skipMyMirrorStart() {
+    const journeyId = selectedJourney;
+    updatePersonaChoices(withMirrorGuide(personaChoicesRef.current, conversationDraftKey(journeyId)));
+    await startSelectedJourney();
+  }
+
   // RS034 CR404: How do I Start sends its message when the conversation can take it, once. A message the
   // person changed or emptied before then, or a Journey left meanwhile, is not sent.
   useEffect(() => {
@@ -9208,10 +9235,10 @@ export function App({ model }: AppProps) {
       data-conversation-width={conversationWidth}
       style={{
         "--focused-sidebar-width": `${focusedSidebarWidth}px`,
-        gridTemplateColumns: `${sidebarCompact ? 72 : focusedSidebarWidth}px minmax(560px, 1fr)`,
+        gridTemplateColumns: firstMirrorScreenShown ? "minmax(560px, 1fr)" : `${sidebarCompact ? 72 : focusedSidebarWidth}px minmax(560px, 1fr)`,
       } as CSSProperties}
     >
-      <aside className="journey-sidebar" aria-label="Journeys">
+      <aside className={`journey-sidebar ${sidebarEntering ? "is-entering" : ""}`} aria-label="Journeys" hidden={firstMirrorScreenShown}>
         <div className="brand-block">
           <span className="brand-mark-wrap" aria-hidden="true">
             <img className="brand-mark" src={appIconUrl} alt="" />
@@ -10309,6 +10336,12 @@ export function App({ model }: AppProps) {
                 label: howDoIStartLabel(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
                 intro: howDoIStartIntro(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
                 onPress: journeyStart.canStart ? () => void startMyMirror() : undefined,
+                skip: {
+                  label: howDoIStartSkipLabel(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
+                  line: howDoIStartSkipLine(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
+                  onPress: journeyStart.canStart ? () => void skipMyMirrorStart() : undefined,
+                },
+                onOpenSettings: firstMirrorScreenShown ? () => setSettingsOpen(true) : undefined,
               }
               : undefined}
             setup={!myMirrorFirstStart && journeyThreadState.kind === "absent" && setupOffer !== "plain"

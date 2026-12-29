@@ -64,6 +64,21 @@ export function howDoIStartLabel(language: JourneyLanguage): string {
   return appTextLanguage(language) === "pt-BR" ? "Comece agora" : "Start now";
 }
 
+/**
+ * RS034 CR439: Skip, beside the button, starts the conversation without the Guide's first message, for a person
+ * who already knows the Mirror; the line under it says where it leads. Proposed in CR440, to be reviewed by the
+ * Navigator in the dev build.
+ */
+export function howDoIStartSkipLabel(language: JourneyLanguage): string {
+  return appTextLanguage(language) === "pt-BR" ? "Pular" : "Skip";
+}
+
+export function howDoIStartSkipLine(language: JourneyLanguage): string {
+  return appTextLanguage(language) === "pt-BR"
+    ? "Pular abre o app na hora, sem a apresentação do Guia; o Guia continua à mão com @mirror-guide."
+    : "Skip opens the app at once, without the Guide's introduction; the Guide stays at hand with @mirror-guide.";
+}
+
 export function howDoIStartMessage(language: JourneyLanguage): string {
   if (appTextLanguage(language) === "pt-BR") {
     return [

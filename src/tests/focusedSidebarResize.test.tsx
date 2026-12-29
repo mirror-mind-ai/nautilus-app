@@ -30,7 +30,8 @@ describe("focused conversation sidebar resizing", () => {
   it("remains available without expanding a Journey", () => {
     expect(appSource).toContain("{!sidebarCompact ? (");
     expect(appSource).not.toContain('conversationFocus.kind === "focused_journey" ? (\n          <FocusedSidebarResizeHandle');
-    expect(appSource).toContain('gridTemplateColumns: `${sidebarCompact ? 72 : focusedSidebarWidth}px minmax(560px, 1fr)`');
+    // RS034 CR439: a new Mirror's first screen gives the conversation the whole window; otherwise the sidebar's width.
+    expect(appSource).toContain('gridTemplateColumns: firstMirrorScreenShown ? "minmax(560px, 1fr)" : `${sidebarCompact ? 72 : focusedSidebarWidth}px minmax(560px, 1fr)`');
     expect(appSource).not.toContain('if (conversationFocus.kind !== "focused_journey") return;');
   });
 

@@ -1,5 +1,5 @@
 ---
-source: 0e3ba051a4d94943c4f0a2370435ec24af001b3a5d268ed562f74054435fff62
+source: be69f2d53868daf38c213a7e8a2f8dbf3198295624810f1b2ea419bb6009c1b1
 ---
 
 [English](../../guide/journeys-and-conversations.md) · Português
@@ -25,6 +25,8 @@ Com uma Journey, **Meu Mirror** (**My Mirror** num Mirror criado em inglês). É
 O Nautilus pede ao Mirror Core que crie o Mirror no idioma das Journeys novas, que segue o idioma do sistema até você escolher um em Settings, You. O Core tem textos próprios em inglês e em português do Brasil; qualquer outro idioma recebe os em inglês.
 
 Na primeira vez que você abre o Meu Mirror, ele pergunta **Vamos Começar?** (**Ready to start?** em inglês), diz onde você está e o que o botão vai fazer, e mostra um único botão, **Comece agora** (**Start now** em inglês). Ao apertá-lo, a conversa da Journey começa e uma mensagem curta é enviada na hora: os outros botões de início colocam a mensagem deles para você ler, mudar e enviar, e este não, porque é a primeira coisa que faz quem acabou de chegar. A resposta diz o que é o Mirror e como ele pode ajudar você, se oferece para tirar as suas dúvidas e guiar você pelo app, e termina sugerindo o seu primeiro passo, criar uma primeira Journey, e toda resposta depois dela termina com o que você poderia escrever em seguida, em palavras simples. Quando chega a hora, ela guia você pelo próprio **+ New Journey** do app, na aba Journeys, em vez de criar a Journey ela mesma, e uma Journey que você cria com o Meu Mirror selecionado não fica dentro dele. Um Mirror que você cria abre na aba Journeys.
+
+Até essa conversa começar, a janela mostra só essa tela: a barra lateral fica escondida, para que nada mais peça atenção antes do primeiro passo. Ao lado do botão, **Pular** (**Skip** em inglês) começa a conversa sem enviar mensagem nenhuma, para quem já conhece o Mirror; a linha embaixo dele diz isso, e o Mirror Guide continua à mão com `@mirror-guide`. **Settings**, no canto da tela, continua ao alcance, e com ele a troca para outro Mirror. Quando a conversa começa, por qualquer um dos botões, a barra lateral aparece e não se esconde mais. Se o começo não se completa, a tela volta com o botão para tentar de novo. O app não guarda nada para isso: a tela aparece enquanto o Meu Mirror é a única Journey do Mirror e a conversa dele não começou, então um Mirror que você adotou ou já usou abre como sempre.
 
 O Meu Mirror não é configurado e não tem uma pasta própria: a conversa dele não precisa de nenhum dos dois. A linha **Working in** dele mostra a pasta em que o agente trabalha, `~/Mirror Journeys/<mirror>/my-mirror`, em que `<mirror>` é o nome da pasta do seu Mirror, a mesma regra de toda Journey sem pasta própria. Clicar nela cria essa pasta, se nenhum turno a criou ainda, e a abre.
 

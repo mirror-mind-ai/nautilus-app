@@ -48,7 +48,16 @@ type Props = {
   /** CV-015.DS-006: a persona's place has a conversation of its own and is not a Journey, so it is not called one. */
   subject?: "journey" | "persona";
   /** RS034 CR404: My Mirror's first screen, one button; `onPress` is absent while starting is not available. */
-  firstStart?: { title: string; label: string; onPress?: () => void; intro?: readonly string[] };
+  firstStart?: {
+    title: string;
+    label: string;
+    onPress?: () => void;
+    intro?: readonly string[];
+    /** RS034 CR439: starts the conversation without a message; `onPress` is absent while starting is not available. */
+    skip?: { label: string; line: string; onPress?: () => void };
+    /** RS034 CR439: the way out to Settings, and to switching Mirrors, while the sidebar is hidden. */
+    onOpenSettings?: (() => void) | undefined;
+  };
 };
 
 /**
@@ -144,10 +153,14 @@ export function JourneyThreadState({
   if (firstStart) {
     return (
       <section className="journey-thread-state journey-first-start" role="status">
+        {firstStart.onOpenSettings ? <button type="button" className="journey-first-settings" onClick={firstStart.onOpenSettings} title="Settings, where you can also switch Mirrors">Settings</button> : null}
         <h2>{firstStart.title}</h2>
         {firstStart.intro?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         {error ? <p className="journey-thread-error">Start did not complete: {error}</p> : null}
-        <button type="button" className="journey-thread-start" disabled={!firstStart.onPress} onClick={firstStart.onPress}>{firstStart.label}</button>
+        <div className="journey-first-actions">
+          <button type="button" className="journey-thread-start" disabled={!firstStart.onPress} onClick={firstStart.onPress}>{firstStart.label}</button>{firstStart.skip ? <button type="button" className="journey-first-skip" disabled={!firstStart.skip.onPress} onClick={firstStart.skip.onPress}>{firstStart.skip.label}</button> : null}
+        </div>
+        {firstStart.skip ? <p className="journey-first-skip-line">{firstStart.skip.line}</p> : null}
         {startUnavailableReason ? <p className="journey-thread-unavailable" role="status">{startUnavailableReason}</p> : null}
       </section>
     );

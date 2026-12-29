@@ -12,6 +12,7 @@ covers:
   - src/domain/journeyFirstScreen.ts
   - src/app/JourneySetupInvitation.tsx
   - src/app/JourneyArrivalSurface.tsx
+  - src/domain/firstMirrorScreen.ts
   - src-tauri/src/journey_workspace.rs
   - src/app/JourneyLanguageField.tsx
   - src/app/journeySidebarPresentation.ts
@@ -66,6 +67,14 @@ says what the Mirror is and how it can help you, offers to answer your questions
 suggesting your first step, making a first Journey, and every answer after it ends with what you could write next, in plain words. When it is time, it guides you through the app's own **+ New Journey**, in the Journeys tab, rather than
 making the Journey itself, and a Journey you make while My Mirror is selected is not placed under it. A Mirror you create opens
 on the Journeys tab.
+
+Until that Conversation starts, the window shows only this screen: the sidebar is hidden, so nothing else asks for attention
+before the first step. Beside the button, **Skip** (**Pular** in Brazilian Portuguese) starts the Conversation without sending
+any message, for a person who already knows the Mirror; the line under it says so, and the Mirror Guide stays at hand with
+`@mirror-guide`. **Settings**, at the corner of the screen, stays reachable, and with it switching to another Mirror. When the
+Conversation starts, by either button, the sidebar comes in and does not hide again. If the start does not complete, the screen
+comes back with the button to try again. The app stores nothing for this: the screen shows while My Mirror is the Mirror's only
+Journey and its Conversation has not started, so a Mirror you adopted or have already used opens as always.
 
 My Mirror is not set up and has no folder of its own: its Conversation needs neither. Its **Working in** line names the folder
 its agent works in, `~/Mirror Journeys/<mirror>/my-mirror`, where `<mirror>` is the name of your Mirror's folder, which every Journey with no folder of its own gets

@@ -8280,6 +8280,64 @@ dd {
   to { opacity: 1; }
 }
 
+/* RS034 CR439 (CR440): a new Mirror's first screen hides the sidebar; when the conversation starts it comes in softly. */
+.journey-sidebar[hidden] {
+  display: none;
+}
+
+.journey-sidebar.is-entering {
+  animation: journey-sidebar-enter 600ms ease-out;
+}
+
+@keyframes journey-sidebar-enter {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-sidebar.is-entering { animation: none; }
+}
+
+.journey-first-start { position: relative; }
+
+.journey-first-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Skip: a link in the button row, quiet but never hidden, and reached by the keyboard as any button. */
+.journey-first-skip {
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.72;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.journey-first-skip:hover:not(:disabled),
+.journey-first-skip:focus-visible { opacity: 1; }
+
+.journey-first-skip-line {
+  margin: 0.5rem auto 0;
+  max-width: 28rem;
+  font-size: 0.8rem;
+  opacity: 0.62;
+}
+
+.journey-first-settings {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.78rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .journey-opening,
   .journey-opening .journey-thread-progress span {
