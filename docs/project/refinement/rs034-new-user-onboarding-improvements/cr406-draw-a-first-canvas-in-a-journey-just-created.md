@@ -2,11 +2,15 @@
 
 # CR406: Draw a First Canvas in a Journey Just Created
 
-**Status:** captured 2026-12-21; nothing built
+**Status:** dismissed 2026-12-28: incorporated into CR405, on the Navigator's word
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet
 **Requested:** on 2026-12-21, when the Navigator reshaped RS034 around the first experience of a new person: "criar um canvas inicial em jornadas recém-criadas".
+
+## Dismissed
+
+Folded into [CR405](cr405-improve-how-a-journey-is-set-up.md) on 2026-12-28. The setup message already sends the agent a message; the first canvas is drawn there, only when the Journey has none, so no separate CR is needed. The content and writer questions below are answered in CR405's scope.
 
 ## Friction
 

@@ -2,7 +2,7 @@
 
 # RS034 - New User Onboarding Improvements
 
-**Status:** active, Turn 1 done (CR369, CR370, CR434); CR404 and CR420 planned, their Core request drafted (C14); CR405, CR406 and CR427 captured; CR364 is done
+**Status:** active, Turn 1 done (CR369, CR370, CR434); CR404 and CR420 planned, their Core request drafted (C14); CR405 (with the first canvas) and CR427 captured; CR406 dismissed into CR405; CR364 is done
 
 ## Framing
 
@@ -39,8 +39,8 @@ Two turns depart from that shape at their start. Turn 3 begins with a walk the N
 | 369 | [CR369](cr369-add-another-mirror-from-inside-the-app.md): Add Another Mirror from Inside the App | done, merge `f89b2424` (Turn 1, 2026-12-28) | moved from RS016; validated in the dev build |
 | 370 | [CR370](cr370-remember-the-mirrors-opened-and-switch-between-them.md): Remember the Mirrors Opened and Switch Between Them | done, merge `f89b2424` (Turn 1, 2026-12-28) | moved from RS016; follows CR369 |
 | 404 | [CR404](cr404-change-the-journey-a-new-mirror-starts-with.md): Change the Journey a New Mirror Starts With | planned | decided 2026-12-28: the first Journey is My Mirror, in the person's language, with one button, How do I Start; the Core's part drafted as C14, not sent |
-| 405 | [CR405](cr405-improve-how-a-journey-is-set-up.md): Improve How a Journey Is Set Up | captured | the friction is not yet named |
-| 406 | [CR406](cr406-draw-a-first-canvas-in-a-journey-just-created.md): Draw a First Canvas in a Journey Just Created | captured | content and writer not decided |
+| 405 | [CR405](cr405-improve-how-a-journey-is-set-up.md): Improve How a Journey Is Set Up | captured | the friction is not yet named; takes the first canvas of CR406 |
+| 406 | [CR406](cr406-draw-a-first-canvas-in-a-journey-just-created.md): Draw a First Canvas in a Journey Just Created | dismissed | incorporated into CR405 on 2026-12-28 |
 | 420 | [CR420](cr420-start-every-new-mirror-with-the-mirror-guide.md): Start Every New Mirror With the Mirror Guide | planned | decided 2026-12-28: seeded by the Core and fixed in My Mirror; text in English with a language rule; the Core's part drafted as C14, not sent |
 | 427 | [CR427](cr427-import-and-export-model-intents-in-settings.md): Import and Export Model Intents in Settings | captured | what an import does with clashing intents and with models this machine lacks is not decided |
 | 434 | [CR434](cr434-let-a-mirror-be-made-in-the-terminals-folder.md): Let a Mirror Be Made in the Terminal's Folder | done, merge `f89b2424` (Turn 1, 2026-12-28) | the rule that refused `.mirror-minds` for creation is out of the host; the development build still refuses it, 2026-12-28 |
