@@ -5,7 +5,9 @@ covers:
   - src/app/ActiveJourneyHeading.tsx
   - src/app/JourneyThreadState.tsx
   - src/domain/myMirrorStart.ts
-  - src/domain/journeyTreeAfterTurn.ts
+  - src/domain/readAgainAfterTurn.ts
+  - src/app/JourneyGroundField.tsx
+  - src/app/JourneyLanguageField.tsx
   - src/app/journeySidebarPresentation.ts
   - mirror-host/host.mjs
   - docs/project/refinement/rs034-new-user-onboarding-improvements/core-request-c14.md
@@ -67,6 +69,25 @@ When a turn ends, the app reads the list of Journeys again, so a Journey the age
 **Reload Journey tree**.
 
 A Mirror created before this keeps its Journeys as they were and gains no My Mirror.
+
+## How do I make a Journey, and what does its form ask?
+
+In the Journeys tab of the sidebar, press **+ New Journey**, above the tree. The same form opens from **Create Journey…** in
+the Journeys tab's menu (right-click the tab), and from **Create a Journey** while you have none. The form, **Create Journey**,
+covers the window until you confirm or cancel it. It asks for:
+
+- **Name**: what the Journey is called. Typing it suggests the slug, until you change the slug yourself.
+- **Slug**: the Journey's id in Mirror, from three to eighty lowercase letters, digits and hyphens, starting and ending with a
+  letter or a digit. Its Conversations, memories and tasks are kept under it, so it cannot be changed afterwards.
+- **Description**: what the Journey is, in at least 20 characters.
+- **Language**: the language of its starting files and of the app's sections of its briefing, and the one the agent is told to
+  work in. It starts as the language for new Journeys, from Settings, You.
+- **Parent**: **Root**, or the Journey it goes under. Opened from the Journeys tab, it starts as the selected Journey, except My
+  Mirror, which is never proposed.
+- **Folder**: **Create a folder for me**, which shows where the folder will be, or **Use an existing folder**, with **Choose…**.
+
+**Confirm** creates it. The app selects the new Journey and says "Setting up the Journey…" while it makes the folder and writes
+the Journey's working agreement, and then offers **Start and set up**.
 
 ## In Activity, a Journey shows "turn ended", but I was working in a Conversation. Which one finished?
 

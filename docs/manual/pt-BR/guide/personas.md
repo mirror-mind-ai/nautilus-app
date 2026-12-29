@@ -1,5 +1,5 @@
 ---
-source: 312a0303a1670834b39c1acb752ea391665f3ed2f631d275316162b219fce373
+source: a65db5ac29472404edec3c61211c02374c17db281ca152ef80e374d4a9ff8d68
 ---
 
 [English](../../guide/personas.md) · Português
@@ -16,9 +16,9 @@ Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abr
 Os dois botões pequenos ao lado de **New persona** ordenam a aba Personas: **A–Z**, por nome, a ordem em que ela abre, e
 **Recent**, primeiro a persona a quem você mandou mensagem por último, depois as que você nunca usou, por nome. O app guarda a
 escolha quando é reaberto, separada da escolha da aba Journeys, e a busca e a lista do @ seguem essa ordem. Com a barra lateral
-recolhida, a coluna tem uma ordem própria, dita mais abaixo. Uma persona criada, renomeada ou apagada fora do app (com o comando `mirror`,
-por exemplo) aparece quando a lista é lida de novo: clique com o botão direito na aba **Personas** (ou aperte nela a tecla de menu
-do teclado) e escolha **Reload personas**.
+recolhida, a coluna tem uma ordem própria, dita mais abaixo. O app lê a lista de novo sempre que um turno termina, então uma persona que o agente criou, renomeou ou apagou numa conversa
+aparece sozinha. Uma mudada fora do app (com o comando `mirror` num terminal, por exemplo) aparece depois do próximo turno, ou na
+hora por **Reload personas**: clique com o botão direito na aba **Personas** (ou aperte nela a tecla de menu do teclado) e escolha essa opção.
 
 ## Como escolho qual persona responde na conversa de uma Journey?
 

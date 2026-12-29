@@ -8,7 +8,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { homeDir } from "@tauri-apps/api/path";
-import { journeyTreeChanged, journeyTurnsEnded } from "../domain/journeyTreeAfterTurn";
+import { journeyTreeChanged, journeyTurnsEnded, personaListChanged } from "../domain/readAgainAfterTurn";
 import { describeWorkingFolder, shouldReadJourneyWorkspace, workspacePreviewFor, type JourneyWorkspaceReading } from "../domain/journeyWorkingFolder";
 import { openJourneyWorkspace, previewJourneyWorkspace } from "./journeyWorkspaceStorage";
 import {
@@ -3949,12 +3949,15 @@ export function App({ model }: AppProps) {
   }, [journeyPreferences, journeyListOrder, sidebarCompact, lastWorkedAtByJourneyId, applicationTheme, journeyAppearanceById, journeyLanguageById, newJourneyLanguage, voiceLanguage, voiceInputDeviceId, expandedConversationJourneyIds, hiddenConversations, lastConversationSelection, journeyViewMemory, hideMirrorHistory, turnCompletionSound, turnCompletionToneId, userDisplayName, chambers, collapsedJourneyIds, hideInactiveJourneys, workedConversations, turnPhrases, registryLoaded, preferencesLoaded]);
 
   // RS034 CR404: the tree read again when a turn ends, so a Journey the agent made with the `mirror`
-  // command reaches the list without Reload Journey tree. Each run of this effect sees the last one's.
+  // command reaches the list without Reload Journey tree, and the personas with it. Each run of this
+  // effect sees the last one's.
   const runningJourneyIdsRef = useRef<readonly string[]>([]);
   useEffect(() => {
     const before = runningJourneyIdsRef.current;
     runningJourneyIdsRef.current = runningJourneys.runningJourneyIds;
-    if (registryLoaded && journeyTurnsEnded(before, runningJourneys.runningJourneyIds)) void reloadJourneyTreeQuietly();
+    if (!journeyTurnsEnded(before, runningJourneys.runningJourneyIds)) return;
+    if (registryLoaded) void reloadJourneyTreeQuietly();
+    void reloadPersonaListQuietly();
   }, [runningJourneys]);
 
   /**
@@ -7081,6 +7084,17 @@ export function App({ model }: AppProps) {
     setPersonaTabMenuOpen(false);
     readPersonaList();
     personaTabButtonRef.current?.focus();
+  }
+
+  /** RS034 CR404: the personas read again after a turn; the tab changes only when the list did. */
+  async function reloadPersonaListQuietly() {
+    if (personaListReading.state === "loading") return;
+    try {
+      const personas = await loadPersonaList();
+      setPersonaListReading((current) => (current.state === "ready" && !personaListChanged(current.personas, personas) ? current : { state: "ready", personas }));
+    } catch {
+      // Read again after the next turn, or by Reload in the tab's menu, which says it.
+    }
   }
 
   async function reloadJourneyTree() {

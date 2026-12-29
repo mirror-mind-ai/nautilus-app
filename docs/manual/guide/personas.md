@@ -1,5 +1,6 @@
 ---
 covers:
+  - src/domain/readAgainAfterTurn.ts
   - src/app/PersonaPlaceHeader.tsx
   - src/app/ActiveJourneyHeading.tsx
   - src/app/JourneyThreadState.tsx
@@ -89,8 +90,9 @@ stays a name.
 The two small buttons beside **New persona** order the Personas tab: **A–Z**, by name, the order it opens in, and **Recent**, the
 persona you last sent a message to first, the ones you have never worked with after them, by name. The app keeps the choice
 across a relaunch, apart from the Journeys tab's, and the search and the @ list follow it. With the sidebar collapsed, the column
-has an order of its own, told below. A persona made, renamed or deleted outside the app (with the `mirror` command, say) shows when the list is
-read again: right-click the **Personas** tab (or press the keyboard's menu key on it) and choose **Reload personas**.
+has an order of its own, told below. The app reads the list again whenever a turn ends, so a persona the agent made, renamed or deleted in a Conversation shows by
+itself. One changed outside the app (with the `mirror` command in a terminal, say) shows after the next turn, or at once from
+**Reload personas**: right-click the **Personas** tab (or press the keyboard's menu key on it) and choose it.
 
 ## How do I choose which persona answers in a Journey's conversation?
 

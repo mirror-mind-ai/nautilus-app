@@ -1,7 +1,7 @@
 // @ts-expect-error Vitest runs in Node; production code has no Node dependency.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { journeyTreeChanged, journeyTurnsEnded } from "../domain/journeyTreeAfterTurn";
+import { journeyTreeChanged, journeyTurnsEnded, personaListChanged } from "../domain/readAgainAfterTurn";
 import { defaultNewJourneyParentId } from "../app/journeySidebarPresentation";
 import type { JourneyRegistry } from "../domain/journeyRegistry";
 
@@ -33,6 +33,17 @@ describe("RS034 CR404 whether the tree changed", () => {
   });
 });
 
+describe("RS034 CR404 whether the personas changed", () => {
+  // The Navigator, 2026-12-29: people often make personas with the agent. About 3 to 5 ms on copies of two homes.
+  it("is a change of what the list holds", () => {
+    const coach = { id: "coach", name: "Coach" };
+    expect(personaListChanged([coach], [{ id: "coach", name: "Coach" }])).toBe(false);
+    expect(personaListChanged([coach], [coach, { id: "writer", name: "Writer" }])).toBe(true);
+    expect(personaListChanged([coach], [{ id: "coach", name: "Couch" }])).toBe(true);
+    expect(personaListChanged([coach], [])).toBe(true);
+  });
+});
+
 describe("RS034 CR404 the quiet reload in App.tsx", () => {
   const app = readFileSync(new URL("../app/App.tsx", import.meta.url), "utf8");
 
@@ -42,6 +53,19 @@ describe("RS034 CR404 the quiet reload in App.tsx", () => {
     expect(effect).toContain("refreshJourneyRegistry()");
     expect(effect).toContain("journeyTreeChanged(");
     expect(effect).toContain("applyReloadedJourneyRegistry(");
+  });
+
+  it("reads the personas again too, without the tab saying it is reading", () => {
+    const effect = app.slice(app.indexOf("RS034 CR404: the tree read again when a turn ends"));
+    expect(effect.slice(0, effect.indexOf("}, [runningJourneys]);"))).toContain("reloadPersonaListQuietly()");
+    const start = app.indexOf("async function reloadPersonaListQuietly(");
+    expect(start).toBeGreaterThan(-1);
+    const quiet = app.slice(start, app.indexOf("\n  }\n", start));
+    expect(quiet).toContain("loadPersonaList()");
+    expect(quiet).toContain("personaListChanged(");
+    expect(quiet).toContain('personaListReading.state === "loading"');
+    expect(quiet).not.toContain('state: "loading"');
+    expect(quiet).not.toContain('state: "error"');
   });
 
   it("says nothing on the surface, and gives way to a reload the person asked for", () => {
