@@ -67,7 +67,7 @@ export function openingMessage(facts: OpeningFacts, language: JourneyLanguage | 
       // CR440 (finding 7): the icon becomes the image only when the person chooses it, with CR429's button.
       "Com o `icon.png` pronto, diga que ele vira a imagem da Journey por Use the Journey's icon, em Edit Journey.",
       "O idioma desta Journey é português do Brasil (`pt-BR`): escreva nele e, daqui em diante, responda nele.",
-      "Termine este turno como diz o Working Agreement: diga o que mudou e o que já estava no lugar, e recomende o próximo comando que eu posso dar.",
+      "Termine este turno como diz o Working Agreement: diga o que mudou e o que já estava no lugar, e sugira, em palavras simples, o que eu poderia escrever para você em seguida, nunca um comando.",
     ]);
   }
   const languageSentence = language
@@ -83,6 +83,6 @@ export function openingMessage(facts: OpeningFacts, language: JourneyLanguage | 
     "Draw an icon for this Journey as `icon.svg` at the root of its folder: one central symbol, square with `viewBox=\"0 0 1024 1024\"`, no text, no embedded images, no external references or scripts, at most three solid colours on a transparent background, readable at 32 px on light and dark. Convert it to `icon.png`, 1024 by 1024 with a transparent background, using a tool this machine already has and installing nothing, and check that its corners are transparent; if there is no such tool, say so and keep only the SVG. If either file already exists, leave it and tell me.",
     "With `icon.png` ready, tell me Use the Journey's icon in Edit Journey makes it the Journey's image.",
     languageSentence,
-    "End this turn as the Working Agreement says: tell me what changed and what was already in place, and recommend the next command I can give.",
+    "End this turn as the Working Agreement says: tell me what changed and what was already in place, and suggest, in plain words, what I could write to you next, never a command.",
   ]);
 }

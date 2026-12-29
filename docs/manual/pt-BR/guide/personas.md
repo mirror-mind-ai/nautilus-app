@@ -1,5 +1,5 @@
 ---
-source: d788bce11c52fc46d514790a7db6f986b9b45af63ec437a1733d71c2e0bd0829
+source: 7b0aa559f4c5526c2273a64ea42201e45042fff50c22c56155b3a7eeebd88b09
 ---
 
 [English](../../guide/personas.md) · Português
@@ -9,6 +9,8 @@ source: d788bce11c52fc46d514790a7db6f986b9b45af63ec437a1733d71c2e0bd0829
 ## Como converso com uma persona?
 
 Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a conversa contínua que essa persona mantém com você, separada de qualquer Journey. Acima do nome dela o cabeçalho diz **Active Persona**, onde o de uma Journey diz "Active journey". Uma persona com mesa que nunca iniciou a conversa mostra **Start conversation**; uma sem mesa mostra **Start and set up**. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing, e **Canvas** depois de **Journal** enquanto a mesa dela mantiver um (veja "Um projeto na mesa, e o seu Canvas"); ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona mostra o que o Mirror aprendeu com ela, em qualquer Journey (veja abaixo). Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta leva você ao lugar dessa persona, na vista em que você a deixou por último, como a linha dela na aba Personas faz; uma persona que não está mais no Mirror fica só como nome.
+
+A conversa de uma persona, enquanto está vazia, pergunta o que você quer fazer nesta conversa e diz que é com a persona e herda a mesa dela. Ela não oferece botões com primeiras mensagens.
 
 
 ## Como ordeno as personas, ou as leio de novo?

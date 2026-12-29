@@ -123,8 +123,8 @@ sentences follow the Journey's language; the buttons stay in English.
 While the conversation is empty and the briefing is not complete, as after **Start without setting up**, the screen asks what
 you want to do in the Journey and offers **Set up this Journey**, which places the same setup message, and waits while the
 composer holds your words. Once the briefing is complete, an empty conversation asks "What do you want to do in this
-conversation?" and says that it is within the Journey and inherits its briefing and its files. A persona's conversation asks the
-same and says it is with the persona and inherits its desk. There are no buttons with first messages in any of them.
+conversation?" and says that it is within the Journey and inherits its briefing and its files. There are no buttons with first
+messages in any of them.
 
 ## In Activity, a Journey shows "turn ended", but I was working in a Conversation. Which one finished?
 

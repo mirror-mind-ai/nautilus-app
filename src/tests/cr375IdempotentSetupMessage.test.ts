@@ -50,7 +50,7 @@ describe("the setup message, written to be sent more than once", () => {
   });
 
   it("asks the turn to end saying what changed and what was already in place", () => {
-    expect(openingMessage(FACTS, ENGLISH)).toContain("End this turn as the Working Agreement says: tell me what changed and what was already in place, and recommend the next command I can give.");
-    expect(openingMessage(FACTS, PORTUGUESE)).toContain("Termine este turno como diz o Working Agreement: diga o que mudou e o que já estava no lugar, e recomende o próximo comando que eu posso dar.");
+    expect(openingMessage(FACTS, ENGLISH)).toContain("End this turn as the Working Agreement says: tell me what changed and what was already in place, and suggest, in plain words, what I could write to you next, never a command.");
+    expect(openingMessage(FACTS, PORTUGUESE)).toContain("Termine este turno como diz o Working Agreement: diga o que mudou e o que já estava no lugar, e sugira, em palavras simples, o que eu poderia escrever para você em seguida, nunca um comando.");
   });
 });

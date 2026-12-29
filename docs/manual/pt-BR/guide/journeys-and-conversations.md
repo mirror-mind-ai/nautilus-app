@@ -1,5 +1,5 @@
 ---
-source: 36193bf1a3362add250d25ce27ee7eb62ff32f60f9e735ee4d8058fb488f3ce8
+source: 50cd63b665f923d90c7e61196fe69a02360a7c8c8ba03040b9836cf511c7c6c4
 ---
 
 [English](../../guide/journeys-and-conversations.md) · Português
@@ -54,7 +54,7 @@ Quando o agente sugere um nome, um slug e uma descrição, ele também escreve n
 
 Essa primeira tela, de título **New Journey**, com **Set up** e o nome da Journey embaixo, diz numa frase o que configurar faz: o agente escreve o briefing da Journey e um mapa da pasta dela, para saber para que ela serve e onde está o seu trabalho. Ela oferece **Start and set up** e, ao lado, **Start without setting up**. **Start and set up** abre a conversa com a mensagem de configuração no composer, sob uma linha que diz o que a mensagem é, uma estrutura de memória que o agente constrói, e que recomenda enviá-la como está; nada é enviado até você enviar. As frases seguem o idioma da Journey; os botões ficam em inglês.
 
-Enquanto a conversa está vazia e o briefing não está completo, como depois de **Start without setting up**, a tela pergunta o que você quer fazer na Journey e oferece **Set up this Journey**, que coloca a mesma mensagem de configuração, e espera enquanto o composer guarda as suas palavras. Quando o briefing está completo, uma conversa vazia pergunta "O que você quer fazer nesta conversa?" e diz que ela está no âmbito da Journey e herda o briefing e o campo de arquivos dela. A conversa de uma persona pergunta o mesmo e diz que é com a persona e herda a mesa dela. Em nenhuma delas há botões com primeiras mensagens.
+Enquanto a conversa está vazia e o briefing não está completo, como depois de **Start without setting up**, a tela pergunta o que você quer fazer na Journey e oferece **Set up this Journey**, que coloca a mesma mensagem de configuração, e espera enquanto o composer guarda as suas palavras. Quando o briefing está completo, uma conversa vazia pergunta "O que você quer fazer nesta conversa?" e diz que ela está no âmbito da Journey e herda o briefing e o campo de arquivos dela. Em nenhuma delas há botões com primeiras mensagens.
 
 ## No Activity, uma Journey mostra "turn ended", mas eu estava trabalhando numa conversa. Qual delas terminou?
 

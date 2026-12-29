@@ -39,7 +39,7 @@ export function deskOpeningMessage({ id, name, desk, hasImage }: DeskOpeningFact
           // CR440 (finding 7): the icon becomes the image only when the person chooses it, with CR425's button.
           + " Com o `icon.png` pronto, diga que ele vira a imagem da persona por Use the desk's icon, no Edit… dela.",
       "O idioma desta mesa é português do Brasil (`pt-BR`): escreva nele e, daqui em diante, responda nele.",
-      "Termine este turno como diz o Working Agreement: diga o que mudou e o que já estava no lugar, e recomende o próximo comando que eu posso dar.",
+      "Termine este turno como diz o Working Agreement: diga o que mudou e o que já estava no lugar, e sugira, em palavras simples, o que eu poderia escrever para você em seguida, nunca um comando.",
     ].join(" ");
   }
   return [
@@ -53,6 +53,6 @@ export function deskOpeningMessage({ id, name, desk, hasImage }: DeskOpeningFact
       : "This persona has no image yet, so draw an icon for it as `icon.svg` in this folder: one central symbol for what this Role does, with no text, on a solid square background of one colour, the symbol kept inside the central circle so the round avatar cuts nothing of it; square with `viewBox=\"0 0 1024 1024\"`, no embedded images, no external references or scripts, at most three solid colours, readable at 32 px on a light and a dark surface. Convert it to `icon.png`, 1024 px, with a tool this machine already has, and install nothing. If either file already exists, leave it."
         + " With `icon.png` ready, tell me Use the desk's icon in its Edit… makes it the persona's image.",
     `This desk's language is ${language.name} (\`${language.code}\`): write in it and reply in it from now on.`,
-    "End this turn as the Working Agreement says: tell me what changed and what was already in place, and recommend the next command I can give.",
+    "End this turn as the Working Agreement says: tell me what changed and what was already in place, and suggest, in plain words, what I could write to you next, never a command.",
   ].join(" ");
 }

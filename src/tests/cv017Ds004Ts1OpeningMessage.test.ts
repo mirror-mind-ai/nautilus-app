@@ -50,7 +50,7 @@ describe("CV-017.DS-004.TS-1 the opening message", () => {
       + "O idioma desta Journey é português do Brasil (`pt-BR`): "
       + "escreva nele e, daqui em diante, responda nele. "
       + "Termine este turno como diz o Working Agreement: "
-      + "diga o que mudou e o que já estava no lugar, e recomende o próximo comando que eu posso dar.",
+      + "diga o que mudou e o que já estava no lugar, e sugira, em palavras simples, o que eu poderia escrever para você em seguida, nunca um comando.",
     );
   });
 
@@ -80,7 +80,7 @@ describe("CV-017.DS-004.TS-1 the opening message", () => {
       + "This Journey's language is English (`en`): "
       + "write in it and reply in it from now on. "
       + "End this turn as the Working Agreement says: "
-      + "tell me what changed and what was already in place, and recommend the next command I can give.",
+      + "tell me what changed and what was already in place, and suggest, in plain words, what I could write to you next, never a command.",
     );
   });
 
@@ -127,8 +127,8 @@ describe("CV-017.DS-004.TS-1 the opening message", () => {
       expect(message).not.toContain("Working terms");
       expect(message).not.toContain("Done condition");
       // CR440 (finding 7): one sentence naming the icon's button took the message past 400 words; the bound moved to 420.
-      expect(message.split(/\s+/).length).toBeLessThan(420);
-      expect(message).toMatch(/(Working Agreement says: tell me what changed and what was already in place, and recommend the next command|Working Agreement: diga o que mudou e o que já estava no lugar, e recomende o próximo comando)/);
+      expect(message.split(/\s+/).length).toBeLessThan(430); // the plain-words sentence on what to write next took it from 417 to 425
+      expect(message).toMatch(/(Working Agreement says: tell me what changed and what was already in place, and suggest, in plain words|Working Agreement: diga o que mudou e o que já estava no lugar, e sugira, em palavras simples)/);
     }
   });
 

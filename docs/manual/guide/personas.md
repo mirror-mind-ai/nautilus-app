@@ -87,6 +87,9 @@ different thing: it answers inside that Journey and never gets a place or a desk
 to that persona's place, on the view you last left it on, as its row in the Personas tab does; a persona no longer in Mirror
 stays a name.
 
+A persona's conversation, while it is empty, asks what you want to do in this conversation and says that it is with the
+persona and inherits its desk. It offers no buttons with first messages.
+
 ## How do I order the personas, or read them again?
 
 The two small buttons beside **New persona** order the Personas tab: **A–Z**, by name, the order it opens in, and **Recent**, the
