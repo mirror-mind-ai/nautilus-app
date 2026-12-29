@@ -54,6 +54,8 @@ covers:
   - src/app/PersonaMentionText.tsx
   - src/agent/piProcessStream.ts
   - src-tauri/src/mirror_context.rs
+  - src/domain/myMirrorStart.ts
+  - docs/project/refinement/rs034-new-user-onboarding-improvements/core-request-c14.md
 ---
 
 <!-- Claims that rest on the Mirror Core and not on this repository's code: that a persona's desk path and its briefing are
@@ -62,7 +64,9 @@ covers:
      (CR240 and CR241 of the Core, read in the request DS-003 made of it), and that a persona chosen for a Journey's conversation
      answers its turns with the Journey kept (C11, requested of the Core by CV-015.DS-007), and that a persona called with an @ in
      a persona's conversation answers that turn with the conversation still held and what is learned filed under the persona it
-     belongs to (C12, CR247 of the Core, requested by RS045). -->
+     belongs to (C12, CR247 of the Core, requested by RS045), and that a new Mirror holds the Mirror Guide, which writes nothing
+     to the Mirror without the person's word and a backup first (C14, CR252 of the Core, requested by RS034, its text read in
+     `mirror-mind@0.45.0-next.4`). -->
 
 # Personas: Talking with One, and Its Desk
 
@@ -113,6 +117,18 @@ composer says so.
 In the conversation, an `@` that names a persona, in your messages, in waiting ones and in the agent's answers, is drawn as a
 pill in the persona's colour, with its mark and the `@` as written; clicking it opens the persona's place, as its name beside an
 answer does. An `@` in code, in a correction, or one that names no persona stays plain text.
+
+## Who answers in My Mirror?
+
+The Mirror Guide, a persona every new Mirror holds beside the others (My Mirror itself is in
+[Journeys and Conversations](journeys-and-conversations.md)). It guides you through your own Mirror: what a Journey and a persona
+are, how to make your first Journey, and how to set up or change what your Mirror holds. It changes nothing in your Mirror
+without your word naming what to change, and it makes a backup first.
+
+When you press **How do I Start**, the app chooses the Mirror Guide on the @ button of My Mirror's conversation, so it answers
+that first message and every turn after it, until you change it, as with any persona you choose there. In any other Journey you
+can call it with `@mirror-guide`. Like any persona, it has no desk until you set one up. A Mirror created before this has no
+Mirror Guide.
 
 ## Can I call another persona in a persona's conversation?
 

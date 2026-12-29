@@ -1,5 +1,5 @@
 ---
-source: a5b7e37527f7e813e74c22d41eab85b8d9039ff6344b27885b35df042b8a6807
+source: a63b588447ea521923b6903b79358eff4843e2339f136b8f389a3bd0db382b86
 ---
 
 [English](../../guide/personas.md) · Português
@@ -27,6 +27,12 @@ Na conversa de uma Journey o Mirror escolhe, a cada turno, qual persona responde
 Para pedir a uma persona uma única mensagem, escreva `@` e o id dela antes da mensagem, como em `@coach` o que você acha disto? Digitar `@` abre a lista de personas sobre o composer, filtrada enquanto você digita; as setas e o Enter (ou Tab) escolhem, e o app escreve `@` e o id da persona, que é como se nomeia uma persona cujo nome tem espaços (`@software-engineer`). Uma persona cujo nome não tem espaços também pode ser nomeada por ele, em maiúsculas ou minúsculas. Enquanto a mensagem nomeia uma persona, uma linha acima do composer diz isso, com a marca dela: "Coach answers this message". Só aquela mensagem é dessa persona; a seguinte volta a seguir o botão. Um `@` dentro de uma palavra, como num endereço de e-mail, ou antes de um nome que não é de persona, fica como texto, e quando uma mensagem nomeia duas personas responde a última. A mensagem vai como você escreveu. Numa correção enviada a um turno que já está respondendo, um `@` é só texto, e o composer avisa.
 
 Na conversa, um `@` que nomeia uma persona, nas suas mensagens, nas que esperam e nas respostas do agente, aparece como uma pílula na cor da persona, com a marca dela e o `@` como foi escrito; clicar nela abre o lugar da persona, como o nome dela ao lado de uma resposta faz. Um `@` em código, numa correção, ou que não nomeia nenhuma persona fica como texto comum.
+
+## Quem responde no Meu Mirror?
+
+O Mirror Guide, uma persona que todo Mirror novo tem ao lado das outras (o próprio Meu Mirror está em [Journeys e conversas](journeys-and-conversations.md)). Ele guia você pelo seu próprio Mirror: o que são uma Journey e uma persona, como criar a sua primeira Journey e como configurar ou mudar o que o seu Mirror guarda. Ele não muda nada no seu Mirror sem a sua palavra nomeando o que mudar, e faz um backup antes.
+
+Quando você aperta **Como eu começo**, o app escolhe o Mirror Guide no botão @ da conversa do Meu Mirror, e assim ele responde essa primeira mensagem e todos os turnos depois dela, até você mudar, como acontece com qualquer persona que você escolhe ali. Em qualquer outra Journey você pode chamá-lo com `@mirror-guide`. Como qualquer persona, ele não tem mesa até você montar uma. Um Mirror criado antes disso não tem o Mirror Guide.
 
 ## Posso chamar outra persona na conversa de uma persona?
 

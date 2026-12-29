@@ -16,11 +16,24 @@
 
 import { appTextLanguage } from "./journeyWorkingAgreement";
 import type { JourneyLanguage } from "./journeyLanguages";
+import { choosePersona, type PersonaChoices } from "./personaChoice";
 
 export const MY_MIRROR_JOURNEY_ID = "my-mirror";
 
+/** RS034 CR420: the persona the Core seeds to answer in My Mirror, and names as its default persona. */
+export const MIRROR_GUIDE_PERSONA_ID = "mirror-guide";
+
 export function isMyMirror(journeyId: string): boolean {
   return journeyId === MY_MIRROR_JOURNEY_ID;
+}
+
+/**
+ * RS034 CR420: the Guide fixed in My Mirror's Conversation (`key`, its composer draft's), with the choice a
+ * person can make in any Journey, so it answers the first turn and the ones after until they change it. A
+ * persona the person already chose there is theirs and stays.
+ */
+export function withMirrorGuide(choices: PersonaChoices, key: string): PersonaChoices {
+  return Object.prototype.hasOwnProperty.call(choices, key) ? choices : choosePersona(choices, key, MIRROR_GUIDE_PERSONA_ID);
 }
 
 export function howDoIStartLabel(language: JourneyLanguage): string {

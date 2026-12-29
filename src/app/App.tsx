@@ -230,7 +230,7 @@ import { JourneyProjectionLoadingState } from "./JourneyProjectionLoadingState";
 import { JourneyThreadState, runtimeReadFailure, type JourneyOpeningStep, type JourneyThreadDisplayState } from "./JourneyThreadState";
 import { JourneyArrivalSurface } from "./JourneyArrivalSurface";
 import { journeySetupOffer, levelCardVisible, openingLineVisible, placeOpeningOver, withoutJourney } from "./journeySetupOffer";
-import { howDoIStartLabel, howDoIStartMessage, isMyMirror } from "../domain/myMirrorStart";
+import { howDoIStartLabel, howDoIStartMessage, isMyMirror, withMirrorGuide } from "../domain/myMirrorStart";
 import { JourneyLevelCard } from "./JourneyLevelCard";
 import { OpeningMessageLine } from "./OpeningMessageLine";
 import { checkBriefing } from "../domain/journeyBriefingCheck";
@@ -5929,7 +5929,10 @@ export function App({ model }: AppProps) {
   // RS034 CR404: My Mirror starts as Start without setting up does, with no folder and no briefing written,
   // and its message is the one start message that is sent.
   async function startMyMirror() {
-    const language = keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault;
+    const journeyId = selectedJourney;
+    const language = keptJourneyLanguage(journeyLanguageById, journeyId) ?? newJourneyDefault;
+    // RS034 CR420: the Mirror Guide answers here from the first turn, by the choice the person can change.
+    updatePersonaChoices(withMirrorGuide(personaChoicesRef.current, conversationDraftKey(journeyId)));
     await startSelectedJourney(false, undefined, howDoIStartMessage(language));
   }
 
