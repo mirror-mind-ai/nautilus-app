@@ -26,6 +26,13 @@ Not decided. The Navigator decides which of these is wanted:
 - whether a backup is made first, and where it is kept, as the Core's own deletions do;
 - whether the open Mirror can be deleted (recommended: no, it is switched away from first).
 
+## Decided (the Navigator, 2026-12-29)
+
+- **D1.** The action exists for a Mirror that is not open. The open Mirror is switched away from first.
+- **D2.** A backup is made first. Suggested place: `~/Mirror Backups/<home name>-<date>.zip`, outside the home, so deleting the home never deletes its only backup. The Core's own `backups/` inside the home is not used, for that reason.
+- **D3.** A checkbox, as in other deletions, decides whether the folders outside the home go too: the desks under `~/Mirror Personas/<home>` and the neutral folders under `~/Mirror Journeys/<home>`. Unchecked, they stay and the app says so.
+- **D4.** The list's line is replaced by a sentence to be read again when built. Proposal (English): "Removing a Mirror from this list keeps its folder. To delete the folder, use Delete Mirror…." Portuguese pair to be written with it.
+
 ## Verify Before Building
 
 - Which folders a Mirror owns: its home, its desks (`~/Mirror Personas/<home>`, CR369), its Journeys' neutral folders (`~/Mirror Journeys/<home>`, CR404 Turn 4). A deletion that leaves them behind would be a second surprise.
