@@ -12,7 +12,7 @@ The story was opened on 2026-12-19 as "Mirror Home Fixes and Improvements". Open
 
 ## How the Navigator and the Agent Work This RS (agreed 2026-12-28)
 
-The Navigator approved the [scope analysis](scope-analysis.md) and set the order of its turns: **Turn 1** (CR369 and CR370), **Turn 3** (CR406 with CR405's walk), **Turn 4** (CR404 and CR420), **Turn 2** (CR427). Every turn follows the way of working RS045 set on 2026-12-26:
+The Navigator approved the [scope analysis](scope-analysis.md) and set the order of its turns (the grouping after Turn 4 was revised on 2026-12-29: CR405 is dismissed into CR440; CR427 with CR437 is one Settings turn; CR435 is its own turn, and the order of those two is not set): **Turn 1** (CR369 and CR370), **Turn 3** (CR406 with CR405's walk), **Turn 4** (CR404 and CR420), **Turn 2** (CR427). Every turn follows the way of working RS045 set on 2026-12-26:
 
 1. **The Navigator commands the start of a turn.** The agent explains the content and scope of the turn's CRs, from what it read in the code, and asks the open decisions, with a recommendation for each.
 2. **The Navigator answers the decisions and commands the implementation.** Nothing is built before that.
