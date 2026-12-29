@@ -313,7 +313,7 @@ and what is there now. Press **Start and set up**.
 - **Its icon.** For a persona with no image and no medal on this device, the message also asks the agent to draw an icon at the
   desk, `icon.svg` and `icon.png`: one symbol on a plain square, kept inside the circle the round avatar shows. It never draws
   over a file that is there, and a persona with an image or a medal is told to draw none. The icon becomes the persona's image
-  only when you choose **Use the desk's icon** in its form (below).
+  only when you choose **Use the desk's icon** in its form (below), and the agent is asked to tell you so once it has drawn it.
 
 If the desk was made but the briefing could not be written, the screen says so and pressing **Start and set up** again finishes
 it without changing what is there.

@@ -1,5 +1,5 @@
 ---
-source: 331a2b7a0aa24c2210c1b694bf4d7d7a8e38bf8461f0d8c7f3945c807edff78a
+source: d788bce11c52fc46d514790a7db6f986b9b45af63ec437a1733d71c2e0bd0829
 ---
 
 [English](../../guide/personas.md) · Português
@@ -135,7 +135,7 @@ Abra a persona. O lugar dela mostra **Set up** seguido do nome da persona e de "
 - **Idioma.** O idioma dos arquivos da mesa e das respostas do agente ali. Começa com o idioma com que uma nova Journey começa.
 - **O que ela cria.** A pasta, com `agreements.md`, `journal.md`, `dossier.md` e um `work/` vazio, cada um escrito só quando ainda não existe. O Mirror registra a pasta como a mesa da persona e guarda o briefing da persona, a página que diz ao agente como a mesa funciona.
 - **O que ela coloca.** Uma mensagem no composer, escrita para você ler, mudar e enviar. Nada é enviado por você. Quando você a envia, o agente preenche a mesa e escreve o resto do briefing. Dali em diante, todo turno com essa persona roda ali, com o briefing.
-- **O ícone dela.** Para uma persona sem imagem e sem medalha neste dispositivo, a mensagem também pede ao agente que desenhe um ícone na mesa, `icon.svg` e `icon.png`: um símbolo sobre um quadrado liso, dentro do círculo que o avatar redondo mostra. Ele nunca desenha sobre um arquivo que já está lá, e a uma persona com imagem ou medalha é dito que não desenhe nenhum. O ícone só vira a imagem da persona quando você escolhe **Use the desk's icon** no formulário dela (abaixo).
+- **O ícone dela.** Para uma persona sem imagem e sem medalha neste dispositivo, a mensagem também pede ao agente que desenhe um ícone na mesa, `icon.svg` e `icon.png`: um símbolo sobre um quadrado liso, dentro do círculo que o avatar redondo mostra. Ele nunca desenha sobre um arquivo que já está lá, e a uma persona com imagem ou medalha é dito que não desenhe nenhum. O ícone só vira a imagem da persona quando você escolhe **Use the desk's icon** no formulário dela (abaixo), e o agente é orientado a lhe dizer isso depois de desenhá-lo.
 
 Se a mesa foi criada mas o briefing não pôde ser escrito, a tela diz isso, e pressionar **Start and set up** de novo termina o trabalho sem mudar o que já está lá.
 

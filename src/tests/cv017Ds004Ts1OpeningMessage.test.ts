@@ -46,6 +46,7 @@ describe("CV-017.DS-004.TS-1 the opening message", () => {
       + "Converta-o em `icon.png`, de 1024 por 1024 com fundo transparente, com uma ferramenta que esta máquina já tenha, sem instalar nada, e confira que os cantos ficaram transparentes; "
       + "se não houver ferramenta, diga isso e deixe só o SVG. "
       + "Se um dos dois arquivos já existir, não o substitua e me avise. "
+      + "Com o `icon.png` pronto, diga que ele vira a imagem da Journey por Use the Journey's icon, em Edit Journey. "
       + "O idioma desta Journey é português do Brasil (`pt-BR`): "
       + "escreva nele e, daqui em diante, responda nele. "
       + "Termine este turno como diz o Working Agreement: "
@@ -75,6 +76,7 @@ describe("CV-017.DS-004.TS-1 the opening message", () => {
       + "Convert it to `icon.png`, 1024 by 1024 with a transparent background, using a tool this machine already has and installing nothing, and check that its corners are transparent; "
       + "if there is no such tool, say so and keep only the SVG. "
       + "If either file already exists, leave it and tell me. "
+      + "With `icon.png` ready, tell me Use the Journey's icon in Edit Journey makes it the Journey's image. "
       + "This Journey's language is English (`en`): "
       + "write in it and reply in it from now on. "
       + "End this turn as the Working Agreement says: "
@@ -124,7 +126,8 @@ describe("CV-017.DS-004.TS-1 the opening message", () => {
       expect(message).not.toContain("process/agreements.md");
       expect(message).not.toContain("Working terms");
       expect(message).not.toContain("Done condition");
-      expect(message.split(/\s+/).length).toBeLessThan(400);
+      // CR440 (finding 7): one sentence naming the icon's button took the message past 400 words; the bound moved to 420.
+      expect(message.split(/\s+/).length).toBeLessThan(420);
       expect(message).toMatch(/(Working Agreement says: tell me what changed and what was already in place, and recommend the next command|Working Agreement: diga o que mudou e o que já estava no lugar, e recomende o próximo comando)/);
     }
   });
