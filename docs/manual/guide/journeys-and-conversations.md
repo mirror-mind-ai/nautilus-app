@@ -8,6 +8,8 @@ covers:
   - src/domain/readAgainAfterTurn.ts
   - src/domain/appActionLink.ts
   - src/app/JourneyGroundField.tsx
+  - src/app/NewJourneyFields.tsx
+  - src-tauri/src/journey_workspace.rs
   - src/app/JourneyLanguageField.tsx
   - src/app/journeySidebarPresentation.ts
   - mirror-host/host.mjs
@@ -75,24 +77,30 @@ A Mirror created before this keeps its Journeys as they were and gains no My Mir
 
 In the Journeys tab of the sidebar, press **+ New Journey**, above the tree. The same form opens from **Create Journey…** in
 the Journeys tab's menu (right-click the tab), and from **Create a Journey** while you have none. The form, **Create Journey**,
-covers the window until you confirm or cancel it. It asks for:
+covers the window until you create the Journey or cancel. It asks for two things:
 
-- **Name**: what the Journey is called. Typing it suggests the slug, until you change the slug yourself.
-- **Slug**: the Journey's id in Mirror, from three to eighty lowercase letters, digits and hyphens, starting and ending with a
-  letter or a digit. Its Conversations, memories and tasks are kept under it, so it cannot be changed afterwards.
+- **Name**: what the Journey is called.
 - **Description**: what the Journey is, in at least 20 characters.
+
+The rest comes already chosen, under **More options**, closed until you open it:
+
+- **Slug**: the Journey's id in Mirror, proposed from the name until you change it yourself; from three to eighty lowercase
+  letters, digits and hyphens, starting and ending with a letter or a digit. Its Conversations, memories and tasks are kept under
+  it, so it cannot be changed afterwards. When the slug does not fit, **More options** opens to show it.
 - **Language**: the language of its starting files and of the app's sections of its briefing, and the one the agent is told to
   work in. It starts as the language for new Journeys, from Settings, You.
 - **Parent**: **Root**, or the Journey it goes under. Opened from the Journeys tab, it starts as the selected Journey, except My
   Mirror, which is never proposed.
 - **Folder**: **Create a folder for me**, which shows where the folder will be, or **Use an existing folder**, with **Choose…**.
+  The folder the app makes is inside the parent's folder; for a root Journey, inside the folder your other root Journeys share,
+  or else `~/Mirror Journeys/<mirror>/<slug>`, where `<mirror>` is the name of your Mirror's folder.
 
 When the agent suggests a name, a slug and a description, it also writes a link, **Create this Journey**, in its answer.
 Pressing it opens this form with those three fields filled in, so nothing has to be copied from the conversation; nothing is
-made until you press **Confirm**.
+made until you press **Create Journey**.
 
-**Confirm** creates it. The app selects the new Journey and says "Setting up the Journey…" while it makes the folder and writes
-the Journey's working agreement, and then offers **Start and set up**.
+**Create Journey** creates it. The app selects the new Journey and says "Setting up the Journey…" while it makes the folder and
+writes the Journey's working agreement, and then offers **Start and set up**.
 
 ## In Activity, a Journey shows "turn ended", but I was working in a Conversation. Which one finished?
 

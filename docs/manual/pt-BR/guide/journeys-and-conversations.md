@@ -1,5 +1,5 @@
 ---
-source: 053b0b23c374b96cda4e7327bc46de414004d2fea5219a355157aec08000c93c
+source: 243c82c9ed7f3eba1a6411f09d2b1e2f89afee26a38a8fdfdcf06c3675de0e3e
 ---
 
 [English](../../guide/journeys-and-conversations.md) · Português
@@ -34,18 +34,21 @@ Um Mirror criado antes disso mantém as Journeys como estavam e não ganha o Meu
 
 ## Como eu crio uma Journey, e o que o formulário pede?
 
-Na aba Journeys da barra lateral, aperte **+ New Journey**, acima da árvore. O mesmo formulário abre por **Create Journey…** no menu da aba Journeys (clique com o botão direito na aba) e por **Create a Journey** enquanto você não tem nenhuma. O formulário, **Create Journey**, cobre a janela até você confirmar ou cancelar. Ele pede:
+Na aba Journeys da barra lateral, aperte **+ New Journey**, acima da árvore. O mesmo formulário abre por **Create Journey…** no menu da aba Journeys (clique com o botão direito na aba) e por **Create a Journey** enquanto você não tem nenhuma. O formulário, **Create Journey**, cobre a janela até você criar a Journey ou cancelar. Ele pede duas coisas:
 
-- **Name**: como a Journey se chama. Ao digitar, ele sugere o slug, até você mudar o slug por conta própria.
-- **Slug**: o id da Journey no Mirror, de três a oitenta letras minúsculas, dígitos e hifens, começando e terminando com letra ou dígito. As conversas, memórias e tarefas dela ficam guardadas sob ele, então ele não pode ser mudado depois.
+- **Name**: como a Journey se chama.
 - **Description**: o que a Journey é, em pelo menos 20 caracteres.
+
+O resto já vem escolhido, em **More options**, fechado até você abrir:
+
+- **Slug**: o id da Journey no Mirror, proposto a partir do nome até você mudá-lo por conta própria; de três a oitenta letras minúsculas, dígitos e hifens, começando e terminando com letra ou dígito. As conversas, memórias e tarefas dela ficam guardadas sob ele, então ele não pode ser mudado depois. Quando o slug não serve, **More options** abre para mostrá-lo.
 - **Language**: o idioma dos arquivos iniciais e das seções do briefing que o app escreve, e aquele em que o agente é orientado a trabalhar. Começa como o idioma das Journeys novas, de Settings, You.
 - **Parent**: **Root**, ou a Journey sob a qual ela fica. Aberto pela aba Journeys, começa como a Journey selecionada, exceto o Meu Mirror, que nunca é proposto.
-- **Folder**: **Create a folder for me**, que mostra onde a pasta vai ficar, ou **Use an existing folder**, com **Choose…**.
+- **Folder**: **Create a folder for me**, que mostra onde a pasta vai ficar, ou **Use an existing folder**, com **Choose…**. A pasta que o app cria fica dentro da pasta da Journey mãe; para uma Journey na raiz, dentro da pasta que as suas outras Journeys da raiz compartilham, ou então em `~/Mirror Journeys/<mirror>/<slug>`, onde `<mirror>` é o nome da pasta do seu Mirror.
 
-Quando o agente sugere um nome, um slug e uma descrição, ele também escreve na resposta um link, **Criar esta Journey**. Ao apertá-lo, este formulário abre com esses três campos já preenchidos, e nada precisa ser copiado da conversa; nada é criado até você apertar **Confirm**.
+Quando o agente sugere um nome, um slug e uma descrição, ele também escreve na resposta um link, **Criar esta Journey**. Ao apertá-lo, este formulário abre com esses três campos já preenchidos, e nada precisa ser copiado da conversa; nada é criado até você apertar **Create Journey**.
 
-**Confirm** cria a Journey. O app seleciona a Journey nova e diz "Setting up the Journey…" enquanto cria a pasta e grava o working agreement dela, e então oferece **Start and set up**.
+**Create Journey** cria a Journey. O app seleciona a Journey nova e diz "Setting up the Journey…" enquanto cria a pasta e grava o working agreement dela, e então oferece **Start and set up**.
 
 ## No Activity, uma Journey mostra "turn ended", mas eu estava trabalhando numa conversa. Qual delas terminou?
 

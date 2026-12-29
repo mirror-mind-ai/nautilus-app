@@ -895,7 +895,22 @@ textarea {
   font-size: 1.1rem;
 }
 
+/* CR440: what the New Journey form brings already chosen, closed until opened. */
+.journey-admin-more-fields {
+  display: grid;
+  gap: 11px;
+  margin-top: 11px;
+}
+
+.journey-admin-more > summary {
+  cursor: pointer;
+  color: #a9bdc2;
+  font-size: 0.78rem;
+  font-weight: 620;
+}
+
 .journey-admin-dialog > label,
+.journey-admin-more label,
 .journey-admin-dialog .settings-grid label {
   display: grid;
   gap: 5px;
