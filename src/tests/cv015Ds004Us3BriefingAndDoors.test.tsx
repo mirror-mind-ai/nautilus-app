@@ -114,7 +114,7 @@ describe("one form creates and edits a persona", () => {
   it("lets the id be typed when creating, with the image waiting for the persona to exist", () => {
     expect(create).not.toMatch(/<label>Id<input readOnly/);
     expect(create).toContain("Cannot be changed once the persona is created.");
-    expect(create).toContain("An image can be chosen once the persona is created.");
+    expect(create).toContain("An image can be chosen later, from the persona&#x27;s Edit….");
     expect(create).toContain(">Create persona<");
     expect(edit).toContain("Delete persona…");
   });

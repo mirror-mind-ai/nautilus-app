@@ -1,5 +1,5 @@
 ---
-source: f2dfc56561746766864bedb7055ee8f63ee8b20885e001195b33049084b49b5e
+source: 331a2b7a0aa24c2210c1b694bf4d7d7a8e38bf8461f0d8c7f3945c807edff78a
 ---
 
 [English](../../guide/personas.md) · Português
@@ -97,7 +97,7 @@ Aperte **＋ New persona** na aba Personas da barra lateral. O formulário, **Ne
 - **Prompt**: o que a persona ouve toda vez que fala. É o único campo que não pode ficar vazio.
 - **Routing keywords**: palavras que levam o Mirror até a persona, separadas por vírgulas ou linhas, cada uma com no máximo 80 caracteres. Pode ficar vazio.
 
-**Create persona** a cria. Ela entra na lista na hora e abre no formulário de edição, onde a imagem pode ser escolhida: a imagem não é pedida no começo. Uma persona criada com o agente numa conversa, ou com o comando `mirror`, aparece na lista depois que o turno termina, sem formulário nenhum.
+**Create persona** a cria. O formulário fecha e a persona nova entra na lista já selecionada, como um clique na linha dela a selecionaria. A imagem não é pedida no começo: escolha-a depois, pelo **Edit…** da persona. Uma persona criada com o agente numa conversa, ou com o comando `mirror`, aparece na lista depois que o turno termina, sem formulário nenhum.
 
 ## Onde mudo o prompt, o nome ou a mesa de uma persona?
 

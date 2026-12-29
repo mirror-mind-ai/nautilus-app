@@ -138,7 +138,7 @@ describe("CR222: the screen for a new persona", () => {
     expect(html).toContain("<h2>New persona</h2>");
     for (const label of ["Name", "Id", "Description", "Prompt", "Routing keywords"]) expect(html).toContain(`${label}<`);
     expect(html).toContain("Cannot be changed once the persona is created.");
-    expect(html).toContain("An image can be chosen once the persona is created.");
+    expect(html).toContain("An image can be chosen later, from the persona&#x27;s Edit….");
   });
 
   it("creates only a complete persona, and Cancel creates nothing", () => {
@@ -308,10 +308,10 @@ describe("CR222 and CR223: native commands", () => {
 });
 
 describe("CR222 and CR223: the app", () => {
-  it("opens the new persona's screen from ＋, and its edit screen once created", () => {
+  it("opens the new persona's screen from ＋, and selects the persona once created (CR440)", () => {
     expect(appSource).toContain("onCreatePersona={() => setCreatingPersona(true)}");
     expect(appSource).toContain("<NewPersonaScreen");
-    expect(appSource).toMatch(/onCreated=\{\(created\) => \{[^}]*setCreatingPersona\(false\);[^}]*setOpenPersonaId\(created\.id\);/s);
+    expect(appSource).toMatch(/onCreated=\{\(created\) => \{[^}]*setCreatingPersona\(false\);[^]*?selectPersonaConversation\(created\.id\);/s);
     expect(appSource).toContain("personaListAfterCreate(current.personas, created)");
   });
 

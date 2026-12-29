@@ -11248,12 +11248,12 @@ export function App({ model }: AppProps) {
       {creatingPersona ? (
         <NewPersonaScreen
           onClose={() => setCreatingPersona(false)}
-          // CR222: listed and named at once, then opened as an edit, so an image can be chosen.
+          // CR222: listed and named at once. CR440: then selected, as its row would select it; the image waits for its Edit….
           onCreated={(created) => {
             setCreatingPersona(false);
-            setOpenPersonaId(created.id);
             setPersonaNames((current) => namesAfterSave(current, created));
             setPersonaListReading((current) => ({ ...current, personas: personaListAfterCreate(current.personas, created) }));
+            selectPersonaConversation(created.id);
           }}
         />
       ) : null}

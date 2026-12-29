@@ -232,8 +232,8 @@ persona or cancel it. It asks for:
 - **Routing keywords**: words that point the Mirror to the persona, separated by commas or lines, each at most 80 characters.
   It may be left empty.
 
-**Create persona** makes it. It is listed at once and opens in the edit form, where its image can be chosen: an image is not
-asked for at the start. A persona made with the agent in a Conversation, or with the `mirror` command, shows in the list after
+**Create persona** makes it. The form closes and the new persona is listed and selected at once, as a click on its row would
+select it. An image is not asked for at the start: choose it later from the persona's **Edit…**. A persona made with the agent in a Conversation, or with the `mirror` command, shows in the list after
 the turn ends, with no form at all.
 
 ## Where do I change a persona's prompt, name or desk?
