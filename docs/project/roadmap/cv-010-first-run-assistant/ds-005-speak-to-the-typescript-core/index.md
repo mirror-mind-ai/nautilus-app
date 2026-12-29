@@ -4223,3 +4223,26 @@ New in `mirror-mind/desktop`, per the Core's answer: `namedPersona` beside `pers
 `previewPersonaRename` and `renamePersona` with the field `newPersona` and the refusals `invalid_persona_id`, `invalid_name`,
 `persona_id_unchanged`, `persona_exists`, `persona_id_in_use`, `persona_changed` and `backup_failed` (CR248), which the app
 does not call yet (RS045 Turn 6).
+
+
+### The Pin on `mirror-mind@0.45.0-next.4` (2026-12-29, RS034)
+
+The Core's answer to RS034's request C14 (`docs/project/refinement/rs034-new-user-onboarding-improvements/core-request-c14.md`:
+a new Mirror that starts in My Mirror, with the Mirror Guide, and a language for `createHome`) is released as the preview
+`v0.45.0-next.4`, commit `29cb277bc70bedde3ea0c4d3210f00749ef505a8` (the merge of the Core's PR #90), published under npm's
+`next` dist-tag; `stable` and `latest` stay `0.44.2`. The pin names that release and commit and carries the tarball npm
+serves, `vendor/mirror-host/mirror-mind-0.45.0-next.4.tgz` (sha256 `7f4c3857...`, the registry's sha512 `WK9aeIjh...`,
+equal to the integrity the registry reports, both checked here against the downloaded tarball). It follows
+`0.45.0-next.3`, whose tarball is removed. Node stays `v24.22.2`, `yaml` stays `2.9.0`, `desktopApiVersion` stays 1, and there
+is no migration. It is pinned on the branch of RS034's Turn 4 by the Navigator's word, and reaches `main` only with that
+turn's merge.
+
+New in `mirror-mind/desktop`, per the Core's answer: `createHome` takes an optional `language` (`en` or `pt-BR`; any other
+text seeds English; a value that is not text is refused as `invalid_language`) and answers the language seeded; a Journey
+template can name its `default_persona`. A home made from now on holds `my-mirror` and `mirror-guide`, not `personal-growth`;
+homes made before are unchanged. Arrived with it from another contributor's PR #88, not called by the app yet: two counts in
+`previewJourneyDeletion` and `readJourneyDeletionCopies`.
+
+The fixture of `cv010AdoptHome.test.mjs` opens its Conversation in `my-mirror`, since a home it creates no longer holds
+`personal-growth`.
+

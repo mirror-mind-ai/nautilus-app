@@ -24,13 +24,13 @@
   },
   "core": {
     "package": "mirror-mind",
-    "version": "0.45.0-next.3",
+    "version": "0.45.0-next.4",
     "repository": "https://github.com/mirror-mind-ai/mirror",
-    "release": "v0.45.0-next.3",
-    "commit": "18a1fdc4d3880fa43edac197fe72d0397463dcbe",
-    "tarball": "vendor/mirror-host/mirror-mind-0.45.0-next.3.tgz",
-    "sha256": "13d7b64f58d493b47282fef0f0541ad8905ab3614c29973ce3b9c3a86cc63504",
-    "integrity": "sha512-JJrhzhzf2R39RyAnfmJYuwqHr4nWqi3jryWf3gw2u1IgMehPOPJbx10MEIKHrsOHYiQwsmDOJIFjrJFheE+DVw==",
+    "release": "v0.45.0-next.4",
+    "commit": "29cb277bc70bedde3ea0c4d3210f00749ef505a8",
+    "tarball": "vendor/mirror-host/mirror-mind-0.45.0-next.4.tgz",
+    "sha256": "7f4c38571326b5fafdd4dae3b33860227525c77fef166cb1fc045ab2c033fd91",
+    "integrity": "sha512-WK9aeIjhsc2IcNTjs/dZiUbOUJaLscbNH5zLewzm6HUx89ntr60cjoPfHWfK0u33IgDsx+lNK2/TxlX5ZfcXaA==",
     "desktopApiVersion": 1,
     "dependencies": {
       "yaml": {

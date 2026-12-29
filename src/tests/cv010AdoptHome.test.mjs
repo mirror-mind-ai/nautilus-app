@@ -104,7 +104,7 @@ async function homeAt016(name = "alisson-vale", parent = realpathSync(mkdtempSyn
   const made = join(realpathSync(mkdtempSync(join(tmpdir(), "mirror-adopt-made-"))), name);
   const created = await host.call("createMarkedHome", { request: { homePath: made, userName: "ana" } });
   expect(created.ok).toBe(true);
-  expect((await host.call("ensureConversation", { dbPath: created.result.dbPath, request: { sessionId: "s1", journeyId: "personal-growth", title: "Antiga", interface: "mirror-desktop-ts" } })).ok).toBe(true);
+  expect((await host.call("ensureConversation", { dbPath: created.result.dbPath, request: { sessionId: "s1", journeyId: "my-mirror", title: "Antiga", interface: "mirror-desktop-ts" } })).ok).toBe(true);
   await host.stop();
   rmSync(join(made, ".mirror-desktop"), { recursive: true });
   const homePath = join(parent, name);
