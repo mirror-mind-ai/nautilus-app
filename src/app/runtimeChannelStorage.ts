@@ -137,8 +137,9 @@ export async function adoptMirrorHome(homePath: string, expectedPending: string[
 }
 
 /** CV-010.DS-005 slice 3a: create a 0.3 home for `userName` in `folder` (or `~/Mirror Homes`) and bind it. */
-export async function createMirrorHome(userName: string, folder?: string): Promise<RuntimeChannelDiagnostic> {
-  return parseRuntimeChannelDiagnostic(await invoke<unknown>("create_mirror_home", { userName, folder: folder ?? null }));
+/** RS034 CR404: `language` is the one the Core seeds the home in (`en` or `pt-BR`; any other seeds English). */
+export async function createMirrorHome(userName: string, folder?: string, language?: string): Promise<RuntimeChannelDiagnostic> {
+  return parseRuntimeChannelDiagnostic(await invoke<unknown>("create_mirror_home", { userName, folder: folder ?? null, language: language ?? null }));
 }
 
 export type PiInstallProgress = { phase: "download" | "unpack" | "check"; done: number; total: number };

@@ -44,6 +44,8 @@ type Props = {
   openingStep?: JourneyOpeningStep;
   /** CV-015.DS-006: a persona's place has a conversation of its own and is not a Journey, so it is not called one. */
   subject?: "journey" | "persona";
+  /** RS034 CR404: My Mirror's first screen, one button; `onPress` is absent while starting is not available. */
+  firstStart?: { label: string; onPress?: () => void };
 };
 
 /**
@@ -89,6 +91,7 @@ export function JourneyThreadState({
   setup,
   openingStep = "conversation",
   subject = "journey",
+  firstStart,
 }: Props) {
   const persona = subject === "persona";
   if (state.kind === "loading") {
@@ -131,6 +134,17 @@ export function JourneyThreadState({
         <h2>{provisioningPhaseLabel(startingPhase)}</h2>
         <p>Preparing one dedicated native pair for {persona ? "this persona's conversation" : "this Journey"}. No model is being invoked.</p>
         <div className="journey-thread-progress" aria-hidden="true"><span /></div>
+      </section>
+    );
+  }
+  // RS034 CR404: the person who has just arrived sees the Journey's name and one thing to do.
+  if (firstStart) {
+    return (
+      <section className="journey-thread-state journey-first-start" role="status">
+        <h2>{journeyName}</h2>
+        {error ? <p className="journey-thread-error">Start did not complete: {error}</p> : null}
+        <button type="button" className="journey-thread-start" disabled={!firstStart.onPress} onClick={firstStart.onPress}>{firstStart.label}</button>
+        {startUnavailableReason ? <p className="journey-thread-unavailable" role="status">{startUnavailableReason}</p> : null}
       </section>
     );
   }

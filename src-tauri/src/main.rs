@@ -2438,7 +2438,7 @@ fn bind_mirror_home(app: AppHandle, home_path: String) -> Result<RuntimeChannelD
 /// creates it marked, in `folder` or in `~/Mirror Homes`, which is made if it is missing; then it is
 /// bound exactly as a chosen home is.
 #[tauri::command(async)]
-fn create_mirror_home(app: AppHandle, user_name: String, folder: Option<String>) -> Result<RuntimeChannelDiagnostic, String> {
+fn create_mirror_home(app: AppHandle, user_name: String, folder: Option<String>, language: Option<String>) -> Result<RuntimeChannelDiagnostic, String> {
     let _serialized = crate::native_command_serialization::acquire();
     let app_data_root = validated_app_data_root(&app)?;
     let user_home = app.path().home_dir().map_err(|error| error.to_string())?;
@@ -2458,7 +2458,7 @@ fn create_mirror_home(app: AppHandle, user_name: String, folder: Option<String>)
     if let Some(refusal) = home_switch_refusal(current.as_deref(), None, desktop_is_busy(&app)) {
         return Err(refusal.to_string());
     }
-    mirror_host_bridge::create_home(&app, &home_path, &user_name)
+    mirror_host_bridge::create_home(&app, &home_path, &user_name, language.as_deref())
         .map_err(|error| mirror_host_bridge::describe_home_creation(error, &home_path))?;
     bind_marked_home(&app, &app_data_root, &home_path)
 }

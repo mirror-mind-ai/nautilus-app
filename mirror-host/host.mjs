@@ -222,12 +222,17 @@ export function createMarkedHome(desktop, request) {
 
   const staging = join(parent, `.${basename(homePath)}.marking-${randomBytes(6).toString("hex")}`);
   try {
-    const created = desktop.createHome({ homePath: staging, userName: request.userName });
+    // RS034 CR404: the language the Core seeds the home in, passed only when the app names one.
+    const created = desktop.createHome({
+      homePath: staging,
+      userName: request.userName,
+      ...(Object.prototype.hasOwnProperty.call(request, "language") ? { language: request.language } : {}),
+    });
     const homeId = writeMarker(created.homePath);
     // The last check; the race left between it and the rename is the one the core's own accepts.
     if (occupied(homePath)) throw new HomeCreationRefusedError("home_exists", `${homePath} already exists`);
     renameSync(staging, homePath);
-    return { homePath, dbPath: join(homePath, "memory.db"), homeId, seeded: created.seeded };
+    return { homePath, dbPath: join(homePath, "memory.db"), homeId, seeded: created.seeded, language: created.language };
   } catch (error) {
     rmSync(staging, { recursive: true, force: true });
     throw error;

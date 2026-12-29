@@ -3,6 +3,10 @@ covers:
   - docs/product/app-principles.md
   - docs/project/roadmap/cv-008-conversation-spaces/index.md
   - src/app/ActiveJourneyHeading.tsx
+  - src/app/JourneyThreadState.tsx
+  - src/domain/myMirrorStart.ts
+  - mirror-host/host.mjs
+  - docs/project/refinement/rs034-new-user-onboarding-improvements/core-request-c14.md
   - src/app/JourneyAgentStatusIndicator.tsx
   - src/app/JourneyActivityList.tsx
   - src/app/FocusedConversationSidebar.tsx
@@ -34,6 +38,24 @@ A historical Conversation that the app lists is not executable just because it i
 by an explicit step that the app checks.
 
 The three altitudes, operational, tactical and strategic, are three views of the same Journey, not three Journeys.
+
+## What does a new Mirror start with?
+
+With one Journey, **My Mirror** (**Meu Mirror** in a Mirror created in Brazilian Portuguese). It is the place to ask the Mirror
+about the Mirror: what a Journey is, how to make your first Journey of your own, and how to set up or change what your Mirror
+holds, on the first day and on any day after.
+
+Nautilus asks the Mirror Core to create the Mirror in the language for new Journeys, which follows the system's language until
+you choose one in Settings, You. The Core has texts of its own in English and Brazilian Portuguese; any other language gets the
+English ones.
+
+The first time you open My Mirror it shows one button, **How do I Start** (**Como eu começo** in Brazilian Portuguese). Pressing
+it starts the Journey's Conversation and sends a short message at once: the other start buttons place their message for you to
+read, change and send, and this one does not, because it is the first thing a person who has just arrived does. The answer
+says what the Mirror is and how it can help you, offers to answer your questions and to guide you through the app, and ends by
+suggesting your first step, making a first Journey. My Mirror has no folder and is not set up: its Conversation needs neither.
+
+A Mirror created before this keeps its Journeys as they were and gains no My Mirror.
 
 ## In Activity, a Journey shows "turn ended", but I was working in a Conversation. Which one finished?
 

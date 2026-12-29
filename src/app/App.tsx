@@ -230,6 +230,7 @@ import { JourneyProjectionLoadingState } from "./JourneyProjectionLoadingState";
 import { JourneyThreadState, runtimeReadFailure, type JourneyOpeningStep, type JourneyThreadDisplayState } from "./JourneyThreadState";
 import { JourneyArrivalSurface } from "./JourneyArrivalSurface";
 import { journeySetupOffer, levelCardVisible, openingLineVisible, placeOpeningOver, withoutJourney } from "./journeySetupOffer";
+import { howDoIStartLabel, howDoIStartMessage, isMyMirror } from "../domain/myMirrorStart";
 import { JourneyLevelCard } from "./JourneyLevelCard";
 import { OpeningMessageLine } from "./OpeningMessageLine";
 import { checkBriefing } from "../domain/journeyBriefingCheck";
@@ -1659,6 +1660,8 @@ export function App({ model }: AppProps) {
    */
   /** CV-017.DS-004.US-2: the Journey whose composer holds the message the app placed; in memory only. */
   const [openingPlacement, setOpeningPlacement] = useState<{ journeyId: string } | undefined>(undefined);
+  // RS034 CR404: How do I Start's message, placed and waiting for its conversation to be ready to send it.
+  const [firstSend, setFirstSend] = useState<{ journeyId: string; content: string } | undefined>(undefined);
   /** CV-015.DS-002.US-1: what has been read of each persona's desk; in memory only, nothing is kept on the device. */
   const [personaDesks, setPersonaDesks] = useState<Record<string, PersonaDeskRead>>({});
   const [personaDeskNonce, setPersonaDeskNonce] = useState(0);
@@ -2220,6 +2223,8 @@ export function App({ model }: AppProps) {
       cancelled = true;
     };
   }, [runtimeBindingReady]);
+  // RS034 CR404: My Mirror is offered How do I Start, and neither the setup nor its folder.
+  const myMirrorFirstStart = !selectedPersonaId && isMyMirror(selectedJourney);
   const setupOffer = selectedPersonaId ? "plain" : journeySetupOffer({
     read: levelBriefingStatus,
     check: levelCheck,
@@ -5863,7 +5868,7 @@ export function App({ model }: AppProps) {
     focusComposer();
   }
 
-  async function startSelectedJourney(setUp = false, deskMessage?: string) {
+  async function startSelectedJourney(setUp = false, deskMessage?: string, firstMessage?: string) {
     // CR107: provisioning needs a validated binding and a free native slot for this Journey.
     // It deliberately does not require the global absence of runs: work in an unrelated
     // Journey is not a conflict, and treating it as one excluded most Journeys from the app.
@@ -5905,6 +5910,12 @@ export function App({ model }: AppProps) {
         showConversation();
         focusComposer();
       }
+      // RS034 CR404: My Mirror's message is placed the same way, and sent once the conversation is ready.
+      if (firstMessage !== undefined && placeOpeningOver(draftRef.current)) {
+        setJourneyComposerDraft(ownerJourneyId, firstMessage);
+        setFirstSend({ journeyId: ownerJourneyId, content: firstMessage });
+        showConversation();
+      }
     } catch (error) {
       if (selectedJourneyRef.current === ownerJourneyId) {
         setJourneyStartError(error instanceof Error ? error.message : String(error));
@@ -5914,6 +5925,27 @@ export function App({ model }: AppProps) {
       setJourneyStartPhase(undefined);
     }
   }
+
+  // RS034 CR404: My Mirror starts as Start without setting up does, with no folder and no briefing written,
+  // and its message is the one start message that is sent.
+  async function startMyMirror() {
+    const language = keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault;
+    await startSelectedJourney(false, undefined, howDoIStartMessage(language));
+  }
+
+  // RS034 CR404: How do I Start sends its message when the conversation can take it, once. A message the
+  // person changed or emptied before then, or a Journey left meanwhile, is not sent.
+  useEffect(() => {
+    const pending = firstSend;
+    if (!pending || journeyThreadState.kind !== "ready") return;
+    if (selectedJourney !== pending.journeyId || draftRef.current.trim() !== pending.content.trim()) {
+      setFirstSend(undefined);
+      return;
+    }
+    if (selectedInvocationAdmissionBlocked || runStartReservationRef.current) return;
+    setFirstSend(undefined);
+    void generatePacket("live");
+  }, [firstSend, journeyThreadState, selectedJourney, conversation, selectedInvocationAdmissionBlocked]);
 
   function beginSyncAttempt(journeyId: string) {
     setSyncLedgers((current) => ({ ...current, [journeyId]: beginSynchronizationAttempt(current[journeyId]) }));
@@ -8175,7 +8207,8 @@ export function App({ model }: AppProps) {
     // CR190: the name as typed waits for the new home, which claims it after the reload below.
     rememberOnboardingName(window.localStorage, userName, typedName ?? "");
     try {
-      await createMirrorHome(userName, folder);
+      // RS034 CR404: the Core names the home's first Journey, My Mirror, in the language for new Journeys.
+      await createMirrorHome(userName, folder, newJourneyDefault.code);
       reloadForBoundHome();
     } catch (error) {
       forgetOnboardingName(window.localStorage);
@@ -10180,7 +10213,13 @@ export function App({ model }: AppProps) {
             error={journeyStartError}
             onStart={journeyThreadState.kind === "absent" && journeyStart.canStart ? () => void startSelectedJourney() : undefined}
             startUnavailableReason={journeyThreadState.kind === "absent" ? journeyStart.unavailableReason : undefined}
-            setup={journeyThreadState.kind === "absent" && setupOffer !== "plain"
+            firstStart={myMirrorFirstStart && journeyThreadState.kind === "absent"
+              ? {
+                label: howDoIStartLabel(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
+                onPress: journeyStart.canStart ? () => void startMyMirror() : undefined,
+              }
+              : undefined}
+            setup={!myMirrorFirstStart && journeyThreadState.kind === "absent" && setupOffer !== "plain"
               ? {
                 offer: setupOffer,
                 folder: workingFolder?.action.label,
@@ -10237,7 +10276,8 @@ export function App({ model }: AppProps) {
                 loadedHistoricalSegmentCount={loadedHistoricalSegmentCount}
               />
             ) : null}
-            {messages.length === 0 && journeyThreadState.kind === "ready" && levelCardVisible(levelCheck, selectedLevel) ? (
+            {/* RS034 CR404: My Mirror is not set up, so it is never asked to be. */}
+            {messages.length === 0 && journeyThreadState.kind === "ready" && !myMirrorFirstStart && levelCardVisible(levelCheck, selectedLevel) ? (
               <JourneyLevelCard
                 level={selectedLevel}
                 folder={workingFolder?.action.label}

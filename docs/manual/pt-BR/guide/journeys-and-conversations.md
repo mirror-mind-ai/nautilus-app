@@ -1,5 +1,5 @@
 ---
-source: c0b2ef1e9583607b9d0314034c80e341bc699e2dd452bd9cd3d47bba6394e066
+source: ec743e0bd624074ce48c568a89584cd41818a5218a0bbb5245829b77036390a9
 ---
 
 [English](../../guide/journeys-and-conversations.md) · Português
@@ -17,6 +17,16 @@ Toda Journey tem também o seu próprio Field, o Journey Field (veja [O Journey 
 Uma conversa antiga que o app lista não é executável só por estar listada. Ela volta a rodar apenas quando você a retoma, por um passo explícito que o app confere.
 
 As três altitudes, operational, tactical e strategic, são três vistas da mesma Journey, e não três Journeys.
+
+## Com o que um Mirror novo começa?
+
+Com uma Journey, **Meu Mirror** (**My Mirror** num Mirror criado em inglês). É o lugar para perguntar ao Mirror sobre o Mirror: o que é uma Journey, como criar a sua primeira Journey e como configurar ou mudar o que o seu Mirror guarda, no primeiro dia e em qualquer dia depois.
+
+O Nautilus pede ao Mirror Core que crie o Mirror no idioma das Journeys novas, que segue o idioma do sistema até você escolher um em Settings, You. O Core tem textos próprios em inglês e em português do Brasil; qualquer outro idioma recebe os em inglês.
+
+Na primeira vez que você abre o Meu Mirror, ele mostra um único botão, **Como eu começo** (**How do I Start** em inglês). Ao apertá-lo, a conversa da Journey começa e uma mensagem curta é enviada na hora: os outros botões de início colocam a mensagem deles para você ler, mudar e enviar, e este não, porque é a primeira coisa que faz quem acabou de chegar. A resposta diz o que é o Mirror e como ele pode ajudar você, se oferece para tirar as suas dúvidas e guiar você pelo app, e termina sugerindo o seu primeiro passo, criar uma primeira Journey. O Meu Mirror não tem pasta e não é configurado: a conversa dele não precisa de nenhum dos dois.
+
+Um Mirror criado antes disso mantém as Journeys como estavam e não ganha o Meu Mirror.
 
 ## No Activity, uma Journey mostra "turn ended", mas eu estava trabalhando numa conversa. Qual delas terminou?
 
