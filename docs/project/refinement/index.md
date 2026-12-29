@@ -363,7 +363,7 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR403](rs035-chat-experience-improvements/cr403-open-another-conversation-of-the-same-journey-as-an-arrival.md) | RS035 | Open Another Conversation of the Same Journey as an Arrival | done | Navigator | merge `9d1b5b80` (code `051ec8d7`) |
 | — | [CR404](rs034-new-user-onboarding-improvements/cr404-change-the-journey-a-new-mirror-starts-with.md) | RS034 | Change the Journey a New Mirror Starts With | done (7062a5f9) | Navigator | Core part in next.4; app part merged, not released |
 | — | [CR405](rs034-new-user-onboarding-improvements/cr405-improve-how-a-journey-is-set-up.md) | RS034 | Improve How a Journey Is Set Up | captured | Navigator | none yet |
-| — | [CR406](rs034-new-user-onboarding-improvements/cr406-draw-a-first-canvas-in-a-journey-just-created.md) | RS034 | Draw a First Canvas in a Journey Just Created | captured | Navigator | none yet |
+| — | [CR406](rs034-new-user-onboarding-improvements/cr406-draw-a-first-canvas-in-a-journey-just-created.md) | RS034 | Draw a First Canvas in a Journey Just Created | dismissed | Navigator | incorporated into CR405 on 2026-12-28 |
 | — | [CR407](rs042-credit-and-usage-indicators/cr407-say-out-of-credit-when-it-is-out-of-credit.md) | RS042 | Say "Out of Credit" When It Is Out of Credit | captured | Navigator | none yet |
 | — | [CR408](rs042-credit-and-usage-indicators/cr408-show-what-is-left-of-the-openrouter-key.md) | RS042 | Show What Is Left of the OpenRouter Key | captured | Navigator | none yet |
 | — | [CR409](rs042-credit-and-usage-indicators/cr409-show-the-deepseek-balance.md) | RS042 | Show the DeepSeek Balance | captured | Navigator | none yet |
