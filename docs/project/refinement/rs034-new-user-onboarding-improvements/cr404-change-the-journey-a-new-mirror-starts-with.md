@@ -2,7 +2,7 @@
 
 # CR404: Change the Journey a New Mirror Starts With
 
-**Status:** planned 2026-12-28; the Core's part is delivered in `mirror-mind@0.45.0-next.4` (2026-12-29, see [core-request-c14.md](core-request-c14.md)); the app's part (RS034 Turn 4) is not built
+**Status:** built 2026-12-29 on the branch `rs034-turn-4` (commit `1ad51cee`, after the pin `6702047c`), awaiting the Navigator's validation; not merged
 **Difficulty (estimated):** medium to large: a change in the Core (the template, the language, the default persona) and the first screen of that Journey in the app; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** the Core's part as C14 (drafted 2026-12-28, not sent); the app's part in RS034 Turn 4, after the Core's preview reaches the app through a dev pin
@@ -47,6 +47,25 @@ A person who creates a Mirror opens the app on My Mirror, in their language, and
 - **The folder.** **How do I Start** does underneath what **Start and set up** does (folder, briefing, Working Agreement), with the Guide's prompt as its message.
 - **Sent at once.** The prompt is sent when the button is pressed, as the other start buttons do. How those buttons behave is still to be read in the code before building.
 - **The label is translated,** like its prompt: **How do I Start** in English, its Brazilian Portuguese pair by the system language. This departs from the CV-017 rule that kept the start buttons' labels in English, for this button only: it is the one control on the first screen of a person who has just arrived.
+
+## Decided on 2026-12-29 (the Navigator), Replacing Part of 2026-12-28
+
+Reading the code before building showed that **Start and set up** only places its message, and sends nothing, so the decision to send "as the other start buttons do" rested on a wrong fact. The Navigator decided again:
+
+- **The button sends its message at once,** and it is the only start that does.
+- **My Mirror creates no folder and runs no setup** (no folder, no Working Agreement written to its briefing): its conversation works without them. This replaces "does underneath what Start and set up does".
+- **The first answer** is a short word on what the Mirror is and how it will help the person, an offer to answer their questions and to guide them through the app, and it ends by suggesting the first step, making a first Journey.
+- **The agent recommends the next command at the end of every turn.** The button's message asks for it, and the Mirror Guide's own text in the Core already says "I end each answer with one next step they can take".
+- **Existing Mirrors do not receive My Mirror.**
+
+## As Built (2026-12-29, not seen running)
+
+- The first-run screen passes the language for new Journeys (`newJourneyDefault.code`) through `create_mirror_home` and `host.mjs` to `createHome`; the host answers the language the Core seeded.
+- A new home holds only My Mirror, so the app already opens on it (the first Journey of the registry); nothing was added for that.
+- My Mirror's not-started screen shows its name and **How do I Start** / **Como eu começo** (`src/domain/myMirrorStart.ts`, `JourneyThreadState`'s `firstStart`). The button starts the Journey as **Start without setting up** does, places the message, and an effect sends it once the conversation is ready, only while the composer still holds it unchanged.
+- The card that asks a Journey to be set up is never shown in My Mirror.
+- The language is not written into the app's preferences for My Mirror: the label and the message read the kept language, which is none, and fall back to the language for new Journeys, the one the home was created in. A departure from "keeps it as My Mirror's language", left so because nothing reads it.
+- Manual: `guide/journeys-and-conversations.md` and `guide/settings.md`, with their Portuguese pairs.
 
 ## Verify Before Building
 

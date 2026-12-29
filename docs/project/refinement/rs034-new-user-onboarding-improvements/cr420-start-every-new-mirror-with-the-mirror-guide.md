@@ -2,7 +2,7 @@
 
 # CR420: Start Every New Mirror With the Mirror Guide
 
-**Status:** planned 2026-12-28; the Core's part is delivered in `mirror-mind@0.45.0-next.4` (2026-12-29, see [core-request-c14.md](core-request-c14.md)); the app's part (RS034 Turn 4) is not built
+**Status:** built 2026-12-29 on the branch `rs034-turn-4` (commit `d169cb90`), awaiting the Navigator's validation; not merged
 **Difficulty (estimated):** large: a persona template and its text in the Core, its place in My Mirror, the manual; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** the Core's part as C14, together with CR404 (drafted 2026-12-28, not sent); the app's part in RS034 Turn 4
@@ -36,6 +36,13 @@ A person who creates a Mirror finds a Journey (CR404) and twelve generic persona
 ## The Text
 
 Written in the Core's CR, from the Navigator's Mirror Guide with what is the Navigator's taken out, following the Prompt Engineer's method; the Navigator reads it before the Core's preview. The app checks it against this CR's falsifier and against the app's own words (the names of the tabs, the buttons and Settings), since a guide that names a screen wrongly misleads more than none.
+
+## As Built (2026-12-29, not seen running)
+
+- **How do I Start** fixes `mirror-guide` in My Mirror's own Conversation with the persona choice (`withMirrorGuide`, `src/domain/myMirrorStart.ts`) before the Journey starts, so the message the button sends is already the Guide's. A persona the person already chose there stays.
+- The choice is kept across a restart as every persona choice is (`persona-choices.v1.json`), which the test reads through the same parse; the restart itself was not run.
+- Manual: `guide/personas.md` and its Portuguese pair, "Who answers in My Mirror?".
+- The Guide's text, read in `mirror-mind@0.45.0-next.4`, already ends each answer with one next step and tells the person to use Start and set up after making a Journey.
 
 ## Verify Before Building
 
