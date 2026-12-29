@@ -1,4 +1,4 @@
-[< RS037](index.md)
+[< RS034](index.md)
 
 # CR429: Use a Journey's Own Icon as Its Image in One Step
 
@@ -6,6 +6,7 @@
 **Difficulty (estimated):** small: one button and one native command, beside the persona's of CR425, which it can follow
 **Driver:** Navigator
 **Delivery:** none yet
+**Moved:** from RS037 to RS034 by the Navigator on 2026-12-29, to build with the onboarding setup: the setup message of a Journey and of a persona also asks the agent to tell the person to choose the icon it drew, in the Edit Journey button that CR429 adds.
 **Requested:** by the Navigator on 2026-12-26, deciding CR425 (RS045, Turn 2): the persona gets a button that takes the icon its agent drew at the desk as its image, and a Journey, whose setup message asks the agent for the same icon, has no such button. The two should not differ; this CR is the Journey's side, for later.
 **Manual:** the page that says how a Journey's image is chosen, and its Portuguese pair, in the same commit as the build.
 
