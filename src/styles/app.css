@@ -8225,11 +8225,13 @@ dd {
   opacity: 0.8;
 }
 
-/* CV-017.DS-004.US-1: the notice before Start and set up, and the two actions side by side. */
-.journey-thread-setup-notice {
+/* CV-017.DS-004.US-1: the two actions side by side. CR440: the folder under them, quiet, as a desk's is. */
+.journey-setup-folder {
   margin: 0.75rem auto 0;
   max-width: 28rem;
-  font-size: 0.9rem;
+  font-size: 0.82rem;
+  opacity: 0.72;
+  overflow-wrap: anywhere;
 }
 
 .journey-thread-actions {
@@ -8311,6 +8313,8 @@ dd {
 
 .journey-arrival h2 { margin: 0.5rem 0 0.75rem; }
 .journey-arrival-copy { margin: 0 auto 1.5rem; max-width: 32rem; opacity: 0.72; line-height: 1.55; }
+/* CR440 (finding 5): the question and its one button, centred as the starters were. */
+.journey-setup-invitation { display: grid; justify-items: center; text-align: center; }
 
 .journey-arrival-suggestions {
   display: grid;
@@ -12674,20 +12678,6 @@ body.is-resizing-sidebar .app-shell { transition: none; }
 
 /* CR241: the button that lets the system name the microphones sits under the picker, not stretched. */
 .voice-model-picker .voice-input-allow { justify-self: start; }
-
-/* CV-017.DS-004.US-3: the level card in the empty conversation. Text only, in the muted register. */
-.journey-level-card {
-  align-self: center;
-  justify-self: center;
-  width: min(34rem, calc(100% - 3rem));
-  margin: 1rem auto;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid rgba(127, 127, 127, 0.3);
-  border-radius: 0.75rem;
-}
-
-.journey-level-card h3 { margin: 0 0 0.5rem; }
-.journey-level-card ul { margin: 0 0 0.75rem; padding-left: 1.1rem; line-height: 1.55; font-size: 0.9rem; }
 
 /* CR322: an image fits the panel and keeps its proportions. */
 .journey-documentation-body.content-image img {

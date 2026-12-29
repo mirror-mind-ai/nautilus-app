@@ -1,5 +1,5 @@
 ---
-source: 243c82c9ed7f3eba1a6411f09d2b1e2f89afee26a38a8fdfdcf06c3675de0e3e
+source: 0e3ba051a4d94943c4f0a2370435ec24af001b3a5d268ed562f74054435fff62
 ---
 
 [English](../../guide/journeys-and-conversations.md) · Português
@@ -49,6 +49,10 @@ O resto já vem escolhido, em **More options**, fechado até você abrir:
 Quando o agente sugere um nome, um slug e uma descrição, ele também escreve na resposta um link, **Criar esta Journey**. Ao apertá-lo, este formulário abre com esses três campos já preenchidos, e nada precisa ser copiado da conversa; nada é criado até você apertar **Create Journey**.
 
 **Create Journey** cria a Journey. O app seleciona a Journey nova e diz "Setting up the Journey…" enquanto cria a pasta e grava o working agreement dela, e então oferece **Start and set up**.
+
+Essa primeira tela, **Set up** e o nome da Journey, diz numa frase o que configurar faz: o agente escreve o briefing da Journey e um mapa da pasta dela, para saber para que ela serve e onde está o seu trabalho. Ela oferece **Start and set up** e, ao lado, **Start without setting up**, e mostra a pasta em que o agente vai trabalhar. **Start and set up** abre a conversa com a mensagem de configuração no composer, sob uma linha que diz o que a mensagem é; nada é enviado até você enviar. As frases seguem o idioma da Journey; os botões ficam em inglês.
+
+Enquanto a conversa está vazia e o briefing não está completo, como depois de **Start without setting up**, a tela pergunta o que você quer fazer na Journey e oferece **Set up this Journey**, que coloca a mesma mensagem de configuração, e espera enquanto o composer guarda as suas palavras. Quando o briefing está completo, uma conversa vazia oferece no lugar disso quatro pontos de partida: **Understand where we are**, **Explore the current tension**, **Recognize what wants continuity** e **Think out loud**.
 
 ## No Activity, uma Journey mostra "turn ended", mas eu estava trabalhando numa conversa. Qual delas terminou?
 

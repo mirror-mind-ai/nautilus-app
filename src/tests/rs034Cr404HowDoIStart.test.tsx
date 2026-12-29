@@ -149,7 +149,8 @@ describe("RS034 CR404 the start in App.tsx", () => {
   });
 
   it("never shows My Mirror the card that asks a Journey to be set up", () => {
-    expect(app).toContain("journeyThreadState.kind === \"ready\" && !myMirrorFirstStart && levelCardVisible(levelCheck, selectedLevel)");
+    // CR440: the card became the empty conversation's setup invitation, still never for My Mirror.
+    expect(app).toContain("const journeySetupInvitation = !selectedPersonaId && !myMirrorFirstStart && levelCardVisible(levelCheck, selectedLevel)");
   });
 
   it("starts My Mirror without its setup, so no briefing section is written and no folder is asked for", () => {

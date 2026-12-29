@@ -1,5 +1,6 @@
 import type { JourneyLanguage } from "../domain/journeyLanguages";
 import { conversationStarters } from "../domain/journeyConversationStarters";
+import { JourneySetupInvitation, type JourneySetupInvitationProps } from "./JourneySetupInvitation";
 
 type Props = {
   journeyName: string;
@@ -7,9 +8,19 @@ type Props = {
   language?: JourneyLanguage;
   stage?: string;
   onChoose: (message: string) => void;
+  /** CR440 (finding 5): a Journey whose briefing is incomplete is asked one question instead of the starters. */
+  setUp?: JourneySetupInvitationProps | undefined;
 };
 
-export function JourneyArrivalSurface({ journeyName, stage, language, onChoose }: Props) {
+export function JourneyArrivalSurface({ journeyName, stage, language, onChoose, setUp }: Props) {
+  if (setUp) {
+    return (
+      <section className="journey-arrival" aria-label={`${journeyName} conversation starting point`}>
+        <div className="journey-arrival-status"><span aria-hidden="true" /> Conversation ready · Journey context is active</div>
+        <JourneySetupInvitation journeyName={journeyName} {...setUp} />
+      </section>
+    );
+  }
   return (
     <section className="journey-arrival" aria-label={`${journeyName} conversation starting point`}>
       <div className="journey-arrival-status"><span aria-hidden="true" /> Conversation ready · Journey context is active</div>

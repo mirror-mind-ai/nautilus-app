@@ -39,8 +39,8 @@ describe("CV-017.DS-004.US-2 the line in App.tsx", () => {
 
   it("is marked when the app places a message, over the composer, and cleared with the draft", () => {
     expect(source).toContain("setOpeningPlacement({ journeyId: ownerJourneyId })");
-    expect(source).toContain("<OpeningMessageLine />");
-    expect(source.indexOf("<OpeningMessageLine />")).toBeLessThan(source.indexOf("<div className={`composer-input-wrap"));
+    expect(source).toContain("<OpeningMessageLine subject=");
+    expect(source.indexOf("<OpeningMessageLine subject=")).toBeLessThan(source.indexOf("<div className={`composer-input-wrap"));
     expect(source).toContain("openingLineVisible({");
   });
 

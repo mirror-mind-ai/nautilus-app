@@ -2,7 +2,6 @@
 covers:
   - src/app/JourneyDocumentationBrowser.tsx
   - src/app/OperationalWorkspaceSwitcher.tsx
-  - src/app/JourneyLevelCard.tsx
   - src/domain/fieldFileActions.ts
   - src/domain/journeyViewMemory.ts
   - src-tauri/src/main.rs

@@ -54,7 +54,8 @@ describe("setting a Journey up again", () => {
     expect(again.indexOf("await writeSetupSections(journeyId);")).toBeLessThan(again.indexOf("setJourneyComposerDraft(journeyId, setupMessageFor("));
     expect(again).toContain("if (selectedJourneyRef.current !== journeyId || !placeOpeningOver(draftRef.current)) return;");
     expect(again).toContain("setSetupWriteError({ journeyId, message: error instanceof Error ? error.message : String(error) });");
-    expect(appSource).toContain("onWriteSetupMessage={() => void setUpJourneyAgain()}");
+    // CR440: the card is gone; the empty conversation's Set up this Journey calls it.
+    expect(appSource).toContain("onSetUp: () => void setUpJourneyAgain()");
   });
 
   it("is in the Journey's menu, with the reason it waits when the composer holds text", () => {

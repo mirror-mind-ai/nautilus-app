@@ -232,7 +232,7 @@ import { JourneyThreadState, runtimeReadFailure, type JourneyOpeningStep, type J
 import { JourneyArrivalSurface } from "./JourneyArrivalSurface";
 import { journeySetupOffer, levelCardVisible, openingLineVisible, placeOpeningOver, withoutJourney } from "./journeySetupOffer";
 import { howDoIStartIntro, howDoIStartLabel, howDoIStartMessage, howDoIStartTitle, isMyMirror, withMirrorGuide } from "../domain/myMirrorStart";
-import { JourneyLevelCard } from "./JourneyLevelCard";
+import { firstScreenLanguage } from "../domain/journeyFirstScreen";
 import { OpeningMessageLine } from "./OpeningMessageLine";
 import { checkBriefing } from "../domain/journeyBriefingCheck";
 import { journeyLevel, levelLine, setUpByTheApp } from "../domain/journeyLevel";
@@ -2231,6 +2231,11 @@ export function App({ model }: AppProps) {
   }, [runtimeBindingReady]);
   // RS034 CR404: My Mirror is offered How do I Start, and neither the setup nor its folder.
   const myMirrorFirstStart = !selectedPersonaId && isMyMirror(selectedJourney);
+  // CR440 (finding 5): an empty conversation of a Journey whose briefing is incomplete asks one question and
+  // offers its setup, where the card of CV-017.DS-004.US-3 stood; My Mirror is never asked to be set up (CR404).
+  const journeySetupInvitation = !selectedPersonaId && !myMirrorFirstStart && levelCardVisible(levelCheck, selectedLevel)
+    ? { onSetUp: () => void setUpJourneyAgain(), language: firstScreenLanguage(selectedJourneyLanguage), disabled: !draftBlank }
+    : undefined;
   const setupOffer = selectedPersonaId ? "plain" : journeySetupOffer({
     read: levelBriefingStatus,
     check: levelCheck,
@@ -10282,6 +10287,7 @@ export function App({ model }: AppProps) {
                 folder: workingFolder?.action.label,
                 onStartAndSetUp: () => void startSelectedJourney(true),
                 onStartWithout: () => void startSelectedJourney(),
+                language: firstScreenLanguage(selectedJourneyLanguage),
               }
               : undefined}
           />
@@ -10333,15 +10339,6 @@ export function App({ model }: AppProps) {
                 loadedHistoricalSegmentCount={loadedHistoricalSegmentCount}
               />
             ) : null}
-            {/* RS034 CR404: My Mirror is not set up, so it is never asked to be. */}
-            {messages.length === 0 && journeyThreadState.kind === "ready" && !myMirrorFirstStart && levelCardVisible(levelCheck, selectedLevel) ? (
-              <JourneyLevelCard
-                level={selectedLevel}
-                folder={workingFolder?.action.label}
-                composerHasText={!draftBlank}
-                onWriteSetupMessage={() => void setUpJourneyAgain()}
-              />
-            ) : null}
             {messages.length === 0 && journeyThreadState.kind === "ready" && selectedConversationEntry?.kind === "desktop_conversation" ? (
               <EmptyDesktopConversation
                 entry={selectedConversationEntry}
@@ -10354,6 +10351,7 @@ export function App({ model }: AppProps) {
                   onLoad: requestEarlierHistory,
                 }}
                 onChoose={(text) => { setOpeningPlacement(undefined); setJourneyComposerDraft(selectedJourney, text); }}
+                setUp={journeySetupInvitation}
               />
             ) : null}
             {messages.length === 0 && journeyThreadState.kind === "ready" && selectedConversationSpace.kind === "journey_workspace" ? (
@@ -10362,6 +10360,7 @@ export function App({ model }: AppProps) {
                 stage={selectedJourneyItem.stage}
                 language={selectedJourneyLanguage}
                 onChoose={(text) => { setOpeningPlacement(undefined); setJourneyComposerDraft(selectedJourney, text); }}
+                setUp={journeySetupInvitation}
               />
             ) : null}
             {messages.length > 0 && (historicalSegmentCount > 0 || historicalSegmentState === "error") ? (
@@ -10688,7 +10687,7 @@ export function App({ model }: AppProps) {
             onDismiss={() => setPromptCacheNoticeDismissed(conversation.id)}
 
           />
-          {openingLineVisible({ placement: openingPlacement, selectedJourney, draftBlank, messageCount: messages.length }) ? <OpeningMessageLine /> : null}
+          {openingLineVisible({ placement: openingPlacement, selectedJourney, draftBlank, messageCount: messages.length }) ? <OpeningMessageLine subject={selectedPersonaId ? "persona" : "journey"} language={firstScreenLanguage(selectedJourneyLanguage)} /> : null}
           {draftMention && !selectedCanSteer ? (
             <PersonaMentionLine personaId={draftMention} name={personaChoiceName(draftMention)} {...(personaImages[draftMention] ? { image: personaImages[draftMention] } : {})} />
           ) : null}

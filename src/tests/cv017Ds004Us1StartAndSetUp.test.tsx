@@ -59,9 +59,9 @@ describe("CV-017.DS-004.US-1 the not-started surface", () => {
 
   it("says before the click what will happen, names the folder, and offers the two actions in order", () => {
     const html = render({ onStart: () => undefined, setup: setup("offered") });
-    expect(html).toContain("We recommend setting up a Journey before you use it. Your AI agent will help: it will read what you wrote about this Journey and write down what it learns, so it can work well here from the first message.");
-    expect(html).toContain("Start and set up opens the conversation with a message in the composer, written for you to read, change and send.");
-    expect(html).toContain(`Once you send it, the agent will create and edit files in this Journey&#x27;s folder: ${folder}.`);
+    // CR440 (finding 4): one sentence says what setting up does, and the folder is its own line.
+    expect(html).toContain("Setting up writes this Journey&#x27;s briefing and a map of its folder");
+    expect(html).toContain(`<code>${folder}</code>`);
     expect(html.indexOf("Start and set up</button>")).toBeGreaterThan(-1);
     expect(html.indexOf("Start and set up</button>")).toBeLessThan(html.indexOf("Start without setting up</button>"));
     expect(html).not.toContain("Start this Journey</button>");
@@ -129,6 +129,7 @@ describe("CV-017.DS-004.US-1 the styles", () => {
     const rule = css.slice(css.indexOf(".journey-thread-actions {"), css.indexOf("}", css.indexOf(".journey-thread-actions {")));
     expect(rule).toContain("display: flex");
     expect(rule).toContain("gap: 0.75rem");
-    expect(css).toContain(".journey-thread-setup-notice {");
+    // CR440: the notice gave way to one sentence and the folder line under the actions.
+    expect(css).toContain(".journey-setup-folder {");
   });
 });

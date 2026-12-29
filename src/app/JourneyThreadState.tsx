@@ -1,4 +1,5 @@
 import type { NautilusJourneyThreadReadiness, NautilusThreadReasonCode } from "../domain/nautilusJourneyThread";
+import { journeySetupScreen, type FirstScreenLanguage } from "../domain/journeyFirstScreen";
 
 export type JourneyThreadDisplayState = NautilusJourneyThreadReadiness
   | { kind: "loading" }
@@ -24,6 +25,8 @@ export type JourneySetup = {
   folder?: string;
   onStartAndSetUp: () => void;
   onStartWithout: () => void;
+  /** CR440 (finding 4): the language the screen's sentences are in; English when absent. */
+  language?: FirstScreenLanguage;
 };
 
 type Props = {
@@ -154,21 +157,19 @@ export function JourneyThreadState({
   }
   if (setup?.offer === "offered") {
     const enabled = Boolean(onStart);
+    // CR440 (finding 4): as a persona's desk is set up, a title, one sentence, the two ways in and the folder.
+    const words = journeySetupScreen(journeyName, setup.language ?? "en");
     return (
-      <section className="journey-thread-state" role="status">
+      <section className="journey-thread-state journey-setup-screen" role="status">
         <p className="eyebrow">Nautilus conversation</p>
-        <h2>This Journey has not started in Nautilus</h2>
-        <p>{journeyName} does not yet have a dedicated Nautilus conversation.</p>
-        <p className="journey-thread-setup-notice">
-          We recommend setting up a Journey before you use it. Your AI agent will help: it will read what you wrote about this Journey and write down what it learns, so it can work well here from the first message.
-          Start and set up opens the conversation with a message in the composer, written for you to read, change and send.
-          Once you send it, the agent will create and edit files in this Journey's folder{setup.folder ? `: ${setup.folder}` : ""}.
-        </p>
+        <h2>{words.title}</h2>
+        <p>{words.sentence}</p>
         {error ? <p className="journey-thread-error">Start did not complete: {error}</p> : null}
         <div className="journey-thread-actions">
           <button type="button" className="journey-thread-start" disabled={!enabled} onClick={setup.onStartAndSetUp}>Start and set up</button>
           <button type="button" className="journey-thread-start secondary-button" disabled={!enabled} onClick={setup.onStartWithout}>Start without setting up</button>
         </div>
+        {setup.folder ? <p className="journey-setup-folder">{words.folderLabel} <code>{setup.folder}</code></p> : null}
         {startUnavailableReason ? <p className="journey-thread-unavailable" role="status">{startUnavailableReason}</p> : null}
       </section>
     );

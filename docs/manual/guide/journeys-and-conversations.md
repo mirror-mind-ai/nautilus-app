@@ -9,6 +9,9 @@ covers:
   - src/domain/appActionLink.ts
   - src/app/JourneyGroundField.tsx
   - src/app/NewJourneyFields.tsx
+  - src/domain/journeyFirstScreen.ts
+  - src/app/JourneySetupInvitation.tsx
+  - src/app/JourneyArrivalSurface.tsx
   - src-tauri/src/journey_workspace.rs
   - src/app/JourneyLanguageField.tsx
   - src/app/journeySidebarPresentation.ts
@@ -101,6 +104,17 @@ made until you press **Create Journey**.
 
 **Create Journey** creates it. The app selects the new Journey and says "Setting up the Journey…" while it makes the folder and
 writes the Journey's working agreement, and then offers **Start and set up**.
+
+That first screen, **Set up** and the Journey's name, says in one sentence what setting up does: the agent writes the Journey's
+briefing and a map of its folder, so it knows what the Journey is for and where your work is. It offers **Start and set up** and,
+beside it, **Start without setting up**, and shows the folder the agent will work in. **Start and set up** opens the conversation
+with the setup message in the composer, under a line that says what the message is; nothing is sent until you send it. The
+sentences follow the Journey's language; the buttons stay in English.
+
+While the conversation is empty and the briefing is not complete, as after **Start without setting up**, the screen asks what
+you want to do in the Journey and offers **Set up this Journey**, which places the same setup message, and waits while the
+composer holds your words. Once the briefing is complete, an empty conversation offers four starting points instead:
+**Understand where we are**, **Explore the current tension**, **Recognize what wants continuity** and **Think out loud**.
 
 ## In Activity, a Journey shows "turn ended", but I was working in a Conversation. Which one finished?
 
