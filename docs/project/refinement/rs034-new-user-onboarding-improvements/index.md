@@ -44,6 +44,7 @@ Two turns depart from that shape at their start. Turn 3 begins with a walk the N
 | 420 | [CR420](cr420-start-every-new-mirror-with-the-mirror-guide.md): Start Every New Mirror With the Mirror Guide | planned | decided 2026-12-28: seeded by the Core and fixed in My Mirror; text in English with a language rule; built on `rs034-turn-4`, awaiting validation |
 | 427 | [CR427](cr427-import-and-export-model-intents-in-settings.md): Import and Export Model Intents in Settings | captured | what an import does with clashing intents and with models this machine lacks is not decided |
 | 435 | [CR435](cr435-one-name-for-the-person-in-the-first-run-and-in-settings.md): One Name for the Person, in the First Run and in Settings | captured | two places ask the name; a one-way bridge exists (CR190) and is not verified |
+| 437 | [CR437](cr437-delete-a-mirror-home-on-purpose.md): Delete a Mirror Home on Purpose | captured | asked on 2026-12-29: no action in the app deletes a Mirror home |
 | 434 | [CR434](cr434-let-a-mirror-be-made-in-the-terminals-folder.md): Let a Mirror Be Made in the Terminal's Folder | done, merge `f89b2424` (Turn 1, 2026-12-28) | the rule that refused `.mirror-minds` for creation is out of the host; the development build still refuses it, 2026-12-28 |
 
 CR364 gave the app an answer for a home it cannot open in place. CR369 and CR370 are the two halves of holding more than one Mirror in the same installation: to make a second one, and to go back to the first.
