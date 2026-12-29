@@ -2,7 +2,7 @@
 
 # CR405: Improve How a Journey Is Set Up
 
-**Status:** captured 2026-12-21, scope widened 2026-12-28 (absorbs CR406); nothing built
+**Status:** dismissed 2026-12-29: incorporated into [CR440](cr440-the-first-run-walk-journey-and-persona-creation.md), on the Navigator's word; the walk of CR440 named the friction (the first screens, the setup message and the New Journey form), and the first canvas of CR406 was dismissed with it on 2026-12-28
 **Difficulty (estimated):** medium, from the unknowns and the work each CR names; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** none yet

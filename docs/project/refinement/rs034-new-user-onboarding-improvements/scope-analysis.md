@@ -6,6 +6,16 @@
 **Basis:** the seven CR documents and the files they name, read, not run. Where a file list is a proposal for the build to confirm, it says so.
 **Not a plan:** nothing here is approved or ordered by the Navigator. It proposes groups, an order and what blocks each.
 
+## Revised Grouping (2026-12-29, the Navigator's word)
+
+The remaining open CRs are regrouped; the analysis below stays as the record of the first reading.
+
+- **CR405 is dismissed**, incorporated into CR440: the first-run walk named its friction (the first screens, the setup message, the New Journey form) and built it. CR406 had been dismissed into CR405 on 2026-12-28.
+- **Settings turn (CR427 and CR437).** One turn, two slices on one branch, validated in order: CR427 (model intents out and in) first, then CR437 (delete a Mirror home on purpose). Both touch the Settings section and one page, `guide/settings.md` with its pt-BR pair, so the page is edited once in the turn. CR437 is destructive: its slice needs the preview, the backup and the refusal rule before anything is removed. The clash rule of CR427 and the home rule of CR437 are the Navigator's to decide at the start of the turn.
+- **Name turn (CR435).** Its own turn, alone: the first run and Settings, the two places that ask the person's name.
+- **Order:** not set. Recommendation: the Settings turn first (CR427 is the convenience a new person meets earliest), then CR435.
+
+
 ## The Seven CRs Side by Side
 
 | CR | What it changes | Where | Core | Decisions still open | Difficulty |
