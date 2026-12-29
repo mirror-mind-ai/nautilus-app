@@ -67,6 +67,16 @@ Reading the code before building showed that **Start and set up** only places it
 - The language is not written into the app's preferences for My Mirror: the label and the message read the kept language, which is none, and fall back to the language for new Journeys, the one the home was created in. A departure from "keeps it as My Mirror's language", left so because nothing reads it.
 - Manual: `guide/journeys-and-conversations.md` and `guide/settings.md`, with their Portuguese pairs.
 
+## Found in Validation (the Navigator, 2026-12-29), Built the Same Day
+
+Commits `f8116a8d` and `1b2146a4` on `rs034-turn-4`, not seen running.
+
+- **The folder was in the wrong place.** A Journey with no folder worked in `~/Mirror Journeys/<id>`, shared by every Mirror on the computer, and `my-mirror` is in every new one. It now works in `~/Mirror Journeys/<home folder name>/<id>`, named as a desk is. A Journey with files at the old place keeps it; an empty one there is not taken; `my-mirror` never takes one. The Navigator kept the Working in line visible.
+- **Working in opened nothing** before a first turn made the folder. The click now makes the neutral folder and opens it; a registered folder that is gone and a persona's desk are never made.
+- **The first Journey did not reach the list.** The Guide made it with `mirror journey create`, which only Reload Journey tree shows. The first message now asks the agent to guide the person through the app's **+ New Journey** and to read the Nautilus manual for questions about the app. The Navigator decided this is the app's to say, not a Core request: the Guide's text is the Core's and also serves a terminal. And the tree is read again, quietly, when a turn ends, changing the list only when the Journeys changed. Measured before: `readJourneyTree` took about 4 ms on a copy of the dev home and 8 ms on a copy of the production home (61 KB), run with Node outside the app; the bridge's own cost was not measured.
+- **A Journey made from My Mirror was proposed as its child**, since New Journey proposes the selected Journey as parent. My Mirror is never proposed as a parent.
+- Still to do after the build: a walk of questions about using the app (where to make a Journey, how to change the language, what Working in is), to see whether the Guide answers them or turns them away.
+
 ## Verify Before Building
 
 - That the app's persona choice holds across turns and a restart of the app.
