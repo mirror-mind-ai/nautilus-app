@@ -7,6 +7,7 @@ mod anthropic_provider;
 mod claude_sign_in;
 mod journey_briefing;
 mod known_mirrors;
+mod user_identity;
 mod journey_ground;
 mod persona_carry_state;
 mod persona_choice_state;
@@ -2438,7 +2439,7 @@ fn bind_mirror_home(app: AppHandle, home_path: String) -> Result<RuntimeChannelD
 /// creates it marked, in `folder` or in `~/Mirror Homes`, which is made if it is missing; then it is
 /// bound exactly as a chosen home is.
 #[tauri::command(async)]
-fn create_mirror_home(app: AppHandle, user_name: String, folder: Option<String>, language: Option<String>) -> Result<RuntimeChannelDiagnostic, String> {
+fn create_mirror_home(app: AppHandle, user_name: String, folder: Option<String>, language: Option<String>, display_name: Option<String>) -> Result<RuntimeChannelDiagnostic, String> {
     let _serialized = crate::native_command_serialization::acquire();
     let app_data_root = validated_app_data_root(&app)?;
     let user_home = app.path().home_dir().map_err(|error| error.to_string())?;
@@ -2460,7 +2461,18 @@ fn create_mirror_home(app: AppHandle, user_name: String, folder: Option<String>,
     }
     mirror_host_bridge::create_home(&app, &home_path, &user_name, language.as_deref())
         .map_err(|error| mirror_host_bridge::describe_home_creation(error, &home_path))?;
-    bind_marked_home(&app, &app_data_root, &home_path)
+    let diagnostic = bind_marked_home(&app, &app_data_root, &home_path)?;
+    // RS034 CR435: the name the person typed goes to the Mirror's user identity, where the Core seeded the
+    // slug, so the agent says the name. The Mirror exists and is bound by now; failing to tell it never
+    // undoes that, and the name still reaches Settings.
+    if let Some(name) = display_name.as_deref() {
+        if let (Ok(runtime), Ok(home)) = (mirror_host_bridge::current_runtime_dir(), mirror_home::MarkedHome::open(&home_path)) {
+            if let Err(error) = user_identity::tell_the_name(&runtime, &home, &user_name, name) {
+                eprintln!("Nautilus could not tell the new Mirror the person's name: {error}");
+            }
+        }
+    }
+    Ok(diagnostic)
 }
 
 /// CV-010.DS-005 slice 5a: what the chosen folder is, before anything changes. A home this app made

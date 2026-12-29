@@ -1,5 +1,5 @@
 ---
-source: e442a34d5f6bdf125ee8a4be50dfd41df46e6e90e6f7e8493887ff2214967b8d
+source: 0b926bc9554e99f0848811485f19c8eb9c0c06939dc6ef10e640fad78c8f0a66
 ---
 
 [English](../../guide/what-stays-on-my-machine.md) · Português
@@ -42,7 +42,7 @@ Este manual não dá o caminho do Windows, porque ele não foi lido numa máquin
 
 Um Mirror home é a pasta do seu computador que guarda as suas Journeys, conversas e memória. A primeira tela diz: "Your Mirror keeps your Journeys, Conversations and memory in one folder on this computer. Nothing outside it is written."
 
-**Create your Mirror** aparece quando o app não tem nenhum Mirror home vinculado. A tela pergunta duas coisas, "What should your Mirror call you?" e "Your Mirror name", mostra a pasta que vai criar (por padrão em `~/Mirror Homes`) e oferece **Create my Mirror**, **Create it in another folder…** ou, se você já tem um home que o Nautilus criou, **Open an existing Mirror home…**.
+**Create your Mirror** aparece quando o app não tem nenhum Mirror home vinculado. A tela pergunta uma coisa, "What should your Mirror call you?", mostra a pasta que vai criar (por padrão em `~/Mirror Homes`) e oferece **Create my Mirror** ou, se você já tem um home que o Nautilus criou, **Open an existing Mirror home…**. Em **More options**, fechado até você abrir, estão "Your Mirror name", o nome da pasta, que o app deriva da sua resposta e você pode mudar, e **Create it in another folder…**. As opções abrem sozinhas quando a sua resposta não dá um nome de pasta válido.
 
 Se um home que o app abriu antes não puder mais ser aberto, a mesma tela diz isso e deixa você criar um novo ou abrir outro.
 

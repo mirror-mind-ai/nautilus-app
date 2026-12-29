@@ -8319,11 +8319,13 @@ export function App({ model }: AppProps) {
   async function createAndBindMirrorHome(userName: string, folder?: string, typedName?: string) {
     setRuntimeChannelError(undefined);
     setRuntimeBindingState("saving");
-    // CR190: the name as typed waits for the new home, which claims it after the reload below.
-    rememberOnboardingName(window.localStorage, userName, typedName ?? "");
     try {
       // RS034 CR404: the Core names the home's first Journey, My Mirror, in the language for new Journeys.
-      await createMirrorHome(userName, folder, newJourneyDefault.code);
+      // RS034 CR435: the name as typed goes with it, so the new Mirror's agent says it.
+      const created = await createMirrorHome(userName, folder, newJourneyDefault.code, normalizeDisplayName(typedName));
+      // CR190: the name waits for the new home, which claims it after the reload below, by the home's id:
+      // the slug typed is not what the app reads back as `mirrorUser`.
+      rememberOnboardingName(window.localStorage, created.mirrorUser ?? "", typedName ?? "");
       // The tab a previous Mirror left open (Personas, say) would confuse someone who has just arrived.
       saveSidebarView(presentationChannel, "journeys");
       reloadForBoundHome();

@@ -2,6 +2,9 @@
 covers:
   - src/app/ModelProvidersPanel.tsx
   - src/app/App.tsx
+  - src/app/UserAvatar.tsx
+  - src/app/onboardingNameHandoff.ts
+  - src-tauri/src/user_identity.rs
   - src-tauri/src/journey_appearance.rs
   - src/app/journeyAppearanceStorage.ts
   - src/app/OpenRouterKeyPanel.tsx
@@ -41,6 +44,15 @@ covers:
 With the gear at the top right of the window, beside the search, the turns, the Journey menu and your name. It used to be in
 the sidebar and is there no more, so it is the same in every state, including a new Mirror's first screen, where the sidebar is
 hidden.
+
+## What does my name in Settings change, and what does my Mirror call me?
+
+The name you give at the first run, "What should your Mirror call you?", does two things. It becomes **Name** in Settings, **You**,
+which Nautilus shows on your turns and in the header, and it is written into your Mirror's user identity in place of the user
+name the Mirror first put there, so the agent says your name and not the folder's. Changing **Name** in Settings later changes
+what Nautilus shows and nothing else: the agent knows you by your identity, in the Mirror, and you ask it to change that. A Mirror
+that already existed keeps the name written in Settings, and nothing is overwritten. If the Mirror could not be told your name
+when it was made, Settings still shows it, and the agent keeps reading the folder's name until you ask it to change the identity.
 
 ## How do I connect a model provider, and where is my key kept?
 

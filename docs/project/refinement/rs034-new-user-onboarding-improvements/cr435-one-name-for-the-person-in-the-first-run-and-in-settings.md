@@ -2,10 +2,10 @@
 
 # CR435: One Name for the Person, in the First Run and in Settings
 
-**Status:** captured 2026-12-28; nothing built
+**Status:** built 2026-12-29 on branch `rs034-turn-5`, awaiting the Navigator's validation in the dev build; not merged.
 **Difficulty (estimated):** small to medium, from what is read below; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** none yet
+**Delivery:** branch `rs034-turn-5` (worktree `~/.cache/nautilus-rs034-t5`); not merged, not released
 **Requested:** by the Navigator on 2026-12-28: "No settings temos o campo 'Name' na aba 'You' que o usuário preenche com o seu nome. Mas o app também pergunta para o usuário o nome que quer ser chamado na hora de criar um mirror home. São dois lugares que não se comunicam."
 **Manual:** the page for Settings (`guide/settings.md`) and the first-run page if one names the question, with their pt-BR pairs, in the commit that builds it.
 
@@ -53,10 +53,31 @@ Not decided. The shape the Navigator asked for is that the two places stop being
 
 To be written once the shape is chosen. Tests first. At least: the name typed at first run is the one Settings shows; a change in Settings is the one the app shows; an existing name is never overwritten.
 
+## Decided and Built (2026-12-29)
+
+The Navigator's word: the name is the one question of the first run and the slug sits under More options; the name goes to Settings and to the Mirror's identity; no new release of the Core; Settings' Name stays the app's own, with a line saying where the agent's comes from; an existing Mirror's name is never overwritten.
+
+Read before building, in the code and on the pinned Core (a throwaway home, removed): the bridge of CR190 never matched, because it kept the name under the slug typed while the app reads back the home's marker id (`home-<uuid>`) as `mirrorUser`, so Settings stayed empty and the header derived "Home 77eb…" from the id. The agent read the slug too: the Core seeds the user identity with "You are speaking with ana-souza".
+
+- **The Core is not needed.** The embedded `mirror identity set user identity`, which the app already uses for a Journey's briefing, replaced the slug by the name in the seeded text and the Core kept it, read back, on the real pin.
+- `rs034Cr435OneName.test.tsx` and `user_identity.rs`: the name is kept under the new home's id after the creation answers, and claimed by it; a home's id is no longer read as a name; the first run asks one question with the user name and the folder under **More options**, opening by itself when the answer gives no valid one; Settings says what the agent uses; `create_mirror_home` tells the name after the binding, and a failure there never undoes the creation (it logs and the name still reaches Settings).
+- Three older tests were re-anchored: CR190's order (remember after the creation, by its answer), CR404's call to the host, and the storage test's arguments.
+- Manual: `guide/what-stays-on-my-machine.md` and `guide/settings.md`, with their pt-BR pairs.
+- Verified by the suite (576 files, 5051 tests), the build and the Rust suite (858 tests). The Rust replacement was not run against the real command, only its pieces and, by hand, the same change with `sed`; the app was not seen running.
+
+## Validation (in the dev build, never the production home)
+
+1. Settings, **Mirror** tab, **Add a Mirror…**. The screen asks only "What should your Mirror call you?", then shows the folder and **Create my Mirror**; **More options** is closed.
+2. Open **More options**: "Your Mirror name" is the name as a slug, and **Create it in another folder…** is there. Type a name with no Latin letters and see the options open by themselves.
+3. Type "Ana Souza" and create. Settings, **You**, **Name** shows "Ana Souza"; the header and your turns say it.
+4. In My Mirror press **Start now**; the Guide's answer says "Ana", not "ana-souza".
+5. Change **Name** in Settings to something else: the header changes; ask the agent "how do you call me?" and it still answers by the identity, as the line under **Name** says.
+6. Open a Mirror that already existed: its Name is unchanged.
+
 ## Falsifier
 
 A person types their name at first run and finds Settings empty, or changes it in Settings and the app keeps showing the old one.
 
 ## Not Done
 
-- Everything: nothing is built.
+- The Navigator's validation; the merge; a release.

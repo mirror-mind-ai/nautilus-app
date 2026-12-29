@@ -1,5 +1,5 @@
 ---
-source: 99fabb9024461e28d46bd3f041db2d62490790fe350472f33d13de3feb57bef5
+source: c31eafabf341e1a83609b074f73d1bdd012b2bb45519fa9038d0fd1349b98b6a
 ---
 
 [English](../../guide/settings.md) · Português
@@ -9,6 +9,10 @@ source: 99fabb9024461e28d46bd3f041db2d62490790fe350472f33d13de3feb57bef5
 ## Onde abro o Settings?
 
 Na engrenagem no alto à direita da janela, ao lado da busca, dos turnos, do menu da Journey e do seu nome. Ela ficava na barra lateral e não está mais lá, então é a mesma em todo estado, inclusive na primeira tela de um Mirror novo, em que a barra lateral fica escondida.
+
+## O que o meu nome no Settings muda, e como o meu Mirror me chama?
+
+O nome que você dá no primeiro uso, "What should your Mirror call you?", faz duas coisas. Ele vira **Name** no Settings, **You**, que o Nautilus mostra nos seus turnos e no cabeçalho, e é gravado na identidade de usuário do seu Mirror no lugar do nome de usuário que o Mirror colocou primeiro, de modo que o agente diz o seu nome e não o da pasta. Mudar **Name** no Settings depois muda o que o Nautilus mostra e mais nada: o agente conhece você pela sua identidade, no Mirror, e você pede a ele que a mude. Um Mirror que já existia mantém o nome escrito no Settings, e nada é sobrescrito. Se o Mirror não pôde ser avisado do seu nome quando foi criado, o Settings ainda o mostra, e o agente continua lendo o nome da pasta até você pedir que mude a identidade.
 
 ## Como conecto um provedor de modelo, e onde fica a minha chave?
 
