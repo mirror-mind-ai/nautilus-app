@@ -1,6 +1,7 @@
 ---
 covers:
   - src-tauri/src/main.rs
+  - src-tauri/src/journey_workspace.rs
   - src-tauri/src/mirror_context.rs
   - src-tauri/src/pi_process_registry.rs
   - src-tauri/src/pi_rpc.rs
@@ -54,7 +55,7 @@ of the run. Context never blocks a turn: with no OpenRouter key, a refusal or a 
 
 ## Pi runs
 
-The native side starts Pi in its RPC mode, as a child process in the Journey's own folder (its project path, or `~/Mirror Journeys/<journey>` when it has none), and sends the prompt as an RPC command.
+The native side starts Pi in its RPC mode, as a child process in the Journey's own folder (its project path, or, when it has none, `~/Mirror Journeys/<mirror>/<journey>`, named after the Mirror's home folder so two Mirrors never share it; a folder with files at the older `~/Mirror Journeys/<journey>` stays the Journey's), and sends the prompt as an RPC command.
 The turn journal moves to `running`. Everything Pi prints is read line by line by the native side, wrapped with the run's names and sent to
 the window as one kind of event; `src/agent/piProcessStream.ts` turns them into what the screen shows: thinking, tool calls, the answer as
 it grows. Steering a run, or cancelling it, are two more native commands that reach the same process.

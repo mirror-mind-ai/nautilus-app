@@ -853,13 +853,15 @@ mod tests {
             folder: None, roots: roots.as_array().unwrap(), mirror_home: &mirror_home, user_home: &user_home, date: DATE,
         };
         let neutral = user_home.join("Mirror Journeys");
-        let parent = neutral.join("personal-growth");
+        // RS034 CR404: a Journey with no folder works in its Mirror's own folder, named after the home.
+        let mirrors = neutral.join(mirror_home.file_name().unwrap());
+        let parent = mirrors.join("personal-growth");
         let folder = parent.join("garden");
 
         let made = prepare_from_input(&input).unwrap();
 
         assert_eq!(made.folder, folder);
-        assert_eq!(made.folders_created, vec![neutral.clone(), parent.clone(), folder.clone()], "made from the shallowest, so a refusal removes from the deepest");
+        assert_eq!(made.folders_created, vec![neutral.clone(), mirrors.clone(), parent.clone(), folder.clone()], "made from the shallowest, so a refusal removes from the deepest");
         let settled = settle_ground(&folder, Outcome::Registered, &starting_files("The Garden", "Vegetables.", DATE)).unwrap();
         assert_eq!(settled.created.len(), 5);
         for relative in FIVE {
