@@ -71,7 +71,7 @@ on the Journeys tab.
 Until that Conversation starts, the window shows only this screen: the sidebar is hidden, so nothing else asks for attention
 before the first step. Beside the button, **Skip** (**Pular** in Brazilian Portuguese) starts the Conversation without sending
 any message, for a person who already knows the Mirror; the line under it says so, and the Mirror Guide stays at hand with
-`@mirror-guide`. **Settings**, at the corner of the screen, stays reachable, and with it switching to another Mirror. When the
+`@mirror-guide`. **Settings**, among the controls at the top right, stays reachable, and with it switching to another Mirror. When the
 Conversation starts, by either button, the sidebar comes in and does not hide again. If the start does not complete, the screen
 comes back with the button to try again. The app stores nothing for this: the screen shows while My Mirror is the Mirror's only
 Journey and its Conversation has not started, so a Mirror you adopted or have already used opens as always.
@@ -114,16 +114,17 @@ made until you press **Create Journey**.
 **Create Journey** creates it. The app selects the new Journey and says "Setting up the Journey…" while it makes the folder and
 writes the Journey's working agreement, and then offers **Start and set up**.
 
-That first screen, **Set up** and the Journey's name, says in one sentence what setting up does: the agent writes the Journey's
+That first screen, titled **New Journey**, with **Set up** and the Journey's name under it, says in one sentence what setting up does: the agent writes the Journey's
 briefing and a map of its folder, so it knows what the Journey is for and where your work is. It offers **Start and set up** and,
-beside it, **Start without setting up**, and shows the folder the agent will work in. **Start and set up** opens the conversation
-with the setup message in the composer, under a line that says what the message is; nothing is sent until you send it. The
+beside it, **Start without setting up**. **Start and set up** opens the conversation
+with the setup message in the composer, under a line that says what the message is, a memory structure the agent builds, and that recommends sending it as it is; nothing is sent until you send it. The
 sentences follow the Journey's language; the buttons stay in English.
 
 While the conversation is empty and the briefing is not complete, as after **Start without setting up**, the screen asks what
 you want to do in the Journey and offers **Set up this Journey**, which places the same setup message, and waits while the
-composer holds your words. Once the briefing is complete, an empty conversation offers four starting points instead:
-**Understand where we are**, **Explore the current tension**, **Recognize what wants continuity** and **Think out loud**.
+composer holds your words. Once the briefing is complete, an empty conversation asks "What do you want to do in this
+conversation?" and says that it is within the Journey and inherits its briefing and its files. A persona's conversation asks the
+same and says it is with the persona and inherits its desk. There are no buttons with first messages in any of them.
 
 ## In Activity, a Journey shows "turn ended", but I was working in a Conversation. Which one finished?
 

@@ -1020,13 +1020,14 @@ textarea {
 }
 
 .journey-custom-image-control {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 9px;
 }
 
-.journey-custom-image-control > button { padding: 7px 11px; border-radius: 8px; }
+.journey-custom-image-control > button { padding: 7px 11px; border-radius: 8px; white-space: nowrap; }
+.journey-custom-image-control > small { flex: 1 1 100%; }
 .journey-appearance-preview { width: 34px; height: 34px; border-radius: 9px; }
 .journey-appearance-message { margin: 0; color: #a9c7bd; font-size: 0.7rem; }
 
@@ -8225,15 +8226,7 @@ dd {
   opacity: 0.8;
 }
 
-/* CV-017.DS-004.US-1: the two actions side by side. CR440: the folder under them, quiet, as a desk's is. */
-.journey-setup-folder {
-  margin: 0.75rem auto 0;
-  max-width: 28rem;
-  font-size: 0.82rem;
-  opacity: 0.72;
-  overflow-wrap: anywhere;
-}
-
+/* CV-017.DS-004.US-1: the two actions side by side. */
 .journey-thread-actions {
   display: flex;
   flex-wrap: wrap;
@@ -8330,13 +8323,6 @@ dd {
   opacity: 0.62;
 }
 
-.journey-first-settings {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  padding: 0.3rem 0.65rem;
-  font-size: 0.78rem;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .journey-opening,

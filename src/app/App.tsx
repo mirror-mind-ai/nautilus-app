@@ -9254,18 +9254,7 @@ export function App({ model }: AppProps) {
               onReview={(update) => { setReviewedUpdate(update); setSettingsTab("updates"); setSettingsOpen(true); }}
             />
           </div>
-          {/* CR220: Settings is about the whole app, so it sits with the app's name and version,
-              where the update notice already points into it. */}
           <div className="brand-controls">
-            <button
-              className="sidebar-toggle-button sidebar-settings-button"
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              aria-label="Open settings"
-              title="Settings"
-            >
-              <span aria-hidden="true">⚙</span>
-            </button>
             <button
               className="sidebar-toggle-button"
               type="button"
@@ -10031,6 +10020,18 @@ export function App({ model }: AppProps) {
                     </div>
                   ) : null}
                 </div>
+                {/* CR440: Settings is about the whole app and left the sidebar for good (the Navigator,
+                    2026-12-29), so it is the same near-first thing in every state, with the header's other
+                    controls, including on a new Mirror's first screen where the sidebar is hidden. */}
+                <button
+                  className="menu-button settings-shortcut"
+                  type="button"
+                  onClick={() => setSettingsOpen(true)}
+                  aria-label="Open settings"
+                  title="Settings"
+                >
+                  <span aria-hidden="true">⚙</span>
+                </button>
                 <div ref={personMenuRef}>
                   <PersonButton
                     person={person}
@@ -10341,13 +10342,11 @@ export function App({ model }: AppProps) {
                   line: howDoIStartSkipLine(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
                   onPress: journeyStart.canStart ? () => void skipMyMirrorStart() : undefined,
                 },
-                onOpenSettings: firstMirrorScreenShown ? () => setSettingsOpen(true) : undefined,
               }
               : undefined}
             setup={!myMirrorFirstStart && journeyThreadState.kind === "absent" && setupOffer !== "plain"
               ? {
                 offer: setupOffer,
-                folder: workingFolder?.action.label,
                 onStartAndSetUp: () => void startSelectedJourney(true),
                 onStartWithout: () => void startSelectedJourney(),
                 language: firstScreenLanguage(selectedJourneyLanguage),
@@ -10413,7 +10412,7 @@ export function App({ model }: AppProps) {
                   disabled: runtimeBusy,
                   onLoad: requestEarlierHistory,
                 }}
-                onChoose={(text) => { setOpeningPlacement(undefined); setJourneyComposerDraft(selectedJourney, text); }}
+                subject={selectedPersonaId ? "persona" : "journey"}
                 setUp={journeySetupInvitation}
               />
             ) : null}
@@ -10422,7 +10421,7 @@ export function App({ model }: AppProps) {
                 journeyName={selectedJourneyItem.name}
                 stage={selectedJourneyItem.stage}
                 language={selectedJourneyLanguage}
-                onChoose={(text) => { setOpeningPlacement(undefined); setJourneyComposerDraft(selectedJourney, text); }}
+                subject={selectedPersonaId ? "persona" : "journey"}
                 setUp={journeySetupInvitation}
               />
             ) : null}

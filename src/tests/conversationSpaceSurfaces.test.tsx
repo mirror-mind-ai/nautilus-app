@@ -216,7 +216,6 @@ describe("conversation space surfaces", () => {
       }}
       journeyName="Mirror Desktop"
       historicalSegments={{ count: 1, state: "idle", disabled: false, onLoad: vi.fn() }}
-      onChoose={vi.fn()}
     />);
     expect(html).toContain("Conversation ready · Journey context is active");
     expect(html).toContain("Desktop Conversation");
@@ -225,9 +224,9 @@ describe("conversation space surfaces", () => {
     expect(html).toContain("1 earlier chapter");
     expect(html).toContain("Earlier history");
     expect(html).toContain("Load 1 earlier chapter");
-    expect(html).toContain("Understand where we are");
-    expect(html).toContain("Think out loud");
-    expect(html).toContain("Nothing is sent until you decide");
+    expect(html).toContain("What do you want to do in this conversation?");
+    expect(html).toContain("This conversation is within the Journey Mirror Desktop and inherits its briefing and its files.");
+    expect(html).not.toContain("Understand where we are");
     expect(html).not.toContain("How can I help you?");
   });
 

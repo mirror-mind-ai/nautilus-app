@@ -79,6 +79,17 @@ Tests first for each finding, red seen before the code; the suite in a clean env
 
 Older tests that read `App.tsx` as text were re-anchored after the change where the behaviour they protect still holds; the ones that encoded a design the Navigator changed (CR222's edit screen after creation, the card's markup) were rewritten with it.
 
+## First validation round (2026-12-29)
+
+The Navigator walked the build and asked for eight changes, built after it with their tests, the suite at 574 files and 5039 tests passing and the build passing:
+
+- Settings left the sidebar for good and sits at the top right, with the header's other controls, before the person's button. It also serves the first screen, so that screen's own Settings button was removed.
+- The first screen of My Mirror says "Boas-vindas ao Nautilus" and the Navigator's new second paragraph (the Journey is named for what it does, the Guide can be called again). The Navigator's second text arrived without its "change to", and it was read as the wanted text.
+- After **Skip** the four buttons appeared. They were removed from every empty conversation, a Journey's, its other conversations and a persona's: each asks "What do you want to do in this conversation?" and says whose it is and what it inherits. The starters' module and its test were deleted as dead code.
+- The screen after creating a Journey is titled **New Journey** and shows no folder line.
+- The line over the setup message says what it builds and recommends sending it as it is.
+- **Use the Journey's icon** was squeezed into a column; the appearance row now wraps.
+
 ## Validation (in the dev build, a rehearsal home, never the production home)
 
 1. Settings, add a new Mirror. It opens on "Ready to start?" with no sidebar, **Start now**, **Skip** and its line, and **Settings** at the corner, which opens and switches Mirrors.

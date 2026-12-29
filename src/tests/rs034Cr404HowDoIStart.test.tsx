@@ -90,14 +90,14 @@ describe("RS034 CR404 what the first screen says before the button", () => {
     expect(en.join(" ")).toContain("My Mirror");
     expect(en.join(" ")).toContain("Mirror Guide");
     expect(en.join(" ")).toContain("first Journey");
-    expect(en.join(" ")).toContain("You are in the Journey My Mirror");
+    expect(en.join(" ")).toContain("Welcome to Nautilus");
     expect(en.join(" ")).toContain("the Mirror Guide persona introduces itself");
     expect(en.join(" ")).not.toContain("Nothing is created");
     const pt = howDoIStartIntro(language("pt-BR"));
     expect(pt.join(" ")).toContain("Meu Mirror");
     expect(pt.join(" ")).toContain("Mirror Guide");
     expect(pt.join(" ")).toContain("primeira Journey");
-    expect(pt.join(" ")).toContain("Você está na jornada Meu Mirror");
+    expect(pt.join(" ")).toContain("Boas-vindas ao Nautilus");
     expect(pt.join(" ")).toContain("a persona Mirror Guide se apresenta");
     expect(pt.join(" ")).not.toContain("Nada é criado");
     expect(howDoIStartIntro(language("es"))).toEqual(en);

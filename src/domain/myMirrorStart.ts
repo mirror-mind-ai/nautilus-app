@@ -50,13 +50,13 @@ export function howDoIStartTitle(language: JourneyLanguage): string {
 export function howDoIStartIntro(language: JourneyLanguage): string[] {
   if (appTextLanguage(language) === "pt-BR") {
     return [
-      "Você está na jornada Meu Mirror, o lugar para perguntar ao Mirror sobre o próprio Mirror. Volte aqui sempre que quiser ajuda.",
-      "Ao apertar o botão, a persona Mirror Guide se apresenta, explica em poucas palavras o que é o Mirror e como ele pode ajudar você, se põe à disposição para tirar as suas dúvidas e guiar você pelo app, e sugere o seu primeiro passo: criar a sua primeira Journey.",
+      "Boas-vindas ao Nautilus, o app que leva a inteligência contextual do Mirror Mind aos agentes de IA com que você trabalha: eles passam a conhecer quem você é, o que você faz e onde está o seu trabalho.",
+      "Ao apertar o botão, você inicia a jornada Meu Mirror, onde a persona Mirror Guide se apresenta, explica em poucas palavras o que é o Mirror e como ele pode ajudar você, e sugere o seu primeiro passo: criar a sua primeira Journey. Volte a essa jornada ou acione essa persona sempre que precisar de ajuda para entender ou operar o Mirror.",
     ];
   }
   return [
-    "You are in the Journey My Mirror, the place to ask your Mirror about your Mirror. Come back here whenever you want help.",
-    "When you press the button, the Mirror Guide persona introduces itself, says in a few words what the Mirror is and how it can help you, offers to answer your questions and to guide you through the app, and suggests your first step: creating your first Journey.",
+    "Welcome to Nautilus, the app that brings the contextual intelligence of Mirror Mind to the AI agents you work with, so they know who you are, what you do and where your work is.",
+    "When you press the button, you start the Journey My Mirror, where the Mirror Guide persona introduces itself, says in a few words what the Mirror is and how it can help you, and suggests your first step: creating your first Journey. Come back to this Journey or call this persona whenever you need help understanding or operating the Mirror.",
   ];
 }
 

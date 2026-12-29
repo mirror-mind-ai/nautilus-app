@@ -1,6 +1,7 @@
 ---
 covers:
   - src/app/ModelProvidersPanel.tsx
+  - src/app/App.tsx
   - src-tauri/src/journey_appearance.rs
   - src/app/journeyAppearanceStorage.ts
   - src/app/OpenRouterKeyPanel.tsx
@@ -34,6 +35,12 @@ covers:
      published voice manifest on 2026-12-20: macOS on Intel and Windows on x64. -->
 
 # Settings: Providers, Voice, Images and Language
+
+## Where do I open Settings?
+
+With the gear at the top right of the window, beside the search, the turns, the Journey menu and your name. It used to be in
+the sidebar and is there no more, so it is the same in every state, including a new Mirror's first screen, where the sidebar is
+hidden.
 
 ## How do I connect a model provider, and where is my key kept?
 

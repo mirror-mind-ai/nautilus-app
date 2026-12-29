@@ -44,8 +44,9 @@ describe("CV-017.DS-004.US-2 the line in App.tsx", () => {
     expect(source).toContain("openingLineVisible({");
   });
 
-  it("is cleared when a starter replaces the text, and is not kept across a restart", () => {
-    expect(source).toContain("onChoose={(text) => { setOpeningPlacement(undefined); setJourneyComposerDraft(selectedJourney, text); }}");
+  // The four starters, which once replaced the text, were removed on 2026-12-29.
+  it("is not kept across a restart", () => {
+    expect(source).not.toContain("onChoose={(text) => { setOpeningPlacement(undefined)");
     expect(source).not.toMatch(/openingPlacement[^\n]*(localStorage|save_journey_preferences|preferences)/);
   });
 });

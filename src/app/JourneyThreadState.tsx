@@ -21,8 +21,6 @@ export type JourneySetup = {
   offer: "waiting" | "offered";
   /** CR375: the app is still setting up a Journey it has just created (its folder, then its agreement). */
   settingUp?: boolean;
-  /** The folder the agent will work in, as the surface shows it. */
-  folder?: string;
   onStartAndSetUp: () => void;
   onStartWithout: () => void;
   /** CR440 (finding 4): the language the screen's sentences are in; English when absent. */
@@ -55,8 +53,6 @@ type Props = {
     intro?: readonly string[];
     /** RS034 CR439: starts the conversation without a message; `onPress` is absent while starting is not available. */
     skip?: { label: string; line: string; onPress?: () => void };
-    /** RS034 CR439: the way out to Settings, and to switching Mirrors, while the sidebar is hidden. */
-    onOpenSettings?: (() => void) | undefined;
   };
 };
 
@@ -153,7 +149,6 @@ export function JourneyThreadState({
   if (firstStart) {
     return (
       <section className="journey-thread-state journey-first-start" role="status">
-        {firstStart.onOpenSettings ? <button type="button" className="journey-first-settings" onClick={firstStart.onOpenSettings} title="Settings, where you can also switch Mirrors">Settings</button> : null}
         <h2>{firstStart.title}</h2>
         {firstStart.intro?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         {error ? <p className="journey-thread-error">Start did not complete: {error}</p> : null}
@@ -174,7 +169,7 @@ export function JourneyThreadState({
     const words = journeySetupScreen(journeyName, setup.language ?? "en");
     return (
       <section className="journey-thread-state journey-setup-screen" role="status">
-        <p className="eyebrow">Nautilus conversation</p>
+        <p className="eyebrow">New Journey</p>
         <h2>{words.title}</h2>
         <p>{words.sentence}</p>
         {error ? <p className="journey-thread-error">Start did not complete: {error}</p> : null}
@@ -182,7 +177,6 @@ export function JourneyThreadState({
           <button type="button" className="journey-thread-start" disabled={!enabled} onClick={setup.onStartAndSetUp}>Start and set up</button>
           <button type="button" className="journey-thread-start secondary-button" disabled={!enabled} onClick={setup.onStartWithout}>Start without setting up</button>
         </div>
-        {setup.folder ? <p className="journey-setup-folder">{words.folderLabel} <code>{setup.folder}</code></p> : null}
         {startUnavailableReason ? <p className="journey-thread-unavailable" role="status">{startUnavailableReason}</p> : null}
       </section>
     );

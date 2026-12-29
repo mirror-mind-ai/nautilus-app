@@ -1,10 +1,14 @@
 ---
-source: 10832e220f64dbc2879f687afecd83e124b6f362e016f213a1d8e1dbf45aca97
+source: 99fabb9024461e28d46bd3f041db2d62490790fe350472f33d13de3feb57bef5
 ---
 
 [English](../../guide/settings.md) · Português
 
 # Settings: provedores, voz, imagens e idioma
+
+## Onde abro o Settings?
+
+Na engrenagem no alto à direita da janela, ao lado da busca, dos turnos, do menu da Journey e do seu nome. Ela ficava na barra lateral e não está mais lá, então é a mesma em todo estado, inclusive na primeira tela de um Mirror novo, em que a barra lateral fica escondida.
 
 ## Como conecto um provedor de modelo, e onde fica a minha chave?
 

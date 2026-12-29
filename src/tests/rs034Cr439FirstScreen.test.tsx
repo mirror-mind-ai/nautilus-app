@@ -52,7 +52,7 @@ describe("Skip", () => {
     <JourneyThreadState
       journeyName="My Mirror"
       state={{ kind: "absent" } as never}
-      firstStart={{ title: "Ready to start?", label: "Start now", onPress: () => undefined, skip: { label: "Skip", line: "Skip opens the app at once.", onPress: () => undefined }, onOpenSettings: () => undefined, ...extra }}
+      firstStart={{ title: "Ready to start?", label: "Start now", onPress: () => undefined, skip: { label: "Skip", line: "Skip opens the app at once.", onPress: () => undefined }, ...extra }}
     />,
   );
 
@@ -60,10 +60,6 @@ describe("Skip", () => {
     const html = screen();
     expect(html).toMatch(/>Start now<\/button><button type="button" class="journey-first-skip">Skip<\/button>/);
     expect(html).toContain('<p class="journey-first-skip-line">Skip opens the app at once.</p>');
-  });
-
-  it("keeps a way out to Settings, where Mirrors are switched", () => {
-    expect(screen()).toMatch(/<button type="button" class="journey-first-settings"[^>]*>Settings<\/button>/);
   });
 
   it("waits with the start button while starting is not available", () => {
@@ -95,6 +91,7 @@ describe("in App.tsx", () => {
     expect(skip).toContain("await startSelectedJourney();");
     expect(appSource).toMatch(/skip: \{\s*label: howDoIStartSkipLabel\(/);
     expect(appSource).toContain("onPress: journeyStart.canStart ? () => void skipMyMirrorStart() : undefined");
-    expect(appSource).toContain("onOpenSettings: firstMirrorScreenShown ? () => setSettingsOpen(true) : undefined");
+    // Settings, and with it switching Mirrors, stays in the header, which the first screen keeps (CR440).
+    expect(appSource).toContain('aria-label="Open settings"');
   });
 });

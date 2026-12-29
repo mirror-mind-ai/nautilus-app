@@ -49,19 +49,18 @@ describe("CV-017.DS-004.US-1 who is offered Start and set up", () => {
 });
 
 describe("CV-017.DS-004.US-1 the not-started surface", () => {
-  const folder = "~/Mirror Journeys/personal-growth/caderno";
-  const setup = (offer: "waiting" | "offered") => ({ offer, folder, onStartAndSetUp: vi.fn(), onStartWithout: vi.fn() });
+  const setup = (offer: "waiting" | "offered") => ({ offer, onStartAndSetUp: vi.fn(), onStartWithout: vi.fn() });
   const render = (props: Record<string, unknown>) => renderToStaticMarkup(createElement(JourneyThreadState, {
     journeyName: "Caderno",
     state: { kind: "absent" },
     ...props,
   } as never));
 
-  it("says before the click what will happen, names the folder, and offers the two actions in order", () => {
+  it("says before the click what will happen and offers the two actions in order, with no folder line", () => {
     const html = render({ onStart: () => undefined, setup: setup("offered") });
-    // CR440 (finding 4): one sentence says what setting up does, and the folder is its own line.
+    // CR440 (finding 4): one sentence says what setting up does; the folder line was removed on 2026-12-29.
     expect(html).toContain("Setting up writes this Journey&#x27;s briefing and a map of its folder");
-    expect(html).toContain(`<code>${folder}</code>`);
+    expect(html).not.toContain("<code>");
     expect(html.indexOf("Start and set up</button>")).toBeGreaterThan(-1);
     expect(html.indexOf("Start and set up</button>")).toBeLessThan(html.indexOf("Start without setting up</button>"));
     expect(html).not.toContain("Start this Journey</button>");
@@ -129,7 +128,5 @@ describe("CV-017.DS-004.US-1 the styles", () => {
     const rule = css.slice(css.indexOf(".journey-thread-actions {"), css.indexOf("}", css.indexOf(".journey-thread-actions {")));
     expect(rule).toContain("display: flex");
     expect(rule).toContain("gap: 0.75rem");
-    // CR440: the notice gave way to one sentence and the folder line under the actions.
-    expect(css).toContain(".journey-setup-folder {");
   });
 });
