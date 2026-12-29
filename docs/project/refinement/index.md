@@ -389,6 +389,7 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR435](rs034-new-user-onboarding-improvements/cr435-one-name-for-the-person-in-the-first-run-and-in-settings.md) | RS034 | One Name for the Person, in the First Run and in Settings | captured | Navigator | none yet |
 | — | [CR437](rs034-new-user-onboarding-improvements/cr437-delete-a-mirror-home-on-purpose.md) | RS034 | Delete a Mirror Home on Purpose | captured | Navigator | none yet |
 | — | [CR438](rs034-new-user-onboarding-improvements/cr438-the-first-setup-screen-of-a-journey.md) | RS034 | The First Setup Screen of a Journey | captured | Navigator | none yet |
+| — | [CR439](rs034-new-user-onboarding-improvements/cr439-the-first-screen-shows-only-the-start-button.md) | RS034 | The First Screen Shows Only the Start Button | captured | Navigator | none yet |
 | — | [CR434](rs034-new-user-onboarding-improvements/cr434-let-a-mirror-be-made-in-the-terminals-folder.md) | RS034 | Let a Mirror Be Made in the Terminal's Folder | done | Navigator | `f89b2424` (Turn 1) |
 | — | [CR428](rs035-chat-experience-improvements/cr428-one-rule-for-the-file-links-in-an-agents-reply.md) | RS035 | One Rule for the File Links in an Agent's Reply | captured | Navigator | none yet |
 | — | [CR429](rs037-journey-fixes-and-improvements/cr429-use-a-journeys-own-icon-as-its-image-in-one-step.md) | RS037 | Use a Journey's Own Icon as Its Image in One Step | captured | Navigator | none yet |
