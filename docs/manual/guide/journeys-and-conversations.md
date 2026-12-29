@@ -49,7 +49,7 @@ Nautilus asks the Mirror Core to create the Mirror in the language for new Journ
 you choose one in Settings, You. The Core has texts of its own in English and Brazilian Portuguese; any other language gets the
 English ones.
 
-The first time you open My Mirror it says where you are and what the button will do, and shows one button, **How do I Start** (**Como eu começo** in Brazilian Portuguese). Pressing
+The first time you open My Mirror it asks "Ready to start?" (**Vamos Começar?** in Brazilian Portuguese), says where you are and what the button will do, and shows one button, **Start now** (**Comece agora** in Brazilian Portuguese). Pressing
 it starts the Journey's Conversation and sends a short message at once: the other start buttons place their message for you to
 read, change and send, and this one does not, because it is the first thing a person who has just arrived does. The answer
 says what the Mirror is and how it can help you, offers to answer your questions and to guide you through the app, and ends by

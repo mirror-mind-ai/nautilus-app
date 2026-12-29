@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { JourneyThreadState } from "../app/JourneyThreadState";
 import { journeyLanguageByCode, type JourneyLanguage } from "../domain/journeyLanguages";
-import { howDoIStartIntro, howDoIStartLabel, howDoIStartMessage, isMyMirror, MY_MIRROR_JOURNEY_ID } from "../domain/myMirrorStart";
+import { howDoIStartIntro, howDoIStartLabel, howDoIStartTitle, howDoIStartMessage, isMyMirror, MY_MIRROR_JOURNEY_ID } from "../domain/myMirrorStart";
 
 // RS034 CR404: a Mirror made from now on starts in My Mirror, and its first screen offers one thing to do,
 // How do I Start. It starts the Journey without a folder or a setup and sends its message at once, the
@@ -24,9 +24,15 @@ describe("RS034 CR404 which Journey is My Mirror", () => {
 
 describe("RS034 CR404 the button and its message", () => {
   it("is labelled by hand in English and in Brazilian Portuguese, and in English for any other language", () => {
-    expect(howDoIStartLabel(language("en"))).toBe("How do I Start");
-    expect(howDoIStartLabel(language("pt-BR"))).toBe("Como eu começo");
-    expect(howDoIStartLabel(language("es"))).toBe("How do I Start");
+    expect(howDoIStartLabel(language("en"))).toBe("Start now");
+    expect(howDoIStartLabel(language("pt-BR"))).toBe("Comece agora");
+    expect(howDoIStartLabel(language("es"))).toBe("Start now");
+  });
+
+  it("asks a question as the first screen's title, in both languages", () => {
+    expect(howDoIStartTitle(language("en"))).toBe("Ready to start?");
+    expect(howDoIStartTitle(language("pt-BR"))).toBe("Vamos Começar?");
+    expect(howDoIStartTitle(language("es"))).toBe("Ready to start?");
   });
 
   it("asks, in English, for a short word on what the Mirror is and how it helps, an offer to guide, and the first Journey as the first step", () => {
@@ -73,12 +79,16 @@ describe("RS034 CR404 what the first screen says before the button", () => {
     expect(en.join(" ")).toContain("My Mirror");
     expect(en.join(" ")).toContain("Mirror Guide");
     expect(en.join(" ")).toContain("first Journey");
-    expect(en.join(" ")).toContain("Nothing is created or changed");
+    expect(en.join(" ")).toContain("You are in the Journey My Mirror");
+    expect(en.join(" ")).toContain("the Mirror Guide persona introduces itself");
+    expect(en.join(" ")).not.toContain("Nothing is created");
     const pt = howDoIStartIntro(language("pt-BR"));
     expect(pt.join(" ")).toContain("Meu Mirror");
     expect(pt.join(" ")).toContain("Mirror Guide");
     expect(pt.join(" ")).toContain("primeira Journey");
-    expect(pt.join(" ")).toContain("Nada é criado nem mudado");
+    expect(pt.join(" ")).toContain("Você está na jornada Meu Mirror");
+    expect(pt.join(" ")).toContain("a persona Mirror Guide se apresenta");
+    expect(pt.join(" ")).not.toContain("Nada é criado");
     expect(howDoIStartIntro(language("es"))).toEqual(en);
   });
 });
@@ -91,24 +101,25 @@ describe("RS034 CR404 My Mirror's first screen", () => {
   } as never));
 
   it("shows the Journey's name and one button, How do I Start, and none of the other starts", () => {
-    const html = render({ onStart: vi.fn(), firstStart: { label: "How do I Start", onPress: vi.fn(), intro: ["You are in My Mirror.", "Pressing it starts."] } });
-    expect(html).toContain("My Mirror");
+    const html = render({ onStart: vi.fn(), firstStart: { title: "Ready to start?", label: "Start now", onPress: vi.fn(), intro: ["You are in My Mirror.", "Pressing it starts."] } });
+    expect(html).toContain("<h2>Ready to start?</h2>");
+    expect(html).not.toContain("<h2>My Mirror</h2>");
     expect(html).toContain("<p>You are in My Mirror.</p><p>Pressing it starts.</p>");
     expect(html.match(/<button/g)).toHaveLength(1);
-    expect(html).toContain(">How do I Start</button>");
+    expect(html).toContain(">Start now</button>");
     for (const other of ["Start and set up", "Start without setting up", "Start this Journey", "has not started"]) expect(html).not.toContain(other);
   });
 
   it("keeps the button, disabled with the reason, when starting is not available", () => {
-    const html = render({ firstStart: { label: "Como eu começo" }, startUnavailableReason: "Choose a model first." });
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Como eu começo<\/button>/);
+    const html = render({ firstStart: { title: "Vamos Começar?", label: "Comece agora" }, startUnavailableReason: "Choose a model first." });
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Comece agora<\/button>/);
     expect(html).toContain("Choose a model first.");
   });
 
   it("says why a start did not complete, and offers the same button again", () => {
-    const html = render({ firstStart: { label: "How do I Start", onPress: vi.fn() }, error: "native_slot_busy" });
+    const html = render({ firstStart: { title: "Ready to start?", label: "Start now", onPress: vi.fn() }, error: "native_slot_busy" });
     expect(html).toContain("Start did not complete: native_slot_busy");
-    expect(html).toContain(">How do I Start</button>");
+    expect(html).toContain(">Start now</button>");
   });
 });
 

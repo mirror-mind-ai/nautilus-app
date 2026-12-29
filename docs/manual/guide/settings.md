@@ -89,7 +89,7 @@ of at most 5 MiB; it is saved as a private 512 px square PNG, of at most 2 MiB.
 In the Journey's language, since alpha.38. The language is chosen on the Journey's form (**Language**, when you create it or
 on **Edit Journey…**). Nautilus writes its own texts in English and Brazilian Portuguese: a Journey in Brazilian Portuguese gets
 them in Portuguese, and a Journey in another language gets them in English, with its language named for the agent. The labels
-of the starting messages stay in English, except **How do I Start**, the one button of a new Mirror's first Journey, which is
+of the starting messages stay in English, except **Start now**, the one button of a new Mirror's first Journey, which is
 written in the language too (see [Journeys and Conversations](journeys-and-conversations.md)).
 
 A Journey created before this, or on another device, may have no language kept by the app; its form then says so and leaves its

@@ -37,22 +37,27 @@ export function withMirrorGuide(choices: PersonaChoices, key: string): PersonaCh
   return Object.prototype.hasOwnProperty.call(choices, key) ? choices : choosePersona(choices, key, MIRROR_GUIDE_PERSONA_ID);
 }
 
+/** The first screen's title: a question, not the Journey's name, which the header already shows. */
+export function howDoIStartTitle(language: JourneyLanguage): string {
+  return appTextLanguage(language) === "pt-BR" ? "Vamos Começar?" : "Ready to start?";
+}
+
 /** What the first screen says before the button: where the person is, and what pressing it does. */
 export function howDoIStartIntro(language: JourneyLanguage): string[] {
   if (appTextLanguage(language) === "pt-BR") {
     return [
-      "Você está no Meu Mirror, o lugar para perguntar ao Mirror sobre o próprio Mirror. Volte aqui sempre que quiser ajuda.",
-      "Ao apertar o botão, o Mirror Guide se apresenta, explica em poucas palavras o que é o Mirror e como ele pode ajudar você, se põe à disposição para tirar as suas dúvidas e guiar você pelo app, e sugere o seu primeiro passo: criar a sua primeira Journey. Nada é criado nem mudado sem a sua palavra.",
+      "Você está na jornada Meu Mirror, o lugar para perguntar ao Mirror sobre o próprio Mirror. Volte aqui sempre que quiser ajuda.",
+      "Ao apertar o botão, a persona Mirror Guide se apresenta, explica em poucas palavras o que é o Mirror e como ele pode ajudar você, se põe à disposição para tirar as suas dúvidas e guiar você pelo app, e sugere o seu primeiro passo: criar a sua primeira Journey.",
     ];
   }
   return [
-    "You are in My Mirror, the place to ask your Mirror about your Mirror. Come back here whenever you want help.",
-    "When you press the button, the Mirror Guide introduces itself, says in a few words what the Mirror is and how it can help you, offers to answer your questions and to guide you through the app, and suggests your first step: creating your first Journey. Nothing is created or changed without your word.",
+    "You are in the Journey My Mirror, the place to ask your Mirror about your Mirror. Come back here whenever you want help.",
+    "When you press the button, the Mirror Guide persona introduces itself, says in a few words what the Mirror is and how it can help you, offers to answer your questions and to guide you through the app, and suggests your first step: creating your first Journey.",
   ];
 }
 
 export function howDoIStartLabel(language: JourneyLanguage): string {
-  return appTextLanguage(language) === "pt-BR" ? "Como eu começo" : "How do I Start";
+  return appTextLanguage(language) === "pt-BR" ? "Comece agora" : "Start now";
 }
 
 export function howDoIStartMessage(language: JourneyLanguage): string {

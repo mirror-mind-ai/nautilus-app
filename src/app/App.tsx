@@ -230,7 +230,7 @@ import { JourneyProjectionLoadingState } from "./JourneyProjectionLoadingState";
 import { JourneyThreadState, runtimeReadFailure, type JourneyOpeningStep, type JourneyThreadDisplayState } from "./JourneyThreadState";
 import { JourneyArrivalSurface } from "./JourneyArrivalSurface";
 import { journeySetupOffer, levelCardVisible, openingLineVisible, placeOpeningOver, withoutJourney } from "./journeySetupOffer";
-import { howDoIStartIntro, howDoIStartLabel, howDoIStartMessage, isMyMirror, withMirrorGuide } from "../domain/myMirrorStart";
+import { howDoIStartIntro, howDoIStartLabel, howDoIStartMessage, howDoIStartTitle, isMyMirror, withMirrorGuide } from "../domain/myMirrorStart";
 import { JourneyLevelCard } from "./JourneyLevelCard";
 import { OpeningMessageLine } from "./OpeningMessageLine";
 import { checkBriefing } from "../domain/journeyBriefingCheck";
@@ -10220,6 +10220,7 @@ export function App({ model }: AppProps) {
             startUnavailableReason={journeyThreadState.kind === "absent" ? journeyStart.unavailableReason : undefined}
             firstStart={myMirrorFirstStart && journeyThreadState.kind === "absent"
               ? {
+                title: howDoIStartTitle(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
                 label: howDoIStartLabel(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
                 intro: howDoIStartIntro(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
                 onPress: journeyStart.canStart ? () => void startMyMirror() : undefined,

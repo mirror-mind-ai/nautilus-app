@@ -125,7 +125,7 @@ The Mirror Guide, a persona every new Mirror holds beside the others (My Mirror 
 are, how to make your first Journey, and how to set up or change what your Mirror holds. It changes nothing in your Mirror
 without your word naming what to change, and it makes a backup first.
 
-When you press **How do I Start**, the app chooses the Mirror Guide on the @ button of My Mirror's conversation, so it answers
+When you press **Start now**, the app chooses the Mirror Guide on the @ button of My Mirror's conversation, so it answers
 that first message and every turn after it, until you change it, as with any persona you choose there. In any other Journey you
 can call it with `@mirror-guide`. Like any persona, it has no desk until you set one up. A Mirror created before this has no
 Mirror Guide.

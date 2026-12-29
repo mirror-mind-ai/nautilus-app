@@ -1,5 +1,5 @@
 ---
-source: a63b588447ea521923b6903b79358eff4843e2339f136b8f389a3bd0db382b86
+source: 312a0303a1670834b39c1acb752ea391665f3ed2f631d275316162b219fce373
 ---
 
 [English](../../guide/personas.md) · Português
@@ -32,7 +32,7 @@ Na conversa, um `@` que nomeia uma persona, nas suas mensagens, nas que esperam 
 
 O Mirror Guide, uma persona que todo Mirror novo tem ao lado das outras (o próprio Meu Mirror está em [Journeys e conversas](journeys-and-conversations.md)). Ele guia você pelo seu próprio Mirror: o que são uma Journey e uma persona, como criar a sua primeira Journey e como configurar ou mudar o que o seu Mirror guarda. Ele não muda nada no seu Mirror sem a sua palavra nomeando o que mudar, e faz um backup antes.
 
-Quando você aperta **Como eu começo**, o app escolhe o Mirror Guide no botão @ da conversa do Meu Mirror, e assim ele responde essa primeira mensagem e todos os turnos depois dela, até você mudar, como acontece com qualquer persona que você escolhe ali. Em qualquer outra Journey você pode chamá-lo com `@mirror-guide`. Como qualquer persona, ele não tem mesa até você montar uma. Um Mirror criado antes disso não tem o Mirror Guide.
+Quando você aperta **Comece agora**, o app escolhe o Mirror Guide no botão @ da conversa do Meu Mirror, e assim ele responde essa primeira mensagem e todos os turnos depois dela, até você mudar, como acontece com qualquer persona que você escolhe ali. Em qualquer outra Journey você pode chamá-lo com `@mirror-guide`. Como qualquer persona, ele não tem mesa até você montar uma. Um Mirror criado antes disso não tem o Mirror Guide.
 
 ## Posso chamar outra persona na conversa de uma persona?
 
