@@ -1,6 +1,9 @@
 ---
 covers:
   - src/app/ModelProvidersPanel.tsx
+  - src/app/App.tsx
+  - src-tauri/src/journey_appearance.rs
+  - src/app/journeyAppearanceStorage.ts
   - src/app/OpenRouterKeyPanel.tsx
   - src/app/AppIntelligencePanel.tsx
   - src-tauri/src/app_intelligence.rs
@@ -32,6 +35,12 @@ covers:
      published voice manifest on 2026-12-20: macOS on Intel and Windows on x64. -->
 
 # Settings: Providers, Voice, Images and Language
+
+## Where do I open Settings?
+
+With the gear at the top right of the window, beside the search, the turns, the Journey menu and your name. It used to be in
+the sidebar and is there no more, so it is the same in every state, including a new Mirror's first screen, where the sidebar is
+hidden.
 
 ## How do I connect a model provider, and where is my key kept?
 
@@ -83,6 +92,11 @@ build have no voice component yet; adding them is planned and not built.
 Yes. Open **Edit Journey…** from the Journey's menu and, under **Journey appearance**, choose one of the icons or **Choose custom
 image…**. There is no limit on how many Journeys have a custom image (since alpha.29). Each image must be a PNG, JPEG or WebP
 of at most 5 MiB; it is saved as a private 512 px square PNG, of at most 2 MiB.
+
+When the Journey's folder holds the icon its setup asked the agent to draw, `icon.png` at the root of the folder, the same
+place also shows **Use the Journey's icon**. It takes that file as the Journey's image, prepared as a file you choose would be,
+and leaves the file in the folder as it is. It replaces an image the Journey already has only because you pressed it. The setup
+message asks the agent to tell you about this button once the icon is drawn.
 
 ## In which language does the app write a Journey's starting messages and canvas prompts?
 

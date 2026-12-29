@@ -936,7 +936,7 @@ mod tests {
         assert_eq!(prepare_from_input(&input).unwrap().folder, shared.join("garden"));
 
         let alone = GroundInput { slug: "second", roots: &[], ..input };
-        assert_eq!(prepare_from_input(&alone).unwrap().folder, user_home.join("Mirror Journeys/second"));
+        assert_eq!(prepare_from_input(&alone).unwrap().folder, user_home.join("Mirror Journeys/mirror-home/second"));
     }
 
     #[test]
@@ -947,7 +947,7 @@ mod tests {
         fs::create_dir_all(&mirror_home).unwrap();
         // One component per join: the refusal prints the path the code built, and on Windows a slash inside a
         // joined string would not match it as text.
-        let taken = user_home.join("Mirror Journeys").join("garden");
+        let taken = user_home.join("Mirror Journeys").join("mirror-home").join("garden");
         fs::create_dir_all(&taken).unwrap();
         fs::write(taken.join("mine.md"), "mine").unwrap();
 
@@ -1002,7 +1002,7 @@ mod tests {
         fs::create_dir_all(&user_home).unwrap();
         let before = tree_of(&root);
         let preview = preview_ground(&input_in(&user_home, &mirror_home, &[])).unwrap();
-        assert_eq!(preview.folder, user_home.join("Mirror Journeys/garden"));
+        assert_eq!(preview.folder, user_home.join("Mirror Journeys/mirror-home/garden"));
         assert_eq!(preview.source, GroundSource::Planned(GroundRule::DefaultRoot));
         assert_eq!(preview.existing, GroundExisting::Nothing);
         assert_eq!(preview.would_add, FIVE);
@@ -1010,12 +1010,36 @@ mod tests {
         assert_eq!(tree_of(&root), before, "a preview never makes a folder");
     }
 
+    /// CR440 (finding 1): the form's preview and the create name the same folder for a root Journey, the
+    /// Mirror's own under `~/Mirror Journeys`, made with the levels it lacks; work at the old place,
+    /// `~/Mirror Journeys/<slug>`, is left alone.
+    #[test]
+    fn a_root_journey_is_previewed_and_created_in_the_mirrors_own_folder() {
+        let root = scratch("root-in-the-mirrors-folder");
+        let user_home = root.join("home");
+        let mirror_home = root.join("Mirror Homes/ana");
+        fs::create_dir_all(&user_home).unwrap();
+        fs::create_dir_all(&mirror_home).unwrap();
+        let old = user_home.join("Mirror Journeys/garden");
+        fs::create_dir_all(&old).unwrap();
+        fs::write(old.join("notes.md"), "kept").unwrap();
+        let input = input_in(&user_home, &mirror_home, &[]);
+        let preview = preview_ground(&input).unwrap();
+        assert_eq!(preview.folder, user_home.join("Mirror Journeys/ana/garden"));
+        assert_eq!(preview.existing, GroundExisting::Nothing);
+        let prepared = prepare_from_input(&input).unwrap();
+        assert_eq!(prepared.folder, preview.folder, "the create uses the folder the form showed");
+        assert_eq!(prepared.folders_created, vec![user_home.join("Mirror Journeys/ana"), user_home.join("Mirror Journeys/ana/garden")]);
+        assert_eq!(fs::read_to_string(old.join("notes.md")).unwrap(), "kept");
+        release_ground(&prepared.folders_created);
+    }
+
     #[test]
     fn a_preview_says_a_planned_folder_exists_and_is_not_an_error() {
         let root = scratch("preview-exists");
         let user_home = root.join("home");
         let mirror_home = root.join("mirror-home");
-        let taken = user_home.join("Mirror Journeys/garden");
+        let taken = user_home.join("Mirror Journeys/mirror-home/garden");
         fs::create_dir_all(taken.join("project")).unwrap();
         fs::write(taken.join("project/readme.md"), "mine").unwrap();
         let preview = preview_ground(&input_in(&user_home, &mirror_home, &[])).unwrap();

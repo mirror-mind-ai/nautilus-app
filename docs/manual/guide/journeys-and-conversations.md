@@ -8,6 +8,12 @@ covers:
   - src/domain/readAgainAfterTurn.ts
   - src/domain/appActionLink.ts
   - src/app/JourneyGroundField.tsx
+  - src/app/NewJourneyFields.tsx
+  - src/domain/journeyFirstScreen.ts
+  - src/app/JourneySetupInvitation.tsx
+  - src/app/JourneyArrivalSurface.tsx
+  - src/domain/firstMirrorScreen.ts
+  - src-tauri/src/journey_workspace.rs
   - src/app/JourneyLanguageField.tsx
   - src/app/journeySidebarPresentation.ts
   - mirror-host/host.mjs
@@ -62,6 +68,14 @@ suggesting your first step, making a first Journey, and every answer after it en
 making the Journey itself, and a Journey you make while My Mirror is selected is not placed under it. A Mirror you create opens
 on the Journeys tab.
 
+Until that Conversation starts, the window shows only this screen: the sidebar is hidden, so nothing else asks for attention
+before the first step. Beside the button, **Skip** (**Pular** in Brazilian Portuguese) starts the Conversation without sending
+any message, for a person who already knows the Mirror; the line under it says so, and the Mirror Guide stays at hand with
+`@mirror-guide`. **Settings**, among the controls at the top right, stays reachable, and with it switching to another Mirror. When the
+Conversation starts, by either button, the sidebar comes in and does not hide again. If the start does not complete, the screen
+comes back with the button to try again. The app stores nothing for this: the screen shows while My Mirror is the Mirror's only
+Journey and its Conversation has not started, so a Mirror you adopted or have already used opens as always.
+
 My Mirror is not set up and has no folder of its own: its Conversation needs neither. Its **Working in** line names the folder
 its agent works in, `~/Mirror Journeys/<mirror>/my-mirror`, where `<mirror>` is the name of your Mirror's folder, which every Journey with no folder of its own gets
 in the same way. Clicking it makes that folder, if no turn has made it yet, and opens it.
@@ -75,24 +89,42 @@ A Mirror created before this keeps its Journeys as they were and gains no My Mir
 
 In the Journeys tab of the sidebar, press **+ New Journey**, above the tree. The same form opens from **Create Journey…** in
 the Journeys tab's menu (right-click the tab), and from **Create a Journey** while you have none. The form, **Create Journey**,
-covers the window until you confirm or cancel it. It asks for:
+covers the window until you create the Journey or cancel. It asks for two things:
 
-- **Name**: what the Journey is called. Typing it suggests the slug, until you change the slug yourself.
-- **Slug**: the Journey's id in Mirror, from three to eighty lowercase letters, digits and hyphens, starting and ending with a
-  letter or a digit. Its Conversations, memories and tasks are kept under it, so it cannot be changed afterwards.
+- **Name**: what the Journey is called.
 - **Description**: what the Journey is, in at least 20 characters.
+
+The rest comes already chosen, under **More options**, closed until you open it:
+
+- **Slug**: the Journey's id in Mirror, proposed from the name until you change it yourself; from three to eighty lowercase
+  letters, digits and hyphens, starting and ending with a letter or a digit. Its Conversations, memories and tasks are kept under
+  it, so it cannot be changed afterwards. When the slug does not fit, **More options** opens to show it.
 - **Language**: the language of its starting files and of the app's sections of its briefing, and the one the agent is told to
   work in. It starts as the language for new Journeys, from Settings, You.
 - **Parent**: **Root**, or the Journey it goes under. Opened from the Journeys tab, it starts as the selected Journey, except My
   Mirror, which is never proposed.
 - **Folder**: **Create a folder for me**, which shows where the folder will be, or **Use an existing folder**, with **Choose…**.
+  The folder the app makes is inside the parent's folder; for a root Journey, inside the folder your other root Journeys share,
+  or else `~/Mirror Journeys/<mirror>/<slug>`, where `<mirror>` is the name of your Mirror's folder.
 
 When the agent suggests a name, a slug and a description, it also writes a link, **Create this Journey**, in its answer.
 Pressing it opens this form with those three fields filled in, so nothing has to be copied from the conversation; nothing is
-made until you press **Confirm**.
+made until you press **Create Journey**.
 
-**Confirm** creates it. The app selects the new Journey and says "Setting up the Journey…" while it makes the folder and writes
-the Journey's working agreement, and then offers **Start and set up**.
+**Create Journey** creates it. The app selects the new Journey and says "Setting up the Journey…" while it makes the folder and
+writes the Journey's working agreement, and then offers **Start and set up**.
+
+That first screen, titled **New Journey**, with **Set up** and the Journey's name under it, says in one sentence what setting up does: the agent writes the Journey's
+briefing and a map of its folder, so it knows what the Journey is for and where your work is. It offers **Start and set up** and,
+beside it, **Start without setting up**. **Start and set up** opens the conversation
+with the setup message in the composer, under a line that says what the message is, a memory structure the agent builds, and that recommends sending it as it is; nothing is sent until you send it. The
+sentences follow the Journey's language; the buttons stay in English.
+
+While the conversation is empty and the briefing is not complete, as after **Start without setting up**, the screen asks what
+you want to do in the Journey and offers **Set up this Journey**, which places the same setup message, and waits while the
+composer holds your words. Once the briefing is complete, an empty conversation asks "What do you want to do in this
+conversation?" and says that it is within the Journey and inherits its briefing and its files. There are no buttons with first
+messages in any of them.
 
 ## In Activity, a Journey shows "turn ended", but I was working in a Conversation. Which one finished?
 

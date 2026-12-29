@@ -1,5 +1,5 @@
 ---
-source: f2dfc56561746766864bedb7055ee8f63ee8b20885e001195b33049084b49b5e
+source: 7b0aa559f4c5526c2273a64ea42201e45042fff50c22c56155b3a7eeebd88b09
 ---
 
 [English](../../guide/personas.md) · Português
@@ -9,6 +9,8 @@ source: f2dfc56561746766864bedb7055ee8f63ee8b20885e001195b33049084b49b5e
 ## Como converso com uma persona?
 
 Abra a aba **Personas** na barra lateral e escolha uma persona. O lugar dela abre em **Conversation**, a conversa contínua que essa persona mantém com você, separada de qualquer Journey. Acima do nome dela o cabeçalho diz **Active Persona**, onde o de uma Journey diz "Active journey". Uma persona com mesa que nunca iniciou a conversa mostra **Start conversation**; uma sem mesa mostra **Start and set up**. Com a Field Chamber ligada (Settings, **Chambers**), **Desk**, **Journal**, **Memory** e **Briefing** ficam ao lado dela, onde uma Journey mostra Field, Canvas, Memory e Briefing, e **Canvas** depois de **Journal** enquanto a mesa dela mantiver um (veja "Um projeto na mesa, e o seu Canvas"); ao voltar a uma persona com o app aberto, você encontra a vista em que a deixou. Com a câmara desligada, o lugar mostra só a conversa. A **Memory** de uma persona mostra o que o Mirror aprendeu com ela, em qualquer Journey (veja abaixo). Uma persona que a conversa de uma Journey chama enquanto você fala ali é outra coisa: ela responde dentro daquela Journey e nunca ganha um lugar nem uma mesa próprios. O nome dela ao lado de uma resposta leva você ao lugar dessa persona, na vista em que você a deixou por último, como a linha dela na aba Personas faz; uma persona que não está mais no Mirror fica só como nome.
+
+A conversa de uma persona, enquanto está vazia, pergunta o que você quer fazer nesta conversa e diz que é com a persona e herda a mesa dela. Ela não oferece botões com primeiras mensagens.
 
 
 ## Como ordeno as personas, ou as leio de novo?
@@ -97,7 +99,7 @@ Aperte **＋ New persona** na aba Personas da barra lateral. O formulário, **Ne
 - **Prompt**: o que a persona ouve toda vez que fala. É o único campo que não pode ficar vazio.
 - **Routing keywords**: palavras que levam o Mirror até a persona, separadas por vírgulas ou linhas, cada uma com no máximo 80 caracteres. Pode ficar vazio.
 
-**Create persona** a cria. Ela entra na lista na hora e abre no formulário de edição, onde a imagem pode ser escolhida: a imagem não é pedida no começo. Uma persona criada com o agente numa conversa, ou com o comando `mirror`, aparece na lista depois que o turno termina, sem formulário nenhum.
+**Create persona** a cria. O formulário fecha e a persona nova entra na lista já selecionada, como um clique na linha dela a selecionaria. A imagem não é pedida no começo: escolha-a depois, pelo **Edit…** da persona. Uma persona criada com o agente numa conversa, ou com o comando `mirror`, aparece na lista depois que o turno termina, sem formulário nenhum.
 
 ## Onde mudo o prompt, o nome ou a mesa de uma persona?
 
@@ -135,7 +137,7 @@ Abra a persona. O lugar dela mostra **Set up** seguido do nome da persona e de "
 - **Idioma.** O idioma dos arquivos da mesa e das respostas do agente ali. Começa com o idioma com que uma nova Journey começa.
 - **O que ela cria.** A pasta, com `agreements.md`, `journal.md`, `dossier.md` e um `work/` vazio, cada um escrito só quando ainda não existe. O Mirror registra a pasta como a mesa da persona e guarda o briefing da persona, a página que diz ao agente como a mesa funciona.
 - **O que ela coloca.** Uma mensagem no composer, escrita para você ler, mudar e enviar. Nada é enviado por você. Quando você a envia, o agente preenche a mesa e escreve o resto do briefing. Dali em diante, todo turno com essa persona roda ali, com o briefing.
-- **O ícone dela.** Para uma persona sem imagem e sem medalha neste dispositivo, a mensagem também pede ao agente que desenhe um ícone na mesa, `icon.svg` e `icon.png`: um símbolo sobre um quadrado liso, dentro do círculo que o avatar redondo mostra. Ele nunca desenha sobre um arquivo que já está lá, e a uma persona com imagem ou medalha é dito que não desenhe nenhum. O ícone só vira a imagem da persona quando você escolhe **Use the desk's icon** no formulário dela (abaixo).
+- **O ícone dela.** Para uma persona sem imagem e sem medalha neste dispositivo, a mensagem também pede ao agente que desenhe um ícone na mesa, `icon.svg` e `icon.png`: um símbolo sobre um quadrado liso, dentro do círculo que o avatar redondo mostra. Ele nunca desenha sobre um arquivo que já está lá, e a uma persona com imagem ou medalha é dito que não desenhe nenhum. O ícone só vira a imagem da persona quando você escolhe **Use the desk's icon** no formulário dela (abaixo), e o agente é orientado a lhe dizer isso depois de desenhá-lo.
 
 Se a mesa foi criada mas o briefing não pôde ser escrito, a tela diz isso, e pressionar **Start and set up** de novo termina o trabalho sem mudar o que já está lá.
 

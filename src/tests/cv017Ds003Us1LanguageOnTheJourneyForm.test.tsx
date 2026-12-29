@@ -9,6 +9,7 @@ import { ENGLISH, journeyLanguageByCode, type JourneyLanguage } from "../domain/
 import type { JourneyBriefing } from "../domain/journeyBriefing";
 import { JourneyLanguageField } from "../app/JourneyLanguageField";
 import appSource from "../app/App.tsx?raw";
+import newJourneyFieldsSource from "../app/NewJourneyFields.tsx?raw";
 import storageSource from "../app/journeyBriefingStorage.ts?raw";
 import groundStorageSource from "../app/journeyGroundStorage.ts?raw";
 
@@ -210,9 +211,12 @@ describe("CV-017.DS-003.US-1 where the field is wired", () => {
   const edit = appSource.slice(appSource.indexOf('} else if (journeyAdminDialog.mode === "edit")'), appSource.indexOf('} else if (journeyAdminDialog.mode === "move")'));
 
   it("shows the field on the create and the edit forms", () => {
+    // CR440: the create form's fields moved to NewJourneyFields, the language under More options.
     expect(dialog).toContain("<JourneyLanguageField");
-    expect(dialog).toContain('mode={journeyAdminDialog.mode === "create" ? "create" : "edit"}');
+    expect(dialog).toContain('mode="edit"');
     expect(dialog).toContain("code={journeyAdminLanguage || undefined}");
+    expect(dialog).toContain("language={journeyAdminLanguage || undefined}");
+    expect(newJourneyFieldsSource).toContain('<JourneyLanguageField mode="create" code={props.language}');
   });
 
   it("opens the create form on the default and the edit form on the kept language", () => {

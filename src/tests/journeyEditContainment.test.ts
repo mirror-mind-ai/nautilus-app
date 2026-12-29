@@ -101,7 +101,7 @@ describe("Slice 4b — Edit Journey saves what Mirror accepts", () => {
 
   it("makes name, description and status editable, and keeps the slug read-only with the reason", () => {
     const editFields = appSource.slice(
-      appSource.indexOf('{journeyAdminDialog.mode === "create" || journeyAdminDialog.mode === "edit" ? ('),
+      appSource.indexOf('{journeyAdminDialog.mode === "edit" ? ('),
       appSource.indexOf('{journeyAdminDialog.mode === "edit" && journeyAdminDialog.journeyId ? ('),
     );
     expect(editFields).toContain("<label>Name<input value={journeyAdminName} onChange={(event) => setJourneyAdminName(event.target.value)} required maxLength={160} /></label>");

@@ -155,16 +155,19 @@ const MY_MIRROR_ID: &str = "my-mirror";
 /// A home whose name gives no folder keeps the old place. A plan must not create the folder, so an unsafe
 /// level there is found when the turn runs, not when the surface reads.
 fn planned_neutral_folder(journey_id: &str, mirror_home: &Path, user_home: &Path) -> Result<PathBuf, String> {
-    let root = user_home.join(NEUTRAL_FOLDER);
-    let old = root.join(journey_id);
-    let name = mirror_home.file_name().map(|name| name.to_string_lossy().trim_start_matches('.').to_string()).unwrap_or_default();
-    if name.is_empty() {
-        return Ok(old);
-    }
+    let old = user_home.join(NEUTRAL_FOLDER).join(journey_id);
     if journey_id != MY_MIRROR_ID && existing_at(&old)? == GroundExisting::FolderWithFiles {
         return Ok(old);
     }
-    Ok(root.join(name).join(journey_id))
+    Ok(mirror_journeys_folder(mirror_home, user_home).join(journey_id))
+}
+
+/// `~/Mirror Journeys/<mirror>`: the Mirror's own folder for Journeys, named after its home as a desk's
+/// is; `~/Mirror Journeys` itself for a home whose name gives no folder.
+fn mirror_journeys_folder(mirror_home: &Path, user_home: &Path) -> PathBuf {
+    let root = user_home.join(NEUTRAL_FOLDER);
+    let name = mirror_home.file_name().map(|name| name.to_string_lossy().trim_start_matches('.').to_string()).unwrap_or_default();
+    if name.is_empty() { root } else { root.join(name) }
 }
 
 /// The planned neutral folder, made on first use level by level under `~/Mirror Journeys`; a link at any level is refused.
@@ -221,7 +224,8 @@ pub(crate) struct GroundPlan {
 
 /// CV-017.DS-001.TS-1: the folder a new Journey would be created in, decided without writing
 /// anything. The folder is named by the slug, inside its parent's folder or, for a root Journey,
-/// inside the folder the other root Journeys share, `~/Mirror Journeys` when they do not agree.
+/// inside the folder the other root Journeys share, the Mirror's own under `~/Mirror Journeys` when
+/// they do not agree (CR440, as Working in). A new Journey never takes the old `~/Mirror Journeys/<slug>`.
 /// A link where the folder's own parent would be is refused, as `neutral_folder` refuses it.
 pub(crate) fn plan_journey_ground(
     slug: &str,
@@ -236,17 +240,26 @@ pub(crate) fn plan_journey_ground(
         }
         GroundParent::Root { siblings } => match shared_root(siblings, mirror_home) {
             Some(shared) => (shared, GroundRule::SharedRoot),
-            None => (user_home.join(NEUTRAL_FOLDER), GroundRule::DefaultRoot),
+            None => (mirror_journeys_folder(mirror_home, user_home), GroundRule::DefaultRoot),
         },
     };
-    match fs::symlink_metadata(&base) {
-        Ok(metadata) if metadata.file_type().is_symlink() => {
-            return Err(format!("{} is a link, and a Journey's folder is not made through a link.", base.display()));
+    // Under `~/Mirror Journeys` every level the app may make is read, so a link at any of them is found.
+    let root = user_home.join(NEUTRAL_FOLDER);
+    let mut levels: Vec<&Path> = base.ancestors().take_while(|level| level.starts_with(&root)).collect();
+    if levels.is_empty() {
+        levels.push(&base);
+    }
+    levels.reverse();
+    for level in levels {
+        match fs::symlink_metadata(level) {
+            Ok(metadata) if metadata.file_type().is_symlink() => {
+                return Err(format!("{} is a link, and a Journey's folder is not made through a link.", level.display()));
+            }
+            Ok(metadata) if !metadata.is_dir() => return Err(format!("{} is not a folder.", level.display())),
+            Ok(_) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => break,
+            Err(error) => return Err(format!("Could not read {}: {error}", level.display())),
         }
-        Ok(metadata) if !metadata.is_dir() => return Err(format!("{} is not a folder.", base.display())),
-        Ok(_) => {}
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-        Err(error) => return Err(format!("Could not read {}: {error}", base.display())),
     }
     let path = base.join(slug);
     let existing = existing_at(&path)?;
@@ -675,10 +688,10 @@ mod tests {
     }
 
     #[test]
-    fn a_root_journey_with_no_siblings_is_planned_under_mirror_journeys() {
+    fn a_root_journey_with_no_siblings_is_planned_in_its_mirrors_folder_under_mirror_journeys() {
         let l = layout("ground-root-alone");
         let plan = plan_journey_ground("garden", GroundParent::Root { siblings: &[] }, &l.mirror_home, &l.user_home).unwrap();
-        assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("garden"));
+        assert_eq!(plan.path, l.user_home.join(NEUTRAL_FOLDER).join("me").join("garden"), "CR440: the Mirror's own folder, as Working in");
         assert_eq!(plan.rule, GroundRule::DefaultRoot);
         assert!(!l.user_home.join(NEUTRAL_FOLDER).exists(), "a plan never makes a folder");
     }
@@ -703,7 +716,7 @@ mod tests {
         fs::create_dir_all(&two).unwrap();
         let split = [one.join("book"), two.join("course")];
         let plan = plan_journey_ground("garden", GroundParent::Root { siblings: &split }, &l.mirror_home, &l.user_home).unwrap();
-        assert_eq!((plan.path, plan.rule), (l.user_home.join(NEUTRAL_FOLDER).join("garden"), GroundRule::DefaultRoot));
+        assert_eq!((plan.path, plan.rule), (l.user_home.join(NEUTRAL_FOLDER).join("me").join("garden"), GroundRule::DefaultRoot));
 
         let gone = [l.user_home.join("Gone/book")];
         let plan = plan_journey_ground("garden", GroundParent::Root { siblings: &gone }, &l.mirror_home, &l.user_home).unwrap();

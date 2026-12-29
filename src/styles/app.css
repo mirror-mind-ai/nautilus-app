@@ -895,7 +895,22 @@ textarea {
   font-size: 1.1rem;
 }
 
+/* CR440: what the New Journey form brings already chosen, closed until opened. */
+.journey-admin-more-fields {
+  display: grid;
+  gap: 11px;
+  margin-top: 11px;
+}
+
+.journey-admin-more > summary {
+  cursor: pointer;
+  color: #a9bdc2;
+  font-size: 0.78rem;
+  font-weight: 620;
+}
+
 .journey-admin-dialog > label,
+.journey-admin-more label,
 .journey-admin-dialog .settings-grid label {
   display: grid;
   gap: 5px;
@@ -1005,13 +1020,14 @@ textarea {
 }
 
 .journey-custom-image-control {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 9px;
 }
 
-.journey-custom-image-control > button { padding: 7px 11px; border-radius: 8px; }
+.journey-custom-image-control > button { padding: 7px 11px; border-radius: 8px; white-space: nowrap; }
+.journey-custom-image-control > small { flex: 1 1 100%; }
 .journey-appearance-preview { width: 34px; height: 34px; border-radius: 9px; }
 .journey-appearance-message { margin: 0; color: #a9c7bd; font-size: 0.7rem; }
 
@@ -8210,13 +8226,7 @@ dd {
   opacity: 0.8;
 }
 
-/* CV-017.DS-004.US-1: the notice before Start and set up, and the two actions side by side. */
-.journey-thread-setup-notice {
-  margin: 0.75rem auto 0;
-  max-width: 28rem;
-  font-size: 0.9rem;
-}
-
+/* CV-017.DS-004.US-1: the two actions side by side. */
 .journey-thread-actions {
   display: flex;
   flex-wrap: wrap;
@@ -8263,6 +8273,57 @@ dd {
   to { opacity: 1; }
 }
 
+/* RS034 CR439 (CR440): a new Mirror's first screen hides the sidebar; when the conversation starts it comes in softly. */
+.journey-sidebar[hidden] {
+  display: none;
+}
+
+.journey-sidebar.is-entering {
+  animation: journey-sidebar-enter 600ms ease-out;
+}
+
+@keyframes journey-sidebar-enter {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-sidebar.is-entering { animation: none; }
+}
+
+.journey-first-start { position: relative; }
+
+.journey-first-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Skip: a link in the button row, quiet but never hidden, and reached by the keyboard as any button. */
+.journey-first-skip {
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.72;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.journey-first-skip:hover:not(:disabled),
+.journey-first-skip:focus-visible { opacity: 1; }
+
+.journey-first-skip-line {
+  margin: 0.5rem auto 0;
+  max-width: 28rem;
+  font-size: 0.8rem;
+  opacity: 0.62;
+}
+
+
 @media (prefers-reduced-motion: reduce) {
   .journey-opening,
   .journey-opening .journey-thread-progress span {
@@ -8296,6 +8357,8 @@ dd {
 
 .journey-arrival h2 { margin: 0.5rem 0 0.75rem; }
 .journey-arrival-copy { margin: 0 auto 1.5rem; max-width: 32rem; opacity: 0.72; line-height: 1.55; }
+/* CR440 (finding 5): the question and its one button, centred as the starters were. */
+.journey-setup-invitation { display: grid; justify-items: center; text-align: center; }
 
 .journey-arrival-suggestions {
   display: grid;
@@ -12659,20 +12722,6 @@ body.is-resizing-sidebar .app-shell { transition: none; }
 
 /* CR241: the button that lets the system name the microphones sits under the picker, not stretched. */
 .voice-model-picker .voice-input-allow { justify-self: start; }
-
-/* CV-017.DS-004.US-3: the level card in the empty conversation. Text only, in the muted register. */
-.journey-level-card {
-  align-self: center;
-  justify-self: center;
-  width: min(34rem, calc(100% - 3rem));
-  margin: 1rem auto;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid rgba(127, 127, 127, 0.3);
-  border-radius: 0.75rem;
-}
-
-.journey-level-card h3 { margin: 0 0 0.5rem; }
-.journey-level-card ul { margin: 0 0 0.75rem; padding-left: 1.1rem; line-height: 1.55; font-size: 0.9rem; }
 
 /* CR322: an image fits the panel and keeps its proportions. */
 .journey-documentation-body.content-image img {

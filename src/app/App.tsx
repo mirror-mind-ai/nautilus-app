@@ -231,8 +231,9 @@ import { JourneyProjectionLoadingState } from "./JourneyProjectionLoadingState";
 import { JourneyThreadState, runtimeReadFailure, type JourneyOpeningStep, type JourneyThreadDisplayState } from "./JourneyThreadState";
 import { JourneyArrivalSurface } from "./JourneyArrivalSurface";
 import { journeySetupOffer, levelCardVisible, openingLineVisible, placeOpeningOver, withoutJourney } from "./journeySetupOffer";
-import { howDoIStartIntro, howDoIStartLabel, howDoIStartMessage, howDoIStartTitle, isMyMirror, withMirrorGuide } from "../domain/myMirrorStart";
-import { JourneyLevelCard } from "./JourneyLevelCard";
+import { howDoIStartIntro, howDoIStartLabel, howDoIStartMessage, howDoIStartSkipLabel, howDoIStartSkipLine, howDoIStartTitle, isMyMirror, withMirrorGuide } from "../domain/myMirrorStart";
+import { firstMirrorScreen } from "../domain/firstMirrorScreen";
+import { firstScreenLanguage } from "../domain/journeyFirstScreen";
 import { OpeningMessageLine } from "./OpeningMessageLine";
 import { checkBriefing } from "../domain/journeyBriefingCheck";
 import { journeyLevel, levelLine, setUpByTheApp } from "../domain/journeyLevel";
@@ -693,6 +694,7 @@ import {
   type JourneyLanguageById,
 } from "../domain/journeyLanguages";
 import { NewJourneyLanguageSettings } from "./NewJourneyLanguageSettings";
+import { NewJourneyFields } from "./NewJourneyFields";
 import { JourneyLanguageField } from "./JourneyLanguageField";
 import { changedJourneyLanguage, changeJourneyLanguage } from "../domain/journeyLanguageChange";
 import {
@@ -748,7 +750,9 @@ import { JourneyItemContextMenu } from "./JourneyItemContextMenu";
 import { cacheJourneyCustomImage, JourneyVisualMark } from "./JourneyVisualMark";
 import {
   importJourneyCustomImage,
+  journeyFolderHasIcon,
   removeJourneyCustomImage,
+  takeJourneyIconAsImage,
 } from "./journeyAppearanceStorage";
 import { recordJourneyLastWorked } from "./journeyLastWorked";
 import { followRecentJourneyAdmission } from "./recentJourneyAdmissionFollower";
@@ -1040,6 +1044,8 @@ export function App({ model }: AppProps) {
   const [newJourneyLanguage, setNewJourneyLanguage] = useState<string | undefined>();
   const [journeyAppearanceBusy, setJourneyAppearanceBusy] = useState(false);
   const [journeyAppearanceMessage, setJourneyAppearanceMessage] = useState<string>();
+  // CR429 (CR440): the Journey whose folder holds the icon its setup asked for, while its Edit Journey is open.
+  const [journeyFolderIcon, setJourneyFolderIcon] = useState<string | null>(null);
   const [userAvatar, setUserAvatar] = useState<string>();
   // CR190: what the person wrote as their name; empty means the home's user is read as one.
   const [userDisplayName, setUserDisplayName] = useState("");
@@ -1077,6 +1083,8 @@ export function App({ model }: AppProps) {
   const [journeyAdminPath, setJourneyAdminPath] = useState("");
   // CV-017.DS-003.US-1: the language code on the form; empty on the edit form of a Journey with none kept.
   const [journeyAdminLanguage, setJourneyAdminLanguage] = useState("");
+  // CR440: the New Journey form's More options, closed each time the form opens.
+  const [journeyAdminMoreOpen, setJourneyAdminMoreOpen] = useState(false);
   // CV-017.DS-001.TS-3: the ground a refused create already made, so a second attempt does not make it again.
   // CV-017.DS-001.US-1: "Create a folder for me" (default) or "Use an existing folder", and what the form reads of each.
   const [journeyAdminFolderChoice, setJourneyAdminFolderChoice] = useState<JourneyGroundChoice>("make");
@@ -2228,6 +2236,30 @@ export function App({ model }: AppProps) {
   }, [runtimeBindingReady]);
   // RS034 CR404: My Mirror is offered How do I Start, and neither the setup nor its folder.
   const myMirrorFirstStart = !selectedPersonaId && isMyMirror(selectedJourney);
+  // RS034 CR439 (CR440, finding 10): a new Mirror's first screen shows only its start, deduced, never stored.
+  const firstMirrorScreenShown = firstMirrorScreen({
+    roots: journeyRegistry.roots,
+    selectedJourney,
+    persona: Boolean(selectedPersonaId),
+    thread: journeyThreadState.kind,
+    starting: startingJourneyId === selectedJourney,
+  });
+  // RS034 CR439: when the conversation starts the sidebar comes in softly, once, and is not hidden again.
+  const [sidebarEntering, setSidebarEntering] = useState(false);
+  const firstMirrorScreenWasShown = useRef(firstMirrorScreenShown);
+  useEffect(() => {
+    const was = firstMirrorScreenWasShown.current;
+    firstMirrorScreenWasShown.current = firstMirrorScreenShown;
+    if (!was || firstMirrorScreenShown) return;
+    setSidebarEntering(true);
+    const timer = window.setTimeout(() => setSidebarEntering(false), 700);
+    return () => window.clearTimeout(timer);
+  }, [firstMirrorScreenShown]);
+  // CR440 (finding 5): an empty conversation of a Journey whose briefing is incomplete asks one question and
+  // offers its setup, where the card of CV-017.DS-004.US-3 stood; My Mirror is never asked to be set up (CR404).
+  const journeySetupInvitation = !selectedPersonaId && !myMirrorFirstStart && levelCardVisible(levelCheck, selectedLevel)
+    ? { onSetUp: () => void setUpJourneyAgain(), language: firstScreenLanguage(selectedJourneyLanguage), disabled: !draftBlank }
+    : undefined;
   const setupOffer = selectedPersonaId ? "plain" : journeySetupOffer({
     read: levelBriefingStatus,
     check: levelCheck,
@@ -5951,6 +5983,13 @@ export function App({ model }: AppProps) {
     await startSelectedJourney(false, undefined, howDoIStartMessage(language));
   }
 
+  // RS034 CR439: Skip starts My Mirror's conversation without a message, the Guide chosen as Start now chooses it.
+  async function skipMyMirrorStart() {
+    const journeyId = selectedJourney;
+    updatePersonaChoices(withMirrorGuide(personaChoicesRef.current, conversationDraftKey(journeyId)));
+    await startSelectedJourney();
+  }
+
   // RS034 CR404: How do I Start sends its message when the conversation can take it, once. A message the
   // person changed or emptied before then, or a Journey left meanwhile, is not sent.
   useEffect(() => {
@@ -7577,15 +7616,25 @@ export function App({ model }: AppProps) {
     return () => { cancelled = true; window.clearTimeout(timer); };
   }, [journeyAdminDialog?.mode, journeyAdminSlug, journeyAdminParent, journeyAdminFolderChoice, journeyAdminPath]);
 
+  // CR429 (CR440): whether the Journey being edited has its own icon to offer, asked each time its form opens.
+  useEffect(() => {
+    setJourneyFolderIcon(null);
+    const journeyId = journeyAdminDialog?.mode === "edit" ? journeyAdminDialog.journeyId : undefined;
+    if (!journeyId) return;
+    let cancelled = false;
+    journeyFolderHasIcon(journeyId).then((present) => { if (!cancelled && present) setJourneyFolderIcon(journeyId); }, () => undefined);
+    return () => { cancelled = true; };
+  }, [journeyAdminDialog?.mode, journeyAdminDialog?.journeyId]);
+
   function openCreateJourney(parentId = "", prefill?: NewJourneyPrefill) {
     if (!treeOperation("create", parentId || undefined).allowed) return;
     setJourneyAdminDialog({ mode: "create", parentId: parentId || undefined });
-    // RS034 CR404: a link in a message may fill the form in; it still makes nothing until Confirm.
+    // RS034 CR404: a link in a message may fill the form in; it still makes nothing until Create Journey.
     setJourneyAdminName(prefill?.name ?? ""); setJourneyAdminSlug(prefill?.slug ?? ""); setJourneyAdminDescription(prefill?.description ?? "");
     setJourneyAdminParent(parentId); setJourneyAdminPosition(appendJourneyPosition(journeyRegistry, parentId));
     setJourneyAdminPath(""); setJourneyAdminMessage(undefined); setJourneyAdminState("idle"); setJourneyAdminPendingRequest(null);
     setJourneyAdminFolderChoice("make"); setJourneyGroundPreview(null); setJourneyGroundPreviewError(undefined);
-    setJourneyAdminLanguage(newJourneyDefault.code);
+    setJourneyAdminLanguage(newJourneyDefault.code); setJourneyAdminMoreOpen(false);
     setJourneyTreeMenuOpen(false); setJourneyItemMenu(null);
   }
 
@@ -7633,6 +7682,22 @@ export function App({ model }: AppProps) {
       cacheJourneyCustomImage(journeyId, image);
       setJourneyAppearanceById((current) => ({ ...current, [journeyId]: { kind: "custom" } }));
       setJourneyAppearanceMessage("Custom image imported into channel-local Nautilus storage.");
+    } catch (error) {
+      setJourneyAppearanceMessage(error instanceof Error ? error.message : String(error));
+    } finally {
+      setJourneyAppearanceBusy(false);
+    }
+  }
+
+  // CR429 (CR440): the icon at the root of the Journey's folder, taken as its custom image in one step.
+  async function takeJourneyFolderIcon(journeyId: string) {
+    if (!treeOperation("appearance", journeyId).allowed || journeyAppearanceBusy) return;
+    setJourneyAppearanceBusy(true); setJourneyAppearanceMessage(undefined);
+    try {
+      const image = await takeJourneyIconAsImage(journeyId);
+      cacheJourneyCustomImage(journeyId, image);
+      setJourneyAppearanceById((current) => ({ ...current, [journeyId]: { kind: "custom" } }));
+      setJourneyAppearanceMessage("The Journey's icon is now its image.");
     } catch (error) {
       setJourneyAppearanceMessage(error instanceof Error ? error.message : String(error));
     } finally {
@@ -9170,10 +9235,10 @@ export function App({ model }: AppProps) {
       data-conversation-width={conversationWidth}
       style={{
         "--focused-sidebar-width": `${focusedSidebarWidth}px`,
-        gridTemplateColumns: `${sidebarCompact ? 72 : focusedSidebarWidth}px minmax(560px, 1fr)`,
+        gridTemplateColumns: firstMirrorScreenShown ? "minmax(560px, 1fr)" : `${sidebarCompact ? 72 : focusedSidebarWidth}px minmax(560px, 1fr)`,
       } as CSSProperties}
     >
-      <aside className="journey-sidebar" aria-label="Journeys">
+      <aside className={`journey-sidebar ${sidebarEntering ? "is-entering" : ""}`} aria-label="Journeys" hidden={firstMirrorScreenShown}>
         <div className="brand-block">
           <span className="brand-mark-wrap" aria-hidden="true">
             <img className="brand-mark" src={appIconUrl} alt="" />
@@ -9189,18 +9254,7 @@ export function App({ model }: AppProps) {
               onReview={(update) => { setReviewedUpdate(update); setSettingsTab("updates"); setSettingsOpen(true); }}
             />
           </div>
-          {/* CR220: Settings is about the whole app, so it sits with the app's name and version,
-              where the update notice already points into it. */}
           <div className="brand-controls">
-            <button
-              className="sidebar-toggle-button sidebar-settings-button"
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              aria-label="Open settings"
-              title="Settings"
-            >
-              <span aria-hidden="true">⚙</span>
-            </button>
             <button
               className="sidebar-toggle-button"
               type="button"
@@ -9966,6 +10020,18 @@ export function App({ model }: AppProps) {
                     </div>
                   ) : null}
                 </div>
+                {/* CR440: Settings is about the whole app and left the sidebar for good (the Navigator,
+                    2026-12-29), so it is the same near-first thing in every state, with the header's other
+                    controls, including on a new Mirror's first screen where the sidebar is hidden. */}
+                <button
+                  className="menu-button settings-shortcut"
+                  type="button"
+                  onClick={() => setSettingsOpen(true)}
+                  aria-label="Open settings"
+                  title="Settings"
+                >
+                  <span aria-hidden="true">⚙</span>
+                </button>
                 <div ref={personMenuRef}>
                   <PersonButton
                     person={person}
@@ -10271,14 +10337,19 @@ export function App({ model }: AppProps) {
                 label: howDoIStartLabel(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
                 intro: howDoIStartIntro(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
                 onPress: journeyStart.canStart ? () => void startMyMirror() : undefined,
+                skip: {
+                  label: howDoIStartSkipLabel(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
+                  line: howDoIStartSkipLine(keptJourneyLanguage(journeyLanguageById, selectedJourney) ?? newJourneyDefault),
+                  onPress: journeyStart.canStart ? () => void skipMyMirrorStart() : undefined,
+                },
               }
               : undefined}
             setup={!myMirrorFirstStart && journeyThreadState.kind === "absent" && setupOffer !== "plain"
               ? {
                 offer: setupOffer,
-                folder: workingFolder?.action.label,
                 onStartAndSetUp: () => void startSelectedJourney(true),
                 onStartWithout: () => void startSelectedJourney(),
+                language: firstScreenLanguage(selectedJourneyLanguage),
               }
               : undefined}
           />
@@ -10330,15 +10401,6 @@ export function App({ model }: AppProps) {
                 loadedHistoricalSegmentCount={loadedHistoricalSegmentCount}
               />
             ) : null}
-            {/* RS034 CR404: My Mirror is not set up, so it is never asked to be. */}
-            {messages.length === 0 && journeyThreadState.kind === "ready" && !myMirrorFirstStart && levelCardVisible(levelCheck, selectedLevel) ? (
-              <JourneyLevelCard
-                level={selectedLevel}
-                folder={workingFolder?.action.label}
-                composerHasText={!draftBlank}
-                onWriteSetupMessage={() => void setUpJourneyAgain()}
-              />
-            ) : null}
             {messages.length === 0 && journeyThreadState.kind === "ready" && selectedConversationEntry?.kind === "desktop_conversation" ? (
               <EmptyDesktopConversation
                 entry={selectedConversationEntry}
@@ -10350,7 +10412,8 @@ export function App({ model }: AppProps) {
                   disabled: runtimeBusy,
                   onLoad: requestEarlierHistory,
                 }}
-                onChoose={(text) => { setOpeningPlacement(undefined); setJourneyComposerDraft(selectedJourney, text); }}
+                subject={selectedPersonaId ? "persona" : "journey"}
+                setUp={journeySetupInvitation}
               />
             ) : null}
             {messages.length === 0 && journeyThreadState.kind === "ready" && selectedConversationSpace.kind === "journey_workspace" ? (
@@ -10358,7 +10421,8 @@ export function App({ model }: AppProps) {
                 journeyName={selectedJourneyItem.name}
                 stage={selectedJourneyItem.stage}
                 language={selectedJourneyLanguage}
-                onChoose={(text) => { setOpeningPlacement(undefined); setJourneyComposerDraft(selectedJourney, text); }}
+                subject={selectedPersonaId ? "persona" : "journey"}
+                setUp={journeySetupInvitation}
               />
             ) : null}
             {messages.length > 0 && (historicalSegmentCount > 0 || historicalSegmentState === "error") ? (
@@ -10685,7 +10749,7 @@ export function App({ model }: AppProps) {
             onDismiss={() => setPromptCacheNoticeDismissed(conversation.id)}
 
           />
-          {openingLineVisible({ placement: openingPlacement, selectedJourney, draftBlank, messageCount: messages.length }) ? <OpeningMessageLine /> : null}
+          {openingLineVisible({ placement: openingPlacement, selectedJourney, draftBlank, messageCount: messages.length }) ? <OpeningMessageLine subject={selectedPersonaId ? "persona" : "journey"} language={firstScreenLanguage(selectedJourneyLanguage)} /> : null}
           {draftMention && !selectedCanSteer ? (
             <PersonaMentionLine personaId={draftMention} name={personaChoiceName(draftMention)} {...(personaImages[draftMention] ? { image: personaImages[draftMention] } : {})} />
           ) : null}
@@ -11245,12 +11309,12 @@ export function App({ model }: AppProps) {
       {creatingPersona ? (
         <NewPersonaScreen
           onClose={() => setCreatingPersona(false)}
-          // CR222: listed and named at once, then opened as an edit, so an image can be chosen.
+          // CR222: listed and named at once. CR440: then selected, as its row would select it; the image waits for its Edit….
           onCreated={(created) => {
             setCreatingPersona(false);
-            setOpenPersonaId(created.id);
             setPersonaNames((current) => namesAfterSave(current, created));
             setPersonaListReading((current) => ({ ...current, personas: personaListAfterCreate(current.personas, created) }));
+            selectPersonaConversation(created.id);
           }}
         />
       ) : null}
@@ -11279,7 +11343,7 @@ export function App({ model }: AppProps) {
 
       {journeyAdminDialog ? (
         <div className="settings-backdrop" role="presentation">
-          <form className={`settings-window journey-admin-dialog ${journeyAdminDialog.mode === "delete" ? "danger-dialog" : ""}`} role={journeyAdminDialog.mode === "delete" ? "alertdialog" : "dialog"} aria-modal="true" aria-label="Journey administration" onSubmit={submitJourneyAdministration}>
+          <form className={`settings-window journey-admin-dialog ${journeyAdminDialog.mode === "delete" ? "danger-dialog" : ""}`} role={journeyAdminDialog.mode === "delete" ? "alertdialog" : "dialog"} aria-modal="true" aria-label="Journey administration" onSubmit={submitJourneyAdministration} onInvalidCapture={() => setJourneyAdminMoreOpen(true)}>
             <div className="settings-header">
               <div>
                 <p className="eyebrow">{journeyAdminHeading(journeyAdminDialog.mode, journeyAdminTargetName).eyebrow}</p>
@@ -11287,36 +11351,55 @@ export function App({ model }: AppProps) {
               </div>
               <button type="button" onClick={() => setJourneyAdminDialog(null)} disabled={journeyAdminState === "saving" || journeyAppearanceBusy}>×</button>
             </div>
-            {journeyAdminDialog.mode === "create" || journeyAdminDialog.mode === "edit" ? (
+            {journeyAdminDialog.mode === "create" ? (
+              <NewJourneyFields
+                name={journeyAdminName}
+                onName={(next) => {
+                  if (!journeyAdminSlug || journeyAdminSlug === suggestJourneySlug(journeyAdminName)) setJourneyAdminSlug(suggestJourneySlug(next));
+                  setJourneyAdminName(next);
+                }}
+                slug={journeyAdminSlug}
+                onSlug={setJourneyAdminSlug}
+                description={journeyAdminDescription}
+                onDescription={setJourneyAdminDescription}
+                language={journeyAdminLanguage || undefined}
+                onLanguage={setJourneyAdminLanguage}
+                parent={journeyAdminParent}
+                onParent={(parentId) => {
+                  setJourneyAdminParent(parentId);
+                  setJourneyAdminPosition(appendJourneyPosition(journeyRegistry, parentId));
+                }}
+                parents={eligibleParentJourneys(journeyRegistry, undefined, flattenJourneyRegistry(journeyRegistry))}
+                ground={
+                  <JourneyGroundField
+                    choice={journeyAdminFolderChoice}
+                    onChoiceChange={setJourneyAdminFolderChoice}
+                    path={journeyAdminPath}
+                    onPathChange={setJourneyAdminPath}
+                    onChoosePath={async () => { const path = await chooseProjectDirectory(); if (path) setJourneyAdminPath(path); }}
+                    preview={journeyGroundPreview}
+                    previewError={journeyGroundPreviewError}
+                    slug={journeyAdminSlug}
+                    disabled={journeyAdminState === "saving"}
+                  />
+                }
+                moreOpen={journeyAdminMoreOpen}
+                onMoreOpen={setJourneyAdminMoreOpen}
+                disabled={journeyAdminState === "saving"}
+              />
+            ) : null}
+            {journeyAdminDialog.mode === "edit" ? (
               <>
-                {journeyAdminDialog.mode === "create" ? (
-                  <label>Name<input value={journeyAdminName} onChange={(event) => {
-                    const next = event.target.value;
-                    if (!journeyAdminSlug || journeyAdminSlug === suggestJourneySlug(journeyAdminName)) setJourneyAdminSlug(suggestJourneySlug(next));
-                    setJourneyAdminName(next);
-                  }} required maxLength={160} /></label>
-                ) : (
-                  <label>Name<input value={journeyAdminName} onChange={(event) => setJourneyAdminName(event.target.value)} required maxLength={160} /></label>
-                )}
-                {journeyAdminDialog.mode === "create" ? (
-                  <label>Slug<input value={journeyAdminSlug} onChange={(event) => setJourneyAdminSlug(event.target.value)} required pattern="[a-z0-9][a-z0-9-]{1,78}[a-z0-9]" /></label>
-                ) : (
-                  <label>Slug<input value={journeyAdminSlug} readOnly aria-describedby="journey-uneditable-canonical" /></label>
-                )}
-                {journeyAdminDialog.mode === "create" ? (
-                  <label>Description<textarea value={journeyAdminDescription} onChange={(event) => setJourneyAdminDescription(event.target.value)} required minLength={20} maxLength={4000} /></label>
-                ) : (
-                  <label>Description<textarea value={journeyAdminDescription} onChange={(event) => setJourneyAdminDescription(event.target.value)} required minLength={20} maxLength={4000} /></label>
-                )}
-                {journeyAdminDialog.mode === "edit" ? (
-                  <label>Status<select value={journeyAdminStatus} onChange={(event) => setJourneyAdminStatus(event.target.value)}>
-                    {(JOURNEY_STATUSES as readonly string[]).includes(journeyAdminStatus) ? null : <option value={journeyAdminStatus}>{journeyAdminStatus || "Not set"}</option>}
-                    {JOURNEY_STATUSES.map((status) => <option key={status} value={status}>{status[0].toUpperCase() + status.slice(1)}</option>)}
-                  </select></label>
-                ) : null}
-                {journeyAdminDialog.mode === "edit" ? <small id="journey-uneditable-canonical" className="journey-admin-immutable-note">The slug is this Journey's id in Mirror. Its Conversations, memories and tasks are kept under it, so it cannot be changed here.</small> : null}
+                <label>Name<input value={journeyAdminName} onChange={(event) => setJourneyAdminName(event.target.value)} required maxLength={160} /></label>
+                <label>Slug<input value={journeyAdminSlug} readOnly aria-describedby="journey-uneditable-canonical" /></label>
+                <label>Description<textarea value={journeyAdminDescription} onChange={(event) => setJourneyAdminDescription(event.target.value)} required minLength={20} maxLength={4000} /></label>
+                <label>Status<select value={journeyAdminStatus} onChange={(event) => setJourneyAdminStatus(event.target.value)}>
+                  {(JOURNEY_STATUSES as readonly string[]).includes(journeyAdminStatus) ? null : <option value={journeyAdminStatus}>{journeyAdminStatus || "Not set"}</option>}
+                  {JOURNEY_STATUSES.map((status) => <option key={status} value={status}>{status[0].toUpperCase() + status.slice(1)}</option>)}
+                </select></label>
+                <small id="journey-uneditable-canonical" className="journey-admin-immutable-note">The slug is this Journey's id in Mirror. Its Conversations, memories and tasks are kept under it, so it cannot be changed here.</small>
                 <JourneyLanguageField
-                  mode={journeyAdminDialog.mode === "create" ? "create" : "edit"}
+                  mode="edit"
                   code={journeyAdminLanguage || undefined}
                   onChange={setJourneyAdminLanguage}
                   disabled={journeyAdminState === "saving"}
@@ -11364,12 +11447,16 @@ export function App({ model }: AppProps) {
                   <button type="button" disabled={journeyAppearanceBusy || !treeOperation("appearance", journeyAdminDialog.journeyId).allowed} onClick={() => void chooseJourneyCustomAppearance(journeyAdminDialog.journeyId!)}>
                     {journeyAppearanceBusy ? "Importing…" : "Choose custom image…"}
                   </button>
+                  {journeyFolderIcon === journeyAdminDialog.journeyId ? (
+                    <button type="button" className="secondary-button" disabled={journeyAppearanceBusy || !treeOperation("appearance", journeyAdminDialog.journeyId).allowed} onClick={() => void takeJourneyFolderIcon(journeyAdminDialog.journeyId!)}
+                      title="The icon the agent drew in the Journey's folder, icon.png">Use the Journey&apos;s icon</button>
+                  ) : null}
                   <small>PNG, JPEG or WebP · up to 5 MiB · saved as a private 512px PNG.</small>
                 </div>
                 {journeyAppearanceMessage ? <p className="journey-appearance-message" role="status">{journeyAppearanceMessage}</p> : null}
               </fieldset>
             ) : null}
-            {journeyAdminDialog.mode === "create" || journeyAdminDialog.mode === "move" ? (
+            {journeyAdminDialog.mode === "move" ? (
               <div className="settings-grid two-column">
                 <label>Parent<select value={journeyAdminParent} onChange={(event) => {
                   const parentId = event.target.value;
@@ -11381,35 +11468,19 @@ export function App({ model }: AppProps) {
                     <option key={journey.id} value={journey.id}>{"—".repeat(journey.depth)} {journey.name}</option>
                   ))}
                 </select></label>
-                {journeyAdminDialog.mode === "move" ? (
-                  <label>Sibling position<input type="number" min={0} value={journeyAdminPosition} onChange={(event) => setJourneyAdminPosition(Number(event.target.value))} required /></label>
-                ) : null}
+                <label>Sibling position<input type="number" min={0} value={journeyAdminPosition} onChange={(event) => setJourneyAdminPosition(Number(event.target.value))} required /></label>
               </div>
-            ) : null}
-            {journeyAdminDialog.mode === "create" ? (
-              <JourneyGroundField
-                choice={journeyAdminFolderChoice}
-                onChoiceChange={setJourneyAdminFolderChoice}
-                path={journeyAdminPath}
-                onPathChange={setJourneyAdminPath}
-                onChoosePath={async () => { const path = await chooseProjectDirectory(); if (path) setJourneyAdminPath(path); }}
-                preview={journeyGroundPreview}
-                previewError={journeyGroundPreviewError}
-                slug={journeyAdminSlug}
-                disabled={journeyAdminState === "saving"}
-              />
             ) : null}
             {journeyAdminDialog.mode === "edit" ? (
               <label>Project path (clear to remove)
                 <span className="journey-path-picker"><input value={journeyAdminPath} onChange={(event) => setJourneyAdminPath(event.target.value)} placeholder="Full path to project folder" /><button type="button" onClick={async () => { const path = await chooseProjectDirectory(); if (path) setJourneyAdminPath(path); }}>Choose…</button></span>
               </label>
             ) : null}
-            <div className="journey-admin-summary">
-              {journeyAdminDialog.mode === "create" ? `Create ${journeyAdminSlug || "this Journey"} under ${journeyAdminParent || "Root"}. It will be appended after the existing Journeys. No repository or conversation will be created.` :
-                journeyAdminDialog.mode === "edit" ? `Save the changes to ${journeyAdminDialog.journeyId} in Mirror. Its id, place in the tree and Conversations remain unchanged.` :
+            {journeyAdminDialog.mode === "create" ? null : <div className="journey-admin-summary">
+              {journeyAdminDialog.mode === "edit" ? `Save the changes to ${journeyAdminDialog.journeyId} in Mirror. Its id, place in the tree and Conversations remain unchanged.` :
                   journeyAdminDialog.mode === "move" ? `Move ${journeyAdminDialog.journeyId} under ${journeyAdminParent || "Root"} at position ${journeyAdminPosition}.` :
                     `Permanently delete ${findJourneyById(journeyRegistry, journeyAdminDialog.journeyId ?? "")?.name ?? journeyAdminDialog.journeyId} and everything that belongs to it. Mirror takes a backup first.${journeyAdminDialog.journeyId === selectedJourney ? ` The active Journey will change to ${findJourneyById(journeyRegistry, replacementJourneyAfterDeletion(journeyRegistry, journeyAdminDialog.journeyId ?? "") ?? "")?.name ?? "another Journey"}.` : ""}`}
-            </div>
+            </div>}
             {journeyAdminDialog.mode === "delete" ? (
               <JourneyDeletionList
                 preview={journeyDeletionPreview}
@@ -11423,7 +11494,7 @@ export function App({ model }: AppProps) {
             {journeyAdminMessage ? <p className="settings-error" role="alert">{journeyAdminMessage}</p> : null}
             <div className="settings-actions">
               <button type="button" onClick={() => setJourneyAdminDialog(null)} disabled={journeyAdminState === "saving" || journeyAppearanceBusy}>Cancel</button>
-              <button className={journeyAdminDialog.mode === "delete" ? "danger-button" : ""} type="submit" disabled={journeyAdminState === "saving" || journeyAppearanceBusy || (journeyAdminDialog.mode === "delete" && (!journeyDeletionPreview || Boolean(journeyDeletionRefusal(journeyDeletionPreview, (id) => findJourneyById(journeyRegistry, id)?.name ?? id))))}>{journeyAdminState === "saving" ? (journeyAdminDialog.mode === "delete" ? "Deleting…" : "Verifying…") : journeyAdminDialog.mode === "delete" ? (journeyDeletionPreview ? deleteJourneyButtonLabel(journeyDeletionPreview) : "Delete Journey") : journeyAdminDialog.mode === "edit" ? "Save changes" : "Confirm"}</button>
+              <button className={journeyAdminDialog.mode === "delete" ? "danger-button" : ""} type="submit" disabled={journeyAdminState === "saving" || journeyAppearanceBusy || (journeyAdminDialog.mode === "delete" && (!journeyDeletionPreview || Boolean(journeyDeletionRefusal(journeyDeletionPreview, (id) => findJourneyById(journeyRegistry, id)?.name ?? id))))}>{journeyAdminState === "saving" ? (journeyAdminDialog.mode === "delete" ? "Deleting…" : "Verifying…") : journeyAdminDialog.mode === "delete" ? (journeyDeletionPreview ? deleteJourneyButtonLabel(journeyDeletionPreview) : "Delete Journey") : journeyAdminDialog.mode === "edit" ? "Save changes" : journeyAdminDialog.mode === "create" ? "Create Journey" : "Confirm"}</button>
             </div>
           </form>
         </div>

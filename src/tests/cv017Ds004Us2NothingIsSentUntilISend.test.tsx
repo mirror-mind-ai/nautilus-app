@@ -39,13 +39,14 @@ describe("CV-017.DS-004.US-2 the line in App.tsx", () => {
 
   it("is marked when the app places a message, over the composer, and cleared with the draft", () => {
     expect(source).toContain("setOpeningPlacement({ journeyId: ownerJourneyId })");
-    expect(source).toContain("<OpeningMessageLine />");
-    expect(source.indexOf("<OpeningMessageLine />")).toBeLessThan(source.indexOf("<div className={`composer-input-wrap"));
+    expect(source).toContain("<OpeningMessageLine subject=");
+    expect(source.indexOf("<OpeningMessageLine subject=")).toBeLessThan(source.indexOf("<div className={`composer-input-wrap"));
     expect(source).toContain("openingLineVisible({");
   });
 
-  it("is cleared when a starter replaces the text, and is not kept across a restart", () => {
-    expect(source).toContain("onChoose={(text) => { setOpeningPlacement(undefined); setJourneyComposerDraft(selectedJourney, text); }}");
+  // The four starters, which once replaced the text, were removed on 2026-12-29.
+  it("is not kept across a restart", () => {
+    expect(source).not.toContain("onChoose={(text) => { setOpeningPlacement(undefined)");
     expect(source).not.toMatch(/openingPlacement[^\n]*(localStorage|save_journey_preferences|preferences)/);
   });
 });

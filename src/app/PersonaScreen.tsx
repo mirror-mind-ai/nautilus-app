@@ -401,7 +401,7 @@ export function NewPersonaForm({
         if (!problem && !saving) onCreate();
       }}
       onClose={onClose}
-      image={<small className="journey-admin-immutable-note">An image can be chosen once the persona is created.</small>}
+      image={<small className="journey-admin-immutable-note">An image can be chosen later, from the persona's Edit….</small>}
       name={{ value: draft.name, onChange: (name) => onDraft(newPersonaDraftWithName(draft, name)), autoFocus: true }}
       id={{ value: draft.id, onChange: (id) => onDraft(newPersonaDraftWithId(draft, id)), note: "Cannot be changed once the persona is created." }}
       fields={{
@@ -421,7 +421,7 @@ export function NewPersonaForm({
   );
 }
 
-/** CR222: creates a persona through the Core, then hands it to the app to open as an edit. */
+/** CR222: creates a persona through the Core, then hands it to the app, which selects it (CR440). */
 export function NewPersonaScreen({ onClose, onCreated }: { onClose: () => void; onCreated: (persona: Persona) => void }) {
   const [draft, setDraft] = useState<NewPersonaDraft>(newPersonaDraft);
   const [state, setState] = useState<"idle" | "saving" | "error">("idle");

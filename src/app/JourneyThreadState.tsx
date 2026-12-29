@@ -1,4 +1,5 @@
 import type { NautilusJourneyThreadReadiness, NautilusThreadReasonCode } from "../domain/nautilusJourneyThread";
+import { journeySetupScreen, type FirstScreenLanguage } from "../domain/journeyFirstScreen";
 
 export type JourneyThreadDisplayState = NautilusJourneyThreadReadiness
   | { kind: "loading" }
@@ -20,10 +21,10 @@ export type JourneySetup = {
   offer: "waiting" | "offered";
   /** CR375: the app is still setting up a Journey it has just created (its folder, then its agreement). */
   settingUp?: boolean;
-  /** The folder the agent will work in, as the surface shows it. */
-  folder?: string;
   onStartAndSetUp: () => void;
   onStartWithout: () => void;
+  /** CR440 (finding 4): the language the screen's sentences are in; English when absent. */
+  language?: FirstScreenLanguage;
 };
 
 type Props = {
@@ -45,7 +46,14 @@ type Props = {
   /** CV-015.DS-006: a persona's place has a conversation of its own and is not a Journey, so it is not called one. */
   subject?: "journey" | "persona";
   /** RS034 CR404: My Mirror's first screen, one button; `onPress` is absent while starting is not available. */
-  firstStart?: { title: string; label: string; onPress?: () => void; intro?: readonly string[] };
+  firstStart?: {
+    title: string;
+    label: string;
+    onPress?: () => void;
+    intro?: readonly string[];
+    /** RS034 CR439: starts the conversation without a message; `onPress` is absent while starting is not available. */
+    skip?: { label: string; line: string; onPress?: () => void };
+  };
 };
 
 /**
@@ -144,7 +152,10 @@ export function JourneyThreadState({
         <h2>{firstStart.title}</h2>
         {firstStart.intro?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         {error ? <p className="journey-thread-error">Start did not complete: {error}</p> : null}
-        <button type="button" className="journey-thread-start" disabled={!firstStart.onPress} onClick={firstStart.onPress}>{firstStart.label}</button>
+        <div className="journey-first-actions">
+          <button type="button" className="journey-thread-start" disabled={!firstStart.onPress} onClick={firstStart.onPress}>{firstStart.label}</button>{firstStart.skip ? <button type="button" className="journey-first-skip" disabled={!firstStart.skip.onPress} onClick={firstStart.skip.onPress}>{firstStart.skip.label}</button> : null}
+        </div>
+        {firstStart.skip ? <p className="journey-first-skip-line">{firstStart.skip.line}</p> : null}
         {startUnavailableReason ? <p className="journey-thread-unavailable" role="status">{startUnavailableReason}</p> : null}
       </section>
     );
@@ -154,16 +165,13 @@ export function JourneyThreadState({
   }
   if (setup?.offer === "offered") {
     const enabled = Boolean(onStart);
+    // CR440 (finding 4): as a persona's desk is set up, a title, one sentence, the two ways in and the folder.
+    const words = journeySetupScreen(journeyName, setup.language ?? "en");
     return (
-      <section className="journey-thread-state" role="status">
-        <p className="eyebrow">Nautilus conversation</p>
-        <h2>This Journey has not started in Nautilus</h2>
-        <p>{journeyName} does not yet have a dedicated Nautilus conversation.</p>
-        <p className="journey-thread-setup-notice">
-          We recommend setting up a Journey before you use it. Your AI agent will help: it will read what you wrote about this Journey and write down what it learns, so it can work well here from the first message.
-          Start and set up opens the conversation with a message in the composer, written for you to read, change and send.
-          Once you send it, the agent will create and edit files in this Journey's folder{setup.folder ? `: ${setup.folder}` : ""}.
-        </p>
+      <section className="journey-thread-state journey-setup-screen" role="status">
+        <p className="eyebrow">New Journey</p>
+        <h2>{words.title}</h2>
+        <p>{words.sentence}</p>
         {error ? <p className="journey-thread-error">Start did not complete: {error}</p> : null}
         <div className="journey-thread-actions">
           <button type="button" className="journey-thread-start" disabled={!enabled} onClick={setup.onStartAndSetUp}>Start and set up</button>

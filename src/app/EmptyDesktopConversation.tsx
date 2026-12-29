@@ -1,7 +1,8 @@
 import type { ConversationCatalogEntry } from "../domain/conversationSpaces";
 import { ConversationDetailHeader } from "./ConversationDetailHeader";
 import type { JourneyLanguage } from "../domain/journeyLanguages";
-import { conversationStarters } from "../domain/journeyConversationStarters";
+import { conversationQuestion, conversationScope, firstScreenLanguage } from "../domain/journeyFirstScreen";
+import { JourneySetupInvitation, type JourneySetupInvitationProps } from "./JourneySetupInvitation";
 
 type DesktopEntry = Extract<ConversationCatalogEntry, { kind: "desktop_conversation" }>;
 
@@ -17,24 +18,20 @@ type Props = {
   journeyName: string;
   language?: JourneyLanguage;
   historicalSegments?: HistoricalSegments;
-  onChoose: (message: string) => void;
+  subject?: "journey" | "persona";
+  /** CR440 (finding 5): a Journey whose briefing is incomplete is asked one question instead of the starters. */
+  setUp?: JourneySetupInvitationProps | undefined;
 };
 
-export function EmptyDesktopConversation({ entry, journeyName, language, historicalSegments, onChoose }: Props) {
+export function EmptyDesktopConversation({ entry, journeyName, language, historicalSegments, subject = "journey", setUp }: Props) {
   return <section className="mirror-history-action-surface empty-desktop-conversation" aria-label={`${entry.title} start`}>
     <div className="mirror-history-action-card">
       <div className="journey-arrival-status"><span aria-hidden="true" /> Conversation ready · Journey context is active</div>
       <ConversationDetailHeader entry={entry} historicalSegmentCount={historicalSegments?.count} />
-      <p className="mirror-history-summary">
-        This conversation belongs to {journeyName}. Choose a starting point or write your own message below. Nothing is sent until you decide.
-      </p>
-      <div className="journey-arrival-suggestions conversation-start-actions" aria-label="First message suggestions">
-        {conversationStarters(language).map((suggestion) => <button
-          key={suggestion.label}
-          type="button"
-          onClick={() => onChoose(suggestion.message)}
-        >{suggestion.label}</button>)}
-      </div>
+      {setUp ? <JourneySetupInvitation journeyName={journeyName} {...setUp} /> : <>
+        <h2>{conversationQuestion(firstScreenLanguage(language))}</h2>
+        <p className="mirror-history-summary">{conversationScope(journeyName, firstScreenLanguage(language), subject)}</p>
+      </>}
       {historicalSegments && (historicalSegments.count > 0 || historicalSegments.state === "error") ? (
         <div className="historical-segment-control conversation-history-action" role={historicalSegments.state === "error" ? "alert" : "status"}>
           <strong>Earlier history</strong>

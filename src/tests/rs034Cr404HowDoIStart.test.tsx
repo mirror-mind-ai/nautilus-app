@@ -90,14 +90,14 @@ describe("RS034 CR404 what the first screen says before the button", () => {
     expect(en.join(" ")).toContain("My Mirror");
     expect(en.join(" ")).toContain("Mirror Guide");
     expect(en.join(" ")).toContain("first Journey");
-    expect(en.join(" ")).toContain("You are in the Journey My Mirror");
+    expect(en.join(" ")).toContain("Welcome to Nautilus");
     expect(en.join(" ")).toContain("the Mirror Guide persona introduces itself");
     expect(en.join(" ")).not.toContain("Nothing is created");
     const pt = howDoIStartIntro(language("pt-BR"));
     expect(pt.join(" ")).toContain("Meu Mirror");
     expect(pt.join(" ")).toContain("Mirror Guide");
     expect(pt.join(" ")).toContain("primeira Journey");
-    expect(pt.join(" ")).toContain("Você está na jornada Meu Mirror");
+    expect(pt.join(" ")).toContain("Boas-vindas ao Nautilus");
     expect(pt.join(" ")).toContain("a persona Mirror Guide se apresenta");
     expect(pt.join(" ")).not.toContain("Nada é criado");
     expect(howDoIStartIntro(language("es"))).toEqual(en);
@@ -149,7 +149,8 @@ describe("RS034 CR404 the start in App.tsx", () => {
   });
 
   it("never shows My Mirror the card that asks a Journey to be set up", () => {
-    expect(app).toContain("journeyThreadState.kind === \"ready\" && !myMirrorFirstStart && levelCardVisible(levelCheck, selectedLevel)");
+    // CR440: the card became the empty conversation's setup invitation, still never for My Mirror.
+    expect(app).toContain("const journeySetupInvitation = !selectedPersonaId && !myMirrorFirstStart && levelCardVisible(levelCheck, selectedLevel)");
   });
 
   it("starts My Mirror without its setup, so no briefing section is written and no folder is asked for", () => {

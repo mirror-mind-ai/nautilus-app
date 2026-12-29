@@ -15,12 +15,13 @@ function between(source: string, start: string, end: string): string {
 }
 
 describe("CR220: Settings beside the version", () => {
-  it("opens Settings from the brand block, beside the button that collapses the sidebar", () => {
+  // CR440: Settings left the sidebar for good (the Navigator, 2026-12-29) and sits with the header's controls.
+  it("opens Settings from the header, with the other controls, and no longer from the brand block", () => {
     const brand = between(appSource, '<div className="brand-block">', "<JourneySearchControl");
-    const controls = between(brand, '<div className="brand-controls">', 'className="sidebar-toggle-button"');
-    expect(controls).toContain('aria-label="Open settings"');
-    expect(controls).toContain("onClick={() => setSettingsOpen(true)}");
-    expect(cssSource).toMatch(/\.sidebar-compact \.brand-controls \{[^}]*flex-direction: column/);
+    expect(brand).not.toContain('aria-label="Open settings"');
+    const header = between(appSource, '<div className="chat-header-actions">', '<div className="journey-altitude-row">');
+    expect(header).toContain('aria-label="Open settings"');
+    expect(header).toContain("onClick={() => setSettingsOpen(true)}");
   });
 
   it("has no footer", () => {

@@ -87,6 +87,9 @@ different thing: it answers inside that Journey and never gets a place or a desk
 to that persona's place, on the view you last left it on, as its row in the Personas tab does; a persona no longer in Mirror
 stays a name.
 
+A persona's conversation, while it is empty, asks what you want to do in this conversation and says that it is with the
+persona and inherits its desk. It offers no buttons with first messages.
+
 ## How do I order the personas, or read them again?
 
 The two small buttons beside **New persona** order the Personas tab: **A–Z**, by name, the order it opens in, and **Recent**, the
@@ -232,8 +235,8 @@ persona or cancel it. It asks for:
 - **Routing keywords**: words that point the Mirror to the persona, separated by commas or lines, each at most 80 characters.
   It may be left empty.
 
-**Create persona** makes it. It is listed at once and opens in the edit form, where its image can be chosen: an image is not
-asked for at the start. A persona made with the agent in a Conversation, or with the `mirror` command, shows in the list after
+**Create persona** makes it. The form closes and the new persona is listed and selected at once, as a click on its row would
+select it. An image is not asked for at the start: choose it later from the persona's **Edit…**. A persona made with the agent in a Conversation, or with the `mirror` command, shows in the list after
 the turn ends, with no form at all.
 
 ## Where do I change a persona's prompt, name or desk?
@@ -313,7 +316,7 @@ and what is there now. Press **Start and set up**.
 - **Its icon.** For a persona with no image and no medal on this device, the message also asks the agent to draw an icon at the
   desk, `icon.svg` and `icon.png`: one symbol on a plain square, kept inside the circle the round avatar shows. It never draws
   over a file that is there, and a persona with an image or a medal is told to draw none. The icon becomes the persona's image
-  only when you choose **Use the desk's icon** in its form (below).
+  only when you choose **Use the desk's icon** in its form (below), and the agent is asked to tell you so once it has drawn it.
 
 If the desk was made but the briefing could not be written, the screen says so and pressing **Start and set up** again finishes
 it without changing what is there.
