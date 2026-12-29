@@ -20,6 +20,20 @@ A person is asked their name twice, in two places that look unrelated: at the fi
 - There is already a bridge, from CR190 (`onboardingNameHandoff.ts`): the typed name waits in the app's local storage, tagged with the slug, and the new home claims it once, if its `mirrorUser` equals that slug and no name is written yet. So the two are connected in one direction, once.
 - The typed name never goes to the Mirror. The agent knows the person by what their user identity says, which the Core made from the slug, not from the name typed.
 
+## Walk (to be run on a rehearsal home, with the CR405 walk)
+
+Run on a new home made with **Add a Mirror…** (never the production home), and note what is seen at each step:
+
+1. At the first run, type a name in "What should your Mirror call you?" and leave "Your Mirror name" as it is. Note what the second field asks and whether it is clear what it is for.
+2. Create the Mirror. Note whether the app opens with the name already set anywhere.
+3. Open **Settings**, the **You** tab, and read **Name**. Is it the name typed in step 1, or empty, or the slug?
+4. Look at the header's person button and at the person's turns in a conversation. Is the name the one typed?
+5. Ask the agent, in a conversation, "how do you call me?". Note the answer, without correcting it.
+6. Change the name in Settings, then repeat steps 4 and 5. Note whether the change shows everywhere.
+7. Reload the app and check the name again.
+
+Each note is an observation, not a judgment: what was seen, and what was expected.
+
 ## Not Verified
 
 - That the bridge works in practice. Whether the 0.3 channel fills `mirrorUser` was in doubt in an earlier turn (Turn 1 of RS034): if it is empty, `claimOnboardingName` returns nothing and the typed name is lost, so Settings would be empty after a first run. To be checked on a rehearsal home before anything is decided.
