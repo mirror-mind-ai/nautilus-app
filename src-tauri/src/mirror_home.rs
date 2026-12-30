@@ -79,6 +79,19 @@ pub(crate) fn outside_folder_name(home: &Path) -> String {
 /// The 0.3 binding in `app_data_root`, if one exists; a binding to a home that is no longer a
 /// marked 0.3 home is an error, never a silent unbind.
 pub(crate) fn load_home_binding(app_data_root: &Path) -> Result<Option<MarkedHome>, String> {
+    match read_binding_path(app_data_root)? {
+        Some(home_path) => MarkedHome::open(Path::new(&home_path)).map(Some),
+        None => Ok(None),
+    }
+}
+
+/// RS034 CR437: the home a channel's binding names, whether or not it still opens; `None` for no
+/// binding or one that cannot be read.
+pub(crate) fn bound_home_path(app_data_root: &Path) -> Option<PathBuf> {
+    read_binding_path(app_data_root).ok().flatten().map(PathBuf::from)
+}
+
+fn read_binding_path(app_data_root: &Path) -> Result<Option<String>, String> {
     let path = app_data_root.join(HOME_BINDING_FILE_NAME);
     let metadata = match fs::symlink_metadata(&path) {
         Ok(metadata) => metadata,
@@ -98,7 +111,7 @@ pub(crate) fn load_home_binding(app_data_root: &Path) -> Result<Option<MarkedHom
     }
     let home_path = object.get("homePath").and_then(Value::as_str)
         .ok_or_else(|| "The 0.3 home binding names no home.".to_string())?;
-    MarkedHome::open(Path::new(home_path)).map(Some)
+    Ok(Some(home_path.to_string()))
 }
 
 /// Write the 0.3 binding for `home`, replacing any previous one atomically.

@@ -2,7 +2,7 @@
 
 # CR437: Delete a Mirror Home on Purpose
 
-**Status:** in progress 2026-12-29 on branch `rs034-cr437`: the refusals are built (slice 1); nothing removes, moves or copies a file yet; the form of the backup waits for the Navigator
+**Status:** in progress 2026-12-29 on branch `rs034-cr437`: the refusals (slice 1) and the native act (slice 2) are built; the screen in Settings is not, so nothing in the app can call it yet
 **Difficulty (estimated):** medium: a destructive act on a person's data, which needs a preview, a backup and a refusal rule; the Navigator corrects it
 **Driver:** Navigator
 **Delivery:** branch `rs034-cr437` (worktree `~/.cache/nautilus-rs034-cr437`); not merged, not released
@@ -46,12 +46,22 @@ Not decided. The Navigator decides which of these is wanted:
 
 `src-tauri/src/mirror_deletion.rs` decides, reading the disk and never writing it, whether a Mirror may be deleted and which folders outside it would be named. Tests first (`mirror_deletion::tests`, 11; 10 red before the code). Refused: a Mirror not in the list; the open one, here or in another channel of the app; a folder that is not a home made for Nautilus (unmarked, a foreign marker, gone, a link, reached through a link); a home that holds the person's home folder or another Mirror (listed or open); and any name typed but the home's own (spaces around it are ignored). Outside, a folder is named only when it exists; one reached through a link, not a folder, or named by another Mirror in the list too, is shown with its problem and never offered; a home whose name gives no folder never names the shared roots. The rule naming those folders, written twice before (`persona_desk.rs`, `journey_workspace.rs`), is now one function, `mirror_home::outside_folder_name`. No command calls the module yet. Verified by the Rust suite (870 tests), the app suite (577 files, 5068 tests) and the build.
 
-## Open for the Navigator: the Backup's Form
+## The Backup's Form (decided by the Navigator, 2026-12-29: move, with the app's state)
 
-D2 asks for a zip of the home in `~/Mirror Backups`. The Core zips only the database, so the app would make the rest. Two ways, both without a Core change:
+D2 asked for a zip of the home in `~/Mirror Backups`. The Core zips only the database, so the app would make the rest. Two ways, both without a Core change:
 
 - **Move, not zip (recommended).** The home, the app's `homes/<homeId>/` and, when checked, the outside folders are moved whole into `~/Mirror Backups/<name>-<date>/`. A move on one disk is one step that either happens or does not, keeps the database with its write-ahead log exactly as it was (a copy of a live SQLite file can tear), needs no new dependency, and leaves a folder that **Add a Mirror** can open again. Nothing is deleted by the app; freeing the space is the person's act in the Finder, as with the Trash. A home on another disk than `~/Mirror Backups` is refused with a sentence.
-- **Zip, as D2 says.** The Core's `backup --backup-dir` into a folder of its own for the database, and the app zips every other file of the home (a new Rust dependency), checks the archive, and only then removes the folders. Frees the space at once; more code on the destructive path.
+- **Zip, as D2 said** (not chosen). The Core's `backup --backup-dir` into a folder of its own for the database, and the app zips every other file of the home (a new Rust dependency), checks the archive, and only then removes the folders. Frees the space at once; more code on the destructive path.
+
+The Navigator chose the move, with `homes/<homeId>/` going with the home: "Vai de mover para ~/Mirror Backups, com o homes/<homeId>/ junto." This replaces D2's zip; nothing is deleted by the app.
+
+## Slice 2: the Act (built 2026-12-29, tests first)
+
+- `mirror_deletion::plan_deletion` names `~/Mirror Backups/<name>-<date>/` (`-2`, `-3` when taken; `mirror` for a home whose name gives none) and what goes into it: the home as `<name>/`, the app's state as `Nautilus state/`, and, when the person checks it, `Mirror Personas/` and `Mirror Journeys/` from the folders outside that have no problem. What stays is named. `~/Mirror Backups` that is a link or a file is refused.
+- `carry_out` makes the backup folder with `create_dir` (a folder that appeared since the plan is never written into) and renames each source into it, in order. A rename that fails, as one across disks does, puts every earlier one back and removes the folder it made: "Nothing was moved." The module holds no `remove_dir_all` and no `remove_file` outside its tests, and a source test says so.
+- `preview` (what Settings will show before asking: the name to type, the refusal, the backup folder, the app state, the folders outside) and `delete` (every refusal again with the typed name, then the plan, the move, and the entry taken out of the list) read the list, the home open here and the homes open in the app's other channels (`homes_bound_elsewhere`, from the sibling data folders' bindings, read without opening the home). The commands `preview_mirror_deletion` and `delete_mirror` in `main.rs` only resolve the folders, the channels and the date; the command census goes from 147 to 149.
+- Tests first: 11 more in `mirror_deletion::tests` (22 in all) and a source test in `main.rs`, each seen red. Verified by the Rust suite (882 tests), the app suite (577 files, 5068 tests) and the build. Not run against a real home, and no screen calls it.
+- Not known by the app: a process outside it (a terminal `mirror`, a Pi) still writing in the home. On one disk the move keeps such a writer's file whole, now inside the backup.
 
 ## Verify Before Building
 
@@ -69,5 +79,4 @@ A Mirror home is deleted without the person naming it, or its desks or neutral f
 
 ## Not Done
 
-- The Navigator's choice of the backup's form, and whether `homes/<homeId>/` goes with the home.
-- The act itself, its command, the confirmation in Settings, the new line under the list (D4), the manual; the Navigator's validation.
+- Slice 3: the screen in Settings (**Delete this Mirror…** on a Mirror that is not open, the preview, the checkbox for the folders outside, the typed name), the new line under the list (D4, now saying the Mirror goes to `~/Mirror Backups`), the manual EN and pt-BR, and the Navigator's validation in the dev build on throwaway homes.
