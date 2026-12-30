@@ -12,6 +12,8 @@ Três tipos de afirmação aparecem aqui, sempre marcados:
 - **Proposto pelo agente**: recomendação que o Navigator não confirmou nem recusou de forma explícita. Trate como obrigatória até o Navigator dizer o contrário, e confirme na primeira conversa de Builder.
 - **Verificado no código**: fato lido no repositório em 2026-12-30, no `main` da época. Confira de novo antes de construir, porque o código muda.
 
+**Confirmação (2026-12-30):** o Navigator leu este handoff, confirmou todas as propostas marcadas como "Proposto pelo agente" e autorizou a promoção para Builder. Elas passam a valer como decididas; a marca permanece só para mostrar a origem de cada uma. Os pontos que dependem do Estudo (como as escritas chegam à janela, a janela escondida, o `axum`) continuam sujeitos ao resultado dele.
+
 Quando algo não está escrito aqui, **pergunte ao Navigator**. Não preencha a lacuna com suposição.
 
 ## Glossário
