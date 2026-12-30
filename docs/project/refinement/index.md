@@ -369,7 +369,7 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR409](rs042-credit-and-usage-indicators/cr409-show-the-deepseek-balance.md) | RS042 | Show the DeepSeek Balance | captured | Navigator | none yet |
 | — | [CR410](rs042-credit-and-usage-indicators/cr410-warn-before-the-credit-runs-out.md) | RS042 | Warn Before the Credit Runs Out | captured | Navigator | none yet |
 | — | [CR411](rs041-attention-and-unread/cr411-mark-a-draft-in-the-tree.md) | RS041 | Mark a Draft in the Tree | captured | Navigator | none yet |
-| — | [CR412](rs039-composer-improvements/cr412-send-pi-slash-commands-raw.md) | RS039 | Send Pi Slash Commands Without the Journey Header | captured | Navigator | none yet |
+| — | [CR412](rs036-pi-fixes-and-improvements/cr412-send-pi-slash-commands-raw.md) | RS036 | Send Pi Slash Commands Without the Journey Header | captured | Navigator | none yet |
 | — | [CR413](rs039-composer-improvements/cr413-use-a-clickable-suggestion-in-the-composer.md) | RS039 | Put the Suggested Next Step in the Composer | captured | Navigator | none yet |
 | — | [CR414](rs043-reading-and-writing-surfaces/cr414-open-links-in-a-markdown-preview.md) | RS043 | Open Links in a Markdown Preview | captured | Navigator | none yet |
 | — | [CR415](rs043-reading-and-writing-surfaces/cr415-zoom-the-interface-and-remember-it.md) | RS043 | Let the Person Zoom the Interface and Remember It | captured | Navigator | none yet |
