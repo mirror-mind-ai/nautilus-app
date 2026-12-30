@@ -1,5 +1,5 @@
 ---
-source: 34f5bd1a25c27df2f1f866c0da0ebca25c41dc0116425ab4ad52b1e6cf33be95
+source: ef0210c6f517b7e1167dbdbed83e86a76edc0fe6f34a6c0fb54399396ba65162
 ---
 
 [English](../../guide/what-stays-on-my-machine.md) · Português
@@ -56,4 +56,10 @@ Criar ou abrir um Mirror liga o app a ele e recarrega a janela, que passa a most
 
 Enquanto um agente trabalha, numa Journey ou na conversa de uma persona, o app não abre outro Mirror, porque recarregar a janela cortaria o turno. Ele diz "An agent is working in" e onde, "Wait for its turn to end, or stop it, then open another Mirror." Quando não consegue saber se há um agente trabalhando, pede que você tente de novo em um instante.
 
-Depois que você abriu mais de um Mirror, a mesma seção os lista em **Mirrors opened in this app**, pelo nome da pasta de cada home e pelo seu caminho. O que está aberto aparece marcado **Open now**; os outros têm **Switch**, que abre na hora um home que o Nautilus criou e revisa antes qualquer outro, como faz **Choose Mirror home…**, e espera do mesmo jeito enquanto um agente trabalha. Um Mirror cuja pasta sumiu ou não guarda mais um home feito para o Nautilus mostra **Not found on this computer** e **Remove from list**. Tirar um Mirror desta lista nunca o apaga. Cada build guarda a sua própria lista na sua própria pasta de dados, então um Mirror aberto só no app de release não está na lista da build de desenvolvimento. Um home dentro do WSL nunca é listado; a cópia que o Nautilus faz dele é.
+Depois que você abriu mais de um Mirror, a mesma seção os lista em **Mirrors opened in this app**, pelo nome da pasta de cada home e pelo seu caminho. O que está aberto aparece marcado **Open now**; os outros têm **Switch**, que abre na hora um home que o Nautilus criou e revisa antes qualquer outro, como faz **Choose Mirror home…**, e espera do mesmo jeito enquanto um agente trabalha. Um Mirror cuja pasta sumiu ou não guarda mais um home feito para o Nautilus mostra **Not found on this computer** e **Remove from list**. Tirar um Mirror desta lista mantém a pasta dele; **Delete Mirror…**, abaixo, move o Mirror para `~/Mirror Backups`. Cada build guarda a sua própria lista na sua própria pasta de dados, então um Mirror aberto só no app de release não está na lista da build de desenvolvimento. Um home dentro do WSL nunca é listado; a cópia que o Nautilus faz dele é.
+
+## Posso apagar um Mirror?
+
+Sim, um que não esteja aberto. Em **Mirrors opened in this app**, um Mirror cuja pasta está lá tem **Delete Mirror…** ao lado de **Switch**. O Mirror aberto não tem: troque para outro antes. O Nautilus não apaga nada. Ele move o Mirror inteiro para uma pasta nova, `~/Mirror Backups/<name>-<date>`, junto com o que guarda para aquele Mirror neste computador (as sessões e os registros de conversa), de modo que **Add a Mirror…** consegue abri-lo de novo; para liberar o espaço, apague essa pasta você mesmo.
+
+Antes de qualquer coisa mudar de lugar, a confirmação diz para onde o Mirror vai e o que vai junto. As mesas de um Mirror e as pastas das suas Journeys ficam fora dele, em `~/Mirror Personas/<name>` e `~/Mirror Journeys/<name>`; uma caixa de seleção move essas pastas também, e desmarcada elas ficam onde estão. Uma pasta de fora que outro Mirror da lista também usaria, ou que se alcança por um link, sempre fica, e a confirmação diz por quê. Você digita o nome do Mirror para confirmar. Se alguma parte não puder ser movida, tudo o que já tinha sido movido volta ao lugar e nada muda. O app recusa um Mirror aberto em outro Nautilus neste computador, uma pasta que não é um Mirror home feito para o Nautilus, e um Mirror que contém outro.

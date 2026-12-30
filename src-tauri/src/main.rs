@@ -7,6 +7,7 @@ mod anthropic_provider;
 mod claude_sign_in;
 mod journey_briefing;
 mod known_mirrors;
+mod mirror_deletion;
 mod user_identity;
 mod journey_ground;
 mod persona_carry_state;
@@ -2550,6 +2551,33 @@ fn forget_known_mirror(app: AppHandle, home_path: String) -> Result<(), String> 
     let app_data_root = validated_app_data_root(&app)?;
     let bound = mirror_home::load_home_binding(&app_data_root).ok().flatten().map(|home| home.home_path);
     known_mirrors::forget_mirror(&app_data_root, &home_path, bound.as_deref())
+}
+
+/// RS034 CR437: the app's channels, whose data folders sit side by side; a Mirror any of them has open
+/// is never deleted.
+const MIRROR_DELETION_CHANNELS: [RuntimeChannel; 3] = [RuntimeChannel::User, RuntimeChannel::Development, RuntimeChannel::Evaluation];
+
+/// RS034 CR437: what deleting a Mirror would move and keep, or why it is refused, before the person is asked.
+#[tauri::command(async)]
+fn preview_mirror_deletion(app: AppHandle, home_path: String) -> Result<Value, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    let app_data_root = validated_app_data_root(&app)?;
+    let user_home = app.path().home_dir().map_err(|error| format!("Could not resolve your home folder: {error}"))?;
+    let identifiers = MIRROR_DELETION_CHANNELS.map(RuntimeChannel::bundle_identifier);
+    let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+    Ok(mirror_deletion::preview(&app_data_root, &user_home, Path::new(&home_path), &identifiers, &today))
+}
+
+/// RS034 CR437: delete a Mirror that is not open, named by the person: it is moved whole into
+/// `~/Mirror Backups/<name>-<date>/` with the app's state for it, and with its folders outside when asked.
+#[tauri::command(async)]
+fn delete_mirror(app: AppHandle, home_path: String, typed_name: String, take_outside_folders: bool) -> Result<Value, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    let app_data_root = validated_app_data_root(&app)?;
+    let user_home = app.path().home_dir().map_err(|error| format!("Could not resolve your home folder: {error}"))?;
+    let identifiers = MIRROR_DELETION_CHANNELS.map(RuntimeChannel::bundle_identifier);
+    let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+    mirror_deletion::delete(&app_data_root, &user_home, Path::new(&home_path), &typed_name, take_outside_folders, &identifiers, &today)
 }
 
 fn validated_app_data_root(app: &AppHandle) -> Result<PathBuf, String> {
@@ -12000,6 +12028,9 @@ fn main() {
             model_intents::read_model_intents_file,
             list_known_mirrors,
             forget_known_mirror,
+            // RS034 CR437: delete a Mirror on purpose, by moving it into a backup.
+            preview_mirror_deletion,
+            delete_mirror,
             compact_pi_session,
             inspect_runtime_channel,
             bind_mirror_home,
@@ -18329,6 +18360,28 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         let forget = body_of(&source, "fn forget_known_mirror(");
         assert!(forget.contains("known_mirrors::forget_mirror("), "{forget}");
         assert!(!forget.contains("remove_dir") && !forget.contains("persist_home_binding("), "forgetting touches only the list");
+    }
+
+    #[test]
+    fn a_mirror_is_deleted_only_through_its_refusals_and_by_moving_it_into_a_backup() {
+        // RS034 CR437: the commands are thin; the refusals, the plan and the move live in `mirror_deletion`.
+        let source = production_source();
+        for command in ["preview_mirror_deletion", "delete_mirror"] {
+            assert!(source.contains(&format!("            {command},\n")), "{command} is registered");
+        }
+        let delete = body_of(&source, "fn delete_mirror(");
+        assert!(delete.contains("mirror_deletion::delete("), "{delete}");
+        assert!(delete.contains("MIRROR_DELETION_CHANNELS"), "the other channels' bindings are read");
+        let channels = source.lines().find(|line| line.starts_with("const MIRROR_DELETION_CHANNELS")).expect("the channels are named");
+        for channel in ["RuntimeChannel::User", "RuntimeChannel::Development", "RuntimeChannel::Evaluation"] {
+            assert!(channels.contains(channel), "{channel}");
+        }
+        for forbidden in ["remove_dir", "remove_file", "persist_home_binding("] {
+            assert!(!delete.contains(forbidden), "deleting a Mirror removes nothing and binds nothing: {forbidden}");
+        }
+        let module = include_str!("mirror_deletion.rs");
+        let module = &module[..module.find("#[cfg(test)]").unwrap()];
+        assert!(!module.contains("remove_dir_all") && !module.contains("remove_file"), "the act moves, it never deletes");
     }
 
     #[test]

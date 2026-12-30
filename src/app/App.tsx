@@ -176,6 +176,8 @@ import { ProviderFailureLine } from "./ProviderFailureLine";
 import { answerClaudeLogin, cancelClaudeLogin, inspectClaudeSignIn, signOutOfClaudeCode, startClaudeLogin, type ClaudeSignInState } from "./claudeSignIn";
 import { MirrorHomeSetup } from "./MirrorHomeSetup";
 import { KnownMirrorsList } from "./KnownMirrorsList";
+import { MirrorDeletionDialog } from "./MirrorDeletionDialog";
+import { mirrorDeletionDoneLine } from "../domain/mirrorDeletion";
 import type { KnownMirror } from "../domain/knownMirrors";
 import { InstallationIncomplete } from "./InstallationIncomplete";
 import { installationProblemOf } from "../domain/installationProblem";
@@ -1301,6 +1303,9 @@ export function App({ model }: AppProps) {
   const [settingsTab, setSettingsTab] = useState<SettingsTab>("models");
   // RS034 CR370: the Mirrors this app has opened, read when the Mirror tab of Settings opens.
   const [knownMirrors, setKnownMirrors] = useState<KnownMirror[]>([]);
+  // RS034 CR437: the Mirror whose deletion is being confirmed, and the line saying where the last one went.
+  const [mirrorDeletionTarget, setMirrorDeletionTarget] = useState<string | null>(null);
+  const [mirrorDeletionNote, setMirrorDeletionNote] = useState<string>();
   const [reviewedUpdate, setReviewedUpdate] = useState<SelfUpdateCheckResult & { status: "available" }>();
   const [whatsNewState, setWhatsNewState] = useState<ResolvedWhatsNewState>();
   // CR133: structural visibility and selection are two states reduced by two functions, so
@@ -11643,7 +11648,20 @@ export function App({ model }: AppProps) {
                   busy={runtimeBindingState !== "idle"}
                   onSwitch={(homePath) => void switchToMirror(homePath)}
                   onForget={(homePath) => void forgetMirror(homePath)}
+                  onDelete={(homePath) => setMirrorDeletionTarget(homePath)}
                 />
+                {mirrorDeletionNote ? <p className="provider-note" role="status">{mirrorDeletionNote}</p> : null}
+                {mirrorDeletionTarget ? (
+                  <MirrorDeletionDialog
+                    homePath={mirrorDeletionTarget}
+                    onClose={() => setMirrorDeletionTarget(null)}
+                    onDeleted={(name, receipt) => {
+                      setMirrorDeletionTarget(null);
+                      setMirrorDeletionNote(mirrorDeletionDoneLine(name, receipt));
+                      void readKnownMirrors();
+                    }}
+                  />
+                ) : null}
               </div>
                 </section>
                 <section className="settings-section provider-card" aria-label="Mirror's context · OpenRouter">

@@ -11,6 +11,9 @@ covers:
   - src/domain/mirrorSwitch.ts
   - src/app/KnownMirrorsList.tsx
   - src-tauri/src/known_mirrors.rs
+  - src/app/MirrorDeletionDialog.tsx
+  - src/domain/mirrorDeletion.ts
+  - src-tauri/src/mirror_deletion.rs
 ---
 
 <!-- Claims that rest on docs/privacy.md alone, not checked against code: what the update host keeps in its logs, the canvas
@@ -104,5 +107,19 @@ Once you have opened more than one Mirror, the same section lists them under **M
 home's folder and its path. The one open is marked **Open now**; the others have **Switch**, which opens a home Nautilus made at
 once and reviews any other first, as **Choose Mirror home…** does, and waits in the same way while an agent works. A Mirror whose
 folder is gone or no longer holds a home made for Nautilus shows **Not found on this computer** and **Remove from list**. Removing a
-Mirror from this list never deletes it. Each build keeps its own list in its own data folder, so a Mirror opened only in the
+Mirror from this list keeps its folder; **Delete Mirror…**, below, moves it into `~/Mirror Backups`. Each build keeps its own list in its own data folder, so a Mirror opened only in the
 release app is not in the development build's list. A home inside WSL is never listed; the copy Nautilus makes of it is.
+
+## Can I delete a Mirror?
+
+Yes, one that is not open. In **Mirrors opened in this app**, a Mirror whose folder is there has **Delete Mirror…** beside
+**Switch**. The open Mirror has none: switch to another first. Nautilus erases nothing. It moves the Mirror whole into a new folder,
+`~/Mirror Backups/<name>-<date>`, with what it keeps for that Mirror on this computer (its sessions and conversation records), so
+**Add a Mirror…** can open it again; to free the space, delete that folder yourself.
+
+Before anything moves, the confirmation says where the Mirror goes and what goes with it. A Mirror's desks and its Journeys'
+folders live outside it, in `~/Mirror Personas/<name>` and `~/Mirror Journeys/<name>`; a checkbox moves them too, and unchecked
+they stay where they are. A folder outside that another Mirror in the list would use too, or that is reached through a link, always
+stays, and the confirmation says why. You type the Mirror's name to confirm. If any part cannot be moved, everything already moved
+is put back and nothing changes. The app refuses a Mirror open in another Nautilus on this computer, a folder that is not a Mirror
+home made for Nautilus, and a Mirror that holds another one.
