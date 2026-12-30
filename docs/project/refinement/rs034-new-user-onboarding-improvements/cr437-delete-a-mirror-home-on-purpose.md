@@ -2,10 +2,10 @@
 
 # CR437: Delete a Mirror Home on Purpose
 
-**Status:** built 2026-12-29 on branch `rs034-cr437` (refusals, the act, the screen), awaiting the Navigator's validation in the dev build; not merged
+**Status:** done, 2026-12-29. Validated by the Navigator in the dev build, merged into `main` as `6f6ddddd`, not released
 **Difficulty (estimated):** medium: a destructive act on a person's data, which needs a preview, a backup and a refusal rule; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** branch `rs034-cr437` (worktree `~/.cache/nautilus-rs034-cr437`); not merged, not released
+**Delivery:** merged into `main` as `6f6ddddd` (branch `rs034-cr437`, last commit `50d16b39`, branch and worktree removed); not released
 **Requested:** by the Navigator on 2026-12-29, after trying to remove a test Mirror: "eu não consigo apagar homes, apesar da mensagem 'Removing a Mirror from this list never deletes it.'" Asked for a CR.
 **Manual:** the page on what stays on the machine (`guide/what-stays-on-my-machine.md`) and its Portuguese pair: the list's sentence and a new question, "Can I delete a Mirror?". The Settings page has no Mirror section; the list of Mirrors is described on that page, so nothing there changes.
 

@@ -2,7 +2,7 @@
 
 # RS034 - New User Onboarding Improvements
 
-**Status:** active, Settings turn first slice done (CR427, merged as `c867d94d`, not released); Turn 5 done (CR435, merged as `4efcadb7`, not released); Turn 1 done (CR369, CR370, CR434); Turn 4 done (CR404 and CR420, merged as `7062a5f9`, not released); Turn 3 done (CR440, with CR438, CR439 and CR429, merged as `cc0547c1`, not released); CR427 and CR437 captured, grouped as one Settings turn; CR435 captured, its own turn; CR405 and CR406 dismissed (CR405 into CR440).
+**Status:** active, Settings turn done (CR427, merged as `c867d94d`; CR437, merged as `6f6ddddd`; not released); Turn 5 done (CR435, merged as `4efcadb7`, not released); Turn 1 done (CR369, CR370, CR434); Turn 4 done (CR404 and CR420, merged as `7062a5f9`, not released); Turn 3 done (CR440, with CR438, CR439 and CR429, merged as `cc0547c1`, not released); CR435 captured, its own turn; CR405 and CR406 dismissed (CR405 into CR440).
 
 ## Framing
 
@@ -48,7 +48,7 @@ Two turns depart from that shape at their start. Turn 3 begins with a walk the N
 | 440 | [CR440](cr440-the-first-run-walk-journey-and-persona-creation.md): The First-Run Walk: Journey and Persona Creation and Setup | done | merged as `cc0547c1`; the walk's findings, absorbing CR438, CR439 and CR429 |
 | 439 | [CR439](cr439-the-first-screen-shows-only-the-start-button.md): The First Screen Shows Only the Start Button | done | closed with CR440 | asked 2026-12-29: hide the sidebar until the first message, deduced state, no stored flag |
 | 438 | [CR438](cr438-the-first-setup-screen-of-a-journey.md): The First Setup Screen of a Journey | done | closed with CR440 | asked 2026-12-29: after the prompt goes to the composer, the buttons that show are of little use and nothing says what the prompt is or what the person should do |
-| 437 | [CR437](cr437-delete-a-mirror-home-on-purpose.md): Delete a Mirror Home on Purpose | captured | asked on 2026-12-29: no action in the app deletes a Mirror home |
+| 437 | [CR437](cr437-delete-a-mirror-home-on-purpose.md): Delete a Mirror Home on Purpose | done (6f6ddddd), Settings turn, second slice, 2026-12-29 | asked on 2026-12-29: no action in the app deleted a Mirror home; validated by the Navigator in the dev build |
 | 434 | [CR434](cr434-let-a-mirror-be-made-in-the-terminals-folder.md): Let a Mirror Be Made in the Terminal's Folder | done, merge `f89b2424` (Turn 1, 2026-12-28) | the rule that refused `.mirror-minds` for creation is out of the host; the development build still refuses it, 2026-12-28 |
 
 CR364 gave the app an answer for a home it cannot open in place. CR369 and CR370 are the two halves of holding more than one Mirror in the same installation: to make a second one, and to go back to the first.
