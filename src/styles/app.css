@@ -8324,6 +8324,12 @@ dd {
 }
 
 
+/* RS034 CR435: the first run's one question, with the user name and the folder under More options. */
+.runtime-onboarding-form .more-options { margin-top: 0.9rem; }
+.runtime-onboarding-form .more-options > summary { cursor: pointer; opacity: 0.8; }
+.runtime-onboarding-form .more-options[open] > summary { margin-bottom: 0.6rem; }
+.user-name-card .settings-note { opacity: 0.72; font-size: 0.82rem; }
+
 @media (prefers-reduced-motion: reduce) {
   .journey-opening,
   .journey-opening .journey-thread-progress span {

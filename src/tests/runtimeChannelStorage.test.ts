@@ -97,10 +97,10 @@ describe("runtime channel storage", () => {
     const { mirrorRoot: _root, mirrorUser: _user, ...home } = development;
     invoke.mockResolvedValueOnce(home).mockResolvedValueOnce(home).mockResolvedValueOnce("/Volumes/Notes");
     await expect(createMirrorHome("ana-souza")).resolves.toEqual(home);
-    expect(invoke).toHaveBeenNthCalledWith(1, "create_mirror_home", { userName: "ana-souza", folder: null, language: null });
+    expect(invoke).toHaveBeenNthCalledWith(1, "create_mirror_home", { userName: "ana-souza", folder: null, language: null, displayName: null });
     // RS034 CR404: the language the Core seeds the home in, when the app names one.
     await createMirrorHome("ana", "/Volumes/Notes", "pt-BR");
-    expect(invoke).toHaveBeenNthCalledWith(2, "create_mirror_home", { userName: "ana", folder: "/Volumes/Notes", language: "pt-BR" });
+    expect(invoke).toHaveBeenNthCalledWith(2, "create_mirror_home", { userName: "ana", folder: "/Volumes/Notes", language: "pt-BR", displayName: null });
     await expect(chooseRuntimeDirectory("homeFolder")).resolves.toBe("/Volumes/Notes");
     expect(invoke).toHaveBeenNthCalledWith(3, "choose_runtime_directory", { kind: "homeFolder" });
   });

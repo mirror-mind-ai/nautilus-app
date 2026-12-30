@@ -104,7 +104,7 @@ describe("the app's side of the language", () => {
   it("passes the language for new Journeys from the first-run screen to the host", () => {
     const app = source("src/app/App.tsx");
     const create = app.slice(app.indexOf("async function createAndBindMirrorHome("));
-    expect(create.slice(0, create.indexOf("\n  }\n"))).toContain("await createMirrorHome(userName, folder, newJourneyDefault.code)");
+    expect(create.slice(0, create.indexOf("\n  }\n"))).toContain("await createMirrorHome(userName, folder, newJourneyDefault.code, normalizeDisplayName(typedName))");
     const bridge = source("src-tauri/src/mirror_host_bridge.rs");
     const createHome = bridge.slice(bridge.indexOf("pub(crate) fn create_home("));
     expect(createHome.slice(0, createHome.indexOf("\n}\n"))).toContain("\"language\"");

@@ -124,7 +124,8 @@ export function UserNameSettings({
     <section className="settings-section user-name-card" aria-label="Name">
       <div>
         <h3>Name</h3>
-        <p>Shown at the top right and on your turns. Leave it empty to use your Mirror home's name.</p>
+        <p>{"Nautilus shows this name on your turns and in the header. Leave it empty to use the name of your Mirror's user, or You when it has none."}</p>
+        <p className="settings-note">{"Your Mirror's agent knows you by your identity, in the Mirror: ask it to change it."}</p>
       </div>
       <input
         type="text"

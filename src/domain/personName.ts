@@ -15,7 +15,11 @@ export function normalizeDisplayName(value: unknown): string | undefined {
   return name || undefined;
 }
 
+/** What a home's marker calls it: an id, which is never a name (the app's `mirrorUser` is this, CR435). */
+const HOME_ID = /^home-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 export function displayNameFromMirrorUser(mirrorUser: string | undefined): string | undefined {
+  if (mirrorUser !== undefined && HOME_ID.test(mirrorUser)) return undefined;
   const words = (mirrorUser ?? "").split(/[-_.\s]+/).filter(Boolean);
   if (words.length === 0) return undefined;
   return normalizeDisplayName(words.map((word) => word[0].toUpperCase() + word.slice(1)).join(" "));

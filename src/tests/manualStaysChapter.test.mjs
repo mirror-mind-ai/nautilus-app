@@ -55,7 +55,7 @@ describe("the chapter on what stays on my machine", () => {
 
   it("says what the Mirror home screen says, in the screen's own words", () => {
     const screen = read("src/app/MirrorHomeSetup.tsx");
-    for (const words of ["Create your Mirror", "What should your Mirror call you?", "Your Mirror name", "Create my Mirror", "Open an existing Mirror home…"]) {
+    for (const words of ["Create your Mirror", "What should your Mirror call you?", "Folder name", "Create my Mirror", "Open an existing Mirror home…"]) {
       expect(screen).toContain(words);
       expect(chapter()).toContain(words);
     }

@@ -2784,9 +2784,9 @@ export function App({ model }: AppProps) {
   // loaded so the claim is saved with them. A name already written in Settings wins.
   useEffect(() => {
     if (!preferencesLoaded) return;
-    const typed = claimOnboardingName(window.localStorage, runtimeChannel?.mirrorUser);
+    const typed = claimOnboardingName(window.localStorage, runtimeChannel?.mirrorHome);
     if (typed) setUserDisplayName((current) => normalizeDisplayName(current) ? current : typed);
-  }, [preferencesLoaded, runtimeChannel?.mirrorUser]);
+  }, [preferencesLoaded, runtimeChannel?.mirrorHome]);
 
   useEffect(() => {
     if (!personMenuOpen) return;
@@ -8319,11 +8319,13 @@ export function App({ model }: AppProps) {
   async function createAndBindMirrorHome(userName: string, folder?: string, typedName?: string) {
     setRuntimeChannelError(undefined);
     setRuntimeBindingState("saving");
-    // CR190: the name as typed waits for the new home, which claims it after the reload below.
-    rememberOnboardingName(window.localStorage, userName, typedName ?? "");
     try {
       // RS034 CR404: the Core names the home's first Journey, My Mirror, in the language for new Journeys.
-      await createMirrorHome(userName, folder, newJourneyDefault.code);
+      // RS034 CR435: the name as typed goes with it, so the new Mirror's agent says it.
+      const created = await createMirrorHome(userName, folder, newJourneyDefault.code, normalizeDisplayName(typedName));
+      // CR190: the name waits for the new home, which claims it after the reload below, by the home's id:
+      // the slug typed is not what the app reads back, and a bound home's diagnostic carries no `mirrorUser`.
+      rememberOnboardingName(window.localStorage, created.mirrorHome ?? "", typedName ?? "");
       // The tab a previous Mirror left open (Personas, say) would confuse someone who has just arrived.
       saveSidebarView(presentationChannel, "journeys");
       reloadForBoundHome();

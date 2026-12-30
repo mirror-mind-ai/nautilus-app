@@ -75,10 +75,11 @@ describe("CR190 setup wiring", () => {
     expect(appSource).toContain("onCreate={(userName, folder, typedName) => void createAndBindMirrorHome(userName, folder, typedName)}");
   });
 
-  it("remembers before creating, forgets on failure, and claims for the bound home", () => {
+  // CR435 moved the remembering after the creation: the key is the new home's id, which only the answer has.
+  it("remembers once the home exists, forgets on failure, and claims for the bound home", () => {
     const create = appSource.slice(appSource.indexOf("async function createAndBindMirrorHome("), appSource.indexOf("function reloadForBoundHome()"));
-    expect(create.indexOf("rememberOnboardingName(")).toBeLessThan(create.indexOf("await createMirrorHome("));
+    expect(create.indexOf("rememberOnboardingName(")).toBeGreaterThan(create.indexOf("await createMirrorHome("));
     expect(create).toMatch(/catch \(error\) \{[\s\S]*forgetOnboardingName\(/);
-    expect(appSource).toMatch(/claimOnboardingName\(window\.localStorage, runtimeChannel\?\.mirrorUser\)/);
+    expect(appSource).toMatch(/claimOnboardingName\(window\.localStorage, runtimeChannel\?\.mirrorHome\)/);
   });
 });

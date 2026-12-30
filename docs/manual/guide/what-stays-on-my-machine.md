@@ -75,9 +75,11 @@ where the app keeps its state, not a statement of which one is the only record o
 A Mirror home is the folder on your computer that holds your Journeys, Conversations and memory. The first screen says: "Your
 Mirror keeps your Journeys, Conversations and memory in one folder on this computer. Nothing outside it is written."
 
-**Create your Mirror** appears when the app has no Mirror home bound. It asks two things, "What should your Mirror call you?" and
-"Your Mirror name", shows the folder it will make (by default under `~/Mirror Homes`), and offers **Create my Mirror**, **Create it
-in another folder…**, or, if you already have a home Nautilus made, **Open an existing Mirror home…**.
+**Create your Mirror** appears when the app has no Mirror home bound. It asks one thing, "What should your Mirror call you?", shows
+the folder it will make (by default under `~/Mirror Homes`), and offers **Create my Mirror** or, if you already have a home Nautilus
+made, **Open an existing Mirror home…**. Under **More options**, closed until you open it, are "Folder name", the name of the
+folder, which the app derives from your answer and you can change, and **Create it in another folder…**. The options open by
+themselves when your answer gives no folder name that is valid.
 
 If a home the app opened before can no longer be opened, the same screen says so and lets you create a new one or open another.
 

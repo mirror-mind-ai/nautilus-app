@@ -29,6 +29,7 @@ export function MirrorHomeSetup({ binding, error, brokenHome, onCreate, onChoose
   const [name, setName] = useState(initialName);
   const [editedUserName, setEditedUserName] = useState<string | undefined>(undefined);
   const [folder, setFolder] = useState<string | undefined>(undefined);
+  const [moreOpen, setMoreOpen] = useState(false);
   const userName = editedUserName ?? userNameFrom(name);
   const problem = name.trim().length > 0 || editedUserName !== undefined ? userNameProblem(userName) : null;
   const ready = !binding && userName.length > 0 && problem === null;
@@ -56,24 +57,31 @@ export function MirrorHomeSetup({ binding, error, brokenHome, onCreate, onChoose
           What should your Mirror call you?
           <input type="text" value={name} autoFocus disabled={binding} onChange={(event) => setName(event.target.value)} />
         </label>
-        <label className="provider-field">
-          Your Mirror name
-          <input
-            type="text"
-            value={userName}
-            disabled={binding}
-            spellCheck={false}
-            aria-invalid={problem !== null}
-            onChange={(event) => setEditedUserName(event.target.value)}
-          />
-        </label>
         {problem ? <p className="field-hint" role="status">{problem}</p> : null}
         <p className="field-hint">Your Mirror home will be <code>{homeCreationPreview(userName || "…", folder)}</code></p>
         {error ? <p className="provider-error" role="alert">{error}</p> : null}
         <div className="provider-actions">
           <button type="submit" disabled={!ready}>{binding ? "Creating…" : "Create my Mirror"}</button>
-          <button className="secondary-button" type="button" disabled={binding} onClick={() => void chooseFolder()}>Create it in another folder…</button>
         </div>
+        {/* CR435: one question is asked. The user name, which is the folder's name, is derived from the answer
+            and sits here, opening by itself when the answer gives none that is valid. */}
+        <details className="more-options" open={moreOpen || problem !== null} onToggle={(event) => setMoreOpen(event.currentTarget.open)}>
+          <summary>More options</summary>
+          <label className="provider-field">
+            Folder name
+            <input
+              type="text"
+              value={userName}
+              disabled={binding}
+              spellCheck={false}
+              aria-invalid={problem !== null}
+              onChange={(event) => setEditedUserName(event.target.value)}
+            />
+          </label>
+          <div className="provider-actions">
+            <button className="secondary-button" type="button" disabled={binding} onClick={() => void chooseFolder()}>Create it in another folder…</button>
+          </div>
+        </details>
       </form>
       <p>Already have a Mirror home made by Nautilus?</p>
       <div className="provider-actions">
