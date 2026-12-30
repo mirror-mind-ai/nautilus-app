@@ -729,6 +729,8 @@ mod tests {
         let _ = fs::remove_dir_all(&g.root);
     }
 
+    // Windows cannot make a folder named "...", so the case cannot arise there; the test would only fail at the setup.
+    #[cfg(not(windows))]
     #[test]
     fn a_home_whose_name_gives_no_folder_never_names_the_shared_roots() {
         let g = ground("no-name");
