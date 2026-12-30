@@ -20,6 +20,16 @@ export async function loadModelIntents(): Promise<ModelIntents> {
   return parseModelIntents(decoded);
 }
 
+/** RS034 CR427: the store's text to a file the person chooses; the path written, or nothing if they cancelled. */
+export async function exportModelIntents(intents: ModelIntents): Promise<string | undefined> {
+  return (await invoke<string | null>("export_model_intents", { payload: serializeModelIntents(intents) })) ?? undefined;
+}
+
+/** RS034 CR427: the text of a file the person chooses, read and bounded natively and checked by the caller. */
+export async function readModelIntentsFile(): Promise<string | undefined> {
+  return (await invoke<string | null>("read_model_intents_file")) ?? undefined;
+}
+
 export async function saveModelIntents(intents: ModelIntents): Promise<void> {
   await invoke("save_model_intents", { payload: serializeModelIntents(intents) });
 }

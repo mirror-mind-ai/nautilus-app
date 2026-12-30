@@ -42,6 +42,57 @@ pub fn save_model_intents(app: AppHandle, payload: String) -> Result<(), String>
     save_model_intents_at(&app_data_dir, &payload)
 }
 
+/// RS034 CR427: the store's text written to a file the person chooses, and nowhere else. The payload is
+/// held to what a saved store is, so the file carries labels, models and thinking levels and never a key.
+#[tauri::command(async)]
+pub fn export_model_intents(payload: String) -> Result<Option<String>, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    validate_model_intents_payload(&payload)?;
+    let target = rfd::FileDialog::new()
+        .set_title("Export Model Intents")
+        .set_file_name(MODEL_INTENTS_FILE)
+        .add_filter("Model Intents", &["json"])
+        .save_file();
+    let Some(target) = target else { return Ok(None) };
+    write_export_at(&target, &payload)?;
+    Ok(Some(target.to_string_lossy().into_owned()))
+}
+
+/// RS034 CR427: the text of a file the person chooses, bounded as the store is. The app checks its
+/// shape and shows what an import would change before anything is saved.
+#[tauri::command(async)]
+pub fn read_model_intents_file() -> Result<Option<String>, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    let source = rfd::FileDialog::new()
+        .set_title("Import Model Intents")
+        .add_filter("Model Intents", &["json"])
+        .pick_file();
+    let Some(source) = source else { return Ok(None) };
+    read_import_at(&source).map(Some)
+}
+
+fn write_export_at(target: &Path, payload: &str) -> Result<(), String> {
+    validate_model_intents_payload(payload)?;
+    if let Ok(metadata) = fs::symlink_metadata(target) {
+        if metadata.file_type().is_symlink() || !metadata.is_file() {
+            return Err("Nautilus writes the export only to a plain file.".to_string());
+        }
+    }
+    fs::write(target, payload.as_bytes()).map_err(|error| format!("Could not write the export: {error}"))
+}
+
+fn read_import_at(source: &Path) -> Result<String, String> {
+    let metadata = fs::metadata(source).map_err(|error| format!("Could not read the file: {error}"))?;
+    if !metadata.is_file() {
+        return Err("This is not a file Nautilus can read.".to_string());
+    }
+    if metadata.len() > MODEL_INTENTS_MAX_BYTES as u64 {
+        return Err("This file is not a set of Model Intents: it is larger than such a file can be.".to_string());
+    }
+    let bytes = fs::read(source).map_err(|error| format!("Could not read the file: {error}"))?;
+    String::from_utf8(bytes).map_err(|_| "This file is not a set of Model Intents: it is not text.".to_string())
+}
+
 fn load_model_intents_at(app_data_dir: &Path) -> Result<Option<String>, String> {
     validate_safe_directory(app_data_dir, false)?;
     let path = app_data_dir.join(MODEL_INTENTS_FILE);
@@ -330,6 +381,31 @@ mod tests {
     use super::*;
     use serde_json::json;
     use std::time::{SystemTime, UNIX_EPOCH};
+
+    #[test]
+    fn an_export_is_a_valid_store_written_where_chosen_and_an_import_is_bounded() {
+        let root = test_root("cr427-transfer");
+        fs::create_dir_all(&root).unwrap();
+        let payload = json!({"schemaVersion": "2.0.0", "providerOrder": [], "intents": [
+            {"id": "writing", "label": "Writing", "bindings": [{"model": {"provider": "openai-codex", "model": "gpt-5.5"}, "thinkingLevel": "medium"}]}
+        ]}).to_string();
+        let target = root.join("mine.json");
+        write_export_at(&target, &payload).unwrap();
+        assert_eq!(read_import_at(&target).unwrap(), payload);
+        // A payload the store would refuse is never written.
+        let bad = root.join("bad.json");
+        assert!(write_export_at(&bad, "{\"apiKey\": \"sk\"}").is_err());
+        assert!(!bad.exists());
+        // A file larger than a store can be, or not text, is refused.
+        let big = root.join("big.json");
+        fs::write(&big, vec![b' '; MODEL_INTENTS_MAX_BYTES + 1]).unwrap();
+        assert!(read_import_at(&big).unwrap_err().contains("larger"));
+        let binary = root.join("binary.json");
+        fs::write(&binary, [0xff, 0xfe, 0x00]).unwrap();
+        assert!(read_import_at(&binary).unwrap_err().contains("not text"));
+        assert!(read_import_at(&root).is_err());
+        let _ = fs::remove_dir_all(&root);
+    }
 
     fn test_root(label: &str) -> std::path::PathBuf {
         std::env::temp_dir().join(format!(

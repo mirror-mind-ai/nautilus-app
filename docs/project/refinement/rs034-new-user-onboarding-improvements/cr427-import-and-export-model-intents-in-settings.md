@@ -2,10 +2,10 @@
 
 # CR427: Import and Export Model Intents in Settings
 
-**Status:** captured 2026-12-26; nothing built
+**Status:** built 2026-12-29 on branch `rs034-settings-turn` (the Settings turn, first slice), awaiting the Navigator's validation in the dev build; not merged.
 **Difficulty (estimated):** medium: a file out, a file in with the checks the store already has, and what an import does to intents that exist or name a model the machine lacks; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** none yet
+**Delivery:** branch `rs034-settings-turn` (worktree `~/.cache/nautilus-rs034-settings`); not merged, not released
 **Requested:** by the Navigator on 2026-12-26, for a new user's first setup: "permitir que um usuario import/export suas configuracoes de model intents no settings".
 **Manual:** `guide/settings.md` and its pair `pt-BR/guide/settings.md`.
 
@@ -42,10 +42,30 @@ Not decided: what an import does with intents that already exist (replace the wh
 
 To be written once the clash rule is chosen. Tests first. At least: an export imported on an empty store reproduces the same intents; a file with an unknown key, a control character in a label, a thirteenth intent or a fifth binding is refused and changes nothing; an import that would change something shows the change first; no key or secret is in the exported file.
 
+## Decided and Built (2026-12-29)
+
+The Navigator's word: an import shows the change and the person chooses to replace or to add, never a silent merge; a model this machine lacks stays in its intent, marked unavailable with the app's reason.
+
+- **Export** writes the store's own text (`serializeModelIntents`) to a file the person chooses (`export_model_intents`, a native save dialog, `model-intents.json` by default); the payload is validated as a save is, so nothing beyond the store leaves.
+- **Import** reads a file the person chooses (`read_model_intents_file`, bounded at 64 KB, text only) and `planModelIntentsImport` checks it with the store's own parser, which also reads the older 1.0.0 shape. The preview says how many intents the file holds, which are new, which have a name already used (compared without case or extra spaces), and every model this machine cannot run with its reason. A model the catalog marks unavailable keeps the app's existing sentence; a model the catalog does not list at all gets one new sentence, since the existing reason only covers a Pi extension that did not load.
+- **Replace my intents** makes the file's set the person's. **Add the new ones** keeps the person's intents, including those whose name the file also uses, adds the rest (an id already used gets a suffix), and is not offered when nothing is new or the result would pass twelve. **Cancel** changes nothing. A bad file is refused with a sentence and changes nothing.
+- What a new user is offered: Settings only; the first-run screen does not mention it.
+- Tests first (`rs034Cr427ModelIntentsTransfer.test.tsx`, red before the module existed; a Rust test for the file helpers); the command census goes from 145 to 147. Verified by the suite (577 files, 5068 tests), the build and the Rust suite (859 tests). The native dialogs were not run, and the app was not seen running.
+- Manual: `guide/settings.md` and its pt-BR pair, a new question.
+
+## Validation (in the dev build, never the production home)
+
+1. Settings, **Agent** tab, **Model Intents**: under the list, **Move them to another machine** with **Export…** and **Import…**. With no intents, **Export…** is disabled.
+2. With two or three intents, **Export…**: a save dialog offers `model-intents.json`; save on the Desktop. The panel says where it was written. Open the file: names, models, levels, no key.
+3. **Import…** that same file: the preview says the file holds N intents, that you already have an intent with each name, and **Add the new ones** is disabled. **Cancel**: nothing changes.
+4. Edit the file by hand: rename one intent, and add one with a model you do not have (for example `"provider": "openrouter", "model": "some/model"`). Import it: the renamed one shows as new, the missing model is named with its reason. **Add the new ones**: yours stay, the new ones appear, and the missing model is marked unavailable in the list.
+5. Import it again and choose **Replace my intents**: the list becomes exactly the file's.
+6. Import any other JSON or a text file: a sentence starting "This file is not a set of Model Intents" and nothing changes.
+
 ## Falsifier
 
 An import changes the store before the person confirms, a refused file leaves a half-applied set, or the exported file carries anything beyond what the store holds.
 
 ## Not Done
 
-- Everything: nothing is built.
+- The Navigator's validation; then CR437, the second slice of this turn; the merge; a release.

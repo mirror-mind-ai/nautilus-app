@@ -1,5 +1,5 @@
 ---
-source: c31eafabf341e1a83609b074f73d1bdd012b2bb45519fa9038d0fd1349b98b6a
+source: 2491f1a93d38bb8f4ddbacc51123bfbdcbebff30a7802f7c490f87e9ae39b671
 ---
 
 [English](../../guide/settings.md) · Português
@@ -67,3 +67,8 @@ Aí o botão de enviar e o Enter abrem a lista das suas intenções, logo acima 
 
 Embaixo do composer o rótulo deixa de abrir um menu: ele diz **Current turn** e o modelo enquanto um turno roda, e **Last turn** com a intenção e o modelo depois. Depois que o app reinicia, ele só consegue dizer o modelo em que o último turno rodou.
 
+## Posso levar as minhas Model Intents para outra máquina?
+
+Sim. Em **Model Intents**, na aba **Agent**, **Move them to another machine** oferece **Export…** e **Import…**. Exportar grava as suas intenções num arquivo que você escolhe, `model-intents.json` por padrão: os nomes, a linha que diz quando usar cada uma, os modelos e os níveis de raciocínio, e a ordem dos provedores, nunca uma chave ou um login.
+
+Importar lê um arquivo assim e mostra o que mudaria antes de qualquer mudança: quantas intenções o arquivo tem, quais são novas e quais têm um nome que você já usa, e todo modelo que esta máquina não consegue rodar, com o motivo. Aí você escolhe. **Replace my intents** faz do conjunto do arquivo o seu. **Add the new ones** mantém as suas, inclusive as que têm um nome que o arquivo também usa, e acrescenta o resto; não aparece disponível quando nada é novo ou quando o resultado passaria de doze intenções. **Cancel** não muda nada. Uma intenção cujo modelo falta aqui é mantida: a lista marca o modelo como indisponível, e escolher a intenção usa os outros modelos dela. Um arquivo que não é um conjunto de Model Intents é recusado com uma frase que diz por quê, e nada muda.

@@ -229,7 +229,9 @@ mod tests {
         // opened, both serialised and off the main thread: 141 → 143.
         // CR429 (CR440) added `journey_folder_icon` and `use_journey_folder_icon` (journey_appearance.rs), the
         // Journey's own icon as its image, both serialised and off the main thread: 143 → 145.
-        assert_eq!(v.len(), 145, "the command census changed; update SOURCES or this count");
+        // RS034 CR427 added `export_model_intents` and `read_model_intents_file` (model_intents.rs), a file out
+        // and a file in, both chosen by the person, both serialised and off the main thread: 145 → 147.
+        assert_eq!(v.len(), 147, "the command census changed; update SOURCES or this count");
         v
     }
 

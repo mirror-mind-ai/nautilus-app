@@ -1,6 +1,9 @@
 ---
 covers:
   - src/app/ModelProvidersPanel.tsx
+  - src/app/ModelIntentsPanel.tsx
+  - src/domain/modelIntentsTransfer.ts
+  - src-tauri/src/model_intents.rs
   - src/app/App.tsx
   - src/app/UserAvatar.tsx
   - src/app/onboardingNameHandoff.ts
@@ -148,3 +151,16 @@ correction to a turn that is running and a message waiting in a queue never open
 
 Below the composer the label no longer opens a menu: it says **Current turn** and the model while a turn runs, and **Last
 turn** with the intent and model after it. After the app restarts it can name only the model the last turn ran on.
+
+## Can I take my Model Intents to another machine?
+
+Yes. Under **Model Intents**, on the **Agent** tab, **Move them to another machine** offers **Export…** and **Import…**. Export
+writes your intents to a file you choose, `model-intents.json` by default: their names, the line saying when to use each, their
+models and thinking levels, and the provider order, never a key or a sign-in.
+
+Import reads such a file and shows what it would change before anything changes: how many intents the file holds, which are new
+and which have a name you already use, and any model this machine cannot run, with the reason. Then you choose. **Replace my
+intents** makes the file's set yours. **Add the new ones** keeps yours, including those whose name the file also uses, and adds
+the rest; it is not offered when nothing is new or when the result would pass twelve intents. **Cancel** changes nothing. An
+intent whose model is missing here is kept: the list marks the model as unavailable, and choosing the intent uses its other
+models. A file that is not a set of Model Intents is refused with a sentence saying why, and nothing changes.

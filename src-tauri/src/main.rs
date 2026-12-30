@@ -11995,6 +11995,9 @@ fn main() {
             list_pi_models,
             load_model_intents,
             save_model_intents,
+            // RS034 CR427: Model Intents out to a file and in from one, both chosen by the person.
+            model_intents::export_model_intents,
+            model_intents::read_model_intents_file,
             list_known_mirrors,
             forget_known_mirror,
             compact_pi_session,

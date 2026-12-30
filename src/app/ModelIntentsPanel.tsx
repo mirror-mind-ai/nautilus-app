@@ -26,6 +26,14 @@ import {
   updateModelIntent,
   type ModelIntents,
 } from "../domain/modelIntents";
+import {
+  applyModelIntentsImport,
+  planModelIntentsImport,
+  type ModelIntentsImportChoice,
+  type ModelIntentsImportPlan,
+} from "../domain/modelIntentsTransfer";
+
+type ReadyImportPlan = Extract<ModelIntentsImportPlan, { ok: true }>;
 
 type ModelIntentsPanelProps = {
   intents: ModelIntents;
@@ -37,7 +45,59 @@ type ModelIntentsPanelProps = {
   message?: string;
   error?: boolean;
   onChange: (next: ModelIntents) => void;
+  /** RS034 CR427: writes the intents to a file the person chooses; the path, or nothing if cancelled. */
+  onExport?: () => Promise<string | undefined>;
+  /** RS034 CR427: the text of a file the person chooses, or nothing if cancelled. */
+  onReadImport?: () => Promise<string | undefined>;
 };
+
+/** RS034 CR427: what an import would change, shown before anything changes. */
+export function ModelIntentsImportPreview({
+  plan,
+  current,
+  busy = false,
+  onApply,
+  onCancel,
+}: {
+  plan: ReadyImportPlan;
+  current: ModelIntents;
+  busy?: boolean;
+  onApply: (choice: ModelIntentsImportChoice) => void;
+  onCancel: () => void;
+}) {
+  return (
+    <div className="model-intent-import" role="group" aria-label="Import Model Intents">
+      <h4>Import Model Intents</h4>
+      <p className="provider-note">
+        {`The file holds ${plan.incoming.intents.length} ${plan.incoming.intents.length === 1 ? "intent" : "intents"}; you have ${current.intents.length}. Nothing changes until you choose.`}
+      </p>
+      {plan.added.length > 0 ? (
+        <p className="provider-note">{"New: "}{plan.added.map((intent) => intent.label).join(", ")}.</p>
+      ) : null}
+      {plan.clashing.length > 0 ? (
+        <p className="provider-note">
+          {"You already have an intent named "}{plan.clashing.map((intent) => intent.label).join(", ")}
+          {". Adding keeps yours; replacing takes the file's."}
+        </p>
+      ) : null}
+      {plan.unavailable.length > 0 ? (
+        <ul className="model-intent-import-unavailable">
+          {plan.unavailable.map((entry) => (
+            <li key={`${entry.label}\t${entry.model}`}>
+              <strong>{entry.label}</strong>{" · "}{entry.model}{": "}<span className="model-intent-unavailable">{entry.reason}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {plan.addRefusal ? <p className="provider-note">{plan.addRefusal}</p> : null}
+      <div className="provider-actions">
+        <button type="button" disabled={busy} onClick={() => onApply("replace")}>Replace my intents</button>
+        <button className="secondary-button" type="button" disabled={busy || plan.added.length === 0 || Boolean(plan.addRefusal)} onClick={() => onApply("add")}>Add the new ones</button>
+        <button className="secondary-button" type="button" disabled={busy} onClick={onCancel}>Cancel</button>
+      </div>
+    </div>
+  );
+}
 
 /** One model of the intent being composed, as the form's selects hold it. */
 type BindingDraft = {
@@ -57,7 +117,45 @@ export function ModelIntentsPanel({
   message,
   error = false,
   onChange,
+  onExport,
+  onReadImport,
 }: ModelIntentsPanelProps) {
+  const [importPlan, setImportPlan] = useState<ReadyImportPlan>();
+  const [transferNote, setTransferNote] = useState<{ text: string; error: boolean }>();
+
+  async function exportIntents() {
+    if (!onExport) return;
+    try {
+      const path = await onExport();
+      setTransferNote(path ? { text: `Your intents were written to ${path}.`, error: false } : undefined);
+    } catch (failure) {
+      setTransferNote({ text: failure instanceof Error ? failure.message : String(failure), error: true });
+    }
+  }
+
+  async function chooseImport() {
+    if (!onReadImport) return;
+    setTransferNote(undefined);
+    try {
+      const text = await onReadImport();
+      if (text === undefined) return;
+      const plan = planModelIntentsImport(intents, text, catalog);
+      if (plan.ok) setImportPlan(plan);
+      else setTransferNote({ text: plan.reason, error: true });
+    } catch (failure) {
+      setTransferNote({ text: failure instanceof Error ? failure.message : String(failure), error: true });
+    }
+  }
+
+  function applyImport(choice: ModelIntentsImportChoice) {
+    if (!importPlan) return;
+    try {
+      onChange(applyModelIntentsImport(intents, importPlan, choice));
+      setImportPlan(undefined);
+    } catch (failure) {
+      setTransferNote({ text: failure instanceof Error ? failure.message : String(failure), error: true });
+    }
+  }
   const [editingId, setEditingId] = useState<string>();
   const [labelDraft, setLabelDraft] = useState("");
   const [useDraft, setUseDraft] = useState("");
@@ -331,6 +429,35 @@ export function ModelIntentsPanel({
         ) : null}
         {draftError ? <p className="settings-error" role="alert">{draftError}</p> : null}
       </form>
+
+      {onExport || onReadImport ? (
+        <div className="model-intent-transfer">
+          <h4>Move them to another machine</h4>
+          <p className="provider-note">
+            {"Export writes your intents to a file you choose: names, models and thinking levels, never a key. Import reads such a file and shows what it would change first."}
+          </p>
+          <div className="provider-actions">
+            {onExport ? (
+              <button className="secondary-button" type="button" disabled={busy || intents.intents.length === 0} onClick={() => void exportIntents()}>Export…</button>
+            ) : null}
+            {onReadImport ? (
+              <button className="secondary-button" type="button" disabled={busy || Boolean(importPlan)} onClick={() => void chooseImport()}>Import…</button>
+            ) : null}
+          </div>
+          {importPlan ? (
+            <ModelIntentsImportPreview
+              plan={importPlan}
+              current={intents}
+              busy={busy}
+              onApply={applyImport}
+              onCancel={() => setImportPlan(undefined)}
+            />
+          ) : null}
+          {transferNote ? (
+            <p className={transferNote.error ? "settings-error" : "provider-note"} role={transferNote.error ? "alert" : "status"}>{transferNote.text}</p>
+          ) : null}
+        </div>
+      ) : null}
 
       {message ? (
         <p className={error ? "settings-error" : "provider-note"} role={error ? "alert" : "status"}>{message}</p>
