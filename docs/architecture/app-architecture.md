@@ -493,6 +493,12 @@ The canonical setup and verification route is [Development Environment](../devel
 
 CV-008.DS-005 adds voice prompt composition as a desktop input capability. Mirror Desktop manages an optional `whisper.cpp` component under channel-scoped app data, installed only after explicit consent from a Mirror-controlled manifest with SHA-256 verification. Recording is a separate explicit action; audio is converted to 16 kHz mono WAV in TypeScript, transcribed locally through one bounded Tauri command that writes a single ephemeral temp file, and the transcript is appended to the draft owned by the destination captured at recording start. Transcription never starts an agent turn, never reaches Mirror Core or Pi and never leaves the machine. The contract lives in [Local Voice Transcription Boundary](voice-transcription.md).
 
+## A main window that was not born
+
+The runtime creates the windows of `tauri.conf.json` before the app's `setup` hook, and when a window's webview cannot be created it only logs the error and keeps the window's label registered. With no logger installed the text is lost, the process lives with nothing on screen, and the single-instance plugin hands every later launch to it. `src-tauri/src/main_window_birth.rs` closes that state: on `RunEvent::Ready` the app asks the runtime for the main window before showing it, and when the window does not exist it tells the person and ends.
+
+Measured on Windows 11 on 2026-12-30, with DLLs of a banking protection module loaded into the process: webview creation failed with `0x80070578` on 26 launches of 26.
+
 ## Next implementation story
 
 The next implementation story should create the Tauri app skeleton and migrate DS-001/DS-002 protocol validation into TypeScript while preserving the Python scripts as temporary references until parity is validated.

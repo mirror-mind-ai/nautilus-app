@@ -9,6 +9,7 @@ covers:
   - src/app/UpdateRestartNote.tsx
   - src/app/InstallationIncomplete.tsx
   - src-tauri/tauri.nautilus-update.conf.json
+  - src-tauri/src/main_window_birth.rs
 ---
 
 # Installing and Updating
@@ -66,6 +67,14 @@ Microsoft says recent Windows 11 updates let you turn it back on in the same scr
 older Windows, turning it back on needs a reset or a reinstall
 ([Microsoft's Smart App Control FAQ](https://support.microsoft.com/en-us/topic/what-is-smart-app-control-285ea03d-fa88-4d56-882e-6698afdb7003)).
 While Windows is still evaluating whether to turn Smart App Control on, it blocks nothing, and the line goes on.
+
+### "Nautilus could not create its window, so it is closing"
+
+Nautilus never stays running with nothing on screen. When it starts and its window cannot be created, it says
+"Nautilus could not create its window, so it is closing." and ends. This was seen on Windows with a banking protection
+module that loads its DLLs into other programs: with them inside Nautilus, the window was refused. Opening the app
+again may work. If it does not, report it at <https://github.com/mirror-mind-ai/nautilus-app/issues>, saying which
+version you run.
 
 ## Linux (Preview)
 

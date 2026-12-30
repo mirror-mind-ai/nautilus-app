@@ -1,5 +1,5 @@
 ---
-source: 20a99ffb6200c2cd54ea62e86ac1986f17178c07e03f63bf165c26de8be1919a
+source: 6808f6e70b86723d1071bf19031e1eeadefc8e31c5725d0980dcddf246a374f7
 ---
 
 [English](../../guide/install-and-update.md) · Português
@@ -40,6 +40,10 @@ De qualquer das duas formas ele instala só para o seu usuário, sem senha de ad
 Isso é o **Smart App Control**, no Windows 11. Ele bloqueia todo programa que não tem assinatura de código, e o Nautilus ainda não tem. O Windows não abre exceção para um programa só, então não há nada a permitir só para o Nautilus.
 
 A linha do PowerShell confere isso antes de baixar qualquer coisa: com o Smart App Control ligado, ela avisa e para, sem baixar nada. O único jeito de instalar é desligar o Smart App Control (**Windows Security › App & browser control › Smart App Control settings › Off**). Isso vale para todos os programas do computador, não só para o Nautilus. Leia o que essa tela diz antes de mudar: é ela que explica o que desligar significa neste computador. A Microsoft diz que as atualizações recentes do Windows 11 deixam religá-lo na mesma tela depois que o Nautilus estiver instalado; num Windows mais antigo, religá-lo exige uma redefinição ou uma reinstalação ([FAQ do Smart App Control, da Microsoft](https://support.microsoft.com/en-us/topic/what-is-smart-app-control-285ea03d-fa88-4d56-882e-6698afdb7003)). Enquanto o Windows ainda avalia se vai ligar o Smart App Control, ele não bloqueia nada, e a linha segue em frente.
+
+### "Nautilus could not create its window, so it is closing"
+
+O Nautilus nunca fica em execução sem nada na tela. Quando ele inicia e a janela não pode ser criada, ele diz "Nautilus could not create its window, so it is closing." e encerra. Isso foi visto no Windows com um módulo de proteção bancária que carrega as DLLs dele em outros programas: com elas dentro do Nautilus, a janela era recusada. Abrir o app de novo pode funcionar. Se não funcionar, relate em <https://github.com/mirror-mind-ai/nautilus-app/issues>, dizendo qual versão você usa.
 
 ## Linux (Preview)
 

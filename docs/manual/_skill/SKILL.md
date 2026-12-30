@@ -18,7 +18,8 @@ The person's Mirror, their Journeys and their files are not described here.
 ## Pages
 
 - [Installing and Updating](guide/install-and-update.md): installing on macOS (Apple chip or Intel), Windows and
-  Linux; Gatekeeper's Open Anyway, "Windows protected your PC" and Smart App Control; what the Linux AppImage needs
+  Linux; Gatekeeper's Open Anyway, "Windows protected your PC" and Smart App Control; "Nautilus could not create its
+  window, so it is closing"; what the Linux AppImage needs
   (glibc, WebKitGTK, `fuse3`, `APPIMAGE_EXTRACT_AND_RUN=1`); what happens during an update, the app closing and
   reopening by itself, and "Install Nautilus again".
 - [What Stays on My Machine](guide/what-stays-on-my-machine.md): whether conversations are sent anywhere and the one update
