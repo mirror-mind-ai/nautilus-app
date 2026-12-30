@@ -767,7 +767,7 @@ import {
 import { SettingsTabList, type SettingsTab } from "./SettingsTabList";
 import { ModelIntentsPanel } from "./ModelIntentsPanel";
 import { ModelIntentMenu } from "./ModelIntentMenu";
-import { loadModelIntents, saveModelIntents } from "./modelIntentsStorage";
+import { exportModelIntents, loadModelIntents, readModelIntentsFile, saveModelIntents } from "./modelIntentsStorage";
 import { createEmptyModelIntents, matchModelIntent, type ModelIntent, type ModelIntentBinding, type ModelIntents } from "../domain/modelIntents";
 import {
   firstSendBindings,
@@ -11589,6 +11589,8 @@ export function App({ model }: AppProps) {
                   message={modelIntentsMessage}
                   error={modelIntentsError}
                   onChange={(next) => { void persistModelIntents(next); }}
+                  onExport={() => exportModelIntents(modelIntents)}
+                  onReadImport={readModelIntentsFile}
                 />
                 {/* CR433: where the intent is chosen, a choice of form and not an on/off. */}
                 <section className="settings-section" aria-label="Choose the intent">
