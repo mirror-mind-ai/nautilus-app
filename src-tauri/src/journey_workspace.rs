@@ -166,7 +166,7 @@ fn planned_neutral_folder(journey_id: &str, mirror_home: &Path, user_home: &Path
 /// is; `~/Mirror Journeys` itself for a home whose name gives no folder.
 fn mirror_journeys_folder(mirror_home: &Path, user_home: &Path) -> PathBuf {
     let root = user_home.join(NEUTRAL_FOLDER);
-    let name = mirror_home.file_name().map(|name| name.to_string_lossy().trim_start_matches('.').to_string()).unwrap_or_default();
+    let name = crate::mirror_home::outside_folder_name(mirror_home);
     if name.is_empty() { root } else { root.join(name) }
 }
 

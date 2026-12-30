@@ -7,6 +7,7 @@ mod anthropic_provider;
 mod claude_sign_in;
 mod journey_briefing;
 mod known_mirrors;
+mod mirror_deletion;
 mod user_identity;
 mod journey_ground;
 mod persona_carry_state;

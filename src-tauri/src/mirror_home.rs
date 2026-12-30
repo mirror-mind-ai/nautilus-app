@@ -69,6 +69,13 @@ impl MarkedHome {
     }
 }
 
+/// RS034 CR369: the name a home gives its folders outside it (`~/Mirror Personas/<name>`, `~/Mirror
+/// Journeys/<name>`): its folder name without leading dots, so a hidden home names a visible folder.
+/// Empty when the name gives none, and then those folders' shared roots are used instead.
+pub(crate) fn outside_folder_name(home: &Path) -> String {
+    home.file_name().map(|name| name.to_string_lossy().trim_start_matches('.').to_string()).unwrap_or_default()
+}
+
 /// The 0.3 binding in `app_data_root`, if one exists; a binding to a home that is no longer a
 /// marked 0.3 home is an error, never a silent unbind.
 pub(crate) fn load_home_binding(app_data_root: &Path) -> Result<Option<MarkedHome>, String> {
