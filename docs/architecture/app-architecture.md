@@ -495,9 +495,9 @@ CV-008.DS-005 adds voice prompt composition as a desktop input capability. Mirro
 
 ## A main window that was not born
 
-The runtime creates the windows of `tauri.conf.json` before the app's `setup` hook, and when a window's webview cannot be created it only logs the error and keeps the window's label registered. With no logger installed the text is lost, the process lives with nothing on screen, and the single-instance plugin hands every later launch to it. `src-tauri/src/main_window_birth.rs` closes that state: on `RunEvent::Ready` the app asks the runtime for the main window before showing it, and when the window does not exist it tells the person and ends.
+The runtime creates the windows of `tauri.conf.json` before the app's `setup` hook, and when a window's webview cannot be created it only logs the error and keeps the window's label registered. With no logger installed the text is lost, the process lives with nothing on screen, and the single-instance plugin hands every later launch to it. `src-tauri/src/main_window_birth.rs` closes that state: on `RunEvent::Ready` the app asks the runtime for the main window before showing it. When the window does not exist, on Windows the app starts itself again once with `PROCESS_CREATION_MITIGATION_POLICY_BLOCK_NON_MICROSOFT_BINARIES_ALWAYS_ON`, so that only Microsoft-signed DLLs load into its process, and ends; the new instance waits for the first to end before the single-instance plugin is set up. An instance already started that way, and every instance on macOS and Linux, tells the person and ends. The mitigation is asked for only after a failure, because it also keeps out DLLs a person may want in the process, and it does not pass to the processes the app starts. The starter sets `SEM_FAILCRITICALERRORS` for the new process, since a DLL the mitigation refuses otherwise raises a "Bad Image" box that holds the process before `main`.
 
-Measured on Windows 11 on 2026-12-30, with DLLs of a banking protection module loaded into the process: webview creation failed with `0x80070578` on 26 launches of 26.
+Measured on Windows 11 on 2026-12-30, with DLLs of a banking protection module loaded into the process: webview creation failed with `0x80070578` on 26 launches of 26; with the mitigation the same executable opened on every launch.
 
 ## Next implementation story
 

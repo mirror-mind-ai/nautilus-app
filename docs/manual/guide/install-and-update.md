@@ -70,11 +70,15 @@ While Windows is still evaluating whether to turn Smart App Control on, it block
 
 ### "Nautilus could not create its window, so it is closing"
 
-Nautilus never stays running with nothing on screen. When it starts and its window cannot be created, it says
-"Nautilus could not create its window, so it is closing." and ends. This was seen on Windows with a banking protection
-module that loads its DLLs into other programs: with them inside Nautilus, the window was refused. Opening the app
-again may work. If it does not, report it at <https://github.com/mirror-mind-ai/nautilus-app/issues>, saying which
-version you run.
+Nautilus never stays running with nothing on screen. When it starts and its window cannot be created, on Windows it
+first closes and starts itself again, once, letting only DLLs signed by Microsoft load into its own process; you may
+notice it take a second longer to open. This was seen with a banking protection module that loads its DLLs into other
+programs: with them inside Nautilus, the window was refused. While Nautilus runs that way, a program that works by
+loading its own DLL into other apps does not reach it. The programs Nautilus itself starts are not affected.
+
+If the window still cannot be created, or on macOS and Linux, Nautilus says "Nautilus could not create its window, so
+it is closing." and ends. Opening it again may work. If it does not, report it at
+<https://github.com/mirror-mind-ai/nautilus-app/issues>, saying which version you run.
 
 ## Linux (Preview)
 

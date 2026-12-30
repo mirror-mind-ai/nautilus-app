@@ -1,5 +1,5 @@
 ---
-source: 6808f6e70b86723d1071bf19031e1eeadefc8e31c5725d0980dcddf246a374f7
+source: 9ee98f173dc316bea9e12db437f9c97e0361c48657f33365ac4a041b863e2970
 ---
 
 [English](../../guide/install-and-update.md) · Português
@@ -43,7 +43,9 @@ A linha do PowerShell confere isso antes de baixar qualquer coisa: com o Smart A
 
 ### "Nautilus could not create its window, so it is closing"
 
-O Nautilus nunca fica em execução sem nada na tela. Quando ele inicia e a janela não pode ser criada, ele diz "Nautilus could not create its window, so it is closing." e encerra. Isso foi visto no Windows com um módulo de proteção bancária que carrega as DLLs dele em outros programas: com elas dentro do Nautilus, a janela era recusada. Abrir o app de novo pode funcionar. Se não funcionar, relate em <https://github.com/mirror-mind-ai/nautilus-app/issues>, dizendo qual versão você usa.
+O Nautilus nunca fica em execução sem nada na tela. Quando ele inicia e a janela não pode ser criada, no Windows ele primeiro fecha e inicia a si mesmo de novo, uma única vez, deixando só DLLs assinadas pela Microsoft entrarem no próprio processo; você pode notar que ele leva um segundo a mais para abrir. Isso foi visto com um módulo de proteção bancária que carrega as DLLs dele em outros programas: com elas dentro do Nautilus, a janela era recusada. Enquanto o Nautilus roda desse jeito, um programa que funciona carregando a própria DLL dentro de outros apps não o alcança. Os programas que o próprio Nautilus inicia não são afetados.
+
+Se mesmo assim a janela não puder ser criada, ou no macOS e no Linux, o Nautilus diz "Nautilus could not create its window, so it is closing." e encerra. Abrir de novo pode funcionar. Se não funcionar, relate em <https://github.com/mirror-mind-ai/nautilus-app/issues>, dizendo qual versão você usa.
 
 ## Linux (Preview)
 
