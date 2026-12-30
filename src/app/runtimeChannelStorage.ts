@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { homePathSeparator, parseHomeAdoptionInspection, type HomeAdoptionInspection } from "../domain/mirrorHomeAdoption";
 import { parseKnownMirrors, type KnownMirror } from "../domain/knownMirrors";
+import { parseMirrorDeletionPreview, parseMirrorDeletionReceipt, type MirrorDeletionPreview, type MirrorDeletionReceipt } from "../domain/mirrorDeletion";
 
 export type RuntimeChannelDiagnostic = {
   channel: "user" | "development" | "evaluation";
@@ -129,6 +130,16 @@ export async function listKnownMirrors(): Promise<KnownMirror[]> {
 /** RS034 CR370: take a Mirror out of the list; its home is never touched. */
 export async function forgetKnownMirror(homePath: string): Promise<void> {
   await invoke("forget_known_mirror", { homePath });
+}
+
+/** RS034 CR437: what deleting a Mirror would move and keep, or why it is refused; nothing is touched. */
+export async function previewMirrorDeletion(homePath: string): Promise<MirrorDeletionPreview> {
+  return parseMirrorDeletionPreview(await invoke<unknown>("preview_mirror_deletion", { homePath }));
+}
+
+/** RS034 CR437: move a Mirror that is not open into ~/Mirror Backups, after every refusal again. */
+export async function deleteMirror(homePath: string, typedName: string, takeOutsideFolders: boolean): Promise<MirrorDeletionReceipt> {
+  return parseMirrorDeletionReceipt(await invoke<unknown>("delete_mirror", { homePath, typedName, takeOutsideFolders }));
 }
 
 /** CV-010.DS-005 slice 5a: migrate exactly `expectedPending` behind a verified backup, mark the home, and bind it. */

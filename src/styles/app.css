@@ -672,6 +672,12 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+.known-mirror-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
 .known-mirror-state {
   color: var(--text-muted);
   font-size: 0.74rem;
@@ -1055,6 +1061,9 @@ textarea {
 .journey-deletion-folder input { width: auto; margin: 2px 0 0; padding: 0; }
 .journey-deletion-folder span { overflow-wrap: anywhere; }
 .journey-deletion-folder small { display: block; margin-top: 3px; color: var(--text); }
+/* RS034 CR437: the Mirror's name, typed before Delete Mirror moves it. */
+.mirror-deletion-name { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; color: var(--ui-muted); }
+.mirror-deletion-name strong { color: var(--text); }
 
 .journey-path-picker { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .journey-path-picker button { padding: 7px 12px; border-radius: 8px; }

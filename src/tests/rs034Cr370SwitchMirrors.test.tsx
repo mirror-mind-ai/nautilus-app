@@ -44,7 +44,7 @@ describe("the list the native side answers", () => {
 });
 
 describe("the list of Mirrors in Settings", () => {
-  const handlers = () => ({ onSwitch: vi.fn(), onForget: vi.fn() });
+  const handlers = () => ({ onSwitch: vi.fn(), onForget: vi.fn(), onDelete: vi.fn() });
 
   it("shows nothing while the open Mirror is the only one", () => {
     expect(renderToStaticMarkup(<KnownMirrorsList mirrors={[mirror({ open: true })]} busy={false} {...handlers()} />)).toBe("");
@@ -72,7 +72,8 @@ describe("the list of Mirrors in Settings", () => {
     expect(html).toContain(">Not found on this computer</span>");
     expect(html.match(/>Remove from list<\/button>/g)).toHaveLength(1);
     // The note takes the settings' own text class, not a bare paragraph that sits against the last item.
-    expect(html).toContain('<p class="provider-note">Removing a Mirror from this list never deletes it.</p>');
+    // RS034 CR437 changed its words: removing keeps the folder, and Delete Mirror… moves it into a backup.
+    expect(html).toContain('<p class="provider-note">Removing a Mirror from this list keeps its folder. Delete Mirror… moves it into ~/Mirror Backups.</p>');
   });
 
   it("holds its buttons while a Mirror is being opened", () => {
