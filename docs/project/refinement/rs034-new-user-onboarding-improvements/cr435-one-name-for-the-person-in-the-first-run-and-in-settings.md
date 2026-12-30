@@ -2,10 +2,10 @@
 
 # CR435: One Name for the Person, in the First Run and in Settings
 
-**Status:** built 2026-12-29 on branch `rs034-turn-5`, awaiting the Navigator's validation in the dev build; not merged.
+**Status:** done, 2026-12-29. Validated by the Navigator in the dev build ("Funcionou. CR validada. Pode fechar."), merged into `main` as `4efcadb7`, not released.
 **Difficulty (estimated):** small to medium, from what is read below; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** branch `rs034-turn-5` (worktree `~/.cache/nautilus-rs034-t5`); not merged, not released
+**Delivery:** merged into `main` as `4efcadb7` (branch `rs034-turn-5`, commits `997d4721` and `448f5f8d`); not released
 **Requested:** by the Navigator on 2026-12-28: "No settings temos o campo 'Name' na aba 'You' que o usuário preenche com o seu nome. Mas o app também pergunta para o usuário o nome que quer ser chamado na hora de criar um mirror home. São dois lugares que não se comunicam."
 **Manual:** the page for Settings (`guide/settings.md`) and the first-run page if one names the question, with their pt-BR pairs, in the commit that builds it.
 
