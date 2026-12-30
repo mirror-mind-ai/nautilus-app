@@ -10,7 +10,7 @@ import userAvatarSource from "../app/UserAvatar.tsx?raw";
 // CR435: one name for the person, asked once. The first run asks only what the Mirror should call them;
 // the user name (the folder's name, and what the agent first read) is derived and sits under More options.
 // The name travels to Settings by the new home's id, which the app really has, not by the slug typed, which
-// it never has (`mirrorUser` is the marker's `home-<uuid>`), and the app tells the Mirror, so the agent
+// it never has (the diagnostic the app receives carries no `mirrorUser` when a home is bound, only `mirrorHome`), and the app tells the Mirror, so the agent
 // says the name and not the slug.
 
 const memoryStorage = (): NameHandoffStorage & { dump: () => Record<string, string> } => {
@@ -35,7 +35,7 @@ describe("the name waits for the home by its id", () => {
   it("is kept after the home is made, under the id the creation answers, never the slug typed", () => {
     const create = appSource.slice(appSource.indexOf("async function createAndBindMirrorHome("), appSource.indexOf("function reloadForBoundHome()"));
     expect(create).toContain("const created = await createMirrorHome(userName, folder, newJourneyDefault.code, normalizeDisplayName(typedName));");
-    expect(create).toContain("rememberOnboardingName(window.localStorage, created.mirrorUser ?? \"\", typedName ?? \"\");");
+    expect(create).toContain("rememberOnboardingName(window.localStorage, created.mirrorHome ?? \"\", typedName ?? \"\");");
     expect(create.indexOf("createMirrorHome(")).toBeLessThan(create.indexOf("rememberOnboardingName("));
     expect(create).not.toContain("rememberOnboardingName(window.localStorage, userName,");
   });
@@ -64,7 +64,7 @@ describe("the first run asks one question", () => {
   it("asks what the Mirror should call the person, and keeps the user name and the folder under More options, closed", () => {
     const html = screen({ initialName: "Ana Souza" });
     expect(html).toContain("What should your Mirror call you?");
-    expect(html).toMatch(/<details class="more-options"><summary>More options<\/summary>[\s\S]*Your Mirror name[\s\S]*Create it in another folder…[\s\S]*<\/details>/);
+    expect(html).toMatch(/<details class="more-options"><summary>More options<\/summary>[\s\S]*Folder name[\s\S]*Create it in another folder…[\s\S]*<\/details>/);
     expect(html.indexOf("What should your Mirror call you?")).toBeLessThan(html.indexOf("More options"));
     expect(html.indexOf("Create my Mirror")).toBeLessThan(html.indexOf("More options"));
   });

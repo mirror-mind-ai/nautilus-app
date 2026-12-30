@@ -11,11 +11,11 @@
 
 ## Friction
 
-A person is asked their name twice, in two places that look unrelated: at the first run ("What should your Mirror call you?", then "Your Mirror name", which is the home's folder name) and in Settings, **You**, **Name**. A new person cannot tell whether the two are the same name, which one the agent uses, or whether changing one changes the other.
+A person is asked their name twice, in two places that look unrelated: at the first run ("What should your Mirror call you?", then "Folder name", which is the home's folder name) and in Settings, **You**, **Name**. A new person cannot tell whether the two are the same name, which one the agent uses, or whether changing one changes the other.
 
 ## Read in the Code (2026-12-28), Not Run
 
-- The first run asks two things: the name the person wants to be called (`name`) and "Your Mirror name" (`userName`, a slug such as `alisson-vale`, derived from the first and editable). Only the slug goes to the Core's `createHome`, which uses it to make the home and its user identity (`MirrorHomeSetup.tsx`, `host.mjs`).
+- The first run asks two things: the name the person wants to be called (`name`) and "Folder name" (`userName`, a slug such as `alisson-vale`, derived from the first and editable). Only the slug goes to the Core's `createHome`, which uses it to make the home and its user identity (`MirrorHomeSetup.tsx`, `host.mjs`).
 - Settings, **You**, **Name** is the app's own preference `userDisplayName` (`App.tsx`). It is shown on the person's turns and in the header's person button, with the Mirror's user name as the placeholder (`displayNameFromMirrorUser`).
 - There is already a bridge, from CR190 (`onboardingNameHandoff.ts`): the typed name waits in the app's local storage, tagged with the slug, and the new home claims it once, if its `mirrorUser` equals that slug and no name is written yet. So the two are connected in one direction, once.
 - The typed name never goes to the Mirror. The agent knows the person by what their user identity says, which the Core made from the slug, not from the name typed.
@@ -24,7 +24,7 @@ A person is asked their name twice, in two places that look unrelated: at the fi
 
 Run on a new home made with **Add a Mirror…** (never the production home), and note what is seen at each step:
 
-1. At the first run, type a name in "What should your Mirror call you?" and leave "Your Mirror name" as it is. Note what the second field asks and whether it is clear what it is for.
+1. At the first run, type a name in "What should your Mirror call you?" and leave "Folder name" as it is. Note what the second field asks and whether it is clear what it is for.
 2. Create the Mirror. Note whether the app opens with the name already set anywhere.
 3. Open **Settings**, the **You** tab, and read **Name**. Is it the name typed in step 1, or empty, or the slug?
 4. Look at the header's person button and at the person's turns in a conversation. Is the name the one typed?
@@ -68,7 +68,7 @@ Read before building, in the code and on the pinned Core (a throwaway home, remo
 ## Validation (in the dev build, never the production home)
 
 1. Settings, **Mirror** tab, **Add a Mirror…**. The screen asks only "What should your Mirror call you?", then shows the folder and **Create my Mirror**; **More options** is closed.
-2. Open **More options**: "Your Mirror name" is the name as a slug, and **Create it in another folder…** is there. Type a name with no Latin letters and see the options open by themselves.
+2. Open **More options**: "Folder name" is the name as a slug, and **Create it in another folder…** is there. Type a name with no Latin letters and see the options open by themselves.
 3. Type "Ana Souza" and create. Settings, **You**, **Name** shows "Ana Souza"; the header and your turns say it.
 4. In My Mirror press **Start now**; the Guide's answer says "Ana", not "ana-souza".
 5. Change **Name** in Settings to something else: the header changes; ask the agent "how do you call me?" and it still answers by the identity, as the line under **Name** says.

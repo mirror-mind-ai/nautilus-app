@@ -68,7 +68,7 @@ export function MirrorHomeSetup({ binding, error, brokenHome, onCreate, onChoose
         <details className="more-options" open={moreOpen || problem !== null} onToggle={(event) => setMoreOpen(event.currentTarget.open)}>
           <summary>More options</summary>
           <label className="provider-field">
-            Your Mirror name
+            Folder name
             <input
               type="text"
               value={userName}

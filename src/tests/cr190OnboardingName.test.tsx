@@ -80,6 +80,6 @@ describe("CR190 setup wiring", () => {
     const create = appSource.slice(appSource.indexOf("async function createAndBindMirrorHome("), appSource.indexOf("function reloadForBoundHome()"));
     expect(create.indexOf("rememberOnboardingName(")).toBeGreaterThan(create.indexOf("await createMirrorHome("));
     expect(create).toMatch(/catch \(error\) \{[\s\S]*forgetOnboardingName\(/);
-    expect(appSource).toMatch(/claimOnboardingName\(window\.localStorage, runtimeChannel\?\.mirrorUser\)/);
+    expect(appSource).toMatch(/claimOnboardingName\(window\.localStorage, runtimeChannel\?\.mirrorHome\)/);
   });
 });

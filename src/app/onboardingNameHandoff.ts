@@ -4,17 +4,17 @@ import { normalizeDisplayName } from "../domain/personName";
  * CR190: the name the person typed at setup, carried across the reload into the new home.
  *
  * Preferences belong to a home, and the home does not exist until creation succeeds; the app then
- * reloads into it. So the typed name waits here, tagged with the user name it was typed for, and
- * the home whose user matches claims it once. Another home never does.
+ * reloads into it. So the typed name waits here, tagged with the path of the home made for it, and
+ * the home at that path claims it once. Another home never does.
  */
 export type NameHandoffStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 const KEY = "mirror-desktop:onboarding-name:v1";
 
-export function rememberOnboardingName(storage: NameHandoffStorage, userName: string, typedName: string): void {
+export function rememberOnboardingName(storage: NameHandoffStorage, home: string, typedName: string): void {
   const name = normalizeDisplayName(typedName);
   try {
-    if (name) storage.setItem(KEY, JSON.stringify({ userName, name }));
+    if (name) storage.setItem(KEY, JSON.stringify({ userName: home, name }));
     else storage.removeItem(KEY);
   } catch {
     // Without storage the name falls back to the one read from the home's user.
