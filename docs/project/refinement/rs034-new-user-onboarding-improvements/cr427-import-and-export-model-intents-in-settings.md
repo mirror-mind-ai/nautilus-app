@@ -2,10 +2,10 @@
 
 # CR427: Import and Export Model Intents in Settings
 
-**Status:** built 2026-12-29 on branch `rs034-settings-turn` (the Settings turn, first slice), awaiting the Navigator's validation in the dev build; not merged.
+**Status:** done, 2026-12-29. Validated by the Navigator in the dev build, merged into `main` as `c867d94d`, not released.
 **Difficulty (estimated):** medium: a file out, a file in with the checks the store already has, and what an import does to intents that exist or name a model the machine lacks; the Navigator corrects it
 **Driver:** Navigator
-**Delivery:** branch `rs034-settings-turn` (worktree `~/.cache/nautilus-rs034-settings`); not merged, not released
+**Delivery:** merged into `main` as `c867d94d` (branch `rs034-settings-turn`, commit `432652c0`); not released
 **Requested:** by the Navigator on 2026-12-26, for a new user's first setup: "permitir que um usuario import/export suas configuracoes de model intents no settings".
 **Manual:** `guide/settings.md` and its pair `pt-BR/guide/settings.md`.
 
@@ -68,4 +68,4 @@ An import changes the store before the person confirms, a refused file leaves a 
 
 ## Not Done
 
-- The Navigator's validation; then CR437, the second slice of this turn; the merge; a release.
+- Nothing: closed. CR437 is the second slice of the Settings turn, on its own branch.

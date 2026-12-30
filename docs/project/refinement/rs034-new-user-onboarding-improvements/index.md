@@ -2,7 +2,7 @@
 
 # RS034 - New User Onboarding Improvements
 
-**Status:** active, Turn 5 done (CR435, merged as `4efcadb7`, not released); Turn 1 done (CR369, CR370, CR434); Turn 4 done (CR404 and CR420, merged as `7062a5f9`, not released); Turn 3 done (CR440, with CR438, CR439 and CR429, merged as `cc0547c1`, not released); CR427 and CR437 captured, grouped as one Settings turn; CR435 captured, its own turn; CR405 and CR406 dismissed (CR405 into CR440).
+**Status:** active, Settings turn first slice done (CR427, merged as `c867d94d`, not released); Turn 5 done (CR435, merged as `4efcadb7`, not released); Turn 1 done (CR369, CR370, CR434); Turn 4 done (CR404 and CR420, merged as `7062a5f9`, not released); Turn 3 done (CR440, with CR438, CR439 and CR429, merged as `cc0547c1`, not released); CR427 and CR437 captured, grouped as one Settings turn; CR435 captured, its own turn; CR405 and CR406 dismissed (CR405 into CR440).
 
 ## Framing
 
@@ -42,7 +42,7 @@ Two turns depart from that shape at their start. Turn 3 begins with a walk the N
 | 405 | [CR405](cr405-improve-how-a-journey-is-set-up.md): Improve How a Journey Is Set Up | dismissed | incorporated into CR440 on 2026-12-29, on the Navigator's word; the walk named the friction |
 | 406 | [CR406](cr406-draw-a-first-canvas-in-a-journey-just-created.md): Draw a First Canvas in a Journey Just Created | dismissed | incorporated into CR405 on 2026-12-28 |
 | 420 | [CR420](cr420-start-every-new-mirror-with-the-mirror-guide.md): Start Every New Mirror With the Mirror Guide | done (7062a5f9) | decided 2026-12-28: seeded by the Core and fixed in My Mirror; text in English with a language rule; built on `rs034-turn-4`, awaiting validation |
-| 427 | [CR427](cr427-import-and-export-model-intents-in-settings.md): Import and Export Model Intents in Settings | captured, grouped with CR437 in one Settings turn (2026-12-29) | what an import does with clashing intents and with models this machine lacks is not decided |
+| 427 | [CR427](cr427-import-and-export-model-intents-in-settings.md): Import and Export Model Intents in Settings | done (c867d94d), Settings turn, first slice, 2026-12-29 | what an import does with clashing intents and with models this machine lacks is not decided |
 | 429 | [CR429](cr429-use-a-journeys-own-icon-as-its-image-in-one-step.md): Use a Journey's Own Icon as Its Image in One Step | done | closed with CR440 | moved from RS037 on 2026-12-29; the setup prompts ask the agent to say which icon to choose |
 | 435 | [CR435](cr435-one-name-for-the-person-in-the-first-run-and-in-settings.md): One Name for the Person, in the First Run and in Settings | done (4efcadb7) | Turn 5, 2026-12-29: the name asked once, the folder name under More options, the name told to the Mirror's identity and kept in Settings; not released |
 | 440 | [CR440](cr440-the-first-run-walk-journey-and-persona-creation.md): The First-Run Walk: Journey and Persona Creation and Setup | done | merged as `cc0547c1`; the walk's findings, absorbing CR438, CR439 and CR429 |
