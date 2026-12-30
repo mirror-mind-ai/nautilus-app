@@ -10,6 +10,7 @@ Release notes are local preparation artifacts. Creating or editing them does not
 
 ## Releases
 
+- [v0.4.0-alpha.48 · A new Mirror starts gently, and Settings holds more than one Mirror](v0.4.0-alpha.48.md) · A new Mirror asks only for a name, opens on a first screen with one button and starts in a root Journey; Settings adds, switches between and deletes Mirrors, and takes Model Intents to another machine.
 - [v0.4.0-alpha.47 · Activity says what was done, and the intent is chosen when sending](v0.4.0-alpha.47.md) · The Activity tab tells a persona from a Journey and says what each last turn did, in a line a small model of the app writes on your OpenRouter key (on by default); the rail is one column by the last turn; the Model Intent can be chosen when sending.
 - [v0.4.0-alpha.46 · Persona fixes and improvements, and Windows again](v0.4.0-alpha.46.md) · The Personas tab reloads and orders itself, a desk's files are links, a desk runs its projects and draws their Canvas, a persona can be called with an @ inside a persona's conversation, its id can be changed, and Windows receives the release.
 - [v0.4.0-alpha.45 · Personas beside the Journeys](v0.4.0-alpha.45.md) · A persona stands beside the Journeys with a conversation and a desk of its own, its journal, Memory and a view of the Journeys in motion; a conversation can be carried into a Journey, a persona at work is seen in Activity, and in a Journey's conversation you choose who answers.
