@@ -2,7 +2,7 @@
 
 # RS034 - New User Onboarding Improvements
 
-**Status:** active, Settings turn done (CR427, merged as `c867d94d`; CR437, merged as `6f6ddddd`; not released); Turn 5 done (CR435, merged as `4efcadb7`, not released); Turn 1 done (CR369, CR370, CR434); Turn 4 done (CR404 and CR420, merged as `7062a5f9`, not released); Turn 3 done (CR440, with CR438, CR439 and CR429, merged as `cc0547c1`, not released); CR435 captured, its own turn; CR405 and CR406 dismissed (CR405 into CR440).
+**Status:** closed on the Navigator's word (2026-12-29), every CR done; Settings turn done (CR427, merged as `c867d94d`; CR437, merged as `6f6ddddd`; not released); Turn 5 done (CR435, merged as `4efcadb7`, not released); Turn 1 done (CR369, CR370, CR434); Turn 4 done (CR404 and CR420, merged as `7062a5f9`, not released); Turn 3 done (CR440, with CR438, CR439 and CR429, merged as `cc0547c1`, not released); CR435 captured, its own turn; CR405 and CR406 dismissed (CR405 into CR440).
 
 ## Framing
 
