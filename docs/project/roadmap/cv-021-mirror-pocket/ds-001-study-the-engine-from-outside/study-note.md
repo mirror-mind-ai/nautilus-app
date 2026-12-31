@@ -111,6 +111,7 @@ Horários em UTC, como a sonda os imprime; em horário local são três horas a 
 | Caso | Envio | Pi respondeu | Journal `settled` | Mirror recebeu | Leitura da sonda | Resultado |
 |------|-------|--------------|-------------------|----------------|------------------|-----------|
 | B, escondida (Cmd+H) | 14:20:38 | 14:25:45 | 14:26:03 | 14:25:45 | 14:32:58 | **Fechou escondida, 18 s depois da resposta do Pi.** A janela ficou escondida de 14:20 até depois de 14:26. |
+| C, minimizada (Cmd+M) | 14:38:15 | 14:43:23 | 14:43:39 | 14:43:23 | 14:47:13 | **Fechou minimizada, 16 s depois da resposta do Pi.** A janela ficou minimizada de 14:38 até a leitura da sonda, às 14:47. |
 
 O login do Pi no home de ensaio foi feito antes do envio. Nas execuções anteriores de 14:13 e 14:14 ainda havia falha de login ("Not logged in"), e elas não entram no resultado.
 
