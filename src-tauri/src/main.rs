@@ -44,6 +44,7 @@ mod run_loop_guard;
 mod pi_toolchain;
 mod pi_turn_verification;
 mod manual_skill;
+mod main_window_birth;
 mod runtime_channel;
 mod turn_journal;
 mod turn_start_timing;
@@ -11869,6 +11870,7 @@ fn retire_legacy_parity_state(app: AppHandle) -> Result<LegacyParityRetirementSu
 }
 
 fn main() {
+    main_window_birth::wait_for_the_instance_that_started_this_one();
     if let Err(error) = RuntimeChannel::active().validate_operational_exclusion() {
         rfd::MessageDialog::new()
             .set_level(rfd::MessageLevel::Warning)
@@ -12121,7 +12123,15 @@ fn main() {
                 // CR101: geometry is applied here rather than in `setup`, because window commands
                 // are messages to the event loop and nothing processes them until it is running.
                 // The window is configured invisible, so this happens with nothing on screen.
-                if let Some(window) = app_handle.get_webview_window("main") {
+                //
+                // A window the runtime could not create still has its label, and the process would live
+                // on with nothing to show: `main_window_birth` says why, and ends or starts it again.
+                let main_window = app_handle.get_webview_window("main");
+                if !main_window_birth::was_born(main_window.as_ref()) {
+                    main_window_birth::answer_unborn_window(app_handle, RuntimeChannel::active().product_name());
+                    return;
+                }
+                if let Some(window) = main_window {
                     crate::platform::apply_window_big_icon(&window);
                     if let Ok(app_data_root) = app_handle.path().app_data_dir() {
                         apply_startup_window_geometry(&window, &app_data_root);
@@ -18291,6 +18301,21 @@ id=$(printf '%s' \"$line\" | /usr/bin/sed -E 's/^\\{{\"id\":([0-9]+).*/\\1/')\n\
         let rest = &source[start..];
         let end = rest.find("\n}\n").expect("function end");
         rest[..end].to_string()
+    }
+
+    #[test]
+    fn a_main_window_that_was_not_born_is_answered_before_anything_is_shown() {
+        let source = production_source();
+        let main = body_of(&source, "fn main() {");
+        let waits = main.find("main_window_birth::wait_for_the_instance_that_started_this_one();").expect("main waits for the instance that started it");
+        let builds = main.find("tauri::Builder::default()").expect("main builds the app");
+        assert!(waits < builds, "the wait comes before the single-instance plugin is set up");
+        let ready = &source[source.find("tauri::RunEvent::Ready => {").expect("the app answers Ready")..];
+        let ready = &ready[..ready.find("tauri::RunEvent::ExitRequested").expect("Ready comes before ExitRequested")];
+        let asked = ready.find("main_window_birth::was_born(").expect("Ready asks whether the window was born");
+        let answered = ready.find("main_window_birth::answer_unborn_window(").expect("and answers when it was not");
+        let shown = ready.find("window.show()").expect("Ready shows the window");
+        assert!(asked < answered && answered < shown, "{ready}");
     }
 
     #[test]

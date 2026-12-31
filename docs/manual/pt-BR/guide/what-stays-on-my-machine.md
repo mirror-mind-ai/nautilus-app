@@ -1,5 +1,5 @@
 ---
-source: ef0210c6f517b7e1167dbdbed83e86a76edc0fe6f34a6c0fb54399396ba65162
+source: 91bd775bf933cb8c1a8084176404bf5b503d8ce43ac59aae3ab49712dc0517b5
 ---
 
 [English](../../guide/what-stays-on-my-machine.md) · Português
@@ -32,11 +32,12 @@ O app guarda o seu estado de trabalho de cada Mirror home na sua pasta de dados 
 
 - macOS: `~/Library/Application Support/ai.mirrormind.nautilus/`
 - Linux: `~/.local/share/ai.mirrormind.nautilus/`
+- Windows: `%APPDATA%\ai.mirrormind.nautilus\`, nos dados de aplicativo roaming da sua pasta de usuário
 
 Dentro dela, `homes/<home id>/` guarda uma pasta por Mirror home que o app já vinculou, e nela o estado das conversas das suas Journeys, em pastas como `pi-sessions/`, `journey-threads/` e `dedicated-journey-conversations/`.
 Ao lado delas, `mirrors.v1.json` lista os Mirror homes que o app já abriu: a pasta de cada um, o nome mostrado e quando foi usado pela última vez, para que o Settings possa alternar entre eles.
 
-Este manual não dá o caminho do Windows, porque ele não foi lido numa máquina Windows. E as pastas citadas aqui são onde o app guarda o seu estado, não uma afirmação de qual delas é o único registro do que foi dito.
+As pastas citadas aqui são onde o app guarda o seu estado, não uma afirmação de qual delas é o único registro do que foi dito.
 
 ## O que é um Mirror home, e por que o app mostra "Create your Mirror"?
 
