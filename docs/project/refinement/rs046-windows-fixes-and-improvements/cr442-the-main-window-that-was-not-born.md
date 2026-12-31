@@ -5,7 +5,7 @@
 **Status:** in progress, 2026-12-31. Integrated on branch `cr442-window-not-born`; not validated on a Windows machine by the Navigator, not merged, not released
 **Difficulty (estimated):** medium: Windows process creation and a security policy, which this Mac cannot compile or run
 **Driver:** Navigator
-**Delivery:** branch `cr442-window-not-born` (worktree `~/.cache/nautilus-cr442`), made of pull requests #59 and #60 of @rodrigoimmaginario, `1db28fb1` and `acc0daa5`; not merged, not released
+**Delivery:** branch `cr442-window-not-born` (worktree `~/.cache/nautilus-cr442`), made of pull requests #59, #60 and #56 of @rodrigoimmaginario, `1db28fb1`, `acc0daa5` and `18f1baa1`; not merged, not released
 **Requested:** by the Navigator on 2026-12-31, asking what to do about #60 because Warsaw is common among Windows users in Brazil
 **Manual:** `guide/install-and-update.md`, "Nautilus could not create its window, so it is closing", with its Portuguese pair and the skill's index line, carried by the pull requests
 
@@ -20,6 +20,7 @@ The cause on that machine was Warsaw, which loads two DLLs (`wslbscr64.dll`, `ws
 - **#59, `main_window_birth.rs`.** At `RunEvent::Ready` the app asks the runtime whether the main window exists (`is_visible()`, since `get_webview_window` still answers for a window that failed). When it does not, it says "Nautilus could not create its window, so it is closing." and ends, on every system.
 - **#60.** On Windows, before giving up, the app starts itself again once with `PROCESS_CREATION_MITIGATION_POLICY_BLOCK_NON_MICROSOFT_BINARIES_ALWAYS_ON` (the policy `msedgewebview2.exe` runs under) and ends. The new instance waits for the first to end before the single-instance plugin is set up (`NAUTILUS_STARTED_AGAIN_BY`, removed after reading), and the starter sets `SEM_FAILCRITICALERRORS` so a refused DLL does not raise a "Bad Image" box that holds the process. An instance already started that way, whose window fails anyway, tells and ends.
 - `windows-sys` gains four features in `Cargo.toml`; the architecture page and the manual page say what the app does.
+- **#56, carried on the same branch** (`18f1baa1`, merged as `27af5a77`) so that one push of `main` runs the CI once: the manual's chapter on what stays on the machine gives the Windows data folder, `%APPDATA%\ai.mirrormind.nautilus\`, read by the author on a Windows 11 install of alpha.44. It is documentation and its test; it conflicted only in the Portuguese page's `source:` hash, which was taken again from the English.
 
 ## Verified Here
 
