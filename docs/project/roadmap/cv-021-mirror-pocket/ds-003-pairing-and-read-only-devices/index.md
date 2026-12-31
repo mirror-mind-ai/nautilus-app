@@ -2,7 +2,7 @@
 
 # CV-021.DS-003 - Pairing and Read-Only Devices
 
-**Status:** 🔄 In progress since 2026-12-31, the Navigator's word ("Comece a DS-003 do CV-021"), in slices in `cv-021-mirror-pocket`. Slices 1 (the guard inside the Door) and 2 (the app's side) are built; slice 3 (the phone's side) is not.
+**Status:** 🔄 In progress since 2026-12-31, the Navigator's word ("Comece a DS-003 do CV-021"), in slices in `cv-021-mirror-pocket`. Slices 1 (the guard inside the Door), 2 (the app's side, validated) and 3 (the phone's side) are built; slice 3 waits for the Navigator's validation on the phone.
 
 ## Outcome
 
@@ -22,7 +22,7 @@ A switch in the desktop app, "Permitir acesso do celular", off by default. With 
 
 1. **The guard inside the Door** (built, `2b993f4a`). `src-tauri/src/pocket_access.rs` and the Door's layers. No visible change yet.
 2. **The app's side** (built): the switch that opens and closes the port, the code on screen, the device list with revoke and promotion, the request log, the optional timer, the manual page in both languages.
-3. **The phone's side:** the pairing screen in the Pocket, the token kept on the phone and sent as a bearer, a 401 sending the phone back to pairing.
+3. **The phone's side** (built): the pairing screen in the Pocket, the token kept on the phone and sent as a bearer, a 401 sending the phone back to pairing.
 
 ## As Built (slice 1)
 
@@ -168,6 +168,88 @@ Expected: five `code_refused`. A sixth answers `"error":"locked_out"`.
 ### What to report
 
 Each step's result. Slice 2 is **ready** if steps 2, 4 to 10 and 13 passed; **ready with risks** if only 3, 11 or 12 has a remark; **not ready** if any of 2, 4 to 10 or 13 failed.
+
+## As Built (slice 3)
+
+- **The pairing screen** (`src/pocket/PairingScreen.tsx`) is the Pocket's screen while the phone holds no token: a line saying where the code comes from (Settings › Pocket, Get a code), the code (`one-time-code`, capitals, no correction), the phone's name, prefilled from the kind of phone (iPhone, iPad, Android phone, or empty) and up to 60 characters, and **Pair**, which reads **Pairing…** and cannot be pressed twice while waiting.
+- **The trade** (`src/pocket/pairing.ts`) checks that both fields are filled before calling the computer, posts `{ code, deviceName }` trimmed (the Door already ignores case, spaces and dashes) and keeps only the token from the answer. A refusal shows the Door's own sentence; a lockout says how many minutes are left, from `Retry-After`.
+- **The token** (`src/pocket/pocketToken.ts`) is kept in the browser's storage for this origin, under one key. A browser that refuses storage (a private tab) keeps it for the visit only, so the next visit asks for a code instead of failing.
+- **The bearer:** `loadSubjects(token)` sends `Authorization: Bearer <token>` and never puts it in the address.
+- **Back to pairing** (`src/pocket/pocketSession.ts`): a 401 is told apart from every other refusal (`UnpairedError`); the phone forgets its token and shows the pairing screen with "This phone is no longer paired with the computer. Ask the computer for a new code." Revoked, expired or another Mirror bound all end there. Any other failure keeps the list, with its message and **Try again**, and keeps the token.
+- **The computer not answering:** with the Door closed and the private network still forwarding, its proxy answers 502 to 504 with no Door body. The phone says the computer did not answer, as when the network itself fails, instead of a bare status.
+- **Manual:** a paragraph on the phone's side in "Can I read my Mirror from my phone?", English and Portuguese.
+- **Tests:** 15 in `src/tests/cv021Ds003PocketPairing.test.tsx`; the DS-002 test calls `loadSubjects` with a token.
+- **Still open for this story, outside slice 3:** how a release carries the Pocket's build (DS-002 left it here), and whether the Pocket ships on macOS only in its first version.
+
+## Validation of slice 3 (the Navigator, on the phone)
+
+One step at a time; note **passed**, **failed** or **not tested**, with what you saw. The phone paired in slice 2 from the terminal ("Terminal test") is not needed and may stay or be revoked.
+
+### Before starting
+
+1. No dev app open: `pgrep -fl mirror-desktop` prints nothing.
+2. No exposure left: `tailscale serve status` prints no serve config.
+
+### Step 1: build the Pocket and open the dev app on the test home
+
+```
+cd ~/.cache/worktrees/cv-021-mirror-pocket && npm run pocket:build && env -i PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:$HOME/.cargo/bin" HOME="$HOME" npm run tauri:dev
+```
+
+Expected: `built in` in the Pocket's build, then the window opens on "Meu Mirror" (home `cv021-pocket`).
+
+### Step 2: open the Door and expose it
+
+1. In the app, Settings › Pocket: **Name in your private network** still holds the name pasted in slice 2 (paste it again if empty). Turn **Allow access from the phone** on. Expected: the panel says the Door is open on `127.0.0.1:47615`.
+2. In a terminal, in the foreground:
+
+   ```
+   tailscale serve 47615
+   ```
+
+   Expected: it prints the `https://<computer>.<network>.ts.net/` address and keeps running.
+
+### Step 3: a phone without a token sees the pairing screen
+
+On the phone, open `https://<computer>.<network>.ts.net/pocket/`. Expected: "Mirror Pocket", then **Pair this phone**, the line naming Settings › Pocket, an empty **Code** field and the name field holding "iPhone" (or the kind of your phone). If instead the page answers `host_refused`, the private network forwards a name other than the one pasted: note it as failed, with the name the error shows if any.
+
+### Step 4: a wrong code is refused
+
+Type `AAAAAAAA` and choose **Pair**. Expected: **Pairing…** for a moment, then "The code is not valid. Ask the computer for a new one." in red, and the screen stays.
+
+### Step 5: pairing
+
+1. In the app, **Get a code**. Expected: eight characters and their expiry.
+2. On the phone, type the code (small letters are fine), keep the name, **Pair**. Expected: the list with "Meu Mirror" and the 13 personas.
+3. In the app, within five seconds. Expected: **Paired devices** shows "iPhone", "Reads only", with a last use; **Requests** shows `POST /pocket/api/v1/pair` with `401` (step 4) and `200`, then `GET /pocket/api/v1/subjects` with "iPhone" and `200`.
+
+### Step 6: the token is kept
+
+Close the tab on the phone (or the browser), then open the same address again. Expected: the list straight away, no pairing screen.
+
+### Step 7: revoking sends the phone back to pairing
+
+1. In the app, **Revoke** on "iPhone". Expected: it leaves **Paired devices**.
+2. On the phone, switch to another app and back (or reload). Expected: the pairing screen with "This phone is no longer paired with the computer. Ask the computer for a new code." above it.
+
+### Step 8: pairing again
+
+**Get a code** in the app, type it on the phone, **Pair**. Expected: the list again, and a new "iPhone" in **Paired devices**.
+
+### Step 9: the computer not answering keeps the pairing
+
+1. In the app, turn **Allow access from the phone** off. Leave `tailscale serve` running.
+2. On the phone, reload. Expected: "The computer did not answer. Check that Nautilus is open and the computer is awake." with **Try again**, and **not** the pairing screen.
+3. Turn the Door on again in the app, then **Try again** on the phone. Expected: the list, with no new pairing.
+
+### Step 10: tear down
+
+1. Ctrl+C in the terminal of `tailscale serve`, then `tailscale serve status`. Expected: no serve config.
+2. In the app, turn the Door off and close the app. Expected: `lsof -nP -iTCP:47615 -sTCP:LISTEN` prints nothing.
+
+### What to report
+
+Each step's result. Slice 3 is **ready** if steps 3 to 9 passed; **ready with risks** if only step 6 failed in a private tab (the key is then kept for the visit only, as built); **not ready** if any other of 3 to 9 failed.
 
 ## Tests
 

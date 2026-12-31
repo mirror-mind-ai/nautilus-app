@@ -43,11 +43,11 @@ describe("CV-021.DS-002: the Pocket's subject list", () => {
       requested.push(path);
       return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
     };
-    await expect(loadSubjects(answer(200, list))).resolves.toEqual(list);
+    await expect(loadSubjects("token", answer(200, list))).resolves.toEqual(list);
     expect(requested).toEqual([SUBJECTS_PATH]);
-    await expect(loadSubjects(answer(503, { error: "subjects_unavailable", message: "Mirror did not answer." })))
+    await expect(loadSubjects("token", answer(503, { error: "subjects_unavailable", message: "Mirror did not answer." })))
       .rejects.toThrow("Mirror did not answer.");
-    await expect(loadSubjects(async () => { throw new TypeError("offline"); }))
+    await expect(loadSubjects("token", async () => { throw new TypeError("offline"); }))
       .rejects.toThrow("The computer did not answer. Check that Nautilus is open and the computer is awake.");
   });
 

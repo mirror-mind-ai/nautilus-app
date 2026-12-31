@@ -38,6 +38,10 @@ covers:
   - src-tauri/src/pocket_control.rs
   - src-tauri/src/pocket_access.rs
   - src-tauri/src/pocket_door.rs
+  - src/pocket/PairingScreen.tsx
+  - src/pocket/pairing.ts
+  - src/pocket/pocketToken.ts
+  - src/pocket/pocketSession.ts
 ---
 
 <!-- Claims that rest on a document alone: that the temporary recording file is deleted after each attempt
@@ -160,6 +164,12 @@ reading only; **Allow writing…** asks before letting it send messages to the a
 read-only** takes that back. **Revoke** removes a phone at once, and a pairing ends by itself after 30 days. **Requests** lists
 the last requests the Door answered, with time, phone, request and answer, never what they carried; the list is cleared when the
 app closes.
+
+On the phone, open the Door's address in the browser. A phone not yet paired shows **Pair this phone**: type the code, keep or
+change the name the computer will list it by, and choose **Pair**. The phone keeps its key in the browser, for that address only,
+and sends it with every request, never in the address; the next visit opens straight on the list. If the phone is revoked, its
+pairing expires or the app is bound to another Mirror, the phone forgets its key and asks for a new code, saying why. A browser
+that refuses to keep anything, such as a private tab, keeps the key for that visit only.
 
 ## Can I choose the model's intent each time I send, instead of below the composer?
 

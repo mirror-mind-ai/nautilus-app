@@ -1,5 +1,5 @@
 ---
-source: 6908a0b2a957aefaf997c0842f26356c4fb035f2e5b44626513e892997ab3534
+source: 49070836843c5ff05da741e4ef1ae9b3d1166d5f4a1486801ba3336c24b6c59b
 ---
 
 [English](../../guide/settings.md) · Português
@@ -66,6 +66,8 @@ Ainda não numa versão publicada. O **Mirror Pocket** é uma prévia que aparec
 A Porta para o celular começa desligada a cada abertura do app. **Allow access from the phone** liga e desliga; desligada, nada escuta. Em **Name in your private network**, cole o endereço que a sua rede privada imprimiu quando você compartilhou com ela a Porta do computador: a Porta só responde sob esse nome e o endereço do próprio computador. **Turn off by itself** fecha a Porta depois de 15 minutos, 1 hora ou 4 horas; vem desligado e vale a partir da próxima vez que você ligar a Porta.
 
 Para parear um celular, ligue a Porta e escolha **Get a code**. O código tem oito caracteres, serve uma vez e vence em cinco minutos. O celular o troca por uma chave própria, que o app guarda só como impressão digital, na pasta de dados dele e separada para cada Mirror, nunca no home do Mirror; assim, um celular pareado com um Mirror não lê outro. Depois de cinco tentativas erradas, a Porta recusa novas tentativas por quinze minutos. **Paired devices** lista os celulares deste Mirror com o último uso. Um celular começa só lendo; **Allow writing…** pergunta antes de deixá-lo enviar mensagens ao agente, para quando o Pocket puder, e **Make read-only** desfaz isso. **Revoke** remove um celular na hora, e um pareamento termina sozinho depois de 30 dias. **Requests** lista os últimos pedidos que a Porta respondeu, com hora, celular, pedido e resposta, nunca o que eles levavam; a lista se apaga quando o app fecha.
+
+No celular, abra no navegador o endereço da Porta. Um celular ainda não pareado mostra **Pair this phone**: digite o código, mantenha ou troque o nome pelo qual o computador vai listá-lo e escolha **Pair**. O celular guarda a chave no navegador, só para aquele endereço, e a envia em cada pedido, nunca no endereço; a próxima visita já abre na lista. Se o celular for revogado, se o pareamento vencer ou se o app for ligado a outro Mirror, o celular esquece a chave e pede um código novo, dizendo por quê. Um navegador que se recusa a guardar qualquer coisa, como uma aba privada, guarda a chave só durante aquela visita.
 
 ## Posso escolher a intenção do modelo a cada envio, em vez de embaixo do composer?
 
