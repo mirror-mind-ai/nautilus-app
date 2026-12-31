@@ -31,16 +31,108 @@ Rust unit tests: serialisation of the list, refusal to start outside the develop
 
 ## Validation (the Navigator)
 
-1. Open the dev app from the worktree, bound to the test home `cv021-pocket`, after building the Pocket:
+Um passo por vez. Em cada passo, anote **passou**, **falhou** ou **não testado**, com o que você viu. Só o que está escrito como "Esperado" conta como passou.
+
+### Antes de começar
+
+1. Confirme que nenhum app de desenvolvimento do Nautilus está aberto: `pgrep -fl mirror-desktop` deve sair vazio.
+2. No celular, ative o Tailscale e confirme que ele está na mesma rede privada do Mac.
+3. Deixe o Mac na tomada e sem suspender durante o teste.
+
+### Passo 1: gerar o build do Pocket
+
+```
+cd ~/.cache/worktrees/cv-021-mirror-pocket
+npm run pocket:build
+```
+
+Esperado: a última linha mostra `built in` e existem `dist-pocket/index.html` e `dist-pocket/assets/`.
+
+### Passo 2: abrir o app de desenvolvimento no home de ensaio
+
+```
+cd ~/.cache/worktrees/cv-021-mirror-pocket && env -i PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:$HOME/.cargo/bin" HOME="$HOME" npm run tauri:dev
+```
+
+Esperado: a janela do Nautilus abre e mostra a Journey "Meu Mirror". Se a janela mostrar outro home, pare e não siga: o teste só vale no home `cv021-pocket`.
+
+### Passo 3: a Porta responde só no Mac
+
+No terminal, em outra aba:
+
+```
+curl -s -w "\nHTTP %{http_code}\n" http://127.0.0.1:47615/pocket/api/v1/subjects
+lsof -nP -iTCP:47615 -sTCP:LISTEN
+curl -s -m 3 http://$(ipconfig getifaddr en0):47615/pocket/api/v1/subjects; echo "exit $?"
+```
+
+Esperado:
+- A primeira resposta tem `HTTP 200`, com `"id":"my-mirror"` em `journeys` e 13 itens em `personas`, todos com `"running":false`.
+- O `lsof` mostra uma linha do processo `mirror-de` escutando em `127.0.0.1:47615`, e nenhuma em `*` ou no IP da rede local.
+- A última linha mostra `exit 7` (conexão recusada pelo endereço da rede local).
+
+### Passo 4: expor a Porta na rede privada
+
+Antes, veja o que já está exposto:
+
+```
+tailscale serve status
+```
+
+Anote a saída. Depois, em outra aba, deixe o terminal preso com:
+
+```
+tailscale serve 47615
+```
+
+Esperado: o terminal mostra uma URL `https://<nome-do-mac>.<rede>.ts.net`. Anote essa URL. Não feche este terminal até o passo 8.
+
+### Passo 5: abrir a lista no celular
+
+No navegador do celular, digite a URL do passo 4 seguida de `/pocket/`. Exemplo: `https://<nome-do-mac>.<rede>.ts.net/pocket/`.
+
+Esperado:
+- A página "Mirror Pocket" mostra a seção **Journeys** com "Meu Mirror" e a seção **Personas** com 13 itens, do primeiro ao último em ordem: Coach, Designer, Doctor, Engineer, Financial, Mirror Guide, Prompt Engineer, Researcher, Strategist, Teacher, Therapist, Thinker, Writer.
+- Nenhum item tem a marca "Running".
+
+Se aparecer "The computer did not answer", confira se o celular está no Tailscale e se o terminal do passo 4 ainda está aberto.
+
+### Passo 6: a marca de turno ativo
+
+1. Na janela do Nautilus, abra a Journey "Meu Mirror" e envie:
 
    ```
-   cd ~/.cache/worktrees/cv-021-mirror-pocket && npm run pocket:build && env -i PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:$HOME/.cargo/bin" HOME="$HOME" npm run tauri:dev
+   Rode no terminal `sleep 120` e, quando terminar, responda só: pronto
    ```
 
-2. On the computer, `curl http://127.0.0.1:47615/pocket/api/v1/subjects` answers the list.
-3. Check what the private network already serves with `tailscale serve status`, then expose the Door in the foreground with `tailscale serve 47615` (Ctrl+C ends it). Never `tailscale funnel`, which opens it to the internet.
-4. On the phone, inside the private network, open the address `tailscale serve` prints, followed by `/pocket/`. The list shows `Meu Mirror` and the home's personas.
-5. Start a turn in the window and bring the phone back to the page: the subject shows `Running` until the turn ends.
+2. No celular, troque de app ou bloqueie e desbloqueie a tela, e volte ao Mirror Pocket.
+
+   Esperado: "Meu Mirror" mostra a marca "Running".
+
+3. Espere a resposta "pronto" aparecer na janela (cerca de 2 minutos). No celular, troque de app e volte.
+
+   Esperado: a marca "Running" sumiu de "Meu Mirror".
+
+A lista só se atualiza quando a página volta a ficar visível. Se a marca não aparecer no passo 6.2, recarregue a página do celular antes de dizer que falhou, e anote que precisou recarregar.
+
+### Passo 7: a marca numa persona (se houver como)
+
+Se a janela permitir uma conversa com uma persona, repita o passo 6 nela e confira a marca na seção **Personas**. Se não houver como abrir uma conversa de persona, marque este passo como **não testado**.
+
+### Passo 8: encerrar a exposição
+
+1. No Mac, pare o `tailscale serve` com Ctrl+C.
+2. Rode `tailscale serve status` e compare com a saída do passo 4. Se havia algo exposto antes, deve continuar igual. Não use `tailscale serve reset` sem comparar, porque ele apaga toda a configuração do serve.
+3. No celular, recarregue a URL do passo 4. Esperado: a página não carrega.
+4. Feche o app do Nautilus com Cmd+Q. Depois rode `lsof -nP -iTCP:47615 -sTCP:LISTEN`. Esperado: saída vazia.
+
+### Passo 9: o que relatar
+
+Mande, por passo, o resultado (passou, falhou ou não testado). Se algum falhar, copie a saída do terminal do passo 2 e o que apareceu no celular. Com isso, decido se a DS-002 está:
+
+- **Pronta**, se os passos 3, 5 e 6 passaram.
+- **Pronta com riscos**, se passaram os passos 3, 5 e 6, mas o 4, o 7 ou o 8 ficaram como "não testado" ou com observação.
+- **Não pronta**, se qualquer um de 3, 5 ou 6 falhou.
 
 ## Manual
 
