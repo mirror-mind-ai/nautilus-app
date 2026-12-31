@@ -42,6 +42,7 @@ mod pi_process_registry;
 mod pi_rpc;
 mod run_loop_guard;
 mod pi_toolchain;
+mod pocket_access;
 mod pocket_door;
 mod pi_turn_verification;
 mod manual_skill;

@@ -3,26 +3,35 @@
 //! answers one route: the list of subjects of the bound home. The phone reaches it through the
 //! private network's own "serve", which the person sets up; the app runs no network command.
 //!
-//! There is no security yet: that is DS-003, and until it lands this story never ships alone.
+//! CV-021.DS-003 guards it: a request must name this computer as its `Host`, carry no foreign
+//! `Origin`, and, for any API route but pairing, a paired device's token (`pocket_access`). The
+//! Pocket's own files stay open, since the phone must load the pairing screen before it has a token.
 
 use crate::runtime_channel::RuntimeChannel;
 use axum::extract::{ConnectInfo, Request, State};
 use axum::http::{header, Method, StatusCode, Uri};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::get;
+use axum::body::Bytes;
+use axum::extract::DefaultBodyLimit;
+use axum::routing::{get, post};
 use axum::{Json, Router};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager};
 use std::collections::HashSet;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use crate::pocket_access::{Admitted, HomeAccess, Permission, Refusal};
 
 /// A fixed port, so the address the phone keeps does not change between launches.
 pub(crate) const POCKET_DOOR_PORT: u16 = 47615;
 pub(crate) const SUBJECTS_ROUTE: &str = "/pocket/api/v1/subjects";
+pub(crate) const PAIR_ROUTE: &str = "/pocket/api/v1/pair";
+const API_PREFIX: &str = "/pocket/api/";
+/// A pairing request is a code and a device name; nothing larger is read.
+const PAIR_BODY_LIMIT: usize = 4 * 1024;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub(crate) struct Subject {
@@ -125,23 +134,50 @@ fn content_type(file: &str) -> &'static str {
 }
 
 pub(crate) type SubjectSource = Arc<dyn Fn() -> Result<SubjectList, String> + Send + Sync>;
+/// Milliseconds since the Unix epoch; a test moves it by hand.
+pub(crate) type Clock = Arc<dyn Fn() -> i64 + Send + Sync>;
+
+/// What the Door is made of: where the list comes from, where the Pocket's build is, who is paired,
+/// what time it is, and the names the person gave this computer in their private network.
+#[derive(Clone)]
+pub(crate) struct DoorParts {
+    pub source: SubjectSource,
+    pub pocket_root: PathBuf,
+    pub access: Arc<HomeAccess>,
+    pub clock: Clock,
+    pub private_names: Vec<String>,
+}
 
 #[derive(Clone)]
 struct DoorState {
     source: SubjectSource,
     pocket_root: Arc<PathBuf>,
+    access: Arc<HomeAccess>,
+    clock: Clock,
+    private_names: Arc<Vec<String>>,
 }
 
 fn door_error(status: StatusCode, error: &str, message: &str) -> Response {
     (status, Json(json!({ "error": error, "message": message }))).into_response()
 }
 
-pub(crate) fn router(source: SubjectSource, pocket_root: PathBuf) -> Router {
+pub(crate) fn router(parts: DoorParts) -> Router {
+    let state = DoorState {
+        source: parts.source,
+        pocket_root: Arc::new(parts.pocket_root),
+        access: parts.access,
+        clock: parts.clock,
+        private_names: Arc::new(parts.private_names),
+    };
+    // The last layer added runs first: loopback, then Host and Origin, then the device.
     Router::new()
         .route(SUBJECTS_ROUTE, get(subjects))
+        .route(PAIR_ROUTE, post(pair).layer(DefaultBodyLimit::max(PAIR_BODY_LIMIT)))
         .fallback(pocket_files)
+        .layer(middleware::from_fn_with_state(state.clone(), paired_device_only))
+        .layer(middleware::from_fn_with_state(state.clone(), own_host_and_origin_only))
         .layer(middleware::from_fn(loopback_only))
-        .with_state(DoorState { source, pocket_root: Arc::new(pocket_root) })
+        .with_state(state)
 }
 
 async fn loopback_only(ConnectInfo(peer): ConnectInfo<SocketAddr>, request: Request, next: Next) -> Response {
@@ -149,6 +185,106 @@ async fn loopback_only(ConnectInfo(peer): ConnectInfo<SocketAddr>, request: Requ
         return door_error(StatusCode::FORBIDDEN, "loopback_only", "The Door answers this computer only.");
     }
     next.run(request).await
+}
+
+async fn own_host_and_origin_only(State(state): State<DoorState>, request: Request, next: Next) -> Response {
+    let headers = request.headers();
+    let host = headers.get(header::HOST).and_then(|value| value.to_str().ok());
+    if !crate::pocket_access::admits_host(host, &state.private_names) {
+        return door_error(StatusCode::FORBIDDEN, "host_refused", "The Door answers only under this computer's own names.");
+    }
+    let origin = match headers.get(header::ORIGIN).map(|value| value.to_str()) {
+        None => None,
+        Some(Ok(origin)) => Some(origin),
+        Some(Err(_)) => return door_error(StatusCode::FORBIDDEN, "origin_refused", "The Door answers only its own page."),
+    };
+    if !crate::pocket_access::admits_origin(origin, host.unwrap_or_default()) {
+        return door_error(StatusCode::FORBIDDEN, "origin_refused", "The Door answers only its own page.");
+    }
+    next.run(request).await
+}
+
+/// The token from `Authorization: Bearer <token>`, the only place the Door reads one.
+fn bearer_token(request: &Request) -> Option<String> {
+    let value = request.headers().get(header::AUTHORIZATION)?.to_str().ok()?;
+    let (scheme, token) = value.split_once(' ')?;
+    (scheme.eq_ignore_ascii_case("bearer") && !token.trim().is_empty()).then(|| token.trim().to_string())
+}
+
+fn locked_out(retry_after_ms: i64) -> Response {
+    let seconds = ((retry_after_ms + 999) / 1000).max(1).to_string();
+    let mut response = door_error(StatusCode::TOO_MANY_REQUESTS, "locked_out", "Too many wrong attempts. Try again later.");
+    if let Ok(value) = header::HeaderValue::from_str(&seconds) {
+        response.headers_mut().insert(header::RETRY_AFTER, value);
+    }
+    response
+}
+
+async fn paired_device_only(State(state): State<DoorState>, mut request: Request, next: Next) -> Response {
+    let path = request.uri().path();
+    if !path.starts_with(API_PREFIX) || path == PAIR_ROUTE {
+        return next.run(request).await;
+    }
+    let token = bearer_token(&request);
+    let now = (state.clock)();
+    let verdict = match state.access.with(|access| access.admit(token.as_deref(), now)) {
+        Ok(verdict) => verdict,
+        Err(message) => return door_error(StatusCode::SERVICE_UNAVAILABLE, "access_unavailable", &message),
+    };
+    let admitted = match verdict {
+        Ok(admitted) => admitted,
+        Err(Refusal::LockedOut { retry_after_ms }) => return locked_out(retry_after_ms),
+        Err(_) => {
+            let mut response = door_error(StatusCode::UNAUTHORIZED, "unauthenticated", "This device is not paired with the computer.");
+            response.headers_mut().insert(header::WWW_AUTHENTICATE, header::HeaderValue::from_static("Bearer"));
+            return response;
+        }
+    };
+    let reads = matches!(*request.method(), Method::GET | Method::HEAD);
+    if !reads && admitted.permission == Permission::Read {
+        return door_error(StatusCode::FORBIDDEN, "read_only", "This device can only read. Allow it to write in the app on the computer.");
+    }
+    request.extensions_mut().insert::<Admitted>(admitted);
+    next.run(request).await
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct PairRequest {
+    code: String,
+    device_name: String,
+}
+
+async fn pair(State(state): State<DoorState>, body: Bytes) -> Response {
+    let Ok(request) = serde_json::from_slice::<PairRequest>(&body) else {
+        return door_error(StatusCode::BAD_REQUEST, "bad_request", "A pairing is a code and a device name.");
+    };
+    let now = (state.clock)();
+    let access = state.access.clone();
+    // Pairing writes the devices file: off the async threads.
+    let outcome = tokio::task::spawn_blocking(move || {
+        access.with(|access| access.pair(&request.code, &request.device_name, now)).unwrap_or_else(|message| Err(Refusal::Unavailable(message)))
+    })
+    .await
+    .unwrap_or_else(|_| Err(Refusal::Unavailable("The pairing stopped.".to_string())));
+    match outcome {
+        Ok(paired) => (
+            [(header::CACHE_CONTROL, "no-store")],
+            Json(json!({ "token": paired.token, "device": paired.device })),
+        )
+            .into_response(),
+        Err(Refusal::CodeRefused) => {
+            door_error(StatusCode::UNAUTHORIZED, "code_refused", "The code is not valid. Ask the computer for a new one.")
+        }
+        Err(Refusal::BadDeviceName) => door_error(
+            StatusCode::BAD_REQUEST,
+            "bad_device_name",
+            &format!("Name this device in 1 to {} characters.", crate::pocket_access::DEVICE_NAME_MAX_CHARS),
+        ),
+        Err(Refusal::LockedOut { retry_after_ms }) => locked_out(retry_after_ms),
+        Err(Refusal::Unavailable(message)) => door_error(StatusCode::SERVICE_UNAVAILABLE, "pairing_unavailable", &message),
+        Err(Refusal::Unauthenticated) => door_error(StatusCode::UNAUTHORIZED, "code_refused", "The code is not valid."),
+    }
 }
 
 async fn subjects(State(state): State<DoorState>) -> Response {
@@ -163,7 +299,7 @@ async fn subjects(State(state): State<DoorState>) -> Response {
 
 async fn pocket_files(State(state): State<DoorState>, method: Method, uri: Uri) -> Response {
     let path = uri.path();
-    if path.starts_with("/pocket/api/") || !(path == "/pocket" || path.starts_with("/pocket/")) {
+    if path.starts_with(API_PREFIX) || !(path == "/pocket" || path.starts_with("/pocket/")) {
         return door_error(StatusCode::NOT_FOUND, "not_found", "The Door has no such route.");
     }
     if method != Method::GET && method != Method::HEAD {
@@ -184,9 +320,18 @@ async fn pocket_files(State(state): State<DoorState>, method: Method, uri: Uri) 
 /// Opens the Door when this channel has one. A port already taken is said on stderr; the app runs on.
 pub(crate) fn start(app: AppHandle) {
     let Some(address) = door_address(RuntimeChannel::active()) else { return };
-    let source: SubjectSource = Arc::new(move || read_subjects(&app));
-    // The Development channel runs from the repository, so the Pocket's build is beside it.
-    let pocket_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("dist-pocket");
+    let devices_of = app.clone();
+    let parts = DoorParts {
+        source: Arc::new(move || read_subjects(&app)),
+        // The Development channel runs from the repository, so the Pocket's build is beside it.
+        pocket_root: Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("dist-pocket"),
+        access: Arc::new(HomeAccess::per_home(
+            Box::new(move || Ok(crate::home_state::home_state_dir(&devices_of)?.join(crate::pocket_access::DEVICES_FILE))),
+            crate::pocket_access::system_random,
+        )),
+        clock: Arc::new(now_ms),
+        private_names: Vec::new(),
+    };
     tauri::async_runtime::spawn(async move {
         let listener = match tokio::net::TcpListener::bind(address).await {
             Ok(listener) => listener,
@@ -195,11 +340,15 @@ pub(crate) fn start(app: AppHandle) {
                 return;
             }
         };
-        let service = router(source, pocket_root).into_make_service_with_connect_info::<SocketAddr>();
+        let service = router(parts).into_make_service_with_connect_info::<SocketAddr>();
         if let Err(error) = axum::serve(listener, service).await {
             eprintln!("Mirror Pocket: the Door stopped: {error}");
         }
     });
+}
+
+fn now_ms() -> i64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|elapsed| elapsed.as_millis() as i64).unwrap_or(0)
 }
 
 fn read_subjects(app: &AppHandle) -> Result<SubjectList, String> {
@@ -351,56 +500,227 @@ mod tests {
     }
 
     /// One plain HTTP/1.1 exchange, so the test reads exactly what a client would.
-    fn exchange(address: SocketAddr, request: &str) -> (u16, String) {
+    fn exchange(address: SocketAddr, request: &str) -> (u16, String, String) {
         let mut stream = std::net::TcpStream::connect(address).unwrap();
         stream.write_all(request.as_bytes()).unwrap();
         let mut answer = String::new();
         stream.read_to_string(&mut answer).unwrap();
         let status = answer.split(' ').nth(1).unwrap().parse().unwrap();
-        let body = answer.split_once("\r\n\r\n").map(|(_, body)| body.to_string()).unwrap_or_default();
+        let (head, body) = answer.split_once("\r\n\r\n").map(|(head, body)| (head.to_string(), body.to_string())).unwrap_or_default();
+        (status, head.to_ascii_lowercase(), body)
+    }
+
+    /// A request with the given extra header lines (each ending in `\r\n`).
+    fn send(address: SocketAddr, method: &str, path: &str, headers: &str, body: &str) -> (u16, String, String) {
+        exchange(
+            address,
+            &format!("{method} {path} HTTP/1.1\r\n{headers}Content-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()),
+        )
+    }
+
+    const LOCAL: &str = "Host: 127.0.0.1:47615\r\n";
+
+    fn get(address: SocketAddr, path: &str) -> (u16, String) {
+        let (status, _, body) = send(address, "GET", path, LOCAL, "");
         (status, body)
     }
 
-    fn get(address: SocketAddr, path: &str) -> (u16, String) {
-        exchange(address, &format!("GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"))
+    fn get_with(address: SocketAddr, path: &str, token: &str) -> (u16, String) {
+        let (status, _, body) = send(address, "GET", path, &format!("{LOCAL}Authorization: Bearer {token}\r\n"), "");
+        (status, body)
     }
 
-    fn serve(source: SubjectSource, root: PathBuf, check: impl FnOnce(SocketAddr) + Send + 'static) {
+    fn error_of(body: &str) -> String {
+        serde_json::from_str::<Value>(body).unwrap()["error"].as_str().unwrap_or_default().to_string()
+    }
+
+    const T0: i64 = 1_798_675_200_000;
+
+    struct TestDoor {
+        address: SocketAddr,
+        access: Arc<HomeAccess>,
+        time: Arc<std::sync::atomic::AtomicI64>,
+    }
+
+    impl TestDoor {
+        /// A device paired through the app's side, as the switch and the code screen will do.
+        fn token(&self) -> String {
+            self.access
+                .with(|access| {
+                    let code = access.issue_code(T0);
+                    access.pair(&code, "Test phone", T0).unwrap().token
+                })
+                .unwrap()
+        }
+    }
+
+    fn serve_door(source: SubjectSource, root: PathBuf, check: impl FnOnce(&TestDoor) + Send + 'static) {
+        let access = Arc::new(HomeAccess::in_memory(crate::pocket_access::system_random));
+        let time = Arc::new(std::sync::atomic::AtomicI64::new(T0));
+        let clock_time = time.clone();
+        let parts = DoorParts {
+            source,
+            pocket_root: root,
+            access: access.clone(),
+            clock: Arc::new(move || clock_time.load(std::sync::atomic::Ordering::SeqCst)),
+            private_names: vec!["computer.example-net.ts.net".to_string()],
+        };
         tauri::async_runtime::block_on(async move {
             let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
             let address = listener.local_addr().unwrap();
             let server = tokio::spawn(async move {
-                axum::serve(listener, router(source, root).into_make_service_with_connect_info::<SocketAddr>()).await
+                axum::serve(listener, router(parts).into_make_service_with_connect_info::<SocketAddr>()).await
             });
-            tokio::task::spawn_blocking(move || check(address)).await.unwrap();
+            let door = TestDoor { address, access, time };
+            tokio::task::spawn_blocking(move || check(&door)).await.unwrap();
             server.abort();
         });
+    }
+
+    fn listing() -> SubjectSource {
+        Arc::new(|| subject_list(Some(&registry()), &personas(), &["work".to_string()].into()))
     }
 
     #[test]
     fn the_door_answers_the_subject_list_and_nothing_else() {
         let build = pocket_build();
-        let source: SubjectSource = Arc::new(|| subject_list(Some(&registry()), &personas(), &["work".to_string()].into()));
-        serve(source, build.path().to_path_buf(), |address| {
-            let (status, body) = get(address, SUBJECTS_ROUTE);
+        serve_door(listing(), build.path().to_path_buf(), |door| {
+            let token = door.token();
+            let (status, body) = get_with(door.address, SUBJECTS_ROUTE, &token);
             assert_eq!(status, 200);
             let value: Value = serde_json::from_str(&body).unwrap();
             assert_eq!(value["journeys"][0], json!({ "id": "work", "name": "Work", "running": true }));
             assert_eq!(value["personas"].as_array().unwrap().len(), 2);
 
-            let (status, body) = exchange(address, &format!("POST {SUBJECTS_ROUTE} HTTP/1.1\r\nHost: localhost\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"));
-            assert_eq!(status, 405, "{body}");
-
-            let (status, body) = get(address, "/pocket/api/v1/subjects/journey/work/conversation");
+            let (status, body) = get_with(door.address, "/pocket/api/v1/subjects/journey/work/conversation", &token);
             assert_eq!(status, 404);
-            assert_eq!(serde_json::from_str::<Value>(&body).unwrap()["error"], "not_found");
+            assert_eq!(error_of(&body), "not_found");
 
-            let (status, _) = get(address, "/");
+            let (status, _) = get(door.address, "/");
             assert_eq!(status, 404);
 
-            let (status, body) = get(address, "/pocket/");
-            assert_eq!(status, 200);
+            let (status, body) = get(door.address, "/pocket/");
+            assert_eq!(status, 200, "the Pocket's files need no token: the phone pairs from them");
             assert!(body.contains("<title>Pocket</title>"));
+        });
+    }
+
+    #[test]
+    fn without_a_live_token_every_api_route_answers_401() {
+        let build = pocket_build();
+        serve_door(listing(), build.path().to_path_buf(), |door| {
+            for path in [SUBJECTS_ROUTE, "/pocket/api/v1/anything"] {
+                let (status, head, body) = send(door.address, "GET", path, LOCAL, "");
+                assert_eq!(status, 401, "{path}");
+                assert_eq!(error_of(&body), "unauthenticated");
+                assert!(head.contains("www-authenticate: bearer"), "{head}");
+            }
+            let (status, _) = get_with(door.address, SUBJECTS_ROUTE, "not-a-token");
+            assert_eq!(status, 401);
+            let (status, _, _) = send(door.address, "GET", SUBJECTS_ROUTE, &format!("{LOCAL}Authorization: Basic abc\r\n"), "");
+            assert_eq!(status, 401);
+            let (status, _) = get(door.address, &format!("{SUBJECTS_ROUTE}?token={}", door.token()));
+            assert_eq!(status, 401, "a token in the URL is not read");
+        });
+    }
+
+    fn pair_request(address: SocketAddr, body: &str) -> (u16, String, String) {
+        send(address, "POST", PAIR_ROUTE, &format!("{LOCAL}Content-Type: application/json\r\n"), body)
+    }
+
+    #[test]
+    fn the_right_code_trades_for_a_token_that_reads_the_list() {
+        let build = pocket_build();
+        serve_door(listing(), build.path().to_path_buf(), |door| {
+            let code = door.access.with(|access| access.issue_code(T0)).unwrap();
+            let (status, head, body) = pair_request(door.address, &json!({ "code": code, "deviceName": "My phone" }).to_string());
+            assert_eq!(status, 200, "{body}");
+            assert!(head.contains("cache-control: no-store"), "{head}");
+            let value: Value = serde_json::from_str(&body).unwrap();
+            assert_eq!(value["device"]["name"], "My phone");
+            assert_eq!(value["device"]["permission"], "read");
+            assert!(value["device"].get("tokenHash").is_none());
+            let token = value["token"].as_str().unwrap();
+            assert_eq!(get_with(door.address, SUBJECTS_ROUTE, token).0, 200);
+
+            let (status, _, body) = pair_request(door.address, &json!({ "code": code, "deviceName": "Again" }).to_string());
+            assert_eq!(status, 401, "a used code");
+            assert_eq!(error_of(&body), "code_refused");
+        });
+    }
+
+    #[test]
+    fn a_malformed_pairing_is_a_bad_request_and_the_fifth_wrong_code_locks_out() {
+        let build = pocket_build();
+        serve_door(listing(), build.path().to_path_buf(), |door| {
+            let (status, _, body) = pair_request(door.address, "not json");
+            assert_eq!((status, error_of(&body).as_str()), (400, "bad_request"));
+            let (status, _, body) = pair_request(door.address, &json!({ "code": "ABCDEFGH" }).to_string());
+            assert_eq!((status, error_of(&body).as_str()), (400, "bad_request"));
+            let code = door.access.with(|access| access.issue_code(T0)).unwrap();
+            let (status, _, body) = pair_request(door.address, &json!({ "code": code, "deviceName": "  " }).to_string());
+            assert_eq!((status, error_of(&body).as_str()), (400, "bad_device_name"));
+            let (status, _, _) = pair_request(door.address, &json!({ "code": code, "deviceName": "x".repeat(5000) }).to_string());
+            assert_eq!(status, 413, "a body past the limit is not read");
+
+            for _ in 0..crate::pocket_access::ATTEMPTS_BEFORE_LOCKOUT {
+                let (status, _, _) = pair_request(door.address, &json!({ "code": "WRONGXXX", "deviceName": "Thief" }).to_string());
+                assert_eq!(status, 401);
+            }
+            let (status, head, body) = pair_request(door.address, &json!({ "code": code, "deviceName": "Phone" }).to_string());
+            assert_eq!((status, error_of(&body).as_str()), (429, "locked_out"));
+            assert!(head.contains("retry-after: 900"), "{head}");
+        });
+    }
+
+    #[test]
+    fn a_read_only_device_is_refused_any_write() {
+        let build = pocket_build();
+        serve_door(listing(), build.path().to_path_buf(), |door| {
+            let token = door.token();
+            for method in ["POST", "PUT", "DELETE"] {
+                let (status, _, body) = send(door.address, method, SUBJECTS_ROUTE, &format!("{LOCAL}Authorization: Bearer {token}\r\n"), "");
+                assert_eq!((status, error_of(&body).as_str()), (403, "read_only"), "{method}");
+            }
+        });
+    }
+
+    #[test]
+    fn a_revoked_or_expired_token_is_refused_at_once() {
+        let build = pocket_build();
+        serve_door(listing(), build.path().to_path_buf(), |door| {
+            let revoked = door.token();
+            let expiring = door.token();
+            assert_eq!(get_with(door.address, SUBJECTS_ROUTE, &revoked).0, 200);
+            let id = door.access.with(|access| access.admit(Some(&revoked), T0)).unwrap().unwrap().device_id;
+            assert_eq!(door.access.with(|access| access.revoke(&id)).unwrap(), Ok(true));
+            assert_eq!(get_with(door.address, SUBJECTS_ROUTE, &revoked).0, 401);
+
+            door.time.store(T0 + crate::pocket_access::DEVICE_LIFETIME_MS, std::sync::atomic::Ordering::SeqCst);
+            assert_eq!(get_with(door.address, SUBJECTS_ROUTE, &expiring).0, 401);
+        });
+    }
+
+    #[test]
+    fn a_foreign_host_or_origin_is_refused_before_anything_else() {
+        let build = pocket_build();
+        serve_door(listing(), build.path().to_path_buf(), |door| {
+            let token = door.token();
+            let bearer = format!("Authorization: Bearer {token}\r\n");
+            let (status, _, body) = send(door.address, "GET", SUBJECTS_ROUTE, &format!("Host: evil.example\r\n{bearer}"), "");
+            assert_eq!((status, error_of(&body).as_str()), (403, "host_refused"));
+            let (status, _, body) = send(door.address, "GET", "/pocket/", "Host: evil.example\r\n", "");
+            assert_eq!((status, error_of(&body).as_str()), (403, "host_refused"), "the files too");
+            let (status, _, body) = send(door.address, "GET", SUBJECTS_ROUTE, &format!("{LOCAL}Origin: https://evil.example\r\n{bearer}"), "");
+            assert_eq!((status, error_of(&body).as_str()), (403, "origin_refused"));
+            let (status, _, body) = pair_request(door.address, "{}");
+            assert_eq!(status, 400, "{body}");
+            let (status, _, body) = send(door.address, "POST", PAIR_ROUTE, &format!("{LOCAL}Origin: https://evil.example\r\nContent-Type: application/json\r\n"), "{}");
+            assert_eq!((status, error_of(&body).as_str()), (403, "origin_refused"), "pairing too");
+
+            let named = format!("Host: computer.example-net.ts.net\r\nOrigin: https://computer.example-net.ts.net\r\n{bearer}");
+            let (status, _, _) = send(door.address, "GET", SUBJECTS_ROUTE, &named, "");
+            assert_eq!(status, 200, "the private network's name, from the Door's own page");
         });
     }
 
@@ -408,8 +728,8 @@ mod tests {
     fn a_failing_source_is_said_in_the_door_error_shape() {
         let build = pocket_build();
         let source: SubjectSource = Arc::new(|| Err("Mirror did not answer.".to_string()));
-        serve(source, build.path().to_path_buf(), |address| {
-            let (status, body) = get(address, SUBJECTS_ROUTE);
+        serve_door(source, build.path().to_path_buf(), |door| {
+            let (status, body) = get_with(door.address, SUBJECTS_ROUTE, &door.token());
             assert_eq!(status, 503);
             assert_eq!(
                 serde_json::from_str::<Value>(&body).unwrap(),
@@ -422,8 +742,8 @@ mod tests {
     fn a_missing_pocket_build_says_how_to_make_it() {
         let empty = tempfile_dir::Dir::new("pocket-door-unbuilt");
         let source: SubjectSource = Arc::new(|| Ok(SubjectList { journeys: vec![], personas: vec![] }));
-        serve(source, empty.path().to_path_buf(), |address| {
-            let (status, body) = get(address, "/pocket/");
+        serve_door(source, empty.path().to_path_buf(), |door| {
+            let (status, body) = get(door.address, "/pocket/");
             assert_eq!(status, 404);
             let value: Value = serde_json::from_str(&body).unwrap();
             assert_eq!(value["error"], "pocket_not_built");
