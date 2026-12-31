@@ -45,6 +45,7 @@ mod pi_toolchain;
 mod pocket_access;
 mod pocket_control;
 mod pocket_conversation;
+mod pocket_inbox;
 mod pocket_door;
 mod pi_turn_verification;
 mod manual_skill;
@@ -4111,6 +4112,18 @@ fn turn_journal_path(app: &AppHandle, journey_id: &str) -> Result<PathBuf, Strin
         .join(format!("{}.json", safe_journey_id)))
 }
 
+/// CV-021.DS-005: the phase of a run in a subject's turn journal, read under the journal's own lock;
+/// `None` when the journal does not hold it (never admitted, or pruned once settled).
+pub(crate) fn turn_phase_of(app: &AppHandle, journey_id: &str, run_id: &str) -> Result<Option<TurnPhase>, String> {
+    let persistence = app.state::<JourneyProjectionPersistenceState>();
+    let stripe = persistence.stripe(journey_id, 0);
+    let _guard = persistence.stripes[stripe]
+        .lock()
+        .map_err(|_| "turn_journal_unavailable".to_string())?;
+    let journal = read_turn_journal(&turn_journal_path(app, journey_id)?)?;
+    Ok(journal.records.iter().find(|record| record.authority.run_id == run_id).map(|record| record.phase))
+}
+
 fn with_turn_journal_lock<T>(
     app: &AppHandle,
     authority: &TurnJournalAuthority,
@@ -4740,6 +4753,16 @@ async fn compact_pi_session(
     outcome
 }
 
+/// CV-021.DS-005: the inbox and the id of the phone's message a turn takes, checked before anything is
+/// reserved; `None` for a turn sent in the window.
+fn pocket_message_to_take(app: &AppHandle, message_id: Option<String>) -> Result<Option<(PathBuf, String)>, String> {
+    let Some(message_id) = message_id else { return Ok(None) };
+    if !crate::pocket_inbox::valid_message_id(&message_id) {
+        return Err("This is not the id of a message of the phone.".to_string());
+    }
+    Ok(Some((crate::pocket_inbox::inbox_path(app)?, message_id)))
+}
+
 fn pi_invocation_start_error_message(error: &PiInvocationStartError) -> String {
     match error {
         PiInvocationStartError::Admission(reason) => format!("Pi invocation admission failed: {}", reason),
@@ -4757,9 +4780,12 @@ fn start_pi_invocation(
     run_authority: RunAuthority,
     // CV-015.DS-007: the persona the person chose for this turn; absent when Mirror chooses.
     named_persona: Option<String>,
+    // CV-021.DS-005: the phone's message this turn runs, taken exactly once inside the admission.
+    pocket_message_id: Option<String>,
 ) -> Result<(), String> {
     let _serialized = crate::native_command_serialization::acquire();
     let named_persona = chosen_persona(named_persona)?;
+    let pocket_message = pocket_message_to_take(&app, pocket_message_id)?;
     // CR194: the turn's start, step by step, from the moment this command holds the lock.
     let start_timer = crate::turn_start_timing::TurnStartTimer::start();
     let compaction_in_flight = compaction_state.in_flight.clone();
@@ -4793,9 +4819,19 @@ fn start_pi_invocation(
             }
             materialize_completed_journal_delivery_debt(&app, &run_authority.journey_id)
                 .map_err(PiInvocationStartError::Admission)?;
-            admit_turn_journal(&app, &run_authority)
-                .map_err(describe_turn_journal_admission_failure)
-                .map_err(PiInvocationStartError::Admission)?;
+            let admit = || admit_turn_journal(&app, &run_authority).map_err(describe_turn_journal_admission_failure);
+            match &pocket_message {
+                Some((inbox, message_id)) => crate::pocket_inbox::take_message(
+                    inbox,
+                    message_id,
+                    &run_authority.journey_id,
+                    &run_authority.run_id,
+                    crate::pocket_door::now_ms(),
+                    admit,
+                ),
+                None => admit(),
+            }
+            .map_err(PiInvocationStartError::Admission)?;
             start_timer.mark("admission");
             let start_timer = start_timer.clone();
             let target = target.clone();
@@ -11990,6 +12026,8 @@ fn main() {
             pocket_control::pocket_revoke_device,
             pocket_control::pocket_set_device_permission,
             pocket_control::pocket_requests,
+            pocket_inbox::pocket_pending_messages,
+            pocket_inbox::pocket_refuse_message,
             mirror_context::load_persona_names,
             persona_admin::list_personas,
             persona_admin::create_persona,
@@ -19111,6 +19149,19 @@ mod cv015_ds007_turn_request_tests {
         let start = body_of(&lines, "fn start_pi_invocation(");
         assert!(start.contains("named_persona: Option<String>,"), "{start}");
         assert!(start.contains("let named_persona = chosen_persona(named_persona)?;"), "{start}");
+    }
+
+    #[test]
+    fn a_phones_message_is_taken_inside_the_turns_admission() {
+        let lines = production_lines();
+        let start = body_of(&lines, "fn start_pi_invocation(");
+        assert!(start.contains("pocket_message_id: Option<String>,"), "{start}");
+        let (before_reservation, reservation) = start.split_once("reserve_then_start(").expect("the reservation");
+        assert!(before_reservation.contains("let pocket_message = pocket_message_to_take(&app, pocket_message_id)?;"), "checked before anything is reserved");
+        let admission = reservation.split_once("start_timer.mark(\"admission\")").expect("the admission").0;
+        assert!(admission.contains("compaction_blocks_turn("), "the compaction is checked first");
+        assert!(admission.contains("crate::pocket_inbox::take_message("), "{admission}");
+        assert!(admission.contains("None => admit(),"), "a turn of the window is admitted as before");
     }
 
     #[test]

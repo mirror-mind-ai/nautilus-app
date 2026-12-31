@@ -2,7 +2,7 @@
 
 # CV-021.DS-005 - Send a Turn
 
-**Status:** 🔄 Opened 2026-12-31, after DS-004 was closed. The design below was accepted by the Navigator the same day, with choices a to e ("Aceito o desenho e as escolhas a, b, c, d, e. Registre na DS-005 e implemente em TDD"). Built in three slices.
+**Status:** 🔄 Opened 2026-12-31, after DS-004 was closed. The design below was accepted by the Navigator the same day, with choices a to e ("Aceito o desenho e as escolhas a, b, c, d, e. Registre na DS-005 e implemente em TDD"). Built in three slices; slice 1 is built.
 
 ## Outcome
 
@@ -69,7 +69,7 @@ The admission that receives the subject (DS-001's recommendation) is the front h
 
 ## Slices
 
-1. **Rust:** the record, the POST route, the state read, the taking inside `start_pi_invocation`, and the window's commands to list and refuse.
+1. **Rust:** the record, the POST route, the state read, the taking inside `start_pi_invocation`, and the window's commands to list and refuse. **Built 2026-12-31:** `src-tauri/src/pocket_inbox.rs` (the record, `take_message`, `pocket_pending_messages`, `pocket_refuse_message`), the routes in `pocket_door.rs`, `turn_phase_of` and the optional `pocket_message_id` of `start_pi_invocation` in `main.rs`. A turn sent in the window is admitted as before.
 2. **The window:** the admission extracted, covered first by tests of today's path, plus the event and the recovery read.
 3. **The phone:** the composer and the states; then validation with a settlement check against the test home.
 
@@ -85,7 +85,7 @@ The admission that receives the subject (DS-001's recommendation) is the front h
 
 ## Tests
 
-Rust tests for the record, idempotency, conflict, busy, read-only, durability and taking once. Vitest for the window's admission and the phone's composer. A settlement check against the test home.
+Rust tests for the record, idempotency, conflict, busy, read-only, durability and taking once: `pocket_inbox.rs` (13), `pocket_door.rs` (7 for the two routes, plus the state route among those that need a token) and a structure test that the message is taken inside the admission (`main.rs`). Six mutations of the central rules (busy, the text dropped, the pending check before the admission, `admitted` shown as running, another device's message, the window told once) each break a test. `start_pi_invocation` itself is not run by a test, as before; `take_message` carries its rule. Vitest for the window's admission and the phone's composer. A settlement check against the test home.
 
 ## Manual
 

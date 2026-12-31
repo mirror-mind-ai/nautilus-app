@@ -372,6 +372,12 @@ mod tests {
             clock: Arc::new(|| T0),
             private_names: Arc::new(RwLock::new(Vec::new())),
             log: Arc::new(RequestLog::default()),
+            sending: crate::pocket_door::Sending {
+                inbox: Arc::new(|| Err("no inbox in this test".to_string())),
+                running: Arc::new(|_| Ok(false)),
+                turn_phase: Arc::new(|_, _| Ok(None)),
+                notify: Arc::new(|| {}),
+            },
         }
     }
 

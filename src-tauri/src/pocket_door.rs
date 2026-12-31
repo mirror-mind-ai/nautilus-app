@@ -9,6 +9,9 @@
 //!
 //! CV-021.DS-004 adds the second read: a subject's Conversation, a page at a time from its end, read
 //! straight from the files the window reads (`pocket_conversation`).
+//!
+//! CV-021.DS-005 adds the first write: a message to a subject, kept on the computer before the
+//! window is told (`pocket_inbox`), and its state, which the phone follows.
 
 use crate::runtime_channel::RuntimeChannel;
 use axum::extract::{ConnectInfo, Request, State};
@@ -30,7 +33,10 @@ use std::sync::{Arc, Mutex, RwLock};
 use crate::pocket_access::{Admitted, HomeAccess, Permission, Refusal};
 use crate::conversation_subject::{persona_subject_key, read_subject, ConversationSubject};
 use crate::pocket_conversation::{page, parse_page_request, CursorStale, PocketEntry, ReadRefusal};
+use crate::pocket_inbox::{sent_state, with_inbox, InboxMessage, InboxPath, SendRefusal, SentState};
+use crate::turn_journal::TurnPhase;
 use axum::extract::Path as RoutePath;
+use axum::Extension;
 
 /// A fixed port, so the address the phone keeps does not change between launches.
 pub(crate) const POCKET_DOOR_PORT: u16 = 47615;
@@ -38,9 +44,13 @@ pub(crate) const SUBJECTS_ROUTE: &str = "/pocket/api/v1/subjects";
 pub(crate) const PAIR_ROUTE: &str = "/pocket/api/v1/pair";
 /// `kind` is `journey` or `persona`; `id` is the Journey's or the persona's own id.
 pub(crate) const CONVERSATION_ROUTE: &str = "/pocket/api/v1/subjects/{kind}/{id}/conversation";
+pub(crate) const MESSAGES_ROUTE: &str = "/pocket/api/v1/subjects/{kind}/{id}/messages";
+pub(crate) const MESSAGE_ROUTE: &str = "/pocket/api/v1/subjects/{kind}/{id}/messages/{message_id}";
 const API_PREFIX: &str = "/pocket/api/";
 /// A pairing request is a code and a device name; nothing larger is read.
 const PAIR_BODY_LIMIT: usize = 4 * 1024;
+/// A message of the composer's ceiling, four bytes a character at worst, and its id.
+const MESSAGE_BODY_LIMIT: usize = 256 * 1024;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub(crate) struct Subject {
@@ -154,6 +164,20 @@ pub(crate) struct ConversationReading {
 pub(crate) type ConversationSource = Arc<dyn Fn(&str) -> Result<Option<ConversationReading>, ReadRefusal> + Send + Sync>;
 /// Milliseconds since the Unix epoch; a test moves it by hand.
 pub(crate) type Clock = Arc<dyn Fn() -> i64 + Send + Sync>;
+/// Whether a turn runs in a subject now, by its key.
+pub(crate) type RunningSource = Arc<dyn Fn(&str) -> Result<bool, String> + Send + Sync>;
+/// The phase of a run in a subject's turn journal; `None` when the journal does not hold it.
+pub(crate) type TurnPhaseSource = Arc<dyn Fn(&str, &str) -> Result<Option<TurnPhase>, String> + Send + Sync>;
+
+/// What sending is made of: where messages are kept, what runs, what the journal says, and how the
+/// window is told that a message arrived.
+#[derive(Clone)]
+pub(crate) struct Sending {
+    pub inbox: InboxPath,
+    pub running: RunningSource,
+    pub turn_phase: TurnPhaseSource,
+    pub notify: Arc<dyn Fn() + Send + Sync>,
+}
 
 /// What the Door is made of: where the list comes from, where the Pocket's build is, who is paired,
 /// what time it is, and the names the person gave this computer in their private network.
@@ -167,6 +191,7 @@ pub(crate) struct DoorParts {
     /// Changed by the app while the Door is open, so a name given in Settings applies at once.
     pub private_names: Arc<RwLock<Vec<String>>>,
     pub log: Arc<RequestLog>,
+    pub sending: Sending,
 }
 
 pub(crate) const REQUEST_LOG_CAPACITY: usize = 200;
@@ -214,6 +239,7 @@ struct DoorState {
     clock: Clock,
     private_names: Arc<RwLock<Vec<String>>>,
     log: Arc<RequestLog>,
+    sending: Sending,
 }
 
 fn door_error(status: StatusCode, error: &str, message: &str) -> Response {
@@ -229,12 +255,15 @@ pub(crate) fn router(parts: DoorParts) -> Router {
         clock: parts.clock,
         private_names: parts.private_names,
         log: parts.log,
+        sending: parts.sending,
     };
     // The last layer added runs first: the log sees every answer, then loopback, Host and Origin,
     // and the device.
     Router::new()
         .route(SUBJECTS_ROUTE, get(subjects))
         .route(CONVERSATION_ROUTE, get(conversation))
+        .route(MESSAGES_ROUTE, post(send_message).layer(DefaultBodyLimit::max(MESSAGE_BODY_LIMIT)))
+        .route(MESSAGE_ROUTE, get(message_state))
         .route(PAIR_ROUTE, post(pair).layer(DefaultBodyLimit::max(PAIR_BODY_LIMIT)))
         .fallback(pocket_files)
         .layer(middleware::from_fn_with_state(state.clone(), paired_device_only))
@@ -388,6 +417,16 @@ fn subject_key(kind: &str, id: &str) -> Option<String> {
     }
 }
 
+/// Whether the subject list of this Mirror has the subject a route names.
+async fn subject_known(state: &DoorState, kind: &str, id: &str) -> Result<bool, String> {
+    let list = state.source.clone();
+    let list = tokio::task::spawn_blocking(move || list())
+        .await
+        .map_err(|_| "The subject list could not be read.".to_string())??;
+    let subjects = if kind == "journey" { list.journeys } else { list.personas };
+    Ok(subjects.iter().any(|subject| subject.id == id))
+}
+
 async fn conversation(State(state): State<DoorState>, RoutePath((kind, id)): RoutePath<(String, String)>, uri: Uri) -> Response {
     let Some(key) = subject_key(&kind, &id) else { return unknown_subject() };
     let request = match parse_page_request(uri.query()) {
@@ -400,18 +439,11 @@ async fn conversation(State(state): State<DoorState>, RoutePath((kind, id)): Rou
     let reading = match tokio::task::spawn_blocking(move || source(&key)).await {
         Ok(Ok(Some(reading))) => reading,
         // No thread yet: an empty Conversation for a subject this Mirror has, and unknown otherwise.
-        Ok(Ok(None)) => {
-            let list = state.source.clone();
-            let known = match tokio::task::spawn_blocking(move || list()).await {
-                Ok(Ok(list)) => if kind == "journey" { list.journeys } else { list.personas }.iter().any(|subject| subject.id == id),
-                Ok(Err(message)) => return unavailable(&message),
-                Err(_) => return unavailable("The Conversation could not be read."),
-            };
-            if !known {
-                return unknown_subject();
-            }
-            ConversationReading { entries: Vec::new(), running: false }
-        }
+        Ok(Ok(None)) => match subject_known(&state, &kind, &id).await {
+            Ok(true) => ConversationReading { entries: Vec::new(), running: false },
+            Ok(false) => return unknown_subject(),
+            Err(message) => return unavailable(&message),
+        },
         Ok(Err(ReadRefusal::OtherBuild(message))) => return door_error(StatusCode::CONFLICT, "other_build", &message),
         Ok(Err(ReadRefusal::Unavailable(message))) => return unavailable(&message),
         Err(_) => return unavailable("The Conversation could not be read."),
@@ -430,6 +462,118 @@ async fn conversation(State(state): State<DoorState>, RoutePath((kind, id)): Rou
         )
             .into_response(),
         Err(CursorStale) => door_error(StatusCode::CONFLICT, "cursor_stale", "The Conversation changed on the computer. Read it again from the end."),
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct SendRequest {
+    client_message_id: String,
+    text: String,
+}
+
+fn sending_unavailable(message: &str) -> Response {
+    door_error(StatusCode::SERVICE_UNAVAILABLE, "sending_unavailable", message)
+}
+
+/// A message as its device sees it: its id, what the phone is told, and the run or the reason.
+fn message_view(sending: &Sending, message: &InboxMessage, now: i64) -> Result<Value, String> {
+    let phase = match &message.run_id {
+        Some(run_id) => (sending.turn_phase)(&message.subject_key, run_id)?,
+        None => None,
+    };
+    let state = sent_state(message, now, phase);
+    let mut view = json!({ "messageId": message.message_id, "state": state });
+    if let Some(run_id) = message.run_id.as_ref().filter(|_| state != SentState::Sent && state != SentState::Waiting) {
+        view["runId"] = json!(run_id);
+    }
+    if let Some(reason) = message.reason.as_ref().filter(|_| state == SentState::Refused) {
+        view["reason"] = json!(reason);
+    }
+    Ok(view)
+}
+
+async fn send_message(
+    State(state): State<DoorState>,
+    RoutePath((kind, id)): RoutePath<(String, String)>,
+    Extension(admitted): Extension<Admitted>,
+    body: Bytes,
+) -> Response {
+    let Some(key) = subject_key(&kind, &id) else { return unknown_subject() };
+    match subject_known(&state, &kind, &id).await {
+        Ok(true) => {}
+        Ok(false) => return unknown_subject(),
+        Err(message) => return sending_unavailable(&message),
+    }
+    let Ok(request) = serde_json::from_slice::<SendRequest>(&body) else {
+        return door_error(StatusCode::BAD_REQUEST, "bad_request", "A message is a clientMessageId and a text.");
+    };
+    let now = (state.clock)();
+    let sending = state.sending.clone();
+    // The registry is read before the inbox's lock is taken, and the file is written: off the async threads.
+    let outcome = tokio::task::spawn_blocking(move || {
+        let running = (sending.running)(&key)?;
+        let path = (sending.inbox)()?;
+        let received = with_inbox(&path, |inbox| {
+            inbox.receive(&admitted.device_id, &request.client_message_id, &key, &request.text, now, running)
+        })?;
+        let (message, new) = match received {
+            Ok(received) => received,
+            Err(refusal) => return Ok(Err(refusal)),
+        };
+        if new {
+            (sending.notify)();
+        }
+        message_view(&sending, &message, now).map(Ok)
+    })
+    .await;
+    match outcome {
+        Ok(Ok(Ok(view))) => (StatusCode::ACCEPTED, [(header::CACHE_CONTROL, "no-store")], Json(view)).into_response(),
+        Ok(Ok(Err(SendRefusal::Busy))) => door_error(
+            StatusCode::CONFLICT,
+            "busy",
+            "A turn is running in this conversation, or a message waits for it. Send when it ends.",
+        ),
+        Ok(Ok(Err(SendRefusal::Conflict))) => door_error(
+            StatusCode::CONFLICT,
+            "client_message_conflict",
+            "This phone already sent another message under this id.",
+        ),
+        Ok(Ok(Err(SendRefusal::BadRequest(message)))) => door_error(StatusCode::BAD_REQUEST, "bad_request", &message),
+        Ok(Err(message)) => sending_unavailable(&message),
+        Err(_) => sending_unavailable("The message could not be kept."),
+    }
+}
+
+fn unknown_message() -> Response {
+    door_error(StatusCode::NOT_FOUND, "unknown_message", "The computer keeps no such message from this phone.")
+}
+
+async fn message_state(
+    State(state): State<DoorState>,
+    RoutePath((kind, id, message_id)): RoutePath<(String, String, String)>,
+    Extension(admitted): Extension<Admitted>,
+) -> Response {
+    let Some(key) = subject_key(&kind, &id) else { return unknown_subject() };
+    if !crate::pocket_inbox::valid_message_id(&message_id) {
+        return unknown_message();
+    }
+    let now = (state.clock)();
+    let sending = state.sending.clone();
+    let outcome = tokio::task::spawn_blocking(move || {
+        let path = (sending.inbox)()?;
+        let message = with_inbox(&path, |inbox| inbox.sent_by(&admitted.device_id, &message_id).cloned())?;
+        match message.filter(|message| message.subject_key == key) {
+            Some(message) => message_view(&sending, &message, now).map(Some),
+            None => Ok(None),
+        }
+    })
+    .await;
+    match outcome {
+        Ok(Ok(Some(view))) => ([(header::CACHE_CONTROL, "no-store")], Json(view)).into_response(),
+        Ok(Ok(None)) => unknown_message(),
+        Ok(Err(message)) => sending_unavailable(&message),
+        Err(_) => sending_unavailable("The message could not be read."),
     }
 }
 
@@ -498,6 +642,10 @@ pub(crate) fn app_door_parts(app: &AppHandle, private_names: Arc<RwLock<Vec<Stri
     let subjects_of = app.clone();
     let conversations_of = app.clone();
     let devices_of = app.clone();
+    let inbox_of = app.clone();
+    let running_of = app.clone();
+    let journal_of = app.clone();
+    let told = app.clone();
     DoorParts {
         source: Arc::new(move || read_subjects(&subjects_of)),
         conversations: Arc::new(move |key| read_conversation(&conversations_of, key)),
@@ -509,6 +657,15 @@ pub(crate) fn app_door_parts(app: &AppHandle, private_names: Arc<RwLock<Vec<Stri
         clock: Arc::new(now_ms),
         private_names,
         log,
+        sending: Sending {
+            inbox: Arc::new(move || Ok(crate::home_state::home_state_dir(&inbox_of)?.join(crate::pocket_inbox::INBOX_FILE))),
+            running: Arc::new(move |key| Ok(running_subject_keys(&running_of)?.contains(key))),
+            turn_phase: Arc::new(move |key, run_id| crate::turn_phase_of(&journal_of, key, run_id)),
+            notify: Arc::new(move || {
+                use tauri::Emitter;
+                let _ = told.emit(crate::pocket_inbox::POCKET_MESSAGE_EVENT, ());
+            }),
+        },
     }
 }
 
@@ -723,6 +880,18 @@ mod tests {
                 })
                 .unwrap()
         }
+
+        /// A device the person allowed to write.
+        fn write_token(&self) -> String {
+            self.access
+                .with(|access| {
+                    let code = access.issue_code(T0);
+                    let paired = access.pair(&code, "Writing phone", T0).unwrap();
+                    access.set_permission(&paired.device.id, Permission::Write).unwrap();
+                    paired.token
+                })
+                .unwrap()
+        }
     }
 
     fn serve_door(source: SubjectSource, root: PathBuf, check: impl FnOnce(&TestDoor) + Send + 'static) {
@@ -739,6 +908,20 @@ mod tests {
         root: PathBuf,
         check: impl FnOnce(&TestDoor) + Send + 'static,
     ) {
+        serve_parts(source, conversations, sending_for("idle").0, root, check)
+    }
+
+    fn serve_door_sending(sending: Sending, check: impl FnOnce(&TestDoor) + Send + 'static) {
+        serve_parts(listing(), no_conversations(), sending, std::env::temp_dir().join("pocket-door-no-build"), check)
+    }
+
+    fn serve_parts(
+        source: SubjectSource,
+        conversations: ConversationSource,
+        sending: Sending,
+        root: PathBuf,
+        check: impl FnOnce(&TestDoor) + Send + 'static,
+    ) {
         let access = Arc::new(HomeAccess::in_memory(crate::pocket_access::system_random));
         let time = Arc::new(std::sync::atomic::AtomicI64::new(T0));
         let clock_time = time.clone();
@@ -751,6 +934,7 @@ mod tests {
             clock: Arc::new(move || clock_time.load(std::sync::atomic::Ordering::SeqCst)),
             private_names: Arc::new(RwLock::new(vec!["computer.example-net.ts.net".to_string()])),
             log: log.clone(),
+            sending,
         };
         tauri::async_runtime::block_on(async move {
             let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
@@ -779,7 +963,7 @@ mod tests {
             assert_eq!(value["journeys"][0], json!({ "id": "work", "name": "Work", "running": true }));
             assert_eq!(value["personas"].as_array().unwrap().len(), 2);
 
-            let (status, body) = get_with(door.address, "/pocket/api/v1/subjects/journey/work/messages", &token);
+            let (status, body) = get_with(door.address, "/pocket/api/v1/subjects/journey/work/cancel", &token);
             assert_eq!(status, 404);
             assert_eq!(error_of(&body), "not_found");
 
@@ -923,7 +1107,12 @@ mod tests {
     fn without_a_live_token_every_api_route_answers_401() {
         let build = pocket_build();
         serve_door(listing(), build.path().to_path_buf(), |door| {
-            for path in [SUBJECTS_ROUTE, "/pocket/api/v1/subjects/journey/work/conversation", "/pocket/api/v1/anything"] {
+            for path in [
+                SUBJECTS_ROUTE,
+                "/pocket/api/v1/subjects/journey/work/conversation",
+                "/pocket/api/v1/subjects/journey/work/messages/pm-000000000000000000000000",
+                "/pocket/api/v1/anything",
+            ] {
                 let (status, head, body) = send(door.address, "GET", path, LOCAL, "");
                 assert_eq!(status, 401, "{path}");
                 assert_eq!(error_of(&body), "unauthenticated");
@@ -1085,7 +1274,211 @@ mod tests {
             clock: Arc::new(|| T0),
             private_names: Arc::new(RwLock::new(Vec::new())),
             log: Arc::new(RequestLog::default()),
+            sending: sending_for("parts").0,
         }
+    }
+
+    /// What a test sees of the sending side: the inbox file, the subjects running, the phase of
+    /// each run in the journal, and how many times the window was told.
+    struct Sent {
+        inbox: PathBuf,
+        running: Arc<Mutex<HashSet<String>>>,
+        phases: Arc<Mutex<std::collections::HashMap<String, TurnPhase>>>,
+        told: Arc<std::sync::atomic::AtomicUsize>,
+    }
+
+    impl Sent {
+        fn pending(&self) -> Vec<crate::pocket_inbox::PendingMessage> {
+            crate::pocket_inbox::with_inbox(&self.inbox, |inbox| inbox.pending()).unwrap()
+        }
+
+        fn told(&self) -> usize {
+            self.told.load(std::sync::atomic::Ordering::SeqCst)
+        }
+    }
+
+    fn sending_for(name: &str) -> (Sending, Sent) {
+        static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let unique = NEXT.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        let dir = std::env::temp_dir().join(format!("pocket-door-inbox-{name}-{}-{unique}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let inbox = dir.join(crate::pocket_inbox::INBOX_FILE);
+        let running = Arc::new(Mutex::new(HashSet::new()));
+        let phases = Arc::new(Mutex::new(std::collections::HashMap::new()));
+        let told = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let (inbox_path, running_of, phases_of, told_by) = (inbox.clone(), running.clone(), phases.clone(), told.clone());
+        let sending = Sending {
+            inbox: Arc::new(move || Ok(inbox_path.clone())),
+            running: Arc::new(move |key: &str| Ok(running_of.lock().unwrap().contains(key))),
+            turn_phase: Arc::new(move |_key: &str, run_id: &str| Ok(phases_of.lock().unwrap().get(run_id).copied())),
+            notify: Arc::new(move || {
+                told_by.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            }),
+        };
+        (sending, Sent { inbox, running, phases, told })
+    }
+
+    fn messages_path(kind: &str, id: &str) -> String {
+        format!("/pocket/api/v1/subjects/{kind}/{id}/messages")
+    }
+
+    fn post_message(address: SocketAddr, path: &str, token: &str, body: &str) -> (u16, Value) {
+        let (status, _, body) = send(address, "POST", path, &format!("{LOCAL}Authorization: Bearer {token}\r\nContent-Type: application/json\r\n"), body);
+        (status, serde_json::from_str(&body).unwrap_or(Value::Null))
+    }
+
+    fn message(client: &str, text: &str) -> String {
+        json!({ "clientMessageId": client, "text": text }).to_string()
+    }
+
+    fn read_state(address: SocketAddr, kind: &str, id: &str, message_id: &str, token: &str) -> (u16, Value) {
+        let (status, body) = get_with(address, &format!("{}/{message_id}", messages_path(kind, id)), token);
+        (status, serde_json::from_str(&body).unwrap_or(Value::Null))
+    }
+
+    #[test]
+    fn a_write_device_sends_a_message_that_waits_on_the_computer_and_the_window_is_told() {
+        let (sending, sent) = sending_for("send");
+        serve_door_sending(sending, move |door| {
+            let token = door.write_token();
+            let (status, body) = post_message(door.address, &messages_path("journey", "my-mirror"), &token, &message("client-0001", "Hello from the phone"));
+            assert_eq!(status, 202, "{body}");
+            assert_eq!(body["state"], "sent");
+            let message_id = body["messageId"].as_str().unwrap().to_string();
+            assert!(crate::pocket_inbox::valid_message_id(&message_id), "{message_id}");
+            let pending = sent.pending();
+            assert_eq!(pending.len(), 1);
+            assert_eq!((pending[0].subject_key.as_str(), pending[0].text.as_str()), ("my-mirror", "Hello from the phone"));
+            assert_eq!(pending[0].message_id, message_id);
+            assert_eq!(sent.told(), 1);
+
+            let (status, body) = post_message(door.address, &messages_path("persona", "strategist"), &token, &message("client-0002", "To a persona"));
+            assert_eq!(status, 202, "{body}");
+            // Both arrived at the same instant; which comes first is not the point.
+            assert!(sent.pending().iter().any(|pending| pending.subject_key == persona_key("strategist") && pending.text == "To a persona"));
+        });
+    }
+
+    #[test]
+    fn the_same_client_message_id_twice_is_one_message_and_another_text_a_conflict() {
+        let (sending, sent) = sending_for("again");
+        serve_door_sending(sending, move |door| {
+            let token = door.write_token();
+            let path = messages_path("journey", "my-mirror");
+            let (_, first) = post_message(door.address, &path, &token, &message("client-0001", "Hello"));
+            let (status, again) = post_message(door.address, &path, &token, &message("client-0001", "Hello"));
+            assert_eq!((status, &again["messageId"]), (202, &first["messageId"]));
+            assert_eq!((sent.pending().len(), sent.told()), (1, 1), "one message, the window told once");
+            let (status, body) = post_message(door.address, &path, &token, &message("client-0001", "Hello, changed"));
+            assert_eq!((status, body["error"].as_str()), (409, Some("client_message_conflict")));
+        });
+    }
+
+    #[test]
+    fn a_busy_subject_is_refused_and_nothing_is_kept() {
+        let (sending, sent) = sending_for("busy");
+        sent.running.lock().unwrap().insert("my-mirror".to_string());
+        serve_door_sending(sending, move |door| {
+            let token = door.write_token();
+            let (status, body) = post_message(door.address, &messages_path("journey", "my-mirror"), &token, &message("client-0001", "Hello"));
+            assert_eq!((status, body["error"].as_str()), (409, Some("busy")));
+            assert_eq!((sent.pending().len(), sent.told()), (0, 0));
+            // A message waiting for the window keeps its subject busy for the next one.
+            let (status, _) = post_message(door.address, &messages_path("journey", "work"), &token, &message("client-0002", "One"));
+            assert_eq!(status, 202);
+            let (status, body) = post_message(door.address, &messages_path("journey", "work"), &token, &message("client-0003", "Two"));
+            assert_eq!((status, body["error"].as_str()), (409, Some("busy")));
+        });
+    }
+
+    #[test]
+    fn a_read_only_device_cannot_send_a_message() {
+        let (sending, sent) = sending_for("read-only");
+        serve_door_sending(sending, move |door| {
+            let token = door.token();
+            let (status, body) = post_message(door.address, &messages_path("journey", "my-mirror"), &token, &message("client-0001", "Hello"));
+            assert_eq!((status, body["error"].as_str()), (403, Some("read_only")));
+            assert_eq!(sent.pending().len(), 0);
+        });
+    }
+
+    #[test]
+    fn a_bad_message_or_a_subject_the_list_does_not_have_is_refused() {
+        let (sending, sent) = sending_for("bad");
+        serve_door_sending(sending, move |door| {
+            let token = door.write_token();
+            let path = messages_path("journey", "my-mirror");
+            for (body, error) in [
+                ("not json".to_string(), "bad_request"),
+                (json!({ "clientMessageId": "client-0001" }).to_string(), "bad_request"),
+                (json!({ "clientMessageId": "client-0001", "text": "x", "extra": 1 }).to_string(), "bad_request"),
+                (message("client-0001", "   "), "bad_request"),
+                (message("short", "Hello"), "bad_request"),
+            ] {
+                let (status, answer) = post_message(door.address, &path, &token, &body);
+                assert_eq!((status, answer["error"].as_str()), (400, Some(error)), "{body}");
+            }
+            for path in [messages_path("journey", "no-such-journey"), messages_path("persona", "no-such-persona"), messages_path("team", "work"), messages_path("journey", &persona_key("strategist"))] {
+                let (status, answer) = post_message(door.address, &path, &token, &message("client-0001", "Hello"));
+                assert_eq!((status, answer["error"].as_str()), (404, Some("unknown_subject")), "{path}");
+            }
+            assert_eq!((sent.pending().len(), sent.told()), (0, 0));
+        });
+    }
+
+    #[test]
+    fn the_phone_follows_its_message_from_sent_to_settled() {
+        let (sending, sent) = sending_for("follow");
+        let inbox = sent.inbox.clone();
+        let phases = sent.phases.clone();
+        serve_door_sending(sending, move |door| {
+            let token = door.write_token();
+            let (_, body) = post_message(door.address, &messages_path("journey", "my-mirror"), &token, &message("client-0001", "Hello"));
+            let message_id = body["messageId"].as_str().unwrap().to_string();
+            assert_eq!(read_state(door.address, "journey", "my-mirror", &message_id, &token), (200, json!({ "messageId": message_id, "state": "sent" })));
+            door.time.store(T0 + crate::pocket_inbox::WAITING_AFTER_MS, std::sync::atomic::Ordering::SeqCst);
+            assert_eq!(read_state(door.address, "journey", "my-mirror", &message_id, &token).1["state"], "waiting");
+
+            // The window takes it as run-1.
+            crate::pocket_inbox::take_message(&inbox, &message_id, "my-mirror", "run-1", T0, || Ok(())).unwrap();
+            phases.lock().unwrap().insert("run-1".to_string(), TurnPhase::Running);
+            assert_eq!(
+                read_state(door.address, "journey", "my-mirror", &message_id, &token),
+                (200, json!({ "messageId": message_id, "state": "running", "runId": "run-1" })),
+            );
+            phases.lock().unwrap().insert("run-1".to_string(), TurnPhase::Settled);
+            assert_eq!(read_state(door.address, "journey", "my-mirror", &message_id, &token).1["state"], "settled");
+            // A repeated send after the turn is the same message, answered with what it is now.
+            let (status, again) = post_message(door.address, &messages_path("journey", "my-mirror"), &token, &message("client-0001", "Hello"));
+            assert_eq!((status, again["messageId"].as_str(), again["state"].as_str()), (202, Some(message_id.as_str()), Some("settled")));
+
+            // Another device, another subject or an id that is not the Door's: no such message.
+            let other = door.write_token();
+            for (kind, id, asked, token) in [
+                ("journey", "my-mirror", message_id.as_str(), other.as_str()),
+                ("journey", "work", message_id.as_str(), token.as_str()),
+                ("journey", "my-mirror", "not-an-id-of-the-door", token.as_str()),
+            ] {
+                let (status, body) = read_state(door.address, kind, id, asked, token);
+                assert_eq!((status, body["error"].as_str()), (404, Some("unknown_message")), "{kind}/{id}/{asked}");
+            }
+        });
+    }
+
+    #[test]
+    fn a_refused_message_is_said_with_its_reason() {
+        let (sending, sent) = sending_for("refused");
+        let inbox = sent.inbox.clone();
+        serve_door_sending(sending, move |door| {
+            let token = door.write_token();
+            let (_, body) = post_message(door.address, &messages_path("persona", "strategist"), &token, &message("client-0001", "Hello"));
+            let message_id = body["messageId"].as_str().unwrap().to_string();
+            crate::pocket_inbox::with_inbox(&inbox, |inbox| inbox.refuse(&message_id, "The model is not available.", T0)).unwrap();
+            assert_eq!(
+                read_state(door.address, "persona", "strategist", &message_id, &token),
+                (200, json!({ "messageId": message_id, "state": "refused", "reason": "The model is not available." })),
+            );
+        });
     }
 
     #[test]
