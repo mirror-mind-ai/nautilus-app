@@ -1,0 +1,115 @@
+# CR445, Q6: what the Windows updater does when the next version is another product.
+#
+# Two installers come out of one commit. The first is the app as it is, with the updater pointed at a
+# test key and at an address only the test VM knows (updates-probe.test, mapped in the VM's hosts file
+# to the machine that serves the files). The second is another product, with its own name, identifier and
+# binary and a higher version, signed with the same test key. A manifest names the second one. Nothing
+# is published: the files are kept for a few days as a workflow artifact, and the production updater key
+# is refused before anything is built.
+#
+# It runs on a push to its own branch, because a manual run is only offered for a workflow that exists
+# on the default branch, and this one is not to reach it. The job token is read-only and every
+# third-party action is pinned by commit, the tag kept as a comment, as in windows.yml (CR251).
+name: Windows update probe
+
+on:
+  push:
+    branches: [cr445-q6-test-updater-key]
+  workflow_dispatch:
+
+concurrency:
+  group: windows-update-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: two installers and a manifest
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.RS047_TEST_UPDATER_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Refuse anything but the test key
+        shell: bash
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "The secret RS047_TEST_UPDATER_KEY is not set. This workflow signs with the test key only." >&2
+            exit 1
+          fi
+          node -e '
+            const pub = JSON.parse(require("fs").readFileSync("src-tauri/tauri.self-update.test.conf.json", "utf8")).plugins.updater.pubkey;
+            const id = Buffer.from(pub, "base64").toString("utf8").split("minisign public key: ")[1].split("\n")[0].trim();
+            if (id === "FB7517E14B8B586C") { console.error("The test config carries the production updater key. Refusing."); process.exit(1); }
+            if (id !== "C424E79921E0CF92") { console.error("The test config carries an unknown key (" + id + "), not the test key C424E79921E0CF92. Refusing."); process.exit(1); }
+            console.log("Test key " + id);
+          '
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Lay out the Mirror host runtime for win-x64
+        run: node scripts/mirror_host_pin.mjs materialize
+
+      - name: Build the installed app, trusting the test key (NSIS)
+        shell: bash
+        run: |
+          npm run tauri -- build --bundles nsis --config src-tauri/tauri.self-update.test.conf.json --config src-tauri/tauri.update-probe-a.conf.json
+          mkdir -p probe
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe probe/
+          ls -l probe
+
+      - name: Build the update, as another product (NSIS)
+        shell: bash
+        run: |
+          rm -rf src-tauri/target/release/bundle/nsis
+          npm run tauri -- build --bundles nsis --config src-tauri/tauri.self-update.test.conf.json --config src-tauri/tauri.update-probe-b.conf.json
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe probe/
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe.sig probe/
+          ls -l probe
+
+      - name: Write the manifest for the update
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            const exe = fs.readdirSync("probe").find((name) => name.startsWith("Mirror Desktop Probe_") && name.endsWith("-setup.exe"));
+            if (!exe) { console.error("The update installer is not in probe/."); process.exit(1); }
+            const signature = fs.readFileSync("probe/" + exe + ".sig", "utf8").trim();
+            const manifest = {
+              version: "0.4.0-probe.1",
+              notes: "CR445 update probe: another product, signed with the test key.",
+              pub_date: new Date().toISOString(),
+              platforms: {
+                "windows-x86_64": { signature, url: "http://updates-probe.test:8765/" + encodeURIComponent(exe) },
+              },
+            };
+            fs.writeFileSync("probe/latest.json", JSON.stringify(manifest, null, 2) + "\n");
+            console.log(JSON.stringify({ ...manifest, platforms: { "windows-x86_64": { url: manifest.platforms["windows-x86_64"].url } } }, null, 2));
+          '
+
+      - name: Keep the files for a few days
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nautilus-update-probe
+          path: probe/*
+          if-no-files-found: error
+          retention-days: 3

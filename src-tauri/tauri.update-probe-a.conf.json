@@ -1,0 +1,8 @@
+{
+  "plugins": {
+    "updater": {
+      "endpoints": ["http://updates-probe.test:8765/latest.json"],
+      "dangerousInsecureTransportProtocol": true
+    }
+  }
+}
