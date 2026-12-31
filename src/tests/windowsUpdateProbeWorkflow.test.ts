@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const read = (path: string): string => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const workflow = read(".github/workflows/windows-update-probe.yml");
 const windows = read(".github/workflows/windows.yml");
-const probeA = JSON.parse(read("src-tauri/tauri.update-probe-a.conf.json"));
+const probe = JSON.parse(read("src-tauri/tauri.update-probe.conf.json"));
 const probeB = JSON.parse(read("src-tauri/tauri.update-probe-b.conf.json"));
 const testConfig = JSON.parse(read("src-tauri/tauri.self-update.test.conf.json"));
 const productionConfig = read("src-tauri/tauri.nautilus-update.conf.json");
@@ -36,9 +36,10 @@ describe("the Windows update probe", () => {
   it("signs only with the test key, and refuses the production one before building", () => {
     expect(workflow).toContain("RS047_TEST_UPDATER_KEY");
     expect(workflow).not.toContain("TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI");
+    expect(workflow).toContain("rm -f \"$RUNNER_TEMP/rs047-test-updater.key\"");
     expect(workflow).toContain(TEST_KEY_ID);
     expect(workflow).toContain(PRODUCTION_KEY_ID);
-    expect(workflow.indexOf(PRODUCTION_KEY_ID)).toBeLessThan(workflow.indexOf("tauri -- build"));
+    expect(workflow.indexOf(PRODUCTION_KEY_ID)).toBeLessThan(workflow.indexOf("mirror_desktop_channel.mjs build-user"));
     expect(keyId(testConfig.plugins.updater.pubkey)).toBe(TEST_KEY_ID);
     expect(productionConfig).not.toContain(testConfig.plugins.updater.pubkey);
   });
@@ -49,9 +50,9 @@ describe("the Windows update probe", () => {
   });
 
   it("builds an installed app that trusts the test key and polls an address only the VM knows", () => {
-    expect(keyId(probeA.plugins.updater.pubkey ?? testConfig.plugins.updater.pubkey)).toBe(TEST_KEY_ID);
-    expect(probeA.plugins.updater.endpoints).toEqual(["http://updates-probe.test:8765/latest.json"]);
-    expect(probeA.plugins.updater.dangerousInsecureTransportProtocol).toBe(true);
+    expect(keyId(probe.plugins.updater.pubkey ?? testConfig.plugins.updater.pubkey)).toBe(TEST_KEY_ID);
+    expect(probe.plugins.updater.endpoints).toEqual(["http://updates-probe.test:8765/latest.json"]);
+    expect(probe.plugins.updater.dangerousInsecureTransportProtocol).toBe(true);
   });
 
   it("builds the update as another product: its own name, identifier and binary, and a higher version", () => {
@@ -60,7 +61,18 @@ describe("the Windows update probe", () => {
     expect(probeB.mainBinaryName).toBe("mirror-desktop-probe");
     expect(probeB.version).toBe("0.4.0-probe.1");
     expect(probeB.identifier).not.toBe("ai.mirrormind.nautilus");
-    expect(probeB.plugins?.updater?.dangerousInsecureTransportProtocol).toBeUndefined();
+  });
+
+  it("builds both installers through the channel script that bundles the Mirror host, with the test configs after the channel's own", () => {
+    const builds = workflow.match(/node scripts\/mirror_desktop_channel\.mjs build-user .*/g) ?? [];
+    expect(builds).toHaveLength(2);
+    for (const line of builds) {
+      expect(line.indexOf("tauri.self-update.test.conf.json")).toBeGreaterThan(-1);
+      expect(line.indexOf("tauri.update-probe.conf.json")).toBeGreaterThan(line.indexOf("tauri.self-update.test.conf.json"));
+    }
+    expect(builds[1]).toContain("tauri.update-probe-b.conf.json");
+    expect(workflow).not.toContain("npm run tauri -- build");
+    expect(workflow).toContain("node scripts/mirror_host_pin.mjs materialize");
   });
 
   it("allows no insecure transport anywhere the real channel is built", () => {

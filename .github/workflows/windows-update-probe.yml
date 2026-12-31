@@ -30,15 +30,14 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 90
     env:
-      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.RS047_TEST_UPDATER_KEY }}
-      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+      RS047_TEST_UPDATER_KEY: ${{ secrets.RS047_TEST_UPDATER_KEY }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Refuse anything but the test key
         shell: bash
         run: |
-          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+          if [ -z "$RS047_TEST_UPDATER_KEY" ]; then
             echo "The secret RS047_TEST_UPDATER_KEY is not set. This workflow signs with the test key only." >&2
             exit 1
           fi
@@ -69,10 +68,20 @@ jobs:
       - name: Lay out the Mirror host runtime for win-x64
         run: node scripts/mirror_host_pin.mjs materialize
 
+      # The builds go through the channel script, as the release does, so that the pinned Mirror host
+      # runtime is bundled (an installer without it is a shell that cannot run a turn). The channel's
+      # own config is read first and the test configs after it, so the test key and the probe address
+      # win over the production key and endpoint. The script reads its signing key from a file.
+      - name: Put the test key in a file for the channel script
+        shell: bash
+        run: |
+          printf '%s' "$RS047_TEST_UPDATER_KEY" > "$RUNNER_TEMP/rs047-test-updater.key"
+          echo "MIRROR_DESKTOP_UPDATER_SIGNING_KEY=$RUNNER_TEMP/rs047-test-updater.key" >> "$GITHUB_ENV"
+
       - name: Build the installed app, trusting the test key (NSIS)
         shell: bash
         run: |
-          npm run tauri -- build --bundles nsis --config src-tauri/tauri.self-update.test.conf.json --config src-tauri/tauri.update-probe-a.conf.json
+          node scripts/mirror_desktop_channel.mjs build-user --bundles nsis --config src-tauri/tauri.self-update.test.conf.json --config src-tauri/tauri.update-probe.conf.json
           mkdir -p probe
           cp src-tauri/target/release/bundle/nsis/*-setup.exe probe/
           ls -l probe
@@ -81,7 +90,7 @@ jobs:
         shell: bash
         run: |
           rm -rf src-tauri/target/release/bundle/nsis
-          npm run tauri -- build --bundles nsis --config src-tauri/tauri.self-update.test.conf.json --config src-tauri/tauri.update-probe-b.conf.json
+          node scripts/mirror_desktop_channel.mjs build-user --bundles nsis --config src-tauri/tauri.self-update.test.conf.json --config src-tauri/tauri.update-probe.conf.json --config src-tauri/tauri.update-probe-b.conf.json
           cp src-tauri/target/release/bundle/nsis/*-setup.exe probe/
           cp src-tauri/target/release/bundle/nsis/*-setup.exe.sig probe/
           ls -l probe
@@ -105,6 +114,11 @@ jobs:
             fs.writeFileSync("probe/latest.json", JSON.stringify(manifest, null, 2) + "\n");
             console.log(JSON.stringify({ ...manifest, platforms: { "windows-x86_64": { url: manifest.platforms["windows-x86_64"].url } } }, null, 2));
           '
+
+      - name: Remove the key file
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/rs047-test-updater.key"
 
       - name: Keep the files for a few days
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
