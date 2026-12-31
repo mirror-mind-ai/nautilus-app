@@ -2,7 +2,7 @@
 
 # CV-021.DS-001 - Study the Engine From Outside
 
-**Status:** ⬜ Next
+**Status:** 🔄 In progress since 2026-12-31. Questions 1, 2, 4, 5 and 6 are answered in the [study note](study-note.md); question 3 waits for the Navigator's run of the hidden-window protocol in the same note.
 
 ## Outcome
 
