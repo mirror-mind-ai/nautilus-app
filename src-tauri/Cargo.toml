@@ -43,7 +43,9 @@ security-framework = { version = "3.7", default-features = false }
 # The taskbar icon: tao sets a window's small icon only, and Windows shows the big one in the
 # taskbar and Alt-Tab; already in the tree through tauri.
 # The clipboard's file list, for a file copied in Explorer and pasted into the Composer: the same crate, three more of its modules.
-windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging", "Win32_System_LibraryLoader", "Win32_Foundation", "Win32_System_DataExchange", "Win32_System_Memory"] }
+# Starting the app again with only Microsoft-signed DLLs allowed in its process, when its main window could not be created:
+# process creation, its security attributes' type, the command line this process was given and the error mode the new one inherits.
+windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging", "Win32_System_LibraryLoader", "Win32_Foundation", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Threading", "Win32_Security", "Win32_System_Environment", "Win32_System_Diagnostics_Debug"] }
 
 [features]
 default = ["custom-protocol"]
