@@ -57,7 +57,7 @@ Attachments, steering, creating, renaming or deleting a Journey or persona, sett
 | [CV-021.DS-001](ds-001-study-the-engine-from-outside/index.md) | Study the Engine From Outside | A throwaway note answers the six questions, with evidence, and recommends how writes reach the window | ✅ Done |
 | [CV-021.DS-002](ds-002-the-subject-list/index.md) | The Subject List | On the development channel, with a test home, the phone opens the client and sees the Journeys and personas, with running ones marked | ✅ Done |
 | [CV-021.DS-003](ds-003-pairing-and-read-only-devices/index.md) | Pairing and Read-Only Devices | A switch, a one-time code, a token, a device list with revocation, host and origin checks | ✅ Done |
-| [CV-021.DS-004](ds-004-read-a-conversation/index.md) | Read a Conversation | The phone shows a subject's Conversation with the same messages and order as the window, paginated | ⬜ |
+| [CV-021.DS-004](ds-004-read-a-conversation/index.md) | Read a Conversation | The phone shows a subject's Conversation with the same messages and order as the window, opened at its end and loading older pages | 🔄 Opened |
 | [CV-021.DS-005](ds-005-send-a-turn/index.md) | Send a Turn | A write device sends a message; the turn runs and settles in the window; a repeated id produces one turn; a busy subject keeps the text | ⬜ |
 | [CV-021.DS-006](ds-006-follow-the-turn/index.md) | Follow the Turn | The text appears while the turn runs, and a dropped connection resumes without duplicating text | ⬜ |
 | [CV-021.DS-007](ds-007-cancel-the-turn/index.md) | Cancel the Turn | A confirmed cancel goes through the same path as the window's cancel and records the interrupted state | ⬜ |
@@ -66,7 +66,7 @@ Attachments, steering, creating, renaming or deleting a Journey or persona, sett
 
 | Risk | Since | What would settle it |
 |------|-------|----------------------|
-| A turn that runs more than five minutes with the window hidden may be suspended by macOS. The study measured only five minutes (hidden, minimized and screen off all settled the turn within about 40 seconds of the Pi answer). | 2026-12-31 (DS-001) | One turn of 15 to 20 minutes with the window hidden and the Mac kept awake, read with `ds-001-study-the-engine-from-outside/probe/hidden-window-probe.mjs`. If it fails, test `backgroundThrottling: "disabled"` (macOS 14 or later) and decide with the Navigator before DS-005. Until then the Pocket is macOS-only, which the Navigator has not yet decided. |
+| A turn that runs more than five minutes with the window hidden may be suspended by macOS. The study measured only five minutes (hidden, minimized and screen off all settled the turn within about 40 seconds of the Pi answer). | 2026-12-31 (DS-001) | One turn of 15 to 20 minutes with the window hidden and the Mac kept awake, read with `ds-001-study-the-engine-from-outside/probe/hidden-window-probe.mjs`. Not to be measured (the Navigator, 2026-12-31): DS-005 and DS-006 defend instead, with an honest state on the phone, the message recorded before it is relayed and `backgroundThrottling` as the lever. The Pocket is macOS-only in its first version. |
 
 ## Done Condition
 
