@@ -2,7 +2,7 @@
 
 # CR442: The Main Window That Was Not Born
 
-**Status:** in progress, 2026-12-31. Integrated on branch `cr442-window-not-born`; not validated on a Windows machine by the Navigator, not merged, not released
+**Status:** done, 2026-12-31. Warsaw confirmed by the author on a Windows machine (2026-12-31), closed on the Navigator's word; merged into `main` as `bcf1c477`, not released
 **Difficulty (estimated):** medium: Windows process creation and a security policy, which this Mac cannot compile or run
 **Driver:** Navigator
 **Delivery:** branch `cr442-window-not-born` (worktree `~/.cache/nautilus-cr442`), made of pull requests #59, #60 and #56 of @rodrigoimmaginario, `1db28fb1`, `acc0daa5` and `18f1baa1`; not merged, not released
@@ -35,4 +35,4 @@ Suite on the merged branch: 578 files and 5080 tests; build; `cargo test` 887 pa
 - No second machine with Warsaw: the evidence is one machine and one Warsaw version (2.55.1.2).
 - Not tried: whether wry 0.56.1's change to a failed `MoveFocus` (tauri-apps/wry#1799) alone would open the window.
 - A Windows where the policy cannot be asked for; macOS and Linux (same code, run only on Windows).
-- The Navigator's validation, the merge, a release.
+- A release: prepared as alpha.50, published only on the Navigator's word.
