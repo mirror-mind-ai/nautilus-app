@@ -2,7 +2,7 @@
 
 # CV-021.DS-001 - Study the Engine From Outside
 
-**Status:** 🔄 In progress since 2026-12-31. Questions 1, 2, 4, 5 and 6 are answered in the [study note](study-note.md); question 3 waits for the Navigator's run of the hidden-window protocol in the same note.
+**Status:** ✅ Done 2026-12-31, the Navigator's word ("Feche o Estudo com a recomendação da nota"). The six questions are answered in the [study note](study-note.md); the recommendation is to relay writes to the window through an admission that takes the subject. Question 3 was measured for windows hidden up to five minutes (hidden, minimized, screen off), and a longer hidden turn stays an open risk of the CV.
 
 ## Outcome
 

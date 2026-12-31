@@ -27,7 +27,7 @@ Na API, `{kind}/{id}` vira a chave: `journey/<id>` vira `<id>` e `persona/<id>` 
 
 ## 3. A janela continua conduzindo o turno quando está escondida, minimizada, atrás de outras janelas ou com a tela apagada?
 
-**Ainda sem resposta medida, e o risco é real.** O que se sabe:
+**Medida em 2026-12-31: não suspende em 5 minutos** (ver "Resultados da pergunta 3", no fim). O risco que motivou a pergunta era real, e o que se sabia antes da medição:
 
 - O fechamento do turno roda no JavaScript da janela (journal, projeção, entrega ao Mirror).
 - A documentação do `wry` 0.55.1 (`src/lib.rs`, perto da linha 1403), a webview que o Tauri usa, diz que, por padrão, uma webview minimizada ou escondida tem os timers estrangulados e pode ser suspensa depois de uns 5 minutos, até voltar a ficar visível.
@@ -74,7 +74,7 @@ O Rust resolve tudo a partir da chave do assunto, então o caminho da sessão nu
 - A metade de trás de `startPacket` já é independente do assunto selecionado. O trabalho novo se limita à metade da frente, e para o celular ela é menor.
 - O turno enviado do celular aparece ao vivo na janela, que é quem o conduz.
 
-Essa recomendação **depende da pergunta 3**. Se a janela suspensa parar o fechamento e `backgroundThrottling` não resolver, nenhuma forma de "repassar à janela" serve, e a escolha volta ao Navigator com a extração como única saída.
+Essa recomendação dependia da pergunta 3, que saiu favorável para turnos de até 5 minutos com a janela escondida. **O Navigator fechou o Estudo com esta recomendação em 2026-12-31.** O que resta de risco, o turno com mais de 5 minutos escondido, está registrado como risco aberto no CV-021.
 
 Para uma prova rápida na DS-005, trocar a seleção da janela e enviar pode servir como passo descartável, mas não deve ser a forma final, porque mexe no que a pessoa vê no computador.
 
