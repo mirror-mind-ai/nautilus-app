@@ -146,8 +146,10 @@ Nothing has been sent. Each row is filled when the output comes back, with its d
 
 | Probe | Sent | What it showed | What it changes in CR444 |
 |-------|------|----------------|--------------------------|
-| Q0 the machine | not yet | | |
-| Q1 side by side | not yet | | |
+| Q0 the machine | yes, 2026-12-31, VM original, alpha.33 installed, nothing changed | Windows 10.0.26300.0, a development build and not a release most people run. WebView2 159.0.4402.55. Smart App Control value 2 (read as evaluation; to confirm). Published app reads 0.4.0-a33. `Get-MpComputerStatus` returned nothing, but `WinDefend` and `wscsvc` run | Q7 depends on the Smart App Control mode, and the Journey's own note says it can be turned back on in an updated Windows 11, so the mode is read on the day of each probe. The build is not a typical one, so this VM is not proof for every person |
+| Q0 Defender, part 2 | yes, 2026-12-31 | `WinDefend` and `wscsvc` Running | Defender is present and running; the empty `Get-MpComputerStatus` is not a Defender absence |
+| Q1 part 1, the state before any install | yes, 2026-12-31 | Uninstall keys under HKCU: `Nautilus for Mirror` 0.4.0-alpha.33 and `Nautilus for Mirror Dev` 0.4.0-alpha.41, each with its own install folder under `%LOCALAPPDATA%\Nautilus for Mirror` and `%LOCALAPPDATA%\Nautilus for Mirror Dev`. Two Start menu shortcuts. Four data folders: `ai.mirrormind.nautilus` and `.dev` in both Roaming and Local. There is no `%LOCALAPPDATA%\Programs` folder: this installer puts the app directly under `%LOCALAPPDATA%` | Q1 is largely answered by what is already here: the published product and a second product (the Dev) coexist with their own keys, folders, shortcuts and data. What is still open is whether a given installer wrote each of these or was left by an older one, which the listing cannot say |
+| Q1 part 2, the Dev installer over the Dev | not yet | | |
 | Q2 the hook | not yet | | |
 | Q3 state and sign-ins | not yet | | |
 | Q4 paths in the state | not yet | | |
@@ -155,6 +157,8 @@ Nothing has been sent. Each row is filled when the output comes back, with its d
 | Q6 the updater across a name | not yet | | |
 | Q7 the system's warning | not yet | | |
 | M1 the Intel Macs | not yet | | |
+
+The Dev installer used in Q1 and Q2 is `Nautilus for Mirror Dev_0.4.0-alpha.50_x64-setup.exe`, the CI artifact `nautilus-dev-windows-x64-setup` of run 52974428295, with SHA-256 `c22fa6e9cb01a96f03159f2dba3eb8fb445bb12ee360e6c953f4334180f8c55f`. It is a Dev over a Dev (alpha.41 to alpha.50), not a new product, so it tests an update of the Dev and not the name question. The name question is answered for the published product and the Dev by Q1 part 1.
 
 ## Done Condition
 
