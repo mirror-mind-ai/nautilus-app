@@ -2,7 +2,7 @@
 
 # CV-021 - Mirror Pocket
 
-**Status:** 🟡 Captured 2026-12-31 from the exploration [Mirror Pocket handoff](../../explorations/mirror-pocket-acesso-remoto-ao-nautilus-local-por-uma-tela-de-toque/index.md), confirmed and promoted by the Navigator the same day. DS-001 (the study) and DS-002 (the subject list) are done; DS-002 was validated on the phone. DS-003 (pairing and security) is in progress: its first slice, the guard inside the Door, is built.
+**Status:** 🟡 Captured 2026-12-31 from the exploration [Mirror Pocket handoff](../../explorations/mirror-pocket-acesso-remoto-ao-nautilus-local-por-uma-tela-de-toque/index.md), confirmed and promoted by the Navigator the same day. DS-001 (the study) and DS-002 (the subject list) are done; DS-002 was validated on the phone. DS-003 (pairing and read-only devices) is done: the guard, the app's side and the phone's side were validated by the Navigator, and the release and platform decisions are recorded.
 
 ## Outcome
 
@@ -56,7 +56,7 @@ Attachments, steering, creating, renaming or deleting a Journey or persona, sett
 |------|-------|---------|--------|
 | [CV-021.DS-001](ds-001-study-the-engine-from-outside/index.md) | Study the Engine From Outside | A throwaway note answers the six questions, with evidence, and recommends how writes reach the window | ✅ Done |
 | [CV-021.DS-002](ds-002-the-subject-list/index.md) | The Subject List | On the development channel, with a test home, the phone opens the client and sees the Journeys and personas, with running ones marked | ✅ Done |
-| [CV-021.DS-003](ds-003-pairing-and-read-only-devices/index.md) | Pairing and Read-Only Devices | A switch, a one-time code, a token, a device list with revocation, host and origin checks | 🔄 In progress |
+| [CV-021.DS-003](ds-003-pairing-and-read-only-devices/index.md) | Pairing and Read-Only Devices | A switch, a one-time code, a token, a device list with revocation, host and origin checks | ✅ Done |
 | [CV-021.DS-004](ds-004-read-a-conversation/index.md) | Read a Conversation | The phone shows a subject's Conversation with the same messages and order as the window, paginated | ⬜ |
 | [CV-021.DS-005](ds-005-send-a-turn/index.md) | Send a Turn | A write device sends a message; the turn runs and settles in the window; a repeated id produces one turn; a busy subject keeps the text | ⬜ |
 | [CV-021.DS-006](ds-006-follow-the-turn/index.md) | Follow the Turn | The text appears while the turn runs, and a dropped connection resumes without duplicating text | ⬜ |

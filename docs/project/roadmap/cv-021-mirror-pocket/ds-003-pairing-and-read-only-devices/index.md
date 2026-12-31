@@ -2,7 +2,7 @@
 
 # CV-021.DS-003 - Pairing and Read-Only Devices
 
-**Status:** 🔄 In progress since 2026-12-31, the Navigator's word ("Comece a DS-003 do CV-021"), in slices in `cv-021-mirror-pocket`. Slices 1 (the guard inside the Door), 2 (the app's side, validated) and 3 (the phone's side) are built; slice 3 waits for the Navigator's validation on the phone.
+**Status:** ✅ Done 2026-12-31, the Navigator's word. Slice 1 (the guard inside the Door) is built; slices 2 (the app's side) and 3 (the phone's side) were validated by the Navigator, the second in the app and a terminal, the third on a phone through the private network. The release and platform decisions are recorded below. Not released and not on `main`: it merges with the capability's next coherent unit.
 
 ## Outcome
 
