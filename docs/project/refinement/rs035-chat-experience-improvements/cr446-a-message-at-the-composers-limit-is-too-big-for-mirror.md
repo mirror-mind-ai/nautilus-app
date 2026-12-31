@@ -2,8 +2,8 @@
 
 # CR446: A Message at the Composer's Limit Is Too Big for Mirror, and Retry Cannot Mend It
 
-**Status:** captured 2026-12-31. Not started
-**Difficulty (estimated):** small to medium: counting the limit in the unit Mirror counts is cheap; deciding what the person is offered for a turn that already failed is the open part
+**Status:** captured 2026-12-31, decided by the Navigator the same day. Not started; the Navigator will say when to build it
+**Difficulty (estimated):** medium: counting the limit in the unit Mirror counts is cheap and touches the composer, the draft, the queue and the paste path; marking a turn as deliberately left out of Mirror's copy is new state
 **Driver:** Navigator
 **Delivery:** none yet
 **Manual:** none yet, because nothing changes in the app by this capture. If the build changes what the composer allows or says, the page of `docs/manual/` that names the message limit changes in the same commit, English first, then its Portuguese pair
@@ -25,18 +25,21 @@ All of it from the app's own records of the bound home, read only.
 
 A first reading of this evidence, made the same day, blamed the context the app delivers at the start of a turn for filling the message. The queued item shows otherwise: the message begins with the paste and is cut at the composer's limit. That reading is withdrawn.
 
-## Direction (a proposal, not decided)
+## Decisions Of The Navigator (2026-12-31)
 
-1. **Count the composer's limit in bytes.** The composer, the draft, the queue and the paste path measure UTF-8 bytes, so what the window accepts is what Mirror accepts. The Rust constant follows. This closes the cause for every later message; it does not mend the one that already failed.
-2. **Say the cause.** Give `mirror_append_limit_exceeded` its sentence in `mirrorAppendRejection.ts`, and a test that every terminal reason has one, so no code reaches the person bare.
-3. **Offer what can work for a terminal rejection.** Retry is the first button only for a transient failure. For a terminal one the panel leads with what changes the outcome. The open question is what that is for a turn whose user message is too long: leave the turn out of Mirror's copy and mark it so, shorten the stored message and keep the local one whole, or split it across several appended messages (Mirror takes up to 20). Each keeps a different promise (CR087 projects the visible request exactly), and the choice is the Navigator's.
+- **The Conversation that already failed:** its turn is left out of Mirror's copy, and the app marks that it was. The local Conversation keeps the turn whole. This is the first of the three ways the capture offered (leave it out, store a shortened message, split it); the other two are not taken.
+- **From now on:** the composer counts its limit in UTF-8 bytes, so what the window accepts is what Mirror accepts.
 
-## Open Questions For The Navigator
+## What The Build Still Has To Settle
 
-- Which of the three ways of treating a turn already refused: leave it out of Mirror's copy, store a shortened message, or split it?
-- Should the panel disappear once the person has chosen, with the turn kept in the local Conversation as it is?
-- Is the second operation ("1 exact Mirror settlement operation also needs attention") to be read in this CR or in its own?
+These follow from the decisions and are the builder's to propose, with the Navigator's word on any that changes what a person sees.
+
+- **The measure.** The composer, the draft, the queue and the paste path all measure bytes, and the Rust constant follows. A paste is cut on a character boundary, never inside a character. What the composer says when a message is cut is to be written, in English and Portuguese.
+- **The mark.** A durable record in the app's own state that this turn's Mirror copy was deliberately left out, so the app does not queue it again and a reader of the records can tell a deliberate omission from a failure. The home already keeps `mirror-append-recovery-skips.jsonl`; whether it is the right place was not read.
+- **The sentence.** `mirror_append_limit_exceeded` gets its explanation in `src/domain/mirrorAppendRejection.ts`, with a test that every terminal reason has one, so no code reaches the person bare.
+- **The panel.** Once the turn is marked, whether **Repair Mirror synchronization** leaves the Conversation, and whether Retry still leads for a terminal rejection, are open. The capture reads that the panel should not offer Retry first for a rejection the app already knows repetition cannot change.
+- **The second operation.** "1 exact Mirror settlement operation also needs attention" and the reason `mirror_append_pi_backed_journal_authority_missing` were not investigated. Whether they are read here or in a CR of their own is open.
 
 ## Tests
 
-Test first. A message of exactly 51,200 bytes is accepted and one of 51,201 is not, in ASCII and with two-byte and four-byte characters; the composer's `maxLength` no longer decides the limit; a paste is cut on a character boundary, never inside one; every entry of `TERMINAL_CONTRACT_REASONS` has an explanation; the panel does not lead with Retry for a terminal rejection. The Rust constant and the domain constant are checked to agree.
+Test first. The failed turn is marked and not queued again, and its local text is untouched. A message of exactly 51,200 bytes is accepted and one of 51,201 is not, in ASCII and with two-byte and four-byte characters; the composer's `maxLength` no longer decides the limit; a paste is cut on a character boundary, never inside one; every entry of `TERMINAL_CONTRACT_REASONS` has an explanation; the panel does not lead with Retry for a terminal rejection. The Rust constant and the domain constant are checked to agree.
