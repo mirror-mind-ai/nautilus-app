@@ -1,0 +1,24 @@
+# Acordos de trabalho
+
+Como trabalhamos nesta Journey. Cada acordo tem a sua data e o seu motivo.
+
+## O fim do turno sugere o modelo do próximo turno (2026-12-31)
+
+Todo turno que termina com uma sugestão de próxima mensagem diz também, logo antes do bloco da mensagem, qual faixa de modelo convém para rodá-la e por quê, numa linha. As faixas são três, definidas pelo Navigator:
+
+- **Simples, de baixo custo:** turno simples, com ajustes de documentação, execução de comandos diretos ou respostas diretas a perguntas pouco interpretativas. Um erro ou uma resposta fraca tem pouca repercussão.
+- **Médio, de custo baixo mas presente:** a resposta precisa ter qualidade; o modelo terá de tomar decisões, interpretar o contexto e a situação e executar com boa precisão o que foi pedido.
+- **Premium, de custo alto:** precisa-se da melhor resposta possível dentro do contexto geral do que se tenta alcançar; um código, um plano, um processamento ou uma idealização com impacto permanente ou durável no projeto como um todo.
+
+Cada faixa aponta para uma Model Intent do app:
+
+| Faixa | Model Intent | Modelo principal |
+|-------|--------------|------------------|
+| Simples | Rotina Simples | `claude-haiku-5-5`, pensamento baixo |
+| Médio | Rotina Confiável | `claude-sonnet-5-5`, pensamento médio |
+| Premium, para código ou execução durável | Execução Sólida | `claude-opus-5-5`, pensamento alto |
+| Premium, para ideia, plano ou estratégia | Concepção Profunda | `claude-fable-5`, pensamento máximo |
+
+A divisão do Premium em duas intents é uma proposta do agente: o Navigator definiu três faixas e o app tem quatro intents. Se uma intent mudar de nome ou de modelo no app, a tabela muda junto.
+
+Motivo: o Navigator escolhe a intent a cada envio e quer gastar o modelo caro só onde ele faz diferença.
