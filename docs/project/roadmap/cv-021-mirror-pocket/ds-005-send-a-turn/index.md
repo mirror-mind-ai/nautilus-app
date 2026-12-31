@@ -2,27 +2,82 @@
 
 # CV-021.DS-005 - Send a Turn
 
-**Status:** ⬜ Not started. Starts after the previous story is validated by the Navigator. Carries the decision on long turns below.
+**Status:** 🔄 Opened 2026-12-31, after DS-004 was closed. The design below was accepted by the Navigator the same day, with choices a to e ("Aceito o desenho e as escolhas a, b, c, d, e. Registre na DS-005 e implemente em TDD"). Built in three slices.
 
 ## Outcome
 
-`POST /pocket/api/v1/subjects/{kind}/{id}/messages` with `{ clientMessageId, text }`. Answers `202 { runId }`. If the subject has a running turn, `409 { error: "busy" }` and nothing is sent; the phone keeps the typed text. If the device is read-only, `403 { error: "read_only" }`. The same `clientMessageId` twice gives one turn and the same answer. The write is relayed to the window and runs through the same path as sending in the window (`submitComposerMessage` in `App.tsx`), so settlement happens as it does today; the window returns the result to the server. Whether this relay is the right shape depends on DS-001's recommendation, which this story records before it starts.
+A phone with write permission sends a message to a subject. The computer keeps it before anything else, the window runs it as a turn of that subject's own Conversation through the same path as sending in the window, and the phone follows it as **sent**, **waiting for the computer's window**, **running** and **settled**, or **refused** with the reason, keeping the text.
+
+## What the reading showed (2026-12-31)
+
+- **No `clientMessageId` exists in the code.** The turn journal (`src-tauri/src/turn_journal.rs`) is keyed by the `runId`, which the window creates (`startAgentRun`), and its record is born in `admit_turn`, inside `start_pi_invocation`, after the process registry has reserved the workspace, all under the command guard. Before that a message lives only in the composer. So the Pocket's message needs a record of its own, before the journal.
+- **A `202 { runId }` cannot be answered.** While the window is stopped no `runId` exists. The Door answers an id of its own.
+- **The front half of `startPacket` reads the selected subject throughout** (`selectedJourney`, `journeyThreadState`, `conversationRef`, `draftRef`, attachments, the persona chosen by button, the effective profile). Two footholds: the compaction queue already sends a text that did not come from the composer (`queued`), and `resolveAgentProfile(agentSettings, workspace)` is pure and resolves any workspace's model.
+
+## Decisions (the Navigator, 2026-12-31)
+
+- **a.** The `202` answers `{ messageId, state: "sent" }`, the Door's id, not a `runId`; the `runId` appears in the message's state once the window takes it.
+- **b.** The text leaves the computer's record when the message is taken (from then on it is in the Pi session) and when it is refused (the phone keeps it). The disk holds the text of a pending message only.
+- **c.** A subject is **busy** when a turn runs in it, a Journey's child conversation included (what the list already shows as running), or when a message of the Pocket is pending for it.
+- **d.** A message pending for **20 seconds** is shown as **waiting for the computer's window**.
+- **e.** No attachments, no intent choice and no persona called by `@` in this version: the conversation's own model, the persona of a persona's subject, and in a Journey the Mirror chooses.
 
 ## Decision on long turns (the Navigator, 2026-12-31)
 
 The study measured turns of five minutes with the window hidden, minimized and the screen off, and they settled. Whether a longer turn is suspended is not measured and will not be: the exact minute matters less than the fact that macOS can change the rule, so the Pocket assumes the window may stop and defends against it.
 
-- **The message is recorded before it is relayed.** The Door writes the message, with its `clientMessageId`, to a durable record on the computer before handing it to the window. A window that is suspended, closed or slow finds it when it runs again; nothing waits only in the phone or only in the window's memory. The same id still gives one turn.
-- **The phone says only what is known.** After the `202` the state is **sent** until the window reports the turn started, then **running**, then **settled**. If the window has not reported for longer than a stated delay (to be set when built), the phone says **waiting for the computer's window** and keeps the text. It never shows a stalled turn as running.
-- **`backgroundThrottling` is the lever, not part of this story.** If a stall is ever seen in use, the correction is to disable background throttling for the window (macOS 14 or later), decided with the Navigator at that time. It is not turned on now.
+- **The message is recorded before it is relayed.** A window that is suspended, closed or slow finds it when it runs again; nothing waits only in the phone or only in the window's memory. The same id still gives one turn.
+- **The phone says only what is known.** It never shows a stalled turn as running.
+- **`backgroundThrottling` is the lever, not part of this story.** If a stall is ever seen in use, the correction is to disable background throttling for the window (macOS 14 or later), decided with the Navigator at that time.
+
+## Design
+
+### The route
+
+`POST /pocket/api/v1/subjects/{kind}/{id}/messages` with `{ clientMessageId, text }`, checked in this order:
+
+1. Token, `Host`/`Origin` and write permission, as every write (`403 read_only`).
+2. The subject key by the table of `conversation_subject.rs`; a subject the list does not have is `404 unknown_subject`.
+3. The body: text not empty once trimmed and at most 51,200 characters (the composer's ceiling); `clientMessageId` of 8 to 64 characters of `[A-Za-z0-9_-]`; otherwise `400 bad_request`.
+4. **Idempotency** by (device, `clientMessageId`): the same text answers the same `202` again; another text is `409 client_message_conflict`. The text is compared by its SHA-256, which stays after the text is dropped.
+5. **Busy** (decision c): `409 busy`, nothing kept.
+6. The record is written (beside, then moved over; owner only), the window is told, and the Door answers `202 { messageId, state: "sent" }`.
+
+`GET /pocket/api/v1/subjects/{kind}/{id}/messages/{messageId}` answers `{ state, runId?, reason? }`, only to the device that sent it:
+
+| The record | The turn journal | The phone |
+| --- | --- | --- |
+| pending, under 20 s | | `sent` |
+| pending, 20 s or more | | `waiting` |
+| taken | `admitted` or `running` | `running` |
+| taken | any later phase, or no record any more | `settled`, and the phone reads the Conversation again |
+| refused | | `refused`, with the reason |
+
+No road reaches `running` without a live journal record.
+
+### The record
+
+`homes/<homeId>/pocket-inbox.v1.json`, in the app's data folder, per home as the devices, never in the Mirror home. A message: `messageId`, `deviceId`, `clientMessageId`, `subjectKey`, `textSha256`, `text` while pending, `receivedAt`, `state` (`pending`, `taken`, `refused`), and `runId` or `reason` when it has one. Every change reads the file, changes it and writes it under one lock of the process, so the Door and the window never write over each other. Pending messages are never pruned (at most one per subject, by decision c); resolved ones are kept for a bounded count, so a repeated send is still answered.
+
+**Taken exactly once.** `start_pi_invocation` takes an optional `pocket_message_id`. Inside the reservation, under the command guard, it checks the message is pending for that subject, admits the journal, and marks it taken with the `runId`. A reloaded window or two triggers at once cannot make two turns: the second finds the message taken. A failure between the journal's admission and the mark refuses the start, and the `admitted` record that never ran is left to the existing recovery of inactive turns.
+
+### How the window finds and admits it
+
+A Tauri event, `nautilus-pocket-message`, is the quick word; reading the pending messages is the recovery, when the window opens, when it becomes visible again and when a turn of that subject ends, since a suspended webview may lose an event.
+
+The admission that receives the subject (DS-001's recommendation) is the front half of `startPacket` made a function with an explicit context: the subject's thread, generation, metadata and transcript read by the functions `restoreConversation` uses, the main workspace's profile by `resolveAgentProfile`, the persona of the subject (decision e). The back half of `startPacket` already keys everything on its owner; the one change is that a text that did not reach the agent goes back to the record, refused with the reason, not to the composer. A passing reason (the window still loading) does not refuse: the message stays pending for the next trigger. **The window's selection does not change**; a person looking at that subject sees the turn live.
+
+## Slices
+
+1. **Rust:** the record, the POST route, the state read, the taking inside `start_pi_invocation`, and the window's commands to list and refuse.
+2. **The window:** the admission extracted, covered first by tests of today's path, plus the event and the recovery read.
+3. **The phone:** the composer and the states; then validation with a settlement check against the test home.
 
 ## Acceptance
 
-
 - A message sent while the window is not answering is still found and run when the window answers, once, and the phone showed **sent** or **waiting for the computer's window** meanwhile, never **running**.
-
 - Only a write-permission device sends; others get 403.
-- The turn runs in the window and appears there.
+- The turn runs in the window and appears there, without changing the window's selection.
 - Settlement completes: the projection is saved and the message reaches the Mirror conversation of the test home, checked by reading that home's conversations.
 - The same `clientMessageId` sent twice produces one turn.
 - A busy subject answers busy and keeps the text on the phone.
@@ -30,8 +85,8 @@ The study measured turns of five minutes with the window hidden, minimized and t
 
 ## Tests
 
-Rust tests for idempotency and busy handling. Vitest for the composer. A settlement check against the test home.
+Rust tests for the record, idempotency, conflict, busy, read-only, durability and taking once. Vitest for the window's admission and the phone's composer. A settlement check against the test home.
 
 ## Manual
 
-No new user-visible surface in the desktop app beyond the turn already visible there.
+`docs/manual/guide/settings.md`, "Can I read my Mirror from my phone?", and its Portuguese pair, when the phone can send (slice 3). Nothing new in the desktop app beyond the turn already visible there.
