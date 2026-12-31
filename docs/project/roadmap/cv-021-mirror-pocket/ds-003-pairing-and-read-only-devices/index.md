@@ -41,6 +41,8 @@ A switch in the desktop app, "Permitir acesso do celular", off by default. With 
 - **Where the switch lives:** a "Pocket" tab in Application settings, after Chambers, shown only where the build has a Door.
 - **The switch and a relaunch:** each launch starts with the port closed; the paired devices stay paired.
 - **The channel:** the Door stays on the Development channel only until the Navigator says otherwise, before release.
+- **How a release carries the Pocket** (accepted by the Navigator, 2026-12-31): the Pocket's build is embedded in the app at packaging time, as a resource the Door serves from the bundle on the same origin. It ships with the app's version and the update channel, with no network fetch and no folder of the repository. The release script gains the build step, and a test confirms the bundle holds the Pocket's `index.html`. Building it into the release is a later story; this is only the decision.
+- **The first version is macOS only** (accepted by the Navigator, 2026-12-31): the validated path (Tailscale, `tailscale serve`, the Door and the phone) was measured on macOS alone, and the Windows questions are still unmeasured (CR445). In the Windows and Linux builds the Pocket does not appear in Settings at all, rather than appearing as "coming soon".
 
 ## As Built (slice 2)
 
