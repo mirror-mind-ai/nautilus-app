@@ -42,6 +42,7 @@ mod pi_process_registry;
 mod pi_rpc;
 mod run_loop_guard;
 mod pi_toolchain;
+mod pocket_door;
 mod pi_turn_verification;
 mod manual_skill;
 mod runtime_channel;
@@ -11929,6 +11930,8 @@ fn main() {
             }
             // CV-010.DS-005 slice 4a: learn from idle Conversations while no turn runs.
             mirror_learning::start(app.handle().clone(), pi_turns_idle);
+            // CV-021.DS-002: the Mirror Pocket's Door, on the Development channel only.
+            pocket_door::start(app.handle().clone());
             Ok(())
         })
         .manage(PiProcessState::default())
