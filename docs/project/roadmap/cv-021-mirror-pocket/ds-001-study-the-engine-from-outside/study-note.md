@@ -116,3 +116,7 @@ Horários em UTC, como a sonda os imprime; em horário local são três horas a 
 O login do Pi no home de ensaio foi feito antes do envio. Nas execuções anteriores de 14:13 e 14:14 ainda havia falha de login ("Not logged in"), e elas não entram no resultado.
 
 A medição cobre 5 minutos de janela escondida (`sleep 300`). Se a suspensão só acontecer depois disso, este teste não a detecta.
+
+**Caso D, tela apagada: inválido.** O envio foi às 11:50:09 local (14:50:09 UTC). O comando `sleep 300` não terminou, e a resposta de falha só saiu às 12:00. O log de energia do macOS (`pmset -g log`) mostra que o sistema entrou em *Idle Sleep* às 11:51:37, 80 segundos depois de a tela apagar com `pmset displaysleepnow`, e acordou às 12:00:15. O que o teste mediu foi o sono do computador inteiro, não a janela. Os casos B e C não tiveram sono no log.
+
+Para refazer o D, mantenha o computador acordado enquanto a tela está apagada, com `caffeinate -i -t 1200` num terminal, antes de apagar a tela. Isso impede o sono ocioso, mas não o sono forçado pelo usuário.

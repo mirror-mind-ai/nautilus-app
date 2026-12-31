@@ -9,7 +9,7 @@ A ideia que encurta o teste: a sonda lê o estado do turno com a janela ainda es
 ## Antes de começar
 
 1. Confira que nenhum outro `tauri:dev` está aberto.
-2. Deixe o computador na tomada e sem suspender sozinho.
+2. Deixe o computador na tomada. Para o caso D, rode `caffeinate -i -t 1200` num terminal, antes de apagar a tela: sem isso, o Mac dorme sozinho e o teste mede o sono do computador, não a tela.
 
 ## Passo 1: o app já está aberto no home `cv021-pocket`
 
@@ -31,7 +31,7 @@ Faça um caso de cada vez. A ordem é B, C, D. O caso A (janela visível) é só
    |------|----------------------|
    | B, escondida | Cmd+H |
    | C, minimizada | Cmd+M |
-   | D, tela apagada | `pmset displaysleepnow` no terminal |
+   | D, tela apagada | `caffeinate -i -t 1200` num terminal, depois `pmset displaysleepnow` |
 
 3. Anote a hora do envio. Espere 6 minutos. Nesse tempo o Pi já terá respondido (o `sleep` dura 5 minutos).
 4. Sem trazer a janela de volta, rode a sonda:
