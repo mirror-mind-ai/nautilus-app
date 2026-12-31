@@ -2,7 +2,7 @@
 
 # CV-021.DS-002 - The Subject List
 
-**Status:** ✅ Done 2026-12-31, validated by the Navigator on the phone (roteiro passos 1 a 8): the list with running marks, the exposure through `tailscale serve` and its teardown. Not released; it travels with DS-003.
+**Status:** ✅ Done 2026-12-31, validated by the Navigator on the phone (roteiro passos 1 a 8, and step 7 later): the list with running marks, the exposure through `tailscale serve` and its teardown. Not released; it travels with DS-003.
 
 ## Outcome
 
@@ -31,7 +31,7 @@ Rust unit tests: serialisation of the list, refusal to start outside the develop
 
 ## Validation (the Navigator)
 
-Result on 2026-12-31: steps 1 to 8 passed. Step 7 (persona running mark) was not run, because the window offered no persona conversation at the time; it is carried to DS-003's validation as a known gap.
+Result on 2026-12-31: steps 1 to 8 passed. Step 7 (persona running mark) was not run at first, because the window offered no persona conversation at the time; the Navigator later ran it and it worked, so the story closes with no known gap.
 
 Um passo por vez. Em cada passo, anote **passou**, **falhou** ou **não testado**, com o que você viu. Só o que está escrito como "Esperado" conta como passou.
 
