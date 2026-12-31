@@ -43,6 +43,7 @@ mod pi_rpc;
 mod run_loop_guard;
 mod pi_toolchain;
 mod pocket_access;
+mod pocket_control;
 mod pocket_door;
 mod pi_turn_verification;
 mod manual_skill;
@@ -11931,8 +11932,8 @@ fn main() {
             }
             // CV-010.DS-005 slice 4a: learn from idle Conversations while no turn runs.
             mirror_learning::start(app.handle().clone(), pi_turns_idle);
-            // CV-021.DS-002: the Mirror Pocket's Door, on the Development channel only.
-            pocket_door::start(app.handle().clone());
+            // CV-021.DS-003: the Mirror Pocket's switch, off at every launch.
+            app.manage(pocket_control::for_app(app.handle()));
             Ok(())
         })
         .manage(PiProcessState::default())
@@ -11945,6 +11946,13 @@ fn main() {
         .manage(mirror_learning::MirrorLearningState::default())
         .manage(WindowGeometryState::default())
         .invoke_handler(tauri::generate_handler![
+            pocket_control::pocket_status,
+            pocket_control::pocket_set_open,
+            pocket_control::pocket_issue_code,
+            pocket_control::pocket_save_settings,
+            pocket_control::pocket_revoke_device,
+            pocket_control::pocket_set_device_permission,
+            pocket_control::pocket_requests,
             mirror_context::load_persona_names,
             persona_admin::list_personas,
             persona_admin::create_persona,

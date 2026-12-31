@@ -33,7 +33,7 @@ reqwest = { version = "0.13", default-features = false, features = ["rustls-no-p
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
 # CV-021.DS-002: the Door the Mirror Pocket reads through, on the runtime Tauri already runs.
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json"] }
-tokio = { version = "1", features = ["net", "fs", "rt"] }
+tokio = { version = "1", features = ["net", "fs", "rt", "sync", "time"] }
 # CV-021.DS-003: the Pocket's pairing codes and tokens, from the operating system's random source.
 getrandom = "0.3"
 

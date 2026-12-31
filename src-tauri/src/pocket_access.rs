@@ -164,6 +164,11 @@ impl Access {
         code
     }
 
+    /// A closed Door keeps no code waiting.
+    pub(crate) fn forget_code(&mut self) {
+        self.code = None;
+    }
+
     pub(crate) fn pair(&mut self, code: &str, device_name_typed: &str, now: i64) -> Result<Paired, Refusal> {
         let name = device_name(device_name_typed).ok_or(Refusal::BadDeviceName)?;
         self.refuse_while_locked(now)?;
@@ -236,6 +241,20 @@ impl Access {
         self.save().map(|()| true)
     }
 
+    /// The person's conscious gesture in the app: a device may write, or only read again.
+    pub(crate) fn set_permission(&mut self, device_id: &str, permission: Permission) -> Result<bool, String> {
+        let Some(device) = self.devices.iter_mut().find(|device| device.id == device_id) else { return Ok(false) };
+        let before = device.permission;
+        device.permission = permission;
+        if let Err(message) = self.save() {
+            if let Some(device) = self.devices.iter_mut().find(|device| device.id == device_id) {
+                device.permission = before;
+            }
+            return Err(message);
+        }
+        Ok(true)
+    }
+
     pub(crate) fn devices(&self, now: i64) -> Vec<DeviceView> {
         self.devices.iter().filter(|device| device.expires_at > now).map(view).collect()
     }
@@ -279,6 +298,7 @@ pub(crate) struct HomeAccess {
 }
 
 impl HomeAccess {
+    #[cfg(test)]
     pub(crate) fn in_memory(random: fn() -> RandomSource) -> Self {
         Self { store: None, current: Mutex::new(None), random }
     }
@@ -334,7 +354,7 @@ fn read_ledger(store: &Path) -> Result<Vec<Device>, String> {
 }
 
 /// Written beside, then moved over, so a crash never leaves half a file; readable by the owner only.
-fn write_privately(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+pub(crate) fn write_privately(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
@@ -562,6 +582,23 @@ mod tests {
         assert_eq!(access.admit(Some(&revoked.token), T0), Err(Refusal::Unauthenticated));
         assert!(access.admit(Some(&kept.token), T0).is_ok());
         assert_eq!(access.revoke(&revoked.device.id), Ok(false), "already gone");
+    }
+
+    #[test]
+    fn a_device_is_promoted_to_write_and_back_and_the_change_is_written() {
+        let dir = temp_dir("pocket-access-permission");
+        let store = dir.join(DEVICES_FILE);
+        let mut access = Access::load(store.clone(), system_random()).unwrap();
+        let code = access.issue_code(T0);
+        let paired = access.pair(&code, "Phone", T0).unwrap();
+        assert_eq!(access.set_permission(&paired.device.id, Permission::Write), Ok(true));
+        assert_eq!(access.admit(Some(&paired.token), T0).unwrap().permission, Permission::Write);
+        let mut reloaded = Access::load(store.clone(), system_random()).unwrap();
+        assert_eq!(reloaded.devices(T0)[0].permission, Permission::Write);
+        assert_eq!(reloaded.set_permission(&paired.device.id, Permission::Read), Ok(true));
+        assert_eq!(reloaded.admit(Some(&paired.token), T0).unwrap().permission, Permission::Read);
+        assert_eq!(reloaded.set_permission("no-such-device", Permission::Write), Ok(false));
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]

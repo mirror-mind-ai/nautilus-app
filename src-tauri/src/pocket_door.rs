@@ -22,7 +22,8 @@ use tauri::{AppHandle, Manager};
 use std::collections::HashSet;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex, RwLock};
 use crate::pocket_access::{Admitted, HomeAccess, Permission, Refusal};
 
 /// A fixed port, so the address the phone keeps does not change between launches.
@@ -145,7 +146,45 @@ pub(crate) struct DoorParts {
     pub pocket_root: PathBuf,
     pub access: Arc<HomeAccess>,
     pub clock: Clock,
-    pub private_names: Vec<String>,
+    /// Changed by the app while the Door is open, so a name given in Settings applies at once.
+    pub private_names: Arc<RwLock<Vec<String>>>,
+    pub log: Arc<RequestLog>,
+}
+
+pub(crate) const REQUEST_LOG_CAPACITY: usize = 200;
+const LOGGED_ROUTE_MAX_CHARS: usize = 200;
+
+/// One request the Door answered: when, from which device, which route and how. Never a body, a
+/// query or a header, so no message and no token is ever kept.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct RequestRecord {
+    pub at: i64,
+    pub device_id: Option<String>,
+    pub method: String,
+    pub route: String,
+    pub status: u16,
+}
+
+/// The last requests, newest first, kept in memory while the app runs.
+#[derive(Default)]
+pub(crate) struct RequestLog {
+    records: Mutex<VecDeque<RequestRecord>>,
+}
+
+impl RequestLog {
+    pub(crate) fn record(&self, mut record: RequestRecord) {
+        if record.route.chars().count() > LOGGED_ROUTE_MAX_CHARS {
+            record.route = record.route.chars().take(LOGGED_ROUTE_MAX_CHARS).collect();
+        }
+        let Ok(mut records) = self.records.lock() else { return };
+        records.push_front(record);
+        records.truncate(REQUEST_LOG_CAPACITY);
+    }
+
+    pub(crate) fn records(&self) -> Vec<RequestRecord> {
+        self.records.lock().map(|records| records.iter().cloned().collect()).unwrap_or_default()
+    }
 }
 
 #[derive(Clone)]
@@ -154,7 +193,8 @@ struct DoorState {
     pocket_root: Arc<PathBuf>,
     access: Arc<HomeAccess>,
     clock: Clock,
-    private_names: Arc<Vec<String>>,
+    private_names: Arc<RwLock<Vec<String>>>,
+    log: Arc<RequestLog>,
 }
 
 fn door_error(status: StatusCode, error: &str, message: &str) -> Response {
@@ -167,9 +207,11 @@ pub(crate) fn router(parts: DoorParts) -> Router {
         pocket_root: Arc::new(parts.pocket_root),
         access: parts.access,
         clock: parts.clock,
-        private_names: Arc::new(parts.private_names),
+        private_names: parts.private_names,
+        log: parts.log,
     };
-    // The last layer added runs first: loopback, then Host and Origin, then the device.
+    // The last layer added runs first: the log sees every answer, then loopback, Host and Origin,
+    // and the device.
     Router::new()
         .route(SUBJECTS_ROUTE, get(subjects))
         .route(PAIR_ROUTE, post(pair).layer(DefaultBodyLimit::max(PAIR_BODY_LIMIT)))
@@ -177,7 +219,17 @@ pub(crate) fn router(parts: DoorParts) -> Router {
         .layer(middleware::from_fn_with_state(state.clone(), paired_device_only))
         .layer(middleware::from_fn_with_state(state.clone(), own_host_and_origin_only))
         .layer(middleware::from_fn(loopback_only))
+        .layer(middleware::from_fn_with_state(state.clone(), record_request))
         .with_state(state)
+}
+
+async fn record_request(State(state): State<DoorState>, request: Request, next: Next) -> Response {
+    let method = request.method().to_string();
+    let route = request.uri().path().to_string();
+    let response = next.run(request).await;
+    let device_id = response.extensions().get::<Admitted>().map(|admitted| admitted.device_id.clone());
+    state.log.record(RequestRecord { at: (state.clock)(), device_id, method, route, status: response.status().as_u16() });
+    response
 }
 
 async fn loopback_only(ConnectInfo(peer): ConnectInfo<SocketAddr>, request: Request, next: Next) -> Response {
@@ -190,7 +242,8 @@ async fn loopback_only(ConnectInfo(peer): ConnectInfo<SocketAddr>, request: Requ
 async fn own_host_and_origin_only(State(state): State<DoorState>, request: Request, next: Next) -> Response {
     let headers = request.headers();
     let host = headers.get(header::HOST).and_then(|value| value.to_str().ok());
-    if !crate::pocket_access::admits_host(host, &state.private_names) {
+    let names = state.private_names.read().map(|names| names.clone()).unwrap_or_default();
+    if !crate::pocket_access::admits_host(host, &names) {
         return door_error(StatusCode::FORBIDDEN, "host_refused", "The Door answers only under this computer's own names.");
     }
     let origin = match headers.get(header::ORIGIN).map(|value| value.to_str()) {
@@ -244,8 +297,11 @@ async fn paired_device_only(State(state): State<DoorState>, mut request: Request
     if !reads && admitted.permission == Permission::Read {
         return door_error(StatusCode::FORBIDDEN, "read_only", "This device can only read. Allow it to write in the app on the computer.");
     }
-    request.extensions_mut().insert::<Admitted>(admitted);
-    next.run(request).await
+    request.extensions_mut().insert::<Admitted>(admitted.clone());
+    let mut response = next.run(request).await;
+    // Carried back out, so the log can say which device it answered.
+    response.extensions_mut().insert::<Admitted>(admitted);
+    response
 }
 
 #[derive(Deserialize)]
@@ -317,37 +373,64 @@ async fn pocket_files(State(state): State<DoorState>, method: Method, uri: Uri) 
     }
 }
 
-/// Opens the Door when this channel has one. A port already taken is said on stderr; the app runs on.
-pub(crate) fn start(app: AppHandle) {
-    let Some(address) = door_address(RuntimeChannel::active()) else { return };
+/// A Door listening; closing it stops the listener and lets each open request end.
+pub(crate) struct OpenDoor {
+    pub address: SocketAddr,
+    shutdown: tokio::sync::oneshot::Sender<()>,
+    server: tokio::task::JoinHandle<()>,
+}
+
+/// Binds `address` and serves the Door on it. A port already taken is the error, said in words.
+pub(crate) async fn open_door(address: SocketAddr, parts: DoorParts) -> Result<OpenDoor, String> {
+    let listener = tokio::net::TcpListener::bind(address)
+        .await
+        .map_err(|error| format!("The Door could not listen on port {}: {error}", address.port()))?;
+    let address = listener.local_addr().map_err(|error| format!("The Door could not read its address: {error}"))?;
+    let (shutdown, closed) = tokio::sync::oneshot::channel::<()>();
+    let service = router(parts).into_make_service_with_connect_info::<SocketAddr>();
+    let server = tokio::spawn(async move {
+        let serving = axum::serve(listener, service).with_graceful_shutdown(async move {
+            let _ = closed.await;
+        });
+        if let Err(error) = serving.await {
+            eprintln!("Mirror Pocket: the Door stopped: {error}");
+        }
+    });
+    Ok(OpenDoor { address, shutdown, server })
+}
+
+/// How long a request still running may hold the Door open after it is closed.
+const CLOSE_GRACE: std::time::Duration = std::time::Duration::from_secs(3);
+
+impl OpenDoor {
+    pub(crate) async fn close(self) {
+        let _ = self.shutdown.send(());
+        let abort = self.server.abort_handle();
+        if tokio::time::timeout(CLOSE_GRACE, self.server).await.is_err() {
+            abort.abort();
+        }
+    }
+}
+
+/// The Door's parts for this app: the bound home's list and devices, the Pocket's build beside the
+/// repository (the Development channel runs from it), and the names the person gave.
+pub(crate) fn app_door_parts(app: &AppHandle, private_names: Arc<RwLock<Vec<String>>>, log: Arc<RequestLog>) -> DoorParts {
+    let subjects_of = app.clone();
     let devices_of = app.clone();
-    let parts = DoorParts {
-        source: Arc::new(move || read_subjects(&app)),
-        // The Development channel runs from the repository, so the Pocket's build is beside it.
+    DoorParts {
+        source: Arc::new(move || read_subjects(&subjects_of)),
         pocket_root: Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("dist-pocket"),
         access: Arc::new(HomeAccess::per_home(
             Box::new(move || Ok(crate::home_state::home_state_dir(&devices_of)?.join(crate::pocket_access::DEVICES_FILE))),
             crate::pocket_access::system_random,
         )),
         clock: Arc::new(now_ms),
-        private_names: Vec::new(),
-    };
-    tauri::async_runtime::spawn(async move {
-        let listener = match tokio::net::TcpListener::bind(address).await {
-            Ok(listener) => listener,
-            Err(error) => {
-                eprintln!("Mirror Pocket: the Door could not listen on {address}: {error}");
-                return;
-            }
-        };
-        let service = router(parts).into_make_service_with_connect_info::<SocketAddr>();
-        if let Err(error) = axum::serve(listener, service).await {
-            eprintln!("Mirror Pocket: the Door stopped: {error}");
-        }
-    });
+        private_names,
+        log,
+    }
 }
 
-fn now_ms() -> i64 {
+pub(crate) fn now_ms() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|elapsed| elapsed.as_millis() as i64).unwrap_or(0)
 }
 
@@ -540,6 +623,7 @@ mod tests {
         address: SocketAddr,
         access: Arc<HomeAccess>,
         time: Arc<std::sync::atomic::AtomicI64>,
+        log: Arc<RequestLog>,
     }
 
     impl TestDoor {
@@ -558,12 +642,14 @@ mod tests {
         let access = Arc::new(HomeAccess::in_memory(crate::pocket_access::system_random));
         let time = Arc::new(std::sync::atomic::AtomicI64::new(T0));
         let clock_time = time.clone();
+        let log = Arc::new(RequestLog::default());
         let parts = DoorParts {
             source,
             pocket_root: root,
             access: access.clone(),
             clock: Arc::new(move || clock_time.load(std::sync::atomic::Ordering::SeqCst)),
-            private_names: vec!["computer.example-net.ts.net".to_string()],
+            private_names: Arc::new(RwLock::new(vec!["computer.example-net.ts.net".to_string()])),
+            log: log.clone(),
         };
         tauri::async_runtime::block_on(async move {
             let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
@@ -571,7 +657,7 @@ mod tests {
             let server = tokio::spawn(async move {
                 axum::serve(listener, router(parts).into_make_service_with_connect_info::<SocketAddr>()).await
             });
-            let door = TestDoor { address, access, time };
+            let door = TestDoor { address, access, time, log };
             tokio::task::spawn_blocking(move || check(&door)).await.unwrap();
             server.abort();
         });
@@ -721,6 +807,75 @@ mod tests {
             let named = format!("Host: computer.example-net.ts.net\r\nOrigin: https://computer.example-net.ts.net\r\n{bearer}");
             let (status, _, _) = send(door.address, "GET", SUBJECTS_ROUTE, &named, "");
             assert_eq!(status, 200, "the private network's name, from the Door's own page");
+        });
+    }
+
+    #[test]
+    fn every_answer_is_logged_with_its_device_route_and_status_and_nothing_else() {
+        let build = pocket_build();
+        serve_door(listing(), build.path().to_path_buf(), |door| {
+            let token = door.token();
+            let device = door.access.with(|access| access.admit(Some(&token), T0)).unwrap().unwrap().device_id;
+            door.time.store(T0 + 5, std::sync::atomic::Ordering::SeqCst);
+            get_with(door.address, &format!("{SUBJECTS_ROUTE}?secret=words"), &token);
+            get(door.address, SUBJECTS_ROUTE);
+            send(door.address, "GET", "/pocket/", "Host: evil.example\r\n", "");
+            pair_request(door.address, &json!({ "code": "WRONGXXX", "deviceName": "Phone" }).to_string());
+            let records = door.log.records();
+            assert_eq!(
+                records,
+                vec![
+                    RequestRecord { at: T0 + 5, device_id: None, method: "POST".into(), route: PAIR_ROUTE.into(), status: 401 },
+                    RequestRecord { at: T0 + 5, device_id: None, method: "GET".into(), route: "/pocket/".into(), status: 403 },
+                    RequestRecord { at: T0 + 5, device_id: None, method: "GET".into(), route: SUBJECTS_ROUTE.into(), status: 401 },
+                    RequestRecord { at: T0 + 5, device_id: Some(device), method: "GET".into(), route: SUBJECTS_ROUTE.into(), status: 200 },
+                ],
+                "newest first; the query is not kept",
+            );
+        });
+    }
+
+    #[test]
+    fn the_log_keeps_the_last_requests_and_cuts_long_routes() {
+        let log = RequestLog::default();
+        for at in 0..(REQUEST_LOG_CAPACITY as i64 + 5) {
+            log.record(RequestRecord { at, device_id: None, method: "GET".into(), route: "/x".into(), status: 200 });
+        }
+        let records = log.records();
+        assert_eq!(records.len(), REQUEST_LOG_CAPACITY);
+        assert_eq!(records[0].at, REQUEST_LOG_CAPACITY as i64 + 4);
+        log.record(RequestRecord { at: 0, device_id: None, method: "GET".into(), route: "/".repeat(500), status: 404 });
+        assert_eq!(log.records()[0].route.chars().count(), LOGGED_ROUTE_MAX_CHARS);
+    }
+
+    fn parts_for_test(root: PathBuf) -> DoorParts {
+        DoorParts {
+            source: listing(),
+            pocket_root: root,
+            access: Arc::new(HomeAccess::in_memory(crate::pocket_access::system_random)),
+            clock: Arc::new(|| T0),
+            private_names: Arc::new(RwLock::new(Vec::new())),
+            log: Arc::new(RequestLog::default()),
+        }
+    }
+
+    #[test]
+    fn a_closed_door_leaves_its_port_free_and_can_open_again() {
+        let build = pocket_build();
+        let root = build.path().to_path_buf();
+        tauri::async_runtime::block_on(async move {
+            let door = open_door(SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0), parts_for_test(root.clone())).await.unwrap();
+            let address = door.address;
+            let answer = tokio::task::spawn_blocking(move || get(address, "/pocket/").0).await.unwrap();
+            assert_eq!(answer, 200);
+            door.close().await;
+            assert!(std::net::TcpStream::connect(address).is_err(), "nothing listens after closing");
+
+            let again = open_door(address, parts_for_test(root.clone())).await.unwrap();
+            assert_eq!(again.address, address, "the same port opens again");
+            let taken = open_door(address, parts_for_test(root)).await;
+            assert!(taken.err().unwrap().contains(&address.port().to_string()), "a taken port is said with its number");
+            again.close().await;
         });
     }
 
