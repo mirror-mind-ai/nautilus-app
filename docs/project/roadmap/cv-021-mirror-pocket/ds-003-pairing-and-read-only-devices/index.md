@@ -176,7 +176,7 @@ Each step's result. Slice 2 is **ready** if steps 2, 4 to 10 and 13 passed; **re
 - **The token** (`src/pocket/pocketToken.ts`) is kept in the browser's storage for this origin, under one key. A browser that refuses storage (a private tab) keeps it for the visit only, so the next visit asks for a code instead of failing.
 - **The bearer:** `loadSubjects(token)` sends `Authorization: Bearer <token>` and never puts it in the address.
 - **Back to pairing** (`src/pocket/pocketSession.ts`): a 401 is told apart from every other refusal (`UnpairedError`); the phone forgets its token and shows the pairing screen with "This phone is no longer paired with the computer. Ask the computer for a new code." Revoked, expired or another Mirror bound all end there. Any other failure keeps the list, with its message and **Try again**, and keeps the token.
-- **The computer not answering:** with the Door closed and the private network still forwarding, its proxy answers 502 to 504 with no Door body. The phone says the computer did not answer, as when the network itself fails, instead of a bare status.
+- **The computer not answering (validated 2026-12-31 as far as a reload goes):** a reload with the Door closed shows the browser's own 502, since the page comes from the Door; the sentence appears only in a Pocket already open. With the Door closed and the private network still forwarding, its proxy answers 502 to 504 with no Door body. The phone says the computer did not answer, as when the network itself fails, instead of a bare status.
 - **Manual:** a paragraph on the phone's side in "Can I read my Mirror from my phone?", English and Portuguese.
 - **Tests:** 15 in `src/tests/cv021Ds003PocketPairing.test.tsx`; the DS-002 test calls `loadSubjects` with a token.
 - **Still open for this story, outside slice 3:** how a release carries the Pocket's build (DS-002 left it here), and whether the Pocket ships on macOS only in its first version.
@@ -239,8 +239,8 @@ Close the tab on the phone (or the browser), then open the same address again. E
 ### Step 9: the computer not answering keeps the pairing
 
 1. In the app, turn **Allow access from the phone** off. Leave `tailscale serve` running.
-2. On the phone, reload. Expected: "The computer did not answer. Check that Nautilus is open and the computer is awake." with **Try again**, and **not** the pairing screen.
-3. Turn the Door on again in the app, then **Try again** on the phone. Expected: the list, with no new pairing.
+2. On the phone, **without reloading** (the Pocket must already be open on the list), switch to another app and back. Expected: "The computer did not answer. Check that Nautilus is open and the computer is awake." with **Try again**, and **not** the pairing screen. A reload here is a different case: the page itself comes from the Door, so with the Door off the browser shows its own error (HTTP 502) and the Pocket cannot speak.
+3. Turn the Door on again in the app, then **Try again** on the phone. Expected: the list, with no new pairing. Then reload the page: still the list, no pairing.
 
 ### Step 10: tear down
 
