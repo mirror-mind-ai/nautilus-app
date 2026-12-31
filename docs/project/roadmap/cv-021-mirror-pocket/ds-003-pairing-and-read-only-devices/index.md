@@ -2,7 +2,7 @@
 
 # CV-021.DS-003 - Pairing and Read-Only Devices
 
-**Status:** 🔄 In progress since 2026-12-31, the Navigator's word ("Comece a DS-003 do CV-021"), in slices in `cv-021-mirror-pocket`. Slice 1 (the guard inside the Door) is built; the switch, the code screen, the device list, the log and the timer are not.
+**Status:** 🔄 In progress since 2026-12-31, the Navigator's word ("Comece a DS-003 do CV-021"), in slices in `cv-021-mirror-pocket`. Slices 1 (the guard inside the Door) and 2 (the app's side) are built; slice 3 (the phone's side) is not.
 
 ## Outcome
 
@@ -20,8 +20,8 @@ A switch in the desktop app, "Permitir acesso do celular", off by default. With 
 
 ## Slices
 
-1. **The guard inside the Door** (built). `src-tauri/src/pocket_access.rs` and the Door's layers. No visible change yet.
-2. **The app's side:** the switch that opens and closes the port, the code on screen, the device list with revoke and promotion, the request log, the optional timer, the manual page in both languages.
+1. **The guard inside the Door** (built, `2b993f4a`). `src-tauri/src/pocket_access.rs` and the Door's layers. No visible change yet.
+2. **The app's side** (built): the switch that opens and closes the port, the code on screen, the device list with revoke and promotion, the request log, the optional timer, the manual page in both languages.
 3. **The phone's side:** the pairing screen in the Pocket, the token kept on the phone and sent as a bearer, a 401 sending the phone back to pairing.
 
 ## As Built (slice 1)
@@ -35,12 +35,137 @@ A switch in the desktop app, "Permitir acesso do celular", off by default. With 
 - **Routes:** `POST /pocket/api/v1/pair` with `{ code, deviceName }` (body up to 4 KB) answers `{ token, device }` with `Cache-Control: no-store`, or `400 bad_request`, `400 bad_device_name`, `401 code_refused`, `429 locked_out`. Every other API route needs a live token (`401 unauthenticated`, `WWW-Authenticate: Bearer`, also for routes that do not exist, so nothing is learned without one). A read-only device gets `403 read_only` on any method but `GET` and `HEAD`. The Pocket's files need no token.
 - **Tests:** 21 in `pocket_access`, 18 in `pocket_door`.
 
-## Open Decisions (for the Navigator, before slice 2)
+## Decisions (accepted by the Navigator, 2026-12-31)
 
-- **The private network's name.** Proposed: the person pastes, once, the address their private network printed (for example the one `tailscale serve` shows), in a field beside the switch; the Door accepts loopback plus that name. The alternatives are accepting any name under the private network's domain, which ties the code to one vendor, or asking the network for the name, which runs a network command and the handoff rules that out.
-- **Where the switch lives.** Proposed: a new "Pocket" tab in Application settings, beside Mirror and Advanced.
-- **Whether the switch survives a relaunch.** Proposed: it does not; each launch starts with the port closed, and the paired devices stay paired.
-- **The channel.** This slice still opens the Door on the Development channel only. Whether the finished story opens it on the user channel, behind the switch, is the Navigator's word, given before release.
+- **The private network's name:** the person pastes, once, the address their private network printed, in Settings › Pocket; the Door accepts loopback plus that name. Neither a vendor's domain nor a network command.
+- **Where the switch lives:** a "Pocket" tab in Application settings, after Chambers, shown only where the build has a Door.
+- **The switch and a relaunch:** each launch starts with the port closed; the paired devices stay paired.
+- **The channel:** the Door stays on the Development channel only until the Navigator says otherwise, before release.
+
+## As Built (slice 2)
+
+- **The control** is `src-tauri/src/pocket_control.rs`, made once at launch with the Door closed. Turning it on binds `127.0.0.1:47615` and serves; turning it off stops the listener (lets a running request end, three seconds at most) and forgets a pending code. A port already taken is said with its number.
+- **Settings** (`pocket-settings.v1.json`, app state at the root of the channel's data folder, owner-only, classified in the `home_state.rs` census): the computer's name, kept as a bare name from whatever was pasted (`https://name/`, a port, a path), and the timer. The name applies at once to the Host check; the timer applies from the next opening, as the panel says.
+- **The timer:** off by default, or 15 minutes, 1 hour, 4 hours. A timer belongs to the opening that armed it, so one left from an earlier opening never closes a later one.
+- **The code** is issued only while the Door is open, and shown with its expiry.
+- **Devices:** the bound home's list, with last use and expiry. Promotion to write asks first ("Allow writing…", then a confirming question); "Make read-only" and "Revoke" act at once. A permission that cannot be written stays as it was.
+- **The request log** keeps the last 200 answers in memory, newest first: time, device, method, route without its query, status. The panel reads it every five seconds while open.
+- **The panel** is `src/app/PocketSettings.tsx` over `src/domain/pocketDoor.ts`, whose gestures are tested without a window; the tab list takes the tabs to show (`settingsTabsFor`).
+- **Manual:** a section "Can I read my Mirror from my phone?" in `docs/manual/guide/settings.md`, as a preview of development builds, with its Portuguese pair; the development channel's line in `docs/manual/technical/how-nautilus-is-built.md`.
+- **Tests:** 13 in `pocket_control`, 3 more in `pocket_door` (the log, closing and reopening), 1 more in `pocket_access` (promotion), 16 in `src/tests/cv021Ds003PocketSettings.test.tsx`. Two census tests counted the tabs and the panels; they now count the Pocket's.
+
+## Validation of slice 2 (the Navigator)
+
+The phone's pairing screen is slice 3, so this slice is checked from the app and a terminal. One step at a time; note **passed**, **failed** or **not tested**, with what you saw.
+
+### Before starting
+
+1. No dev app open: `pgrep -fl mirror-desktop` prints nothing.
+2. Have at hand the address `tailscale serve` printed in DS-002 (`https://<computer>.<network>.ts.net/`).
+
+### Step 1: open the dev app on the test home
+
+```
+cd ~/.cache/worktrees/cv-021-mirror-pocket && npm run pocket:build && env -i PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:$HOME/.cargo/bin" HOME="$HOME" npm run tauri:dev
+```
+
+Expected: the window opens on "Meu Mirror" (home `cv021-pocket`).
+
+### Step 2: the Door is closed at launch
+
+In another terminal tab: `lsof -nP -iTCP:47615 -sTCP:LISTEN`
+
+Expected: nothing printed. In the app, Settings (gear) › **Pocket**: the tab is there, after Chambers; the switch reads **Allow access from the phone: Off**; "Get a code" is greyed out; "No phone is paired with this Mirror."
+
+### Step 3: the name and the timer
+
+1. In **Computer's name**, paste the address from "Before starting". **Turn off by itself**: Off. **Save**.
+
+   Expected: the field shows the bare name, without `https://` or the final `/`; under "Pair a phone" the address `https://<computer>.<network>.ts.net/pocket/` appears.
+
+2. Type `two words` in the field and **Save**.
+
+   Expected: a red sentence asks for the computer's name; then paste the address again and **Save**.
+
+### Step 4: turning the Door on
+
+Click the switch.
+
+Expected: **On**, and "Listening on 127.0.0.1:47615 on this computer only." In the terminal, `lsof -nP -iTCP:47615 -sTCP:LISTEN` shows one line on `127.0.0.1:47615`.
+
+### Step 5: without a token, nothing
+
+```
+curl -s -w "\nHTTP %{http_code}\n" http://127.0.0.1:47615/pocket/api/v1/subjects
+```
+
+Expected: `"error":"unauthenticated"` and `HTTP 401`.
+
+### Step 6: pairing with a code
+
+1. In the app, **Get a code**. Expected: eight characters and "Valid until HH:MM, once."
+2. In the terminal, within five minutes, replacing `CODE`:
+
+   ```
+   curl -s -X POST -H "Content-Type: application/json" -d '{"code":"CODE","deviceName":"Terminal test"}' http://127.0.0.1:47615/pocket/api/v1/pair
+   ```
+
+   Expected: a JSON with `"token":"..."` and `"permission":"read"`. Copy the token.
+3. Run the same command again. Expected: `"error":"code_refused"` (a code serves once).
+4. Keep the token in the terminal: `T='<the token>'`
+
+### Step 7: the token reads the list, and the app sees it
+
+```
+curl -s -w "\nHTTP %{http_code}\n" -H "Authorization: Bearer $T" http://127.0.0.1:47615/pocket/api/v1/subjects
+```
+
+Expected: `HTTP 200` with "my-mirror" and the 13 personas. Within five seconds, in the app: **Paired devices** shows "Terminal test", "Reads only", with a last use; **Requests** shows the lines of steps 5 to 7, the last one with "Terminal test" and `200`.
+
+### Step 8: read-only, then writing after a confirmation
+
+1. `curl -s -X POST -w "\nHTTP %{http_code}\n" -H "Authorization: Bearer $T" http://127.0.0.1:47615/pocket/api/v1/subjects`
+
+   Expected: `"error":"read_only"`, `HTTP 403`.
+2. In the app, **Allow writing…** on "Terminal test". Expected: the question "Allow Terminal test to send messages to the agent on this computer?" with **Allow writing** and **Cancel**. Click **Cancel**: nothing changes.
+3. **Allow writing…** again, then **Allow writing**. Expected: "Reads and writes". The same `curl` as in 8.1 now answers `HTTP 405` (the device may write; the list has no write).
+4. **Make read-only**. Expected: "Reads only" again.
+
+### Step 9: a foreign name is refused
+
+```
+curl -s -w "\nHTTP %{http_code}\n" -H "Host: evil.example" -H "Authorization: Bearer $T" http://127.0.0.1:47615/pocket/api/v1/subjects
+curl -s -w "\nHTTP %{http_code}\n" -H "Origin: https://evil.example" -H "Authorization: Bearer $T" http://127.0.0.1:47615/pocket/api/v1/subjects
+```
+
+Expected: `host_refused` with `HTTP 403`, then `origin_refused` with `HTTP 403`.
+
+### Step 10: revoking
+
+In the app, **Revoke** on "Terminal test". Expected: the list empties. The `curl` of step 7 now answers `HTTP 401`.
+
+### Step 11: the timer is shown
+
+Set **Turn off by itself** to "After 15 minutes", **Save**, turn the switch off and on. Expected: "Turns off at HH:MM", fifteen minutes ahead. Closing by itself is covered by an automated test; there is no need to wait. Set it back to Off, **Save**, and turn the switch off and on again: the line disappears.
+
+### Step 12: the lockout (last, since it lasts 15 minutes)
+
+Run five times, with the Door on:
+
+```
+curl -s -X POST -H "Content-Type: application/json" -d '{"code":"WRONGXXX","deviceName":"x"}' http://127.0.0.1:47615/pocket/api/v1/pair; echo
+```
+
+Expected: five `code_refused`. A sixth answers `"error":"locked_out"`.
+
+### Step 13: off, and a relaunch
+
+1. Turn the switch off. Expected: **Off**; `lsof -nP -iTCP:47615 -sTCP:LISTEN` prints nothing.
+2. Quit the app (Cmd+Q) and open it again with the command of step 1. Expected: Settings › Pocket reads **Off**; the computer's name is still there.
+
+### What to report
+
+Each step's result. Slice 2 is **ready** if steps 2, 4 to 10 and 13 passed; **ready with risks** if only 3, 11 or 12 has a remark; **not ready** if any of 2, 4 to 10 or 13 failed.
 
 ## Tests
 

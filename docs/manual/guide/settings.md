@@ -33,6 +33,11 @@ covers:
   - src/app/SendIntentList.tsx
   - src/domain/sendIntentChoice.ts
   - src/app/ComposerRuntimeFooter.tsx
+  - src/app/PocketSettings.tsx
+  - src/domain/pocketDoor.ts
+  - src-tauri/src/pocket_control.rs
+  - src-tauri/src/pocket_access.rs
+  - src-tauri/src/pocket_door.rs
 ---
 
 <!-- Claims that rest on a document alone: that the temporary recording file is deleted after each attempt
@@ -134,6 +139,27 @@ its desk keeps one of its projects in progress; **Memory**, which says it is com
 
 Turn it on or off in Settings, on the **Chambers** tab. It starts off: with it off, every Journey and every persona shows its
 conversation alone.
+
+## Can I read my Mirror from my phone?
+
+Not in a released version yet. The **Mirror Pocket** is a preview that appears only in development builds of the app, on a
+**Pocket** tab in Settings. It lets a phone read the bound Mirror's Journeys and personas, and see which one has a turn running,
+through a private network you set up yourself: the app runs no network command and listens on this computer only. The phone
+cannot send messages yet.
+
+The Door to the phone is off at every launch. **Allow access from the phone** turns it on and off; while it is off, nothing
+listens. Under **Name in your private network**, paste the address your private network printed when you shared the computer's
+Door with it: the Door answers only under that name and the computer's own address. **Turn off by itself** closes the Door after
+15 minutes, 1 hour or 4 hours; it is off by default and applies the next time you turn the Door on.
+
+To pair a phone, turn the Door on and choose **Get a code**. The code has eight characters, works once and expires after five
+minutes. The phone trades it for a key of its own, which the app keeps only as a fingerprint, in its own data folder and apart
+for each Mirror, never in the Mirror home, so a phone paired with one Mirror cannot read another. After five wrong attempts the
+Door refuses new ones for fifteen minutes. **Paired devices** lists this Mirror's phones with their last use. A phone starts
+reading only; **Allow writing…** asks before letting it send messages to the agent, for when the Pocket can, and **Make
+read-only** takes that back. **Revoke** removes a phone at once, and a pairing ends by itself after 30 days. **Requests** lists
+the last requests the Door answered, with time, phone, request and answer, never what they carried; the list is cleared when the
+app closes.
 
 ## Can I choose the model's intent each time I send, instead of below the composer?
 

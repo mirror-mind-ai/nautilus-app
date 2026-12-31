@@ -12902,3 +12902,44 @@ body.is-resizing-sidebar .app-shell { transition: none; }
   padding: 0;
   text-decoration: underline;
 }
+
+/* CV-021.DS-003: Settings › Pocket. */
+.pocket-code-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.8rem;
+  letter-spacing: 0.25em;
+  margin: 8px 0 4px;
+}
+
+.pocket-devices {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pocket-device-actions,
+.pocket-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pocket-confirm p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.pocket-requests {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  width: 100%;
+}
+
+.pocket-requests th,
+.pocket-requests td {
+  padding: 4px 8px;
+  text-align: left;
+}

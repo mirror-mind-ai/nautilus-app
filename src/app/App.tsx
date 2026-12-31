@@ -766,7 +766,8 @@ import {
   sidebarToggleLabel,
   sidebarToggleTooltip,
 } from "./journeySidebarPresentation";
-import { SettingsTabList, type SettingsTab } from "./SettingsTabList";
+import { SettingsTabList, settingsTabsFor, type SettingsTab } from "./SettingsTabList";
+import { PocketSettings } from "./PocketSettings";
 import { ModelIntentsPanel } from "./ModelIntentsPanel";
 import { ModelIntentMenu } from "./ModelIntentMenu";
 import { exportModelIntents, loadModelIntents, readModelIntentsFile, saveModelIntents } from "./modelIntentsStorage";
@@ -11526,7 +11527,7 @@ export function App({ model }: AppProps) {
               </button>
             </header>
 
-            <SettingsTabList selected={settingsTab} onSelect={setSettingsTab} />
+            <SettingsTabList selected={settingsTab} onSelect={setSettingsTab} tabs={settingsTabsFor({ pocket: developmentChannel })} />
 
             {settingsTab === "models" ? (
               <div
@@ -11897,6 +11898,17 @@ export function App({ model }: AppProps) {
                 aria-labelledby="settings-tab-chambers"
               >
                 <ChambersSettings value={chambers} onChange={setChambers} />
+              </div>
+            ) : null}
+
+            {settingsTab === "pocket" ? (
+              <div
+                className="settings-tab-panel"
+                id="settings-panel-pocket"
+                role="tabpanel"
+                aria-labelledby="settings-tab-pocket"
+              >
+                <PocketSettings />
               </div>
             ) : null}
 

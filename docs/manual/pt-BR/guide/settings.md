@@ -1,5 +1,5 @@
 ---
-source: 2491f1a93d38bb8f4ddbacc51123bfbdcbebff30a7802f7c490f87e9ae39b671
+source: 6908a0b2a957aefaf997c0842f26356c4fb035f2e5b44626513e892997ab3534
 ---
 
 [English](../../guide/settings.md) · Português
@@ -58,6 +58,14 @@ Uma Journey criada antes disso, ou em outro aparelho, pode não ter idioma guard
 Journeys e personas são para onde você vai; uma câmara é o que você vê lá, um conjunto de vistas que o app fez crescer ao lado da conversa. Existe uma, a **Field Chamber**. Numa Journey ela reúne **Field**, os arquivos da pasta dela; **Canvas**, o desenho que o agente dela mantém; **Memory**, o que o Mirror guardou dela; e **Briefing**, o texto que o agente lê a cada turno. Numa persona ela reúne **Desk**, os arquivos da mesa dela; **Journal**, o registro dela própria de por onde andou com você; **Canvas**, enquanto a mesa dela mantiver um dos projetos em andamento; **Memory**, que diz que vem em breve; e **Briefing**.
 
 Ligue ou desligue a câmara em Settings, na aba **Chambers**. Ela começa desligada: assim, cada Journey e cada persona mostra só a sua conversa.
+
+## Posso ler o meu Mirror pelo celular?
+
+Ainda não numa versão publicada. O **Mirror Pocket** é uma prévia que aparece só nas builds de desenvolvimento do app, numa aba **Pocket** do Settings. Ele deixa um celular ler as Journeys e as personas do Mirror ligado, e ver qual delas tem um turno rodando, por uma rede privada que você mesmo configura: o app não roda nenhum comando de rede e escuta só neste computador. O celular ainda não envia mensagens.
+
+A Porta para o celular começa desligada a cada abertura do app. **Allow access from the phone** liga e desliga; desligada, nada escuta. Em **Name in your private network**, cole o endereço que a sua rede privada imprimiu quando você compartilhou com ela a Porta do computador: a Porta só responde sob esse nome e o endereço do próprio computador. **Turn off by itself** fecha a Porta depois de 15 minutos, 1 hora ou 4 horas; vem desligado e vale a partir da próxima vez que você ligar a Porta.
+
+Para parear um celular, ligue a Porta e escolha **Get a code**. O código tem oito caracteres, serve uma vez e vence em cinco minutos. O celular o troca por uma chave própria, que o app guarda só como impressão digital, na pasta de dados dele e separada para cada Mirror, nunca no home do Mirror; assim, um celular pareado com um Mirror não lê outro. Depois de cinco tentativas erradas, a Porta recusa novas tentativas por quinze minutos. **Paired devices** lista os celulares deste Mirror com o último uso. Um celular começa só lendo; **Allow writing…** pergunta antes de deixá-lo enviar mensagens ao agente, para quando o Pocket puder, e **Make read-only** desfaz isso. **Revoke** remove um celular na hora, e um pareamento termina sozinho depois de 30 dias. **Requests** lista os últimos pedidos que a Porta respondeu, com hora, celular, pedido e resposta, nunca o que eles levavam; a lista se apaga quando o app fecha.
 
 ## Posso escolher a intenção do modelo a cada envio, em vez de embaixo do composer?
 
