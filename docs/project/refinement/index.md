@@ -337,6 +337,7 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR325](rs016-ongoing-product-improvements-and-adjustments/cr325-keep-the-arm64-bundle-building-in-ci.md) | RS016 | Keep the arm64 Bundle Building in CI | done | Navigator | merged into `main` as `1bfcac56` (code `88165e66`); closed 2026-12-19 |
 | — | [CR326](rs033-voice-fixes-and-improvements/cr326-add-the-voice-component-to-the-arm64-build.md) | RS033 | Add the Voice Component to the arm64 Build | captured | Navigator | none yet |
 | — | [CR378](rs033-voice-fixes-and-improvements/cr378-voice-on-linux.md) | RS033 | Voice on Linux | captured | Navigator | none yet; was CV-016.DS-006 |
+| — | [CR443](rs033-voice-fixes-and-improvements/cr443-transcribe-voice-faster-on-windows-from-pull-request-57.md) | RS033 | Transcribe Voice Faster on Windows, from Pull Request #57 | captured | Navigator | none yet; source is PR #57 of @rodrigoimmaginario |
 | — | [CR380](rs030-nautilus-on-linux-fixes-and-improvements/cr380-say-what-linux-is.md) | RS030 | Say What Linux Is | captured | Navigator | none yet; was CV-016.DS-007 |
 | — | [CR381](rs036-pi-fixes-and-improvements/cr381-a-journey-icon-from-an-svg.md) | RS036 | A Journey Icon From an SVG | dismissed | Navigator | none yet; was CV-017.DS-007 |
 | — | [CR382](rs037-journey-fixes-and-improvements/cr382-see-a-journeys-folder-drift-and-decide.md) | RS037 | See a Journey's Folder Drift and Decide | captured | Navigator | none yet; was CV-017.DS-006.TS-2 and US-2 |
