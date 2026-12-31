@@ -73,7 +73,8 @@ describe("CR113 — Composer typing isolation", () => {
   });
 
   it("reads the current text from the ref at the send and steering boundaries", () => {
-    expect(appSource).toContain("const content = (queued?.content ?? draftRef.current).trim()");
+    // CV-021.DS-005: a message of the phone carries its own text, as a queue does.
+    expect(appSource).toContain("const content = (queued?.content ?? pocket?.content ?? draftRef.current).trim()");
     expect(appSource).toContain("const text = draftRef.current.trim()");
   });
 

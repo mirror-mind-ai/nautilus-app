@@ -2,7 +2,7 @@
 
 # CV-021.DS-005 - Send a Turn
 
-**Status:** 🔄 Opened 2026-12-31, after DS-004 was closed. The design below was accepted by the Navigator the same day, with choices a to e ("Aceito o desenho e as escolhas a, b, c, d, e. Registre na DS-005 e implemente em TDD"). Built in three slices; slice 1 is built.
+**Status:** 🔄 Opened 2026-12-31, after DS-004 was closed. The design below was accepted by the Navigator the same day, with choices a to e ("Aceito o desenho e as escolhas a, b, c, d, e. Registre na DS-005 e implemente em TDD"). Built in three slices; slices 1 and 2 are built.
 
 ## Outcome
 
@@ -70,8 +70,16 @@ The admission that receives the subject (DS-001's recommendation) is the front h
 ## Slices
 
 1. **Rust:** the record, the POST route, the state read, the taking inside `start_pi_invocation`, and the window's commands to list and refuse. **Built 2026-12-31:** `src-tauri/src/pocket_inbox.rs` (the record, `take_message`, `pocket_pending_messages`, `pocket_refuse_message`), the routes in `pocket_door.rs`, `turn_phase_of` and the optional `pocket_message_id` of `start_pi_invocation` in `main.rs`. A turn sent in the window is admitted as before.
-2. **The window:** the admission extracted, covered first by tests of today's path, plus the event and the recovery read.
+2. **The window:** the admission extracted, covered first by tests of today's path, plus the event and the recovery read. **Built 2026-12-31**, with the choices below.
 3. **The phone:** the composer and the states; then validation with a settlement check against the test home.
+
+### Choices made while building slice 2 (the Navigator's to confirm)
+
+- **`startPacket` takes the turn's subject instead of being moved out.** It gains an optional turn of the phone (`PocketTurn`: the message, its subject's thread, active generation and conversation). The selected subject is read once, at the top, as the turn's subject when no message of the phone is given; everything after reads the turn's own (`turnJourney`, `turnThreadState`, `turnConversationEntry`, `turnHistoryScope`). A send of the window does what it did; nine older wiring tests were updated for the new names only, and the whole suite is the net. Moving the 850 lines into a module would have been the larger change for the same seam.
+- **What waits and what is refused.** A message waits for the window's next look while the window is not ready (home, native registry, agent settings), while another turn is between admission and reservation, while its subject has a turn running or finishing (a Journey's child conversation included, as decision c), and, when its conversation is the one in view, while the window's own availability blocks a send there. It is refused, with the reason, when its subject was never started or cannot be read on the computer, belongs to the other build, has agent settings with errors or a model that is not available, when the conversation's authority changed, and when the native admission rejects it, including a send of the window that reached the same conversation first.
+- **The window looks** when it becomes ready, when it hears the Door's word, when it is seen again, and at the end of every turn that ran, one message at a time.
+- **What the window shows.** The turn appears in the window's runtime and its Activity, and live in its conversation when that is the one in view. The composer, its files, its notices and the sidebar view are left alone.
+- **Tests:** the pure choices (`src/domain/pocketTurns.ts`, 8 tests, four mutations each break one), the message id carried to `start_pi_invocation` (2), the window's storage of the record (4) and the wiring of `App.tsx` (9). No test runs the whole window with a message of the phone, as no test runs a whole send today; the phone's validation in slice 3 does.
 
 ## Acceptance
 

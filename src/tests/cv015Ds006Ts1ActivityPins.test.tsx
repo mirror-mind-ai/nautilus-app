@@ -142,7 +142,7 @@ describe("TS-1: what a Journey's turn leaves, and where a persona's goes today",
   // read here on the send path: a persona's turn runs through the same path as a Journey's, under its key.
   it("keeps a turn's state under its owner's key with no persona guard, and shows Activity when a turn is sent", () => {
     const send = appSource.slice(appSource.indexOf("async function generatePacket"), appSource.indexOf("// CR259: a queue still on its way when the turn ends"));
-    expect(send).toContain('if (mode === "live" && !queued) setSidebarView("activity");');
+    expect(send).toContain('if (mode === "live" && !queued && !pocket) setSidebarView("activity");');
     expect(send).toContain('dispatchJourneyFinishedAttention({ type: "run_started", journeyId: ownerJourneyId });');
     expect(send).toContain('type: "run_finished",\n        journeyId: ownerJourneyId,');
     expect(send).toContain('dispatchJourneyRuntime({\n      type: "register",');

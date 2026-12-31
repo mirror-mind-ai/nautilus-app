@@ -337,7 +337,7 @@ describe("CR290: sending a turn shows the Activity view", () => {
     const start = appSource.indexOf("const run = startAgentRun({ content, mode });");
     expect(start).toBeGreaterThan(-1);
     const after = appSource.slice(start, start + 600);
-    expect(after).toContain('if (mode === "live" && !queued) setSidebarView("activity");');
+    expect(after).toContain('if (mode === "live" && !queued && !pocket) setSidebarView("activity");');
     expect(after).not.toContain("chooseSidebarView(");
   });
 });

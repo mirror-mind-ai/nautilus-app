@@ -41,14 +41,17 @@ describe("CR259: the App queues messages behind a compaction", () => {
   });
 
   it("a queued turn leaves what is being typed and returns to the queue, not the draft", () => {
-    expect(generatePacket).toContain("const content = (queued?.content ?? draftRef.current).trim();");
-    expect(generatePacket).toContain("} else if (!queued && selectedJourneyRef.current === ownerJourneyId) {");
+    // CV-021.DS-005: a message of the phone carries its own text, as a queue does.
+    expect(generatePacket).toContain("const content = (queued?.content ?? pocket?.content ?? draftRef.current).trim();");
+    expect(generatePacket).toContain("} else if (!queued && !pocket && selectedJourneyRef.current === ownerJourneyId) {");
     expect(generatePacket).toContain("updateCompactionQueues((current) => removeQueue(current, queued.key));");
     expect(generatePacket.match(/returnUnsentContent\(/g)?.length).toBe(3);
     expect(generatePacket).not.toContain("persistOwnerComposerDraft(content);");
     expect(generatePacket).toContain("else persistOwnerComposerDraft(composerText, flush);");
-    expect(generatePacket.match(/if \(!queued\) setUnsentDraftNotices/g)?.length).toBe(3);
-    expect(generatePacket.match(/holdQueuedTurn\(message\);/g)?.length).toBe(5);
+    expect(generatePacket.match(/if \(!queued && !pocket\) setUnsentDraftNotices/g)?.length).toBe(3);
+    // CV-021.DS-005: the five stops before admission say why in one place, which holds the queue.
+    expect(generatePacket.match(/holdQueuedTurn\(message\);/g)?.length).toBe(1);
+    expect(generatePacket.match(/stopBeforeAdmission\(`|stopBeforeAdmission\("/g)?.length).toBe(6);
   });
 
   it("a failed compaction holds the queue, and a refused one lets it go", () => {

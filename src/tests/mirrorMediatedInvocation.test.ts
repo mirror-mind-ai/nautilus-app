@@ -21,7 +21,8 @@ describe("Mirror-mediated Pi invocation", () => {
 
   it("captures exact dedicated authority while leaving lifecycle admission to native journal", () => {
     expect(appSource).not.toContain("await refreshExternalConversationActivity()");
-    expect(appSource).toContain("baseConversation = conversationRef.current");
+    // CV-021.DS-005: the window's conversation, or the one a message of the phone names.
+    expect(appSource).toContain("baseConversation = pocket ? pocket.conversation : conversationRef.current");
     expect(appSource).toContain('journeyThreadState.kind !== "ready"');
     expect(appSource).not.toContain("dedicatedTurnBlocksNewInvocation(classifyDedicatedTurnState(baseConversation))");
     expect(appSource).toContain("requireExactTurnJournalRecord(journal, settlementAuthority)");
