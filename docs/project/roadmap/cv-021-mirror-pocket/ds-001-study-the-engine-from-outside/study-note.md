@@ -103,3 +103,15 @@ Rodada, na Journey `my-mirror` do app de desenvolvimento, com o computador na to
 Em cada caso, espere uns 9 minutos antes de voltar a mostrar a janela, e anote a hora em que ela voltou. Um caso por vez, porque o estado da janela vale para o app inteiro.
 
 Leitura: o Pi escreve a resposta perto de 7 minutos depois do envio, com ou sem janela. Se o `updatedAt` do journal e a mensagem no Mirror vierem segundos depois da resposta do Pi, a janela conduziu o fechamento escondida. Se vierem perto da hora em que a janela voltou, ela foi suspensa. Se algum caso mostrar suspensão, repete-se esse caso com `"backgroundThrottling": "disabled"` numa mudança descartável da configuração de desenvolvimento.
+
+## Resultados da pergunta 3
+
+Horários em UTC, como a sonda os imprime; em horário local são três horas a menos.
+
+| Caso | Envio | Pi respondeu | Journal `settled` | Mirror recebeu | Leitura da sonda | Resultado |
+|------|-------|--------------|-------------------|----------------|------------------|-----------|
+| B, escondida (Cmd+H) | 14:20:38 | 14:25:45 | 14:26:03 | 14:25:45 | 14:32:58 | **Fechou escondida, 18 s depois da resposta do Pi.** A janela ficou escondida de 14:20 até depois de 14:26. |
+
+O login do Pi no home de ensaio foi feito antes do envio. Nas execuções anteriores de 14:13 e 14:14 ainda havia falha de login ("Not logged in"), e elas não entram no resultado.
+
+A medição cobre 5 minutos de janela escondida (`sleep 300`). Se a suspensão só acontecer depois disso, este teste não a detecta.
