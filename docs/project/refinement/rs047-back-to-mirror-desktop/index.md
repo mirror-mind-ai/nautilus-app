@@ -14,4 +14,4 @@ This story gathers the work of the name going back: what a person sees, and the 
 
 | CR | Change | Status | Note |
 |----|--------|--------|------|
-| 444 | [CR444](cr444-back-to-mirror-desktop.md): Back to Mirror Desktop, the name and the coordinates | captured | the inventory and the Windows questions; nothing built |
+| 444 | [CR444](cr444-back-to-mirror-desktop.md): Back to Mirror Desktop, the name and the coordinates | captured | the inventory and the Windows questions; nothing built; [CV-021](../../roadmap/cv-021-back-to-mirror-desktop/index.md) carries the delivery, DS-001 measures the Windows questions |

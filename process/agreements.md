@@ -21,3 +21,9 @@ Cada faixa aponta para uma Model Intent do app:
 A intent Concepção Profunda (`claude-fable-5`) saiu da tabela em 2026-12-31, porque o Navigator não tem acesso a esse modelo. Por isso, o Premium para ideia, plano ou estratégia também usa Execução Sólida até que haja outra intent disponível. Se uma intent mudar de nome ou de modelo no app, a tabela muda junto.
 
 Motivo: o Navigator escolhe a intent a cada envio e quer gastar o modelo caro só onde ele faz diferença.
+
+## O canvas se redesenha no mesmo turno em que o roadmap ou a bancada mudam (2026-12-31)
+
+Todo turno que muda um status, uma ordem, uma seleção ou uma entrega no roadmap ou na bancada (uma CR, uma RS, uma CV ou uma DS aberta, movida ou fechada) termina com `canvas.html` redesenhado por inteiro a partir das fontes, e com a resposta dizendo qual parte do desenho mudou e por quê. Isso já era o protocolo de `canvas-instructions.md`; o acordo diz que ele vale também quando o turno é de captura ou de abertura, e não só de entrega.
+
+Motivo: o Navigator apontou que a captura da CR444 e a abertura da RS047 foram registradas sem redesenhar o canvas.

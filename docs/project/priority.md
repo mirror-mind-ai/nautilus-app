@@ -41,3 +41,4 @@ redraws the canvas. A new open RS or CV enters at the bottom until the Navigator
 - 2026-12-26: CV-015 was closed Done by the Navigator and left the table. He placed RS045 first; RS045 now holds seven CRs (CR418, CR419, CR421 to CR425). The other items keep their numbers. RS043 and RS044 stay unplaced.
 - 2026-12-26: CR426 was added to RS045 (now eight CRs, CR418, CR419 and CR421 to CR426); its place in the order did not change.
 - 2026-12-27: the Navigator placed RS043 and RS044 after RS037, as #11 and #12; RS030 is now #13 and CV-009 #14. The rest keep their numbers.
+- 2026-12-31: RS047 (Back to Mirror Desktop) was opened with CR444 and CV-021 with DS-001 was written for it; neither is placed, so they enter at the bottom until the Navigator places them.

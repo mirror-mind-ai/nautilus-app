@@ -2,10 +2,10 @@
 
 # CR444: Back to Mirror Desktop, the name and the coordinates
 
-**Status:** captured 2026-12-31. Not started; waiting for the Navigator's validation of this capture
-**Difficulty (estimated):** high: the visible name is cheap, but the identifier, the app-data folder and the update channel move installed apps, and Windows has not been measured
+**Status:** captured 2026-12-31, validated by the Navigator the same day. Not started
+**Difficulty (estimated):** large: the visible name is cheap, but the identifier, the app-data folder and the update channel move installed apps, and Windows has not been measured
 **Driver:** Navigator
-**Delivery:** none yet
+**Delivery:** [CV-021.DS-001](../../roadmap/cv-021-back-to-mirror-desktop/ds-001-measure-the-windows-questions/index.md) measures the Windows questions; the rest is drafted in CV-021 and not opened. The capture was validated by the Navigator on 2026-12-31, and the CR stays `captured` as the record of the inventory until he says it is promoted to CV-021
 **Manual:** none yet, because nothing changes in the app by this capture. The build will change most pages of `docs/manual/` (the app's name is in them), their Portuguese pair and `docs/manual/index.md`, in the same commits as the behavior
 **Requested:** by the Navigator on 2026-12-31, after an exploration of the rebranding in this Journey
 
