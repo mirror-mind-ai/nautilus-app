@@ -38,6 +38,9 @@ covers:
   - src-tauri/src/pocket_control.rs
   - src-tauri/src/pocket_access.rs
   - src-tauri/src/pocket_door.rs
+  - src-tauri/src/pocket_conversation.rs
+  - src/pocket/ConversationScreen.tsx
+  - src/pocket/conversation.ts
   - src/pocket/PairingScreen.tsx
   - src/pocket/pairing.ts
   - src/pocket/pocketToken.ts
@@ -147,8 +150,8 @@ conversation alone.
 ## Can I read my Mirror from my phone?
 
 Not in a released version yet. The **Mirror Pocket** is a preview that appears only in development builds of the app, on a
-**Pocket** tab in Settings. It lets a phone read the bound Mirror's Journeys and personas, and see which one has a turn running,
-through a private network you set up yourself: the app runs no network command and listens on this computer only. The phone
+**Pocket** tab in Settings. It lets a phone list the bound Mirror's Journeys and personas, see which one has a turn running and
+read their Conversations, through a private network you set up yourself: the app runs no network command and listens on this computer only. The phone
 cannot send messages yet.
 
 The Door to the phone is off at every launch. **Allow access from the phone** turns it on and off; while it is off, nothing
@@ -170,6 +173,14 @@ change the name the computer will list it by, and choose **Pair**. The phone kee
 and sends it with every request, never in the address; the next visit opens straight on the list. If the phone is revoked, its
 pairing expires or the app is bound to another Mirror, the phone forgets its key and asks for a new code, saying why. A browser
 that refuses to keep anything, such as a private tab, keeps the key for that visit only.
+
+Tap a Journey or a persona to read its Conversation. It opens at the end, with the latest messages, and **Load earlier
+messages** at the top brings the page before, keeping your place. The phone shows what you sent and the answer that ended each
+turn, cleaned as the window shows it, with the persona that signed it under a Journey; the notes the agent left on the way, its
+tool calls and its thinking stay on the computer. A short line marks the files a message sent (their number, not their names),
+the place where a chapter of the Conversation closed and a turn that did not finish. While a turn runs, the phone says so;
+coming back to the page reads the end again. Only the Journey's own Conversation is shown, not the other conversations listed
+under it on the computer.
 
 ## Can I choose the model's intent each time I send, instead of below the composer?
 

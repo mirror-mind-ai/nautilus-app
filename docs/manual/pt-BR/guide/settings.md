@@ -1,5 +1,5 @@
 ---
-source: 49070836843c5ff05da741e4ef1ae9b3d1166d5f4a1486801ba3336c24b6c59b
+source: 63c65cdbed30a866e0c50b792815c58b12fb69f2b9f9369e6c6eadd589b5afad
 ---
 
 [English](../../guide/settings.md) · Português
@@ -61,13 +61,15 @@ Ligue ou desligue a câmara em Settings, na aba **Chambers**. Ela começa deslig
 
 ## Posso ler o meu Mirror pelo celular?
 
-Ainda não numa versão publicada. O **Mirror Pocket** é uma prévia que aparece só nas builds de desenvolvimento do app, numa aba **Pocket** do Settings. Ele deixa um celular ler as Journeys e as personas do Mirror ligado, e ver qual delas tem um turno rodando, por uma rede privada que você mesmo configura: o app não roda nenhum comando de rede e escuta só neste computador. O celular ainda não envia mensagens.
+Ainda não numa versão publicada. O **Mirror Pocket** é uma prévia que aparece só nas builds de desenvolvimento do app, numa aba **Pocket** do Settings. Ele deixa um celular listar as Journeys e as personas do Mirror ligado, ver qual delas tem um turno rodando e ler as Conversations delas, por uma rede privada que você mesmo configura: o app não roda nenhum comando de rede e escuta só neste computador. O celular ainda não envia mensagens.
 
 A Porta para o celular começa desligada a cada abertura do app. **Allow access from the phone** liga e desliga; desligada, nada escuta. Em **Name in your private network**, cole o endereço que a sua rede privada imprimiu quando você compartilhou com ela a Porta do computador: a Porta só responde sob esse nome e o endereço do próprio computador. **Turn off by itself** fecha a Porta depois de 15 minutos, 1 hora ou 4 horas; vem desligado e vale a partir da próxima vez que você ligar a Porta.
 
 Para parear um celular, ligue a Porta e escolha **Get a code**. O código tem oito caracteres, serve uma vez e vence em cinco minutos. O celular o troca por uma chave própria, que o app guarda só como impressão digital, na pasta de dados dele e separada para cada Mirror, nunca no home do Mirror; assim, um celular pareado com um Mirror não lê outro. Depois de cinco tentativas erradas, a Porta recusa novas tentativas por quinze minutos. **Paired devices** lista os celulares deste Mirror com o último uso. Um celular começa só lendo; **Allow writing…** pergunta antes de deixá-lo enviar mensagens ao agente, para quando o Pocket puder, e **Make read-only** desfaz isso. **Revoke** remove um celular na hora, e um pareamento termina sozinho depois de 30 dias. **Requests** lista os últimos pedidos que a Porta respondeu, com hora, celular, pedido e resposta, nunca o que eles levavam; a lista se apaga quando o app fecha.
 
 No celular, abra no navegador o endereço da Porta. Um celular ainda não pareado mostra **Pair this phone**: digite o código, mantenha ou troque o nome pelo qual o computador vai listá-lo e escolha **Pair**. O celular guarda a chave no navegador, só para aquele endereço, e a envia em cada pedido, nunca no endereço; a próxima visita já abre na lista. Se o celular for revogado, se o pareamento vencer ou se o app for ligado a outro Mirror, o celular esquece a chave e pede um código novo, dizendo por quê. Um navegador que se recusa a guardar qualquer coisa, como uma aba privada, guarda a chave só durante aquela visita.
+
+Toque numa Journey ou numa persona para ler a Conversation dela. Ela abre no fim, com as mensagens mais recentes, e **Load earlier messages**, no topo, traz a página anterior sem perder o seu lugar. O celular mostra o que você enviou e a resposta que encerrou cada turno, limpa como a janela a mostra, com a persona que a assinou quando é uma Journey; as notas que o agente deixou pelo caminho, as chamadas de ferramenta e o raciocínio ficam no computador. Uma linha curta marca os arquivos que uma mensagem enviou (quantos, não os nomes), o lugar onde um capítulo da Conversation fechou e um turno que não terminou. Enquanto um turno roda, o celular avisa; voltar à página relê o fim. Só a Conversation da própria Journey aparece, não as outras conversas listadas sob ela no computador.
 
 ## Posso escolher a intenção do modelo a cada envio, em vez de embaixo do composer?
 

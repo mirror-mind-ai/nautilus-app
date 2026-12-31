@@ -6,6 +6,9 @@
 //! CV-021.DS-003 guards it: a request must name this computer as its `Host`, carry no foreign
 //! `Origin`, and, for any API route but pairing, a paired device's token (`pocket_access`). The
 //! Pocket's own files stay open, since the phone must load the pairing screen before it has a token.
+//!
+//! CV-021.DS-004 adds the second read: a subject's Conversation, a page at a time from its end, read
+//! straight from the files the window reads (`pocket_conversation`).
 
 use crate::runtime_channel::RuntimeChannel;
 use axum::extract::{ConnectInfo, Request, State};
@@ -25,11 +28,16 @@ use std::path::{Path, PathBuf};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, RwLock};
 use crate::pocket_access::{Admitted, HomeAccess, Permission, Refusal};
+use crate::conversation_subject::{persona_subject_key, read_subject, ConversationSubject};
+use crate::pocket_conversation::{page, parse_page_request, CursorStale, PocketEntry, ReadRefusal};
+use axum::extract::Path as RoutePath;
 
 /// A fixed port, so the address the phone keeps does not change between launches.
 pub(crate) const POCKET_DOOR_PORT: u16 = 47615;
 pub(crate) const SUBJECTS_ROUTE: &str = "/pocket/api/v1/subjects";
 pub(crate) const PAIR_ROUTE: &str = "/pocket/api/v1/pair";
+/// `kind` is `journey` or `persona`; `id` is the Journey's or the persona's own id.
+pub(crate) const CONVERSATION_ROUTE: &str = "/pocket/api/v1/subjects/{kind}/{id}/conversation";
 const API_PREFIX: &str = "/pocket/api/";
 /// A pairing request is a code and a device name; nothing larger is read.
 const PAIR_BODY_LIMIT: usize = 4 * 1024;
@@ -135,6 +143,15 @@ fn content_type(file: &str) -> &'static str {
 }
 
 pub(crate) type SubjectSource = Arc<dyn Fn() -> Result<SubjectList, String> + Send + Sync>;
+
+/// A subject's Conversation, whole and oldest first, and whether a turn runs on it now.
+pub(crate) struct ConversationReading {
+    pub entries: Vec<PocketEntry>,
+    pub running: bool,
+}
+
+/// Reads the Conversation of a subject key; `None` when the subject has no thread yet.
+pub(crate) type ConversationSource = Arc<dyn Fn(&str) -> Result<Option<ConversationReading>, ReadRefusal> + Send + Sync>;
 /// Milliseconds since the Unix epoch; a test moves it by hand.
 pub(crate) type Clock = Arc<dyn Fn() -> i64 + Send + Sync>;
 
@@ -143,6 +160,7 @@ pub(crate) type Clock = Arc<dyn Fn() -> i64 + Send + Sync>;
 #[derive(Clone)]
 pub(crate) struct DoorParts {
     pub source: SubjectSource,
+    pub conversations: ConversationSource,
     pub pocket_root: PathBuf,
     pub access: Arc<HomeAccess>,
     pub clock: Clock,
@@ -190,6 +208,7 @@ impl RequestLog {
 #[derive(Clone)]
 struct DoorState {
     source: SubjectSource,
+    conversations: ConversationSource,
     pocket_root: Arc<PathBuf>,
     access: Arc<HomeAccess>,
     clock: Clock,
@@ -204,6 +223,7 @@ fn door_error(status: StatusCode, error: &str, message: &str) -> Response {
 pub(crate) fn router(parts: DoorParts) -> Router {
     let state = DoorState {
         source: parts.source,
+        conversations: parts.conversations,
         pocket_root: Arc::new(parts.pocket_root),
         access: parts.access,
         clock: parts.clock,
@@ -214,6 +234,7 @@ pub(crate) fn router(parts: DoorParts) -> Router {
     // and the device.
     Router::new()
         .route(SUBJECTS_ROUTE, get(subjects))
+        .route(CONVERSATION_ROUTE, get(conversation))
         .route(PAIR_ROUTE, post(pair).layer(DefaultBodyLimit::max(PAIR_BODY_LIMIT)))
         .fallback(pocket_files)
         .layer(middleware::from_fn_with_state(state.clone(), paired_device_only))
@@ -353,6 +374,65 @@ async fn subjects(State(state): State<DoorState>) -> Response {
     }
 }
 
+fn unknown_subject() -> Response {
+    door_error(StatusCode::NOT_FOUND, "unknown_subject", "This Mirror has no such Journey or persona.")
+}
+
+/// The subject key a route names, by the one table that knows the persona prefix; `None` for a kind
+/// or an id no conversation can be held to.
+fn subject_key(kind: &str, id: &str) -> Option<String> {
+    match kind {
+        "journey" => matches!(read_subject(id), Ok(ConversationSubject::Journey(_))).then(|| id.to_string()),
+        "persona" => persona_subject_key(id).ok(),
+        _ => None,
+    }
+}
+
+async fn conversation(State(state): State<DoorState>, RoutePath((kind, id)): RoutePath<(String, String)>, uri: Uri) -> Response {
+    let Some(key) = subject_key(&kind, &id) else { return unknown_subject() };
+    let request = match parse_page_request(uri.query()) {
+        Ok(request) => request,
+        Err(message) => return door_error(StatusCode::BAD_REQUEST, "bad_request", &message),
+    };
+    let unavailable = |message: &str| door_error(StatusCode::SERVICE_UNAVAILABLE, "conversation_unavailable", message);
+    // The reading takes the app's command guard and reads whole files: off the async threads.
+    let source = state.conversations.clone();
+    let reading = match tokio::task::spawn_blocking(move || source(&key)).await {
+        Ok(Ok(Some(reading))) => reading,
+        // No thread yet: an empty Conversation for a subject this Mirror has, and unknown otherwise.
+        Ok(Ok(None)) => {
+            let list = state.source.clone();
+            let known = match tokio::task::spawn_blocking(move || list()).await {
+                Ok(Ok(list)) => if kind == "journey" { list.journeys } else { list.personas }.iter().any(|subject| subject.id == id),
+                Ok(Err(message)) => return unavailable(&message),
+                Err(_) => return unavailable("The Conversation could not be read."),
+            };
+            if !known {
+                return unknown_subject();
+            }
+            ConversationReading { entries: Vec::new(), running: false }
+        }
+        Ok(Err(ReadRefusal::OtherBuild(message))) => return door_error(StatusCode::CONFLICT, "other_build", &message),
+        Ok(Err(ReadRefusal::Unavailable(message))) => return unavailable(&message),
+        Err(_) => return unavailable("The Conversation could not be read."),
+    };
+    let mut entries = reading.entries;
+    // In a persona's own Conversation every answer is the persona's; only another one is signed.
+    if kind == "persona" {
+        for entry in entries.iter_mut().filter(|entry| entry.persona.as_deref() == Some(id.as_str())) {
+            entry.persona = None;
+        }
+    }
+    match page(&entries, &request) {
+        Ok((entries, before)) => (
+            [(header::CACHE_CONTROL, "no-store")],
+            Json(json!({ "entries": entries, "before": before, "running": reading.running })),
+        )
+            .into_response(),
+        Err(CursorStale) => door_error(StatusCode::CONFLICT, "cursor_stale", "The Conversation changed on the computer. Read it again from the end."),
+    }
+}
+
 async fn pocket_files(State(state): State<DoorState>, method: Method, uri: Uri) -> Response {
     let path = uri.path();
     if path.starts_with(API_PREFIX) || !(path == "/pocket" || path.starts_with("/pocket/")) {
@@ -416,9 +496,11 @@ impl OpenDoor {
 /// repository (the Development channel runs from it), and the names the person gave.
 pub(crate) fn app_door_parts(app: &AppHandle, private_names: Arc<RwLock<Vec<String>>>, log: Arc<RequestLog>) -> DoorParts {
     let subjects_of = app.clone();
+    let conversations_of = app.clone();
     let devices_of = app.clone();
     DoorParts {
         source: Arc::new(move || read_subjects(&subjects_of)),
+        conversations: Arc::new(move |key| read_conversation(&conversations_of, key)),
         pocket_root: Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("dist-pocket"),
         access: Arc::new(HomeAccess::per_home(
             Box::new(move || Ok(crate::home_state::home_state_dir(&devices_of)?.join(crate::pocket_access::DEVICES_FILE))),
@@ -439,6 +521,11 @@ fn read_subjects(app: &AppHandle) -> Result<SubjectList, String> {
     let personas = crate::persona_admin::list_personas(app.clone())?;
     let running = running_subject_keys(app)?;
     subject_list(registry.as_deref(), &personas, &running)
+}
+
+fn read_conversation(app: &AppHandle, key: &str) -> Result<Option<ConversationReading>, ReadRefusal> {
+    let running = running_subject_keys(app).map_err(ReadRefusal::Unavailable)?.contains(key);
+    Ok(crate::pocket_conversation::read_conversation(app, key, running)?.map(|entries| ConversationReading { entries, running }))
 }
 
 /// The subjects with a turn the process registry holds open, by the key the turn was started with.
@@ -639,12 +726,26 @@ mod tests {
     }
 
     fn serve_door(source: SubjectSource, root: PathBuf, check: impl FnOnce(&TestDoor) + Send + 'static) {
+        serve_door_reading(source, no_conversations(), root, check)
+    }
+
+    fn no_conversations() -> ConversationSource {
+        Arc::new(|_| Ok(None))
+    }
+
+    fn serve_door_reading(
+        source: SubjectSource,
+        conversations: ConversationSource,
+        root: PathBuf,
+        check: impl FnOnce(&TestDoor) + Send + 'static,
+    ) {
         let access = Arc::new(HomeAccess::in_memory(crate::pocket_access::system_random));
         let time = Arc::new(std::sync::atomic::AtomicI64::new(T0));
         let clock_time = time.clone();
         let log = Arc::new(RequestLog::default());
         let parts = DoorParts {
             source,
+            conversations,
             pocket_root: root,
             access: access.clone(),
             clock: Arc::new(move || clock_time.load(std::sync::atomic::Ordering::SeqCst)),
@@ -678,7 +779,7 @@ mod tests {
             assert_eq!(value["journeys"][0], json!({ "id": "work", "name": "Work", "running": true }));
             assert_eq!(value["personas"].as_array().unwrap().len(), 2);
 
-            let (status, body) = get_with(door.address, "/pocket/api/v1/subjects/journey/work/conversation", &token);
+            let (status, body) = get_with(door.address, "/pocket/api/v1/subjects/journey/work/messages", &token);
             assert_eq!(status, 404);
             assert_eq!(error_of(&body), "not_found");
 
@@ -691,11 +792,138 @@ mod tests {
         });
     }
 
+    fn said(id: &str, role: &'static str, persona: Option<&str>) -> PocketEntry {
+        PocketEntry {
+            id: id.to_string(), role, text: format!("text of {id}"), created_at: "t".to_string(),
+            persona: persona.map(str::to_string), attachments: 0, chapter: false, unfinished: false,
+        }
+    }
+
+    /// A reading for `work` and the persona `strategist`, recording each key asked.
+    fn readings(asked: Arc<Mutex<Vec<String>>>) -> ConversationSource {
+        Arc::new(move |key: &str| {
+            asked.lock().unwrap().push(key.to_string());
+            match key {
+                "work" => Ok(Some(ConversationReading {
+                    entries: vec![said("u1", "user", None), said("a1", "assistant", Some("writer")), said("u2", "user", None), said("a2", "assistant", None)],
+                    running: true,
+                })),
+                key if key == persona_key("strategist") => Ok(Some(ConversationReading {
+                    entries: vec![said("u1", "user", None), said("a1", "assistant", Some("strategist")), said("a2", "assistant", Some("writer"))],
+                    running: false,
+                })),
+                "work-app" => Err(ReadRefusal::OtherBuild("This conversation belongs to another Nautilus build.".to_string())),
+                "work-site" => Err(ReadRefusal::Unavailable("The Conversation's thread could not be read.".to_string())),
+                _ => Ok(None),
+            }
+        })
+    }
+
+    fn conversation_path(kind: &str, id: &str, query: &str) -> String {
+        format!("/pocket/api/v1/subjects/{kind}/{id}/conversation{query}")
+    }
+
+    fn entry_ids(body: &str) -> Vec<String> {
+        serde_json::from_str::<Value>(body).unwrap()["entries"].as_array().unwrap().iter()
+            .map(|entry| entry["id"].as_str().unwrap().to_string()).collect()
+    }
+
+    #[test]
+    fn a_paired_device_reads_a_journeys_conversation_from_its_end() {
+        let build = pocket_build();
+        let asked = Arc::new(Mutex::new(Vec::new()));
+        serve_door_reading(listing(), readings(asked.clone()), build.path().to_path_buf(), move |door| {
+            let token = door.token();
+            let (status, head, body) = send(door.address, "GET", &conversation_path("journey", "work", ""), &format!("{LOCAL}Authorization: Bearer {token}\r\n"), "");
+            assert_eq!(status, 200);
+            assert!(head.contains("cache-control: no-store"), "{head}");
+            let value: Value = serde_json::from_str(&body).unwrap();
+            assert_eq!(value["running"], true);
+            assert_eq!(value["before"], Value::Null);
+            assert_eq!(value["entries"][1], json!({ "id": "a1", "role": "assistant", "text": "text of a1", "createdAt": "t", "persona": "writer" }));
+
+            let (status, body) = get_with(door.address, &conversation_path("journey", "work", "?limit=2"), &token);
+            assert_eq!(status, 200);
+            assert_eq!(entry_ids(&body), ["u2", "a2"]);
+            let before = serde_json::from_str::<Value>(&body).unwrap()["before"].as_str().unwrap().to_string();
+            let (_, body) = get_with(door.address, &conversation_path("journey", "work", &format!("?limit=2&before={before}")), &token);
+            assert_eq!(entry_ids(&body), ["u1", "a1"]);
+            assert_eq!(serde_json::from_str::<Value>(&body).unwrap()["before"], Value::Null);
+            assert_eq!(asked.lock().unwrap().as_slice(), ["work", "work", "work"]);
+        });
+    }
+
+    #[test]
+    fn a_personas_conversation_is_read_by_its_key_and_its_own_signature_is_left_out() {
+        let build = pocket_build();
+        let asked = Arc::new(Mutex::new(Vec::new()));
+        serve_door_reading(listing(), readings(asked.clone()), build.path().to_path_buf(), move |door| {
+            let (status, body) = get_with(door.address, &conversation_path("persona", "strategist", ""), &door.token());
+            assert_eq!(status, 200);
+            let value: Value = serde_json::from_str(&body).unwrap();
+            assert!(value["entries"][1].get("persona").is_none(), "the persona's own answers need no signature");
+            assert_eq!(value["entries"][2]["persona"], "writer");
+            assert_eq!(asked.lock().unwrap().as_slice(), [persona_key("strategist")]);
+        });
+    }
+
+    #[test]
+    fn a_subject_the_door_cannot_name_is_unknown_and_is_never_read() {
+        let build = pocket_build();
+        let asked = Arc::new(Mutex::new(Vec::new()));
+        serve_door_reading(listing(), readings(asked.clone()), build.path().to_path_buf(), move |door| {
+            let token = door.token();
+            for path in [
+                conversation_path("folder", "work", ""),
+                conversation_path("persona", "Not_An_Id", ""),
+                conversation_path("journey", &persona_key("strategist"), ""),
+            ] {
+                let (status, body) = get_with(door.address, &path, &token);
+                assert_eq!((status, error_of(&body).as_str()), (404, "unknown_subject"), "{path}");
+            }
+            assert!(asked.lock().unwrap().is_empty());
+        });
+    }
+
+    #[test]
+    fn a_subject_with_no_thread_yet_is_empty_when_the_list_knows_it_and_unknown_otherwise() {
+        let build = pocket_build();
+        serve_door_reading(listing(), readings(Arc::new(Mutex::new(Vec::new()))), build.path().to_path_buf(), |door| {
+            let token = door.token();
+            let (status, body) = get_with(door.address, &conversation_path("journey", "my-mirror", ""), &token);
+            assert_eq!(status, 200);
+            assert_eq!(serde_json::from_str::<Value>(&body).unwrap(), json!({ "entries": [], "before": null, "running": false }));
+            let (status, _) = get_with(door.address, &conversation_path("persona", "mirror-guide", ""), &token);
+            assert_eq!(status, 200);
+            let (status, body) = get_with(door.address, &conversation_path("journey", "nowhere", ""), &token);
+            assert_eq!((status, error_of(&body).as_str()), (404, "unknown_subject"));
+        });
+    }
+
+    #[test]
+    fn a_refused_reading_a_stale_cursor_and_a_bad_page_are_said_in_the_door_error_shape() {
+        let build = pocket_build();
+        serve_door_reading(listing(), readings(Arc::new(Mutex::new(Vec::new()))), build.path().to_path_buf(), |door| {
+            let token = door.token();
+            let cases = [
+                (conversation_path("journey", "work-app", ""), 409, "other_build"),
+                (conversation_path("journey", "work-site", ""), 503, "conversation_unavailable"),
+                (conversation_path("journey", "work", "?before=gone"), 409, "cursor_stale"),
+                (conversation_path("journey", "work", "?limit=0"), 400, "bad_request"),
+            ];
+            for (path, status, error) in cases {
+                let (answered, body) = get_with(door.address, &path, &token);
+                assert_eq!((answered, error_of(&body).as_str()), (status, error), "{path}");
+                assert!(!serde_json::from_str::<Value>(&body).unwrap()["message"].as_str().unwrap().is_empty());
+            }
+        });
+    }
+
     #[test]
     fn without_a_live_token_every_api_route_answers_401() {
         let build = pocket_build();
         serve_door(listing(), build.path().to_path_buf(), |door| {
-            for path in [SUBJECTS_ROUTE, "/pocket/api/v1/anything"] {
+            for path in [SUBJECTS_ROUTE, "/pocket/api/v1/subjects/journey/work/conversation", "/pocket/api/v1/anything"] {
                 let (status, head, body) = send(door.address, "GET", path, LOCAL, "");
                 assert_eq!(status, 401, "{path}");
                 assert_eq!(error_of(&body), "unauthenticated");
@@ -851,6 +1079,7 @@ mod tests {
     fn parts_for_test(root: PathBuf) -> DoorParts {
         DoorParts {
             source: listing(),
+            conversations: no_conversations(),
             pocket_root: root,
             access: Arc::new(HomeAccess::in_memory(crate::pocket_access::system_random)),
             clock: Arc::new(|| T0),

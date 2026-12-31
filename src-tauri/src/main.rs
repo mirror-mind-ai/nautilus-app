@@ -44,6 +44,7 @@ mod run_loop_guard;
 mod pi_toolchain;
 mod pocket_access;
 mod pocket_control;
+mod pocket_conversation;
 mod pocket_door;
 mod pi_turn_verification;
 mod manual_skill;
@@ -6012,24 +6013,7 @@ fn inspect_pi_transcript_from_reader<R: BufRead + std::io::Seek>(
     window_bound: u64,
 ) -> Result<DedicatedPiTranscriptInspection, String> {
     let mut line = Vec::new();
-    let mut entries = Vec::new();
-    let mut offsets = Vec::new();
-    let mut entry_ids = std::collections::HashSet::new();
-    let mut end = 0_u64;
-    while let Some((read, value)) = read_pi_session_value(&mut reader, &mut line)? {
-        let start = end;
-        end += read as u64;
-        if value.get("type").and_then(Value::as_str) == Some("session") { continue; }
-        let Some(id) = value.get("id").and_then(Value::as_str) else { continue };
-        if entries.len() >= 1_000_000 {
-            return Err("Dedicated Pi session exceeds its entry bound.".to_string());
-        }
-        if !entry_ids.insert(id.to_string()) {
-            return Err("Dedicated Pi session contains duplicate entry identity.".to_string());
-        }
-        entries.push(light_pi_branch_entry(&value, id));
-        offsets.push(start);
-    }
+    let LightPiEntries { entries, offsets, end } = read_light_pi_entries(&mut reader)?;
     let indices = active_pi_branch_indices(&entries)?;
     let mut entries = entries.into_iter().map(Some).collect::<Vec<_>>();
     let mut branch = indices.iter()
@@ -6062,6 +6046,54 @@ fn inspect_pi_transcript_from_reader<R: BufRead + std::io::Seek>(
         }
     }
     inspect_pi_branch(branch, scope)
+}
+
+/// The first pass: every entry light, where each one starts in the file, and where the file ended.
+struct LightPiEntries {
+    entries: Vec<PiBranchEntry>,
+    offsets: Vec<u64>,
+    end: u64,
+}
+
+fn read_light_pi_entries(reader: &mut impl BufRead) -> Result<LightPiEntries, String> {
+    let mut line = Vec::new();
+    let mut entries = Vec::new();
+    let mut offsets = Vec::new();
+    let mut entry_ids = std::collections::HashSet::new();
+    let mut end = 0_u64;
+    while let Some((read, value)) = read_pi_session_value(reader, &mut line)? {
+        let start = end;
+        end += read as u64;
+        if value.get("type").and_then(Value::as_str) == Some("session") { continue; }
+        let Some(id) = value.get("id").and_then(Value::as_str) else { continue };
+        if entries.len() >= 1_000_000 {
+            return Err("Dedicated Pi session exceeds its entry bound.".to_string());
+        }
+        if !entry_ids.insert(id.to_string()) {
+            return Err("Dedicated Pi session contains duplicate entry identity.".to_string());
+        }
+        entries.push(light_pi_branch_entry(&value, id));
+        offsets.push(start);
+    }
+    Ok(LightPiEntries { entries, offsets, end })
+}
+
+/// CV-021.DS-004: the whole active branch, light, for the Mirror Pocket. It needs the text of the
+/// requests and answers only, never the native content the window draws tool calls from.
+fn read_light_active_pi_branch(path: &Path) -> Result<Vec<PiBranchEntry>, String> {
+    let metadata = fs::symlink_metadata(path)
+        .map_err(|_| "Dedicated Pi session JSONL is unavailable.".to_string())?;
+    if metadata.file_type().is_symlink() || !metadata.is_file() {
+        return Err("Dedicated Pi session JSONL is unavailable.".to_string());
+    }
+    let file = fs::File::open(path).map_err(|_| "Dedicated Pi session JSONL is unavailable.".to_string())?;
+    let entries = read_light_pi_entries(&mut BufReader::new(file))?.entries;
+    let indices = active_pi_branch_indices(&entries)?;
+    let mut entries = entries.into_iter().map(Some).collect::<Vec<_>>();
+    Ok(indices
+        .into_iter()
+        .map(|index| entries[index].take().expect("an ancestry visits each entry once"))
+        .collect())
 }
 
 /// One line of a session, split as `str::lines` splits it, with how many bytes it took; `None` at
@@ -6403,7 +6435,17 @@ fn doorman_prompt(prompt: &str) -> String {
     if !typed.is_empty() {
         return typed;
     }
-    let names = prompt
+    let names = selected_file_names(prompt);
+    if names.is_empty() {
+        String::new()
+    } else {
+        format!("Files sent without a message: {}", names.join(", "))
+    }
+}
+
+/// The names of the files a prompt's selection block sent (their names, never their folders).
+fn selected_file_names(prompt: &str) -> Vec<String> {
+    prompt
         .split_once(FILE_REFERENCES_MARKER)
         .and_then(|(_, block)| block.split_once("```json").map(|(_, rest)| rest))
         .and_then(|rest| rest.split_once("```").map(|(json, _)| json))
@@ -6414,12 +6456,7 @@ fn doorman_prompt(prompt: &str) -> String {
         .map(str::trim)
         .filter(|name| !name.is_empty())
         .map(str::to_string)
-        .collect::<Vec<_>>();
-    if names.is_empty() {
-        String::new()
-    } else {
-        format!("Files sent without a message: {}", names.join(", "))
-    }
+        .collect()
 }
 
 fn project_dedicated_user_text_and_envelope(value: &str) -> (String, String) {

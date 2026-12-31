@@ -366,6 +366,7 @@ mod tests {
     fn parts() -> DoorParts {
         DoorParts {
             source: Arc::new(|| Ok(SubjectList { journeys: vec![], personas: vec![] })),
+            conversations: Arc::new(|_| Ok(None)),
             pocket_root: std::env::temp_dir().join("pocket-control-no-build"),
             access: Arc::new(HomeAccess::in_memory(crate::pocket_access::system_random)),
             clock: Arc::new(|| T0),
