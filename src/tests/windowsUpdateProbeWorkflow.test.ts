@@ -12,7 +12,7 @@ const productionConfig = read("src-tauri/tauri.nautilus-update.conf.json");
 
 const PRODUCTION_KEY_ID = "FB7517E14B8B586C";
 const TEST_KEY_ID = "C424E79921E0CF92";
-const keyId = (pubkey: string): string => Buffer.from(pubkey, "base64").toString("utf8").split("minisign public key: ")[1].split("\n")[0].trim();
+const keyId = (pubkey: string): string => atob(pubkey).split("minisign public key: ")[1].split("\n")[0].trim();
 
 // CR445, Q6: what the updater does when the next version is another product. An installed app that
 // trusts a test key is offered an installer of another name and identifier, built here and signed with
