@@ -43,3 +43,29 @@ These follow from the decisions and are the builder's to propose, with the Navig
 ## Tests
 
 Test first. The failed turn is marked and not queued again, and its local text is untouched. A message of exactly 51,200 bytes is accepted and one of 51,201 is not, in ASCII and with two-byte and four-byte characters; the composer's `maxLength` no longer decides the limit; a paste is cut on a character boundary, never inside one; every entry of `TERMINAL_CONTRACT_REASONS` has an explanation; the panel does not lead with Retry for a terminal rejection. The Rust constant and the domain constant are checked to agree.
+
+## Read In The Code (2026-12-31)
+
+Read against `main` on the day of the capture, before any change. The Mesa notes of the mirror-guide were checked point by point; where they were incomplete, this section says so.
+
+- **The debt has two sources, not one.** `deriveDurableSynchronizationDebt` (`src/domain/durableSynchronizationStatus.ts`) counts any outbox item, and also a journal record in `completed` with phase `projected` or `outbox_enqueued`. Removing the turn from the outbox alone leaves the panel standing when the turn is also in the journal at one of those phases. The test covers both sources.
+- **The convergence and the panel read the queue differently, and both must agree.** `src/app/turnFinalizationCoordinator.ts` (around line 724) raises `mirror_append_pi_backed_journal_authority_missing` when a 1.1.0 outbox item finds no journal record matching five fields (turn, journey, thread, generation, conversation). The panel reads the outbox and the journal in `App.tsx` (around line 1919). Whatever the mark does must leave both readers with the same answer.
+- **The limit is counted in more places than the first reading listed.** Characters: the window's constant (`src/domain/composerDrafts.ts:1`, mirrored in `src-tauri/src/main.rs:167`), the three cuts in `App.tsx` (around lines 4827, 5177 and 8272), the composer's `maxLength` (around line 10782), the draft and queue checks in `composerDrafts.ts` (lines 70 and 102), `compactionQueue.ts:46`, `main.rs` around lines 2886 and 2928, and the voice transcription limit (`voiceTranscription.ts:194`, `voice_transcription.rs:51`). Bytes: the Core's `MAX_CONTENT_BYTES = 51_200`, counted with `Buffer.byteLength` in `ts/src/conversation/append.ts` (lines 25 and 298) of the embedded Core. The Core is read only; it belongs to the Journey `mirror-core`.
+- **The manual names no limit.** Searching the pages for the message limit found only field limits (Name, Description, Routing keywords). The **Manual** line above therefore has nothing to change yet: either a page is created for the limit, or the line says `none` with its reason.
+- **The second operation is not investigated.** The reason `mirror_append_pi_backed_journal_authority_missing` has no test and no explanation in `mirrorAppendRejection.ts`. Its cause is one of: no journal record for the turn, or a mismatch in one of the five fields. Which one happened here is unknown until the journal is read, in a copy and read only.
+- **`mirror-append-recovery-skips.jsonl` is not a place for the mark.** Today it records refusals from recovering older runs (`src-tauri/src/main.rs` around line 7904), keyed by journey, run and reason, and its only reader is the text in `postTerminalRecoveryGate.ts`. No queue or panel reads it. Reusing it would give one file two meanings.
+
+## Decisions For The Navigator, To Settle Before The Build
+
+These are open. The build does not start on them; each has the agent's recommendation beside it.
+
+1. **Where the mark lives.** Options: (a) a field of its own, in the app's state, read by the queue and the panel; (b) a new reason in `mirror-append-recovery-skips.jsonl`, with a reader added. **Recommendation: (a).** The file has one reader today, for a different purpose, and mixing the two would make a deliberate omission look like a recovery refusal.
+2. **What the mark does to the queue.** Options: (a) the item leaves `mirror-append-outbox.json`; (b) it stays and both readers skip it. **Recommendation: (a).** One change keeps the panel and the convergence agreeing without teaching both to skip. The local text of the turn is not touched, as decided.
+3. **The sentence and Retry.** The explanation for `mirror_append_limit_exceeded`, in English and Portuguese, and whether Retry stops leading for a terminal rejection. **Recommendation:** a sentence that says the message is too large for Mirror and that the app keeps it whole on this machine; Retry is not the first action for a terminal rejection. The wording is the Navigator's.
+4. **The second cause.** **Recommendation:** investigate in this CR, with the journal read in a copy, and open a CR of its own only if the cause is not small. Until then the CR says "not investigated" where it is not.
+5. **The manual line.** Either a page of the manual names the limit, in the same commit as the change (English first, then Portuguese), or the line reads `none` with its reason. **Recommendation:** a line in the composer page, if one exists when built; otherwise `none`.
+
+## Points From The Mesa Notes That This Section Does Not Take
+
+- The data repair (`plano.md` and `corrigir-fila-espelho.py` in the mirror-guide's table) is a separate act on the home. It is not part of this CR, and the CR does not depend on it.
+- The November `mirror_append_journey_mismatch` records in `mirror-append-failures.jsonl` are history, not this defect.
