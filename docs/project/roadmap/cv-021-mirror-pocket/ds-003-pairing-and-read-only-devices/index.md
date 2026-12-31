@@ -56,6 +56,8 @@ A switch in the desktop app, "Permitir acesso do celular", off by default. With 
 
 ## Validation of slice 2 (the Navigator)
 
+Result on 2026-12-31: the Navigator ran the whole runbook (steps 1 to 13) and reported that everything worked. Slice 2 is ready. Steps 11 and 12 were reported in the conversation as part of that run; the runbook itself is unchanged.
+
 The phone's pairing screen is slice 3, so this slice is checked from the app and a terminal. One step at a time; note **passed**, **failed** or **not tested**, with what you saw.
 
 ### Before starting
