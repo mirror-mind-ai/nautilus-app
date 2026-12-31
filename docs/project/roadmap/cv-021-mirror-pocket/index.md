@@ -1,0 +1,71 @@
+[< Roadmap](../index.md)
+
+# CV-021 - Mirror Pocket
+
+**Status:** 🟡 Captured 2026-12-31 from the exploration [Mirror Pocket handoff](../../explorations/mirror-pocket-acesso-remoto-ao-nautilus-local-por-uma-tela-de-toque/index.md), confirmed and promoted by the Navigator the same day. Nothing is built yet; DS-001 (the study) is next.
+
+## Outcome
+
+A person can reach the Mirror on their own computer from a phone, with the Mirror, the Pi and the Journey files staying on that computer. The phone shows the list of Journeys and personas, reads a Conversation, sends a message, follows a turn while it runs and can cancel it. The desktop app keeps working as it does today; the remote access is a switch that is off by default.
+
+## Why (Navigator, 2026-12-30)
+
+A remote-screen test showed the network is fast and the real cost is operating a desktop interface by touch. The Navigator chose a touch client (a PWA) talking to a small server inside the desktop app, not a hosted version. The name Mirror Pocket was chosen on 2026-12-31; the desktop app stays Nautilus.
+
+## Decisions (Navigator, 2026-12-30)
+
+| Decision | Reason |
+|----------|--------|
+| The server lives inside the current app, behind a switch | The turn engine depends on the app's window handle; moving it out would be a rewrite |
+| The client is a PWA, not a native app | No store, no subscription, self-updating, three screens |
+| The first cut starts from the server, tested with a plain client | The server is what the rest depends on |
+| Security is iteration I2, not I1 | Only the Navigator uses I1; the subject list is low sensitivity |
+| Every paired device starts read-only | Writing is promoted by a conscious act on the computer |
+| Cancelling is included, with one confirmation tap | Long turns need a way out |
+| Pairing expires in 30 days; an optional auto-off timer exists, off by default | Limits a forgotten device |
+| Sibling of the multi-device programme in the Core Journey | It shares the connection, not the data, and does not depend on its first step |
+| Repository artefacts use generic terms only | Public repository; the privacy sweep runs before each commit |
+
+## What Is Known (read from the code, 2026-12-31)
+
+- The turn engine is in Rust, behind `#[tauri::command]` functions; the frontend invokes them from 34 files.
+- Turn settlement (journal transitions, saving the Conversation projection, delivery to the Mirror) is driven by the frontend: `turnJournal.ts`, `turnFinalizationCoordinator.ts`, and `App.tsx`. A server that calls `start_pi_invocation` alone would leave a turn unsettled.
+- `start_pi_invocation`, `cancel_pi_invocation` and `release_pi_invocation_lease` are called from `src/agent/piProcessStream.ts`.
+- Process events leave Rust under the name `nautilus-pi-process` (`PI_PROCESS_EVENT`, `src-tauri/src/main.rs`).
+- `RuntimeChannel::Development` in `src-tauri/src/runtime_channel.rs` is the channel where the server may start in I1.
+- `tokio`, `hyper` and `tower` are in `src-tauri/Cargo.lock`; `axum` is not, and would be added.
+
+## What Is Not Known (the study answers these)
+
+1. Can the server make the window send a message to a given subject without switching the selected subject?
+2. Do persona Conversations use the same read and turn commands as Journey Conversations?
+3. Does the window keep conducting a turn when it is hidden, minimised, behind other windows or the screen is off? macOS may suspend its JavaScript.
+4. Can the server observe `nautilus-pi-process` events of a turn started in the window, to relay them in I5?
+5. Can the read commands be called without the window, with enough data for the two read routes?
+6. Does `axum` run on `tauri::async_runtime` without conflict?
+
+If question 3 fails and has no cheap fix, the plan stops before I1 and the Navigator decides.
+
+## Not in This Capability
+
+Attachments, steering, creating, renaming or deleting a Journey or persona, settings, provider login, altitudes, canvas, side panels, file browsing, the mode of a turn, and any access to files or commands on the machine. The API has no route beyond those in the handoff.
+
+## Delivery Stories
+
+| Code | Story | Outcome | Status |
+|------|-------|---------|--------|
+| [CV-021.DS-001](ds-001-study-the-engine-from-outside/index.md) | Study the Engine From Outside | A throwaway note answers the six questions, with evidence, and recommends how writes reach the window | ⬜ Next |
+| [CV-021.DS-002](ds-002-the-subject-list/index.md) | The Subject List | On the development channel, with a test home, the phone opens the client and sees the Journeys and personas, with running ones marked | ⬜ |
+| [CV-021.DS-003](ds-003-pairing-and-read-only-devices/index.md) | Pairing and Read-Only Devices | A switch, a one-time code, a token, a device list with revocation, host and origin checks | ⬜ |
+| [CV-021.DS-004](ds-004-read-a-conversation/index.md) | Read a Conversation | The phone shows a subject's Conversation with the same messages and order as the window, paginated | ⬜ |
+| [CV-021.DS-005](ds-005-send-a-turn/index.md) | Send a Turn | A write device sends a message; the turn runs and settles in the window; a repeated id produces one turn; a busy subject keeps the text | ⬜ |
+| [CV-021.DS-006](ds-006-follow-the-turn/index.md) | Follow the Turn | The text appears while the turn runs, and a dropped connection resumes without duplicating text | ⬜ |
+| [CV-021.DS-007](ds-007-cancel-the-turn/index.md) | Cancel the Turn | A confirmed cancel goes through the same path as the window's cancel and records the interrupted state | ⬜ |
+
+## Done Condition
+
+The Navigator uses the phone, on a test home first and then on the Navigator's home, to read, send and follow a turn that settles in the window, and cancels one; I2 is validated before any Conversation is read through the server, and no build of the user channel listens before I2. Each release is a separate act of the Navigator.
+
+## Branch and Worktree
+
+Branch `cv-021-mirror-pocket`, cut from `origin/main`, worktree under `~/.cache/worktrees/cv-021-mirror-pocket`. The exploration folder is carried on this branch because it is not yet on `origin/main`.
