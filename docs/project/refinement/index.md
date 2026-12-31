@@ -279,7 +279,7 @@ executes work.
 | 31 | [RS031](rs031-nautilus-on-linux-the-bundle/index.md) | Nautilus on Linux: the Bundle | closed |
 | 32 | RS032 | Merged into [RS030](rs030-nautilus-on-linux-fixes-and-improvements/index.md) on 2026-12-18; the number is not reused | merged |
 | 33 | [RS033](rs033-voice-fixes-and-improvements/index.md) | Voice Fixes and Improvements | active |
-| 34 | [RS034](rs034-new-user-onboarding-improvements/index.md) | New User Onboarding Improvements | closed |
+| 34 | [RS034](rs034-new-user-onboarding-improvements/index.md) | New User Onboarding Improvements | active |
 | 35 | [RS035](rs035-chat-experience-improvements/index.md) | Chat Experience Improvements | active |
 | 36 | [RS036](rs036-pi-fixes-and-improvements/index.md) | Pi Fixes and Improvements | active |
 | 37 | [RS037](rs037-journey-fixes-and-improvements/index.md) | Journey Fixes and Improvements | active |
