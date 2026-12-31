@@ -18,7 +18,13 @@ Este roteiro responde só a pergunta 3 do Estudo. Os detalhes e a justificativa 
 
 ## Passo 1: abrir o app de desenvolvimento
 
-Num terminal, rode:
+Se esta worktree ainda não tem o runtime do host (a pasta `.mirror-host/` é gerada e não vem com `npm ci`), gere-o uma vez:
+
+```
+node scripts/mirror_host_pin.mjs materialize
+```
+
+Depois, num terminal, rode:
 
 ```
 cd ~/.cache/worktrees/cv-021-mirror-pocket && env -i PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:$HOME/.cargo/bin" HOME="$HOME" npm run tauri:dev
