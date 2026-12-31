@@ -117,6 +117,10 @@ O login do Pi no home de ensaio foi feito antes do envio. Nas execuções anteri
 
 A medição cobre 5 minutos de janela escondida (`sleep 300`). Se a suspensão só acontecer depois disso, este teste não a detecta.
 
-**Caso D, tela apagada: inválido.** O envio foi às 11:50:09 local (14:50:09 UTC). O comando `sleep 300` não terminou, e a resposta de falha só saiu às 12:00. O log de energia do macOS (`pmset -g log`) mostra que o sistema entrou em *Idle Sleep* às 11:51:37, 80 segundos depois de a tela apagar com `pmset displaysleepnow`, e acordou às 12:00:15. O que o teste mediu foi o sono do computador inteiro, não a janela. Os casos B e C não tiveram sono no log.
+| D, tela apagada, refeito com `caffeinate` (15:04:32) | 15:04:32 | 15:09:38 | 15:10:20 | 15:09:38 | 15:15:38 | **Fechou com a tela apagada, 41 s depois da resposta do Pi.** O log de energia não mostra sono entre 15:04 e 15:15 (12:04 e 12:15 locais). |
+
+**Conclusão da pergunta 3, para janelas de até 5 minutos:** nos casos B, C e D (refeito), o turno fechou logo depois da resposta do Pi, com a janela escondida, minimizada ou a tela apagada. A suspensão da janela não apareceu nesse prazo. Ainda não foi medido um turno mais longo que 5 minutos com a janela escondida; se a suspensão existir, aparece depois desse prazo.
+
+**Caso D, tela apagada, primeira tentativa: inválido.** O envio foi às 11:50:09 local (14:50:09 UTC). O comando `sleep 300` não terminou, e a resposta de falha só saiu às 12:00. O log de energia do macOS (`pmset -g log`) mostra que o sistema entrou em *Idle Sleep* às 11:51:37, 80 segundos depois de a tela apagar com `pmset displaysleepnow`, e acordou às 12:00:15. O que o teste mediu foi o sono do computador inteiro, não a janela. Os casos B e C não tiveram sono no log.
 
 Para refazer o D, mantenha o computador acordado enquanto a tela está apagada, com `caffeinate -i -t 1200` num terminal, antes de apagar a tela. Isso impede o sono ocioso, mas não o sono forçado pelo usuário.
