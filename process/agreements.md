@@ -16,9 +16,8 @@ Cada faixa aponta para uma Model Intent do app:
 |-------|--------------|------------------|
 | Simples | Rotina Simples | `claude-haiku-5-5`, pensamento baixo |
 | Médio | Rotina Confiável | `claude-sonnet-5-5`, pensamento médio |
-| Premium, para código ou execução durável | Execução Sólida | `claude-opus-5-5`, pensamento alto |
-| Premium, para ideia, plano ou estratégia | Concepção Profunda | `claude-fable-5`, pensamento máximo |
+| Premium | Execução Sólida | `claude-opus-5-5`, pensamento alto |
 
-A divisão do Premium em duas intents é uma proposta do agente: o Navigator definiu três faixas e o app tem quatro intents. Se uma intent mudar de nome ou de modelo no app, a tabela muda junto.
+A intent Concepção Profunda (`claude-fable-5`) saiu da tabela em 2026-12-31, porque o Navigator não tem acesso a esse modelo. Por isso, o Premium para ideia, plano ou estratégia também usa Execução Sólida até que haja outra intent disponível. Se uma intent mudar de nome ou de modelo no app, a tabela muda junto.
 
 Motivo: o Navigator escolhe a intent a cada envio e quer gastar o modelo caro só onde ele faz diferença.
