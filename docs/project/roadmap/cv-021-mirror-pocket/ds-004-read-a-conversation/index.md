@@ -2,7 +2,7 @@
 
 # CV-021.DS-004 - Read a Conversation
 
-**Status:** 🔄 Built 2026-12-31 in `cv-021-mirror-pocket`, the Navigator's word ("Aceito o desenho e as quatro recomendações ... Registre na DS-004 e implemente em TDD"). It waits for the Navigator's validation on the phone (below).
+**Status:** ✅ Done 2026-12-31, the Navigator's word. Built in `cv-021-mirror-pocket`; validated on the phone by the Navigator (steps 3 to 9 passed, steps 1, 2 and 10 confirmed). Not on `main` or released: it merges with the capability's next coherent unit.
 
 ## Outcome
 
@@ -55,7 +55,7 @@ Three choices were made while building, and are the Navigator's to confirm:
 
 `docs/manual/guide/settings.md`, "Can I read my Mirror from my phone?", and its Portuguese pair: the phone reads Conversations, what it shows and what stays on the computer.
 
-## Validation (the Navigator, on the phone)
+## Validation (the Navigator, on the phone: passed)
 
 Before starting: `pgrep -fl mirror-desktop` prints nothing, and `tailscale serve status` shows no serve configuration. The phone is still paired from DS-003; if not, pair it again (Settings › Pocket › **Get a code**).
 
