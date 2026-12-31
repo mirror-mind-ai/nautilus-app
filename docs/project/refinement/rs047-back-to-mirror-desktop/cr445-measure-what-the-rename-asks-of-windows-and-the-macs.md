@@ -161,6 +161,8 @@ Nothing has been sent. Each row is filled when the output comes back, with its d
 
 The Dev installer used in Q1 and Q2 is `Nautilus for Mirror Dev_0.4.0-alpha.50_x64-setup.exe`, the CI artifact `nautilus-dev-windows-x64-setup` of run 52974428295, with SHA-256 `c22fa6e9cb01a96f03159f2dba3eb8fb445bb12ee360e6c953f4334180f8c55f`. It is a Dev over a Dev (alpha.41 to alpha.50), not a new product, so it tests an update of the Dev and not the name question. The name question is answered for the published product and the Dev by Q1 part 1.
 
+Changed on 2026-12-31: the Navigator chose to run Q2 with the Dev installer already in the VM, `Nautilus for Mirror Dev_0.4.0-alpha.41_x64-setup.exe` (35,676,187 bytes, SHA-256 `F4834EFF735567F22E24765723E9B584DAB0D5B7D4845FFB90B0F5C7DC231EA9`), a same-version reinstall of the Dev that is already installed. The hook is the same in both versions and matches only the node of its own install folder, so the question of whether the published app's host survives an install of the Dev is answered the same way. The update from alpha.41 to alpha.50 (the file in the Mac's `~/.cache/rs047-probes/dev-installer/`, SHA-256 `c22fa6e9cb01a96f03159f2dba3eb8fb445bb12ee360e6c953f4334180f8c55f`) is a different path, not measured here, and stays open.
+
 ## Done Condition
 
 The Navigator has read the record, every row says what it showed (or why it could not be answered), and CR444 has been corrected where a probe contradicted it. The record, not the VM, is what stays: the snapshots and the throwaway homes remain the Navigator's.
