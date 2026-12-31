@@ -1,4 +1,4 @@
-# Exploration Handoff: Nautilus Pocket: acesso remoto ao Nautilus local por uma tela de toque
+# Exploration Handoff: Mirror Pocket: acesso remoto ao Nautilus local por uma tela de toque
 
 ## Como ler este documento
 
@@ -19,7 +19,7 @@ Quando algo não está escrito aqui, **pergunte ao Navigator**. Não preencha a 
 ## Glossário
 
 - **Nautilus**: o app de desktop deste repositório (Tauri 2, React, Rust), que embute o Mirror Core e o Pi.
-- **Nautilus Pocket**: nome de trabalho desta capacidade. O nome público será decidido perto do release.
+- **Mirror Pocket**: nome desta capacidade, escolhido pelo Navigator em 2026-12-31 (antes se chamava Nautilus Pocket). O app do computador continua sendo o Nautilus; o Pocket é o cliente de toque e a Porta que levam o Mirror da pessoa ao celular.
 - **Pocket (cliente)**: a página web instalável (PWA) aberta no celular.
 - **Porta**: o servidor HTTP novo, dentro do processo do Nautilus, por onde o Pocket fala com o app.
 - **Assunto**: uma Journey ou uma persona. Cada assunto tem uma Conversation.
@@ -296,7 +296,7 @@ Incerteza a resolver aqui: se cancelar é seguro em qualquer ponto do turno (por
 Estas regras vêm do `AGENTS.md` do repositório e da política da máquina. Leia os dois antes de começar. Em resumo:
 
 - **É trabalho de capacidade.** Abre um CV com histórias de entrega em `docs/project/roadmap/`. Antes de numerar, faça fetch e liste `docs/project/roadmap/` e `docs/project/refinement/`.
-- **Branch e worktree.** Branch `cv-NNN-nautilus-pocket` (NNN é o número atribuído), cortada de `origin/main`, num worktree próprio sob `~/.cache/`. O checkout compartilhado fica no `main` e só recebe registros de documentação, adicionados por caminho (`git add <caminho>`, nunca `git add -A`).
+- **Branch e worktree.** Branch `cv-NNN-mirror-pocket` (NNN é o número atribuído), cortada de `origin/main`, num worktree próprio sob `~/.cache/`. O checkout compartilhado fica no `main` e só recebe registros de documentação, adicionados por caminho (`git add <caminho>`, nunca `git add -A`).
 - **Testes primeiro.** Para cada mudança de comportamento, escreva o teste, veja-o falhar, implemente, refatore.
 - **Ambiente de teste limpo.** Rode suítes e smokes conforme `docs/development/environment-setup.md` e a política da máquina (ambiente limpo e `HOME` descartável). Nunca com as variáveis herdadas que apontam para o home de produção.
 - **Home de ensaio sempre.** O app de desenvolvimento nunca se liga ao home de produção. Quem religa o app de desenvolvimento a outro home guarda a ligação anterior ao lado (`runtime-home.v2.json.<nome>`) e a restaura depois.
@@ -314,7 +314,7 @@ Antes de cada commit e de cada PR, rode o gate local de privacidade da Journey d
 
 ## Relação com outras frentes
 
-**Decidido pelo Navigator:** o Nautilus Pocket é o irmão menor do programa de uso em vários aparelhos da Journey do Core. Aquele programa compartilha dados, não conexão (logs por aparelho, um ponto de encontro sempre ligado, uma casa por aparelho) e resolve também o caso de dois computadores que se alternam. O Pocket compartilha conexão, tem uma casa só e **não depende** do degrau de identidade global daquele programa.
+**Decidido pelo Navigator:** o Mirror Pocket é o irmão menor do programa de uso em vários aparelhos da Journey do Core. Aquele programa compartilha dados, não conexão (logs por aparelho, um ponto de encontro sempre ligado, uma casa por aparelho) e resolve também o caso de dois computadores que se alternam. O Pocket compartilha conexão, tem uma casa só e **não depende** do degrau de identidade global daquele programa.
 
 Ponto de encontro futuro, não construir agora: o Pocket e a Porta podem depois servir de cliente para uma casa num servidor sempre ligado (o degrau "o telefone conversa" daquele programa), trocando só o endereço. Mantenha a API da Porta independente do fato de rodar dentro do app de desktop, sem que isso vire trabalho extra agora.
 

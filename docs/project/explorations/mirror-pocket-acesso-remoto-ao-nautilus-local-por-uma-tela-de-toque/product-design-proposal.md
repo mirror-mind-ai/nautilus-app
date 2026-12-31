@@ -1,4 +1,4 @@
-# Product Design Proposal: Nautilus Pocket: acesso remoto ao Nautilus local por uma tela de toque
+# Product Design Proposal: Mirror Pocket: acesso remoto ao Nautilus local por uma tela de toque
 
 ## Product Intent
 
@@ -6,7 +6,7 @@ Permitir que a pessoa use o Nautilus de um celular ou de outro computador, mante
 
 ## User-Facing Behavior
 
-Nautilus Pocket: acesso remoto ao Nautilus local por PWA de três telas e uma Porta dentro do app do Mac, sobre o motor de turnos existente. Decisões do Navigator fechadas (ver registro anterior). Plano de entrega ajustado pelo Navigator: estudo curto antes da I1, sem entrega, para responder se o motor roda um turno completo comandado de fora da janela; I1 conectividade e lista de Journeys e personas, com a segurança adiada de propósito porque só o Navigator usa, a lista é pouco sensível e o giro de entrega fica menos complexo; I2 segurança (interruptor, pareamento por código, token, aparelho só leitura, expiração); I3 ler a Conversation ao tocar numa Journey ou persona; I4 mandar um turno e receber a resposta só ao fim; I5 acompanhar o turno; I6 cancelar o turno. Cada iteração é uma fatia vertical com tela e Porta. Salvaguardas que proponho para a decisão de adiar a segurança: a I1 roda só no app de desenvolvimento contra um home de ensaio, escutando só no Tailscale, só leitura da lista, e não entra em release sem a I2; nenhuma leitura de Conversation (I3) antes da I2.
+Mirror Pocket: acesso remoto ao Nautilus local por PWA de três telas e uma Porta dentro do app do Mac, sobre o motor de turnos existente. Decisões do Navigator fechadas (ver registro anterior). Plano de entrega ajustado pelo Navigator: estudo curto antes da I1, sem entrega, para responder se o motor roda um turno completo comandado de fora da janela; I1 conectividade e lista de Journeys e personas, com a segurança adiada de propósito porque só o Navigator usa, a lista é pouco sensível e o giro de entrega fica menos complexo; I2 segurança (interruptor, pareamento por código, token, aparelho só leitura, expiração); I3 ler a Conversation ao tocar numa Journey ou persona; I4 mandar um turno e receber a resposta só ao fim; I5 acompanhar o turno; I6 cancelar o turno. Cada iteração é uma fatia vertical com tela e Porta. Salvaguardas que proponho para a decisão de adiar a segurança: a I1 roda só no app de desenvolvimento contra um home de ensaio, escutando só no Tailscale, só leitura da lista, e não entra em release sem a I2; nenhuma leitura de Conversation (I3) antes da I2.
 
 ## What The Product Should Feel Like
 

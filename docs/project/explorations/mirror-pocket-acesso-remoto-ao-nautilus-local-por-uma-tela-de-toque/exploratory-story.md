@@ -1,4 +1,4 @@
-# Exploratory Story: Nautilus Pocket: acesso remoto ao Nautilus local por uma tela de toque
+# Exploratory Story: Mirror Pocket: acesso remoto ao Nautilus local por uma tela de toque
 
 ## Source
 
@@ -32,7 +32,7 @@ A premissa é que quem passa pela Porta comanda um agente que executa na máquin
 
 ## Decisões já tomadas
 
-A Porta vive dentro do app atual, atrás de um interruptor, porque o motor de turnos é muito acoplado ao shell nativo. Cancelar está incluído, com um toque extra de confirmação. O primeiro corte começa pela Porta, testada com um cliente cru. O cliente é uma PWA, não um app nativo. O nome Nautilus Pocket é de trabalho; o nome público se decide perto do release. A semana de teste da tela remota está encerrada. A máquina hospedeira atual na tomada basta; hardware é decisão fora deste handoff.
+A Porta vive dentro do app atual, atrás de um interruptor, porque o motor de turnos é muito acoplado ao shell nativo. Cancelar está incluído, com um toque extra de confirmação. O primeiro corte começa pela Porta, testada com um cliente cru. O cliente é uma PWA, não um app nativo. O nome Mirror Pocket foi escolhido pelo Navigator em 2026-12-31 (antes, Nautilus Pocket). A semana de teste da tela remota está encerrada. A máquina hospedeira atual na tomada basta; hardware é decisão fora deste handoff.
 
 ## Plano de entrega em seis passos, precedidos de um estudo
 
@@ -49,7 +49,7 @@ I6. Cancelar o turno, com confirmação.
 
 ## Relação com outras frentes
 
-É o irmão menor de um programa maior de uso em vários aparelhos, que compartilha dados em vez de conexão e resolve também o caso de dois computadores alternados. O Nautilus Pocket compartilha conexão, tem uma casa só e não depende da identidade global desse programa. A tela de toque e a Porta podem depois servir de cliente de uma casa em servidor sempre ligado, trocando só o endereço. O handoff registra referência cruzada, sem dependência.
+É o irmão menor de um programa maior de uso em vários aparelhos, que compartilha dados em vez de conexão e resolve também o caso de dois computadores alternados. O Mirror Pocket compartilha conexão, tem uma casa só e não depende da identidade global desse programa. A tela de toque e a Porta podem depois servir de cliente de uma casa em servidor sempre ligado, trocando só o endereço. O handoff registra referência cruzada, sem dependência.
 
 ## Incertezas
 
@@ -57,7 +57,7 @@ O motor emite eventos para a janela; falta saber se eles se separam bem para out
 
 ## Current Exploratory Story
 
-Nautilus Pocket: acesso remoto ao Nautilus local por PWA de três telas e uma Porta dentro do app do Mac, sobre o motor de turnos existente. Decisões do Navigator fechadas (ver registro anterior). Plano de entrega ajustado pelo Navigator: estudo curto antes da I1, sem entrega, para responder se o motor roda um turno completo comandado de fora da janela; I1 conectividade e lista de Journeys e personas, com a segurança adiada de propósito porque só o Navigator usa, a lista é pouco sensível e o giro de entrega fica menos complexo; I2 segurança (interruptor, pareamento por código, token, aparelho só leitura, expiração); I3 ler a Conversation ao tocar numa Journey ou persona; I4 mandar um turno e receber a resposta só ao fim; I5 acompanhar o turno; I6 cancelar o turno. Cada iteração é uma fatia vertical com tela e Porta. Salvaguardas que proponho para a decisão de adiar a segurança: a I1 roda só no app de desenvolvimento contra um home de ensaio, escutando só no Tailscale, só leitura da lista, e não entra em release sem a I2; nenhuma leitura de Conversation (I3) antes da I2.
+Mirror Pocket: acesso remoto ao Nautilus local por PWA de três telas e uma Porta dentro do app do Mac, sobre o motor de turnos existente. Decisões do Navigator fechadas (ver registro anterior). Plano de entrega ajustado pelo Navigator: estudo curto antes da I1, sem entrega, para responder se o motor roda um turno completo comandado de fora da janela; I1 conectividade e lista de Journeys e personas, com a segurança adiada de propósito porque só o Navigator usa, a lista é pouco sensível e o giro de entrega fica menos complexo; I2 segurança (interruptor, pareamento por código, token, aparelho só leitura, expiração); I3 ler a Conversation ao tocar numa Journey ou persona; I4 mandar um turno e receber a resposta só ao fim; I5 acompanhar o turno; I6 cancelar o turno. Cada iteração é uma fatia vertical com tela e Porta. Salvaguardas que proponho para a decisão de adiar a segurança: a I1 roda só no app de desenvolvimento contra um home de ensaio, escutando só no Tailscale, só leitura da lista, e não entra em release sem a I2; nenhuma leitura de Conversation (I3) antes da I2.
 
 ## Narrative Summary
 

@@ -1,4 +1,4 @@
-# Handoff Info: Nautilus Pocket: acesso remoto ao Nautilus local por uma tela de toque
+# Handoff Info: Mirror Pocket: acesso remoto ao Nautilus local por uma tela de toque
 
 ## Handoff Summary
 
