@@ -1,0 +1,165 @@
+[< RS047](index.md)
+
+# CR445: Measure What the Rename Asks of Windows and the Macs
+
+**Status:** captured 2026-12-31. Not started; the probes below are written and none has been sent
+**Difficulty (estimated):** medium: the probes are small, but the VM has to be reset between them and two of them (the updater and the system's warning) need a test installer
+**Driver:** Navigator
+**Delivery:** none yet
+**Manual:** none: this CR measures and builds nothing a person sees
+**Requested:** by the Navigator on 2026-12-31, who asked that the questions of [CR444](cr444-back-to-mirror-desktop.md) be answered by a Change Request of their own and not by a Delivery Story, since a story delivers something and this only finds out
+
+## Friction
+
+CR444 moves the identifier, the app-data folder, the update channel and the release line of an app that is installed on five Windows machines and two Intel Macs. What the Windows installer, the updater, the state and the system's warnings do when the name changes has never been seen. A plan written on that ignorance would be a guess, and a wrong one is paid for on somebody's machine, live.
+
+## What This CR Is
+
+The questions that have to be answered before CR444 is planned, and the probes that answer each one. The Navigator sends the probes to the Windows VM (and, for the Mac questions, reads two folders on his own Mac); the agent reads what comes back and writes it in the record below. Nothing is built for production, published or sent to a person.
+
+## Rules Of The Measurement
+
+- **The VM goes back to a snapshot** before each probe that installs or carries; the snapshot's name is written in the record.
+- **The Mirror home is a throwaway one**, a folder of the VM created for the probe and named explicitly. No person's home, key or sign-in is used.
+- **Installers come from what exists:** the published `nautilus-latest-setup.exe`, and the Dev installer (`Nautilus for Mirror Dev`, identifier `ai.mirrormind.nautilus.dev`) that `windows.yml` builds and smokes. A test installer built by `docs/windows/manual-build.md` is allowed; it is never published and never given to a person.
+- **Probes read.** A probe that has to change something says what before it does. No probe prints the contents of a key, a token or a sign-in file: only names, sizes, rights and dates.
+- **A probe's output comes back whole**, pasted by the Navigator, with the date and the snapshot it ran on.
+
+## Known Before Measuring
+
+Read from the code on 2026-12-31, not run:
+
+- the OpenRouter key is an owner-only file, `openrouter-key.secret`, in the app-data folder on every platform (CR180); the macOS Keychain only holds a key carried from an older version;
+- the installer's hook (`src-tauri/windows/installer-hooks.nsh`) ends only the Node processes whose path is under its own install folder;
+- the Dev installer already has another product name and identifier than the published one, so a second product beside the first needs no code.
+
+## Questions And Probes
+
+Each probe is PowerShell run on the VM unless it says otherwise. They are written to be pasted; read them before sending, and mark any that the agent should change.
+
+### Q0. What machine is this
+
+The record needs the ground the others stand on.
+
+```powershell
+[System.Environment]::OSVersion.VersionString
+(Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv
+(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -ErrorAction SilentlyContinue).VerifiedAndReputablePolicyState
+Get-MpComputerStatus | Select-Object AMServiceEnabled, RealTimeProtectionEnabled
+```
+
+It shows the Windows build, the WebView2 version, whether Smart App Control is off, evaluating or enforcing (0, 2, 1, to be confirmed), and whether Defender is on. The same VM must stand in for the people's machines, and this says how far it does.
+
+### Q1. Does a second product install beside the first, or in its place
+
+Install the published app, run this, install the Dev installer, run it again, and compare the two outputs.
+
+```powershell
+Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' | Get-ItemProperty | Where-Object { $_.DisplayName -match 'Nautilus|Mirror' } | Select-Object DisplayName, DisplayVersion, InstallLocation, UninstallString
+Get-ChildItem "$env:LOCALAPPDATA\Programs" -Directory | Select-Object Name
+Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter *.lnk | Select-Object Name
+Get-ChildItem $env:APPDATA, $env:LOCALAPPDATA -Directory | Where-Object { $_.Name -match 'mirrormind|Nautilus' } | Select-Object FullName
+```
+
+It shows whether the two products have two uninstall keys, two folders and two shortcuts, or whether the second took the first's place. Then open both apps: they should run side by side, each on its own data folder.
+
+### Q2. Does the installer of one disturb the other's running processes
+
+With both apps open:
+
+```powershell
+Get-Process node -ErrorAction SilentlyContinue | Select-Object Id, Path
+```
+
+Run it, install over one of the two (the Dev installer again), and run it again. It shows whether the other app's `node.exe`, which the hook matches by full path, survived.
+
+### Q3. Where the state and the sign-ins live
+
+After a first run on the throwaway home, for the published app (`ai.mirrormind.nautilus`):
+
+```powershell
+Get-ChildItem "$env:APPDATA\ai.mirrormind.nautilus" -Recurse -Depth 2 | Select-Object FullName, Length, LastWriteTime
+Get-ChildItem "$env:LOCALAPPDATA\ai.mirrormind.nautilus" -Recurse -Depth 2 -ErrorAction SilentlyContinue | Select-Object FullName, Length
+cmdkey /list
+icacls "$env:APPDATA\ai.mirrormind.nautilus\openrouter-key.secret"
+Get-ChildItem "$env:USERPROFILE\.pi", "$env:USERPROFILE\.claude" -Recurse -Depth 2 -ErrorAction SilentlyContinue | Select-Object FullName, Length
+```
+
+It shows what the carry has to copy, what the webview keeps outside it (under `%LOCALAPPDATA%`), whether any sign-in is in the Credential Manager and so cannot be copied as a file, and the rights on the key file. Only names, sizes and rights come back; the files are not opened.
+
+### Q4. What paths the state writes inside itself
+
+On the same throwaway home, after one turn:
+
+```powershell
+Get-ChildItem "$env:APPDATA\ai.mirrormind.nautilus" -Recurse -Filter *.json | Select-String -Pattern '"(piSessionFile|sessionFile)"' | ForEach-Object { $_.Line.Trim() }
+```
+
+It shows how the absolute paths are written: backslashes escaped or not, the drive letter's case, short or long names. The rewrite of the carry has to treat what is found, and a segment receipt hashes files that the carry changes.
+
+### Q5. What a carry costs and keeps on Windows
+
+On a copy of the throwaway folder:
+
+```powershell
+$from = "$env:APPDATA\ai.mirrormind.nautilus"; $to = "$env:TEMP\carry-probe"
+(Get-ChildItem $from -Recurse -File | Measure-Object Length -Sum).Sum
+Measure-Command { robocopy $from $to /E /COPY:DATSO /DCOPY:DAT /NFL /NDL /NJH /NJS } | Select-Object TotalSeconds
+icacls "$to\openrouter-key.secret"
+where.exe node
+```
+
+It shows the size and the time of a copy without cloning, whether the key file keeps its rights after it (compare with Q3), and whether the person's machine has a Node of its own: when it does not, the carry has to run on the app's bundled one, whose path the record also asks for (`mirror-host\node\node.exe` under the install folder).
+
+### Q6. What the updater does across a name
+
+This one needs a test installer of another product name and identifier, signed with the self-update rehearsal's test key (`src-tauri/tauri.self-update.test.conf.json`, `docs/update/local-self-update-rehearsal-2026-09-07.md`, `npm run self-update:preflight`) and a manifest served from the VM. The first act of this probe is to read those and say whether the rehearsal still works; if it does not, the question stays open and the CR says so, instead of guessing.
+
+With it working, the installed published app is offered the other product's installer, and the record says what is installed, what is replaced, what is relaunched and what the old app does next.
+
+### Q7. What the system says of a binary with a new name
+
+On a clean snapshot, with the installer downloaded by a browser (so it carries the mark of the web), and run:
+
+```powershell
+Get-Content "$HOME\Downloads\<installer>.exe" -Stream Zone.Identifier
+```
+
+The Navigator also keeps the screen of whatever SmartScreen or Smart App Control shows, with its date, since the app is unsigned (CR317). It shows what each person will meet and has to be told. The Warsaw module of CR442 is on no VM; whether the fix holds under another name stays open and says so.
+
+### M1. What the Intel Macs hold (read only)
+
+On the Navigator's Mac, and on Veronica's when the Navigator can:
+
+```bash
+du -sh "$HOME/Library/Application Support/ai.mirrormind.nautilus" "$HOME/Library/Application Support/ai.mirrormind.desktop.ts" 2>/dev/null
+ls "$HOME/Library/WebKit" "$HOME/Library/Caches" "$HOME/Library/Preferences" 2>/dev/null | grep -i 'mirrormind'
+security find-generic-password -s ai.mirrormind.nautilus >/dev/null 2>&1; echo "keychain item: $?"
+sw_vers -productVersion; uname -m
+```
+
+It shows the size of the carry, what lives beside the app-data folder (webview storage, caches, preferences), whether a legacy Keychain item exists, and the system and chip. It also confirms that the 0.3 folder, the Navigator's way back, is still there and must not be reused.
+
+## Record
+
+Nothing has been sent. Each row is filled when the output comes back, with its date and snapshot.
+
+| Probe | Sent | What it showed | What it changes in CR444 |
+|-------|------|----------------|--------------------------|
+| Q0 the machine | not yet | | |
+| Q1 side by side | not yet | | |
+| Q2 the hook | not yet | | |
+| Q3 state and sign-ins | not yet | | |
+| Q4 paths in the state | not yet | | |
+| Q5 carry cost and rights | not yet | | |
+| Q6 the updater across a name | not yet | | |
+| Q7 the system's warning | not yet | | |
+| M1 the Intel Macs | not yet | | |
+
+## Done Condition
+
+The Navigator has read the record, every row says what it showed (or why it could not be answered), and CR444 has been corrected where a probe contradicted it. The record, not the VM, is what stays: the snapshots and the throwaway homes remain the Navigator's.
+
+## Read
+
+`docs/project/refinement/rs047-back-to-mirror-desktop/cr444-back-to-mirror-desktop.md`, `src-tauri/windows/installer-hooks.nsh`, `src-tauri/src/openrouter_key.rs`, `scripts/windows_install_smoke.ps1`, `scripts/carry_03_state.mjs`, `docs/update/local-self-update-rehearsal-2026-09-07.md`. Read only; no probe was run.

@@ -340,7 +340,8 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR326](rs033-voice-fixes-and-improvements/cr326-add-the-voice-component-to-the-arm64-build.md) | RS033 | Add the Voice Component to the arm64 Build | captured | Navigator | none yet |
 | — | [CR378](rs033-voice-fixes-and-improvements/cr378-voice-on-linux.md) | RS033 | Voice on Linux | captured | Navigator | none yet; was CV-016.DS-006 |
 | — | [CR443](rs033-voice-fixes-and-improvements/cr443-transcribe-voice-faster-on-windows-from-pull-request-57.md) | RS033 | Transcribe Voice Faster on Windows, from Pull Request #57 | captured | Navigator | none yet; source is PR #57 of @rodrigoimmaginario |
-| — | [CR444](rs047-back-to-mirror-desktop/cr444-back-to-mirror-desktop.md) | RS047 | Back to Mirror Desktop, the name and the coordinates | captured | Navigator | none yet; Windows questions open, to be measured in a VM |
+| — | [CR444](rs047-back-to-mirror-desktop/cr444-back-to-mirror-desktop.md) | RS047 | Back to Mirror Desktop, the name and the coordinates | captured | Navigator | none yet; the Windows questions are measured by CR445 |
+| — | [CR445](rs047-back-to-mirror-desktop/cr445-measure-what-the-rename-asks-of-windows-and-the-macs.md) | RS047 | Measure What the Rename Asks of Windows and the Macs | captured | Navigator | none yet; the probes are written, none sent |
 | — | [CR380](rs030-nautilus-on-linux-fixes-and-improvements/cr380-say-what-linux-is.md) | RS030 | Say What Linux Is | captured | Navigator | none yet; was CV-016.DS-007 |
 | — | [CR381](rs036-pi-fixes-and-improvements/cr381-a-journey-icon-from-an-svg.md) | RS036 | A Journey Icon From an SVG | dismissed | Navigator | none yet; was CV-017.DS-007 |
 | — | [CR382](rs037-journey-fixes-and-improvements/cr382-see-a-journeys-folder-drift-and-decide.md) | RS037 | See a Journey's Folder Drift and Decide | captured | Navigator | none yet; was CV-017.DS-006.TS-2 and US-2 |

@@ -9,20 +9,21 @@ on, in one table. The Navigator decides it and only he changes it; the canvas re
 
 | # | Item | Why here | What it waits on |
 | --- | --- | --- | --- |
-| 1 | RS045 · Persona Fixes and Improvements | Placed first by the Navigator on 2026-12-26, after CV-015 shipped: what using personas and their desks showed | CR422 to CR424 each need a change in the Core, asked with his word; CR421 and CR425 need none |
-| 2 | RS034 · New User Onboarding Improvements | Retitled by the Navigator on 2026-12-21 (before: Mirror Home Fixes and Improvements); the reason was written for the old scope | nothing |
-| 3 | RS042 · Credit and Usage Indicators | Placed by the Navigator right after RS034 (2026-12-21); CR407 first, since it corrects what hides the cause today | DeepSeek option chosen at CR409 |
-| 4 | RS038 · Reading Past Conversations | Earlier chapters and reset generations; matters as conversations grow | nothing |
-| 5 | RS039 · Composer Improvements | Two keyboard gestures people expect (Escape, up arrow), cheap | nothing |
-| 6 | RS033 · Voice Fixes and Improvements | Two of three CRs are large and platform specific (Linux, a service API) | privacy decisions of CR379 |
-| 7 | RS036 · Pi Fixes and Improvements | Placed by the Navigator after RS033 (2026-12-21). The models CR385 refreshes are what the app cannot offer today | nothing; CR386 and CR387 are large and come after CR383 to CR385 |
-| 8 | RS041 · Attention and Unread | Valuable, but five decisions are open and must be taken before it is built | the Navigator's decisions listed in the RS |
-| 9 | RS035 · Chat Experience Improvements | Daily use of the conversation: the date of a turn is small, a tool failure shown is medium | nothing |
-| 10 | RS037 · Journey Fixes and Improvements | No case of a drifted folder has been seen | a real case |
-| 11 | RS043 · Reading and Writing Surfaces | Placed by the Navigator after RS037 (2026-12-27); a Markdown preview's links and the interface's zoom | nothing |
-| 12 | RS044 · Updates | Placed by the Navigator after RS037 (2026-12-27); an update that did not finish is said | nothing |
-| 13 | RS030 · Nautilus on Linux Fixes and Improvements | Linux is a Preview; the CRs are small to medium | nothing |
-| 14 | CV-009 · Trusted macOS Distribution | Not ordered by merit: blocked | Apple |
+| 1 | RS047 · Back to Mirror Desktop | Placed first by the Navigator on 2026-12-31: the name decides how the Mirror is told, and signing is better done under the final one | the probes of CR445, run on the Windows VM and read on the Macs |
+| 2 | RS045 · Persona Fixes and Improvements | Placed first by the Navigator on 2026-12-26, after CV-015 shipped: what using personas and their desks showed | CR422 to CR424 each need a change in the Core, asked with his word; CR421 and CR425 need none |
+| 3 | RS034 · New User Onboarding Improvements | Retitled by the Navigator on 2026-12-21 (before: Mirror Home Fixes and Improvements); the reason was written for the old scope | nothing |
+| 4 | RS042 · Credit and Usage Indicators | Placed by the Navigator right after RS034 (2026-12-21); CR407 first, since it corrects what hides the cause today | DeepSeek option chosen at CR409 |
+| 5 | RS038 · Reading Past Conversations | Earlier chapters and reset generations; matters as conversations grow | nothing |
+| 6 | RS039 · Composer Improvements | Two keyboard gestures people expect (Escape, up arrow), cheap | nothing |
+| 7 | RS033 · Voice Fixes and Improvements | Two of three CRs are large and platform specific (Linux, a service API) | privacy decisions of CR379 |
+| 8 | RS036 · Pi Fixes and Improvements | Placed by the Navigator after RS033 (2026-12-21). The models CR385 refreshes are what the app cannot offer today | nothing; CR386 and CR387 are large and come after CR383 to CR385 |
+| 9 | RS041 · Attention and Unread | Valuable, but five decisions are open and must be taken before it is built | the Navigator's decisions listed in the RS |
+| 10 | RS035 · Chat Experience Improvements | Daily use of the conversation: the date of a turn is small, a tool failure shown is medium | nothing |
+| 11 | RS037 · Journey Fixes and Improvements | No case of a drifted folder has been seen | a real case |
+| 12 | RS043 · Reading and Writing Surfaces | Placed by the Navigator after RS037 (2026-12-27); a Markdown preview's links and the interface's zoom | nothing |
+| 13 | RS044 · Updates | Placed by the Navigator after RS037 (2026-12-27); an update that did not finish is said | nothing |
+| 14 | RS030 · Nautilus on Linux Fixes and Improvements | Linux is a Preview; the CRs are small to medium | nothing |
+| 15 | CV-009 · Trusted macOS Distribution | Not ordered by merit: blocked | Apple |
 
 ## How to change it
 
@@ -42,3 +43,4 @@ redraws the canvas. A new open RS or CV enters at the bottom until the Navigator
 - 2026-12-26: CR426 was added to RS045 (now eight CRs, CR418, CR419 and CR421 to CR426); its place in the order did not change.
 - 2026-12-27: the Navigator placed RS043 and RS044 after RS037, as #11 and #12; RS030 is now #13 and CV-009 #14. The rest keep their numbers.
 - 2026-12-31: RS047 (Back to Mirror Desktop) was opened with CR444 and CV-021 with DS-001 was written for it; neither is placed, so they enter at the bottom until the Navigator places them.
+- 2026-12-31: the Navigator placed RS047 first. CV-021 and its DS-001, written for it earlier the same day, were withdrawn at his word: a story delivers something, and measuring only finds out. The measurements are CR445, in RS047. The items below moved down by one.

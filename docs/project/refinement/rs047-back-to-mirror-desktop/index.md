@@ -2,7 +2,7 @@
 
 # RS047 - Back to Mirror Desktop
 
-**Status:** active, CR444 captured
+**Status:** active, CR444 and CR445 captured
 
 ## Framing
 
@@ -14,4 +14,5 @@ This story gathers the work of the name going back: what a person sees, and the 
 
 | CR | Change | Status | Note |
 |----|--------|--------|------|
-| 444 | [CR444](cr444-back-to-mirror-desktop.md): Back to Mirror Desktop, the name and the coordinates | captured | the inventory and the Windows questions; nothing built; [CV-021](../../roadmap/cv-021-back-to-mirror-desktop/index.md) carries the delivery, DS-001 measures the Windows questions |
+| 444 | [CR444](cr444-back-to-mirror-desktop.md): Back to Mirror Desktop, the name and the coordinates | captured | the inventory; nothing built |
+| 445 | [CR445](cr445-measure-what-the-rename-asks-of-windows-and-the-macs.md): Measure What the Rename Asks of Windows and the Macs | captured | the questions and the probes for the VM and the Macs; none sent |

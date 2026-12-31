@@ -5,7 +5,7 @@
 **Status:** captured 2026-12-31, validated by the Navigator the same day. Not started
 **Difficulty (estimated):** large: the visible name is cheap, but the identifier, the app-data folder and the update channel move installed apps, and Windows has not been measured
 **Driver:** Navigator
-**Delivery:** [CV-021.DS-001](../../roadmap/cv-021-back-to-mirror-desktop/ds-001-measure-the-windows-questions/index.md) measures the Windows questions; the rest is drafted in CV-021 and not opened. The capture was validated by the Navigator on 2026-12-31, and the CR stays `captured` as the record of the inventory until he says it is promoted to CV-021
+**Delivery:** none yet; the open questions are measured by [CR445](cr445-measure-what-the-rename-asks-of-windows-and-the-macs.md). The capture was validated by the Navigator on 2026-12-31
 **Manual:** none yet, because nothing changes in the app by this capture. The build will change most pages of `docs/manual/` (the app's name is in them), their Portuguese pair and `docs/manual/index.md`, in the same commits as the behavior
 **Requested:** by the Navigator on 2026-12-31, after an exploration of the rebranding in this Journey
 
@@ -50,7 +50,7 @@ The channel `updates.mirrormind.sh/nautilus/` keeps answering, so that an instal
 
 ## Open Questions: Windows
 
-None of these has been measured. The Navigator has a Windows VM to measure them in.
+None of these has been measured. The Navigator has a Windows VM to measure them in, and [CR445](cr445-measure-what-the-rename-asks-of-windows-and-the-macs.md) holds the probes.
 
 - **Side by side or in place.** The installer is NSIS, per user. Its uninstall key is `HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\<product name>` and the shortcut is named after the product (`scripts/windows_install_smoke.ps1`). A new product name and identifier should install beside the old one and not replace it. To confirm, with `windows/installer-hooks.nsh` read for anything that assumes the old name.
 - **What the updater does across the name.** The updater runs the installer quietly (`installMode: quiet`). Whether an update offered on the old channel, pointing at the new installer, installs the new app beside the old one, replaces nothing, or relaunches the old one.
@@ -76,10 +76,11 @@ The notice in the app that finds the old folder and says so (the Navigator, 2026
 
 ## Proposed Path, For The Navigator To Validate
 
-- A first Delivery Story that measures the Windows questions on the VM, with a throwaway home and no installed person's data, and records what it finds. It ends with the answers to the questions above, and builds nothing for production.
-- A second one that renames what is seen, and moves the identifier, the channel and the release line together as one new line (as CV-013.DS-002 did), under a test-first guard.
-- A third one that carries the state: the script for Windows and for Intel Macs, dry run first, all or nothing, the old folder never written. Then each carry, live, in the order the Navigator chooses.
+- CR445 measures the open questions first, on the VM and on the Macs, and builds nothing.
+- Then one Change Request that renames what is seen and moves the identifier, the channel and the release line together as one new line (as CV-013.DS-002 did), under a test-first guard.
+- Then one that carries the state: the script for Windows and for Intel Macs, dry run first, all or nothing, the old folder never written. Then each carry, live, in the order the Navigator chooses.
 - The Navigator's own Mac first, as in CV-013.DS-004, with the old app kept as the way back.
+- Whether this is one Capability Value with Delivery Stories, as CV-013 was, is for the Navigator to say when the measurements are in; a story delivers something, and the first step only finds out.
 
 ## Read
 
