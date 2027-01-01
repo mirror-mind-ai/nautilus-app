@@ -2,7 +2,9 @@
 
 # CV-021.DS-005 - Send a Turn
 
-**Status:** 🔄 Opened 2026-12-31, after DS-004 was closed. The design below was accepted by the Navigator the same day, with choices a to e ("Aceito o desenho e as escolhas a, b, c, d, e. Registre na DS-005 e implemente em TDD"). Built in three slices, all built 2026-12-31; it waits for the Navigator's validation on the phone (below).
+**Status:** ✅ Done 2026-12-31, the Navigator's word. Validated on the phone on the test home: steps 3 to 10 passed, steps 7 and 9 as the Navigator reported them. Built in three slices on `cv-021-mirror-pocket`; not on `main` or released until the branch is merged and the Navigator says so.
+
+**Earlier status, kept for the record:** 🔄 Opened 2026-12-31, after DS-004 was closed. The design below was accepted by the Navigator the same day, with choices a to e ("Aceito o desenho e as escolhas a, b, c, d, e. Registre na DS-005 e implemente em TDD"). Built in three slices, all built 2026-12-31; it waits for the Navigator's validation on the phone (below).
 
 ## Outcome
 
@@ -101,7 +103,7 @@ Rust tests for the record, idempotency, conflict, busy, read-only, durability an
 
 `docs/manual/guide/settings.md`, "Can I read my Mirror from my phone?", and its Portuguese pair: a phone allowed to write sends a message, what it is told, what the window does and what is kept on the computer. Nothing new in the desktop app beyond the turn already visible there.
 
-## Validation (the Navigator, on the phone)
+## Validation (the Navigator, on the phone: passed)
 
 Before starting: `pgrep -fl mirror-desktop` prints nothing, `tailscale serve status` shows no serve configuration, and the phone is paired from DS-003 (if not, pair it again in Settings › Pocket › **Get a code**).
 
