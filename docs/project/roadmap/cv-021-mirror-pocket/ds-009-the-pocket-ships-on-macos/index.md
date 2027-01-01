@@ -2,7 +2,7 @@
 
 # CV-021.DS-009 - The Pocket Ships on macOS
 
-**Status:** 🔄 Built, awaiting validation on the installed build. Captured and built 2027-01-01 at the Navigator's request: "o objetivo agora é publicar uma release para o pocket funcionar em produção. Faça o que for necessário para nos permitir fazer isso. Preciso da a51 preparada para o canal macOS intel."
+**Status:** 🔄 Built and prepared in the alpha.51 candidate (`591f5875`), awaiting validation on the installed build. Captured and built 2027-01-01 at the Navigator's request: "o objetivo agora é publicar uma release para o pocket funcionar em produção. Faça o que for necessário para nos permitir fazer isso. Preciso da a51 preparada para o canal macOS intel."
 
 ## Outcome
 
@@ -44,7 +44,7 @@ Settings, "Can I read my Mirror from my phone?", and the chapter on what stays o
 
 This is the first time the Door runs in the app that is installed, on the production home, so the script starts with what to check before you turn anything on. The build is the alpha.51 DMG that `release_deploy.mjs prepare` produced, installed by you over the published app; nothing is published until you say so.
 
-1. **Check the bundle before installing it.** Mount the DMG and run `ls "/Volumes/Nautilus for Mirror/Nautilus for Mirror.app/Contents/Resources/pocket"`. Expected: `index.html` and an `assets` folder.
+1. **Check the bundle before installing it.** The candidate is `~/.cache/worktrees/release-alpha-51/src-tauri/target/release/bundle/dmg/Nautilus for Mirror_0.4.0-alpha.51_x64.dmg`, sha256 `f2e7385f03707874c4c69e79fbfb6fa8af2789312ed172c08c3f05cb0b043ba4`. Run `shasum -a 256` on it, then `mkdir /tmp/a51 && hdiutil attach -nobrowse -readonly -mountpoint /tmp/a51 "<the dmg>" && ls /tmp/a51/"Nautilus for Mirror.app"/Contents/Resources/pocket; hdiutil detach /tmp/a51`. Expected: the hash above, then `assets` and `index.html`.
 2. **Install and open it.** Expected: the app opens on your Mirror as alpha.50 did; Settings now has a **Pocket** tab, beside the others.
 3. **Look before you open.** In **Pocket**, **Allow access from the phone** is off. `lsof -nP -iTCP:47615 -sTCP:LISTEN` prints nothing.
 4. **Open the Door.** Turn it on. Expected: the switch is on, and the same `lsof` command shows the app listening on `127.0.0.1:47615` only.
