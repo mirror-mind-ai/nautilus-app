@@ -151,6 +151,11 @@ impl PocketControl {
         })
     }
 
+    /// What `emit` hands each Pi event to; it records only while the Door is open.
+    pub(crate) fn relay(&self) -> &Arc<crate::pocket_relay::PocketRelay> {
+        &self.parts.following.relay
+    }
+
     fn settings(&self) -> PocketSettings {
         self.settings.lock().map(|settings| settings.clone()).unwrap_or_default()
     }
@@ -166,6 +171,8 @@ impl PocketControl {
         let minutes = self.settings().auto_off_minutes;
         let closes_at = minutes.map(|minutes| (self.parts.clock)() + i64::from(minutes) * 60 * 1000);
         *open = Some(OpenState { door, closes_at, generation });
+        // The generation keeps two openings in the same millisecond apart.
+        self.parts.following.relay.begin(&format!("{}.{generation}", (self.parts.clock)()));
         if let Some(minutes) = minutes {
             let control = Arc::clone(self);
             let period = self.minute * minutes;
@@ -188,6 +195,8 @@ impl PocketControl {
             return;
         }
         if let Some(state) = open.take() {
+            // First, so every stream ends and the Door's graceful close has nothing left to wait for.
+            self.parts.following.relay.end();
             state.door.close().await;
         }
         let _ = self.parts.access.with(|access| access.forget_code());
@@ -378,6 +387,7 @@ mod tests {
                 turn_phase: Arc::new(|_, _| Ok(None)),
                 notify: Arc::new(|| {}),
             },
+            following: crate::pocket_door::Following::new(Duration::from_millis(50)),
         }
     }
 
@@ -495,6 +505,29 @@ mod tests {
         control.save_settings("", None).unwrap();
         assert!(control.parts.private_names.read().unwrap().is_empty());
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn the_relay_records_only_while_the_door_is_open_and_each_opening_is_its_own() {
+        let control = control(Some(free_port()), None);
+        let relay = control.relay().clone();
+        assert_eq!(relay.catch_up("work", None), None, "closed at launch");
+        tauri::async_runtime::block_on(async {
+            control.open().await.unwrap();
+            relay.observe("work", "r1", crate::pocket_relay::PiEventKind::Started, "", || None);
+            let first = relay.catch_up("work", None).unwrap();
+            let first_id = first.frames[0].id.clone();
+            assert!(first_id.ends_with("-1"), "{first_id}");
+            control.close().await;
+            assert_eq!(relay.catch_up("work", None), None, "closing forgets");
+            control.open().await.unwrap();
+            relay.observe("work", "r2", crate::pocket_relay::PiEventKind::Started, "", || None);
+            let again = relay.catch_up("work", Some(&first_id)).unwrap();
+            assert_eq!(again.frames.len(), 1);
+            assert_eq!(again.frames[0].name, "turn_snapshot", "an id of the last opening is not resumed, even at the same instant");
+            assert_eq!(again.frames[0].data["runId"], "r2");
+            control.close().await;
+        });
     }
 
     #[test]

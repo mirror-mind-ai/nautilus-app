@@ -8,6 +8,7 @@ import { openingScreen, screenAfterLoadFailure, type PocketScreen } from "./pock
 import { browserStorage, createTokenStore } from "./pocketToken";
 import { StaleCursorError, loadConversationPage, withEarlierPage, type ConversationSubject } from "./conversation";
 import { UnpairedError, loadSubjects, type SubjectList } from "./subjectList";
+import { endsTurn, followSubject, liveTurnAfter, type FollowEvent, type LiveTurn } from "./following";
 import {
   FOLLOW_INTERVAL_MS,
   composerAfterAnswer,
@@ -92,14 +93,12 @@ function Conversation({ token, subject, personaNames, onBack, onUnpaired }: {
     if (next.screen === "pairing") onUnpaired(next);
     else setState({ phase: "failed", message: error instanceof Error ? error.message : String(error) });
   }, [onUnpaired]);
-  const readEnd = useCallback(() => {
-    loadConversationPage(token, subject, null)
-      .then((page) => {
-        setState({ phase: "ready", page, loadingEarlier: false });
-        setReading((count) => count + 1);
-      })
-      .catch(failed);
-  }, [token, subject, failed]);
+  const readEnd = useCallback(() => loadConversationPage(token, subject, null)
+    .then((page) => {
+      setState({ phase: "ready", page, loadingEarlier: false });
+      setReading((count) => count + 1);
+    })
+    .catch(failed), [token, subject, failed]);
   const loadEarlier = () => {
     if (state.phase !== "ready" || !state.page.before || state.loadingEarlier) return;
     const shown = state.page;
@@ -115,6 +114,39 @@ function Conversation({ token, subject, personaNames, onBack, onUnpaired }: {
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [readEnd]);
+
+  // CV-021.DS-006: the subject's turns as they happen, sent from this phone or started in the window.
+  // What the stream says now; the screen may still show an ended turn's text until the answer is read.
+  const [live, setLive] = useState<LiveTurn | null>(null);
+  const liveNow = useRef<LiveTurn | null>(null);
+  const readForRun = useRef<string | null>(null);
+  useEffect(() => {
+    const follower = followSubject(token, subject, {
+      onEvent: (event: FollowEvent) => {
+        liveNow.current = liveTurnAfter(liveNow.current, event);
+        if (endsTurn(event)) {
+          // The live text stays until the Conversation holds the answer, so nothing blinks out.
+          void readEnd().then(() => setLive(liveNow.current));
+          return;
+        }
+        const next = liveNow.current;
+        setLive(next);
+        // Once the agent writes, the request is in the Conversation: read once, for a turn started in the window.
+        if (next?.text && readForRun.current !== next.runId) {
+          readForRun.current = next.runId;
+          void readEnd();
+        }
+      },
+      onUnpaired: () => failed(new UnpairedError()),
+    });
+    // iOS stops a fetch in the background; a phone brought back connects again from its last event.
+    const onVisible = () => document.visibilityState === "visible" && follower.reconnect();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      follower.stop();
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [token, subject, readEnd, failed]);
 
   // CV-021.DS-005: what the phone sends, and what became of it.
   const [composer, setComposer] = useState<Composer>(emptyComposer);
@@ -169,6 +201,7 @@ function Conversation({ token, subject, personaNames, onBack, onUnpaired }: {
       composer={composer}
       onType={(text) => setComposer((current) => composerTyped(current, text))}
       onSend={send}
+      live={live}
     />
   );
 }

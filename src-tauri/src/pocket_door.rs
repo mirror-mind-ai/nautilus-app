@@ -35,6 +35,8 @@ use crate::conversation_subject::{persona_subject_key, read_subject, Conversatio
 use crate::pocket_conversation::{page, parse_page_request, CursorStale, PocketEntry, ReadRefusal};
 use crate::pocket_inbox::{sent_state, with_inbox, InboxMessage, InboxPath, SendRefusal, SentState};
 use crate::turn_journal::TurnPhase;
+use crate::pocket_relay::{Frame, Live};
+use tokio::sync::broadcast::error::RecvError;
 use axum::extract::Path as RoutePath;
 use axum::Extension;
 
@@ -46,6 +48,8 @@ pub(crate) const PAIR_ROUTE: &str = "/pocket/api/v1/pair";
 pub(crate) const CONVERSATION_ROUTE: &str = "/pocket/api/v1/subjects/{kind}/{id}/conversation";
 pub(crate) const MESSAGES_ROUTE: &str = "/pocket/api/v1/subjects/{kind}/{id}/messages";
 pub(crate) const MESSAGE_ROUTE: &str = "/pocket/api/v1/subjects/{kind}/{id}/messages/{message_id}";
+/// CV-021.DS-006: the subject's turns as server-sent events.
+pub(crate) const EVENTS_ROUTE: &str = "/pocket/api/v1/subjects/{kind}/{id}/events";
 const API_PREFIX: &str = "/pocket/api/";
 /// A pairing request is a code and a device name; nothing larger is read.
 const PAIR_BODY_LIMIT: usize = 4 * 1024;
@@ -192,6 +196,24 @@ pub(crate) struct DoorParts {
     pub private_names: Arc<RwLock<Vec<String>>>,
     pub log: Arc<RequestLog>,
     pub sending: Sending,
+    pub following: Following,
+}
+
+/// CV-021.DS-006: what a phone following a subject's turns is fed from, and how often the Door
+/// shows it is alive when nothing happens.
+#[derive(Clone)]
+pub(crate) struct Following {
+    pub relay: Arc<crate::pocket_relay::PocketRelay>,
+    pub heartbeat: std::time::Duration,
+}
+
+/// The sign of life of a stream with nothing to say (choice d).
+pub(crate) const FOLLOW_HEARTBEAT: std::time::Duration = std::time::Duration::from_secs(15);
+
+impl Following {
+    pub(crate) fn new(heartbeat: std::time::Duration) -> Self {
+        Self { relay: Arc::new(crate::pocket_relay::PocketRelay::default()), heartbeat }
+    }
 }
 
 pub(crate) const REQUEST_LOG_CAPACITY: usize = 200;
@@ -240,6 +262,7 @@ struct DoorState {
     private_names: Arc<RwLock<Vec<String>>>,
     log: Arc<RequestLog>,
     sending: Sending,
+    following: Following,
 }
 
 fn door_error(status: StatusCode, error: &str, message: &str) -> Response {
@@ -256,6 +279,7 @@ pub(crate) fn router(parts: DoorParts) -> Router {
         private_names: parts.private_names,
         log: parts.log,
         sending: parts.sending,
+        following: parts.following,
     };
     // The last layer added runs first: the log sees every answer, then loopback, Host and Origin,
     // and the device.
@@ -264,6 +288,7 @@ pub(crate) fn router(parts: DoorParts) -> Router {
         .route(CONVERSATION_ROUTE, get(conversation))
         .route(MESSAGES_ROUTE, post(send_message).layer(DefaultBodyLimit::max(MESSAGE_BODY_LIMIT)))
         .route(MESSAGE_ROUTE, get(message_state))
+        .route(EVENTS_ROUTE, get(follow))
         .route(PAIR_ROUTE, post(pair).layer(DefaultBodyLimit::max(PAIR_BODY_LIMIT)))
         .fallback(pocket_files)
         .layer(middleware::from_fn_with_state(state.clone(), paired_device_only))
@@ -577,6 +602,115 @@ async fn message_state(
     }
 }
 
+async fn follow(
+    State(state): State<DoorState>,
+    RoutePath((kind, id)): RoutePath<(String, String)>,
+    Extension(admitted): Extension<Admitted>,
+    headers: axum::http::HeaderMap,
+) -> Response {
+    let Some(key) = subject_key(&kind, &id) else { return unknown_subject() };
+    match subject_known(&state, &kind, &id).await {
+        Ok(true) => {}
+        Ok(false) => return unknown_subject(),
+        Err(message) => return door_error(StatusCode::SERVICE_UNAVAILABLE, "subjects_unavailable", &message),
+    }
+    let relay = state.following.relay.clone();
+    // Subscribed before catching up, so nothing that happens in between is lost; what both carry
+    // is told apart by its sequence.
+    let live = relay.subscribe();
+    let last_event_id = headers.get("last-event-id").and_then(|value| value.to_str().ok());
+    let Some(caught) = relay.catch_up(&key, last_event_id) else {
+        return door_error(StatusCode::SERVICE_UNAVAILABLE, "door_closing", "The Door is closing.");
+    };
+    let access = state.access.clone();
+    let clock = state.clock.clone();
+    let device_id = admitted.device_id;
+    let follow = Follow {
+        relay,
+        subject: key,
+        live,
+        queue: caught.frames.into(),
+        delivered: caught.through,
+        alive: Arc::new(move || access.with(|access| access.device_live(&device_id, clock())).unwrap_or(false)),
+        heartbeat: state.following.heartbeat,
+        quiet_since: tokio::time::Instant::now(),
+    };
+    let mut response = axum::response::sse::Sse::new(follow_stream(follow)).into_response();
+    // A proxy that buffers would hold the text back until the turn ends.
+    response.headers_mut().insert("x-accel-buffering", header::HeaderValue::from_static("no"));
+    response
+}
+
+/// One phone's stream: what is still to send, the last sequence sent, and whether its device still may read.
+struct Follow {
+    relay: Arc<crate::pocket_relay::PocketRelay>,
+    subject: String,
+    live: tokio::sync::broadcast::Receiver<Live>,
+    queue: VecDeque<Frame>,
+    delivered: u64,
+    alive: Arc<dyn Fn() -> bool + Send + Sync>,
+    heartbeat: std::time::Duration,
+    quiet_since: tokio::time::Instant,
+}
+
+type SseEvent = axum::response::sse::Event;
+
+/// What a stream sends next.
+#[derive(Debug, PartialEq)]
+enum FollowItem {
+    Frame(Frame),
+    Alive,
+}
+
+/// The next thing to send, or `None` when the stream ends: when the Door closes, or when the device
+/// is revoked or expires (checked at each event and sign of life, so within one heartbeat).
+async fn next_item(follow: &mut Follow) -> Option<FollowItem> {
+    loop {
+        if let Some(frame) = follow.queue.pop_front() {
+            if !(follow.alive)() {
+                return None;
+            }
+            follow.quiet_since = tokio::time::Instant::now();
+            return Some(FollowItem::Frame(frame));
+        }
+        let wait = follow.heartbeat.saturating_sub(follow.quiet_since.elapsed());
+        match tokio::time::timeout(wait, follow.live.recv()).await {
+            Err(_) => {
+                if !(follow.alive)() {
+                    return None;
+                }
+                follow.quiet_since = tokio::time::Instant::now();
+                return Some(FollowItem::Alive);
+            }
+            Ok(Ok(Live::Closed)) | Ok(Err(RecvError::Closed)) => return None,
+            Ok(Ok(Live::Event(stored))) => {
+                if stored.subject == follow.subject && stored.seq > follow.delivered {
+                    follow.delivered = stored.seq;
+                    follow.queue.push_back(Frame::of(&stored));
+                }
+            }
+            // Fell behind the live channel: what was missed is caught up from the subject's log.
+            Ok(Err(RecvError::Lagged(_))) => {
+                let last = follow.relay.id_of(follow.delivered);
+                let caught = follow.relay.catch_up(&follow.subject, last.as_deref())?;
+                follow.delivered = caught.through;
+                follow.queue.extend(caught.frames);
+            }
+        }
+    }
+}
+
+/// The stream as server-sent events; it also ends when the phone goes away and the body is dropped.
+fn follow_stream(follow: Follow) -> impl futures_util::Stream<Item = Result<SseEvent, std::convert::Infallible>> {
+    futures_util::stream::unfold(follow, |mut follow| async move {
+        let event = match next_item(&mut follow).await? {
+            FollowItem::Frame(frame) => SseEvent::default().id(frame.id).event(frame.name).data(frame.data.to_string()),
+            FollowItem::Alive => SseEvent::default().comment("alive"),
+        };
+        Some((Ok(event), follow))
+    })
+}
+
 async fn pocket_files(State(state): State<DoorState>, method: Method, uri: Uri) -> Response {
     let path = uri.path();
     if path.starts_with(API_PREFIX) || !(path == "/pocket" || path.starts_with("/pocket/")) {
@@ -666,6 +800,7 @@ pub(crate) fn app_door_parts(app: &AppHandle, private_names: Arc<RwLock<Vec<Stri
                 let _ = told.emit(crate::pocket_inbox::POCKET_MESSAGE_EVENT, ());
             }),
         },
+        following: Following::new(FOLLOW_HEARTBEAT),
     }
 }
 
@@ -868,6 +1003,8 @@ mod tests {
         access: Arc<HomeAccess>,
         time: Arc<std::sync::atomic::AtomicI64>,
         log: Arc<RequestLog>,
+        /// Open from the start, at epoch `700`, as the switch leaves it.
+        relay: Arc<crate::pocket_relay::PocketRelay>,
     }
 
     impl TestDoor {
@@ -926,6 +1063,9 @@ mod tests {
         let time = Arc::new(std::sync::atomic::AtomicI64::new(T0));
         let clock_time = time.clone();
         let log = Arc::new(RequestLog::default());
+        let following = Following::new(std::time::Duration::from_millis(50));
+        following.relay.begin("700");
+        let relay = following.relay.clone();
         let parts = DoorParts {
             source,
             conversations,
@@ -935,6 +1075,7 @@ mod tests {
             private_names: Arc::new(RwLock::new(vec!["computer.example-net.ts.net".to_string()])),
             log: log.clone(),
             sending,
+            following: following.clone(),
         };
         tauri::async_runtime::block_on(async move {
             let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
@@ -942,9 +1083,210 @@ mod tests {
             let server = tokio::spawn(async move {
                 axum::serve(listener, router(parts).into_make_service_with_connect_info::<SocketAddr>()).await
             });
-            let door = TestDoor { address, access, time, log };
+            let door = TestDoor { address, access, time, log, relay };
             tokio::task::spawn_blocking(move || check(&door)).await.unwrap();
             server.abort();
+        });
+    }
+
+    fn serve_following(check: impl FnOnce(&TestDoor) + Send + 'static) {
+        serve_parts(listing(), no_conversations(), sending_for("idle").0, std::env::temp_dir().join("pocket-door-no-build"), check)
+    }
+
+    const WORK_EVENTS: &str = "/pocket/api/v1/subjects/journey/work/events";
+
+    /// An open stream, read as it arrives: each `until` reads until the text so far satisfies it.
+    struct Stream {
+        socket: std::net::TcpStream,
+        read: String,
+        ended: bool,
+    }
+
+    impl Stream {
+        fn open(address: SocketAddr, path: &str, headers: &str) -> Stream {
+            let mut socket = std::net::TcpStream::connect(address).unwrap();
+            socket.set_read_timeout(Some(std::time::Duration::from_millis(100))).unwrap();
+            socket
+                .write_all(format!("GET {path} HTTP/1.1\r\n{LOCAL}{headers}Connection: close\r\n\r\n").as_bytes())
+                .unwrap();
+            Stream { socket, read: String::new(), ended: false }
+        }
+
+        /// Reads until `wanted` holds or two seconds pass; says whether it held.
+        fn until(&mut self, wanted: impl Fn(&str) -> bool) -> bool {
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+            let mut buffer = [0u8; 4096];
+            while !wanted(&self.read) && !self.ended && std::time::Instant::now() < deadline {
+                match self.socket.read(&mut buffer) {
+                    Ok(0) => self.ended = true,
+                    Ok(read) => self.read.push_str(&String::from_utf8_lossy(&buffer[..read])),
+                    Err(_) => {}
+                }
+            }
+            wanted(&self.read)
+        }
+
+        fn ends(&mut self) -> bool {
+            self.until(|_| false);
+            self.ended
+        }
+    }
+
+    fn bearer(token: &str) -> String {
+        format!("Authorization: Bearer {token}\r\n")
+    }
+
+    fn feed_work(relay: &crate::pocket_relay::PocketRelay, run: &str, text: &str) {
+        use crate::pocket_relay::PiEventKind;
+        relay.observe("work", run, PiEventKind::Started, "", || None);
+        relay.observe("work", run, PiEventKind::Stdout, "{\"type\":\"message_start\",\"message\":{\"role\":\"assistant\"}}\n", || None);
+        let delta = json!({ "type": "message_update", "assistantMessageEvent": { "type": "text_delta", "delta": text } });
+        relay.observe("work", run, PiEventKind::Stdout, &format!("{delta}\n"), || None);
+    }
+
+    #[test]
+    fn a_read_only_phone_follows_a_subjects_turn_as_it_happens() {
+        serve_following(|door| {
+            let token = door.token();
+            let mut stream = Stream::open(door.address, WORK_EVENTS, &bearer(&token));
+            assert!(stream.until(|read| read.contains("event: turn_snapshot")), "{}", stream.read);
+            let head = stream.read.to_ascii_lowercase();
+            assert!(head.starts_with("http/1.1 200"), "{head}");
+            assert!(head.contains("content-type: text/event-stream"), "{head}");
+            assert!(head.contains("x-accel-buffering: no"), "{head}");
+            assert!(stream.read.contains("id: 700-0"));
+            assert!(stream.read.contains(r#"data: {"state":"idle"}"#), "{}", stream.read);
+
+            door.relay.observe("work-app", "elsewhere", crate::pocket_relay::PiEventKind::Started, "", || None);
+            feed_work(&door.relay, "r1", "olá");
+            assert!(stream.until(|read| read.contains("event: text_delta")), "{}", stream.read);
+            assert!(stream.read.contains("id: 700-2\nevent: turn_started\n"), "{}", stream.read);
+            assert!(stream.read.contains(r#"data: {"part":1,"runId":"r1","text":"olá"}"#), "{}", stream.read);
+            assert!(!stream.read.contains("elsewhere"), "another subject's turn is not in this stream");
+        });
+    }
+
+    #[test]
+    fn a_phone_that_drops_resumes_from_its_last_event_without_repeating_it() {
+        serve_following(|door| {
+            let token = door.token();
+            feed_work(&door.relay, "r1", "um");
+            let mut resumed = Stream::open(door.address, WORK_EVENTS, &format!("{}Last-Event-ID: 700-1\r\n", bearer(&token)));
+            assert!(resumed.until(|read| read.contains("event: text_delta")), "{}", resumed.read);
+            assert!(!resumed.read.contains("turn_snapshot"), "{}", resumed.read);
+            assert!(!resumed.read.contains("turn_started"), "the event it had is not repeated");
+
+            let mut stale = Stream::open(door.address, WORK_EVENTS, &format!("{}Last-Event-ID: 699-1\r\n", bearer(&token)));
+            assert!(stale.until(|read| read.contains("event: turn_snapshot")), "{}", stale.read);
+            assert!(stale.read.contains(r#""state":"running""#) && stale.read.contains(r#""text":"um""#), "{}", stale.read);
+        });
+    }
+
+    #[test]
+    fn the_stream_says_it_is_alive_when_nothing_happens() {
+        serve_following(|door| {
+            let token = door.token();
+            let mut stream = Stream::open(door.address, WORK_EVENTS, &bearer(&token));
+            assert!(stream.until(|read| read.matches(": alive").count() >= 2), "{}", stream.read);
+        });
+    }
+
+    #[test]
+    fn an_unknown_subject_or_a_stranger_gets_no_stream() {
+        serve_following(|door| {
+            let token = door.token();
+            let (status, body) = get_with(door.address, "/pocket/api/v1/subjects/journey/nowhere/events", &token);
+            assert_eq!((status, error_of(&body).as_str()), (404, "unknown_subject"));
+            let (status, body) = get_with(door.address, "/pocket/api/v1/subjects/kind/work/events", &token);
+            assert_eq!((status, error_of(&body).as_str()), (404, "unknown_subject"));
+            let (status, body) = get(door.address, WORK_EVENTS);
+            assert_eq!((status, error_of(&body).as_str()), (401, "unauthenticated"));
+        });
+    }
+
+    #[test]
+    fn revoking_the_device_ends_its_stream_and_not_another() {
+        serve_following(|door| {
+            let token = door.token();
+            let other = door.write_token();
+            let mut revoked = Stream::open(door.address, WORK_EVENTS, &bearer(&token));
+            let mut kept = Stream::open(door.address, WORK_EVENTS, &bearer(&other));
+            assert!(revoked.until(|read| read.contains("turn_snapshot")));
+            assert!(kept.until(|read| read.contains("turn_snapshot")));
+            let device = door.access.with(|access| access.devices(T0)).unwrap().into_iter().find(|device| device.name == "Test phone").unwrap();
+            door.access.with(|access| access.revoke(&device.id)).unwrap().unwrap();
+            assert!(revoked.ends(), "{}", revoked.read);
+            assert!(kept.until(|read| read.contains(": alive")), "{}", kept.read);
+            assert!(!kept.ended);
+        });
+    }
+
+    fn follow_of(relay: &Arc<crate::pocket_relay::PocketRelay>, live: tokio::sync::broadcast::Receiver<Live>, last: Option<&str>) -> Follow {
+        let caught = relay.catch_up("work", last).unwrap();
+        Follow {
+            relay: relay.clone(),
+            subject: "work".to_string(),
+            live,
+            queue: caught.frames.into(),
+            delivered: caught.through,
+            alive: Arc::new(|| true),
+            heartbeat: std::time::Duration::from_millis(30),
+            quiet_since: tokio::time::Instant::now(),
+        }
+    }
+
+    fn named(item: Option<FollowItem>) -> String {
+        match item {
+            Some(FollowItem::Frame(frame)) => format!("{} {}", frame.id, frame.name),
+            Some(FollowItem::Alive) => "alive".to_string(),
+            None => "end".to_string(),
+        }
+    }
+
+    #[test]
+    fn an_event_both_caught_up_and_live_is_sent_once() {
+        tauri::async_runtime::block_on(async {
+            let relay = Arc::new(crate::pocket_relay::PocketRelay::default());
+            relay.begin("700");
+            // Subscribed first, as the route does: these events are in the live channel and in the log.
+            let live = relay.subscribe();
+            feed_work(&relay, "r1", "um");
+            let mut follow = follow_of(&relay, live, Some("700-0"));
+            let mut sent = Vec::new();
+            for _ in 0..3 {
+                sent.push(named(next_item(&mut follow).await));
+            }
+            assert_eq!(sent, ["700-1 turn_started", "700-2 text_delta", "alive"]);
+        });
+    }
+
+    #[test]
+    fn a_stream_that_falls_behind_catches_up_from_the_log() {
+        tauri::async_runtime::block_on(async {
+            let relay = Arc::new(crate::pocket_relay::PocketRelay::default());
+            relay.begin("700");
+            let live = relay.subscribe();
+            let mut follow = follow_of(&relay, live, None);
+            assert_eq!(named(next_item(&mut follow).await), "700-0 turn_snapshot");
+            relay.observe("work", "r1", crate::pocket_relay::PiEventKind::Started, "", || None);
+            for index in 0..1100 {
+                relay.observe("other", &format!("o{index}"), crate::pocket_relay::PiEventKind::Started, "", || None);
+            }
+            assert_eq!(named(next_item(&mut follow).await), "700-1 turn_started", "the live channel lagged; the log had it");
+            assert_eq!(named(next_item(&mut follow).await), "alive");
+        });
+    }
+
+    #[test]
+    fn closing_the_door_ends_every_stream() {
+        serve_following(|door| {
+            let token = door.token();
+            let mut stream = Stream::open(door.address, WORK_EVENTS, &bearer(&token));
+            assert!(stream.until(|read| read.contains("turn_snapshot")));
+            door.relay.end();
+            assert!(stream.ends(), "{}", stream.read);
+            let (status, body) = get_with(door.address, WORK_EVENTS, &token);
+            assert_eq!((status, error_of(&body).as_str()), (503, "door_closing"), "a closed relay opens no stream");
         });
     }
 
@@ -1275,6 +1617,7 @@ mod tests {
             private_names: Arc::new(RwLock::new(Vec::new())),
             log: Arc::new(RequestLog::default()),
             sending: sending_for("parts").0,
+            following: Following::new(std::time::Duration::from_millis(50)),
         }
     }
 

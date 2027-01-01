@@ -248,3 +248,20 @@ body {
 .pocket-entry-pending {
   opacity: 0.75;
 }
+
+/* CV-021.DS-006: the answer while it is written; the kept answer replaces it when the turn ends. */
+.pocket-entry-live {
+  opacity: 0.85;
+}
+
+/* CV-021.DS-006: new text arrived below a reader who scrolled up; it sits on the message field, out of the text. */
+.pocket-new-below {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  border: 1px solid #c9c9c4;
+  background: Canvas;
+  color: CanvasText;
+  font: inherit;
+}
