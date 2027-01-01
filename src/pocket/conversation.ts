@@ -22,6 +22,8 @@ const pageSchema = z.object({
   entries: z.array(entrySchema),
   before: z.string().nullable(),
   running: z.boolean(),
+  /** CV-021.DS-007: whether this device may write, so Stop is offered only then. */
+  permission: z.enum(["read", "write"]).optional(),
 });
 
 export type ConversationEntry = z.infer<typeof entrySchema>;
@@ -63,7 +65,7 @@ export async function loadConversationPage(
 
 // An earlier page goes above what is shown; what runs now is the newer page's to say.
 export function withEarlierPage(shown: ConversationPage, earlier: ConversationPage): ConversationPage {
-  return { entries: [...earlier.entries, ...shown.entries], before: earlier.before, running: shown.running };
+  return { entries: [...earlier.entries, ...shown.entries], before: earlier.before, running: shown.running, permission: shown.permission };
 }
 
 // Where to scroll after the screen grew above the reader, so the same message stays in view.

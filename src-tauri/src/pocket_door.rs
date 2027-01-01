@@ -460,7 +460,12 @@ async fn subject_known(state: &DoorState, kind: &str, id: &str) -> Result<bool, 
     Ok(subjects.iter().any(|subject| subject.id == id))
 }
 
-async fn conversation(State(state): State<DoorState>, RoutePath((kind, id)): RoutePath<(String, String)>, uri: Uri) -> Response {
+async fn conversation(
+    State(state): State<DoorState>,
+    RoutePath((kind, id)): RoutePath<(String, String)>,
+    Extension(admitted): Extension<Admitted>,
+    uri: Uri,
+) -> Response {
     let Some(key) = subject_key(&kind, &id) else { return unknown_subject() };
     let request = match parse_page_request(uri.query()) {
         Ok(request) => request,
@@ -491,7 +496,8 @@ async fn conversation(State(state): State<DoorState>, RoutePath((kind, id)): Rou
     match page(&entries, &request) {
         Ok((entries, before)) => (
             [(header::CACHE_CONTROL, "no-store")],
-            Json(json!({ "entries": entries, "before": before, "running": reading.running })),
+            // CV-021.DS-007: the phone offers Stop only to a device allowed to write.
+            Json(json!({ "entries": entries, "before": before, "running": reading.running, "permission": admitted.permission })),
         )
             .into_response(),
         Err(CursorStale) => door_error(StatusCode::CONFLICT, "cursor_stale", "The Conversation changed on the computer. Read it again from the end."),
@@ -1408,6 +1414,22 @@ mod tests {
     }
 
     #[test]
+    fn the_conversation_says_whether_this_device_may_write_so_the_phone_offers_stop_only_then() {
+        let build = pocket_build();
+        let asked = Arc::new(Mutex::new(Vec::new()));
+        serve_door_reading(listing(), readings(asked), build.path().to_path_buf(), |door| {
+            let path = conversation_path("journey", "work", "");
+            let (_, body) = get_with(door.address, &path, &door.token());
+            assert_eq!(serde_json::from_str::<Value>(&body).unwrap()["permission"], "read");
+            let (_, body) = get_with(door.address, &path, &door.write_token());
+            assert_eq!(serde_json::from_str::<Value>(&body).unwrap()["permission"], "write");
+            // A subject with no thread yet says it too.
+            let (_, body) = get_with(door.address, &conversation_path("journey", "my-mirror", ""), &door.write_token());
+            assert_eq!(serde_json::from_str::<Value>(&body).unwrap()["permission"], "write");
+        });
+    }
+
+    #[test]
     fn a_paired_device_reads_a_journeys_conversation_from_its_end() {
         let build = pocket_build();
         let asked = Arc::new(Mutex::new(Vec::new()));
@@ -1471,7 +1493,7 @@ mod tests {
             let token = door.token();
             let (status, body) = get_with(door.address, &conversation_path("journey", "my-mirror", ""), &token);
             assert_eq!(status, 200);
-            assert_eq!(serde_json::from_str::<Value>(&body).unwrap(), json!({ "entries": [], "before": null, "running": false }));
+            assert_eq!(serde_json::from_str::<Value>(&body).unwrap(), json!({ "entries": [], "before": null, "running": false, "permission": "read" }));
             let (status, _) = get_with(door.address, &conversation_path("persona", "mirror-guide", ""), &token);
             assert_eq!(status, 200);
             let (status, body) = get_with(door.address, &conversation_path("journey", "nowhere", ""), &token);

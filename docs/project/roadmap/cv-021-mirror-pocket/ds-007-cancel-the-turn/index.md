@@ -2,7 +2,7 @@
 
 # CV-021.DS-007 - Cancel the Turn
 
-**Status:** 🔄 Opened 2027-01-01, after DS-006 was closed and merged (`a9a4abfc`). The design below was accepted by the Navigator the same day, with choices a, b and c as recommended ("Aceito o desenho da DS-007 com as escolhas a, b e c como você recomendou. Registre a DS-007 (com o canvas) e construa com TDD."). Built in slices on `cv-021-mirror-pocket`; it waits for the Navigator's validation on the phone (below).
+**Status:** 🔄 Opened 2027-01-01, after DS-006 was closed and merged (`a9a4abfc`). The design below was accepted by the Navigator the same day, with choices a, b and c as recommended ("Aceito o desenho da DS-007 com as escolhas a, b e c como você recomendou. Registre a DS-007 (com o canvas) e construa com TDD."). Built in two slices the same day on `cv-021-mirror-pocket`; it waits for the Navigator's validation on the phone (below).
 
 ## Outcome
 
@@ -32,8 +32,15 @@ The placeholder asked this before the build. The answer, in writing: **stopping 
 
 ## Slices
 
-1. **Rust:** `cancel_run` extracted from `cancel_pi_invocation` with its answers (`Requested`, `AlreadyRequested`, `NotRunning`), the window's command through it with the same messages as before, and the Door's route with its refusals.
-2. **The phone:** the request and its answers, Stop in place of Send while a turn runs, the interrupted state with its line, the manual, and the validation script.
+1. **Rust.** **Built 2027-01-01** (`ef9da1dc`): the window's command is split into the rule, `stop_run` (`main.rs`), and its guard. Every async command must take the command guard on its first line, so the window's `cancel_pi_invocation` takes it and calls `stop_run`, and `cancel_run` takes it and calls `stop_run` for the Door. `RunStop` answers `Requested`, `AlreadyRequested` or `NotRunning` with the window's own words, so the window's command says what it said before. The Door's route is `STOP_ROUTE` in `pocket_door.rs`, with `StopSource` in `Sending`.
+2. **The phone.** **Built 2027-01-01:** `src/pocket/stopping.ts` (the request, who is offered Stop, the stopped turn), Stop in place of Send and the stopped turn in `ConversationScreen.tsx`, the wiring in `main.tsx`, and the device's permission in the Conversation's reading (`pocket_door.rs`, `conversation.ts`).
+
+### Choices made while building slice 2 (the Navigator's to confirm)
+
+- **How the phone knows it may write.** "A read-only phone does not see Stop" needed the phone to know its permission, which it did not: Send shows to every phone and a read-only one is refused when it sends. The Conversation's reading now says `permission`, `read` or `write`, and the phone reads it again with every reading of the end, so a permission changed in Settings reaches it at the next reading. Send is left as it was.
+- **Stop needs the stream.** Stop shows only while the stream says a turn runs, since it must name the run. A phone whose stream is down sees "A turn is running" from the Conversation's mark and no Stop until the stream is back.
+- **The stopped turn on the screen (choice a).** The text written until the stop stays where the answer was being written, with the line "The agent was stopped. Check what it was changing on the computer." The Conversation read after the stop marks that turn "This turn did not finish.", as a killed turn has no final answer; while the stopped text is shown it stands in for that mark, so the turn shows once. It stays until another turn starts or the person sends, and a phone that connects again after a stop gets it back from the stream's snapshot. This applies to any stopped turn, the window's Stop included.
+- **A stop already asked.** The button says **Stopping…** and cannot be pressed again until the stream says the turn ended. A turn that ended before the tap (`409 turn_ended`) says "The turn had already ended." in grey, not as an error, and reads the end again.
 
 ## Acceptance
 
@@ -45,8 +52,33 @@ The placeholder asked this before the build. The answer, in writing: **stopping 
 
 ## Tests
 
-Rust tests for `202`, `202` again, `409 turn_ended`, `403 read_only`, `404 unknown_subject`, `400` for a malformed run id and `503` when the registry cannot be read, in `pocket_door.rs`; a structure test that the window's command and the Door both go through `cancel_run` (`main.rs`). Vitest for the request, the button and the interrupted state.
+Rust, `pocket_door.rs` (6): `202`, `202` again, `409 turn_ended`, `503 stop_unavailable`, `403 read_only`, `401`, `404 unknown_subject`, `400` for a malformed run id, the run looked up inside the route's subject, and the device's permission in the Conversation's reading. `main.rs` (1): a structure test that the window's command and the Door both go through `stop_run`, the guard taken once, the journal's intent and the `Cancelled` event. Six mutations, each broken by a test; one survived at first (the event's name was checked, not its emission) and the test was tightened. `stop_run` itself is not run by a test, as `cancel_pi_invocation` was not: it needs the app and a Pi child.
+
+Vitest, `src/tests/cv021Ds007PocketStop.test.tsx` (15): the request and its answers, who is offered Stop, the permission kept across pages, the stopped turn from the event and from a snapshot, Stop in place of Send, **Stopping…**, the stopped text shown once, and the wiring. Nine mutations, each broken by a test.
+
+The whole suite on the branch, 2027-01-01: Rust 1,010 passed with the development channel; without it 1,008 passed and 2 of `voice_transcription` failed, a different pair each run, which pass alone (17 of 17, twice) and are not touched here. Vitest 587 of 591 files, on a machine under heavy load (load average above 300): the 4 failing files (`cv010DevTsHome`, `linuxReleaseRoute`, `linuxUpdateRehearsal`, `privateAlphaPreflight`) failed on 5-second timeouts and pass alone. `tsc` is clean and the Pocket builds. The first full run also caught `Array.prototype.at`, which the WebKit of macOS 12 lacks (`legacyWebKitSource`); it was replaced.
 
 ## Manual
 
 `docs/manual/guide/settings.md`, "Can I read my Mirror from my phone?", and its Portuguese pair: Stop on the phone, who sees it and what it leaves. Nothing new in the desktop app beyond the existing Stop.
+
+## Validation (the Navigator, on the phone)
+
+Before starting: `pgrep -fl mirror-desktop` prints nothing, `tailscale serve status` shows no serve configuration, and the phone is paired (if not, Settings › Pocket › **Get a code**).
+
+1. **Build and open the app on the test home.**
+   ```
+   cd ~/.cache/worktrees/cv-021-mirror-pocket && npm run pocket:build && env -i PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:$HOME/.cargo/bin" HOME="$HOME" npm run tauri:dev
+   ```
+   Expected: the Pocket's build ends with `built in`; the window opens on the home `cv021-pocket`.
+2. **Open the Door.** Settings › Pocket: turn on **Allow access from the phone**. In a terminal, in the foreground: `tailscale serve 47615`. On the phone, reload the Pocket's page. Expected: the terminal prints the address and keeps running; the phone shows the list.
+3. **Let the phone write.** Settings › Pocket › **Paired devices**: **Allow writing…** on the phone, and confirm. Expected: the phone is listed as writing.
+4. **Stop a turn sent from the phone.** On the phone, open **Meu Mirror** and send `Escreva vinte parágrafos curtos sobre o vento, numerados.` Expected: once the turn runs, **Stop** is where **Send** was. When a few paragraphs have appeared, tap **Stop**. Expected: **Stopping…**, then within a few seconds the text stops growing and stays, with "The agent was stopped. Check what it was changing on the computer." below it; "A turn is running on the computer." goes away and **Send** comes back. In the window, **Meu Mirror** shows the turn stopped, as when Stop is pressed there.
+5. **Stop a turn started in the window.** In the window, on **Meu Mirror**, send `Conte de um a cem por extenso, um número por linha.` Expected: on the phone the numbers appear and **Stop** shows. Tap it. Expected: as in step 4, on the phone and in the window.
+6. **Stop with the window minimized.** Minimize the window (Cmd+M). On the phone, send `Escreva vinte parágrafos curtos sobre rios, numerados.` and tap **Stop** once the text grows. Expected: the text stops within a few seconds, with the line, though the window is minimized. Bring the window back: the turn shows stopped.
+7. **Send after a stop.** On the phone, send `Responda só: de novo`. Expected: the stopped text and its line go away, and the answer `de novo` comes, once.
+8. **A read-only phone has no Stop.** Settings › Pocket › **Paired devices**: **Make read-only** on the phone. On the phone, go **Back** and open **Meu Mirror** again. In the window, send `Conte de um a cinquenta por extenso, um número por linha.` Expected: the phone shows the numbers growing and **Send**, never **Stop**. Allow writing again if you will keep testing.
+9. **The Requests list.** Settings › Pocket › **Requests**. Expected: `POST /pocket/api/v1/subjects/journey/my-mirror/turns/agent-run-…/cancel` with `202`, three times, with the phone's name.
+10. **Tear down.** Ctrl+C in the `tailscale serve` terminal, then `tailscale serve status`: no serve configuration. Turn the Door off and close the app: `lsof -nP -iTCP:47615 -sTCP:LISTEN` prints nothing.
+
+The story is **ready** if steps 4 to 9 pass. A stop that leaves the text growing, a turn that goes on in the window after the phone's Stop, or **Stop** on a read-only phone is a failure; note which. A turn that ended before the tap is not reproduced by hand (Stop goes away when the turn ends); the Door's and the phone's tests carry it.

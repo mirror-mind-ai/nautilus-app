@@ -43,6 +43,7 @@ covers:
   - src/pocket/conversation.ts
   - src/pocket/sending.ts
   - src/pocket/following.ts
+  - src/pocket/stopping.ts
   - src-tauri/src/pocket_relay.rs
   - src-tauri/src/pocket_inbox.rs
   - src/domain/pocketTurns.ts
@@ -200,6 +201,13 @@ changing what the window shows; the phone sends no files, chooses no intent and 
 Journey or persona, or another message waits for it, the phone is told so and keeps what you typed; it keeps it too, with the
 reason, when the computer cannot run the message. A message waiting on the computer is kept in the app's data folder until the
 window takes it, and its text is dropped from there once it is taken or refused.
+
+While a turn runs, a phone allowed to write shows **Stop** in place of **Send**, for a turn it sent or one started in the
+window. It stops the turn as the window's Stop does, at once and with no question, and works even when the window is hidden.
+What the agent had written stays on the phone, with **The agent was stopped. Check what it was changing on the computer.**:
+stopping ends the agent where it is, so a file it was changing or a command it had started may be left half done, on the
+phone as in the window. A turn that ended before the tap is said so, with no error. A phone that can only read does not see
+Stop.
 
 ## Can I choose the model's intent each time I send, instead of below the composer?
 
