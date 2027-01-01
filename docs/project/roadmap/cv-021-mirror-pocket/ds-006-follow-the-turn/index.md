@@ -2,7 +2,7 @@
 
 # CV-021.DS-006 - Follow the Turn
 
-**Status:** 🔄 Opened 2027-01-01, after DS-005 was closed and merged. The design below was accepted by the Navigator the same day, with choices a to e ("Aceito o desenho e as escolhas a, b, c, d, e. Registre na DS-006, corrigindo a decisão sobre turnos longos, e implemente em TDD."). Built in three slices the same day; it waits for the Navigator's validation on the phone (below).
+**Status:** ✅ Done 2027-01-01. The Navigator validated it on the phone: steps 4, 4b and 6 to 12 of the script below passed. Step 5 (a turn started in the window, followed live) was not reported separately. Opened 2027-01-01, after DS-005 was closed and merged. The design below was accepted by the Navigator the same day, with choices a to e ("Aceito o desenho e as escolhas a, b, c, d, e. Registre na DS-006, corrigindo a decisão sobre turnos longos, e implemente em TDD."). Built in three slices the same day; it waits for the Navigator's validation on the phone (below).
 
 ## Outcome
 
