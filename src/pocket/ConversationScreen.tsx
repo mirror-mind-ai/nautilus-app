@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   atEnd,
   attachmentLine,
@@ -13,6 +13,21 @@ import { MESSAGE_TEXT_MAX_CHARS, pendingMessage, sentStateLine, type Composer } 
 import type { LiveTurn } from "./following";
 import { STOPPED_LINE, withoutUnfinishedEnd, type StoppedTurn } from "./stopping";
 import { normalizePiResponse } from "../agent/piResponseNormalizer";
+import { Avatar } from "./Avatar";
+import { answerOwner, bubbleTime, withDays } from "./chat";
+import { WORKING, avatarMark, type AvatarOwner } from "./home";
+
+/** CV-021.DS-008: the pictures the chat draws, fetched by the list it was opened from. */
+export type ChatLooks = {
+  /** The subject's own picture, and a Journey's system icon for when it has none. */
+  subjectPicture?: string;
+  subjectIcon?: string;
+  /** The person's photo. */
+  me?: string;
+  personaPicture?: (personaId: string) => string | undefined;
+  /** The phone's clock, for the days between messages. */
+  now?: Date;
+};
 
 export type ConversationState =
   | { phase: "loading" }
@@ -40,23 +55,56 @@ type Props = {
   /** The text written until a turn was stopped. */
   stopped?: StoppedTurn | null;
   onStop?: () => void;
+  looks?: ChatLooks;
 };
 
-function Entry({ entry, personaName }: { entry: ConversationEntry; personaName: (personaId: string) => string }) {
+/** The picture beside a message: the person's photo, or the picture of who answered. */
+type Pictures = { me: () => ReactNode; agent: (persona?: string) => ReactNode };
+
+function picturesFor(subject: ConversationSubject, personaName: (personaId: string) => string, looks: ChatLooks): Pictures {
+  const pictureOf = (owner: AvatarOwner) => {
+    if (owner.kind === "me") return looks.me;
+    if (owner.kind === subject.kind && owner.id === subject.id) return looks.subjectPicture;
+    return owner.kind === "persona" ? looks.personaPicture?.(owner.id) : undefined;
+  };
+  const avatar = (owner: AvatarOwner) => <Avatar owner={owner} src={pictureOf(owner)} className="pocket-entry-avatar" />;
+  return {
+    me: () => avatar({ kind: "me" }),
+    agent: (persona) => avatar(answerOwner({ persona }, subject, personaName, looks.subjectIcon)),
+  };
+}
+
+/** A message: its bubble, beside the picture of who wrote it. */
+function Bubble({ role, picture, extra = "", live, children }: {
+  role: "user" | "assistant";
+  picture: ReactNode;
+  extra?: string;
+  live?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <li className={`pocket-entry pocket-entry-${role}${extra}`} aria-live={live ? "polite" : undefined}>
+      {picture}
+      <div className="pocket-bubble">{children}</div>
+    </li>
+  );
+}
+
+function Entry({ entry, personaName, pictures }: { entry: ConversationEntry; personaName: (personaId: string) => string; pictures: Pictures }) {
+  const signature = entry.persona ? { "--avatar-hue": avatarMark({ kind: "persona", id: entry.persona, name: "" }).hue } as CSSProperties : undefined;
   return (
     <>
-      {entry.chapter ? <li className="pocket-chapter">A chapter closed here</li> : null}
-      <li className={`pocket-entry pocket-entry-${entry.role}`}>
-        {entry.unfinished ? (
-          <p className="pocket-entry-note">This turn did not finish.</p>
-        ) : (
-          <>
-            {entry.persona ? <p className="pocket-entry-persona">◇ {personaName(entry.persona)}</p> : null}
-            {entry.text.trim() ? <p className="pocket-entry-text">{entryText(entry)}</p> : null}
-            {entry.attachments ? <p className="pocket-entry-note">{attachmentLine(entry.attachments)}</p> : null}
-          </>
-        )}
-      </li>
+      {entry.chapter ? <li className="pocket-pill pocket-chapter">A chapter closed here</li> : null}
+      {entry.unfinished ? (
+        <li className="pocket-pill pocket-unfinished">This turn did not finish.</li>
+      ) : (
+        <Bubble role={entry.role} picture={entry.role === "user" ? pictures.me() : pictures.agent(entry.persona)}>
+          {entry.persona ? <p className="pocket-entry-persona" style={signature}>◇ {personaName(entry.persona)}</p> : null}
+          {entry.text.trim() ? <p className="pocket-entry-text">{entryText(entry)}</p> : null}
+          {entry.attachments ? <p className="pocket-entry-note">{attachmentLine(entry.attachments)}</p> : null}
+          <span className="pocket-bubble-time">{bubbleTime(entry.createdAt)}</span>
+        </Bubble>
+      )}
     </>
   );
 }
@@ -145,31 +193,34 @@ function ComposerForm({ composer, onType, onSend, newBelow, toEnd, stoppable, st
       {newBelow ? <NewTextBelow onShow={toEnd} /> : null}
       {composer.error ? <p className="pocket-send-error" role="alert">{composer.error}</p> : null}
       {stopNote ? <p className="pocket-stop-note">{stopNote}</p> : null}
-      <textarea
-        aria-label="Message"
-        className="pocket-message"
-        rows={3}
-        maxLength={MESSAGE_TEXT_MAX_CHARS}
-        value={composer.text}
-        readOnly={composer.phase !== "idle"}
-        onChange={(event) => onType(event.target.value)}
-      />
-      {stoppable ? (
-        <button type="button" className="pocket-stop" disabled={stopAsked} onClick={onStop}>
-          {stopAsked ? "Stopping…" : "Stop"}
-        </button>
-      ) : (
-        <button type="button" className="pocket-send" disabled={!canSend} onClick={onSend}>
-          {composer.phase === "idle" ? "Send" : "Sending…"}
-        </button>
-      )}
+      <div className="pocket-composer-row">
+        <textarea
+          aria-label="Message"
+          placeholder="Message"
+          className="pocket-message"
+          rows={1}
+          maxLength={MESSAGE_TEXT_MAX_CHARS}
+          value={composer.text}
+          readOnly={composer.phase !== "idle"}
+          onChange={(event) => onType(event.target.value)}
+        />
+        {stoppable ? (
+          <button type="button" className="pocket-stop" disabled={stopAsked} onClick={onStop}>
+            {stopAsked ? "Stopping…" : "Stop"}
+          </button>
+        ) : (
+          <button type="button" className="pocket-send" disabled={!canSend} onClick={onSend}>
+            {composer.phase === "idle" ? "Send" : "Sending…"}
+          </button>
+        )}
+      </div>
     </form>
   );
 }
 
 export function ConversationScreen({
   subject, state, personaName, onBack, onLoadEarlier, onRetry, composer, onType, onSend, live = null,
-  stoppable = null, stopAsked = false, stopNote = null, stopped = null, onStop = () => {},
+  stoppable = null, stopAsked = false, stopNote = null, stopped = null, onStop = () => {}, looks = {},
 }: Props) {
   // A message of this phone, from the press of Send: the screen goes to the end to follow its answer.
   const sentId = composer.phase === "idle" ? null : composer.clientMessageId;
@@ -185,11 +236,24 @@ export function ConversationScreen({
   const runningLine = composer.status?.state === "running"
     ? sentStateLine("running")
     : liveShown || (state.phase === "ready" && state.page.running) ? "A turn is running on the computer." : null;
+  const pictures = picturesFor(subject, personaName, looks);
+  const subjectOwner: AvatarOwner = subject.kind === "journey"
+    ? { kind: "journey", id: subject.id, name: subject.name, icon: looks.subjectIcon }
+    : { kind: "persona", id: subject.id, name: subject.name };
   return (
     <section className="pocket-conversation">
       <header className="pocket-conversation-header">
-        <button type="button" className="pocket-back" onClick={onBack}>Back</button>
-        <h2>{subject.name}</h2>
+        <button type="button" className="pocket-back" onClick={onBack}>
+          <span aria-hidden="true">‹</span>
+          <span className="pocket-hidden">Back</span>
+        </button>
+        <Avatar owner={subjectOwner} src={looks.subjectPicture} className="pocket-header-avatar" />
+        <div className="pocket-header-title">
+          <h2>{subject.name}</h2>
+          <p className={`pocket-header-status${runningLine ? " pocket-row-working" : ""}`}>
+            {runningLine ? WORKING : subject.kind === "journey" ? "Journey" : "Persona"}
+          </p>
+        </div>
       </header>
       {state.phase === "loading" ? <p className="pocket-status">Loading…</p> : null}
       {state.phase === "failed" ? (
@@ -209,25 +273,27 @@ export function ConversationScreen({
             <p className="pocket-empty">No messages yet.</p>
           ) : (
             <ol className="pocket-entries">
-              {entries.map((entry) => (
-                <Entry key={entry.id} entry={entry} personaName={personaName} />
+              {withDays(entries, looks.now ?? new Date()).map((item) => item.kind === "day" ? (
+                <li key={item.key} className="pocket-pill pocket-day">{item.label}</li>
+              ) : (
+                <Entry key={item.entry.id} entry={item.entry} personaName={personaName} pictures={pictures} />
               ))}
               {pending ? (
-                <li className="pocket-entry pocket-entry-user pocket-entry-pending">
+                <Bubble role="user" picture={pictures.me()} extra=" pocket-entry-pending">
                   <p className="pocket-entry-text">{pending.text}</p>
                   <p className="pocket-entry-note">{pending.line}</p>
-                </li>
+                </Bubble>
               ) : null}
               {stopped ? (
-                <li className="pocket-entry pocket-entry-assistant pocket-entry-stopped">
+                <Bubble role="assistant" picture={pictures.agent()} extra=" pocket-entry-stopped">
                   {stoppedText.trim() ? <p className="pocket-entry-text">{stoppedText}</p> : null}
                   <p className="pocket-entry-note">{STOPPED_LINE}</p>
-                </li>
+                </Bubble>
               ) : null}
               {liveText.trim() ? (
-                <li className="pocket-entry pocket-entry-assistant pocket-entry-live" aria-live="polite">
+                <Bubble role="assistant" picture={pictures.agent()} extra=" pocket-entry-live" live>
                   <p className="pocket-entry-text">{liveText}</p>
-                </li>
+                </Bubble>
               ) : null}
             </ol>
           )}

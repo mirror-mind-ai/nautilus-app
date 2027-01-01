@@ -132,6 +132,9 @@ function Conversation({ token, subject, list, onBack, onUnpaired }: {
   onUnpaired: (screen: PocketScreen) => void;
 }) {
   const personaNames = useMemo(() => personaNamesOf(list), [list]);
+  // CV-021.DS-008: the chat's pictures, from the list it was opened from.
+  const picture = usePictures(token, list);
+  const own = (subject.kind === "journey" ? list?.journeys : list?.personas)?.find((candidate) => candidate.id === subject.id);
   const [state, setState] = useState<ConversationState>({ phase: "loading" });
   // Each reading from the end opens the screen anew, at the end.
   const [reading, setReading] = useState(0);
@@ -281,6 +284,13 @@ function Conversation({ token, subject, list, onBack, onUnpaired }: {
       stopNote={stop.note}
       stopped={stopped}
       onStop={stopRun}
+      looks={{
+        now: new Date(),
+        me: picture({ kind: "me" }),
+        subjectPicture: picture({ kind: subject.kind, id: subject.id }),
+        subjectIcon: own?.icon,
+        personaPicture: (id) => picture({ kind: "persona", id }),
+      }}
     />
   );
 }

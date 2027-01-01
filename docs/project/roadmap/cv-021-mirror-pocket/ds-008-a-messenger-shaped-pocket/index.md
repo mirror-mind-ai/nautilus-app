@@ -2,7 +2,7 @@
 
 # CV-021.DS-008 - A Messenger-Shaped Pocket
 
-**Status:** 🔄 Building. Captured 2027-01-01 at the Navigator's request, after DS-007 was closed and merged (`ebcb42c4`): "Vamos criar uma nova DS para melhorar o design e experiencia. Eu queria transformar o pocket em algo bem similar ao telegram." The design below was accepted the same day with choices a to f as recommended ("Aceito o desenho da DS-008 com as escolhas a a f como você recomendou. Construa com TDD, começando pela fatia 1."). Slices 1 (the Door) and 2 (the home) are built; slice 3 follows.
+**Status:** 🔄 Built, awaiting validation on the phone. Captured 2027-01-01 at the Navigator's request, after DS-007 was closed and merged (`ebcb42c4`): "Vamos criar uma nova DS para melhorar o design e experiencia. Eu queria transformar o pocket em algo bem similar ao telegram." The design below was accepted the same day with choices a to f as recommended ("Aceito o desenho da DS-008 com as escolhas a a f como você recomendou. Construa com TDD, começando pela fatia 1."). The three slices were built the same day (the Navigator: "Implemente todas as fatias restantes da DS-008."); the story waits for the Navigator's validation on the phone (below).
 
 ## Outcome
 
@@ -59,7 +59,9 @@ The subject list gains, for each subject, `lastTurnAt`, `phrase` and `picture` (
 
 1. **The Door.** **Built 2027-01-01.** `src-tauri/src/pocket_looks.rs` dresses the list from the Journey preferences: `lastTurnAt`, `phrase` only while its `turnAt` is the last turn's (the window's `currentTurnPhrase`), and for a Journey either `picture` (only while its appearance is `custom`) or `icon` (a system icon's id, which the phone draws from the window's own table); each persona's `picture`; and `me`. Each field is absent when the window keeps nothing, and an entry or a preferences file that cannot be read leaves out only what it held. `journey_appearance.rs` gives each stored picture a tag from its size and write time (no byte is read to draw the list) and its bytes only when it is the square PNG Nautilus wrote, never through a link. The routes `GET /pocket/api/v1/pictures/{kind}/{id}` and `/pictures/me` answer `image/png` with the tag as `ETag` and `Cache-Control: private, no-cache`, `304` when the phone already has it, `404 no_picture`, `400 bad_request` for a name the window could not keep a picture under, `503 pictures_unavailable`, and `401` without a paired device; reading is enough. The person's photo is kept per app, so its reader is classified as app state in `home_state.rs`.
 2. **The home.** **Built 2027-01-01.** `src/pocket/home.ts` (the sections' rows, search folded for case and accents, the row's time and line, the mark of a subject with no picture), `src/pocket/pictures.ts` (each picture fetched with the token, since an image element cannot send it, and kept by its tag), `Avatar.tsx`, and `SubjectListScreen.tsx` rewritten as the home: title, search, rows, and a floating bar with the three sections. The section open and the search stay when a Conversation is closed. Choices made while building: a row's time shows the year only for a turn more than 180 days old, so yesterday's turn across New Year reads `Dec 31`; a Journey with neither picture nor system icon shows its initial on a colour from its id, where the window shows a dot; the person's photo falls back to `Y`, the window's own default initial. Four tests of DS-002 and DS-004 that described one list under two headings were rewritten for the sections, keeping what they checked (each kind in its place, in order, running ones marked, empty sections named, each subject a button).
-3. **The chat.** Header, background, bubbles with pictures and names, times, date pills, the pills of the other lines, the composer. Vitest first; the look itself is confirmed on the phone.
+3. **The chat.** **Built 2027-01-01.** `src/pocket/chat.ts` (the time of a message, the name of a day, the days put between messages, whose picture an answer carries), `src/pocket/clock.ts` (the phone's clock, shared with the home's rows), and `ConversationScreen.tsx`: a header with the back arrow, the subject's picture and name, and **working…** or the subject's kind; each message a bubble beside its picture, the persona's name in its colour at the top of an answer it signed, the time in the corner; a day pill between days; the chapter and the unfinished turn as pills; the answer being written, a stopped answer and a message waiting on the computer as bubbles with their pictures; the message field and Send (or Stop) rounded, with **Message** as its hint. The background is a wash and a pattern of the Pocket's own (spirals, a star, a wave), drawn behind the page so it stays while the messages scroll, in the phone's light or dark mode. Choices made while building: the line of files a message sent stays inside its bubble, where it belongs to the message, rather than a pill; Send and Stop keep their words instead of an icon, so the phone says what the button does; the header says `Journey` or `Persona` while nothing runs, since the Door gives no presence. One test of DS-005 that compared the pending message's exact markup now checks the same class, text and state beside the photo.
+
+The screens were looked at before the validation, in a desktop browser at a phone's size, against a throwaway stand-in for the Door kept outside the repository (made-up subjects, the app's own persona medals as pictures), in light and dark mode. That shows the layout, not the phone: the phone's own browser, fonts and keyboard are the validation's.
 
 ## Acceptance
 
@@ -77,6 +79,35 @@ Rust: `pocket_looks.rs` (5: the last turn and its phrase by the window's rule, a
 
 Vitest, `src/tests/cv021Ds008PocketHome.test.tsx` (15): the list's new fields, the three sections' order, search, the row's time, line and mark, the picture store (token, tag, refetch on a new tag, nothing on 404 or no answer), the home screen and the wiring. Fifteen mutations, each broken by a test.
 
+## Tests of slice 3
+
+Vitest, `src/tests/cv021Ds008PocketChat.test.tsx` (10): a message's time, a day's name, the days between messages, whose picture an answer carries, the header, the photo and the pictures beside the bubbles, times and day pills, the pills, the live and stopped bubbles, and the wiring. Twelve mutations, each broken by a test.
+
+The whole suite after slice 3, 2027-01-01: Vitest 590 of 593 files; the 3 failing (`cv010DevTsHome`, `linuxReleaseRoute`, `linuxUpdateRehearsal`) failed on 5-second timeouts with the machine under load (load average above 200) and pass alone (33 tests). `tsc` is clean, the Pocket builds, and Rust is untouched since slice 1 (1,020 passed on both channels).
+
 ## Manual
 
-`docs/manual/guide/settings.md`, "Can I read my Mirror from my phone?", and its Portuguese pair: the sections, the rows, search and the chat as the phone shows them. Slice 1 changes nothing a person sees, only what the Door answers; the manual changes with slices 2 and 3.
+`docs/manual/guide/settings.md`, "Can I read my Mirror from my phone?", and its Portuguese pair: the sections, the rows, search and the chat as the phone shows them. Slice 1 changes nothing a person sees, only what the Door answers; slice 2 added the home's paragraph and slice 3 the chat's sentences, each with its Portuguese pair.
+
+## Validation (the Navigator, on the phone)
+
+Before starting: `pgrep -fl mirror-desktop` prints nothing, `tailscale serve status` shows no serve configuration, the phone is paired and allowed to write. The test home has the Journey **Meu Mirror** (`my-mirror`) and the persona **doctor**, with a phrase kept for doctor's last turn.
+
+1. **Build and open the app on the test home.**
+   ```
+   cd ~/.cache/worktrees/cv-021-mirror-pocket && npm run pocket:build && env -i PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:$HOME/.cargo/bin" HOME="$HOME" npm run tauri:dev
+   ```
+   Expected: the Pocket's build ends with `built in`; the window opens on the home `cv021-pocket`.
+2. **Open the Door.** Settings › Pocket: **Allow access from the phone**. In a terminal, in the foreground: `tailscale serve 47615`. On the phone, reload the Pocket's page. Expected: the page opens on **Mirror Pocket** with a search field and a floating bar with **Activity** (marked), **Journeys** and **Personas**.
+3. **Activity.** Expected: **Meu Mirror** and **Doctor**, the most recent first, each with the time of its last turn at the right (`HH:MM` today, `Yesterday`, or a date). Doctor's row says `Explicou como manter um hábito`; Meu Mirror's row shows only its time (the phrase kept for it belongs to an earlier turn). With no pictures yet, Meu Mirror shows `M` on a colour, Doctor a `◇` on its colour.
+4. **The sections and search.** Tap **Journeys**: only Journeys, Meu Mirror among them. Tap **Personas**: the personas by name. Type `doc` in the search: only Doctor. Clear the search. Expected: the marked section follows the tap.
+5. **Give them pictures on the computer.** In the window: Settings › You › **Choose photo…**, pick any photo. Right-click **Meu Mirror** › **Edit…** › Journey appearance: choose **Compass**. Open the persona **doctor** and, where its image is chosen, pick the **Doctor** built-in medal. On the phone, pull the page down or switch away and back. Expected: Meu Mirror shows `✥`, Doctor shows the medal.
+6. **A Journey's chat.** Tap **Meu Mirror**. Expected: a header with ‹, the ✥ and `Meu Mirror`, and `Journey` below; a soft background with a light pattern; your messages on the right, tinted, with your photo; the answers on the left, white, with ✥ (no persona signed them); a time in the corner of each bubble; a pill such as `Yesterday` or `Today` before each day; `This turn did not finish.` and `A chapter closed here` as small pills, where the Conversation has them.
+7. **A persona's chat.** ‹, **Personas**, **Doctor**. Expected: the header with the medal and `Persona`; Doctor's answers with the medal beside them.
+8. **A turn from the chat.** In Meu Mirror, type `Responda só: olá do chat` and tap **Send**. Expected: your bubble on the right with your photo and `Sent. The computer has it.`; the header says `working…`; the answer comes as a bubble on the left and stays. Go ‹: Meu Mirror is first in Activity with the time now.
+9. **Stop in the chat.** In Meu Mirror, send `Escreva vinte parágrafos curtos sobre o vento, numerados.` and tap **Stop** once text appears. Expected: the stopped text stays in a bubble with ✥ and the line `The agent was stopped. Check what it was changing on the computer.`
+10. **Dark mode.** Turn on the phone's dark mode and come back to the page. Expected: dark surfaces in the home and the chat, the text readable, the pattern faint.
+11. **A changed picture.** In the window, choose another medal for doctor (for example **Thinker**). On the phone, ‹ to the list and pull or switch back. Expected: Doctor's row shows the new medal.
+12. **Tear down.** Ctrl+C in the `tailscale serve` terminal, then `tailscale serve status`: no serve configuration. Turn the Door off and close the app: `lsof -nP -iTCP:47615 -sTCP:LISTEN` prints nothing.
+
+The story is **ready** if steps 3 to 11 pass. Note what looks wrong on the phone even when a step passes: this story is about how it looks.

@@ -1,5 +1,6 @@
 import { journeySystemIcons } from "../domain/journeyAppearance";
 import { personaHue } from "../app/personaColour";
+import { RECENT_DAYS, clockTime, daysBefore, readDate } from "./clock";
 import type { ConversationSubject } from "./conversation";
 import type { Subject, SubjectList } from "./subjectList";
 
@@ -14,8 +15,6 @@ export type Row = { kind: ConversationSubject["kind"]; subject: Subject };
 export const WORKING = "working…";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const DAY_MS = 24 * 60 * 60 * 1000;
-const RECENT_DAYS = 180;
 
 const rowsOf = (list: SubjectList): Row[] => [
   ...list.journeys.map((subject) => ({ kind: "journey" as const, subject })),
@@ -47,21 +46,14 @@ export function searchRows(rows: Row[], query: string): Row[] {
   return wanted ? rows.filter((row) => folded(row.subject.name).includes(wanted)) : rows;
 }
 
-const pad = (value: number) => String(value).padStart(2, "0");
-
-function startOfDay(date: Date): number {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-}
-
 /** When the last turn was, on the phone's clock: the time today, Yesterday, then the date. */
 export function rowTime(lastTurnAt: string | undefined, now: Date): string {
-  const when = new Date(lastTurnAt ?? "");
-  if (Number.isNaN(when.getTime())) return "";
-  const days = Math.round((startOfDay(now) - startOfDay(when)) / DAY_MS);
-  if (days <= 0) return `${pad(when.getHours())}:${pad(when.getMinutes())}`;
+  const when = readDate(lastTurnAt);
+  if (!when) return "";
+  const days = daysBefore(when, now);
+  if (days <= 0) return clockTime(when);
   if (days === 1) return "Yesterday";
   const date = `${MONTHS[when.getMonth()]} ${when.getDate()}`;
-  // The year shows only for a turn from long ago, so a recent turn across New Year reads as recent.
   return days < RECENT_DAYS ? date : `${date}, ${when.getFullYear()}`;
 }
 
