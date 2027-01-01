@@ -159,7 +159,7 @@ mod tests {
     /// Every reader of the app data folder is either this module or classified as app state.
     #[test]
     fn the_app_data_folder_is_read_only_for_app_state() {
-        const APP_STATE: [&str; 26] = [
+        const APP_STATE: [&str; 27] = [
             "validated_app_data_root", "inspect_runtime_channel", "flush_window_geometry", "retire_legacy_parity_state",
             "main", "load_agent_settings", "save_agent_settings", "import_user_avatar", "load_user_avatar",
             "remove_user_avatar", "load_model_intents", "save_model_intents", "app_data_root",
@@ -178,6 +178,8 @@ mod tests {
             // CV-021.DS-003: the computer's name in the private network and the Pocket's timer. The
             // paired devices are the home's, under its own folder.
             "pocket_settings_path",
+            // CV-021.DS-008: the person's photo for the Pocket, the file `load_user_avatar` reads, kept per app.
+            "picture_places",
         ];
         // Composed, so this file's own text does not hold what it counts.
         let needle = concat!(".app_data", "_dir()");

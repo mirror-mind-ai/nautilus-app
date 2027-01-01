@@ -2,7 +2,7 @@
 
 # CV-021.DS-008 - A Messenger-Shaped Pocket
 
-**Status:** ⬜ Captured 2027-01-01 at the Navigator's request, after DS-007 was closed and merged (`ebcb42c4`): "Vamos criar uma nova DS para melhorar o design e experiencia. Eu queria transformar o pocket em algo bem similar ao telegram." The design below is proposed; it waits for the Navigator's choices (a to f) before anything is built.
+**Status:** 🔄 Building. Captured 2027-01-01 at the Navigator's request, after DS-007 was closed and merged (`ebcb42c4`): "Vamos criar uma nova DS para melhorar o design e experiencia. Eu queria transformar o pocket em algo bem similar ao telegram." The design below was accepted the same day with choices a to f as recommended ("Aceito o desenho da DS-008 com as escolhas a a f como você recomendou. Construa com TDD, começando pela fatia 1."). Slice 1 (the Door) is built; slices 2 and 3 follow.
 
 ## Outcome
 
@@ -19,7 +19,7 @@ Nothing here needs a new record; the Door would only read what the window alread
 - **The person's photo:** `load_user_avatar` (`journey_appearance.rs`), the PNG chosen in Settings, or none.
 - **A persona's picture:** `load_persona_images`, the image or medal chosen for it, or none. Without one, the window draws the persona's colour (`personaColour.ts`) behind a ◇.
 - **A Journey's picture:** the custom image (`load_journey_custom_image`) or the system icon chosen in `journeyAppearanceById`, in the Journey preferences.
-- **When the last turn was:** `lastWorkedAtByJourneyId` in the Journey preferences, keyed by the subject key, a persona's included (to confirm while building).
+- **When the last turn was:** `lastWorkedAtByJourneyId` in the Journey preferences, keyed by the subject key, a persona's included (confirmed on the test home: `persona--doctor` in both maps).
 - **The phrase of the last turn:** `turnPhrases` in the same preferences, the phrase the app's own model writes for a turn (CR431), which the window's Activity shows under the row while that turn is the last one.
 
 ## Design proposed
@@ -46,7 +46,7 @@ Nothing here needs a new record; the Door would only read what the window alread
 
 The subject list gains, for each subject, `lastTurnAt`, `phrase` and `picture` (a short version tag, or none), and a top-level `me` with the person's photo tag. The pictures themselves come from a new read route, `GET /pocket/api/v1/pictures/{kind}/{id}` (and `/pictures/me`), under the same token, with the tag as `ETag` so the phone keeps them and asks again only when one changes. A read-only device sees them, as it sees the list. Pictures are not inlined in the list, so a list of fifty subjects stays small.
 
-## Choices for the Navigator
+## Choices (accepted as recommended, 2027-01-01)
 
 - **a) How Activity is ordered.** Recommended: **newest first, one list**, as the messenger does, with **working…** on the rows at work. The window groups its Activity into Pinned, Need you, Working and Idle; that grouping answers "what needs me", which the phone would then lose. Alternative: the window's groups.
 - **b) The line under the name.** Recommended: **the app's phrase of the last turn** (CR431), which is what "the phrase of the last turn" is in the window, is short and costs the Door nothing to read. Alternative: the beginning of the last message, as the messenger shows, which needs the Door to open every subject's Conversation to draw the list. Where there is no phrase, the row shows only the time.
@@ -55,9 +55,9 @@ The subject list gains, for each subject, `lastTurnAt`, `phrase` and `picture` (
 - **e) The background.** Recommended: **a pattern of the Pocket's own**, light, following the phone's light or dark mode. Alternative: a plain soft colour with no pattern.
 - **f) Search.** Recommended: **yes**, on the phone, by name, in each section. Alternative: leave it for later.
 
-## Slices (if accepted)
+## Slices
 
-1. **The Door.** `lastTurnAt`, `phrase`, `picture` and `me` in the subject list; the pictures route with `ETag`, refusals and size limits. Rust tests first.
+1. **The Door.** **Built 2027-01-01.** `src-tauri/src/pocket_looks.rs` dresses the list from the Journey preferences: `lastTurnAt`, `phrase` only while its `turnAt` is the last turn's (the window's `currentTurnPhrase`), and for a Journey either `picture` (only while its appearance is `custom`) or `icon` (a system icon's id, which the phone draws from the window's own table); each persona's `picture`; and `me`. Each field is absent when the window keeps nothing, and an entry or a preferences file that cannot be read leaves out only what it held. `journey_appearance.rs` gives each stored picture a tag from its size and write time (no byte is read to draw the list) and its bytes only when it is the square PNG Nautilus wrote, never through a link. The routes `GET /pocket/api/v1/pictures/{kind}/{id}` and `/pictures/me` answer `image/png` with the tag as `ETag` and `Cache-Control: private, no-cache`, `304` when the phone already has it, `404 no_picture`, `400 bad_request` for a name the window could not keep a picture under, `503 pictures_unavailable`, and `401` without a paired device; reading is enough. The person's photo is kept per app, so its reader is classified as app state in `home_state.rs`.
 2. **The home.** The bottom bar, the three sections, the rows, Activity's order and search. Vitest first.
 3. **The chat.** Header, background, bubbles with pictures and names, times, date pills, the pills of the other lines, the composer. Vitest first; the look itself is confirmed on the phone.
 
@@ -69,6 +69,10 @@ The subject list gains, for each subject, `lastTurnAt`, `phrase` and `picture` (
 - Reading from the end, **New text below ↓**, sending, following the answer and Stop behave as validated in DS-004 to DS-007.
 - A picture changed on the computer reaches the phone at the next reading of the list.
 
+## Tests of slice 1
+
+Rust: `pocket_looks.rs` (5: the last turn and its phrase by the window's rule, a persona's key kept apart from a Journey of the same id, custom picture or system icon, entries that cannot be read, preferences that cannot be read, the serialised shape); `journey_appearance.rs` (2: tags that change with the picture, the two folders kept apart, non-PNG and bad ids refused, a linked picture refused); `pocket_door.rs` (3: the picture with its tag, `304`, the refusals, and a structure test of the app's wiring). Eleven mutations, each broken by a test. Whole suite: Rust 1,020 passed on both channels. The phone's schema ignores the new fields until slice 2, and the Pocket's Vitest files pass (139).
+
 ## Manual
 
-`docs/manual/guide/settings.md`, "Can I read my Mirror from my phone?", and its Portuguese pair: the sections, the rows, search and the chat as the phone shows them.
+`docs/manual/guide/settings.md`, "Can I read my Mirror from my phone?", and its Portuguese pair: the sections, the rows, search and the chat as the phone shows them. Slice 1 changes nothing a person sees, only what the Door answers; the manual changes with slices 2 and 3.
