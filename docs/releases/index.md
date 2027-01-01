@@ -10,7 +10,7 @@ Release notes are local preparation artifacts. Creating or editing them does not
 
 ## Releases
 
-- [v0.4.0-alpha.51 · A release with no change a person can see yet](v0.4.0-alpha.51.md) · Nothing a person sees changes in the app; the Mirror Pocket is built in the development channel only, and the turn's admission code is restructured under it, with the same behaviour.
+- [v0.4.0-alpha.51 · The Mirror Pocket, on macOS](v0.4.0-alpha.51.md) · A phone on a private network you set up reads your Conversations, and one you allow writes and stops turns; the Door is off at every launch and this version has it on macOS only.
 - [v0.4.0-alpha.50 · Windows opens its window where a banking protection module blocked it](v0.4.0-alpha.50.md) · On Windows, a window that cannot be created is retried once without foreign DLLs, which the author measured opening where Warsaw blocked it; the app says so and ends where it cannot.
 - [v0.4.0-alpha.49 · Alpha.48 again, with Windows](v0.4.0-alpha.49.md) · The same release as alpha.48 with the Windows installer, which alpha.48 lacked because a test could not set itself up on Windows.
 - [v0.4.0-alpha.48 · A new Mirror starts gently, and Settings holds more than one Mirror](v0.4.0-alpha.48.md) · A new Mirror asks only for a name, opens on a first screen with one button and starts in a root Journey; Settings adds, switches between and deletes Mirrors, and takes Model Intents to another machine.
