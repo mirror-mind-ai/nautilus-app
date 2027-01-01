@@ -1,6 +1,32 @@
 :root {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   line-height: 1.4;
+  /* CV-021.DS-008: the Pocket's own colours, in the phone's light or dark mode. */
+  --pocket-surface: #ffffff;
+  --pocket-text: #15191d;
+  --pocket-muted: #6b7580;
+  --pocket-line: rgba(21, 25, 29, 0.08);
+  --pocket-field: #eef1f3;
+  --pocket-accent: #1f7a8c;
+  --pocket-accent-text: #ffffff;
+  --pocket-raised: rgba(255, 255, 255, 0.92);
+  --pocket-shadow: 0 4px 18px rgba(21, 25, 29, 0.14);
+  color: var(--pocket-text);
+  background: var(--pocket-surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pocket-surface: #12161a;
+    --pocket-text: #e7eaed;
+    --pocket-muted: #8c97a2;
+    --pocket-line: rgba(231, 234, 237, 0.08);
+    --pocket-field: #1d2329;
+    --pocket-accent: #4fb3c4;
+    --pocket-accent-text: #0b1a1e;
+    --pocket-raised: rgba(29, 35, 41, 0.94);
+    --pocket-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  }
 }
 
 body {
@@ -18,12 +44,45 @@ body {
   margin: 0 0 16px;
 }
 
-.pocket-section h2 {
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.7;
-  margin: 24px 0 8px;
+/* CV-021.DS-008: the home, shaped like a messenger's chat list. */
+.pocket-home {
+  margin: calc(-1 * max(16px, env(safe-area-inset-top))) -16px 0;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.pocket-home-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: max(12px, env(safe-area-inset-top)) 16px 10px;
+  background: var(--pocket-surface);
+}
+
+.pocket-home-header h1 {
+  margin: 4px 0 12px;
+  font-size: 1.5rem;
+  font-weight: 650;
+  color: var(--pocket-accent);
+}
+
+.pocket-search {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--pocket-field);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+
+.pocket-home > .pocket-empty,
+.pocket-home > .pocket-status {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--pocket-muted);
 }
 
 .pocket-subjects {
@@ -33,23 +92,121 @@ body {
 }
 
 .pocket-subject {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  padding: 0 4px;
-  border-bottom: 1px solid rgba(127, 127, 127, 0.25);
-  font-size: 1.05rem;
+  margin: 0;
 }
 
-.pocket-running {
+.pocket-avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: hsl(var(--avatar-hue, 190) 45% 46%);
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.pocket-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pocket-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-self: stretch;
+  justify-content: center;
+  border-bottom: 1px solid var(--pocket-line);
+}
+
+.pocket-row-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.pocket-subject-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.pocket-row-time {
   flex: none;
   font-size: 0.8rem;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(46, 160, 67, 0.18);
-  color: rgb(26, 127, 55);
+  color: var(--pocket-muted);
+}
+
+.pocket-row-line {
+  min-height: 1.3em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.95rem;
+  color: var(--pocket-muted);
+}
+
+.pocket-row-working {
+  color: var(--pocket-accent);
+}
+
+.pocket-tabs {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 3;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 32px;
+  background: var(--pocket-raised);
+  box-shadow: var(--pocket-shadow);
+  backdrop-filter: blur(12px);
+}
+
+.pocket-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 88px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 26px;
+  background: none;
+  color: var(--pocket-muted);
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.pocket-tab svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.pocket-tab[aria-current="page"] {
+  color: var(--pocket-accent);
+  background: color-mix(in srgb, var(--pocket-accent) 14%, transparent);
+  font-weight: 600;
 }
 
 .pocket-empty,
@@ -117,24 +274,27 @@ body {
 }
 
 /* CV-021.DS-004: a subject opens from the list, and its Conversation reads from the end. */
-.pocket-subject {
-  padding: 0;
-}
-
 .pocket-subject-open {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  min-height: 48px;
-  padding: 0 4px;
+  min-height: 76px;
+  padding: 0 0 0 16px;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.pocket-subject-open:active {
+  background: var(--pocket-field);
+}
+
+.pocket-row-body {
+  padding: 10px 16px 10px 0;
 }
 
 .pocket-conversation-header {

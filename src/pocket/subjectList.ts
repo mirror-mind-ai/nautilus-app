@@ -3,11 +3,24 @@ import { z } from "zod";
 // CV-021.DS-002: the Door serves the Pocket on its own origin, so the route needs no host.
 export const SUBJECTS_PATH = "/pocket/api/v1/subjects";
 
-const subjectSchema = z.object({ id: z.string(), name: z.string(), running: z.boolean() });
+const subjectSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  running: z.boolean(),
+  // CV-021.DS-008: how the subject looks, each absent when the computer keeps nothing for it.
+  lastTurnAt: z.string().optional(),
+  phrase: z.string().optional(),
+  /** The tag of the subject's picture, fetched from its route. */
+  picture: z.string().optional(),
+  /** A Journey's system icon, by the id the window keeps. */
+  icon: z.string().optional(),
+});
 
 const subjectListSchema = z.object({
   journeys: z.array(subjectSchema),
   personas: z.array(subjectSchema),
+  /** CV-021.DS-008: the tag of the person's own photo. */
+  me: z.string().optional(),
 });
 
 const doorErrorSchema = z.object({ error: z.string(), message: z.string() });

@@ -2,7 +2,7 @@
 
 # CV-021.DS-008 - A Messenger-Shaped Pocket
 
-**Status:** 🔄 Building. Captured 2027-01-01 at the Navigator's request, after DS-007 was closed and merged (`ebcb42c4`): "Vamos criar uma nova DS para melhorar o design e experiencia. Eu queria transformar o pocket em algo bem similar ao telegram." The design below was accepted the same day with choices a to f as recommended ("Aceito o desenho da DS-008 com as escolhas a a f como você recomendou. Construa com TDD, começando pela fatia 1."). Slice 1 (the Door) is built; slices 2 and 3 follow.
+**Status:** 🔄 Building. Captured 2027-01-01 at the Navigator's request, after DS-007 was closed and merged (`ebcb42c4`): "Vamos criar uma nova DS para melhorar o design e experiencia. Eu queria transformar o pocket em algo bem similar ao telegram." The design below was accepted the same day with choices a to f as recommended ("Aceito o desenho da DS-008 com as escolhas a a f como você recomendou. Construa com TDD, começando pela fatia 1."). Slices 1 (the Door) and 2 (the home) are built; slice 3 follows.
 
 ## Outcome
 
@@ -58,7 +58,7 @@ The subject list gains, for each subject, `lastTurnAt`, `phrase` and `picture` (
 ## Slices
 
 1. **The Door.** **Built 2027-01-01.** `src-tauri/src/pocket_looks.rs` dresses the list from the Journey preferences: `lastTurnAt`, `phrase` only while its `turnAt` is the last turn's (the window's `currentTurnPhrase`), and for a Journey either `picture` (only while its appearance is `custom`) or `icon` (a system icon's id, which the phone draws from the window's own table); each persona's `picture`; and `me`. Each field is absent when the window keeps nothing, and an entry or a preferences file that cannot be read leaves out only what it held. `journey_appearance.rs` gives each stored picture a tag from its size and write time (no byte is read to draw the list) and its bytes only when it is the square PNG Nautilus wrote, never through a link. The routes `GET /pocket/api/v1/pictures/{kind}/{id}` and `/pictures/me` answer `image/png` with the tag as `ETag` and `Cache-Control: private, no-cache`, `304` when the phone already has it, `404 no_picture`, `400 bad_request` for a name the window could not keep a picture under, `503 pictures_unavailable`, and `401` without a paired device; reading is enough. The person's photo is kept per app, so its reader is classified as app state in `home_state.rs`.
-2. **The home.** The bottom bar, the three sections, the rows, Activity's order and search. Vitest first.
+2. **The home.** **Built 2027-01-01.** `src/pocket/home.ts` (the sections' rows, search folded for case and accents, the row's time and line, the mark of a subject with no picture), `src/pocket/pictures.ts` (each picture fetched with the token, since an image element cannot send it, and kept by its tag), `Avatar.tsx`, and `SubjectListScreen.tsx` rewritten as the home: title, search, rows, and a floating bar with the three sections. The section open and the search stay when a Conversation is closed. Choices made while building: a row's time shows the year only for a turn more than 180 days old, so yesterday's turn across New Year reads `Dec 31`; a Journey with neither picture nor system icon shows its initial on a colour from its id, where the window shows a dot; the person's photo falls back to `Y`, the window's own default initial. Four tests of DS-002 and DS-004 that described one list under two headings were rewritten for the sections, keeping what they checked (each kind in its place, in order, running ones marked, empty sections named, each subject a button).
 3. **The chat.** Header, background, bubbles with pictures and names, times, date pills, the pills of the other lines, the composer. Vitest first; the look itself is confirmed on the phone.
 
 ## Acceptance
@@ -72,6 +72,10 @@ The subject list gains, for each subject, `lastTurnAt`, `phrase` and `picture` (
 ## Tests of slice 1
 
 Rust: `pocket_looks.rs` (5: the last turn and its phrase by the window's rule, a persona's key kept apart from a Journey of the same id, custom picture or system icon, entries that cannot be read, preferences that cannot be read, the serialised shape); `journey_appearance.rs` (2: tags that change with the picture, the two folders kept apart, non-PNG and bad ids refused, a linked picture refused); `pocket_door.rs` (3: the picture with its tag, `304`, the refusals, and a structure test of the app's wiring). Eleven mutations, each broken by a test. Whole suite: Rust 1,020 passed on both channels. The phone's schema ignores the new fields until slice 2, and the Pocket's Vitest files pass (139).
+
+## Tests of slice 2
+
+Vitest, `src/tests/cv021Ds008PocketHome.test.tsx` (15): the list's new fields, the three sections' order, search, the row's time, line and mark, the picture store (token, tag, refetch on a new tag, nothing on 404 or no answer), the home screen and the wiring. Fifteen mutations, each broken by a test.
 
 ## Manual
 

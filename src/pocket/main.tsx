@@ -1,4 +1,4 @@
-import { StrictMode, useCallback, useEffect, useRef, useState } from "react";
+import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ConversationScreen, type ConversationState } from "./ConversationScreen";
 import { PairingScreen, type PairingForm } from "./PairingScreen";
@@ -24,9 +24,38 @@ import {
   type SentState,
 } from "./sending";
 import { TURN_ENDED_LINE, stopOffer, stopTurn, stoppedAfter, type StoppedTurn } from "./stopping";
+import type { Section } from "./home";
+import { createPictureStore, picturePath, picturesOf, type PictureOwner } from "./pictures";
 import "./pocket.css";
 
 const tokens = createTokenStore(browserStorage());
+// CV-021.DS-008: the pictures fetched while the page lives, each kept by the tag the list carries.
+const pictures = createPictureStore();
+
+type PictureOf = (owner: PictureOwner) => string | undefined;
+
+/** The list's pictures: those already fetched at once, the others as they arrive. */
+function usePictures(token: string, list: SubjectList | null): PictureOf {
+  const [, setArrived] = useState(0);
+  const tags = useMemo(() => new Map(list ? picturesOf(list).map(({ owner, tag }) => [picturePath(owner), tag]) : []), [list]);
+  useEffect(() => {
+    if (!list) return;
+    let shown = true;
+    for (const { owner, tag } of picturesOf(list)) {
+      if (pictures.shown(owner, tag)) continue;
+      void pictures.load(token, owner, tag).then((url) => {
+        if (shown && url) setArrived((count) => count + 1);
+      });
+    }
+    return () => {
+      shown = false;
+    };
+  }, [token, list]);
+  return (owner) => {
+    const tag = tags.get(picturePath(owner));
+    return tag ? pictures.shown(owner, tag) : undefined;
+  };
+}
 
 function Pairing({ notice, onPaired }: { notice: string | null; onPaired: (token: string) => void }) {
   const [form, setForm] = useState<PairingForm>(() => ({
@@ -49,14 +78,17 @@ function Pairing({ notice, onPaired }: { notice: string | null; onPaired: (token
 
 type PersonaNames = Record<string, string>;
 
-function personaNamesOf(list: SubjectList): PersonaNames {
-  return Object.fromEntries(list.personas.map((persona) => [persona.id, persona.name]));
+function personaNamesOf(list: SubjectList | null): PersonaNames {
+  return Object.fromEntries((list?.personas ?? []).map((persona) => [persona.id, persona.name]));
 }
 
-function Subjects({ token, onUnpaired, onOpen }: {
+type Home = { section: Section; query: string; onSection: (section: Section) => void; onQuery: (query: string) => void };
+
+function Subjects({ token, home, onUnpaired, onOpen }: {
   token: string;
+  home: Home;
   onUnpaired: (screen: PocketScreen) => void;
-  onOpen: (subject: ConversationSubject, personaNames: PersonaNames) => void;
+  onOpen: (subject: ConversationSubject, list: SubjectList | null) => void;
 }) {
   const [state, setState] = useState<SubjectListState>({ phase: "loading" });
   const refresh = useCallback(() => {
@@ -75,17 +107,31 @@ function Subjects({ token, onUnpaired, onOpen }: {
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [refresh]);
-  const open = (subject: ConversationSubject) => onOpen(subject, state.phase === "ready" ? personaNamesOf(state.list) : {});
-  return <SubjectListScreen state={state} onRetry={refresh} onOpen={open} />;
+  const list = state.phase === "ready" ? state.list : null;
+  const picture = usePictures(token, list);
+  return (
+    <SubjectListScreen
+      state={state}
+      section={home.section}
+      query={home.query}
+      now={new Date()}
+      picture={picture}
+      onSection={home.onSection}
+      onQuery={home.onQuery}
+      onRetry={refresh}
+      onOpen={(subject) => onOpen(subject, list)}
+    />
+  );
 }
 
-function Conversation({ token, subject, personaNames, onBack, onUnpaired }: {
+function Conversation({ token, subject, list, onBack, onUnpaired }: {
   token: string;
   subject: ConversationSubject;
-  personaNames: PersonaNames;
+  list: SubjectList | null;
   onBack: () => void;
   onUnpaired: (screen: PocketScreen) => void;
 }) {
+  const personaNames = useMemo(() => personaNamesOf(list), [list]);
   const [state, setState] = useState<ConversationState>({ phase: "loading" });
   // Each reading from the end opens the screen anew, at the end.
   const [reading, setReading] = useState(0);
@@ -239,12 +285,15 @@ function Conversation({ token, subject, personaNames, onBack, onUnpaired }: {
   );
 }
 
-type Open = { subject: ConversationSubject; personaNames: PersonaNames } | null;
+type Open = { subject: ConversationSubject; list: SubjectList | null } | null;
 
 function Pocket() {
   const [token, setToken] = useState(() => tokens.read());
   const [screen, setScreen] = useState<PocketScreen>(() => openingScreen(token));
   const [open, setOpen] = useState<Open>(null);
+  // CV-021.DS-008: the section and the search stay as they were when a Conversation is closed.
+  const [section, setSection] = useState<Section>("activity");
+  const [query, setQuery] = useState("");
   const paired = useCallback((next: string) => {
     tokens.save(next);
     setToken(next);
@@ -258,20 +307,27 @@ function Pocket() {
   }, []);
   return (
     <main className="pocket">
-      <h1>Mirror Pocket</h1>
       {screen.screen === "list" && token && open ? (
         <Conversation
           key={`${open.subject.kind}/${open.subject.id}`}
           token={token}
           subject={open.subject}
-          personaNames={open.personaNames}
+          list={open.list}
           onBack={() => setOpen(null)}
           onUnpaired={unpaired}
         />
       ) : screen.screen === "list" && token ? (
-        <Subjects token={token} onUnpaired={unpaired} onOpen={(subject, personaNames) => setOpen({ subject, personaNames })} />
+        <Subjects
+          token={token}
+          home={{ section, query, onSection: setSection, onQuery: setQuery }}
+          onUnpaired={unpaired}
+          onOpen={(subject, list) => setOpen({ subject, list })}
+        />
       ) : (
-        <Pairing notice={screen.screen === "pairing" ? screen.notice : null} onPaired={paired} />
+        <>
+          <h1>Mirror Pocket</h1>
+          <Pairing notice={screen.screen === "pairing" ? screen.notice : null} onPaired={paired} />
+        </>
       )}
     </main>
   );

@@ -159,7 +159,10 @@ describe("CV-021.DS-004: the Conversation screen", () => {
 describe("CV-021.DS-004: a subject opens from the list", () => {
   it("makes each subject a button", () => {
     const list = { journeys: [{ id: "my-mirror", name: "Meu Mirror", running: false }], personas: [{ id: "strategist", name: "Strategist", running: true }] };
-    const html = renderToStaticMarkup(<SubjectListScreen state={{ phase: "ready", list }} onOpen={() => {}} />);
-    expect(html.match(/<button type="button" class="pocket-subject-open"/g)).toHaveLength(2);
+    // CV-021.DS-008: Journeys and personas sit in their own sections now.
+    for (const section of ["journeys", "personas"] as const) {
+      const html = renderToStaticMarkup(<SubjectListScreen state={{ phase: "ready", list }} section={section} onOpen={() => {}} />);
+      expect(html.match(/<button type="button" class="pocket-subject-open"/g)).toHaveLength(1);
+    }
   });
 });
