@@ -72,6 +72,14 @@ No event carries an error message, a path or anything the agent did.
 - **The phone connects again** a second after a drop, then after 2, 5 and 10 seconds while the computer does not answer, and at once when it is seen again; 45 seconds without a byte count as a drop. A `401` goes back to pairing, a `404` stops following.
 - **The Conversation is read again at the first text of a turn**, so a turn started in the window shows its request above the live answer, and again at the end, when the kept answer replaces the live text without it blinking out.
 
+### What the first validation found (2027-01-01)
+
+At step 4 the Navigator saw the answer only at the end of the turn. Two measurements placed the fault. With a token of a device of its own, `curl` on the events route timed each line: straight to the Door on `127.0.0.1`, 120 `text_delta` events arrived over about four seconds of a nine-second turn; through `tailscale serve`, the phone's own path, 133 arrived over about six seconds. The Door and the proxy deliver the text live. The Navigator then saw on the phone (Chrome on Android) that the text did arrive as it was written, but below the screen: the page stayed where it was while the answer grew under it, so it was hidden under the message field until the turn ended. The screen only went to the end when it opened and only held its place when an earlier page arrived above; nothing followed the end.
+
+**Decision (the Navigator, 2027-01-01).** The rule of CR372 holds on the phone: a reader who scrolled up keeps their place. A reader at the end follows the answer as it grows, and a send goes to the end, so the answer of a message just sent is followed. **D1:** for a reader who scrolled up, a notice, **New text below ↓**, above the message field, and a tap on it goes to the end and follows again. **D2:** "at the end" means within one line of it, measured from the page's line height. Built as `atEnd` and `placeAfter` in `src/pocket/conversation.ts`, `usePlaceInPage` and `NewTextBelow` in `ConversationScreen.tsx`. How fast the text arrives (a hundred pieces a second in bursts) was left as it is.
+
+**Also seen.** Every measured turn announced `turn_started` twice with the same `runId`, one id apart. It did no harm in what was measured, because both came before any text: `liveTurnAfter` starts the live text again at each `turn_started`, so a second one after the first text would wipe what was shown. The cause is not yet read in the code (likely the first line of Pi arriving before the `Started` event, so the rule that announces a turn to a follower joining mid-turn fires and `Started` announces it again). Left for a test-first fix after this story's validation.
+
 ## Acceptance
 
 - Text appears on the phone while the turn runs, for a turn sent from the phone and for one started in the window.
@@ -81,11 +89,11 @@ No event carries an error message, a path or anything the agent did.
 
 ## Tests
 
-Rust tests for the translation table, event ids, resume, snapshot, the size limit, the stream's access and its end: `pocket_relay.rs` (12), `pocket_door.rs` (8 for the stream), `pocket_access.rs` (1), `pocket_control.rs` (1) and a source-structure test that `emit` offers each event to the relay. Vitest for the parser, the resume and the live text: `src/tests/cv021Ds006PocketFollowing.test.tsx` (15). Each rule was also checked by mutation: 21 mutations across the three slices, each broke a test; three that did not at first (the opening's number in the epoch, the sequence check between catch-up and live, a CR cut between chunks) led to stronger tests.
+Rust tests for the translation table, event ids, resume, snapshot, the size limit, the stream's access and its end: `pocket_relay.rs` (12), `pocket_door.rs` (8 for the stream), `pocket_access.rs` (1), `pocket_control.rs` (1) and a source-structure test that `emit` offers each event to the relay. Vitest for the parser, the resume and the live text: `src/tests/cv021Ds006PocketFollowing.test.tsx` (15); for following the end, the reader's place and the notice: `src/tests/cv021Ds006PocketFollowEnd.test.tsx` (12), with 8 more mutations, each broken by a test. The test environment has no DOM, so the scroll itself is read on the phone, not in a test. Each rule was also checked by mutation: 21 mutations across the three slices, each broke a test; three that did not at first (the opening's number in the epoch, the sequence check between catch-up and live, a CR cut between chunks) led to stronger tests.
 
 ## Manual
 
-`docs/manual/guide/settings.md`, "Can I read my Mirror from my phone?", and its Portuguese pair: the phone shows the answer while the turn runs, for a turn sent from the phone or started in the window, and picks up after a drop without repeating text. No change to what a person sees in the desktop app.
+`docs/manual/guide/settings.md`, "Can I read my Mirror from my phone?", and its Portuguese pair: the phone shows the answer while the turn runs, for a turn sent from the phone or started in the window, and picks up after a drop without repeating text; the screen follows the answer while the reader is at the end and after a send, and shows **New text below ↓** to a reader who scrolled up. No change to what a person sees in the desktop app.
 
 ## Validation (the Navigator, on the phone)
 
@@ -98,7 +106,9 @@ Before starting: `pgrep -fl mirror-desktop` prints nothing, `tailscale serve sta
    Expected: the Pocket's build ends with `built in`; the window opens on the home `cv021-pocket`.
 2. **Open the Door.** Settings › Pocket: turn on **Allow access from the phone**. In a terminal, in the foreground: `tailscale serve 47615`. Expected: the Door is open; the terminal prints the address and keeps running.
 3. **Open the Conversation on the phone.** Reload the Pocket's page on the phone and open **Meu Mirror**. Expected: the Conversation as in DS-004, with the message field.
-4. **A message from the phone, followed live.** On the phone, send `Escreva três parágrafos curtos sobre o mar.` Expected: "Sent. The computer has it.", then "A turn is running on the computer." and the answer growing below your message as it is written; when the turn ends the answer stays, once, with no second copy.
+4. **A message from the phone, followed live.** On the phone, send `Escreva três parágrafos curtos sobre o mar.` Expected: the screen goes to the end; "Sent. The computer has it.", then "A turn is running on the computer." and the answer growing below your message as it is written, with the screen going down with it so the last line stays in sight above the message field; when the turn ends the answer stays, once, with no second copy.
+
+   **4b. Scrolled up while it is written.** Send `Escreva dez parágrafos curtos sobre o vento.` As soon as the answer starts, scroll up two or three screens and stay there. Expected: the screen does not move while the text grows; **New text below ↓** appears above the message field. Tap it: the screen goes to the end and follows the text again, and the notice is gone.
 5. **A turn started in the window, followed live.** Keep the phone on **Meu Mirror**. In the window, open **Meu Mirror** and send `Conte de um a trinta por extenso, um número por linha.` Expected on the phone: within a few seconds the request appears, the running line shows and the numbers appear as they are written; at the end the answer once.
 6. **What the agent does stays on the computer.** In the window, send `Rode no terminal ls e depois responda só: listei`. Expected on the phone: maybe a first sentence, then `listei`; never the command, its output or a file name.
 7. **Coming back to the page.** In the window, send `Escreva dez parágrafos curtos sobre montanhas.` While it is written, lock the phone for about ten seconds and unlock it, with the Pocket's page in front. Expected: the text continues from where it was, with no paragraph or sentence repeated, and ends once.
@@ -108,4 +118,4 @@ Before starting: `pgrep -fl mirror-desktop` prints nothing, `tailscale serve sta
 11. **Revoking ends the stream.** With the phone on **Meu Mirror**, Settings › Pocket › **Paired devices** › **Revoke** on the phone. Expected: within about twenty seconds the phone shows **Pair this phone**, saying it is no longer paired. Pair it again if you will keep testing.
 12. **Tear down.** Ctrl+C in the `tailscale serve` terminal, then `tailscale serve status`: no serve configuration. Turn the Door off and close the app: `lsof -nP -iTCP:47615 -sTCP:LISTEN` prints nothing.
 
-The story is **ready** if steps 4 to 11 pass. Text repeated in steps 7 or 8, or a command, its output or a file name on the phone in step 6, is a failure; note which.
+The story is **ready** if steps 4 to 11 pass, 4b included. Text repeated in steps 7 or 8, or a command, its output or a file name on the phone in step 6, is a failure; note which.

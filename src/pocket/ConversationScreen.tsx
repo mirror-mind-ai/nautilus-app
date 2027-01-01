@@ -1,8 +1,10 @@
-import { useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
+  atEnd,
   attachmentLine,
   entryText,
   keepPlace,
+  placeAfter,
   type ConversationEntry,
   type ConversationPage,
   type ConversationSubject,
@@ -49,30 +51,82 @@ function Entry({ entry, personaName }: { entry: ConversationEntry; personaName: 
   );
 }
 
+// One line of the page's text: how near the end a reader may be and still follow it.
+function lineOf(page: Element): number {
+  const line = parseFloat(getComputedStyle(page).lineHeight);
+  return Number.isFinite(line) ? line : 22;
+}
+
+function placeOf(page: Element) {
+  return { top: page.scrollTop, height: page.scrollHeight, viewport: page.clientHeight };
+}
+
 // The screen opens at the end, as a messaging app does, and keeps the reader's place when an earlier
-// page arrives above.
-function usePlaceInPage(state: ConversationState) {
+// page arrives above. CV-021.DS-006: it follows the answer as it grows while the reader is at the end,
+// and after a send; a reader who scrolled up stays where they are and is told there is new text below.
+function usePlaceInPage(state: ConversationState, sentId: string | null) {
   const firstId = state.phase === "ready" ? state.page.entries[0]?.id : undefined;
   const opened = useRef(false);
-  const before = useRef<{ firstId?: string; height: number; top: number }>({ height: 0, top: 0 });
+  const following = useRef(true);
+  const before = useRef<{ firstId?: string; height: number; top: number; sentId: string | null }>({ height: 0, top: 0, sentId: null });
+  const [newBelow, setNewBelow] = useState(false);
+  useEffect(() => {
+    // Growing does not scroll, so the last scroll says whether the reader was at the end before it grew.
+    const onScroll = () => {
+      const page = document.scrollingElement;
+      if (!page) return;
+      following.current = atEnd(placeOf(page), lineOf(page));
+      if (following.current) setNewBelow(false);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   useLayoutEffect(() => {
     const page = document.scrollingElement;
     if (!page || state.phase !== "ready") return;
-    if (!opened.current) {
-      opened.current = true;
+    const { move, newBelow: more } = placeAfter({
+      opened: !opened.current,
+      earlierAbove: opened.current && firstId !== before.current.firstId,
+      sent: sentId !== null && sentId !== before.current.sentId,
+      grewBelow: page.scrollHeight > before.current.height,
+      atEnd: following.current,
+    });
+    opened.current = true;
+    if (move === "end") {
       page.scrollTop = page.scrollHeight;
-    } else if (firstId !== before.current.firstId) {
+      following.current = true;
+      setNewBelow(false);
+    } else if (move === "keep") {
       page.scrollTop = keepPlace(before.current, page.scrollHeight);
     }
-    before.current = { firstId, height: page.scrollHeight, top: page.scrollTop };
+    if (more) setNewBelow(true);
+    before.current = { firstId, height: page.scrollHeight, top: page.scrollTop, sentId };
   });
+  const toEnd = useCallback(() => {
+    const page = document.scrollingElement;
+    if (!page) return;
+    following.current = true;
+    page.scrollTop = page.scrollHeight;
+    setNewBelow(false);
+  }, []);
+  return { newBelow, toEnd };
+}
+
+/** CV-021.DS-006: text arrived below a reader who scrolled up; a tap goes to it and follows it again. */
+export function NewTextBelow({ onShow }: { onShow: () => void }) {
+  return (
+    <button type="button" className="pocket-new-below" onClick={onShow}>
+      New text below ↓
+    </button>
+  );
 }
 
 // CV-021.DS-005: what the phone sends. Enter makes a new line, as on a phone; Send sends.
-function ComposerForm({ composer, onType, onSend }: Pick<Props, "composer" | "onType" | "onSend">) {
+function ComposerForm({ composer, onType, onSend, newBelow, toEnd }: Pick<Props, "composer" | "onType" | "onSend"> & { newBelow: boolean; toEnd: () => void }) {
   const canSend = composer.phase === "idle" && composer.text.trim().length > 0;
   return (
     <form className="pocket-composer" onSubmit={(event) => event.preventDefault()}>
+      {newBelow ? <NewTextBelow onShow={toEnd} /> : null}
       {composer.error ? <p className="pocket-send-error" role="alert">{composer.error}</p> : null}
       <textarea
         aria-label="Message"
@@ -91,7 +145,9 @@ function ComposerForm({ composer, onType, onSend }: Pick<Props, "composer" | "on
 }
 
 export function ConversationScreen({ subject, state, personaName, onBack, onLoadEarlier, onRetry, composer, onType, onSend, live = null }: Props) {
-  usePlaceInPage(state);
+  // A message of this phone, from the press of Send: the screen goes to the end to follow its answer.
+  const sentId = composer.phase === "idle" ? null : composer.clientMessageId;
+  const { newBelow, toEnd } = usePlaceInPage(state, sentId);
   const pending = pendingMessage(composer);
   // Cleaned as the window and the Conversation clean an answer; nothing shows before the agent writes.
   const liveText = live?.text.trim() ? normalizePiResponse(live.text).assistantMessage : "";
@@ -140,7 +196,7 @@ export function ConversationScreen({ subject, state, personaName, onBack, onLoad
             </ol>
           )}
           {runningLine ? <p className="pocket-running-note">{runningLine}</p> : null}
-          <ComposerForm composer={composer} onType={onType} onSend={onSend} />
+          <ComposerForm composer={composer} onType={onType} onSend={onSend} newBelow={newBelow} toEnd={toEnd} />
         </>
       ) : null}
     </section>

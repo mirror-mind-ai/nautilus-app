@@ -185,7 +185,9 @@ turn, cleaned as the window shows it, with the persona that signed it under a Jo
 tool calls and its thinking stay on the computer. A short line marks the files a message sent (their number, not their names),
 the place where a chapter of the Conversation closed and a turn that did not finish. While a turn runs, whether it was sent
 from the phone or started in the window, the phone shows the answer as the agent writes it: only the text of its current
-message, never what it does or thinks, replaced by the kept answer when the turn ends. If the connection drops, the phone picks
+message, never what it does or thinks, replaced by the kept answer when the turn ends. The screen follows the answer down
+while you are at the end, and goes to the end when you send; if you scrolled up to read, it stays where you are and **New text
+below ↓** appears above the message field, which takes you to the end and follows again. If the connection drops, the phone picks
 up where it stopped without repeating text; coming back to the page connects again and reads the end again. Only the Journey's own Conversation is shown, not the other conversations listed
 under it on the computer.
 

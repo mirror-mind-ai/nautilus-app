@@ -71,6 +71,35 @@ export function keepPlace(previous: { height: number; top: number }, height: num
   return previous.top + (height - previous.height);
 }
 
+export type PagePlace = { top: number; height: number; viewport: number };
+
+// CV-021.DS-006: a reader within one line of the end is following it; a page shorter than the screen is all end.
+export function atEnd(place: PagePlace, slack: number): boolean {
+  return place.height - (place.top + place.viewport) <= slack;
+}
+
+export type PageChange = {
+  /** The page is drawn for the first time. */
+  opened: boolean;
+  /** An earlier page arrived above. */
+  earlierAbove: boolean;
+  /** The reader has just sent a message. */
+  sent: boolean;
+  /** The page grew since it was last drawn. */
+  grewBelow: boolean;
+  /** The reader was at the end before the change. */
+  atEnd: boolean;
+};
+
+// Where the screen goes after it changed. It follows a growing answer only for a reader at the end, and
+// after a send; a reader who scrolled up keeps their place and is told there is new text below (CR372).
+export function placeAfter(change: PageChange): { move: "end" | "keep" | "stay"; newBelow: boolean } {
+  if (change.opened || change.sent) return { move: "end", newBelow: false };
+  if (change.earlierAbove) return { move: "keep", newBelow: false };
+  if (!change.grewBelow) return { move: "stay", newBelow: false };
+  return change.atEnd ? { move: "end", newBelow: false } : { move: "stay", newBelow: true };
+}
+
 // The window cleans an answer with this function before drawing it, so the phone does too.
 export function entryText(entry: ConversationEntry): string {
   return entry.role === "assistant" ? normalizePiResponse(entry.text).assistantMessage : entry.text;
