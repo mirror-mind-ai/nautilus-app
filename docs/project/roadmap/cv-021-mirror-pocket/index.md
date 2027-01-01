@@ -2,7 +2,7 @@
 
 # CV-021 - Mirror Pocket
 
-**Status:** 🟡 Captured 2026-12-31 from the exploration [Mirror Pocket handoff](../../explorations/mirror-pocket-acesso-remoto-ao-nautilus-local-por-uma-tela-de-toque/index.md), confirmed and promoted by the Navigator the same day. DS-001 (the study) and DS-002 (the subject list) are done; DS-002 was validated on the phone. DS-003 (pairing and read-only devices) is done: the guard, the app's side and the phone's side were validated by the Navigator, and the release and platform decisions are recorded. DS-004 (reading a Conversation) is done: the Navigator validated it on the phone. DS-005 (sending a turn) is done: the Navigator validated it on the phone.
+**Status:** 🔄 Open, delivering. DS-001 to DS-005 are done and merged into `main` by `978d1a90` (2027-01-01, `--no-ff`, from `cv-021-mirror-pocket`); DS-006 and DS-007 are not started. Captured 2026-12-31 from the exploration [Mirror Pocket handoff](../../explorations/mirror-pocket-acesso-remoto-ao-nautilus-local-por-uma-tela-de-toque/index.md), confirmed and promoted by the Navigator the same day. DS-001 (the study) and DS-002 (the subject list) are done; DS-002 was validated on the phone. DS-003 (pairing and read-only devices) is done: the guard, the app's side and the phone's side were validated by the Navigator, and the release and platform decisions are recorded. DS-004 (reading a Conversation) is done: the Navigator validated it on the phone. DS-005 (sending a turn) is done: the Navigator validated it on the phone.
 
 ## Outcome
 
