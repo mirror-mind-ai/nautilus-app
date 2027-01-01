@@ -6759,6 +6759,17 @@ struct PiInvocationLeaseRelease {
     status: String,
 }
 
+/// CV-021.DS-007: how a stop was answered, as the window's Stop and the phone's both see it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum RunStop {
+    /// The journal records the intent and the Pi child is killed, or is stopped before it starts.
+    Requested,
+    /// A stop was already asked for this run.
+    AlreadyRequested,
+    /// The subject holds no such run, or it ended or is finishing; the words the window shows.
+    NotRunning(String),
+}
+
 #[tauri::command(async)]
 fn cancel_pi_invocation(
     app: AppHandle,
@@ -6767,7 +6778,21 @@ fn cancel_pi_invocation(
     run_id: String,
 ) -> Result<(), String> {
     let _serialized = crate::native_command_serialization::acquire();
-    let target = RunTarget::new(journey_id, run_id);
+    match stop_run(&app, &state, RunTarget::new(journey_id, run_id))? {
+        RunStop::Requested | RunStop::AlreadyRequested => Ok(()),
+        RunStop::NotRunning(message) => Err(message),
+    }
+}
+
+/// The phone's Stop (CV-021.DS-007): the command guard, as the window's command takes it, then the same rule.
+pub(crate) fn cancel_run(app: &AppHandle, state: &PiProcessState, target: RunTarget) -> Result<RunStop, String> {
+    let _serialized = crate::native_command_serialization::acquire();
+    stop_run(app, state, target)
+}
+
+/// Stops a run: the one rule behind the window's Stop and the phone's. The caller holds the command
+/// guard. The window and every phone following the subject learn the end from the `Cancelled` event.
+fn stop_run(app: &AppHandle, state: &PiProcessState, target: RunTarget) -> Result<RunStop, String> {
     let authority = state.registry.lock()
         .map_err(|_| "Could not access the Pi process registry.".to_string())?
         .inspect().entries.into_iter()
@@ -6783,13 +6808,26 @@ fn cancel_pi_invocation(
                 mirror_conversation_id: entry.authority.mirror_conversation_id,
                 harness_user_message_id: entry.authority.harness_user_message_id,
                 harness_assistant_message_id: entry.authority.harness_assistant_message_id,
-            })
-            .ok_or_else(|| "The targeted Pi invocation does not exist or was replaced.".to_string())?;
-    request_cancellation_journal(&app, &authority)?;
+            });
+    let Some(authority) = authority else {
+        return Ok(RunStop::NotRunning("The targeted Pi invocation does not exist or was replaced.".to_string()));
+    };
+    match request_cancellation_journal(app, &authority) {
+        Ok(()) => {}
+        // The journal already moved past running: the turn is finishing or ended.
+        Err(reason) if reason == "turn_journal_cancellation_stale" => return Ok(RunStop::NotRunning(reason)),
+        Err(error) => return Err(error),
+    }
     let (outcome, child_handle) = {
         let mut registry = state.registry.lock()
             .map_err(|_| "Could not access the Pi process registry.".to_string())?;
-        let outcome = registry.request_cancel(&target).map_err(target_error_message)?;
+        let outcome = match registry.request_cancel(&target) {
+            Ok(outcome) => outcome,
+            Err(error @ (TargetError::Missing | TargetError::Stale | TargetError::NotRunning)) => {
+                return Ok(RunStop::NotRunning(target_error_message(error)));
+            }
+            Err(error) => return Err(target_error_message(error)),
+        };
         let child_handle = if outcome == CancelOutcome::RequestedRunning {
             Some(registry.child_handle(&target).map_err(target_error_message)?)
         } else {
@@ -6804,10 +6842,11 @@ fn cancel_pi_invocation(
                 ChildControlError::Operation(error) => format!("Could not cancel local Pi invocation: {}", error),
             })?;
     }
-    if outcome != CancelOutcome::AlreadyRequested {
-        emit(&app, &authority, PiProcessEventKind::Cancelled, "Pi invocation cancelled.".to_string());
+    if outcome == CancelOutcome::AlreadyRequested {
+        return Ok(RunStop::AlreadyRequested);
     }
-    Ok(())
+    emit(app, &authority, PiProcessEventKind::Cancelled, "Pi invocation cancelled.".to_string());
+    Ok(RunStop::Requested)
 }
 
 #[tauri::command(async)]
@@ -19220,6 +19259,25 @@ mod cv015_ds007_turn_request_tests {
         assert!(admission.contains("compaction_blocks_turn("), "the compaction is checked first");
         assert!(admission.contains("crate::pocket_inbox::take_message("), "{admission}");
         assert!(admission.contains("None => admit(),"), "a turn of the window is admitted as before");
+    }
+
+    #[test]
+    fn the_window_and_the_pocket_stop_a_turn_through_one_path() {
+        let lines = production_lines();
+        let command = body_of(&lines, "fn cancel_pi_invocation(");
+        assert!(command.contains("stop_run(&app, &state, RunTarget::new(journey_id, run_id))"), "{command}");
+        assert!(!command.contains("kill()"), "the rule lives in stop_run only: {command}");
+        let door_rule = body_of(&lines, "pub(crate) fn cancel_run(");
+        assert!(door_rule.contains("native_command_serialization::acquire()"), "the phone's stop takes the guard: {door_rule}");
+        assert!(door_rule.contains("stop_run(app, state, target)"), "{door_rule}");
+        let rule = body_of(&lines, "fn stop_run(");
+        assert!(!rule.contains("acquire()"), "the guard is not taken twice: {rule}");
+        assert!(rule.contains("request_cancellation_journal(app, &authority)"), "the journal records the intent: {rule}");
+        assert!(rule.contains("registry.request_cancel(&target)"), "{rule}");
+        assert!(rule.contains("process.child.kill()"), "{rule}");
+        assert!(rule.contains("emit(app, &authority, PiProcessEventKind::Cancelled,"), "the window and the phones learn it from the event: {rule}");
+        let door = include_str!("pocket_door.rs");
+        assert!(door.contains("stop: Arc::new(move |key, run_id| crate::cancel_run(&stopping, &stopping.state::<crate::PiProcessState>(), crate::RunTarget::new(key.to_string(), run_id.to_string())))"), "the Door calls the same rule");
     }
 
     #[test]

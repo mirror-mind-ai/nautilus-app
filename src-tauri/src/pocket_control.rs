@@ -386,6 +386,7 @@ mod tests {
                 running: Arc::new(|_| Ok(false)),
                 turn_phase: Arc::new(|_, _| Ok(None)),
                 notify: Arc::new(|| {}),
+                stop: Arc::new(|_, _| Err("no turns in this test".to_string())),
             },
             following: crate::pocket_door::Following::new(Duration::from_millis(50)),
         }
