@@ -7,6 +7,7 @@ import {
   type ConversationPage,
   type ConversationSubject,
 } from "./conversation";
+import { MESSAGE_TEXT_MAX_CHARS, pendingMessage, sentStateLine, type Composer } from "./sending";
 
 export type ConversationState =
   | { phase: "loading" }
@@ -20,6 +21,9 @@ type Props = {
   onBack: () => void;
   onLoadEarlier: () => void;
   onRetry: () => void;
+  composer: Composer;
+  onType: (text: string) => void;
+  onSend: () => void;
 };
 
 function Entry({ entry, personaName }: { entry: ConversationEntry; personaName: (personaId: string) => string }) {
@@ -60,8 +64,35 @@ function usePlaceInPage(state: ConversationState) {
   });
 }
 
-export function ConversationScreen({ subject, state, personaName, onBack, onLoadEarlier, onRetry }: Props) {
+// CV-021.DS-005: what the phone sends. Enter makes a new line, as on a phone; Send sends.
+function ComposerForm({ composer, onType, onSend }: Pick<Props, "composer" | "onType" | "onSend">) {
+  const canSend = composer.phase === "idle" && composer.text.trim().length > 0;
+  return (
+    <form className="pocket-composer" onSubmit={(event) => event.preventDefault()}>
+      {composer.error ? <p className="pocket-send-error" role="alert">{composer.error}</p> : null}
+      <textarea
+        aria-label="Message"
+        className="pocket-message"
+        rows={3}
+        maxLength={MESSAGE_TEXT_MAX_CHARS}
+        value={composer.text}
+        readOnly={composer.phase !== "idle"}
+        onChange={(event) => onType(event.target.value)}
+      />
+      <button type="button" className="pocket-send" disabled={!canSend} onClick={onSend}>
+        {composer.phase === "idle" ? "Send" : "Sending…"}
+      </button>
+    </form>
+  );
+}
+
+export function ConversationScreen({ subject, state, personaName, onBack, onLoadEarlier, onRetry, composer, onType, onSend }: Props) {
   usePlaceInPage(state);
+  const pending = pendingMessage(composer);
+  // The message's own state says a turn runs; the Conversation's mark says it for any other turn.
+  const runningLine = composer.status?.state === "running"
+    ? sentStateLine("running")
+    : state.phase === "ready" && state.page.running ? "A turn is running on the computer." : null;
   return (
     <section className="pocket-conversation">
       <header className="pocket-conversation-header">
@@ -82,16 +113,23 @@ export function ConversationScreen({ subject, state, personaName, onBack, onLoad
               {state.loadingEarlier ? "Loading…" : "Load earlier messages"}
             </button>
           ) : null}
-          {state.page.entries.length === 0 ? (
+          {state.page.entries.length === 0 && !pending ? (
             <p className="pocket-empty">No messages yet.</p>
           ) : (
             <ol className="pocket-entries">
               {state.page.entries.map((entry) => (
                 <Entry key={entry.id} entry={entry} personaName={personaName} />
               ))}
+              {pending ? (
+                <li className="pocket-entry pocket-entry-user pocket-entry-pending">
+                  <p className="pocket-entry-text">{pending.text}</p>
+                  <p className="pocket-entry-note">{pending.line}</p>
+                </li>
+              ) : null}
             </ol>
           )}
-          {state.page.running ? <p className="pocket-running-note">A turn is running on the computer.</p> : null}
+          {runningLine ? <p className="pocket-running-note">{runningLine}</p> : null}
+          <ComposerForm composer={composer} onType={onType} onSend={onSend} />
         </>
       ) : null}
     </section>

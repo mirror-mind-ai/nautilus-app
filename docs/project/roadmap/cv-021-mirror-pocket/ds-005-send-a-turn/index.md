@@ -2,7 +2,7 @@
 
 # CV-021.DS-005 - Send a Turn
 
-**Status:** 🔄 Opened 2026-12-31, after DS-004 was closed. The design below was accepted by the Navigator the same day, with choices a to e ("Aceito o desenho e as escolhas a, b, c, d, e. Registre na DS-005 e implemente em TDD"). Built in three slices; slices 1 and 2 are built.
+**Status:** 🔄 Opened 2026-12-31, after DS-004 was closed. The design below was accepted by the Navigator the same day, with choices a to e ("Aceito o desenho e as escolhas a, b, c, d, e. Registre na DS-005 e implemente em TDD"). Built in three slices, all built 2026-12-31; it waits for the Navigator's validation on the phone (below).
 
 ## Outcome
 
@@ -71,7 +71,7 @@ The admission that receives the subject (DS-001's recommendation) is the front h
 
 1. **Rust:** the record, the POST route, the state read, the taking inside `start_pi_invocation`, and the window's commands to list and refuse. **Built 2026-12-31:** `src-tauri/src/pocket_inbox.rs` (the record, `take_message`, `pocket_pending_messages`, `pocket_refuse_message`), the routes in `pocket_door.rs`, `turn_phase_of` and the optional `pocket_message_id` of `start_pi_invocation` in `main.rs`. A turn sent in the window is admitted as before.
 2. **The window:** the admission extracted, covered first by tests of today's path, plus the event and the recovery read. **Built 2026-12-31**, with the choices below.
-3. **The phone:** the composer and the states; then validation with a settlement check against the test home.
+3. **The phone:** the composer and the states; then validation with a settlement check against the test home. **Built 2026-12-31:** `src/pocket/sending.ts` (the two requests, the composer's rules, the words of each state), the composer under the Conversation (`ConversationScreen.tsx`) and the following in `main.tsx`. The phone keeps one `clientMessageId` for a text until the computer answers it for good, so pressing Send again after no answer is the same message; a changed text, or a refused one, is a new message. It asks every 2 seconds, and when it is seen again, what became of the message. The message shows below the Conversation only while it is **sent** or **waiting**; when it runs the phone reads the Conversation's end, which holds it, so it never shows twice, and reads it again when the turn settles. Two limits of this version: a message followed is forgotten by the phone when the person goes **Back** (it still runs on the computer), and a message the Door no longer knows (after binding another home) is asked about until the person leaves the Conversation.
 
 ### Choices made while building slice 2 (the Navigator's to confirm)
 
@@ -93,8 +93,36 @@ The admission that receives the subject (DS-001's recommendation) is the front h
 
 ## Tests
 
+The phone: `src/tests/cv021Ds005PocketComposer.test.tsx` (15: the requests, the refusals, the ids, the composer's rules, the screen); four mutations of the composer's rules each break a test.
+
 Rust tests for the record, idempotency, conflict, busy, read-only, durability and taking once: `pocket_inbox.rs` (13), `pocket_door.rs` (7 for the two routes, plus the state route among those that need a token) and a structure test that the message is taken inside the admission (`main.rs`). Six mutations of the central rules (busy, the text dropped, the pending check before the admission, `admitted` shown as running, another device's message, the window told once) each break a test. `start_pi_invocation` itself is not run by a test, as before; `take_message` carries its rule. Vitest for the window's admission and the phone's composer. A settlement check against the test home.
 
 ## Manual
 
-`docs/manual/guide/settings.md`, "Can I read my Mirror from my phone?", and its Portuguese pair, when the phone can send (slice 3). Nothing new in the desktop app beyond the turn already visible there.
+`docs/manual/guide/settings.md`, "Can I read my Mirror from my phone?", and its Portuguese pair: a phone allowed to write sends a message, what it is told, what the window does and what is kept on the computer. Nothing new in the desktop app beyond the turn already visible there.
+
+## Validation (the Navigator, on the phone)
+
+Before starting: `pgrep -fl mirror-desktop` prints nothing, `tailscale serve status` shows no serve configuration, and the phone is paired from DS-003 (if not, pair it again in Settings › Pocket › **Get a code**).
+
+1. **Build and open the app on the test home.**
+   ```
+   cd ~/.cache/worktrees/cv-021-mirror-pocket && npm run pocket:build && env -i PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:$HOME/.cargo/bin" HOME="$HOME" npm run tauri:dev
+   ```
+   Expected: the Pocket's build ends with `built in`; the window opens on the home `cv021-pocket`.
+2. **Open the Door.** Settings › Pocket: turn on **Allow access from the phone**. In a terminal, in the foreground: `tailscale serve 47615`. Expected: the Door is open; the terminal prints the address and keeps running.
+3. **Let the phone write.** Settings › Pocket › **Paired devices**: **Allow writing…** on the phone, and confirm. Expected: the phone is listed as writing.
+4. **Send from the phone, the window elsewhere.** In the window, open the persona **doctor**. On the phone, open **Meu Mirror**, type `Responda só: olá do celular` and press **Send**. Expected: the message below the Conversation with "Sent. The computer has it.", then it goes and "A turn is running on the computer." shows, then the answer `olá do celular`. In the window, **doctor** stays open; opening **Meu Mirror** afterwards shows the message and the answer.
+5. **Send from the phone, the window on the same conversation.** In the window, open **Meu Mirror** and type `rascunho` in its composer without sending. On the phone, send `Responda só: dois`. Expected: the turn appears live in the window; the window's composer still holds `rascunho`; the phone shows the answer `dois`.
+6. **Busy keeps the text.** In the window, send `Rode no terminal sleep 60 e responda só: pronto`. While it runs, on the phone, send `Responda só: três`. Expected: a red line "A turn is running in this conversation, or a message waits for it. Send when it ends." and `Responda só: três` stays in the field. When the window shows `pronto`, press **Send** again on the phone. Expected: the answer `três`.
+7. **The window not answering.** In the window, right-click › **Inspect Element**; in the inspector, **Sources**, press the pause button (Pause script execution). On the phone, send `Responda só: quatro`. Expected: "Sent. The computer has it.", then after about 20 seconds "Waiting for the computer's window.", never "A turn is running". In the inspector, press the button again to resume. Expected: within a few seconds the phone says a turn is running and then shows `quatro`, once. If it still waits after ten seconds, minimize the window and bring it back (the window looks again when it is seen) and note that it needed this. Close the inspector.
+8. **A read-only phone cannot send.** Settings › Pocket › **Paired devices**: **Make read-only** on the phone. On the phone, send `Responda só: cinco`. Expected: a red line "This device can only read. Allow it to write in the app on the computer." and the text stays in the field. Allow writing again if you will keep testing.
+9. **Settlement reached the Mirror.** In a terminal:
+   ```
+   sqlite3 "file:$HOME/Mirror Homes/cv021-pocket/memory.db?mode=ro" "select m.created_at, m.role, substr(replace(m.content, char(10), ' '), 1, 60) from messages m join conversations c on c.id = m.conversation_id where c.journey = 'my-mirror' order by m.created_at desc limit 8;"
+   ```
+   Expected: the requests `Responda só: quatro`, `três`, `dois` and `olá do celular` with their answers, each once. The file is opened read-only.
+10. **The Requests list.** Settings › Pocket › **Requests**. Expected: `POST /pocket/api/v1/subjects/journey/my-mirror/messages` with `202`, one `403` from step 8, `409` from step 6, and `GET …/messages/pm-…` with `200`, all with the phone's name.
+11. **Tear down.** Ctrl+C in the `tailscale serve` terminal, then `tailscale serve status`: no serve configuration. Turn the Door off and close the app: `lsof -nP -iTCP:47615 -sTCP:LISTEN` prints nothing.
+
+The story is **ready** if steps 3 to 10 pass. A second answer to one message in step 7 or step 9 is a failure; note which. The same `clientMessageId` sent twice is not reproduced by hand: the Door's and the record's tests carry it.

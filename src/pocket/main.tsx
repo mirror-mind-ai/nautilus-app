@@ -1,4 +1,4 @@
-import { StrictMode, useCallback, useEffect, useState } from "react";
+import { StrictMode, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ConversationScreen, type ConversationState } from "./ConversationScreen";
 import { PairingScreen, type PairingForm } from "./PairingScreen";
@@ -7,7 +7,21 @@ import { submitPairing, suggestDeviceName } from "./pairing";
 import { openingScreen, screenAfterLoadFailure, type PocketScreen } from "./pocketSession";
 import { browserStorage, createTokenStore } from "./pocketToken";
 import { StaleCursorError, loadConversationPage, withEarlierPage, type ConversationSubject } from "./conversation";
-import { loadSubjects, type SubjectList } from "./subjectList";
+import { UnpairedError, loadSubjects, type SubjectList } from "./subjectList";
+import {
+  FOLLOW_INTERVAL_MS,
+  composerAfterAnswer,
+  composerAfterFailure,
+  composerSending,
+  composerTyped,
+  emptyComposer,
+  newClientMessageId,
+  readMessageStatus,
+  sendMessage,
+  type Composer,
+  type MessageStatus,
+  type SentState,
+} from "./sending";
 import "./pocket.css";
 
 const tokens = createTokenStore(browserStorage());
@@ -101,6 +115,45 @@ function Conversation({ token, subject, personaNames, onBack, onUnpaired }: {
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [readEnd]);
+
+  // CV-021.DS-005: what the phone sends, and what became of it.
+  const [composer, setComposer] = useState<Composer>(emptyComposer);
+  const lastState = useRef<SentState | null>(null);
+  const answer = useCallback((status: MessageStatus) => {
+    const previous = lastState.current;
+    lastState.current = status.state === "settled" || status.state === "refused" ? null : status.state;
+    setComposer((current) => composerAfterAnswer(current, status));
+    // Once the turn starts the Conversation holds the message, and once it settles, the answer.
+    if ((status.state === "running" && previous !== "running") || status.state === "settled") readEnd();
+  }, [readEnd]);
+  const send = () => {
+    if (composer.phase !== "idle" || !composer.text.trim()) return;
+    const sending = composerSending(composer, newClientMessageId());
+    setComposer(sending);
+    sendMessage(token, subject, sending.clientMessageId ?? "", sending.text)
+      .then(answer)
+      .catch((error: unknown) => {
+        if (error instanceof UnpairedError) failed(error);
+        else setComposer((current) => composerAfterFailure(current, error instanceof Error ? error.message : String(error)));
+      });
+  };
+  const followed = composer.phase === "following" ? composer.status?.messageId : undefined;
+  useEffect(() => {
+    if (!followed) return;
+    const look = () => {
+      readMessageStatus(token, subject, followed)
+        .then(answer)
+        // Anything else is asked again at the next look; the phone keeps saying what it last knew.
+        .catch((error: unknown) => error instanceof UnpairedError && failed(error));
+    };
+    const timer = window.setInterval(look, FOLLOW_INTERVAL_MS);
+    const onVisible = () => document.visibilityState === "visible" && look();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [followed, token, subject, answer, failed]);
   return (
     <ConversationScreen
       key={reading}
@@ -113,6 +166,9 @@ function Conversation({ token, subject, personaNames, onBack, onUnpaired }: {
         setState({ phase: "loading" });
         readEnd();
       }}
+      composer={composer}
+      onType={(text) => setComposer((current) => composerTyped(current, text))}
+      onSend={send}
     />
   );
 }

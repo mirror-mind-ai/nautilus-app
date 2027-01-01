@@ -14,6 +14,7 @@ import {
   type ConversationPage,
 } from "../pocket/conversation";
 import { DOOR_UNREACHABLE, UnpairedError } from "../pocket/subjectList";
+import { emptyComposer } from "../pocket/sending";
 
 // CV-021.DS-004: the phone reads a subject's Conversation from its end, a page at a time, and shows
 // the requests and each turn's final answer, cleaned as the window cleans them.
@@ -98,6 +99,9 @@ function screen(state: ConversationState, subject: typeof journey | typeof perso
       onBack={() => {}}
       onLoadEarlier={() => {}}
       onRetry={() => {}}
+      composer={emptyComposer}
+      onType={() => {}}
+      onSend={() => {}}
     />,
   );
 }

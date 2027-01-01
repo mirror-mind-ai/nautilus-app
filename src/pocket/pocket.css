@@ -212,3 +212,39 @@ body {
   text-align: center;
   margin: 16px 0;
 }
+
+/* CV-021.DS-005: the composer and a message the computer has not started yet. */
+.pocket-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  position: sticky;
+  bottom: 0;
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+  background: Canvas;
+}
+
+.pocket-message {
+  font: inherit;
+  font-size: 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #c9c9c4;
+  resize: vertical;
+}
+
+.pocket-send {
+  align-self: flex-end;
+  min-width: 96px;
+  min-height: 44px;
+}
+
+.pocket-send-error {
+  margin: 0;
+  color: #a33;
+}
+
+.pocket-entry-pending {
+  opacity: 0.75;
+}
