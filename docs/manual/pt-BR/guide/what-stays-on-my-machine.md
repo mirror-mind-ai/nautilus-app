@@ -1,5 +1,5 @@
 ---
-source: 91bd775bf933cb8c1a8084176404bf5b503d8ce43ac59aae3ab49712dc0517b5
+source: 67f1b8553efdb7caa20c6d659f7da4737fb840ef7e1a04279198f956cf2f8281
 ---
 
 [English](../../guide/what-stays-on-my-machine.md) · Português
@@ -17,6 +17,7 @@ O que sai do computador:
 - **Os seus prompts, o contexto do seu Mirror e as respostas viajam até o provedor de modelo que você conectou** em Settings, sob os termos e a política de privacidade do próprio provedor. Esse tráfego não passa pela publicadora do app.
 - **A resposta final do agente vai ao modelo próprio do app, no OpenRouter.** Quando um turno termina, o app envia a mensagem que o encerra, e nada mais do turno (nem a sua mensagem, nem os comentários do agente, o raciocínio ou as ferramentas dele), direto à API do OpenRouter com a sua chave do OpenRouter, para que um modelo pequeno escreva a linha que o Activity mostra sob o nome. O custo entra na conta dessa chave. Sem chave guardada, ou com **Write a line for each finished turn** desligado em Settings, nada é enviado.
 - **Os pedidos do próprio app vão ao seu host de atualização.** A verificação de atualização pergunta a `updates.mirrormind.sh` se existe uma versão mais nova. O pedido leva a versão e a plataforma do app e, como qualquer pedido web, o endereço de onde vem, que o host guarda nos seus registros comuns de servidor. Ele não leva nada do seu Mirror nem do seu trabalho. Uma atualização só é instalada quando você a aceita.
+- **O Mirror Pocket, só enquanto você mantém a Porta dele aberta (macOS).** Um celular que você pareou lê as suas Conversations e, se você permitiu, envia mensagens, pela rede privada que você mesmo configurou. O app não inicia nenhuma conexão com ele: escuta só neste computador, a Porta começa desligada a cada abertura, e a publicadora do app nunca vê esse tráfego.
 - **Quando você instala a transcrição de voz, o componente dela é baixado do mesmo host**, uma vez, e só quando você aceita. As suas gravações nunca saem do computador.
 - **O app instala o próprio Pi, o motor do agente, e, quando você conecta o Claude, o próprio Claude Code**, baixando-os do registro npm. Cada pacote é conferido antes de ser usado, e nenhum script de pacote é executado.
 

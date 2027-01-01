@@ -95,8 +95,7 @@ export function PocketSettingsView({ state, dispatch }: { state: PocketState; di
       <section className="settings-section pocket-switch" aria-label="Mirror Pocket">
         <h3>Mirror Pocket</h3>
         <p className="provider-note">
-          Read this Mirror's Journeys and personas from your phone, through your own private network. A preview, in
-          development builds only. Off at every launch.
+          Read this Mirror's Journeys and personas from your phone, through your own private network. Off at every launch.
         </p>
         <button
           className={`settings-sound-toggle${status.open ? " is-on" : ""}`}
