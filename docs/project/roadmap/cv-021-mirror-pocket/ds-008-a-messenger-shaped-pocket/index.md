@@ -2,7 +2,7 @@
 
 # CV-021.DS-008 - A Messenger-Shaped Pocket
 
-**Status:** 🔄 Built, awaiting validation on the phone. Captured 2027-01-01 at the Navigator's request, after DS-007 was closed and merged (`ebcb42c4`): "Vamos criar uma nova DS para melhorar o design e experiencia. Eu queria transformar o pocket em algo bem similar ao telegram." The design below was accepted the same day with choices a to f as recommended ("Aceito o desenho da DS-008 com as escolhas a a f como você recomendou. Construa com TDD, começando pela fatia 1."). The three slices were built the same day (the Navigator: "Implemente todas as fatias restantes da DS-008."); the story waits for the Navigator's validation on the phone (below).
+**Status:** ✅ Done 2027-01-01. The Navigator validated it on the phone ("Validação realizada. Tudo funcionou perfeitamente. Feche a DS."). Captured 2027-01-01 at the Navigator's request, after DS-007 was closed and merged (`ebcb42c4`): "Vamos criar uma nova DS para melhorar o design e experiencia. Eu queria transformar o pocket em algo bem similar ao telegram." The design below was accepted the same day with choices a to f as recommended ("Aceito o desenho da DS-008 com as escolhas a a f como você recomendou. Construa com TDD, começando pela fatia 1."). Built in three slices the same day (`5d1e59d3`, `1dd85ff0`, `5caaa0e2`) (the Navigator: "Implemente todas as fatias restantes da DS-008."); the story waits for the Navigator's validation on the phone (below).
 
 ## Outcome
 
