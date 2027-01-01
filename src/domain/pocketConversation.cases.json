@@ -1,0 +1,119 @@
+{
+  "about": "CV-021.DS-004: what the Mirror Pocket shows of a Conversation, against what the window shows. `entries` is the Pi transcript as the window's inspection hands it over; `shown` is what the phone shows. The window side (src/tests/cv021Ds004PocketConversation.test.ts) runs the window's projection and keeps the requests and each turn's final answer; the Door side (src-tauri/src/pocket_conversation.rs) runs its own reader. Both must give `shown`. Every run here finished: a run that did not finish is told apart by different evidence on each side and is tested on the Door side alone.",
+  "cases": [
+    {
+      "name": "a plain exchange",
+      "entries": [
+        { "entryId": "u1", "role": "user", "visibleText": "What is open today?", "timestamp": "2026-12-31T10:00:00Z" },
+        { "entryId": "a1", "role": "assistant", "visibleText": "Two Change Requests.", "timestamp": "2026-12-31T10:00:05Z", "stopReason": "stop" }
+      ],
+      "shown": [
+        { "role": "user", "text": "What is open today?" },
+        { "role": "assistant", "text": "Two Change Requests." }
+      ]
+    },
+    {
+      "name": "the notes before a turn's final answer are left out",
+      "entries": [
+        { "entryId": "u1", "role": "user", "visibleText": "Read the story.", "timestamp": "2026-12-31T10:00:00Z" },
+        { "entryId": "a1", "role": "assistant", "visibleText": "I will open it first.", "timestamp": "2026-12-31T10:00:02Z", "stopReason": "toolUse" },
+        { "entryId": "t1", "role": "toolResult", "visibleText": "file contents", "timestamp": "2026-12-31T10:00:03Z" },
+        { "entryId": "a2", "role": "assistant", "visibleText": "Now the tests.", "timestamp": "2026-12-31T10:00:04Z", "stopReason": "toolUse" },
+        { "entryId": "t2", "role": "toolResult", "visibleText": "test output", "timestamp": "2026-12-31T10:00:05Z" },
+        { "entryId": "a3", "role": "assistant", "visibleText": "The story is done.", "timestamp": "2026-12-31T10:00:06Z", "stopReason": "stop" },
+        { "entryId": "u2", "role": "user", "visibleText": "Thanks.", "timestamp": "2026-12-31T10:01:00Z" },
+        { "entryId": "a4", "role": "assistant", "visibleText": "You are welcome.", "timestamp": "2026-12-31T10:01:02Z", "stopReason": "stop" }
+      ],
+      "shown": [
+        { "role": "user", "text": "Read the story." },
+        { "role": "assistant", "text": "The story is done." },
+        { "role": "user", "text": "Thanks." },
+        { "role": "assistant", "text": "You are welcome." }
+      ]
+    },
+    {
+      "name": "a correction is not a request",
+      "entries": [
+        { "entryId": "u1", "role": "user", "visibleText": "Deploy the fix.", "timestamp": "2026-12-31T10:00:00Z" },
+        { "entryId": "corr-1", "role": "user", "visibleText": "Only locally, no deploy.", "timestamp": "2026-12-31T10:00:30Z" },
+        { "entryId": "a1", "role": "assistant", "visibleText": "Built locally.", "timestamp": "2026-12-31T10:01:00Z", "stopReason": "stop" }
+      ],
+      "turns": [{ "turnId": "turn-1", "userEntryId": "corr-1" }],
+      "steering": [{ "turnId": "turn-1", "piUserEntryId": "corr-1", "assistantMessageId": "m-a1" }],
+      "shown": [
+        { "role": "user", "text": "Deploy the fix." },
+        { "role": "assistant", "text": "Built locally." }
+      ]
+    },
+    {
+      "name": "a correction two records claim is shown as a request",
+      "entries": [
+        { "entryId": "u1", "role": "user", "visibleText": "First.", "timestamp": "2026-12-31T10:00:00Z" },
+        { "entryId": "a1", "role": "assistant", "visibleText": "One.", "timestamp": "2026-12-31T10:00:05Z", "stopReason": "stop" },
+        { "entryId": "corr-1", "role": "user", "visibleText": "Second.", "timestamp": "2026-12-31T10:01:00Z" },
+        { "entryId": "a2", "role": "assistant", "visibleText": "Two.", "timestamp": "2026-12-31T10:01:05Z", "stopReason": "stop" }
+      ],
+      "steering": [
+        { "turnId": "turn-1", "piUserEntryId": "corr-1", "assistantMessageId": "m-a1" },
+        { "turnId": "turn-2", "piUserEntryId": "corr-1", "assistantMessageId": "m-a2" }
+      ],
+      "shown": [
+        { "role": "user", "text": "First." },
+        { "role": "assistant", "text": "One." },
+        { "role": "user", "text": "Second." },
+        { "role": "assistant", "text": "Two." }
+      ]
+    },
+    {
+      "name": "an answer is signed by the persona its request's context named",
+      "entries": [
+        { "entryId": "u1", "role": "user", "visibleText": "Draft the note.", "timestamp": "2026-12-31T10:00:00Z", "mirrorPersona": "writer" },
+        { "entryId": "a1", "role": "assistant", "visibleText": "Here is the note.", "timestamp": "2026-12-31T10:00:05Z", "stopReason": "stop" },
+        { "entryId": "u2", "role": "user", "visibleText": "And now?", "timestamp": "2026-12-31T10:01:00Z", "mirrorPersonaNone": true },
+        { "entryId": "a2", "role": "assistant", "visibleText": "Nothing else.", "timestamp": "2026-12-31T10:01:05Z", "stopReason": "stop" },
+        { "entryId": "u3", "role": "user", "visibleText": "Ok.", "timestamp": "2026-12-31T10:02:00Z" },
+        { "entryId": "a3", "role": "assistant", "visibleText": "Ok.", "timestamp": "2026-12-31T10:02:05Z", "stopReason": "stop" }
+      ],
+      "shown": [
+        { "role": "user", "text": "Draft the note." },
+        { "role": "assistant", "text": "Here is the note.", "persona": "writer" },
+        { "role": "user", "text": "And now?" },
+        { "role": "assistant", "text": "Nothing else." },
+        { "role": "user", "text": "Ok." },
+        { "role": "assistant", "text": "Ok." }
+      ]
+    },
+    {
+      "name": "a chapter is marked on the first message the phone shows from where it starts",
+      "entries": [
+        { "entryId": "u1", "role": "user", "visibleText": "Before.", "timestamp": "2026-12-31T10:00:00Z" },
+        { "entryId": "a1", "role": "assistant", "visibleText": "Looking.", "timestamp": "2026-12-31T10:00:02Z", "stopReason": "toolUse" },
+        { "entryId": "t1", "role": "toolResult", "visibleText": "output", "timestamp": "2026-12-31T10:00:03Z" },
+        { "entryId": "a2", "role": "assistant", "visibleText": "Done before.", "timestamp": "2026-12-31T10:00:04Z", "stopReason": "stop" },
+        { "entryId": "u2", "role": "user", "visibleText": "After.", "timestamp": "2026-12-31T11:00:00Z" },
+        { "entryId": "a3", "role": "assistant", "visibleText": "Done after.", "timestamp": "2026-12-31T11:00:04Z", "stopReason": "stop" }
+      ],
+      "chapterClosures": [{ "firstKeptEntryId": "a1" }, { "firstKeptEntryId": "u2" }],
+      "shown": [
+        { "role": "user", "text": "Before." },
+        { "role": "assistant", "text": "Done before.", "chapter": true },
+        { "role": "user", "text": "After.", "chapter": true },
+        { "role": "assistant", "text": "Done after." }
+      ]
+    },
+    {
+      "name": "entries without text are skipped, and an empty request does not split a turn",
+      "entries": [
+        { "entryId": "u1", "role": "user", "visibleText": "Start.", "timestamp": "2026-12-31T10:00:00Z" },
+        { "entryId": "a1", "role": "assistant", "visibleText": "", "timestamp": "2026-12-31T10:00:02Z", "stopReason": "toolUse" },
+        { "entryId": "a2", "role": "assistant", "visibleText": "Halfway.", "timestamp": "2026-12-31T10:00:03Z", "stopReason": "stop" },
+        { "entryId": "u2", "role": "user", "visibleText": "   ", "timestamp": "2026-12-31T10:00:04Z" },
+        { "entryId": "a3", "role": "assistant", "visibleText": "All done.", "timestamp": "2026-12-31T10:00:05Z", "stopReason": "stop" }
+      ],
+      "shown": [
+        { "role": "user", "text": "Start." },
+        { "role": "assistant", "text": "All done." }
+      ]
+    }
+  ]
+}

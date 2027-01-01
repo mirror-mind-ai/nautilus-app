@@ -1,6 +1,8 @@
 # JavaScript dependencies and build output
 node_modules/
 dist/
+# CV-021.DS-002: the Mirror Pocket's build, served by the Door on the Development channel
+dist-pocket/
 
 # Rust/Tauri build and generated artifacts
 src-tauri/target/

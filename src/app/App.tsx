@@ -394,7 +394,19 @@ import {
   type ConversationRecoveryRouteId,
 } from "../domain/conversationRecovery";
 import { inspectDedicatedPiTranscript, inspectPiSessionLeaf, loadDedicatedPiUserEntries, loadNautilusJourneyThread, provisionNautilusJourneyThread, restartNautilusJourneyThread, retireLegacyParityState, type PiTranscriptScope } from "./journeyThreadStorage";
-import { classifyNautilusJourneyThread } from "../domain/nautilusJourneyThread";
+import { classifyNautilusJourneyThread, type NautilusJourneyThread, type NautilusThreadGeneration } from "../domain/nautilusJourneyThread";
+import { nextPocketMessage, pocketSubjectReading, type PendingPocketMessage } from "../domain/pocketTurns";
+import { listenForPocketMessages, loadPendingPocketMessages, refusePocketMessage } from "./pocketInboxStorage";
+
+/** CV-021.DS-005: a message of the phone, with its subject's own conversation, as `startPacket` runs it. */
+type PocketTurn = {
+  messageId: string;
+  subjectKey: string;
+  content: string;
+  thread: NautilusJourneyThread;
+  activeGeneration: NautilusThreadGeneration;
+  conversation: JourneyConversation;
+};
 import { projectGenerationHistory } from "../domain/journeyThreadRestart";
 import {
   OperationalWorkspaceSwitcher,
@@ -766,7 +778,8 @@ import {
   sidebarToggleLabel,
   sidebarToggleTooltip,
 } from "./journeySidebarPresentation";
-import { SettingsTabList, type SettingsTab } from "./SettingsTabList";
+import { SettingsTabList, settingsTabsFor, type SettingsTab } from "./SettingsTabList";
+import { PocketSettings } from "./PocketSettings";
 import { ModelIntentsPanel } from "./ModelIntentsPanel";
 import { ModelIntentMenu } from "./ModelIntentMenu";
 import { exportModelIntents, loadModelIntents, readModelIntentsFile, saveModelIntents } from "./modelIntentsStorage";
@@ -1584,6 +1597,9 @@ export function App({ model }: AppProps) {
   const [closeQuitsApp, setCloseQuitsApp] = useState(false);
   const closeQuitsAppRef = useRef(false);
   const navigatorQuitRequestRef = useRef<() => void>(() => undefined);
+  // CV-021.DS-005: the phone's messages the window is admitting now, and its latest way to look for them.
+  const pocketInFlightRef = useRef(new Set<string>());
+  const drainPocketMessagesRef = useRef<() => Promise<void>>(async () => undefined);
   const [conversationSearchOpen, setConversationSearchOpen] = useState(false);
   const [conversationTurnNavigatorOpen, setConversationTurnNavigatorOpen] = useState(false);
   // CR080: the chapter index, derived from the Segment manifest the compactions already wrote.
@@ -4923,33 +4939,181 @@ export function App({ model }: AppProps) {
     });
   }
 
-  async function generatePacket(mode: "mock" | "live", queued?: { key: string; content: string }, turnIntent?: TurnIntent) {
+  /** CV-021.DS-005: a refusal the phone reads later; a refusal that could not be written leaves the message waiting. */
+  async function refuseQuietly(messageId: string, reason: string) {
+    try {
+      await refusePocketMessage(messageId, reason);
+    } catch (error) {
+      console.warn("Could not refuse a message of the phone.", error);
+    }
+  }
+
+  /**
+   * CV-021.DS-005: the subject's own conversation, read by the functions the window opens it with,
+   * or the reason it cannot take the phone's message. The conversation the window shows is used as it
+   * is, so a turn of the phone in view stages on what the person sees.
+   */
+  async function loadPocketTurn(message: PendingPocketMessage): Promise<PocketTurn | { refuse: string }> {
+    try {
+      const reading = pocketSubjectReading(classifyNautilusJourneyThread(await loadNautilusJourneyThread(message.subjectKey), message.subjectKey));
+      if (reading.kind === "refuse") return { refuse: reading.reason };
+      const inView = selectedJourneyRef.current === message.subjectKey
+        && conversationRef.current.journeyId === message.subjectKey
+        && conversationRef.current.id === reading.thread.threadId;
+      const conversation = inView
+        ? conversationRef.current
+        : restoreDedicatedJourneyConversation(reading.thread, await loadDedicatedJourneyConversation(
+            message.subjectKey,
+            reading.activeGeneration.generation,
+            reading.thread.threadId,
+            reading.activeGeneration.piSessionFile ? {
+              sessionId: reading.activeGeneration.piSessionId,
+              sessionFile: reading.activeGeneration.piSessionFile,
+            } : undefined,
+          ));
+      return {
+        messageId: message.messageId,
+        subjectKey: message.subjectKey,
+        content: message.text,
+        thread: reading.thread,
+        activeGeneration: reading.activeGeneration,
+        conversation,
+      };
+    } catch (error) {
+      return { refuse: otherBuildRefusal(error) ?? `The computer could not read this conversation: ${error instanceof Error ? error.message : String(error)}` };
+    }
+  }
+
+  /**
+   * CV-021.DS-005: runs the next message of the phone the window can run now. A message the window
+   * cannot run yet stays on the computer for its next look; one whose subject can never take it is
+   * refused with the reason. Taking it is the native admission's, exactly once.
+   */
+  async function drainPocketMessages() {
+    let next: PendingPocketMessage | undefined;
+    try {
+      next = nextPocketMessage(await loadPendingPocketMessages(), {
+        ready: pocketDrainReady,
+        reserving: Boolean(runStartReservationRef.current),
+        busySubjects: new Set(Object.values(journeyRuntimeStateRef.current.entries)
+          .filter(isJourneyRuntimeActiveOrFinalizing)
+          .map((entry) => entry.journeyId)),
+        inFlight: pocketInFlightRef.current,
+      });
+    } catch (error) {
+      console.warn("Could not read the phone's messages.", error);
+      return;
+    }
+    if (!next) return;
+    pocketInFlightRef.current.add(next.messageId);
+    try {
+      const turn = await loadPocketTurn(next);
+      if ("refuse" in turn) {
+        await refuseQuietly(next.messageId, turn.refuse);
+        return;
+      }
+      await generatePacket("live", undefined, undefined, turn);
+    } finally {
+      pocketInFlightRef.current.delete(next.messageId);
+    }
+  }
+  drainPocketMessagesRef.current = drainPocketMessages;
+  const pocketDrainReady = runtimeBindingReady && piInvocationBootstrapComplete && agentSettingsState === "ready";
+
+  useEffect(() => {
+    if (pocketDrainReady) void drainPocketMessagesRef.current();
+  }, [pocketDrainReady]);
+
+  useEffect(() => {
+    let unlisten: (() => void) | undefined;
+    let stopped = false;
+    void listenForPocketMessages(() => void drainPocketMessagesRef.current()).then((stopListening) => {
+      if (stopped) stopListening();
+      else unlisten = stopListening;
+    }).catch((error) => {
+      console.warn("Could not listen for the phone's messages.", error);
+    });
+    // A suspended window may miss the word; it looks again when it is seen.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void drainPocketMessagesRef.current();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      stopped = true;
+      unlisten?.();
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+
+  async function generatePacket(mode: "mock" | "live", queued?: { key: string; content: string }, turnIntent?: TurnIntent, pocket?: PocketTurn) {
     // CR313: the draft stays in the composer and no run is reserved until the awaits below have
     // finished, so a second Enter in that stretch read the same draft through the same open guards and
     // started the message twice. The gate is freed when the run is reserved, which the guard on
     // `runStartReservationRef` covers from there, and when the send ends by any other road.
     const leaveGate = sendAdmissionGate.enter();
     if (!leaveGate) return;
-    try { await startPacket(mode, queued, leaveGate, turnIntent); } finally { leaveGate(); }
+    let reserved = false;
+    try {
+      reserved = await startPacket(mode, queued, leaveGate, turnIntent, pocket);
+    } finally {
+      leaveGate();
+      // CV-021.DS-005: a turn that ran may have kept a message of the phone waiting for its subject.
+      if (reserved) void drainPocketMessagesRef.current();
+    }
   }
 
-  async function startPacket(mode: "mock" | "live", queued: { key: string; content: string } | undefined, leaveGate: () => void, turnIntent?: TurnIntent) {
+  /**
+   * Starts a turn and resolves, once it has ended, whether a run was reserved for it. CV-021.DS-005: a
+   * turn of the phone (`pocket`) runs in the subject its message names, which need not be the one the
+   * window shows; the selected subject is read once, below, and everything after reads the turn's own.
+   */
+  async function startPacket(mode: "mock" | "live", queued: { key: string; content: string } | undefined, leaveGate: () => void, turnIntent?: TurnIntent, pocket?: PocketTurn): Promise<boolean> {
+    const turnJourney = pocket?.subjectKey ?? selectedJourney;
+    const turnThreadState: JourneyThreadDisplayState = pocket
+      ? { kind: "ready", thread: pocket.thread, activeGeneration: pocket.activeGeneration }
+      : journeyThreadState;
+    const turnConversationEntry = pocket ? undefined : selectedConversationEntry;
+    // The phone's turn is in the window's view only when it is the conversation the window shows.
+    const turnInView = !pocket || (selectedJourneyRef.current === pocket.subjectKey && conversationRef.current.id === pocket.conversation.id);
+    // CR114: the extent the visit is showing; another conversation's turn reads the default.
+    const turnHistoryScope: PiTranscriptScope = turnInView ? loadedHistoryScopeRef.current : "current_segment";
     // CR433: an intent chosen when sending runs this turn only; nothing of the conversation's choice is written.
-    const turnAgentProfile = turnIntent
-      ? { ...effectiveAgentProfile, model: turnIntent.binding.model, thinkingLevel: turnIntent.binding.thinkingLevel }
+    const baseAgentProfile = pocket
+      ? resolveAgentProfile(agentSettings, journeyWorkspace(pocket.subjectKey, pocket.thread.threadId))
       : effectiveAgentProfile;
-    const turnProviderConfig = turnIntent ? projectAgentProfile(providerConfig, turnAgentProfile) : effectiveProviderConfig;
-    const content = (queued?.content ?? draftRef.current).trim();
+    const turnAgentProfile = turnIntent
+      ? { ...baseAgentProfile, model: turnIntent.binding.model, thinkingLevel: turnIntent.binding.thinkingLevel }
+      : baseAgentProfile;
+    const turnProviderConfig = turnIntent || pocket ? projectAgentProfile(providerConfig, turnAgentProfile) : effectiveProviderConfig;
+    const turnProviderErrors = pocket ? validateProviderConfig(turnProviderConfig) : providerErrors;
+    const content = (queued?.content ?? pocket?.content ?? draftRef.current).trim();
+    const fileAttachments = pocket ? [] : pendingFileAttachments;
     // CR259: a queue that cannot become a turn stops waiting and says why, rather than retrying.
     const holdQueuedTurn = (reason: string) => {
       if (queued) updateCompactionQueues((current) => holdQueue(current, queued.key, reason));
     };
+    // A send that cannot become a turn says why: beside the composer, or to the phone that sent it.
+    const stopBeforeAdmission = (message: string) => {
+      if (pocket) {
+        void refuseQuietly(pocket.messageId, message);
+      } else {
+        setUnsentDraftNotices((current) => recordUnsentDraft(current, turnJourney, message));
+        dispatchJourneyRuntime({ type: "append_warning", workspace: selectedWorkspace, message });
+        holdQueuedTurn(message);
+      }
+    };
     const invocationAdmissionBlocked = mode === "live"
-      ? selectedInvocationAdmissionBlocked || turnRecoveryBusy
+      ? turnInView && (selectedInvocationAdmissionBlocked || turnRecoveryBusy)
       : selectedRuntimeBusy;
-    if ((!content && pendingFileAttachments.length === 0) || fileAttachmentError || fileAttachmentBusy || journeyThreadState.kind !== "ready" || invocationAdmissionBlocked || runStartReservationRef.current || (mode === "live" && (providerErrors.length > 0 || agentSettingsState !== "ready"))) {
+    const composerBlocked = !pocket && (Boolean(fileAttachmentError) || fileAttachmentBusy);
+    if (mode === "live" && pocket && turnProviderErrors.length > 0) {
+      stopBeforeAdmission(`The agent's settings on the computer need attention: ${turnProviderErrors.join(" ")}`);
+      return false;
+    }
+    // A message of the phone that meets one of these waits for the window's next look.
+    if ((!content && fileAttachments.length === 0) || composerBlocked || turnThreadState.kind !== "ready" || invocationAdmissionBlocked || runStartReservationRef.current || (mode === "live" && (turnProviderErrors.length > 0 || agentSettingsState !== "ready"))) {
       holdQueuedTurn("Not sent: the conversation was not ready to take them.");
-      return;
+      return false;
     }
     // CV-015.DS-007: the persona this turn names, if the person chose one. While the persona list
     // cannot be read, a chosen persona is taken as it is; the Core refuses one it does not keep.
@@ -4959,8 +5123,9 @@ export function App({ model }: AppProps) {
     // US-2: a message sent now names the persona its @ names; a queue carries its own (D5).
     // RS045 CR422: in a persona's conversation an @ calls another persona for its message.
     const mentioned = queued ? undefined : turnMention(content, selectedMentionablePersonas);
-    const heldPersona = personaOfSubject(selectedJourney) ?? undefined;
-    const turnPersona = turnNamedPersona({
+    const heldPersona = personaOfSubject(turnJourney) ?? undefined;
+    // CV-021.DS-005 (decision e): the phone calls no persona; its subject's own, or Mirror's choice.
+    const turnPersona = pocket ? {} : turnNamedPersona({
       ...(heldPersona ? { heldPersona } : {}),
       ...(mentioned ? { mentioned } : {}),
       ...(queuedPersona ? { queuedPersona } : {}),
@@ -4972,73 +5137,63 @@ export function App({ model }: AppProps) {
     if (turnPersona.gone && queued) {
       const reason = `${personaDisplayName(turnPersona.gone, personaNames)} is no longer a persona. Choose who answers, then send again.`;
       updateCompactionQueues((current) => dropQueuePersona(holdQueue(current, queued.key, reason), queued.key));
-      return;
+      return false;
     }
-    const turnChoice = turnPersona.namedPersona ? { namedPersona: turnPersona.namedPersona } : {};
+    const turnChoice = {
+      ...(turnPersona.namedPersona ? { namedPersona: turnPersona.namedPersona } : {}),
+      ...(pocket ? { pocketMessageId: pocket.messageId } : {}),
+    };
 
     let baseConversation = conversation;
     if (mode === "live") {
-      baseConversation = conversationRef.current;
-      const preflightBlocked = baseConversation.journeyId !== selectedJourney
-        || journeyThreadState.kind !== "ready";
+      baseConversation = pocket ? pocket.conversation : conversationRef.current;
+      const preflightBlocked = baseConversation.journeyId !== turnJourney
+        || turnThreadState.kind !== "ready";
       if (preflightBlocked) {
-        const message = "Live invocation stopped because Journey conversation authority changed or is still being inspected. Reconcile the selected Journey and try again.";
-        setUnsentDraftNotices((current) => recordUnsentDraft(current, selectedJourney, message));
-        dispatchJourneyRuntime({ type: "append_warning", workspace: selectedWorkspace, message });
-        holdQueuedTurn(message);
-        return;
+        stopBeforeAdmission("Live invocation stopped because Journey conversation authority changed or is still being inspected. Reconcile the selected Journey and try again.");
+        return false;
       }
       const modelRejection = unavailableModelReason(piModelCatalog, turnAgentProfile.model);
       if (modelRejection) {
-        const message = `Live invocation stopped: ${modelRejection}`;
-        setUnsentDraftNotices((current) => recordUnsentDraft(current, selectedJourney, message));
-        dispatchJourneyRuntime({ type: "append_warning", workspace: selectedWorkspace, message });
-        holdQueuedTurn(message);
-        return;
+        stopBeforeAdmission(`Live invocation stopped: ${modelRejection}`);
+        return false;
       }
       const durableMetadata = await loadDedicatedJourneyConversation(
-        selectedJourney,
-        journeyThreadState.activeGeneration.generation,
-        journeyThreadState.thread.threadId,
+        turnJourney,
+        turnThreadState.activeGeneration.generation,
+        turnThreadState.thread.threadId,
       );
       const metadataBase = durableMetadata ?? baseConversation;
       if (metadataBase.id !== baseConversation.id
-        || metadataBase.journeyId !== selectedJourney
+        || metadataBase.journeyId !== turnJourney
         || metadataBase.liveIdentity.generation !== baseConversation.liveIdentity.generation
-        || !journeyThreadState.activeGeneration.piSessionFile) {
-        const message = "Live invocation stopped because exact Conversation metadata or Pi session authority changed.";
-        setUnsentDraftNotices((current) => recordUnsentDraft(current, selectedJourney, message));
-        dispatchJourneyRuntime({ type: "append_warning", workspace: selectedWorkspace, message });
-        holdQueuedTurn(message);
-        return;
+        || !turnThreadState.activeGeneration.piSessionFile) {
+        stopBeforeAdmission("Live invocation stopped because exact Conversation metadata or Pi session authority changed.");
+        return false;
       }
       try {
         // CR114: the same extent the visit is already showing. Widening here would rebuild the
         // whole generation on Send; narrowing would drop loaded history from under the Navigator.
         const inspection = await inspectDedicatedPiTranscript(
-          selectedJourney,
-          journeyThreadState.thread.threadId,
-          journeyThreadState.activeGeneration.generation,
-          journeyThreadState.activeGeneration.piSessionId,
-          journeyThreadState.activeGeneration.piSessionFile,
+          turnJourney,
+          turnThreadState.thread.threadId,
+          turnThreadState.activeGeneration.generation,
+          turnThreadState.activeGeneration.piSessionId,
+          turnThreadState.activeGeneration.piSessionFile,
           false,
-          loadedHistoryScopeRef.current,
+          turnHistoryScope,
         );
         baseConversation = projectPiBackedConversationSurface(metadataBase, inspection);
       } catch (error) {
-        const message = `Live invocation stopped because the Pi transcript could not be inspected: ${error instanceof Error ? error.message : String(error)}`;
-        setUnsentDraftNotices((current) => recordUnsentDraft(current, selectedJourney, message));
-        dispatchJourneyRuntime({ type: "append_warning", workspace: selectedWorkspace, message });
-        holdQueuedTurn(message);
-        return;
+        stopBeforeAdmission(`Live invocation stopped because the Pi transcript could not be inspected: ${error instanceof Error ? error.message : String(error)}`);
+        return false;
       }
     }
 
-    const fileAttachments = pendingFileAttachments;
-    if (fileAttachments.some((attachment) => attachment.journeyId !== selectedJourney) || fileAttachments.length > fileAttachmentMaxFiles) {
+    if (fileAttachments.some((attachment) => attachment.journeyId !== turnJourney) || fileAttachments.length > fileAttachmentMaxFiles) {
       setFileAttachmentError("Pending files no longer match the selected Journey or file-count limit.");
       holdQueuedTurn("Not sent: the pending files no longer match this conversation.");
-      return;
+      return false;
     }
     const userMessage: ConversationMessage = {
       ...createUserConversationMessage(content),
@@ -5046,14 +5201,14 @@ export function App({ model }: AppProps) {
     };
     const nextMessages = [...baseConversation.messages, userMessage];
     // CV-015.DS-005.US-2 (D8): in a persona's conversation, where its threads went since its last turn there.
-    const sentConversationId = selectedConversationEntry?.kind === "desktop_conversation" ? selectedConversationEntry.conversationId : null;
-    const sendingPersonaId = personaOfSubject(selectedJourney);
+    const sentConversationId = turnConversationEntry?.kind === "desktop_conversation" ? turnConversationEntry.conversationId : null;
+    const sendingPersonaId = personaOfSubject(turnJourney);
     const passages = sendingPersonaId ? pendingPersonaPassages(personaCarriesRef.current, sendingPersonaId, sentConversationId) : [];
     const packet = {
       ...createMissionExtractionPacket({
         conversation: nextMessages,
         currentState,
-        journeyId: selectedJourney,
+        journeyId: turnJourney,
         liveConversation: baseConversation.liveIdentity,
         fileAttachments: toAgentFileReferences(fileAttachments),
       }),
@@ -5068,10 +5223,10 @@ export function App({ model }: AppProps) {
     };
     const run = startAgentRun({ content, mode });
     // CR290: sending a turn shows where it will be followed. The saved choice of view is left as it is.
-    if (mode === "live" && !queued) setSidebarView("activity");
-    const correlation: TurnCorrelation | undefined = mode === "live" && run.id && journeyThreadState.kind === "ready"
+    if (mode === "live" && !queued && !pocket) setSidebarView("activity");
+    const correlation: TurnCorrelation | undefined = mode === "live" && run.id && turnThreadState.kind === "ready"
       ? createDedicatedTurnAuthority(
-          journeyThreadState.thread,
+          turnThreadState.thread,
           run.id,
           `turn-${run.id}`,
           userMessage.id,
@@ -5083,22 +5238,19 @@ export function App({ model }: AppProps) {
       : replaceJourneyConversationMessages(baseConversation, [...nextMessages, assistantMessage]);
     let runAuthority: ReturnType<typeof createRunAuthority> | undefined;
     try {
-      runAuthority = correlation && journeyThreadState.kind === "ready"
-        ? createRunAuthority(correlation, baseConversation.liveIdentity, journeyThreadState.activeGeneration)
+      runAuthority = correlation && turnThreadState.kind === "ready"
+        ? createRunAuthority(correlation, baseConversation.liveIdentity, turnThreadState.activeGeneration)
         : undefined;
     } catch (error) {
-      const message = `Live invocation stopped because run authority could not be built: ${error instanceof Error ? error.message : String(error)}`;
-      setUnsentDraftNotices((current) => recordUnsentDraft(current, selectedJourney, message));
-      dispatchJourneyRuntime({ type: "append_warning", workspace: selectedWorkspace, message });
-      holdQueuedTurn(message);
-      return;
+      stopBeforeAdmission(`Live invocation stopped because run authority could not be built: ${error instanceof Error ? error.message : String(error)}`);
+      return false;
     }
     const settlementAuthority = runAuthority
       ? createJourneySettlementAuthority(runAuthority)
       : undefined;
     const runtimeIdentity: JourneyRunIdentity = runAuthority
       ? { kind: "live", authority: runAuthority }
-      : { kind: "mock", journeyId: selectedJourney, runId: run.id ?? `mock-${assistantMessage.id}` };
+      : { kind: "mock", journeyId: turnJourney, runId: run.id ?? `mock-${assistantMessage.id}` };
     const invocationAuthority = runAuthority
       ? piInvocationAuthorityFromRunAuthority(runAuthority)
       : undefined;
@@ -5158,19 +5310,21 @@ export function App({ model }: AppProps) {
     }
     if (mode === "mock") {
       setJourneyComposerDraft(baseConversation.journeyId, "", true);
-    } else if (!queued && selectedJourneyRef.current === ownerJourneyId) {
+    } else if (!queued && !pocket && selectedJourneyRef.current === ownerJourneyId) {
       // CR259: a queue leaves from beside the Composer, so what is being typed there stays.
       setVisibleComposerDraft("");
     }
-    setPendingFileAttachments([]);
-    setFileAttachmentMaxFiles(MAX_FILE_ATTACHMENTS);
-    setFileAttachmentError(undefined);
+    if (!pocket) {
+      setPendingFileAttachments([]);
+      setFileAttachmentMaxFiles(MAX_FILE_ATTACHMENTS);
+      setFileAttachmentError(undefined);
+    }
 
     const conversationBeforeRun = baseConversation;
     const ownerDraftKey = conversationDraftKey(
       ownerJourneyId,
-      selectedConversationEntry?.kind === "desktop_conversation"
-        ? selectedConversationEntry.conversationId
+      turnConversationEntry?.kind === "desktop_conversation"
+        ? turnConversationEntry.conversationId
         : undefined,
     );
     const persistOwnerComposerDraft = (text: string, flush = false) => {
@@ -5183,7 +5337,8 @@ export function App({ model }: AppProps) {
     };
     // CR259: what did not reach the agent goes back where it came from; a queue is held again.
     const returnUnsentContent = (reason: string, composerText = content, flush = false) => {
-      if (queued) holdQueuedTurn(`Not sent: ${reason}`);
+      if (pocket) void refuseQuietly(pocket.messageId, `Not sent: ${reason}`);
+      else if (queued) holdQueuedTurn(`Not sent: ${reason}`);
       else persistOwnerComposerDraft(composerText, flush);
     };
     // CR183: the owner's draft as the person last left it, on screen or stored.
@@ -5247,9 +5402,9 @@ export function App({ model }: AppProps) {
           // row in the Activity view for a day. The conversation is the one this send was made in, which
           // this closure still holds, and only when it is the one the run belongs to.
           if (runAuthority
-            && selectedConversationEntry?.kind === "desktop_conversation"
-            && selectedConversationEntry.threadId === runAuthority.threadId) {
-            const conversation = { threadId: runAuthority.threadId, title: selectedConversationEntry.title };
+            && turnConversationEntry?.kind === "desktop_conversation"
+            && turnConversationEntry.threadId === runAuthority.threadId) {
+            const conversation = { threadId: runAuthority.threadId, title: turnConversationEntry.title };
             setWorkedConversations((current) => recordWorkedConversation(current, { journeyId: ownerJourneyId, ...conversation }, admittedAt));
           }
         }
@@ -5268,7 +5423,7 @@ export function App({ model }: AppProps) {
             // alone: it already shows only what the person typed since sending.
             if (queued) {
               updateCompactionQueues((current) => removeQueue(current, queued.key));
-            } else {
+            } else if (!pocket) {
               updateComposerDrafts((current) => updateComposerDraft(
                 current,
                 ownerDraftKey,
@@ -5523,13 +5678,13 @@ export function App({ model }: AppProps) {
                 cleanupExactFinalizingLease: releaseDurablePiInvocationLease,
                 onRollbackConfirmed: () => {
                   returnUnsentContent(resolveUnsentReason(preAgentProviderWarnings, preAgentFailureMessage));
-                  if (selectedJourneyRef.current === ownerJourneyId) {
+                  if (!pocket && selectedJourneyRef.current === ownerJourneyId) {
                     setPendingFileAttachments(fileAttachments);
                   }
                   dispatchJourneyRuntime({ type: "cleanup", identity: runtimeIdentity });
                   const message = `Message returned to the composer: ${resolveUnsentReason(preAgentProviderWarnings, preAgentFailureMessage)}`;
                   // CR259: a held queue says why beside its messages, so only the Composer's need this.
-                  if (!queued) setUnsentDraftNotices((current) => recordUnsentDraft(current, ownerJourneyId, message));
+                  if (!queued && !pocket) setUnsentDraftNotices((current) => recordUnsentDraft(current, ownerJourneyId, message));
                   dispatchJourneyRuntime({
                     type: "append_warning", workspace: identityWorkspace(runtimeIdentity), message,
                   });
@@ -5538,11 +5693,11 @@ export function App({ model }: AppProps) {
             }
           } catch (error) {
             returnUnsentContent(resolveUnsentReason(preAgentProviderWarnings, error instanceof Error ? error.message : String(error)));
-            if (selectedJourneyRef.current === ownerJourneyId) {
+            if (!pocket && selectedJourneyRef.current === ownerJourneyId) {
               setPendingFileAttachments(fileAttachments);
             }
             const rollbackMessage = `Message returned to the composer after rollback failed: ${resolveUnsentReason(preAgentProviderWarnings, error instanceof Error ? error.message : String(error))}`;
-            if (!queued) setUnsentDraftNotices((current) => recordUnsentDraft(current, ownerJourneyId, rollbackMessage));
+            if (!queued && !pocket) setUnsentDraftNotices((current) => recordUnsentDraft(current, ownerJourneyId, rollbackMessage));
             dispatchJourneyRuntime({
               type: "append_warning", workspace: identityWorkspace(runtimeIdentity), identity: runtimeIdentity,
               message: rollbackMessage,
@@ -5610,7 +5765,7 @@ export function App({ model }: AppProps) {
           if (selectedJourneyRef.current === ownerJourneyId && fileAttachments.length) {
             setPendingFileAttachments((current) => current.length ? current : fileAttachments);
           }
-          if (!queued) setUnsentDraftNotices((current) => recordUnsentDraft(current, ownerJourneyId, "Message returned to the composer: the turn was cancelled before any answer."));
+          if (!queued && !pocket) setUnsentDraftNotices((current) => recordUnsentDraft(current, ownerJourneyId, "Message returned to the composer: the turn was cancelled before any answer."));
         }
         dispatchJourneyRuntime({ type: "conversation_snapshot", identity: runtimeIdentity, conversation: runConversation });
         if (selectedJourneyRef.current === ownerJourneyId
@@ -5665,7 +5820,7 @@ export function App({ model }: AppProps) {
               failedRunAuthority.piSessionId,
               failedRunAuthority.piSessionFile,
               false,
-              loadedHistoryScopeRef.current,
+              turnHistoryScope,
             ),
           );
           if (refusal
@@ -5777,6 +5932,7 @@ export function App({ model }: AppProps) {
     }
     if (runStartReservationRef.current === runtimeIdentity) runStartReservationRef.current = undefined;
     setRunStartReservation((current) => current === runtimeIdentity ? undefined : current);
+    return true;
   }
 
   // CV-015.DS-002.US-1: the desk of the persona whose place is open, read again after a setup.
@@ -11526,7 +11682,7 @@ export function App({ model }: AppProps) {
               </button>
             </header>
 
-            <SettingsTabList selected={settingsTab} onSelect={setSettingsTab} />
+            <SettingsTabList selected={settingsTab} onSelect={setSettingsTab} tabs={settingsTabsFor({ pocket: developmentChannel })} />
 
             {settingsTab === "models" ? (
               <div
@@ -11897,6 +12053,17 @@ export function App({ model }: AppProps) {
                 aria-labelledby="settings-tab-chambers"
               >
                 <ChambersSettings value={chambers} onChange={setChambers} />
+              </div>
+            ) : null}
+
+            {settingsTab === "pocket" ? (
+              <div
+                className="settings-tab-panel"
+                id="settings-panel-pocket"
+                role="tabpanel"
+                aria-labelledby="settings-tab-pocket"
+              >
+                <PocketSettings />
               </div>
             ) : null}
 

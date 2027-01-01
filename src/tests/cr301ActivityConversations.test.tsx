@@ -274,7 +274,9 @@ describe("how the app is wired to them", () => {
 
   it("records the conversation a turn is sent in, when it is not the Journey's own", () => {
     expect(appSource).toContain("setWorkedConversations((current) => recordWorkedConversation(current, { journeyId: ownerJourneyId, ...conversation }, admittedAt));");
-    expect(appSource).toMatch(/recordAdmittedJourneyActivity\(ownerJourneyId, admittedAt\);[\s\S]{0,400}if \(runAuthority\s+&& selectedConversationEntry\?\.kind === "desktop_conversation"\s+&& selectedConversationEntry\.threadId === runAuthority\.threadId\) \{/);
+    expect(appSource).toMatch(/recordAdmittedJourneyActivity\(ownerJourneyId, admittedAt\);[\s\S]{0,400}if \(runAuthority\s+&& turnConversationEntry\?\.kind === "desktop_conversation"\s+&& turnConversationEntry\.threadId === runAuthority\.threadId\) \{/);
+    // CV-021.DS-005: the turn's conversation is the selected one, unless the phone sent it.
+    expect(appSource).toContain("const turnConversationEntry = pocket ? undefined : selectedConversationEntry;");
   });
 
   it("keeps the record across a relaunch and gives the view the time it reads the day from", () => {

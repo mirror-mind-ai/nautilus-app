@@ -42,6 +42,11 @@ mod pi_process_registry;
 mod pi_rpc;
 mod run_loop_guard;
 mod pi_toolchain;
+mod pocket_access;
+mod pocket_control;
+mod pocket_conversation;
+mod pocket_inbox;
+mod pocket_door;
 mod pi_turn_verification;
 mod manual_skill;
 mod main_window_birth;
@@ -4108,6 +4113,18 @@ fn turn_journal_path(app: &AppHandle, journey_id: &str) -> Result<PathBuf, Strin
         .join(format!("{}.json", safe_journey_id)))
 }
 
+/// CV-021.DS-005: the phase of a run in a subject's turn journal, read under the journal's own lock;
+/// `None` when the journal does not hold it (never admitted, or pruned once settled).
+pub(crate) fn turn_phase_of(app: &AppHandle, journey_id: &str, run_id: &str) -> Result<Option<TurnPhase>, String> {
+    let persistence = app.state::<JourneyProjectionPersistenceState>();
+    let stripe = persistence.stripe(journey_id, 0);
+    let _guard = persistence.stripes[stripe]
+        .lock()
+        .map_err(|_| "turn_journal_unavailable".to_string())?;
+    let journal = read_turn_journal(&turn_journal_path(app, journey_id)?)?;
+    Ok(journal.records.iter().find(|record| record.authority.run_id == run_id).map(|record| record.phase))
+}
+
 fn with_turn_journal_lock<T>(
     app: &AppHandle,
     authority: &TurnJournalAuthority,
@@ -4737,6 +4754,16 @@ async fn compact_pi_session(
     outcome
 }
 
+/// CV-021.DS-005: the inbox and the id of the phone's message a turn takes, checked before anything is
+/// reserved; `None` for a turn sent in the window.
+fn pocket_message_to_take(app: &AppHandle, message_id: Option<String>) -> Result<Option<(PathBuf, String)>, String> {
+    let Some(message_id) = message_id else { return Ok(None) };
+    if !crate::pocket_inbox::valid_message_id(&message_id) {
+        return Err("This is not the id of a message of the phone.".to_string());
+    }
+    Ok(Some((crate::pocket_inbox::inbox_path(app)?, message_id)))
+}
+
 fn pi_invocation_start_error_message(error: &PiInvocationStartError) -> String {
     match error {
         PiInvocationStartError::Admission(reason) => format!("Pi invocation admission failed: {}", reason),
@@ -4754,9 +4781,12 @@ fn start_pi_invocation(
     run_authority: RunAuthority,
     // CV-015.DS-007: the persona the person chose for this turn; absent when Mirror chooses.
     named_persona: Option<String>,
+    // CV-021.DS-005: the phone's message this turn runs, taken exactly once inside the admission.
+    pocket_message_id: Option<String>,
 ) -> Result<(), String> {
     let _serialized = crate::native_command_serialization::acquire();
     let named_persona = chosen_persona(named_persona)?;
+    let pocket_message = pocket_message_to_take(&app, pocket_message_id)?;
     // CR194: the turn's start, step by step, from the moment this command holds the lock.
     let start_timer = crate::turn_start_timing::TurnStartTimer::start();
     let compaction_in_flight = compaction_state.in_flight.clone();
@@ -4790,9 +4820,19 @@ fn start_pi_invocation(
             }
             materialize_completed_journal_delivery_debt(&app, &run_authority.journey_id)
                 .map_err(PiInvocationStartError::Admission)?;
-            admit_turn_journal(&app, &run_authority)
-                .map_err(describe_turn_journal_admission_failure)
-                .map_err(PiInvocationStartError::Admission)?;
+            let admit = || admit_turn_journal(&app, &run_authority).map_err(describe_turn_journal_admission_failure);
+            match &pocket_message {
+                Some((inbox, message_id)) => crate::pocket_inbox::take_message(
+                    inbox,
+                    message_id,
+                    &run_authority.journey_id,
+                    &run_authority.run_id,
+                    crate::pocket_door::now_ms(),
+                    admit,
+                ),
+                None => admit(),
+            }
+            .map_err(PiInvocationStartError::Admission)?;
             start_timer.mark("admission");
             let start_timer = start_timer.clone();
             let target = target.clone();
@@ -6010,24 +6050,7 @@ fn inspect_pi_transcript_from_reader<R: BufRead + std::io::Seek>(
     window_bound: u64,
 ) -> Result<DedicatedPiTranscriptInspection, String> {
     let mut line = Vec::new();
-    let mut entries = Vec::new();
-    let mut offsets = Vec::new();
-    let mut entry_ids = std::collections::HashSet::new();
-    let mut end = 0_u64;
-    while let Some((read, value)) = read_pi_session_value(&mut reader, &mut line)? {
-        let start = end;
-        end += read as u64;
-        if value.get("type").and_then(Value::as_str) == Some("session") { continue; }
-        let Some(id) = value.get("id").and_then(Value::as_str) else { continue };
-        if entries.len() >= 1_000_000 {
-            return Err("Dedicated Pi session exceeds its entry bound.".to_string());
-        }
-        if !entry_ids.insert(id.to_string()) {
-            return Err("Dedicated Pi session contains duplicate entry identity.".to_string());
-        }
-        entries.push(light_pi_branch_entry(&value, id));
-        offsets.push(start);
-    }
+    let LightPiEntries { entries, offsets, end } = read_light_pi_entries(&mut reader)?;
     let indices = active_pi_branch_indices(&entries)?;
     let mut entries = entries.into_iter().map(Some).collect::<Vec<_>>();
     let mut branch = indices.iter()
@@ -6060,6 +6083,54 @@ fn inspect_pi_transcript_from_reader<R: BufRead + std::io::Seek>(
         }
     }
     inspect_pi_branch(branch, scope)
+}
+
+/// The first pass: every entry light, where each one starts in the file, and where the file ended.
+struct LightPiEntries {
+    entries: Vec<PiBranchEntry>,
+    offsets: Vec<u64>,
+    end: u64,
+}
+
+fn read_light_pi_entries(reader: &mut impl BufRead) -> Result<LightPiEntries, String> {
+    let mut line = Vec::new();
+    let mut entries = Vec::new();
+    let mut offsets = Vec::new();
+    let mut entry_ids = std::collections::HashSet::new();
+    let mut end = 0_u64;
+    while let Some((read, value)) = read_pi_session_value(reader, &mut line)? {
+        let start = end;
+        end += read as u64;
+        if value.get("type").and_then(Value::as_str) == Some("session") { continue; }
+        let Some(id) = value.get("id").and_then(Value::as_str) else { continue };
+        if entries.len() >= 1_000_000 {
+            return Err("Dedicated Pi session exceeds its entry bound.".to_string());
+        }
+        if !entry_ids.insert(id.to_string()) {
+            return Err("Dedicated Pi session contains duplicate entry identity.".to_string());
+        }
+        entries.push(light_pi_branch_entry(&value, id));
+        offsets.push(start);
+    }
+    Ok(LightPiEntries { entries, offsets, end })
+}
+
+/// CV-021.DS-004: the whole active branch, light, for the Mirror Pocket. It needs the text of the
+/// requests and answers only, never the native content the window draws tool calls from.
+fn read_light_active_pi_branch(path: &Path) -> Result<Vec<PiBranchEntry>, String> {
+    let metadata = fs::symlink_metadata(path)
+        .map_err(|_| "Dedicated Pi session JSONL is unavailable.".to_string())?;
+    if metadata.file_type().is_symlink() || !metadata.is_file() {
+        return Err("Dedicated Pi session JSONL is unavailable.".to_string());
+    }
+    let file = fs::File::open(path).map_err(|_| "Dedicated Pi session JSONL is unavailable.".to_string())?;
+    let entries = read_light_pi_entries(&mut BufReader::new(file))?.entries;
+    let indices = active_pi_branch_indices(&entries)?;
+    let mut entries = entries.into_iter().map(Some).collect::<Vec<_>>();
+    Ok(indices
+        .into_iter()
+        .map(|index| entries[index].take().expect("an ancestry visits each entry once"))
+        .collect())
 }
 
 /// One line of a session, split as `str::lines` splits it, with how many bytes it took; `None` at
@@ -6401,7 +6472,17 @@ fn doorman_prompt(prompt: &str) -> String {
     if !typed.is_empty() {
         return typed;
     }
-    let names = prompt
+    let names = selected_file_names(prompt);
+    if names.is_empty() {
+        String::new()
+    } else {
+        format!("Files sent without a message: {}", names.join(", "))
+    }
+}
+
+/// The names of the files a prompt's selection block sent (their names, never their folders).
+fn selected_file_names(prompt: &str) -> Vec<String> {
+    prompt
         .split_once(FILE_REFERENCES_MARKER)
         .and_then(|(_, block)| block.split_once("```json").map(|(_, rest)| rest))
         .and_then(|rest| rest.split_once("```").map(|(json, _)| json))
@@ -6412,12 +6493,7 @@ fn doorman_prompt(prompt: &str) -> String {
         .map(str::trim)
         .filter(|name| !name.is_empty())
         .map(str::to_string)
-        .collect::<Vec<_>>();
-    if names.is_empty() {
-        String::new()
-    } else {
-        format!("Files sent without a message: {}", names.join(", "))
-    }
+        .collect()
 }
 
 fn project_dedicated_user_text_and_envelope(value: &str) -> (String, String) {
@@ -11931,6 +12007,8 @@ fn main() {
             }
             // CV-010.DS-005 slice 4a: learn from idle Conversations while no turn runs.
             mirror_learning::start(app.handle().clone(), pi_turns_idle);
+            // CV-021.DS-003: the Mirror Pocket's switch, off at every launch.
+            app.manage(pocket_control::for_app(app.handle()));
             Ok(())
         })
         .manage(PiProcessState::default())
@@ -11943,6 +12021,15 @@ fn main() {
         .manage(mirror_learning::MirrorLearningState::default())
         .manage(WindowGeometryState::default())
         .invoke_handler(tauri::generate_handler![
+            pocket_control::pocket_status,
+            pocket_control::pocket_set_open,
+            pocket_control::pocket_issue_code,
+            pocket_control::pocket_save_settings,
+            pocket_control::pocket_revoke_device,
+            pocket_control::pocket_set_device_permission,
+            pocket_control::pocket_requests,
+            pocket_inbox::pocket_pending_messages,
+            pocket_inbox::pocket_refuse_message,
             mirror_context::load_persona_names,
             persona_admin::list_personas,
             persona_admin::create_persona,
@@ -19087,6 +19174,19 @@ mod cv015_ds007_turn_request_tests {
         let start = body_of(&lines, "fn start_pi_invocation(");
         assert!(start.contains("named_persona: Option<String>,"), "{start}");
         assert!(start.contains("let named_persona = chosen_persona(named_persona)?;"), "{start}");
+    }
+
+    #[test]
+    fn a_phones_message_is_taken_inside_the_turns_admission() {
+        let lines = production_lines();
+        let start = body_of(&lines, "fn start_pi_invocation(");
+        assert!(start.contains("pocket_message_id: Option<String>,"), "{start}");
+        let (before_reservation, reservation) = start.split_once("reserve_then_start(").expect("the reservation");
+        assert!(before_reservation.contains("let pocket_message = pocket_message_to_take(&app, pocket_message_id)?;"), "checked before anything is reserved");
+        let admission = reservation.split_once("start_timer.mark(\"admission\")").expect("the admission").0;
+        assert!(admission.contains("compaction_blocks_turn("), "the compaction is checked first");
+        assert!(admission.contains("crate::pocket_inbox::take_message("), "{admission}");
+        assert!(admission.contains("None => admit(),"), "a turn of the window is admitted as before");
     }
 
     #[test]

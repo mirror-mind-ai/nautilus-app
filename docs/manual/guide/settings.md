@@ -33,6 +33,21 @@ covers:
   - src/app/SendIntentList.tsx
   - src/domain/sendIntentChoice.ts
   - src/app/ComposerRuntimeFooter.tsx
+  - src/app/PocketSettings.tsx
+  - src/domain/pocketDoor.ts
+  - src-tauri/src/pocket_control.rs
+  - src-tauri/src/pocket_access.rs
+  - src-tauri/src/pocket_door.rs
+  - src-tauri/src/pocket_conversation.rs
+  - src/pocket/ConversationScreen.tsx
+  - src/pocket/conversation.ts
+  - src/pocket/sending.ts
+  - src-tauri/src/pocket_inbox.rs
+  - src/domain/pocketTurns.ts
+  - src/pocket/PairingScreen.tsx
+  - src/pocket/pairing.ts
+  - src/pocket/pocketToken.ts
+  - src/pocket/pocketSession.ts
 ---
 
 <!-- Claims that rest on a document alone: that the temporary recording file is deleted after each attempt
@@ -134,6 +149,51 @@ its desk keeps one of its projects in progress; **Memory**, which says it is com
 
 Turn it on or off in Settings, on the **Chambers** tab. It starts off: with it off, every Journey and every persona shows its
 conversation alone.
+
+## Can I read my Mirror from my phone?
+
+Not in a released version yet. The **Mirror Pocket** is a preview that appears only in development builds of the app, on a
+**Pocket** tab in Settings. It lets a phone list the bound Mirror's Journeys and personas, see which one has a turn running and
+read their Conversations, and lets a phone you allowed to write send a message, through a private network you set up yourself: the app runs no
+network command and listens on this computer only.
+
+The Door to the phone is off at every launch. **Allow access from the phone** turns it on and off; while it is off, nothing
+listens. Under **Name in your private network**, paste the address your private network printed when you shared the computer's
+Door with it: the Door answers only under that name and the computer's own address. **Turn off by itself** closes the Door after
+15 minutes, 1 hour or 4 hours; it is off by default and applies the next time you turn the Door on.
+
+To pair a phone, turn the Door on and choose **Get a code**. The code has eight characters, works once and expires after five
+minutes. The phone trades it for a key of its own, which the app keeps only as a fingerprint, in its own data folder and apart
+for each Mirror, never in the Mirror home, so a phone paired with one Mirror cannot read another. After five wrong attempts the
+Door refuses new ones for fifteen minutes. **Paired devices** lists this Mirror's phones with their last use. A phone starts
+reading only; **Allow writing…** asks before letting it send messages to the agent, and **Make read-only** takes that
+back. **Revoke** removes a phone at once, and a pairing ends by itself after 30 days. **Requests** lists
+the last requests the Door answered, with time, phone, request and answer, never what they carried; the list is cleared when the
+app closes.
+
+On the phone, open the Door's address in the browser. A phone not yet paired shows **Pair this phone**: type the code, keep or
+change the name the computer will list it by, and choose **Pair**. The phone keeps its key in the browser, for that address only,
+and sends it with every request, never in the address; the next visit opens straight on the list. If the phone is revoked, its
+pairing expires or the app is bound to another Mirror, the phone forgets its key and asks for a new code, saying why. A browser
+that refuses to keep anything, such as a private tab, keeps the key for that visit only.
+
+Tap a Journey or a persona to read its Conversation. It opens at the end, with the latest messages, and **Load earlier
+messages** at the top brings the page before, keeping your place. The phone shows what you sent and the answer that ended each
+turn, cleaned as the window shows it, with the persona that signed it under a Journey; the notes the agent left on the way, its
+tool calls and its thinking stay on the computer. A short line marks the files a message sent (their number, not their names),
+the place where a chapter of the Conversation closed and a turn that did not finish. While a turn runs, the phone says so;
+coming back to the page reads the end again. Only the Journey's own Conversation is shown, not the other conversations listed
+under it on the computer.
+
+A phone allowed to write has a message field under the Conversation. **Send** gives the message to the computer, which keeps
+it before anything else, so it is not lost if the window is hidden, asleep or closed: it runs when the window can run it, once,
+however many times you press Send without an answer. The phone says **Sent. The computer has it.**, then **Waiting for the
+computer's window.** if the window has not started it after twenty seconds, then that a turn is running, and shows the answer
+when the turn ends. The turn runs in the window as any other, on the conversation's own model, and appears there without
+changing what the window shows; the phone sends no files, chooses no intent and calls no persona. While a turn runs in the
+Journey or persona, or another message waits for it, the phone is told so and keeps what you typed; it keeps it too, with the
+reason, when the computer cannot run the message. A message waiting on the computer is kept in the app's data folder until the
+window takes it, and its text is dropped from there once it is taken or refused.
 
 ## Can I choose the model's intent each time I send, instead of below the composer?
 

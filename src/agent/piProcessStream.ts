@@ -723,14 +723,15 @@ const defaultLivePiAgentStreamDependencies: LivePiAgentStreamDependencies = {
 };
 
 /** CV-015.DS-007: the persona the person chose to answer this turn, when they chose one. */
-export type TurnPersonaChoice = { namedPersona?: string };
+/** What a turn names when it starts: the persona chosen, and the phone's message it runs (CV-021.DS-005). */
+export type TurnStartChoice = { namedPersona?: string; pocketMessageId?: string };
 
 export async function* livePiAgentStream(
   packet: PiTaskPacket,
   providerConfig: AgentProviderConfig = defaultPiProviderConfig,
   runAuthority: RunAuthority,
   dependencies: LivePiAgentStreamDependencies = defaultLivePiAgentStreamDependencies,
-  choice: TurnPersonaChoice = {},
+  choice: TurnStartChoice = {},
 ): AsyncGenerator<AgentStreamEvent> {
   const configErrors = validateProviderConfig(providerConfig);
   if (configErrors.length > 0) {
@@ -771,6 +772,8 @@ export async function* livePiAgentStream(
       runAuthority,
       // A turn where nothing was chosen sends what it always sent (TS-3).
       ...(choice.namedPersona ? { namedPersona: choice.namedPersona } : {}),
+      // CV-021.DS-005: the native admission takes the phone's message exactly once.
+      ...(choice.pocketMessageId ? { pocketMessageId: choice.pocketMessageId } : {}),
     });
   } catch (error) {
     route.abortBeforeInvocation();

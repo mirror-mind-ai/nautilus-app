@@ -321,7 +321,8 @@ describe("CR151: a finished turn announces itself", () => {
       // CR175 then regrouped them by intent: seven became six, `voice` kept.
       // CV-012.DS-001 added Extensions: six became seven, `voice` kept.
       // CR291 added Advanced: seven became eight, `voice` kept.
-      expect(tabSource.match(/\{ id: "/g) ?? []).toHaveLength(8);
+      // CV-021.DS-003 added Pocket, shown on the Development channel only: eight became nine, `voice` kept.
+      expect(tabSource.match(/\{ id: "/g) ?? []).toHaveLength(9);
     });
 
     it("offers the three tones as one radiogroup with the chosen one marked", () => {

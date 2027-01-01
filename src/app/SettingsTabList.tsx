@@ -20,14 +20,26 @@ export const settingsTabs = [
   { id: "diagnostics", label: "Diagnostics" },
 ] as const;
 
-export type SettingsTab = (typeof settingsTabs)[number]["id"];
+// CV-021.DS-003: the Mirror Pocket's Door, shown only where the build has one (the Development
+// channel, for now), after Chambers.
+const pocketSettingsTab = { id: "pocket", label: "Pocket" } as const;
+
+export type SettingsTab = (typeof settingsTabs)[number]["id"] | typeof pocketSettingsTab.id;
+type SettingsTabEntry = { readonly id: SettingsTab; readonly label: string };
+
+export function settingsTabsFor({ pocket }: { pocket: boolean }): ReadonlyArray<SettingsTabEntry> {
+  if (!pocket) return settingsTabs;
+  const after = settingsTabs.findIndex((tab) => tab.id === "chambers") + 1;
+  return [...settingsTabs.slice(0, after), pocketSettingsTab, ...settingsTabs.slice(after)];
+}
 
 type SettingsTabListProps = {
   selected: SettingsTab;
   onSelect: (tab: SettingsTab) => void;
+  tabs?: ReadonlyArray<SettingsTabEntry>;
 };
 
-export function nextSettingsTab(current: SettingsTab, key: string): SettingsTab {
+export function nextSettingsTab(current: SettingsTab, key: string, settingsTabs: ReadonlyArray<SettingsTabEntry> = settingsTabsFor({ pocket: false })): SettingsTab {
   const index = settingsTabs.findIndex((tab) => tab.id === current);
   if (key === "Home") return settingsTabs[0].id;
   if (key === "End") return settingsTabs[settingsTabs.length - 1].id;
@@ -36,9 +48,9 @@ export function nextSettingsTab(current: SettingsTab, key: string): SettingsTab 
   return current;
 }
 
-export function SettingsTabList({ selected, onSelect }: SettingsTabListProps) {
+export function SettingsTabList({ selected, onSelect, tabs = settingsTabs }: SettingsTabListProps) {
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const next = nextSettingsTab(selected, event.key);
+    const next = nextSettingsTab(selected, event.key, tabs);
     if (next === selected) return;
     event.preventDefault();
     const tabList = event.currentTarget;
@@ -50,7 +62,7 @@ export function SettingsTabList({ selected, onSelect }: SettingsTabListProps) {
 
   return (
     <div className="settings-tab-list" role="tablist" aria-label="Settings sections" onKeyDown={handleKeyDown}>
-      {settingsTabs.map((tab) => (
+      {tabs.map((tab) => (
         <button
           className={selected === tab.id ? "selected" : ""}
           id={`settings-tab-${tab.id}`}

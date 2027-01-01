@@ -64,7 +64,8 @@ describe("persistent agent profile application boundary", () => {
     // CV-015.DS-007.US-1: and the persona the turn names, when the person chose one.
     // CR433: the send runs on the turn's profile, which is this one unless an intent was chosen when sending.
     expect(appSource).toContain("livePiAgentStream(packet, turnProviderConfig, runAuthority, undefined, turnChoice)");
-    expect(appSource).toContain("const turnProviderConfig = turnIntent ? projectAgentProfile(providerConfig, turnAgentProfile) : effectiveProviderConfig;");
+    // CV-021.DS-005: a turn of the phone is projected on its own conversation's profile too.
+    expect(appSource).toContain("const turnProviderConfig = turnIntent || pocket ? projectAgentProfile(providerConfig, turnAgentProfile) : effectiveProviderConfig;");
   });
 
   it("opens agent selection from the model link beside Send instead of global Settings", () => {

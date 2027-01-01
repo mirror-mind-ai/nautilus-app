@@ -18,6 +18,8 @@ const PANELS = {
   voice: ['aria-label="Turn completion sound"', "<VoiceSettingsPanel"],
   // CR393: the chambers the app has grown, in the place of CV-012.DS-001's Extensions.
   chambers: ["<ChambersSettings"],
+  // CV-021.DS-003: the Mirror Pocket's Door, a tab shown only on the Development channel.
+  pocket: ["<PocketSettings"],
   updates: ["<SelfUpdatePanel"],
   // CR291: the options a person turns on only if they want them, apart from what they see every day.
   advanced: ['aria-label="Advanced"', "Prompt cache notices"],
@@ -76,7 +78,8 @@ describe("CR175: Settings tabs by intent", () => {
         expect(settingsWindow.split(marker).length - 1, `${marker} once`).toBe(1);
       }
     }
-    expect(settingsWindow.match(/id="settings-panel-/g)).toHaveLength(8);
+    // CV-021.DS-003 added Pocket, whose tab only the Development channel shows.
+    expect(settingsWindow.match(/id="settings-panel-/g)).toHaveLength(9);
   });
 
   it("puts the person's avatar before the app's appearance in You", () => {

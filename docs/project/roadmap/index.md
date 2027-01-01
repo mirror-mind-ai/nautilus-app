@@ -38,6 +38,7 @@ The transfer record is [Nautilus Harness to Mirror Desktop Transfer](../history/
 | [CV-018](cv-018-nautilus-on-apple-silicon/index.md) | Nautilus on Apple Silicon | A person with an Apple chip Mac downloads the build made for it from the site and updates it from the app with the archive of the same architecture, while Intel and Windows are served as before | ✅ Done |
 | [CV-019](cv-019-the-nautilus-manual/index.md) | The Nautilus Manual | One manual, read two ways: on GitHub by a person, and, in its essential part shipped with the app, by the agent inside it, which answers questions about the product and its technical side without access to the repository | ✅ Done, 2026-12-20 |
 | [CV-020](cv-020-the-persons-mcp-servers-in-a-turn/index.md) | The Person's MCP Servers in a Turn | The MCP servers a person wrote in their own Pi configuration give their tools to a mediated turn, a failing server never takes the turn down, and nothing in a Journey's folder can add one | ✅ Done |
+| [CV-021](cv-021-mirror-pocket/index.md) | Mirror Pocket | A person reaches the Mirror on their own computer from a phone, reads a Conversation, sends a message, follows the turn and cancels it, with the Mirror and its files staying on that computer | ⬜ Captured |
 
 ## Delivery Arc — Operable Agent Cockpit
 

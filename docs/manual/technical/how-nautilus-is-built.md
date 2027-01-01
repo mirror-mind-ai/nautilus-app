@@ -4,6 +4,7 @@ covers:
   - src-tauri/Cargo.toml
   - src-tauri/tauri.conf.json
   - src-tauri/src/runtime_channel.rs
+  - src-tauri/src/pocket_door.rs
   - src-tauri/src/mirror_host.rs
   - src-tauri/src/pi_install.rs
   - src-tauri/src/openrouter_key.rs
@@ -70,7 +71,8 @@ The same source builds three apps, chosen when the Rust is compiled:
 
 - **user,** the default: *Nautilus for Mirror*, identifier `ai.mirrormind.nautilus`, the only one that checks for updates;
 - **development,** with the Cargo feature `development-channel`: *Nautilus for Mirror Dev*, identifier `ai.mirrormind.nautilus.dev`, its
-  own data folder, so work on the app never touches the installed one;
+  own data folder, so work on the app never touches the installed one; it alone has the Mirror Pocket's Door (`src-tauri/src/pocket_door.rs`),
+  a small HTTP server on `127.0.0.1:47615`, closed until Settings › Pocket opens it, which a phone reads through a private network;
 - **evaluation,** with `evaluation-channel`: *Nautilus for Mirror Eval*, which shares the user app's identifier and data, and for that
   reason refuses to open while the user app is running (a check made on macOS).
 

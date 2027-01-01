@@ -1,0 +1,250 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.4;
+}
+
+body {
+  margin: 0;
+}
+
+.pocket {
+  padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.pocket h1 {
+  font-size: 1.4rem;
+  margin: 0 0 16px;
+}
+
+.pocket-section h2 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+  margin: 24px 0 8px;
+}
+
+.pocket-subjects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pocket-subject {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 4px;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+  font-size: 1.05rem;
+}
+
+.pocket-running {
+  flex: none;
+  font-size: 0.8rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(46, 160, 67, 0.18);
+  color: rgb(26, 127, 55);
+}
+
+.pocket-empty,
+.pocket-status {
+  opacity: 0.8;
+}
+
+.pocket-status button {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 1rem;
+}
+
+.pocket-pairing h2 {
+  font-size: 1.1rem;
+  margin: 8px 0 12px;
+}
+
+.pocket-hint,
+.pocket-notice {
+  margin: 0 0 16px;
+}
+
+.pocket-hint {
+  opacity: 0.8;
+}
+
+.pocket-notice {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(210, 153, 34, 0.16);
+}
+
+.pocket-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+
+.pocket-field input {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 1.1rem;
+  border: 1px solid rgba(127, 127, 127, 0.45);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+}
+
+.pocket-field input[name="code"] {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pocket-error {
+  margin: 0 0 16px;
+  color: rgb(207, 34, 46);
+}
+
+.pocket-pairing button {
+  min-height: 48px;
+  width: 100%;
+  font-size: 1.05rem;
+}
+
+/* CV-021.DS-004: a subject opens from the list, and its Conversation reads from the end. */
+.pocket-subject {
+  padding: 0;
+}
+
+.pocket-subject-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pocket-conversation-header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  background: Canvas;
+}
+
+.pocket-conversation-header h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.pocket-back,
+.pocket-earlier {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 1rem;
+}
+
+.pocket-earlier {
+  display: block;
+  margin: 8px auto 16px;
+}
+
+.pocket-entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pocket-entry {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.pocket-entry p {
+  margin: 0;
+}
+
+.pocket-entry-user {
+  margin-left: 15%;
+  background: rgba(10, 132, 255, 0.14);
+}
+
+.pocket-entry-assistant {
+  margin-right: 5%;
+  background: rgba(127, 127, 127, 0.12);
+}
+
+.pocket-entry-text {
+  white-space: pre-wrap;
+}
+
+.pocket-entry-persona,
+.pocket-entry-note,
+.pocket-running-note,
+.pocket-chapter {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.pocket-entry-persona {
+  margin-bottom: 4px !important;
+}
+
+.pocket-chapter {
+  list-style: none;
+  text-align: center;
+  margin: 16px 0;
+}
+
+/* CV-021.DS-005: the composer and a message the computer has not started yet. */
+.pocket-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  position: sticky;
+  bottom: 0;
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+  background: Canvas;
+}
+
+.pocket-message {
+  font: inherit;
+  font-size: 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #c9c9c4;
+  resize: vertical;
+}
+
+.pocket-send {
+  align-self: flex-end;
+  min-width: 96px;
+  min-height: 44px;
+}
+
+.pocket-send-error {
+  margin: 0;
+  color: #a33;
+}
+
+.pocket-entry-pending {
+  opacity: 0.75;
+}

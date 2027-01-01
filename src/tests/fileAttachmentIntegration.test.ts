@@ -17,7 +17,9 @@ describe("Pi-style file attachment dedicated-turn integration", () => {
   });
 
   it("admits an attachment-only turn without admitting an empty turn or changing steering", () => {
-    expect(appSource).toContain("(!content && pendingFileAttachments.length === 0)");
+    // CV-021.DS-005: the composer's files, which a message of the phone never carries.
+    expect(appSource).toContain("const fileAttachments = pocket ? [] : pendingFileAttachments;");
+    expect(appSource).toContain("(!content && fileAttachments.length === 0)");
     expect(appSource).toContain(": (draftBlank && pendingFileAttachments.length === 0 && selectedQueue?.state !== \"held\") || selectedInvocationAdmissionBlocked");
     expect(appSource).toContain("disabled={draftBlank || providerErrors.length > 0 || agentSettingsState !== \"ready\"}");
     expect(appSource).toContain("fileAttachments: toAgentFileReferences(fileAttachments)");

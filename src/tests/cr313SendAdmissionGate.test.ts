@@ -41,7 +41,7 @@ describe("CR313: a send admits one Enter until it has reserved its run", () => {
     const wrapper = appSource.slice(start, wrapperEnd);
     expect(wrapper).toContain("const leaveGate = sendAdmissionGate.enter();");
     expect(wrapper).toContain("if (!leaveGate) return;");
-    expect(wrapper).toContain("finally { leaveGate(); }");
+    expect(wrapper).toMatch(/\} finally \{\n\s+leaveGate\(\);/);
     const body = appSource.slice(wrapperEnd, appSource.indexOf("setRunStartReservation(runtimeIdentity);", wrapperEnd) + 200);
     expect(body).toMatch(/setRunStartReservation\(runtimeIdentity\);\s*leaveGate\(\);/);
   });
