@@ -321,6 +321,11 @@ fn is_persona_image_id(value: &str) -> bool {
     sanitize_journey_id(value).is_ok()
 }
 
+/// CV-021.DS-008: whether a Journey's or a persona's picture can be kept under this id at all.
+pub(crate) fn is_picture_id(value: &str) -> bool {
+    sanitize_journey_id(value).is_ok()
+}
+
 fn persona_appearance_directory(home_state_dir: &Path) -> Result<PathBuf, String> {
     let directory = home_state_dir.join(PERSONA_APPEARANCE_DIRECTORY);
     if fs::symlink_metadata(&directory).is_ok_and(|metadata| metadata.file_type().is_symlink()) {
@@ -338,6 +343,11 @@ fn persona_image_path(home_state_dir: &Path, persona: &str) -> Result<PathBuf, S
 
 /// The data URL of a PNG Nautilus normalized, or nothing when the file is not one.
 fn stored_png(path: &Path) -> Option<String> {
+    stored_png_bytes(path).map(|bytes| data_url(&bytes))
+}
+
+/// A PNG Nautilus normalized, or nothing when the file is not one: a link, too large, or not its square PNG.
+fn stored_png_bytes(path: &Path) -> Option<Vec<u8>> {
     let metadata = fs::symlink_metadata(path).ok()?;
     if !metadata.is_file() || metadata.len() > MAX_NORMALIZED_BYTES as u64 {
         return None;
@@ -347,7 +357,7 @@ fn stored_png(path: &Path) -> Option<String> {
         return None;
     }
     let decoded = image::load_from_memory_with_format(&bytes, ImageFormat::Png).ok()?;
-    (decoded.dimensions() == (IMAGE_SIZE, IMAGE_SIZE)).then(|| data_url(&bytes))
+    (decoded.dimensions() == (IMAGE_SIZE, IMAGE_SIZE)).then_some(bytes)
 }
 
 fn persona_image_files(directory: &Path) -> Result<Vec<(String, PathBuf)>, String> {
@@ -479,6 +489,41 @@ pub fn load_persona_images(app: AppHandle) -> Result<std::collections::BTreeMap<
 pub fn remove_persona_image(app: AppHandle, persona: String) -> Result<(), String> {
     let _serialized = crate::native_command_serialization::acquire();
     remove_persona_image_at(&crate::home_state::home_state_dir(&app)?, &persona)
+}
+
+/// CV-021.DS-008: a picture the window keeps, as the Pocket asks for it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum StoredPicture<'a> {
+    /// The person's photo, kept per app.
+    UserAvatar,
+    /// A Journey's custom image, kept per home.
+    Journey(&'a str),
+    /// A persona's image or medal, kept per home.
+    Persona(&'a str),
+}
+
+fn stored_picture_path(app_data_dir: &Path, home_state_dir: &Path, which: StoredPicture) -> Option<PathBuf> {
+    match which {
+        StoredPicture::UserAvatar => user_avatar_path(app_data_dir).ok(),
+        StoredPicture::Journey(id) => appearance_image_path(home_state_dir, id).ok(),
+        StoredPicture::Persona(id) => persona_image_path(home_state_dir, id).ok(),
+    }
+}
+
+/// A short tag of the stored file, from its size and the time it was written, which every import
+/// and medal replaces whole. It reads no byte, so a list of every subject costs only their metadata.
+pub(crate) fn stored_picture_tag(app_data_dir: &Path, home_state_dir: &Path, which: StoredPicture) -> Option<String> {
+    let metadata = fs::symlink_metadata(stored_picture_path(app_data_dir, home_state_dir, which)?).ok()?;
+    if !metadata.is_file() || metadata.len() > MAX_NORMALIZED_BYTES as u64 {
+        return None;
+    }
+    let written = metadata.modified().ok()?.duration_since(UNIX_EPOCH).ok()?.as_nanos();
+    Some(format!("{:x}-{:x}", metadata.len(), written))
+}
+
+/// The stored PNG, only when it is one Nautilus normalized.
+pub(crate) fn stored_picture_bytes(app_data_dir: &Path, home_state_dir: &Path, which: StoredPicture) -> Option<Vec<u8>> {
+    stored_png_bytes(&stored_picture_path(app_data_dir, home_state_dir, which)?)
 }
 
 #[cfg(test)]
@@ -767,6 +812,61 @@ mod tests {
             assert_eq!(journey_icon_at(&linked), None, "a link is not the Journey's icon");
         }
         let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn cv021_ds008_the_pocket_reads_each_stored_picture_with_a_tag_that_changes_when_it_does() {
+        let app_data = temp_dir("pocket-pictures-app");
+        let home = temp_dir("pocket-pictures-home");
+        let (me, work, doctor) = (StoredPicture::UserAvatar, StoredPicture::Journey("work"), StoredPicture::Persona("doctor"));
+        for which in [me, work, doctor] {
+            assert_eq!(stored_picture_tag(&app_data, &home, which), None, "nothing stored yet");
+            assert_eq!(stored_picture_bytes(&app_data, &home, which), None);
+        }
+        import_user_avatar_at(&app_data, &png_source(&app_data, "me.png", [10, 20, 30])).unwrap();
+        import_at(&home, "work", &png_source(&home, "work.png", [40, 50, 60])).unwrap();
+        import_persona_image_at(&home, "doctor", &png_source(&home, "doctor.png", [70, 80, 90])).unwrap();
+        for (which, stored) in [
+            (me, user_avatar_path(&app_data).unwrap()),
+            (work, appearance_image_path(&home, "work").unwrap()),
+            (doctor, persona_image_path(&home, "doctor").unwrap()),
+        ] {
+            assert!(stored_picture_tag(&app_data, &home, which).is_some());
+            assert_eq!(stored_picture_bytes(&app_data, &home, which), Some(fs::read(stored).unwrap()));
+        }
+        // The Journey's picture is kept per home, the person's photo per app: neither is read from the other's place.
+        assert_eq!(stored_picture_tag(&home, &app_data, work), None);
+        assert_eq!(stored_picture_tag(&home, &app_data, me), None);
+
+        let before = stored_picture_tag(&app_data, &home, doctor).unwrap();
+        choose_persona_medal_at(&home, "doctor", "coach").unwrap();
+        assert_ne!(stored_picture_tag(&app_data, &home, doctor).unwrap(), before, "a picture replaced has a new tag");
+
+        // Only a PNG Nautilus normalized is served, and no id leaves its folder.
+        fs::write(persona_image_path(&home, "writer").unwrap(), b"not a png").unwrap();
+        assert_eq!(stored_picture_bytes(&app_data, &home, StoredPicture::Persona("writer")), None);
+        for bad in ["../work", "", "Work"] {
+            assert_eq!(stored_picture_tag(&app_data, &home, StoredPicture::Journey(bad)), None);
+            assert_eq!(stored_picture_bytes(&app_data, &home, StoredPicture::Persona(bad)), None);
+        }
+        let _ = fs::remove_dir_all(app_data);
+        let _ = fs::remove_dir_all(home);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn cv021_ds008_a_linked_picture_is_not_served() {
+        let app_data = temp_dir("pocket-linked-app");
+        let home = temp_dir("pocket-linked-home");
+        let outside = temp_dir("pocket-linked-outside");
+        import_persona_image_at(&outside, "doctor", &png_source(&outside, "doctor.png", [1, 2, 3])).unwrap();
+        fs::create_dir_all(home.join(PERSONA_APPEARANCE_DIRECTORY)).unwrap();
+        std::os::unix::fs::symlink(persona_image_path(&outside, "doctor").unwrap(), persona_image_path(&home, "doctor").unwrap()).unwrap();
+        assert_eq!(stored_picture_tag(&app_data, &home, StoredPicture::Persona("doctor")), None);
+        assert_eq!(stored_picture_bytes(&app_data, &home, StoredPicture::Persona("doctor")), None);
+        for dir in [app_data, home, outside] {
+            let _ = fs::remove_dir_all(dir);
+        }
     }
 
     #[test]

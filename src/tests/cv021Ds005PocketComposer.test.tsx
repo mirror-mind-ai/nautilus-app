@@ -152,7 +152,8 @@ describe("CV-021.DS-005: the composer on the screen", () => {
   it("shows the message sent below the Conversation with its state while the computer has not started it", () => {
     const following = composerAfterAnswer(composerSending(composerTyped(emptyComposer, "Hello"), "client-0001"), sent);
     const html = render(following);
-    expect(html).toContain('<li class="pocket-entry pocket-entry-user pocket-entry-pending"><p class="pocket-entry-text">Hello</p><p class="pocket-entry-note">Sent. The computer has it.</p></li>');
+    // CV-021.DS-008: the bubble sits beside the person's photo.
+    expect(html).toMatch(/<li class="pocket-entry pocket-entry-user pocket-entry-pending">(?:(?!<\/li>).)*<p class="pocket-entry-text">Hello<\/p><p class="pocket-entry-note">Sent. The computer has it.<\/p>/);
     expect(html).toMatch(/<button type="button" class="pocket-send" disabled="">Sending…<\/button>/);
     const waiting = render(composerAfterAnswer(following, { ...sent, state: "waiting" }));
     expect(waiting).toContain("Waiting for the computer&#x27;s window.");

@@ -44,6 +44,11 @@ covers:
   - src/pocket/sending.ts
   - src/pocket/following.ts
   - src/pocket/stopping.ts
+  - src/pocket/SubjectListScreen.tsx
+  - src/pocket/home.ts
+  - src/pocket/pictures.ts
+  - src/pocket/chat.ts
+  - src-tauri/src/pocket_looks.rs
   - src-tauri/src/pocket_relay.rs
   - src-tauri/src/pocket_inbox.rs
   - src/domain/pocketTurns.ts
@@ -180,11 +185,21 @@ and sends it with every request, never in the address; the next visit opens stra
 pairing expires or the app is bound to another Mirror, the phone forgets its key and asks for a new code, saying why. A browser
 that refuses to keep anything, such as a private tab, keeps the key for that visit only.
 
+The phone opens on **Activity**: the Journeys and personas that had a turn, the most recent first, each with its picture, its
+name, the phrase the app wrote for its last turn and when that turn was. A subject whose turn runs says **working…** instead of
+the phrase. The bar at the bottom switches to **Journeys**, in the window's order, and **Personas**, by name; the field at the
+top finds a subject by name in the section open, on the phone. The pictures are the ones the window shows: a persona's image,
+a Journey's own image or its icon, and your photo from Settings; a subject without one shows a persona's ◇ in its colour, or
+a Journey's initial. They are fetched with the phone's key and fetched again only when they change on the computer.
+
 Tap a Journey or a persona to read its Conversation. It opens at the end, with the latest messages, and **Load earlier
 messages** at the top brings the page before, keeping your place. The phone shows what you sent and the answer that ended each
 turn, cleaned as the window shows it, with the persona that signed it under a Journey; the notes the agent left on the way, its
-tool calls and its thinking stay on the computer. A short line marks the files a message sent (their number, not their names),
-the place where a chapter of the Conversation closed and a turn that did not finish. While a turn runs, whether it was sent
+tool calls and its thinking stay on the computer. It reads as a chat, over a background of its own: your messages on the right
+with your photo, the agent's on the left with the picture and the name of the persona that answered, or the Journey's own
+picture when none did, each with its time, and the day between days. The header shows the subject's picture and name, and
+**working…** while a turn runs. A short line marks the files a message sent (their number, not their names), and a small
+label in the middle marks the place where a chapter of the Conversation closed and a turn that did not finish. While a turn runs, whether it was sent
 from the phone or started in the window, the phone shows the answer as the agent writes it: only the text of its current
 message, never what it does or thinks, replaced by the kept answer when the turn ends. The screen follows the answer down
 while you are at the end, and goes to the end when you send; if you scrolled up to read, it stays where you are and **New text

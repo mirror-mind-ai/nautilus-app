@@ -15,7 +15,7 @@
 
 use crate::runtime_channel::RuntimeChannel;
 use axum::extract::{ConnectInfo, Request, State};
-use axum::http::{header, Method, StatusCode, Uri};
+use axum::http::{header, HeaderMap, Method, StatusCode, Uri};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::body::Bytes;
@@ -36,6 +36,7 @@ use crate::pocket_conversation::{page, parse_page_request, CursorStale, PocketEn
 use crate::pocket_inbox::{sent_state, with_inbox, InboxMessage, InboxPath, SendRefusal, SentState};
 use crate::turn_journal::TurnPhase;
 use crate::pocket_relay::{Frame, Live};
+use crate::pocket_looks::PictureOf;
 use tokio::sync::broadcast::error::RecvError;
 use axum::extract::Path as RoutePath;
 use axum::Extension;
@@ -53,23 +54,42 @@ pub(crate) const EVENTS_ROUTE: &str = "/pocket/api/v1/subjects/{kind}/{id}/event
 /// CV-021.DS-007: a phone allowed to write stops a subject's running turn.
 pub(crate) const STOP_ROUTE: &str = "/pocket/api/v1/subjects/{kind}/{id}/turns/{run_id}/cancel";
 const RUN_ID_MAX_CHARS: usize = 128;
+/// CV-021.DS-008: a subject's picture and the person's photo, by the tag the list carries.
+pub(crate) const PICTURE_ROUTE: &str = "/pocket/api/v1/pictures/{kind}/{id}";
+pub(crate) const PICTURE_ME_ROUTE: &str = "/pocket/api/v1/pictures/me";
 const API_PREFIX: &str = "/pocket/api/";
 /// A pairing request is a code and a device name; nothing larger is read.
 const PAIR_BODY_LIMIT: usize = 4 * 1024;
 /// A message of the composer's ceiling, four bytes a character at worst, and its id.
 const MESSAGE_BODY_LIMIT: usize = 256 * 1024;
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct Subject {
     pub id: String,
     pub name: String,
     pub running: bool,
+    /// CV-021.DS-008: how the subject looks on the phone (`pocket_looks`); each is absent when the
+    /// window keeps nothing for it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_turn_at: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub phrase: Option<String>,
+    /// The tag of the subject's picture, served by `PICTURE_ROUTE`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub picture: Option<String>,
+    /// A Journey's system icon, by the id the window keeps.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub(crate) struct SubjectList {
     pub journeys: Vec<Subject>,
     pub personas: Vec<Subject>,
+    /// CV-021.DS-008: the tag of the person's own photo, served by `PICTURE_ME_ROUTE`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub me: Option<String>,
 }
 
 /// Where the Door listens, or `None` on a channel that has no Door.
@@ -98,16 +118,16 @@ pub(crate) fn subject_list(registry: Option<&str>, personas: &Value, running: &H
         .map(|entry| {
             let id = entry.get("id").and_then(Value::as_str).ok_or_else(|| "A persona has no id.".to_string())?;
             let running = crate::conversation_subject::persona_subject_key(id).is_ok_and(|key| running.contains(&key));
-            Ok(Subject { id: id.to_string(), name: name_or_id(entry, id), running })
+            Ok(Subject { id: id.to_string(), name: name_or_id(entry, id), running, ..Subject::default() })
         })
         .collect::<Result<_, String>>()?;
-    Ok(SubjectList { journeys, personas })
+    Ok(SubjectList { journeys, personas, me: None })
 }
 
 fn flatten_journeys(nodes: &[Value], running: &HashSet<String>, journeys: &mut Vec<Subject>) -> Result<(), String> {
     for node in nodes {
         let id = node.get("id").and_then(Value::as_str).ok_or_else(|| "A Journey has no id.".to_string())?;
-        journeys.push(Subject { id: id.to_string(), name: name_or_id(node, id), running: running.contains(id) });
+        journeys.push(Subject { id: id.to_string(), name: name_or_id(node, id), running: running.contains(id), ..Subject::default() });
         if let Some(children) = node.get("children") {
             let children = children.as_array().ok_or_else(|| "A Journey's children are not a list.".to_string())?;
             flatten_journeys(children, running, journeys)?;
@@ -176,6 +196,16 @@ pub(crate) type RunningSource = Arc<dyn Fn(&str) -> Result<bool, String> + Send 
 /// The phase of a run in a subject's turn journal; `None` when the journal does not hold it.
 pub(crate) type TurnPhaseSource = Arc<dyn Fn(&str, &str) -> Result<Option<TurnPhase>, String> + Send + Sync>;
 
+/// A stored picture and its tag.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Picture {
+    pub tag: String,
+    pub bytes: Vec<u8>,
+}
+
+/// Reads a picture the window shows; `None` when it keeps none.
+pub(crate) type PictureSource = Arc<dyn Fn(&PictureOf) -> Result<Option<Picture>, String> + Send + Sync>;
+
 /// Stops a run of a subject, by its key and the run id, through the window's own rule.
 pub(crate) type StopSource = Arc<dyn Fn(&str, &str) -> Result<crate::RunStop, String> + Send + Sync>;
 
@@ -196,6 +226,7 @@ pub(crate) struct Sending {
 pub(crate) struct DoorParts {
     pub source: SubjectSource,
     pub conversations: ConversationSource,
+    pub pictures: PictureSource,
     pub pocket_root: PathBuf,
     pub access: Arc<HomeAccess>,
     pub clock: Clock,
@@ -263,6 +294,7 @@ impl RequestLog {
 struct DoorState {
     source: SubjectSource,
     conversations: ConversationSource,
+    pictures: PictureSource,
     pocket_root: Arc<PathBuf>,
     access: Arc<HomeAccess>,
     clock: Clock,
@@ -280,6 +312,7 @@ pub(crate) fn router(parts: DoorParts) -> Router {
     let state = DoorState {
         source: parts.source,
         conversations: parts.conversations,
+        pictures: parts.pictures,
         pocket_root: Arc::new(parts.pocket_root),
         access: parts.access,
         clock: parts.clock,
@@ -297,6 +330,8 @@ pub(crate) fn router(parts: DoorParts) -> Router {
         .route(MESSAGE_ROUTE, get(message_state))
         .route(EVENTS_ROUTE, get(follow))
         .route(STOP_ROUTE, post(stop_turn))
+        .route(PICTURE_ROUTE, get(subject_picture))
+        .route(PICTURE_ME_ROUTE, get(my_picture))
         .route(PAIR_ROUTE, post(pair).layer(DefaultBodyLimit::max(PAIR_BODY_LIMIT)))
         .fallback(pocket_files)
         .layer(middleware::from_fn_with_state(state.clone(), paired_device_only))
@@ -434,6 +469,43 @@ async fn subjects(State(state): State<DoorState>) -> Response {
         Ok(Err(message)) => door_error(StatusCode::SERVICE_UNAVAILABLE, "subjects_unavailable", &message),
         Err(_) => door_error(StatusCode::INTERNAL_SERVER_ERROR, "subjects_unavailable", "The subject list could not be read."),
     }
+}
+
+/// CV-021.DS-008: a subject's picture, named as its Conversation is.
+async fn subject_picture(State(state): State<DoorState>, RoutePath((kind, id)): RoutePath<(String, String)>, headers: HeaderMap) -> Response {
+    let which = match kind.as_str() {
+        _ if !crate::journey_appearance::is_picture_id(&id) => None,
+        "journey" => Some(PictureOf::Journey(id)),
+        "persona" => Some(PictureOf::Persona(id)),
+        _ => None,
+    };
+    let Some(which) = which else {
+        return door_error(StatusCode::BAD_REQUEST, "bad_request", "A picture is named by a Journey's or a persona's id.");
+    };
+    picture(state, which, &headers).await
+}
+
+async fn my_picture(State(state): State<DoorState>, headers: HeaderMap) -> Response {
+    picture(state, PictureOf::Me, &headers).await
+}
+
+/// The picture with its tag as `ETag`: the phone keeps it and asks again each time, and gets it
+/// again only when the tag changed.
+async fn picture(state: DoorState, which: PictureOf, headers: &HeaderMap) -> Response {
+    let source = state.pictures.clone();
+    let picture = match tokio::task::spawn_blocking(move || source(&which)).await {
+        Ok(Ok(Some(picture))) => picture,
+        Ok(Ok(None)) => return door_error(StatusCode::NOT_FOUND, "no_picture", "The computer keeps no picture for this."),
+        Ok(Err(message)) => return door_error(StatusCode::SERVICE_UNAVAILABLE, "pictures_unavailable", &message),
+        Err(_) => return door_error(StatusCode::SERVICE_UNAVAILABLE, "pictures_unavailable", "The picture could not be read."),
+    };
+    let etag = format!("\"{}\"", picture.tag);
+    let kept = headers.get(header::IF_NONE_MATCH).and_then(|value| value.to_str().ok()).is_some_and(|value| value == etag);
+    let cache = [(header::ETAG, etag), (header::CACHE_CONTROL, "private, no-cache".to_string())];
+    if kept {
+        return (StatusCode::NOT_MODIFIED, cache).into_response();
+    }
+    (cache, [(header::CONTENT_TYPE, "image/png")], picture.bytes).into_response()
 }
 
 fn unknown_subject() -> Response {
@@ -831,6 +903,7 @@ impl OpenDoor {
 pub(crate) fn app_door_parts(app: &AppHandle, private_names: Arc<RwLock<Vec<String>>>, log: Arc<RequestLog>) -> DoorParts {
     let subjects_of = app.clone();
     let conversations_of = app.clone();
+    let pictures_of = app.clone();
     let devices_of = app.clone();
     let inbox_of = app.clone();
     let running_of = app.clone();
@@ -840,6 +913,7 @@ pub(crate) fn app_door_parts(app: &AppHandle, private_names: Arc<RwLock<Vec<Stri
     DoorParts {
         source: Arc::new(move || read_subjects(&subjects_of)),
         conversations: Arc::new(move |key| read_conversation(&conversations_of, key)),
+        pictures: Arc::new(move |which| read_picture(&pictures_of, which)),
         pocket_root: Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("dist-pocket"),
         access: Arc::new(HomeAccess::per_home(
             Box::new(move || Ok(crate::home_state::home_state_dir(&devices_of)?.join(crate::pocket_access::DEVICES_FILE))),
@@ -870,7 +944,44 @@ fn read_subjects(app: &AppHandle) -> Result<SubjectList, String> {
     let registry = crate::load_journey_registry(app.clone())?;
     let personas = crate::persona_admin::list_personas(app.clone())?;
     let running = running_subject_keys(app)?;
-    subject_list(registry.as_deref(), &personas, &running)
+    let list = subject_list(registry.as_deref(), &personas, &running)?;
+    // CV-021.DS-008: how each subject looks is a nicety; a file that cannot be read leaves it out, not the list.
+    let preferences = crate::load_journey_preferences(app.clone()).ok().flatten();
+    let places = picture_places(app).ok();
+    Ok(crate::pocket_looks::dress(list, preferences.as_deref(), &|which| {
+        let (app_data_dir, home_state_dir) = places.as_ref()?;
+        crate::journey_appearance::stored_picture_tag(app_data_dir, home_state_dir, stored_picture(which))
+    }))
+}
+
+/// Where the window keeps the person's photo (per app) and the Journeys' and personas' pictures (per home).
+fn picture_places(app: &AppHandle) -> Result<(PathBuf, PathBuf), String> {
+    let app_data_dir = app.path().app_data_dir().map_err(|error| format!("Could not resolve the app's data folder: {error}"))?;
+    Ok((app_data_dir, crate::home_state::home_state_dir(app)?))
+}
+
+fn stored_picture(which: &PictureOf) -> crate::journey_appearance::StoredPicture<'_> {
+    use crate::journey_appearance::StoredPicture;
+    match which {
+        PictureOf::Me => StoredPicture::UserAvatar,
+        PictureOf::Journey(id) => StoredPicture::Journey(id),
+        PictureOf::Persona(id) => StoredPicture::Persona(id),
+    }
+}
+
+/// A picture the window shows: a Journey's only while its custom image is the appearance chosen.
+fn read_picture(app: &AppHandle, which: &PictureOf) -> Result<Option<Picture>, String> {
+    if let PictureOf::Journey(id) = which {
+        let preferences = crate::load_journey_preferences(app.clone())?;
+        if !crate::pocket_looks::journey_shows_picture(preferences.as_deref(), id) {
+            return Ok(None);
+        }
+    }
+    let (app_data_dir, home_state_dir) = picture_places(app)?;
+    let stored = stored_picture(which);
+    let tag = crate::journey_appearance::stored_picture_tag(&app_data_dir, &home_state_dir, stored);
+    let bytes = crate::journey_appearance::stored_picture_bytes(&app_data_dir, &home_state_dir, stored);
+    Ok(tag.zip(bytes).map(|(tag, bytes)| Picture { tag, bytes }))
 }
 
 fn read_conversation(app: &AppHandle, key: &str) -> Result<Option<ConversationReading>, ReadRefusal> {
@@ -959,9 +1070,9 @@ mod tests {
         assert_eq!(
             list.personas,
             [
-                Subject { id: "mirror-guide".into(), name: "Mirror Guide".into(), running: false },
+                Subject { id: "mirror-guide".into(), name: "Mirror Guide".into(), running: false, ..Subject::default() },
                 // A persona with no name is shown by its id.
-                Subject { id: "strategist".into(), name: "strategist".into(), running: true },
+                Subject { id: "strategist".into(), name: "strategist".into(), running: true, ..Subject::default() },
             ],
         );
     }
@@ -986,7 +1097,7 @@ mod tests {
     #[test]
     fn a_home_with_no_registry_yet_has_no_journeys() {
         let list = subject_list(None, &json!([]), &HashSet::new()).unwrap();
-        assert_eq!(list, SubjectList { journeys: vec![], personas: vec![] });
+        assert_eq!(list, SubjectList::default());
     }
 
     #[test]
@@ -1104,16 +1215,25 @@ mod tests {
         root: PathBuf,
         check: impl FnOnce(&TestDoor) + Send + 'static,
     ) {
-        serve_parts(source, conversations, sending_for("idle").0, root, check)
+        serve_parts(source, conversations, no_pictures(), sending_for("idle").0, root, check)
     }
 
     fn serve_door_sending(sending: Sending, check: impl FnOnce(&TestDoor) + Send + 'static) {
-        serve_parts(listing(), no_conversations(), sending, std::env::temp_dir().join("pocket-door-no-build"), check)
+        serve_parts(listing(), no_conversations(), no_pictures(), sending, std::env::temp_dir().join("pocket-door-no-build"), check)
+    }
+
+    fn no_pictures() -> PictureSource {
+        Arc::new(|_| Ok(None))
+    }
+
+    fn serve_pictures(pictures: PictureSource, check: impl FnOnce(&TestDoor) + Send + 'static) {
+        serve_parts(listing(), no_conversations(), pictures, sending_for("idle").0, std::env::temp_dir().join("pocket-door-no-build"), check)
     }
 
     fn serve_parts(
         source: SubjectSource,
         conversations: ConversationSource,
+        pictures: PictureSource,
         sending: Sending,
         root: PathBuf,
         check: impl FnOnce(&TestDoor) + Send + 'static,
@@ -1128,6 +1248,7 @@ mod tests {
         let parts = DoorParts {
             source,
             conversations,
+            pictures,
             pocket_root: root,
             access: access.clone(),
             clock: Arc::new(move || clock_time.load(std::sync::atomic::Ordering::SeqCst)),
@@ -1149,7 +1270,7 @@ mod tests {
     }
 
     fn serve_following(check: impl FnOnce(&TestDoor) + Send + 'static) {
-        serve_parts(listing(), no_conversations(), sending_for("idle").0, std::env::temp_dir().join("pocket-door-no-build"), check)
+        serve_parts(listing(), no_conversations(), no_pictures(), sending_for("idle").0, std::env::temp_dir().join("pocket-door-no-build"), check)
     }
 
     const WORK_EVENTS: &str = "/pocket/api/v1/subjects/journey/work/events";
@@ -1347,6 +1468,65 @@ mod tests {
             let (status, body) = get_with(door.address, WORK_EVENTS, &token);
             assert_eq!((status, error_of(&body).as_str()), (503, "door_closing"), "a closed relay opens no stream");
         });
+    }
+
+    fn pictures() -> PictureSource {
+        Arc::new(|which| {
+            Ok(match which {
+                PictureOf::Me => Some(Picture { tag: "me-1".into(), bytes: b"me-png".to_vec() }),
+                PictureOf::Persona(id) if id == "doctor" => Some(Picture { tag: "p-2".into(), bytes: b"doctor-png".to_vec() }),
+                PictureOf::Journey(id) if id == "broken" => return Err("The picture could not be read.".to_string()),
+                _ => None,
+            })
+        })
+    }
+
+    #[test]
+    fn a_paired_device_gets_a_picture_with_its_tag_and_keeps_it_until_the_tag_changes() {
+        serve_pictures(pictures(), |door| {
+            // Reading is enough: the pictures are shown to a device that can only read the list.
+            let auth = bearer(&door.token());
+            let (status, head, body) = send(door.address, "GET", "/pocket/api/v1/pictures/persona/doctor", &format!("{LOCAL}{auth}"), "");
+            assert_eq!((status, body.as_str()), (200, "doctor-png"));
+            assert!(head.contains("content-type: image/png"), "{head}");
+            assert!(head.contains("etag: \"p-2\""), "{head}");
+            assert!(head.contains("cache-control: private, no-cache"), "{head}");
+            let (status, _, body) = send(door.address, "GET", PICTURE_ME_ROUTE, &format!("{LOCAL}{auth}"), "");
+            assert_eq!((status, body.as_str()), (200, "me-png"));
+            let (status, _, body) = send(door.address, "GET", "/pocket/api/v1/pictures/persona/doctor", &format!("{LOCAL}{auth}If-None-Match: \"p-2\"\r\n"), "");
+            assert_eq!((status, body.as_str()), (304, ""), "the phone keeps what it has");
+            let (status, _, body) = send(door.address, "GET", "/pocket/api/v1/pictures/persona/doctor", &format!("{LOCAL}{auth}If-None-Match: \"p-1\"\r\n"), "");
+            assert_eq!((status, body.as_str()), (200, "doctor-png"), "a changed picture is sent again");
+        });
+    }
+
+    #[test]
+    fn a_picture_not_kept_not_nameable_or_not_readable_is_refused() {
+        serve_pictures(pictures(), |door| {
+            let token = door.token();
+            let (status, body) = get_with(door.address, "/pocket/api/v1/pictures/journey/work", &token);
+            assert_eq!((status, error_of(&body).as_str()), (404, "no_picture"));
+            for path in ["/pocket/api/v1/pictures/elsewhere/work", "/pocket/api/v1/pictures/journey/Work%20Site", "/pocket/api/v1/pictures/persona/..%2Fdoctor"] {
+                let (status, body) = get_with(door.address, path, &token);
+                assert_eq!((status, error_of(&body).as_str()), (400, "bad_request"), "{path}");
+            }
+            let (status, body) = get_with(door.address, "/pocket/api/v1/pictures/journey/broken", &token);
+            assert_eq!((status, error_of(&body).as_str()), (503, "pictures_unavailable"));
+            let (status, body) = get(door.address, "/pocket/api/v1/pictures/persona/doctor");
+            assert_eq!((status, error_of(&body).as_str()), (401, "unauthenticated"));
+            let (status, body) = get(door.address, PICTURE_ME_ROUTE);
+            assert_eq!((status, error_of(&body).as_str()), (401, "unauthenticated"));
+        });
+    }
+
+    #[test]
+    fn the_app_s_list_is_dressed_from_the_window_s_records_and_its_pictures_read_by_the_window_s_rule() {
+        let source = include_str!("pocket_door.rs");
+        let app_parts = &source[source.find("pub(crate) fn app_door_parts").unwrap()..source.find("fn read_conversation(app").unwrap()];
+        assert!(app_parts.contains("pictures: Arc::new(move |which| read_picture(&pictures_of, which)),"));
+        assert!(app_parts.contains("crate::pocket_looks::dress(list, preferences.as_deref(), &|which| {"));
+        assert!(app_parts.contains("crate::journey_appearance::stored_picture_tag(app_data_dir, home_state_dir, stored_picture(which))"));
+        assert!(app_parts.contains("if !crate::pocket_looks::journey_shows_picture(preferences.as_deref(), id) {"));
     }
 
     fn listing() -> SubjectSource {
@@ -1686,6 +1866,7 @@ mod tests {
         DoorParts {
             source: listing(),
             conversations: no_conversations(),
+            pictures: no_pictures(),
             pocket_root: root,
             access: Arc::new(HomeAccess::in_memory(crate::pocket_access::system_random)),
             clock: Arc::new(|| T0),
@@ -2042,7 +2223,7 @@ mod tests {
     #[test]
     fn a_missing_pocket_build_says_how_to_make_it() {
         let empty = tempfile_dir::Dir::new("pocket-door-unbuilt");
-        let source: SubjectSource = Arc::new(|| Ok(SubjectList { journeys: vec![], personas: vec![] }));
+        let source: SubjectSource = Arc::new(|| Ok(SubjectList::default()));
         serve_door(source, empty.path().to_path_buf(), |door| {
             let (status, body) = get(door.address, "/pocket/");
             assert_eq!(status, 404);

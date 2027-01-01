@@ -51,29 +51,29 @@ describe("CV-021.DS-002: the Pocket's subject list", () => {
       .rejects.toThrow("The computer did not answer. Check that Nautilus is open and the computer is awake.");
   });
 
-  it("shows the Journeys and the personas, each under its own heading", () => {
-    const html = renderToStaticMarkup(<SubjectListScreen state={{ phase: "ready", list }} />);
-    expect(html).toContain(">Journeys<");
-    expect(html).toContain(">Personas<");
-    expect(html.indexOf(">Meu Mirror<")).toBeLessThan(html.indexOf(">Reading<"));
-    expect(html.indexOf(">Reading<")).toBeLessThan(html.indexOf(">Personas<"));
-    expect(html.indexOf(">Personas<")).toBeLessThan(html.indexOf(">Mirror Guide<"));
+  // CV-021.DS-008: the two headings became two sections of the bottom bar.
+  it("shows the Journeys and the personas, each in its own section", () => {
+    const journeys = renderToStaticMarkup(<SubjectListScreen state={{ phase: "ready", list }} section="journeys" />);
+    expect(journeys.indexOf(">Meu Mirror<")).toBeLessThan(journeys.indexOf(">Reading<"));
+    expect(journeys).not.toContain(">Mirror Guide<");
+    const personas = renderToStaticMarkup(<SubjectListScreen state={{ phase: "ready", list }} section="personas" />);
+    expect(personas).toContain(">Mirror Guide<");
+    expect(personas).not.toContain(">Meu Mirror<");
   });
 
   it("marks only the subjects with a running turn", () => {
-    const html = renderToStaticMarkup(<SubjectListScreen state={{ phase: "ready", list }} />);
-    expect(itemOf(html, "Meu Mirror")).toContain("Running");
-    expect(itemOf(html, "Strategist")).toContain("Running");
-    expect(itemOf(html, "Reading")).not.toContain("Running");
-    expect(itemOf(html, "Mirror Guide")).not.toContain("Running");
+    const journeys = renderToStaticMarkup(<SubjectListScreen state={{ phase: "ready", list }} section="journeys" />);
+    const personas = renderToStaticMarkup(<SubjectListScreen state={{ phase: "ready", list }} section="personas" />);
+    expect(itemOf(journeys, "Meu Mirror")).toContain("working…");
+    expect(itemOf(personas, "Strategist")).toContain("working…");
+    expect(itemOf(journeys, "Reading")).not.toContain("working…");
+    expect(itemOf(personas, "Mirror Guide")).not.toContain("working…");
   });
 
   it("says when a section is empty", () => {
-    const html = renderToStaticMarkup(
-      <SubjectListScreen state={{ phase: "ready", list: { journeys: [], personas: [] } }} />,
-    );
-    expect(html).toContain("No Journeys in this Mirror.");
-    expect(html).toContain("No personas in this Mirror.");
+    const empty = { phase: "ready" as const, list: { journeys: [], personas: [] } };
+    expect(renderToStaticMarkup(<SubjectListScreen state={empty} section="journeys" />)).toContain("No Journeys in this Mirror.");
+    expect(renderToStaticMarkup(<SubjectListScreen state={empty} section="personas" />)).toContain("No personas in this Mirror.");
   });
 
   it("says it is loading, and says why the list did not come", () => {

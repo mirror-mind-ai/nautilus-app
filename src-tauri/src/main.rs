@@ -47,6 +47,7 @@ mod pocket_control;
 mod pocket_conversation;
 mod pocket_inbox;
 mod pocket_door;
+mod pocket_looks;
 mod pocket_relay;
 mod pi_turn_verification;
 mod manual_skill;
