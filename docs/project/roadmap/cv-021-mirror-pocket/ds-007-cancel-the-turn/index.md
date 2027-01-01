@@ -2,7 +2,7 @@
 
 # CV-021.DS-007 - Cancel the Turn
 
-**Status:** 🔄 Opened 2027-01-01, after DS-006 was closed and merged (`a9a4abfc`). The design below was accepted by the Navigator the same day, with choices a, b and c as recommended ("Aceito o desenho da DS-007 com as escolhas a, b e c como você recomendou. Registre a DS-007 (com o canvas) e construa com TDD."). Built in two slices the same day on `cv-021-mirror-pocket`; it waits for the Navigator's validation on the phone (below).
+**Status:** ✅ Done 2027-01-01. The Navigator validated it on the phone and said "Resultado aprovado. Feche a DS-007." Opened 2027-01-01, after DS-006 was closed and merged (`a9a4abfc`). The design below was accepted by the Navigator the same day, with choices a, b and c as recommended ("Aceito o desenho da DS-007 com as escolhas a, b e c como você recomendou. Registre a DS-007 (com o canvas) e construa com TDD."). Built in two slices the same day on `cv-021-mirror-pocket` (`01a1781b`, `ef9da1dc`, `6a43e720`) and validated on the phone.
 
 ## Outcome
 
