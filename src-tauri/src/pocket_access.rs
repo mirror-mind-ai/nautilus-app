@@ -255,6 +255,11 @@ impl Access {
         Ok(true)
     }
 
+    /// Whether a device admitted earlier still is: a stream asks at each event and sign of life.
+    pub(crate) fn device_live(&self, device_id: &str, now: i64) -> bool {
+        self.devices.iter().any(|device| device.id == device_id && device.expires_at > now)
+    }
+
     pub(crate) fn devices(&self, now: i64) -> Vec<DeviceView> {
         self.devices.iter().filter(|device| device.expires_at > now).map(view).collect()
     }
@@ -582,6 +587,19 @@ mod tests {
         assert_eq!(access.admit(Some(&revoked.token), T0), Err(Refusal::Unauthenticated));
         assert!(access.admit(Some(&kept.token), T0).is_ok());
         assert_eq!(access.revoke(&revoked.device.id), Ok(false), "already gone");
+    }
+
+    #[test]
+    fn a_device_is_live_until_it_is_revoked_or_expires() {
+        let mut access = access();
+        let phone = paired(&mut access, "Phone");
+        let tablet = paired(&mut access, "Tablet");
+        assert!(access.device_live(&phone.device.id, T0));
+        assert!(!access.device_live(&phone.device.id, phone.device.expires_at), "expired");
+        access.revoke(&phone.device.id).unwrap();
+        assert!(!access.device_live(&phone.device.id, T0), "revoked");
+        assert!(access.device_live(&tablet.device.id, T0));
+        assert!(!access.device_live("no-such-device", T0));
     }
 
     #[test]

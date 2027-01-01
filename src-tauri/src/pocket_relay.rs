@@ -320,6 +320,12 @@ impl PocketRelay {
         }
     }
 
+    /// The id of `seq` in this opening of the Door.
+    pub(crate) fn id_of(&self, seq: u64) -> Option<String> {
+        let state = self.state.lock().ok()?;
+        state.epoch.as_ref().map(|epoch| format!("{epoch}-{seq}"))
+    }
+
     /// Where a stream of `subject` starts, given the last event id the phone had. `None` while the Door is closed.
     pub(crate) fn catch_up(&self, subject: &str, last_event_id: Option<&str>) -> Option<CatchUp> {
         let state = self.state.lock().ok()?;
