@@ -1,5 +1,5 @@
 ---
-source: 347322697886921208723c2b44a394d9ea7e28ed570652fd6d0b7ad3225a0428
+source: 552a197ca59dea2f0f230b2001885494909f93cc0c1de7e2843bd648c95ef926
 ---
 
 [English](../../guide/settings.md) · Português
@@ -61,9 +61,9 @@ Ligue ou desligue a câmara em Settings, na aba **Chambers**. Ela começa deslig
 
 ## Posso ler o meu Mirror pelo celular?
 
-Ainda não numa versão publicada. O **Mirror Pocket** é uma prévia que aparece só nas builds de desenvolvimento do app, numa aba **Pocket** do Settings. Ele deixa um celular listar as Journeys e as personas do Mirror ligado, ver qual delas tem um turno rodando e ler as Conversations delas, e deixa um celular que você autorizou a escrever enviar uma mensagem, por uma rede privada que você mesmo configura: o app não roda nenhum comando de rede e escuta só neste computador.
+O **Mirror Pocket** está no app do macOS, numa aba **Pocket** do Settings; o Windows e o Linux não o têm. Ele deixa um celular listar as Journeys e as personas do Mirror ligado, ver qual delas tem um turno rodando e ler as Conversations delas, e deixa um celular que você autorizou a escrever enviar uma mensagem, por uma rede privada que você mesmo configura: o app não roda nenhum comando de rede e escuta só neste computador.
 
-A Porta para o celular começa desligada a cada abertura do app. **Allow access from the phone** liga e desliga; desligada, nada escuta. Em **Name in your private network**, cole o endereço que a sua rede privada imprimiu quando você compartilhou com ela a Porta do computador: a Porta só responde sob esse nome e o endereço do próprio computador. **Turn off by itself** fecha a Porta depois de 15 minutos, 1 hora ou 4 horas; vem desligado e vale a partir da próxima vez que você ligar a Porta.
+A Porta para o celular começa desligada a cada abertura do app. **Allow access from the phone** liga e desliga; desligada, nada escuta. Em **Name in your private network**, cole o endereço que a sua rede privada imprimiu quando você compartilhou com ela a Porta do computador: a Porta só responde sob esse nome e o endereço do próprio computador. **Turn off by itself** fecha a Porta depois de 15 minutos, 1 hora ou 4 horas; vem desligado e vale a partir da próxima vez que você ligar a Porta. A Porta usa uma porta deste computador, então só um Nautilus (este ou uma build de desenvolvimento) consegue mantê-la aberta por vez.
 
 Para parear um celular, ligue a Porta e escolha **Get a code**. O código tem oito caracteres, serve uma vez e vence em cinco minutos. O celular o troca por uma chave própria, que o app guarda só como impressão digital, na pasta de dados dele e separada para cada Mirror, nunca no home do Mirror; assim, um celular pareado com um Mirror não lê outro. Depois de cinco tentativas erradas, a Porta recusa novas tentativas por quinze minutos. **Paired devices** lista os celulares deste Mirror com o último uso. Um celular começa só lendo; **Allow writing…** pergunta antes de deixá-lo enviar mensagens ao agente, e **Make read-only** desfaz isso. **Revoke** remove um celular na hora, e um pareamento termina sozinho depois de 30 dias. **Requests** lista os últimos pedidos que a Porta respondeu, com hora, celular, pedido e resposta, nunca o que eles levavam; a lista se apaga quando o app fecha.
 

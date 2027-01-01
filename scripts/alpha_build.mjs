@@ -7,6 +7,7 @@ import process from "node:process";
 import { releaseVersionAt } from "./release_candidate.mjs";
 import { CURRENT_RELEASE_LINE } from "./release_line.mjs";
 import { prepareBundledBuild } from "./mirror_host_pin.mjs";
+import { preparePocketBuild } from "./pocket_bundle.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const defaultAlphaConfig = CURRENT_RELEASE_LINE.updaterConfig;
@@ -95,7 +96,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const signingKey = readFileSync(plan.signingKey, "utf8");
       run("npm", ["run", "alpha:channel:check"]);
       // CV-010.DS-005 slice 2f: the pinned Mirror host runtime ships inside the app.
+      // CV-021.DS-009: the Mirror Pocket's pages ship in the macOS app, beside the host runtime.
       const bundledRuntime = prepareBundledBuild(repositoryRoot);
+      bundledRuntime.push(...preparePocketBuild(repositoryRoot));
       run("npm", ["run", "tauri", "--", "build", "--bundles", "app,dmg", "--config", plan.config, ...bundledRuntime], {
         env: {
           ...process.env,

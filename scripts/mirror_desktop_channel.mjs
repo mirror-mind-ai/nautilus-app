@@ -5,6 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import process from "node:process";
 import { prepareBundledBuild } from "./mirror_host_pin.mjs";
+import { preparePocketBuild } from "./pocket_bundle.mjs";
 
 const mode = process.argv[2];
 // The CLI's own entry, run by this Node, on every platform: on Windows npm writes `tauri.cmd`
@@ -181,9 +182,12 @@ const launchEnvironment = selected.requiresUpdaterSigning ? userBuildEnvironment
 let bundledRuntime = [];
 if (selected.args[0] === "build") {
   try {
-    bundledRuntime = prepareBundledBuild(resolve(dirname(fileURLToPath(import.meta.url)), ".."));
+    const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+    // CV-021.DS-009: the macOS app carries the Mirror Pocket's pages beside the host runtime.
+    bundledRuntime = prepareBundledBuild(root);
+    bundledRuntime.push(...preparePocketBuild(root));
   } catch (error) {
-    console.error(`The Mirror host runtime cannot be bundled: ${error.message}`);
+    console.error(`The Mirror host runtime or the Mirror Pocket cannot be bundled: ${error.message}`);
     process.exit(1);
   }
 }

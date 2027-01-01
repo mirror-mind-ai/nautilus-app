@@ -92,9 +92,26 @@ pub(crate) struct SubjectList {
     pub me: Option<String>,
 }
 
-/// Where the Door listens, or `None` on a channel that has no Door.
+/// Where the Door listens, or `None` on a channel that has no Door. The development channel has it
+/// everywhere; the user build has it on macOS only (CV-021.DS-009: the first version ships there,
+/// and Windows and Linux carry neither the Door nor its tab). The evaluation channel never has it.
 pub(crate) fn door_address(channel: RuntimeChannel) -> Option<SocketAddr> {
-    (channel == RuntimeChannel::Development).then(|| SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), POCKET_DOOR_PORT))
+    let has_door = match channel {
+        RuntimeChannel::Development => true,
+        RuntimeChannel::User => cfg!(target_os = "macos"),
+        RuntimeChannel::Evaluation => false,
+    };
+    has_door.then(|| SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), POCKET_DOOR_PORT))
+}
+
+/// CV-021.DS-009: where the Pocket's pages are read from. A packaged app carries them in its
+/// resources (`pocket/`, put there when the macOS build is bundled); a run from the repository has
+/// no such folder yet and reads the build beside the sources.
+pub(crate) fn pocket_root_from(resources: Option<PathBuf>, repository_build: PathBuf) -> PathBuf {
+    match resources.map(|dir| dir.join("pocket")) {
+        Some(bundled) if bundled.join("index.html").is_file() => bundled,
+        _ => repository_build,
+    }
 }
 
 /// Only a peer on this machine is answered. The private network's "serve" connects from loopback.
@@ -898,8 +915,8 @@ impl OpenDoor {
     }
 }
 
-/// The Door's parts for this app: the bound home's list and devices, the Pocket's build beside the
-/// repository (the Development channel runs from it), and the names the person gave.
+/// The Door's parts for this app: the bound home's list and devices, the Pocket's pages (from the
+/// app bundle, or from the repository when the app runs from it), and the names the person gave.
 pub(crate) fn app_door_parts(app: &AppHandle, private_names: Arc<RwLock<Vec<String>>>, log: Arc<RequestLog>) -> DoorParts {
     let subjects_of = app.clone();
     let conversations_of = app.clone();
@@ -914,7 +931,10 @@ pub(crate) fn app_door_parts(app: &AppHandle, private_names: Arc<RwLock<Vec<Stri
         source: Arc::new(move || read_subjects(&subjects_of)),
         conversations: Arc::new(move |key| read_conversation(&conversations_of, key)),
         pictures: Arc::new(move |which| read_picture(&pictures_of, which)),
-        pocket_root: Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("dist-pocket"),
+        pocket_root: pocket_root_from(
+            app.path().resource_dir().ok(),
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("dist-pocket"),
+        ),
         access: Arc::new(HomeAccess::per_home(
             Box::new(move || Ok(crate::home_state::home_state_dir(&devices_of)?.join(crate::pocket_access::DEVICES_FILE))),
             crate::pocket_access::system_random,
@@ -1008,21 +1028,24 @@ mod tests {
     use std::io::{Read, Write};
 
     #[test]
-    fn the_door_opens_on_the_development_channel_only() {
-        assert_eq!(
-            door_address(RuntimeChannel::Development),
-            Some(SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), POCKET_DOOR_PORT)),
-        );
-        assert_eq!(door_address(RuntimeChannel::User), None);
+    fn the_door_opens_on_the_development_channel_and_on_the_macos_user_build() {
+        let here = Some(SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), POCKET_DOOR_PORT));
+        assert_eq!(door_address(RuntimeChannel::Development), here);
+        // CV-021.DS-009: the first version ships on macOS only; Windows and Linux have no Door.
+        assert_eq!(door_address(RuntimeChannel::User), if cfg!(target_os = "macos") { here } else { None });
         assert_eq!(door_address(RuntimeChannel::Evaluation), None);
     }
 
     #[test]
-    fn a_build_without_the_development_feature_has_no_door() {
-        // The user build passes no `--features`; what it runs is `RuntimeChannel::active()`.
-        if !cfg!(feature = "development-channel") {
-            assert_eq!(door_address(RuntimeChannel::active()), None);
-        }
+    fn the_pocket_build_is_read_from_the_app_bundle_and_falls_back_to_the_repository() {
+        let bundled = std::env::temp_dir().join(format!("pocket-bundled-{}", std::process::id()));
+        let repository = PathBuf::from("/repo/dist-pocket");
+        std::fs::create_dir_all(bundled.join("pocket")).unwrap();
+        assert_eq!(pocket_root_from(Some(bundled.clone()), repository.clone()), repository, "no index.html in the bundle yet");
+        std::fs::write(bundled.join("pocket").join("index.html"), "<!doctype html>").unwrap();
+        assert_eq!(pocket_root_from(Some(bundled.clone()), repository.clone()), bundled.join("pocket"));
+        assert_eq!(pocket_root_from(None, repository.clone()), repository, "a run with no resource directory");
+        let _ = std::fs::remove_dir_all(&bundled);
     }
 
     #[test]
