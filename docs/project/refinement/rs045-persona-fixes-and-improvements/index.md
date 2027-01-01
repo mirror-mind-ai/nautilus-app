@@ -2,7 +2,7 @@
 
 # RS045 - Persona Fixes and Improvements
 
-**Status:** closed 2026-12-26 by the Navigator: CR423 done (merge `d0d5d042`); CR424 dismissed
+**Status:** reopened 2027-01-01 for CR447 (captured, nothing built); before that, closed 2026-12-26 by the Navigator: CR423 done (merge `d0d5d042`); CR424 dismissed
 
 ## Framing
 
@@ -64,3 +64,4 @@ an implementation in the app.
 | 424 | [CR424](cr424-set-and-change-what-a-persona-inherits-from.md): Set and Change What a Persona Inherits From | dismissed 2026-12-26 by the Navigator | the field declares and guards but no turn reads it, so what "inherit" does comes first; carries a note to revisit a persona's default model, 2026-12-24 |
 | 425 | [CR425](cr425-let-the-agent-draw-a-personas-icon-when-the-desk-is-set-up.md): Let the Agent Draw a Persona's Icon When the Desk Is Set Up | done, merge `0af20fae` (Turn 2, 2026-12-26) |
 | 426 | [CR426](cr426-draw-a-desk-file-as-a-link-in-a-persona-conversation.md): Draw a Desk File as a Link in a Persona's Conversation | done 2026-12-26, merged as `4b3432f0` | the click already opens the Desk; the drawing has no base for a persona and bare names are limited to a list of folders, read not seen; the rule for bare names is open, 2026-12-26 |
+| 447 | [CR447](cr447-a-persona-conversation-outgrows-its-window-on-the-context-the-mirror-delivers.md): A Persona Conversation Outgrows Its Window on the Context the Mirror Delivers | captured 2027-01-01 | nothing built |
