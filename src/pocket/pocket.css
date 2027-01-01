@@ -265,3 +265,20 @@ body {
   color: CanvasText;
   font: inherit;
 }
+
+/* CV-021.DS-007: Stop takes the place of Send while a turn runs. */
+.pocket-stop {
+  align-self: flex-end;
+  min-width: 96px;
+  min-height: 44px;
+  color: #a33;
+}
+
+.pocket-stop-note {
+  margin: 0;
+  color: GrayText;
+}
+
+.pocket-entry-stopped .pocket-entry-note {
+  font-style: italic;
+}

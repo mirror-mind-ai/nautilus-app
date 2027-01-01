@@ -11,6 +11,7 @@ import {
 } from "./conversation";
 import { MESSAGE_TEXT_MAX_CHARS, pendingMessage, sentStateLine, type Composer } from "./sending";
 import type { LiveTurn } from "./following";
+import { STOPPED_LINE, withoutUnfinishedEnd, type StoppedTurn } from "./stopping";
 import { normalizePiResponse } from "../agent/piResponseNormalizer";
 
 export type ConversationState =
@@ -30,6 +31,15 @@ type Props = {
   onSend: () => void;
   /** CV-021.DS-006: the answer being written, while a turn runs. */
   live?: LiveTurn | null;
+  /** CV-021.DS-007: the running turn this device may stop; Stop takes the place of Send. */
+  stoppable?: string | null;
+  /** A stop was asked and its end has not arrived yet. */
+  stopAsked?: boolean;
+  /** What the last stop was answered, when it did not stop anything. */
+  stopNote?: string | null;
+  /** The text written until a turn was stopped. */
+  stopped?: StoppedTurn | null;
+  onStop?: () => void;
 };
 
 function Entry({ entry, personaName }: { entry: ConversationEntry; personaName: (personaId: string) => string }) {
@@ -121,13 +131,20 @@ export function NewTextBelow({ onShow }: { onShow: () => void }) {
   );
 }
 
+type ComposerProps = Pick<Props, "composer" | "onType" | "onSend" | "stoppable" | "stopAsked" | "stopNote" | "onStop"> & {
+  newBelow: boolean;
+  toEnd: () => void;
+};
+
 // CV-021.DS-005: what the phone sends. Enter makes a new line, as on a phone; Send sends.
-function ComposerForm({ composer, onType, onSend, newBelow, toEnd }: Pick<Props, "composer" | "onType" | "onSend"> & { newBelow: boolean; toEnd: () => void }) {
+// CV-021.DS-007: while a turn this device may stop runs, Stop takes the place of Send.
+function ComposerForm({ composer, onType, onSend, newBelow, toEnd, stoppable, stopAsked, stopNote, onStop }: ComposerProps) {
   const canSend = composer.phase === "idle" && composer.text.trim().length > 0;
   return (
     <form className="pocket-composer" onSubmit={(event) => event.preventDefault()}>
       {newBelow ? <NewTextBelow onShow={toEnd} /> : null}
       {composer.error ? <p className="pocket-send-error" role="alert">{composer.error}</p> : null}
+      {stopNote ? <p className="pocket-stop-note">{stopNote}</p> : null}
       <textarea
         aria-label="Message"
         className="pocket-message"
@@ -137,24 +154,37 @@ function ComposerForm({ composer, onType, onSend, newBelow, toEnd }: Pick<Props,
         readOnly={composer.phase !== "idle"}
         onChange={(event) => onType(event.target.value)}
       />
-      <button type="button" className="pocket-send" disabled={!canSend} onClick={onSend}>
-        {composer.phase === "idle" ? "Send" : "Sending…"}
-      </button>
+      {stoppable ? (
+        <button type="button" className="pocket-stop" disabled={stopAsked} onClick={onStop}>
+          {stopAsked ? "Stopping…" : "Stop"}
+        </button>
+      ) : (
+        <button type="button" className="pocket-send" disabled={!canSend} onClick={onSend}>
+          {composer.phase === "idle" ? "Send" : "Sending…"}
+        </button>
+      )}
     </form>
   );
 }
 
-export function ConversationScreen({ subject, state, personaName, onBack, onLoadEarlier, onRetry, composer, onType, onSend, live = null }: Props) {
+export function ConversationScreen({
+  subject, state, personaName, onBack, onLoadEarlier, onRetry, composer, onType, onSend, live = null,
+  stoppable = null, stopAsked = false, stopNote = null, stopped = null, onStop = () => {},
+}: Props) {
   // A message of this phone, from the press of Send: the screen goes to the end to follow its answer.
   const sentId = composer.phase === "idle" ? null : composer.clientMessageId;
   const { newBelow, toEnd } = usePlaceInPage(state, sentId);
   const pending = pendingMessage(composer);
   // Cleaned as the window and the Conversation clean an answer; nothing shows before the agent writes.
-  const liveText = live?.text.trim() ? normalizePiResponse(live.text).assistantMessage : "";
+  // A stopped turn's text shows once, as stopped, and not also as the answer being written.
+  const liveShown = live && live.runId !== stopped?.runId ? live : null;
+  const liveText = liveShown?.text.trim() ? normalizePiResponse(liveShown.text).assistantMessage : "";
+  const stoppedText = stopped?.text.trim() ? normalizePiResponse(stopped.text).assistantMessage : "";
+  const entries = state.phase === "ready" ? withoutUnfinishedEnd(state.page.entries, stopped) : [];
   // The message's own state says a turn runs; the stream and the Conversation's mark say it for any other turn.
   const runningLine = composer.status?.state === "running"
     ? sentStateLine("running")
-    : live || (state.phase === "ready" && state.page.running) ? "A turn is running on the computer." : null;
+    : liveShown || (state.phase === "ready" && state.page.running) ? "A turn is running on the computer." : null;
   return (
     <section className="pocket-conversation">
       <header className="pocket-conversation-header">
@@ -175,17 +205,23 @@ export function ConversationScreen({ subject, state, personaName, onBack, onLoad
               {state.loadingEarlier ? "Loading…" : "Load earlier messages"}
             </button>
           ) : null}
-          {state.page.entries.length === 0 && !pending && !liveText.trim() ? (
+          {entries.length === 0 && !pending && !liveText.trim() && !stopped ? (
             <p className="pocket-empty">No messages yet.</p>
           ) : (
             <ol className="pocket-entries">
-              {state.page.entries.map((entry) => (
+              {entries.map((entry) => (
                 <Entry key={entry.id} entry={entry} personaName={personaName} />
               ))}
               {pending ? (
                 <li className="pocket-entry pocket-entry-user pocket-entry-pending">
                   <p className="pocket-entry-text">{pending.text}</p>
                   <p className="pocket-entry-note">{pending.line}</p>
+                </li>
+              ) : null}
+              {stopped ? (
+                <li className="pocket-entry pocket-entry-assistant pocket-entry-stopped">
+                  {stoppedText.trim() ? <p className="pocket-entry-text">{stoppedText}</p> : null}
+                  <p className="pocket-entry-note">{STOPPED_LINE}</p>
                 </li>
               ) : null}
               {liveText.trim() ? (
@@ -196,7 +232,17 @@ export function ConversationScreen({ subject, state, personaName, onBack, onLoad
             </ol>
           )}
           {runningLine ? <p className="pocket-running-note">{runningLine}</p> : null}
-          <ComposerForm composer={composer} onType={onType} onSend={onSend} newBelow={newBelow} toEnd={toEnd} />
+          <ComposerForm
+            composer={composer}
+            onType={onType}
+            onSend={onSend}
+            newBelow={newBelow}
+            toEnd={toEnd}
+            stoppable={stoppable}
+            stopAsked={stopAsked}
+            stopNote={stopNote}
+            onStop={onStop}
+          />
         </>
       ) : null}
     </section>

@@ -50,6 +50,9 @@ pub(crate) const MESSAGES_ROUTE: &str = "/pocket/api/v1/subjects/{kind}/{id}/mes
 pub(crate) const MESSAGE_ROUTE: &str = "/pocket/api/v1/subjects/{kind}/{id}/messages/{message_id}";
 /// CV-021.DS-006: the subject's turns as server-sent events.
 pub(crate) const EVENTS_ROUTE: &str = "/pocket/api/v1/subjects/{kind}/{id}/events";
+/// CV-021.DS-007: a phone allowed to write stops a subject's running turn.
+pub(crate) const STOP_ROUTE: &str = "/pocket/api/v1/subjects/{kind}/{id}/turns/{run_id}/cancel";
+const RUN_ID_MAX_CHARS: usize = 128;
 const API_PREFIX: &str = "/pocket/api/";
 /// A pairing request is a code and a device name; nothing larger is read.
 const PAIR_BODY_LIMIT: usize = 4 * 1024;
@@ -173,14 +176,18 @@ pub(crate) type RunningSource = Arc<dyn Fn(&str) -> Result<bool, String> + Send 
 /// The phase of a run in a subject's turn journal; `None` when the journal does not hold it.
 pub(crate) type TurnPhaseSource = Arc<dyn Fn(&str, &str) -> Result<Option<TurnPhase>, String> + Send + Sync>;
 
-/// What sending is made of: where messages are kept, what runs, what the journal says, and how the
-/// window is told that a message arrived.
+/// Stops a run of a subject, by its key and the run id, through the window's own rule.
+pub(crate) type StopSource = Arc<dyn Fn(&str, &str) -> Result<crate::RunStop, String> + Send + Sync>;
+
+/// What sending is made of: where messages are kept, what runs, what the journal says, how the
+/// window is told that a message arrived, and how a running turn is stopped.
 #[derive(Clone)]
 pub(crate) struct Sending {
     pub inbox: InboxPath,
     pub running: RunningSource,
     pub turn_phase: TurnPhaseSource,
     pub notify: Arc<dyn Fn() + Send + Sync>,
+    pub stop: StopSource,
 }
 
 /// What the Door is made of: where the list comes from, where the Pocket's build is, who is paired,
@@ -289,6 +296,7 @@ pub(crate) fn router(parts: DoorParts) -> Router {
         .route(MESSAGES_ROUTE, post(send_message).layer(DefaultBodyLimit::max(MESSAGE_BODY_LIMIT)))
         .route(MESSAGE_ROUTE, get(message_state))
         .route(EVENTS_ROUTE, get(follow))
+        .route(STOP_ROUTE, post(stop_turn))
         .route(PAIR_ROUTE, post(pair).layer(DefaultBodyLimit::max(PAIR_BODY_LIMIT)))
         .fallback(pocket_files)
         .layer(middleware::from_fn_with_state(state.clone(), paired_device_only))
@@ -452,7 +460,12 @@ async fn subject_known(state: &DoorState, kind: &str, id: &str) -> Result<bool, 
     Ok(subjects.iter().any(|subject| subject.id == id))
 }
 
-async fn conversation(State(state): State<DoorState>, RoutePath((kind, id)): RoutePath<(String, String)>, uri: Uri) -> Response {
+async fn conversation(
+    State(state): State<DoorState>,
+    RoutePath((kind, id)): RoutePath<(String, String)>,
+    Extension(admitted): Extension<Admitted>,
+    uri: Uri,
+) -> Response {
     let Some(key) = subject_key(&kind, &id) else { return unknown_subject() };
     let request = match parse_page_request(uri.query()) {
         Ok(request) => request,
@@ -483,7 +496,8 @@ async fn conversation(State(state): State<DoorState>, RoutePath((kind, id)): Rou
     match page(&entries, &request) {
         Ok((entries, before)) => (
             [(header::CACHE_CONTROL, "no-store")],
-            Json(json!({ "entries": entries, "before": before, "running": reading.running })),
+            // CV-021.DS-007: the phone offers Stop only to a device allowed to write.
+            Json(json!({ "entries": entries, "before": before, "running": reading.running, "permission": admitted.permission })),
         )
             .into_response(),
         Err(CursorStale) => door_error(StatusCode::CONFLICT, "cursor_stale", "The Conversation changed on the computer. Read it again from the end."),
@@ -599,6 +613,48 @@ async fn message_state(
         Ok(Ok(None)) => unknown_message(),
         Ok(Err(message)) => sending_unavailable(&message),
         Err(_) => sending_unavailable("The message could not be read."),
+    }
+}
+
+/// A run id as the window makes them (`agent-run-` and a time): letters, digits and `-`, `.`, `:`, `_`.
+fn valid_run_id(run_id: &str) -> bool {
+    !run_id.is_empty()
+        && run_id.chars().count() <= RUN_ID_MAX_CHARS
+        && run_id.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '.' | ':' | '_'))
+}
+
+fn stop_unavailable(message: &str) -> Response {
+    door_error(StatusCode::SERVICE_UNAVAILABLE, "stop_unavailable", message)
+}
+
+/// CV-021.DS-007: stops the subject's running turn through the window's own rule. The end reaches the
+/// phone on the stream as `turn_cancelled`; this only says the stop was asked.
+async fn stop_turn(
+    State(state): State<DoorState>,
+    RoutePath((kind, id, run_id)): RoutePath<(String, String, String)>,
+) -> Response {
+    let Some(key) = subject_key(&kind, &id) else { return unknown_subject() };
+    if !valid_run_id(&run_id) {
+        return door_error(StatusCode::BAD_REQUEST, "bad_request", "A turn is named by its run id.");
+    }
+    match subject_known(&state, &kind, &id).await {
+        Ok(true) => {}
+        Ok(false) => return unknown_subject(),
+        Err(message) => return stop_unavailable(&message),
+    }
+    let stop = state.sending.stop.clone();
+    let asked = run_id.clone();
+    // The stop takes the app's command guard and kills a process: off the async threads.
+    match tokio::task::spawn_blocking(move || stop(&key, &asked)).await {
+        Ok(Ok(crate::RunStop::Requested | crate::RunStop::AlreadyRequested)) => (
+            StatusCode::ACCEPTED,
+            [(header::CACHE_CONTROL, "no-store")],
+            Json(json!({ "runId": run_id, "state": "cancelling" })),
+        )
+            .into_response(),
+        Ok(Ok(crate::RunStop::NotRunning(_))) => door_error(StatusCode::CONFLICT, "turn_ended", "The turn had already ended."),
+        Ok(Err(message)) => stop_unavailable(&message),
+        Err(_) => stop_unavailable("The turn could not be stopped."),
     }
 }
 
@@ -780,6 +836,7 @@ pub(crate) fn app_door_parts(app: &AppHandle, private_names: Arc<RwLock<Vec<Stri
     let running_of = app.clone();
     let journal_of = app.clone();
     let told = app.clone();
+    let stopping = app.clone();
     DoorParts {
         source: Arc::new(move || read_subjects(&subjects_of)),
         conversations: Arc::new(move |key| read_conversation(&conversations_of, key)),
@@ -799,6 +856,7 @@ pub(crate) fn app_door_parts(app: &AppHandle, private_names: Arc<RwLock<Vec<Stri
                 use tauri::Emitter;
                 let _ = told.emit(crate::pocket_inbox::POCKET_MESSAGE_EVENT, ());
             }),
+            stop: Arc::new(move |key, run_id| crate::cancel_run(&stopping, &stopping.state::<crate::PiProcessState>(), crate::RunTarget::new(key.to_string(), run_id.to_string()))),
         },
         following: Following::new(FOLLOW_HEARTBEAT),
     }
@@ -835,6 +893,7 @@ fn running_subject_keys(app: &AppHandle) -> Result<HashSet<String>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::RunStop;
     use std::io::{Read, Write};
 
     #[test]
@@ -1355,6 +1414,22 @@ mod tests {
     }
 
     #[test]
+    fn the_conversation_says_whether_this_device_may_write_so_the_phone_offers_stop_only_then() {
+        let build = pocket_build();
+        let asked = Arc::new(Mutex::new(Vec::new()));
+        serve_door_reading(listing(), readings(asked), build.path().to_path_buf(), |door| {
+            let path = conversation_path("journey", "work", "");
+            let (_, body) = get_with(door.address, &path, &door.token());
+            assert_eq!(serde_json::from_str::<Value>(&body).unwrap()["permission"], "read");
+            let (_, body) = get_with(door.address, &path, &door.write_token());
+            assert_eq!(serde_json::from_str::<Value>(&body).unwrap()["permission"], "write");
+            // A subject with no thread yet says it too.
+            let (_, body) = get_with(door.address, &conversation_path("journey", "my-mirror", ""), &door.write_token());
+            assert_eq!(serde_json::from_str::<Value>(&body).unwrap()["permission"], "write");
+        });
+    }
+
+    #[test]
     fn a_paired_device_reads_a_journeys_conversation_from_its_end() {
         let build = pocket_build();
         let asked = Arc::new(Mutex::new(Vec::new()));
@@ -1418,7 +1493,7 @@ mod tests {
             let token = door.token();
             let (status, body) = get_with(door.address, &conversation_path("journey", "my-mirror", ""), &token);
             assert_eq!(status, 200);
-            assert_eq!(serde_json::from_str::<Value>(&body).unwrap(), json!({ "entries": [], "before": null, "running": false }));
+            assert_eq!(serde_json::from_str::<Value>(&body).unwrap(), json!({ "entries": [], "before": null, "running": false, "permission": "read" }));
             let (status, _) = get_with(door.address, &conversation_path("persona", "mirror-guide", ""), &token);
             assert_eq!(status, 200);
             let (status, body) = get_with(door.address, &conversation_path("journey", "nowhere", ""), &token);
@@ -1628,9 +1703,21 @@ mod tests {
         running: Arc<Mutex<HashSet<String>>>,
         phases: Arc<Mutex<std::collections::HashMap<String, TurnPhase>>>,
         told: Arc<std::sync::atomic::AtomicUsize>,
+        /// Each stop asked of the native side, as (subject key, run id).
+        stops: Arc<Mutex<Vec<(String, String)>>>,
+        /// What the native side answers the next stop.
+        answer: Arc<Mutex<Result<RunStop, String>>>,
     }
 
     impl Sent {
+        fn stops(&self) -> Vec<(String, String)> {
+            self.stops.lock().unwrap().clone()
+        }
+
+        fn answers(&self, answer: Result<RunStop, String>) {
+            *self.answer.lock().unwrap() = answer;
+        }
+
         fn pending(&self) -> Vec<crate::pocket_inbox::PendingMessage> {
             crate::pocket_inbox::with_inbox(&self.inbox, |inbox| inbox.pending()).unwrap()
         }
@@ -1649,7 +1736,10 @@ mod tests {
         let running = Arc::new(Mutex::new(HashSet::new()));
         let phases = Arc::new(Mutex::new(std::collections::HashMap::new()));
         let told = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let stops = Arc::new(Mutex::new(Vec::new()));
+        let answer = Arc::new(Mutex::new(Ok(RunStop::Requested)));
         let (inbox_path, running_of, phases_of, told_by) = (inbox.clone(), running.clone(), phases.clone(), told.clone());
+        let (stops_of, answer_of) = (stops.clone(), answer.clone());
         let sending = Sending {
             inbox: Arc::new(move || Ok(inbox_path.clone())),
             running: Arc::new(move |key: &str| Ok(running_of.lock().unwrap().contains(key))),
@@ -1657,8 +1747,12 @@ mod tests {
             notify: Arc::new(move || {
                 told_by.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
             }),
+            stop: Arc::new(move |key: &str, run_id: &str| {
+                stops_of.lock().unwrap().push((key.to_string(), run_id.to_string()));
+                answer_of.lock().unwrap().clone()
+            }),
         };
-        (sending, Sent { inbox, running, phases, told })
+        (sending, Sent { inbox, running, phases, told, stops, answer })
     }
 
     fn messages_path(kind: &str, id: &str) -> String {
@@ -1767,6 +1861,93 @@ mod tests {
             }
             assert_eq!((sent.pending().len(), sent.told()), (0, 0));
         });
+    }
+
+    const RUN: &str = "agent-run-2027-01-01T12:43:51.270Z";
+
+    fn stop_path(kind: &str, id: &str, run_id: &str) -> String {
+        format!("/pocket/api/v1/subjects/{kind}/{id}/turns/{run_id}/cancel")
+    }
+
+    fn post_stop(address: SocketAddr, path: &str, token: &str) -> (u16, Value) {
+        let (status, _, body) = send(address, "POST", path, &format!("{LOCAL}Authorization: Bearer {token}\r\n"), "");
+        (status, serde_json::from_str(&body).unwrap_or(Value::Null))
+    }
+
+    #[test]
+    fn a_write_device_stops_the_running_turn_of_its_subject_through_the_native_path() {
+        let (sending, sent) = sending_for("stop");
+        let stops = sent.stops.clone();
+        serve_door_sending(sending, move |door| {
+            let token = door.write_token();
+            let (status, body) = post_stop(door.address, &stop_path("journey", "my-mirror", RUN), &token);
+            assert_eq!((status, body), (202, json!({ "runId": RUN, "state": "cancelling" })));
+            let (status, _) = post_stop(door.address, &stop_path("persona", "strategist", RUN), &token);
+            assert_eq!(status, 202);
+            // The run is looked up only inside the subject the route names.
+            assert_eq!(
+                stops.lock().unwrap().clone(),
+                vec![("my-mirror".to_string(), RUN.to_string()), (persona_key("strategist"), RUN.to_string())]
+            );
+        });
+    }
+
+    #[test]
+    fn a_second_stop_is_harmless_and_a_turn_that_ended_is_said_plainly() {
+        let (sending, sent) = sending_for("stop-again");
+        serve_door_sending(sending, move |door| {
+            let token = door.write_token();
+            let path = stop_path("journey", "my-mirror", RUN);
+            sent.answers(Ok(RunStop::AlreadyRequested));
+            assert_eq!(post_stop(door.address, &path, &token).0, 202);
+            sent.answers(Ok(RunStop::NotRunning("The targeted Pi invocation is not running.".to_string())));
+            let (status, body) = post_stop(door.address, &path, &token);
+            assert_eq!((status, body["error"].as_str()), (409, Some("turn_ended")));
+            assert!(!body["message"].as_str().unwrap().is_empty());
+            sent.answers(Err("Could not access the Pi process registry.".to_string()));
+            let (status, body) = post_stop(door.address, &path, &token);
+            assert_eq!((status, body["error"].as_str()), (503, Some("stop_unavailable")));
+        });
+    }
+
+    #[test]
+    fn a_read_only_or_unpaired_device_cannot_stop_a_turn_and_nothing_is_asked() {
+        let (sending, sent) = sending_for("stop-read-only");
+        serve_door_sending(sending, move |door| {
+            let path = stop_path("journey", "my-mirror", RUN);
+            let (status, body) = post_stop(door.address, &path, &door.token());
+            assert_eq!((status, body["error"].as_str()), (403, Some("read_only")));
+            let (status, _, _) = send(door.address, "POST", &path, LOCAL, "");
+            assert_eq!(status, 401);
+            assert!(sent.stops().is_empty());
+        });
+    }
+
+    #[test]
+    fn a_stop_for_a_subject_the_list_does_not_have_or_a_malformed_run_asks_nothing() {
+        let (sending, sent) = sending_for("stop-bad");
+        serve_door_sending(sending, move |door| {
+            let token = door.write_token();
+            for path in [stop_path("journey", "no-such-journey", RUN), stop_path("persona", "no-such-persona", RUN), stop_path("team", "work", RUN)] {
+                let (status, body) = post_stop(door.address, &path, &token);
+                assert_eq!((status, body["error"].as_str()), (404, Some("unknown_subject")), "{path}");
+            }
+            for run in ["has%20space", "semi;colon", &"r".repeat(129)] {
+                let (status, body) = post_stop(door.address, &stop_path("journey", "my-mirror", run), &token);
+                assert_eq!((status, body["error"].as_str()), (400, Some("bad_request")), "{run}");
+            }
+            assert!(sent.stops().is_empty());
+        });
+    }
+
+    #[test]
+    fn a_run_id_is_letters_digits_and_the_marks_of_a_time() {
+        assert!(valid_run_id(RUN));
+        assert!(valid_run_id("run-1"));
+        for bad in ["", "a b", "a/b", "a;b", &"r".repeat(129)] {
+            assert!(!valid_run_id(bad), "{bad}");
+        }
+        assert!(valid_run_id(&"r".repeat(128)));
     }
 
     #[test]

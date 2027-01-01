@@ -23,6 +23,7 @@ import {
   type MessageStatus,
   type SentState,
 } from "./sending";
+import { TURN_ENDED_LINE, stopOffer, stopTurn, stoppedAfter, type StoppedTurn } from "./stopping";
 import "./pocket.css";
 
 const tokens = createTokenStore(browserStorage());
@@ -120,10 +121,16 @@ function Conversation({ token, subject, personaNames, onBack, onUnpaired }: {
   const [live, setLive] = useState<LiveTurn | null>(null);
   const liveNow = useRef<LiveTurn | null>(null);
   const readForRun = useRef<string | null>(null);
+  // CV-021.DS-007: the turn running now, at once (the live text may outlast it), and a stopped turn's text.
+  const [running, setRunning] = useState<string | null>(null);
+  const [stopped, setStopped] = useState<StoppedTurn | null>(null);
   useEffect(() => {
     const follower = followSubject(token, subject, {
       onEvent: (event: FollowEvent) => {
+        const before = liveNow.current;
+        setStopped((current) => stoppedAfter(current, before, event));
         liveNow.current = liveTurnAfter(liveNow.current, event);
+        setRunning(liveNow.current?.runId ?? null);
         if (endsTurn(event)) {
           // The live text stays until the Conversation holds the answer, so nothing blinks out.
           void readEnd().then(() => setLive(liveNow.current));
@@ -160,6 +167,8 @@ function Conversation({ token, subject, personaNames, onBack, onUnpaired }: {
   }, [readEnd]);
   const send = () => {
     if (composer.phase !== "idle" || !composer.text.trim()) return;
+    setStopped(null);
+    setStop({ asked: null, note: null });
     const sending = composerSending(composer, newClientMessageId());
     setComposer(sending);
     sendMessage(token, subject, sending.clientMessageId ?? "", sending.text)
@@ -186,6 +195,25 @@ function Conversation({ token, subject, personaNames, onBack, onUnpaired }: {
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [followed, token, subject, answer, failed]);
+  // CV-021.DS-007: Stop, for a device allowed to write, while a turn runs. The end comes on the stream.
+  const [stop, setStop] = useState<{ asked: string | null; note: string | null }>({ asked: null, note: null });
+  const stoppable = stopOffer(running, state.phase === "ready" ? state.page.permission : undefined);
+  const stopRun = () => {
+    if (!stoppable || stop.asked === stoppable) return;
+    const runId = stoppable;
+    setStop({ asked: runId, note: null });
+    stopTurn(token, subject, runId)
+      .then((answer) => {
+        if (answer === "ended") {
+          setStop({ asked: null, note: TURN_ENDED_LINE });
+          void readEnd();
+        }
+      })
+      .catch((error: unknown) => {
+        if (error instanceof UnpairedError) failed(error);
+        else setStop({ asked: null, note: error instanceof Error ? error.message : String(error) });
+      });
+  };
   return (
     <ConversationScreen
       key={reading}
@@ -202,6 +230,11 @@ function Conversation({ token, subject, personaNames, onBack, onUnpaired }: {
       onType={(text) => setComposer((current) => composerTyped(current, text))}
       onSend={send}
       live={live}
+      stoppable={stoppable}
+      stopAsked={stoppable !== null && stop.asked === stoppable}
+      stopNote={stop.note}
+      stopped={stopped}
+      onStop={stopRun}
     />
   );
 }
