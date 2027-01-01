@@ -1,0 +1,137 @@
+[
+  {
+    "name": "a turn's answer arrives as text and settles",
+    "feed": [
+      { "kind": "started" },
+      { "kind": "stdout", "line": { "type": "agent_start" } },
+      { "kind": "stdout", "line": { "type": "message_start", "message": { "role": "user", "content": "Responda só: olá" } } },
+      { "kind": "stdout", "line": { "type": "message_start", "message": { "role": "assistant", "content": [] } } },
+      { "kind": "stdout", "line": { "type": "message_update", "assistantMessageEvent": { "type": "text_delta", "delta": "olá" }, "message": { "role": "assistant" } } },
+      { "kind": "stdout", "line": { "type": "message_update", "assistantMessageEvent": { "type": "text_delta", "delta": " do celular" }, "message": { "role": "assistant" } } },
+      { "kind": "stdout", "line": { "type": "message_end", "message": { "role": "assistant", "stopReason": "stop" } } },
+      { "kind": "stdout", "line": { "type": "agent_end" } },
+      { "kind": "done", "outcome": "completed" }
+    ],
+    "expect": [
+      { "event": "turn_started" },
+      { "event": "text_delta", "part": 1, "text": "olá" },
+      { "event": "text_delta", "part": 1, "text": " do celular" },
+      { "event": "turn_settled" }
+    ]
+  },
+  {
+    "name": "another agent message with text starts a new part; a message with only a tool does not",
+    "feed": [
+      { "kind": "started" },
+      { "kind": "stdout", "line": { "type": "message_start", "message": { "role": "assistant" } } },
+      { "kind": "stdout", "line": { "type": "message_update", "assistantMessageEvent": { "type": "text_delta", "delta": "Vou ler o arquivo." } } },
+      { "kind": "stdout", "line": { "type": "message_update", "assistantMessageEvent": { "type": "toolcall_end", "toolCall": { "id": "t1", "name": "read", "arguments": { "path": "/private/notes/secret.md" } } } } },
+      { "kind": "stdout", "line": { "type": "message_end", "message": { "role": "assistant", "stopReason": "toolUse" } } },
+      { "kind": "stdout", "line": { "type": "tool_execution_start", "toolName": "read", "toolCallId": "t1", "args": { "path": "/private/notes/secret.md" } } },
+      { "kind": "stdout", "line": { "type": "tool_execution_end", "toolName": "read", "toolCallId": "t1", "result": { "content": [{ "type": "text", "text": "the secret contents" }] } } },
+      { "kind": "stdout", "line": { "type": "message_start", "message": { "role": "assistant" } } },
+      { "kind": "stdout", "line": { "type": "message_update", "assistantMessageEvent": { "type": "toolcall_delta", "delta": "{\"command\":\"ls /private\"}" } } },
+      { "kind": "stdout", "line": { "type": "message_end", "message": { "role": "assistant", "stopReason": "toolUse" } } },
+      { "kind": "stdout", "line": { "type": "message_start", "message": { "role": "assistant" } } },
+      { "kind": "stdout", "line": { "type": "message_update", "assistantMessageEvent": { "type": "text_delta", "delta": "Pronto." } } },
+      { "kind": "stdout", "line": { "type": "message_end", "message": { "role": "assistant", "stopReason": "stop" } } },
+      { "kind": "done", "outcome": "completed" }
+    ],
+    "expect": [
+      { "event": "turn_started" },
+      { "event": "text_delta", "part": 1, "text": "Vou ler o arquivo." },
+      { "event": "text_delta", "part": 2, "text": "Pronto." },
+      { "event": "turn_settled" }
+    ]
+  },
+  {
+    "name": "nothing the agent thought, did or wrote to stderr is relayed, nor an error's words",
+    "feed": [
+      { "kind": "started" },
+      { "kind": "stderr", "content": "Global Pi extensions were not loaded: /private/extensions" },
+      { "kind": "stdout", "line": { "type": "mirror_context", "persona": "writer", "journeyId": "work" } },
+      { "kind": "stdout", "line": { "type": "message_start", "message": { "role": "assistant" } } },
+      { "kind": "stdout", "line": { "type": "message_update", "assistantMessageEvent": { "type": "thinking_delta", "delta": "the private reasoning" } } },
+      { "kind": "stdout", "line": { "type": "tool_execution_update", "toolName": "bash", "partialResult": { "content": [{ "type": "text", "text": "/private/output" }] } } },
+      { "kind": "stdout", "raw": "not json at /private/raw" },
+      { "kind": "error", "content": "Could not read Pi stdout: /private/pipe" },
+      { "kind": "done", "outcome": "process_died" }
+    ],
+    "expect": [
+      { "event": "turn_started" },
+      { "event": "turn_failed" }
+    ]
+  },
+  {
+    "name": "a cancel ends the turn at once and what follows it is not relayed",
+    "feed": [
+      { "kind": "started" },
+      { "kind": "stdout", "line": { "type": "message_start", "message": { "role": "assistant" } } },
+      { "kind": "stdout", "line": { "type": "message_update", "assistantMessageEvent": { "type": "text_delta", "delta": "Começando" } } },
+      { "kind": "cancelled", "content": "Pi invocation cancelled." },
+      { "kind": "stdout", "line": { "type": "message_update", "assistantMessageEvent": { "type": "text_delta", "delta": " mais" } } },
+      { "kind": "done", "outcome": "cancelled" }
+    ],
+    "expect": [
+      { "event": "turn_started" },
+      { "event": "text_delta", "part": 1, "text": "Começando" },
+      { "event": "turn_cancelled" }
+    ]
+  },
+  {
+    "name": "a turn seen from its middle is followed from its next agent message",
+    "feed": [
+      { "kind": "stdout", "line": { "type": "message_update", "assistantMessageEvent": { "type": "text_delta", "delta": "metade de uma frase" } } },
+      { "kind": "stdout", "line": { "type": "message_end", "message": { "role": "assistant" } } },
+      { "kind": "stdout", "line": { "type": "message_start", "message": { "role": "assistant" } } },
+      { "kind": "stdout", "line": { "type": "message_update", "assistantMessageEvent": { "type": "text_delta", "delta": "Inteira." } } },
+      { "kind": "done", "outcome": "completed" }
+    ],
+    "expect": [
+      { "event": "turn_started" },
+      { "event": "text_delta", "part": 1, "text": "Inteira." },
+      { "event": "turn_settled" }
+    ]
+  },
+  {
+    "name": "an end without a durable completion is a failure, and a cancelled outcome a cancel",
+    "feed": [
+      { "kind": "started" },
+      { "kind": "done", "outcome": null }
+    ],
+    "expect": [
+      { "event": "turn_started" },
+      { "event": "turn_failed" }
+    ]
+  },
+  {
+    "name": "an end recorded as cancelled is a cancel even without the cancel event",
+    "feed": [
+      { "kind": "started" },
+      { "kind": "done", "outcome": "cancelled" }
+    ],
+    "expect": [
+      { "event": "turn_started" },
+      { "event": "turn_cancelled" }
+    ]
+  },
+  {
+    "name": "several lines in one output event are each read, and an empty delta is nothing",
+    "feed": [
+      { "kind": "started" },
+      { "kind": "stdout", "lines": [
+        { "type": "message_start", "message": { "role": "assistant" } },
+        { "type": "message_update", "assistantMessageEvent": { "type": "text_delta", "delta": "" } },
+        { "type": "message_update", "assistantMessageEvent": { "type": "text_delta", "delta": "um" } },
+        { "type": "message_update", "assistantMessageEvent": { "type": "text_delta", "delta": " dois" } }
+      ] },
+      { "kind": "done", "outcome": "completed" }
+    ],
+    "expect": [
+      { "event": "turn_started" },
+      { "event": "text_delta", "part": 1, "text": "um" },
+      { "event": "text_delta", "part": 1, "text": " dois" },
+      { "event": "turn_settled" }
+    ]
+  }
+]

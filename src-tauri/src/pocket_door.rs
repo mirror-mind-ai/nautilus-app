@@ -192,6 +192,24 @@ pub(crate) struct DoorParts {
     pub private_names: Arc<RwLock<Vec<String>>>,
     pub log: Arc<RequestLog>,
     pub sending: Sending,
+    pub following: Following,
+}
+
+/// CV-021.DS-006: what a phone following a subject's turns is fed from, and how often the Door
+/// shows it is alive when nothing happens.
+#[derive(Clone)]
+pub(crate) struct Following {
+    pub relay: Arc<crate::pocket_relay::PocketRelay>,
+    pub heartbeat: std::time::Duration,
+}
+
+/// The sign of life of a stream with nothing to say (choice d).
+pub(crate) const FOLLOW_HEARTBEAT: std::time::Duration = std::time::Duration::from_secs(15);
+
+impl Following {
+    pub(crate) fn new(heartbeat: std::time::Duration) -> Self {
+        Self { relay: Arc::new(crate::pocket_relay::PocketRelay::default()), heartbeat }
+    }
 }
 
 pub(crate) const REQUEST_LOG_CAPACITY: usize = 200;
@@ -240,6 +258,7 @@ struct DoorState {
     private_names: Arc<RwLock<Vec<String>>>,
     log: Arc<RequestLog>,
     sending: Sending,
+    following: Following,
 }
 
 fn door_error(status: StatusCode, error: &str, message: &str) -> Response {
@@ -256,6 +275,7 @@ pub(crate) fn router(parts: DoorParts) -> Router {
         private_names: parts.private_names,
         log: parts.log,
         sending: parts.sending,
+        following: parts.following,
     };
     // The last layer added runs first: the log sees every answer, then loopback, Host and Origin,
     // and the device.
@@ -666,6 +686,7 @@ pub(crate) fn app_door_parts(app: &AppHandle, private_names: Arc<RwLock<Vec<Stri
                 let _ = told.emit(crate::pocket_inbox::POCKET_MESSAGE_EVENT, ());
             }),
         },
+        following: Following::new(FOLLOW_HEARTBEAT),
     }
 }
 
@@ -868,6 +889,8 @@ mod tests {
         access: Arc<HomeAccess>,
         time: Arc<std::sync::atomic::AtomicI64>,
         log: Arc<RequestLog>,
+        /// Open from the start, at epoch `700`, as the switch leaves it.
+        relay: Arc<crate::pocket_relay::PocketRelay>,
     }
 
     impl TestDoor {
@@ -926,6 +949,9 @@ mod tests {
         let time = Arc::new(std::sync::atomic::AtomicI64::new(T0));
         let clock_time = time.clone();
         let log = Arc::new(RequestLog::default());
+        let following = Following::new(std::time::Duration::from_millis(50));
+        following.relay.begin("700");
+        let relay = following.relay.clone();
         let parts = DoorParts {
             source,
             conversations,
@@ -935,6 +961,7 @@ mod tests {
             private_names: Arc::new(RwLock::new(vec!["computer.example-net.ts.net".to_string()])),
             log: log.clone(),
             sending,
+            following: following.clone(),
         };
         tauri::async_runtime::block_on(async move {
             let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
@@ -942,7 +969,7 @@ mod tests {
             let server = tokio::spawn(async move {
                 axum::serve(listener, router(parts).into_make_service_with_connect_info::<SocketAddr>()).await
             });
-            let door = TestDoor { address, access, time, log };
+            let door = TestDoor { address, access, time, log, relay };
             tokio::task::spawn_blocking(move || check(&door)).await.unwrap();
             server.abort();
         });
@@ -1275,6 +1302,7 @@ mod tests {
             private_names: Arc::new(RwLock::new(Vec::new())),
             log: Arc::new(RequestLog::default()),
             sending: sending_for("parts").0,
+            following: Following::new(std::time::Duration::from_millis(50)),
         }
     }
 

@@ -47,6 +47,7 @@ mod pocket_control;
 mod pocket_conversation;
 mod pocket_inbox;
 mod pocket_door;
+mod pocket_relay;
 mod pi_turn_verification;
 mod manual_skill;
 mod main_window_birth;
@@ -10253,7 +10254,39 @@ fn mirror_rpc_args(args: Vec<String>) -> Vec<String> {
 }
 
 fn emit(app: &AppHandle, authority: &PiProcessEventAuthority, kind: PiProcessEventKind, content: String) {
+    relay_to_pocket(app, authority, &kind, &content);
     let _ = app.emit(PI_PROCESS_EVENT, PiProcessEvent { kind, content, authority: authority.clone() });
+}
+
+/// CV-021.DS-006: a copy of each Pi event for the phones following the subject. The relay keeps
+/// nothing while the Door is closed, and reads the journal only at the end of a turn.
+fn relay_to_pocket(app: &AppHandle, authority: &PiProcessEventAuthority, kind: &PiProcessEventKind, content: &str) {
+    let Some(control) = app.try_state::<Arc<pocket_control::PocketControl>>() else { return };
+    let kind = match kind {
+        PiProcessEventKind::Started => pocket_relay::PiEventKind::Started,
+        PiProcessEventKind::Stdout => pocket_relay::PiEventKind::Stdout,
+        PiProcessEventKind::Stderr => pocket_relay::PiEventKind::Stderr,
+        PiProcessEventKind::Error => pocket_relay::PiEventKind::Error,
+        PiProcessEventKind::Cancelled => pocket_relay::PiEventKind::Cancelled,
+        PiProcessEventKind::Done => pocket_relay::PiEventKind::Done,
+    };
+    control.relay().observe(&authority.journey_id, &authority.run_id, kind, content, || {
+        terminal_outcome_of(app, &authority.journey_id, &authority.run_id)
+    });
+}
+
+/// How the journal recorded the end of `run_id`; `Done` is emitted only after that end is durable.
+fn terminal_outcome_of(app: &AppHandle, journey_id: &str, run_id: &str) -> Option<pocket_relay::EndOutcome> {
+    let persistence = app.state::<JourneyProjectionPersistenceState>();
+    let stripe = persistence.stripe(journey_id, 0);
+    let _guard = persistence.stripes[stripe].lock().ok()?;
+    let journal = read_turn_journal(&turn_journal_path(app, journey_id).ok()?).ok()?;
+    let record = journal.records.iter().find(|record| record.authority.run_id == run_id)?;
+    Some(match record.terminal_outcome? {
+        TurnTerminalOutcome::Completed => pocket_relay::EndOutcome::Completed,
+        TurnTerminalOutcome::Cancelled => pocket_relay::EndOutcome::Cancelled,
+        TurnTerminalOutcome::SpawnFailed | TurnTerminalOutcome::ProcessDied => pocket_relay::EndOutcome::Failed,
+    })
 }
 
 fn journey_registry_path(app: &AppHandle) -> Result<PathBuf, String> {
@@ -19187,6 +19220,16 @@ mod cv015_ds007_turn_request_tests {
         assert!(admission.contains("compaction_blocks_turn("), "the compaction is checked first");
         assert!(admission.contains("crate::pocket_inbox::take_message("), "{admission}");
         assert!(admission.contains("None => admit(),"), "a turn of the window is admitted as before");
+    }
+
+    #[test]
+    fn every_pi_event_is_offered_to_the_pockets_relay() {
+        let lines = production_lines();
+        let emit = body_of(&lines, "fn emit(");
+        assert!(emit.contains("relay_to_pocket(app, authority, &kind, &content);"), "{emit}");
+        let relay = body_of(&lines, "fn relay_to_pocket(");
+        assert!(relay.contains("app.try_state::<Arc<pocket_control::PocketControl>>()"), "a build without the Door offers nothing: {relay}");
+        assert!(relay.contains("terminal_outcome_of(app, &authority.journey_id, &authority.run_id)"), "the end is read from the journal: {relay}");
     }
 
     #[test]
