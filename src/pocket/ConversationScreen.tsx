@@ -8,6 +8,8 @@ import {
   type ConversationSubject,
 } from "./conversation";
 import { MESSAGE_TEXT_MAX_CHARS, pendingMessage, sentStateLine, type Composer } from "./sending";
+import type { LiveTurn } from "./following";
+import { normalizePiResponse } from "../agent/piResponseNormalizer";
 
 export type ConversationState =
   | { phase: "loading" }
@@ -24,6 +26,8 @@ type Props = {
   composer: Composer;
   onType: (text: string) => void;
   onSend: () => void;
+  /** CV-021.DS-006: the answer being written, while a turn runs. */
+  live?: LiveTurn | null;
 };
 
 function Entry({ entry, personaName }: { entry: ConversationEntry; personaName: (personaId: string) => string }) {
@@ -86,13 +90,15 @@ function ComposerForm({ composer, onType, onSend }: Pick<Props, "composer" | "on
   );
 }
 
-export function ConversationScreen({ subject, state, personaName, onBack, onLoadEarlier, onRetry, composer, onType, onSend }: Props) {
+export function ConversationScreen({ subject, state, personaName, onBack, onLoadEarlier, onRetry, composer, onType, onSend, live = null }: Props) {
   usePlaceInPage(state);
   const pending = pendingMessage(composer);
-  // The message's own state says a turn runs; the Conversation's mark says it for any other turn.
+  // Cleaned as the window and the Conversation clean an answer; nothing shows before the agent writes.
+  const liveText = live?.text.trim() ? normalizePiResponse(live.text).assistantMessage : "";
+  // The message's own state says a turn runs; the stream and the Conversation's mark say it for any other turn.
   const runningLine = composer.status?.state === "running"
     ? sentStateLine("running")
-    : state.phase === "ready" && state.page.running ? "A turn is running on the computer." : null;
+    : live || (state.phase === "ready" && state.page.running) ? "A turn is running on the computer." : null;
   return (
     <section className="pocket-conversation">
       <header className="pocket-conversation-header">
@@ -113,7 +119,7 @@ export function ConversationScreen({ subject, state, personaName, onBack, onLoad
               {state.loadingEarlier ? "Loading…" : "Load earlier messages"}
             </button>
           ) : null}
-          {state.page.entries.length === 0 && !pending ? (
+          {state.page.entries.length === 0 && !pending && !liveText.trim() ? (
             <p className="pocket-empty">No messages yet.</p>
           ) : (
             <ol className="pocket-entries">
@@ -124,6 +130,11 @@ export function ConversationScreen({ subject, state, personaName, onBack, onLoad
                 <li className="pocket-entry pocket-entry-user pocket-entry-pending">
                   <p className="pocket-entry-text">{pending.text}</p>
                   <p className="pocket-entry-note">{pending.line}</p>
+                </li>
+              ) : null}
+              {liveText.trim() ? (
+                <li className="pocket-entry pocket-entry-assistant pocket-entry-live" aria-live="polite">
+                  <p className="pocket-entry-text">{liveText}</p>
                 </li>
               ) : null}
             </ol>

@@ -42,6 +42,8 @@ covers:
   - src/pocket/ConversationScreen.tsx
   - src/pocket/conversation.ts
   - src/pocket/sending.ts
+  - src/pocket/following.ts
+  - src-tauri/src/pocket_relay.rs
   - src-tauri/src/pocket_inbox.rs
   - src/domain/pocketTurns.ts
   - src/pocket/PairingScreen.tsx
@@ -181,15 +183,17 @@ Tap a Journey or a persona to read its Conversation. It opens at the end, with t
 messages** at the top brings the page before, keeping your place. The phone shows what you sent and the answer that ended each
 turn, cleaned as the window shows it, with the persona that signed it under a Journey; the notes the agent left on the way, its
 tool calls and its thinking stay on the computer. A short line marks the files a message sent (their number, not their names),
-the place where a chapter of the Conversation closed and a turn that did not finish. While a turn runs, the phone says so;
-coming back to the page reads the end again. Only the Journey's own Conversation is shown, not the other conversations listed
+the place where a chapter of the Conversation closed and a turn that did not finish. While a turn runs, whether it was sent
+from the phone or started in the window, the phone shows the answer as the agent writes it: only the text of its current
+message, never what it does or thinks, replaced by the kept answer when the turn ends. If the connection drops, the phone picks
+up where it stopped without repeating text; coming back to the page connects again and reads the end again. Only the Journey's own Conversation is shown, not the other conversations listed
 under it on the computer.
 
 A phone allowed to write has a message field under the Conversation. **Send** gives the message to the computer, which keeps
 it before anything else, so it is not lost if the window is hidden, asleep or closed: it runs when the window can run it, once,
 however many times you press Send without an answer. The phone says **Sent. The computer has it.**, then **Waiting for the
-computer's window.** if the window has not started it after twenty seconds, then that a turn is running, and shows the answer
-when the turn ends. The turn runs in the window as any other, on the conversation's own model, and appears there without
+computer's window.** if the window has not started it after twenty seconds, then that a turn is running, with the answer as it
+is written. The turn runs in the window as any other, on the conversation's own model, and appears there without
 changing what the window shows; the phone sends no files, chooses no intent and calls no persona. While a turn runs in the
 Journey or persona, or another message waits for it, the phone is told so and keeps what you typed; it keeps it too, with the
 reason, when the computer cannot run the message. A message waiting on the computer is kept in the app's data folder until the

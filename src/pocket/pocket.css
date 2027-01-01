@@ -248,3 +248,8 @@ body {
 .pocket-entry-pending {
   opacity: 0.75;
 }
+
+/* CV-021.DS-006: the answer while it is written; the kept answer replaces it when the turn ends. */
+.pocket-entry-live {
+  opacity: 0.85;
+}

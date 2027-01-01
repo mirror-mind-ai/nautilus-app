@@ -2,7 +2,7 @@
 
 # CV-021.DS-006 - Follow the Turn
 
-**Status:** 🔄 Opened 2027-01-01, after DS-005 was closed and merged. The design below was accepted by the Navigator the same day, with choices a to e ("Aceito o desenho e as escolhas a, b, c, d, e. Registre na DS-006, corrigindo a decisão sobre turnos longos, e implemente em TDD."). Built in three slices.
+**Status:** 🔄 Opened 2027-01-01, after DS-005 was closed and merged. The design below was accepted by the Navigator the same day, with choices a to e ("Aceito o desenho e as escolhas a, b, c, d, e. Registre na DS-006, corrigindo a decisão sobre turnos longos, e implemente em TDD."). Built in three slices the same day; it waits for the Navigator's validation on the phone (below).
 
 ## Outcome
 
@@ -61,9 +61,16 @@ No event carries an error message, a path or anything the agent did.
 
 ## Slices
 
-1. **Rust:** `pocket_relay.rs`: translating Pi's events (the case table), ids, what is kept, resume and snapshot; and the link from `emit`.
-2. **The route:** the stream with the sign of life, the subject filter, the access checks, and the end on closing the Door or revoking the device.
-3. **The phone:** the parser, connecting again with `Last-Event-ID`, the live text, its fit with DS-005's states; then the validation script.
+1. **Rust:** `pocket_relay.rs`: translating Pi's events (the case table), ids, what is kept, resume and snapshot; and the link from `emit`. **Built** (`b4772059`): the table is `src-tauri/src/pocket_relay.cases.json` (8 cases); a subject keeps 256 KiB of recent events; the epoch is the instant the Door opened with the opening's number, so two openings in the same millisecond stay apart; the end of a turn is read from the journal, as the window does (`terminal_outcome_of`).
+2. **The route:** the stream with the sign of life, the subject filter, the access checks, and the end on closing the Door or revoking the device. **Built** (`6eb3d326`): `EVENTS_ROUTE` in `pocket_door.rs`; the stream's step (`next_item`) is apart from its server-sent form so it is tested without HTTP; an event that arrives both live and in the catch-up is sent once, and a stream that falls behind the live channel catches up from the subject's log. A closed relay answers `503 door_closing`. `futures-util`, already in the lock through axum, is now a direct dependency for `stream::unfold`.
+3. **The phone:** the parser, connecting again with `Last-Event-ID`, the live text, its fit with DS-005's states; then the validation script. **Built:** `src/pocket/following.ts` (the parser, the events, the live text, the follower) and the live answer in `ConversationScreen.tsx`, wired in `main.tsx`.
+
+### Choices made while building (to confirm)
+
+- **DS-005's status request goes on while the turn runs**, not only while the message is sent or waiting as the design said. Its `settled` is the journal's, after the window recorded the turn in the Mirror, which the stream does not carry; it is what empties the composer. It costs one small request every two seconds, and only while a message of this phone is on its way.
+- **Every first connection gets a snapshot**, an idle one too, so the phone always knows the state without a second request.
+- **The phone connects again** a second after a drop, then after 2, 5 and 10 seconds while the computer does not answer, and at once when it is seen again; 45 seconds without a byte count as a drop. A `401` goes back to pairing, a `404` stops following.
+- **The Conversation is read again at the first text of a turn**, so a turn started in the window shows its request above the live answer, and again at the end, when the kept answer replaces the live text without it blinking out.
 
 ## Acceptance
 
@@ -74,8 +81,31 @@ No event carries an error message, a path or anything the agent did.
 
 ## Tests
 
-Rust tests for the translation table, event ids, resume, snapshot, the size limit, the stream's access and its end. Vitest for the parser, the resume and the live text.
+Rust tests for the translation table, event ids, resume, snapshot, the size limit, the stream's access and its end: `pocket_relay.rs` (12), `pocket_door.rs` (8 for the stream), `pocket_access.rs` (1), `pocket_control.rs` (1) and a source-structure test that `emit` offers each event to the relay. Vitest for the parser, the resume and the live text: `src/tests/cv021Ds006PocketFollowing.test.tsx` (15). Each rule was also checked by mutation: 21 mutations across the three slices, each broke a test; three that did not at first (the opening's number in the epoch, the sequence check between catch-up and live, a CR cut between chunks) led to stronger tests.
 
 ## Manual
 
-`docs/manual/guide/settings.md`, "Can I read my Mirror from my phone?", and its Portuguese pair: the phone shows the answer while the turn runs. No change to what a person sees in the desktop app.
+`docs/manual/guide/settings.md`, "Can I read my Mirror from my phone?", and its Portuguese pair: the phone shows the answer while the turn runs, for a turn sent from the phone or started in the window, and picks up after a drop without repeating text. No change to what a person sees in the desktop app.
+
+## Validation (the Navigator, on the phone)
+
+Before starting: `pgrep -fl mirror-desktop` prints nothing, `tailscale serve status` shows no serve configuration, and the phone is paired and allowed to write from DS-005 (if not, pair it in Settings › Pocket › **Get a code** and choose **Allow writing…**).
+
+1. **Build and open the app on the test home.**
+   ```
+   cd ~/.cache/worktrees/cv-021-mirror-pocket && npm run pocket:build && env -i PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:$HOME/.cargo/bin" HOME="$HOME" npm run tauri:dev
+   ```
+   Expected: the Pocket's build ends with `built in`; the window opens on the home `cv021-pocket`.
+2. **Open the Door.** Settings › Pocket: turn on **Allow access from the phone**. In a terminal, in the foreground: `tailscale serve 47615`. Expected: the Door is open; the terminal prints the address and keeps running.
+3. **Open the Conversation on the phone.** Reload the Pocket's page on the phone and open **Meu Mirror**. Expected: the Conversation as in DS-004, with the message field.
+4. **A message from the phone, followed live.** On the phone, send `Escreva três parágrafos curtos sobre o mar.` Expected: "Sent. The computer has it.", then "A turn is running on the computer." and the answer growing below your message as it is written; when the turn ends the answer stays, once, with no second copy.
+5. **A turn started in the window, followed live.** Keep the phone on **Meu Mirror**. In the window, open **Meu Mirror** and send `Conte de um a trinta por extenso, um número por linha.` Expected on the phone: within a few seconds the request appears, the running line shows and the numbers appear as they are written; at the end the answer once.
+6. **What the agent does stays on the computer.** In the window, send `Rode no terminal ls e depois responda só: listei`. Expected on the phone: maybe a first sentence, then `listei`; never the command, its output or a file name.
+7. **Coming back to the page.** In the window, send `Escreva dez parágrafos curtos sobre montanhas.` While it is written, lock the phone for about ten seconds and unlock it, with the Pocket's page in front. Expected: the text continues from where it was, with no paragraph or sentence repeated, and ends once.
+8. **A dropped connection.** In the window, send `Escreva dez parágrafos curtos sobre rios.` While it is written, turn on airplane mode on the phone for about ten seconds, then turn it off. Expected: within about fifteen seconds the text continues, with nothing repeated, and ends once.
+9. **The Door closed and opened.** With the phone on **Meu Mirror**, turn off **Allow access from the phone**, wait five seconds and turn it on again. Then send from the window `Responda só: de volta`. Expected: the phone shows no error, and within about fifteen seconds of the Door opening it shows `de volta`.
+10. **The Requests list.** Settings › Pocket › **Requests**. Expected: `GET /pocket/api/v1/subjects/journey/my-mirror/events` with `200`, several times (each connection is one line), with the phone's name.
+11. **Revoking ends the stream.** With the phone on **Meu Mirror**, Settings › Pocket › **Paired devices** › **Revoke** on the phone. Expected: within about twenty seconds the phone shows **Pair this phone**, saying it is no longer paired. Pair it again if you will keep testing.
+12. **Tear down.** Ctrl+C in the `tailscale serve` terminal, then `tailscale serve status`: no serve configuration. Turn the Door off and close the app: `lsof -nP -iTCP:47615 -sTCP:LISTEN` prints nothing.
+
+The story is **ready** if steps 4 to 11 pass. Text repeated in steps 7 or 8, or a command, its output or a file name on the phone in step 6, is a failure; note which.
