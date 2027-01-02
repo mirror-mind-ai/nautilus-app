@@ -160,7 +160,7 @@ conversation alone.
 
 ## Can I read my Mirror from my phone?
 
-The **Mirror Pocket** is in the macOS app, on a **Pocket** tab in Settings; Windows and Linux do not have it. It lets a phone list the bound Mirror's Journeys and personas, see which one has a turn running and
+The **Mirror Pocket** is on a **Pocket** tab in Settings, in the macOS, Windows and Linux apps. It lets a phone list the bound Mirror's Journeys and personas, see which one has a turn running and
 read their Conversations, and lets a phone you allowed to write send a message, through a private network you set up yourself: the app runs no
 network command and listens on this computer only.
 

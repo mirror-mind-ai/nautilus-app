@@ -1,5 +1,5 @@
 ---
-source: 552a197ca59dea2f0f230b2001885494909f93cc0c1de7e2843bd648c95ef926
+source: 24375b4221172a400a337bcd8af4e0d5417d17fef81e404d802e40f6ad0c453e
 ---
 
 [English](../../guide/settings.md) · Português
@@ -61,7 +61,7 @@ Ligue ou desligue a câmara em Settings, na aba **Chambers**. Ela começa deslig
 
 ## Posso ler o meu Mirror pelo celular?
 
-O **Mirror Pocket** está no app do macOS, numa aba **Pocket** do Settings; o Windows e o Linux não o têm. Ele deixa um celular listar as Journeys e as personas do Mirror ligado, ver qual delas tem um turno rodando e ler as Conversations delas, e deixa um celular que você autorizou a escrever enviar uma mensagem, por uma rede privada que você mesmo configura: o app não roda nenhum comando de rede e escuta só neste computador.
+O **Mirror Pocket** está numa aba **Pocket** do Settings, nos apps do macOS, do Windows e do Linux. Ele deixa um celular listar as Journeys e as personas do Mirror ligado, ver qual delas tem um turno rodando e ler as Conversations delas, e deixa um celular que você autorizou a escrever enviar uma mensagem, por uma rede privada que você mesmo configura: o app não roda nenhum comando de rede e escuta só neste computador.
 
 A Porta para o celular começa desligada a cada abertura do app. **Allow access from the phone** liga e desliga; desligada, nada escuta. Em **Name in your private network**, cole o endereço que a sua rede privada imprimiu quando você compartilhou com ela a Porta do computador: a Porta só responde sob esse nome e o endereço do próprio computador. **Turn off by itself** fecha a Porta depois de 15 minutos, 1 hora ou 4 horas; vem desligado e vale a partir da próxima vez que você ligar a Porta. A Porta usa uma porta deste computador, então só um Nautilus (este ou uma build de desenvolvimento) consegue mantê-la aberta por vez.
 

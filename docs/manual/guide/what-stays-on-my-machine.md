@@ -43,7 +43,7 @@ What leaves the computer:
   exists. The request carries the app's version and platform and, as any web request does, the address it comes from, which the
   host keeps in its ordinary server logs. It carries nothing about your Mirror or your work. An update is installed only when you
   accept it.
-- **The Mirror Pocket, only while you keep its Door open (macOS).** A phone you paired reads your Conversations and, if you allowed
+- **The Mirror Pocket, only while you keep its Door open.** A phone you paired reads your Conversations and, if you allowed
   it, sends messages, through the private network you set up yourself. The app starts no connection to it: it listens on this
   computer only, the Door is off at every launch, and the app's publisher never sees that traffic.
 - **When you install voice transcription, its component is downloaded from the same host**, once, and only when you accept it.

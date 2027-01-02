@@ -92,20 +92,20 @@ pub(crate) struct SubjectList {
     pub me: Option<String>,
 }
 
-/// Where the Door listens, or `None` on a channel that has no Door. The development channel has it
-/// everywhere; the user build has it on macOS only (CV-021.DS-009: the first version ships there,
-/// and Windows and Linux carry neither the Door nor its tab). The evaluation channel never has it.
+/// Where the Door listens, or `None` on a channel that has no Door. The development channel and the
+/// user build have it on every system (CV-021.DS-009 shipped it on macOS, DS-010 on Windows and
+/// Linux). The evaluation channel never has it.
 pub(crate) fn door_address(channel: RuntimeChannel) -> Option<SocketAddr> {
     let has_door = match channel {
         RuntimeChannel::Development => true,
-        RuntimeChannel::User => cfg!(target_os = "macos"),
+        RuntimeChannel::User => true,
         RuntimeChannel::Evaluation => false,
     };
     has_door.then(|| SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), POCKET_DOOR_PORT))
 }
 
 /// CV-021.DS-009: where the Pocket's pages are read from. A packaged app carries them in its
-/// resources (`pocket/`, put there when the macOS build is bundled); a run from the repository has
+/// resources (`pocket/`, put there when the build is bundled); a run from the repository has
 /// no such folder yet and reads the build beside the sources.
 pub(crate) fn pocket_root_from(resources: Option<PathBuf>, repository_build: PathBuf) -> PathBuf {
     match resources.map(|dir| dir.join("pocket")) {
@@ -1028,11 +1028,11 @@ mod tests {
     use std::io::{Read, Write};
 
     #[test]
-    fn the_door_opens_on_the_development_channel_and_on_the_macos_user_build() {
+    fn the_door_opens_on_the_development_channel_and_on_the_user_build_of_every_system() {
         let here = Some(SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), POCKET_DOOR_PORT));
         assert_eq!(door_address(RuntimeChannel::Development), here);
-        // CV-021.DS-009: the first version ships on macOS only; Windows and Linux have no Door.
-        assert_eq!(door_address(RuntimeChannel::User), if cfg!(target_os = "macos") { here } else { None });
+        // CV-021.DS-010: the user build has the Door on macOS, Windows and Linux.
+        assert_eq!(door_address(RuntimeChannel::User), here);
         assert_eq!(door_address(RuntimeChannel::Evaluation), None);
     }
 
