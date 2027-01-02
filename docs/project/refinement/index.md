@@ -293,6 +293,7 @@ executes work.
 | 42 | [RS042](rs042-credit-and-usage-indicators/index.md) | Credit and Usage Indicators | active |
 | 46 | [RS046](rs046-windows-fixes-and-improvements/index.md) | Windows Fixes and Improvements | active |
 | 47 | [RS047](rs047-back-to-mirror-desktop/index.md) | Back to Mirror Desktop | active |
+| 48 | [RS048](rs048-mirror-pocket-improvements/index.md) | Mirror Pocket Improvements | active |
 
 ## Change Requests
 
@@ -343,6 +344,7 @@ Open work is ordered intentionally. Terminal history follows open work.
 | — | [CR444](rs047-back-to-mirror-desktop/cr444-back-to-mirror-desktop.md) | RS047 | Back to Mirror Desktop, the name and the coordinates | captured | Navigator | none yet; the Windows questions are measured by CR445 |
 | — | [CR445](rs047-back-to-mirror-desktop/cr445-measure-what-the-rename-asks-of-windows-and-the-macs.md) | RS047 | Measure What the Rename Asks of Windows and the Macs | captured | Navigator | none yet; the probes are written, none sent |
 | — | [CR446](rs035-chat-experience-improvements/cr446-a-message-at-the-composers-limit-is-too-big-for-mirror.md) | RS035 | A Message at the Composer's Limit Is Too Big for Mirror, and Retry Cannot Mend It | captured | Navigator | none yet; decided 2026-12-31: leave the failed turn out of Mirror's copy and mark it, count the composer's limit in bytes; the Navigator will say when to build |
+| — | [CR449](rs048-mirror-pocket-improvements/cr449-the-turn-defense-for-a-window-that-sleeps.md) | RS048 | The Turn Defense, for a Window That Sleeps | captured | Navigator | none yet; to be implemented later |
 | — | [CR380](rs030-nautilus-on-linux-fixes-and-improvements/cr380-say-what-linux-is.md) | RS030 | Say What Linux Is | captured | Navigator | none yet; was CV-016.DS-007 |
 | — | [CR381](rs036-pi-fixes-and-improvements/cr381-a-journey-icon-from-an-svg.md) | RS036 | A Journey Icon From an SVG | dismissed | Navigator | none yet; was CV-017.DS-007 |
 | — | [CR382](rs037-journey-fixes-and-improvements/cr382-see-a-journeys-folder-drift-and-decide.md) | RS037 | See a Journey's Folder Drift and Decide | captured | Navigator | none yet; was CV-017.DS-006.TS-2 and US-2 |
