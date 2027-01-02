@@ -4,6 +4,7 @@
 
 **Status:** captured 2027-01-01; nothing built
 **Difficulty (estimated):** medium: the remedy for a conversation already full is small and uses what Pi already has; stopping the growth is a change in what a persona turn delivers, and part of it belongs to the Core
+**Kind:** defect (the Navigator, 2027-01-02): something that does not work as it should or says nothing when it fails
 **Driver:** Navigator
 **Delivery:** none yet
 **Manual:** none yet, because nothing changes in the app by this capture. If the build adds a gesture, the page of `docs/manual/` that describes the conversation menu changes in the same commit, English first, then its Portuguese pair

@@ -100,6 +100,7 @@ open CR: `CR380 · Title · status · small|medium|large`.
 - ⛔ `dismissed` or `rejected`
 - 🧪 state present only in the worktree, still outside `main`
 - ⚠️ divergence between sources, named and not resolved
+- 🐞 `defect`: a CR the Navigator marks as a defect, with a `**Kind:** defect` line in its file, on the CR's line of the tree. Only the Navigator marks one; the canvas never infers it from a title.
 
 Do not invent a percentage, selection, priority, destination or completion. If a source does not allow a
 claim, name the uncertainty with ⚠️ instead of omitting it or filling it in.

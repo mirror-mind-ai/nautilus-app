@@ -4,6 +4,7 @@
 
 **Status:** captured 2026-12-31, decided by the Navigator the same day. Not started; the Navigator will say when to build it
 **Difficulty (estimated):** medium: counting the limit in the unit Mirror counts is cheap and touches the composer, the draft, the queue and the paste path; marking a turn as deliberately left out of Mirror's copy is new state
+**Kind:** defect (the Navigator, 2027-01-02): something that does not work as it should or says nothing when it fails
 **Driver:** Navigator
 **Delivery:** none yet
 **Manual:** none yet, because nothing changes in the app by this capture. If the build changes what the composer allows or says, the page of `docs/manual/` that names the message limit changes in the same commit, English first, then its Portuguese pair
