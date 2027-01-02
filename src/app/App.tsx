@@ -779,7 +779,7 @@ import {
   sidebarToggleTooltip,
 } from "./journeySidebarPresentation";
 import { SettingsTabList, settingsTabsFor, type SettingsTab } from "./SettingsTabList";
-import { PocketSettings } from "./PocketSettings";
+import { PocketSettings, tauriPocketApi } from "./PocketSettings";
 import { ModelIntentsPanel } from "./ModelIntentsPanel";
 import { ModelIntentMenu } from "./ModelIntentMenu";
 import { exportModelIntents, loadModelIntents, readModelIntentsFile, saveModelIntents } from "./modelIntentsStorage";
@@ -1401,6 +1401,9 @@ export function App({ model }: AppProps) {
   const [conversationDeleteError, setConversationDeleteError] = useState<string>();
   const [focusedSidebarWidth, setFocusedSidebarWidth] = useState(DEFAULT_FOCUSED_SIDEBAR_WIDTH);
   const [runtimeChannel, setRuntimeChannel] = useState<RuntimeChannelDiagnostic>();
+  // CV-021.DS-009: the Pocket tab shows where the build has a Door (the development channel, or the
+  // macOS user build), which only the native side knows.
+  const [pocketAvailable, setPocketAvailable] = useState(false);
   // The Activity view and the layout are the renderer's own choices, kept per runtime channel and
   // outside the Journey preferences file (see sidebarPresentationStorage).
   const presentationChannel = runtimeChannel?.channel ?? "checking";
@@ -2984,6 +2987,14 @@ export function App({ model }: AppProps) {
       .catch((error) => {
         if (!cancelled) setUserAvatarMessage(error instanceof Error ? error.message : String(error));
       });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void tauriPocketApi.status().then((status) => {
+      if (!cancelled) setPocketAvailable(status.available);
+    }).catch(() => {});
     return () => { cancelled = true; };
   }, []);
 
@@ -11682,7 +11693,7 @@ export function App({ model }: AppProps) {
               </button>
             </header>
 
-            <SettingsTabList selected={settingsTab} onSelect={setSettingsTab} tabs={settingsTabsFor({ pocket: developmentChannel })} />
+            <SettingsTabList selected={settingsTab} onSelect={setSettingsTab} tabs={settingsTabsFor({ pocket: pocketAvailable })} />
 
             {settingsTab === "models" ? (
               <div

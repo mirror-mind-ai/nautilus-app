@@ -75,10 +75,10 @@ describe("CV-021.DS-003 the Pocket tab", () => {
     expect(html).toContain(">Pocket<");
   });
 
-  it("is wired into Settings on the Development channel", () => {
+  it("is wired into Settings where the build has a Door", () => {
     expect(appSource).toContain('settingsTab === "pocket"');
     expect(appSource).toContain('id="settings-panel-pocket"');
-    expect(appSource).toContain("settingsTabsFor({ pocket: developmentChannel })");
+    expect(appSource).toContain("settingsTabsFor({ pocket: pocketAvailable })");
   });
 
   it("reads the app's status strictly", () => {

@@ -160,15 +160,15 @@ conversation alone.
 
 ## Can I read my Mirror from my phone?
 
-Not in a released version yet. The **Mirror Pocket** is a preview that appears only in development builds of the app, on a
-**Pocket** tab in Settings. It lets a phone list the bound Mirror's Journeys and personas, see which one has a turn running and
+The **Mirror Pocket** is on a **Pocket** tab in Settings, in the macOS, Windows and Linux apps. It lets a phone list the bound Mirror's Journeys and personas, see which one has a turn running and
 read their Conversations, and lets a phone you allowed to write send a message, through a private network you set up yourself: the app runs no
 network command and listens on this computer only.
 
 The Door to the phone is off at every launch. **Allow access from the phone** turns it on and off; while it is off, nothing
 listens. Under **Name in your private network**, paste the address your private network printed when you shared the computer's
 Door with it: the Door answers only under that name and the computer's own address. **Turn off by itself** closes the Door after
-15 minutes, 1 hour or 4 hours; it is off by default and applies the next time you turn the Door on.
+15 minutes, 1 hour or 4 hours; it is off by default and applies the next time you turn the Door on. The Door uses one port on this computer, so only one Nautilus
+(this one or a development build) can hold it open at a time.
 
 To pair a phone, turn the Door on and choose **Get a code**. The code has eight characters, works once and expires after five
 minutes. The phone trades it for a key of its own, which the app keeps only as a fingerprint, in its own data folder and apart

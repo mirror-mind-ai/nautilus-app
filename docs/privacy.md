@@ -68,6 +68,13 @@ When you dictate, the audio is transcribed on your machine by a local component.
 audio is not sent to the app's publisher or to a transcription service. The component
 itself is downloaded from our update host, once, when you accept its installation.
 
+## The Mirror Pocket
+
+The Mirror Pocket lets a phone you paired read your Conversations and, if you allowed it, send messages, through a private network you
+set up yourself. The Door it uses is off at every launch and listens on this computer only. The app starts no connection to the
+network or the phone, and the publisher has no server in the path, so it never sees this traffic. What the private network does
+with it is under that network's own terms.
+
 ## Images in a Journey's canvas
 
 A Journey's agent may draw its canvas in HTML. The application shows that drawing in a
