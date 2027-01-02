@@ -52,3 +52,23 @@ If, after the edits, the conversation still runs out of window or cannot be comp
 
 - [CR446](../rs035-chat-experience-improvements/cr446-a-message-at-the-composers-limit-is-too-big-for-mirror.md): the same kind of boundary between what the window accepts and what the Mirror accepts, in size.
 - [CR308](../rs016-ongoing-product-improvements-and-adjustments/cr308-compact-one-conversation-while-others-work.md): compaction of one conversation, which this CR lets work on a conversation that has grown.
+
+## Applied To The Original (2027-01-01)
+
+Done by the Navigator, with the app closed, from the script this CR describes, and read back by the agent on 2027-01-02.
+
+- **Backup.** The session file, copied to `~/Mirror Backups/cr447-product-designer-20270101-142204.jsonl` before any write.
+- **Rehearsal first.** On a copy: the estimate of the Pi's own function went from 1,088,086 tokens to 975,497, and the sum of the estimates per message from 682,548 to 106,143, with the same 66 messages.
+- **Applied.** 14 `context_edit` entries appended to the original, leaving the `relevant attachments` section of the 14 `mirror-context` messages after the first, each replaced by a line saying the attachments were left out of the model's context. The 73 original lines are unchanged; the file grew by the appended entries only.
+- **Result.** Reopened, the conversation was compacted from the app and the compaction succeeded. The compaction entry records 106,143 tokens before, the same figure as the rehearsal. The session now holds 16 `context_edit` entries (2 that were already there, 14 from this CR).
+
+## What Is Not Solved
+
+- **The window grows again on every turn.** Each new turn of this conversation still brings a `mirror-context` of 170,000 to 320,000 characters, most of it `relevant attachments` searched across the whole Mirror. The edits only removed what existed on 2027-01-01.
+- **No gesture in the app.** Applying the same edit to another conversation, in the app, with an estimate shown first, is not built.
+- **The source is not fixed.** A persona turn without a Journey should not search every Journey's attachments, and a `delta` should not carry again what it already delivered. This is the Core's delivery (Journey `mirror-core`) and needs the Navigator's word before it is asked.
+- **Answer quality not yet read.** Whether the reduced context keeps the conversation's answers sound is for the Navigator to judge in the conversation itself.
+
+## Status
+
+Kept `captured`. The Navigator has not said to close it, and the three points above are open. Closing needs his word, as the protocol says.
