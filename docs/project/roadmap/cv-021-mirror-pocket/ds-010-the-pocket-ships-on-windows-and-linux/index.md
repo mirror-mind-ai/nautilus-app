@@ -2,7 +2,7 @@
 
 # CV-021.DS-010 - The Pocket Ships on Windows and Linux
 
-**Status:** 🔄 Built 2027-01-02. Released on Windows and Linux in v0.4.0-alpha.52 (2027-01-02); the Apple Silicon lane is not published for this release, and neither system has been run by its author. Captured and built at the Navigator's request, after the alpha.51 Windows and Linux routes were prepared and held: "Nao faz sentido publicar a release quando a funcionalidade que ela traz está desligada", and then "vamos alterar o app para liberar o funcionamento para windows e linux".
+**Status:** 🔄 Built 2027-01-02. Released on Windows and Linux in v0.4.0-alpha.52 (2027-01-02), alongside the macOS lanes; neither system has been run by its author. Captured and built at the Navigator's request, after the alpha.51 Windows and Linux routes were prepared and held: "Nao faz sentido publicar a release quando a funcionalidade que ela traz está desligada", and then "vamos alterar o app para liberar o funcionamento para windows e linux".
 
 ## Outcome
 
