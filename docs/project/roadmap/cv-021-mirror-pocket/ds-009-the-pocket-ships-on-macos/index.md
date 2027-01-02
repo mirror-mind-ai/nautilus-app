@@ -2,7 +2,7 @@
 
 # CV-021.DS-009 - The Pocket Ships on macOS
 
-**Status:** 🔄 Built and prepared in the alpha.51 candidate (`591f5875`), awaiting validation on the installed build. Captured and built 2027-01-01 at the Navigator's request: "o objetivo agora é publicar uma release para o pocket funcionar em produção. Faça o que for necessário para nos permitir fazer isso. Preciso da a51 preparada para o canal macOS intel."
+**Status:** ✅ Done, 2027-01-02. Built and prepared in the alpha.51 candidate (`591f5875`); validated by the Navigator on the installed macOS build on 2027-01-02, and closed on that word. Merged into `main` with the CV-021 branch (`--no-ff`). Captured and built 2027-01-01 at the Navigator's request: "o objetivo agora é publicar uma release para o pocket funcionar em produção."
 
 ## Outcome
 
