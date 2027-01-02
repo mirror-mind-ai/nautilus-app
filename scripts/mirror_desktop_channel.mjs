@@ -183,7 +183,7 @@ let bundledRuntime = [];
 if (selected.args[0] === "build") {
   try {
     const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-    // CV-021.DS-009: the macOS app carries the Mirror Pocket's pages beside the host runtime.
+    // CV-021.DS-009 and DS-010: the app carries the Mirror Pocket's pages beside the host runtime.
     bundledRuntime = prepareBundledBuild(root);
     bundledRuntime.push(...preparePocketBuild(root));
   } catch (error) {
